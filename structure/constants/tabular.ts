@@ -1,0 +1,30 @@
+import type { AccessRule } from "st/access";
+
+export type ITab = Record<
+  string,
+  {
+    label: string;
+    link?: string | ((id: string | number) => string);
+    isReferLink?: boolean;
+    /**
+     * Wang: `{ permission: "AdminUsers" }` (was `permKey`)
+     * Fooladbam: `{ attributes: { accountType: "skilled" } }`
+     * Fooladbam roles: `{ roles: { any: ["admin", "writer"] } }`
+     */
+    access?: AccessRule;
+  }
+>;
+
+export const AllTab = {} satisfies ITab;
+
+export type TabKey = keyof typeof AllTab extends never
+  ? string
+  : keyof typeof AllTab;
+
+export function getTabLink(
+  key: TabKey,
+  tabs: ITab = AllTab,
+): string | undefined {
+  const link = tabs[key]?.link;
+  return typeof link === "string" ? link : undefined;
+}

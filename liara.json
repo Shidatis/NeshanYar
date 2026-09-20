@@ -1,0 +1,12 @@
+{
+  "app": "app-name",
+  "port": 3000,
+  "build": {
+    "location": "iran"
+  },
+  "next": {
+    "modifyConfig": false,
+    "mirror": false
+  },
+  "disks": []
+}

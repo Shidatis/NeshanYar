@@ -1,0 +1,253 @@
+import React, {
+  useRef,
+  useLayoutEffect,
+  useState,
+  useMemo,
+  Fragment,
+} from "react";
+import { Overlay, useOverlay, useOverlayPosition } from "react-aria";
+import { Item, useListState } from "react-stately";
+import { useListBox } from "react-aria";
+import Option from "./Option";
+import { ComboOption } from "./MultiCombobox";
+import Spinner from "st/components/Spinner";
+import { cn } from "st/utils/utils";
+
+export default function ListBoxPopup({
+  state,
+  triggerRef,
+  items,
+  onSelect,
+  search,
+  setSearch,
+  isLoading,
+  isError,
+  isEmpty,
+  canSearch,
+  selectedKey,
+  portal,
+}) {
+  const ref = useRef(null);
+  const inputRef = useRef(null);
+
+  const listState = useListState({
+    items,
+    selectionMode: "multiple",
+    selectedKeys: selectedKey ?? new Set(),
+    children: (item: ComboOption) => (
+      <Item key={String(item.id)} textValue={item.label}>
+        {item.label}
+      </Item>
+    ),
+  });
+
+  const manager = listState.selectionManager;
+  const listBoxRef = useRef(null);
+
+  const { listBoxProps } = useListBox(
+    {
+      autoFocus: false,
+      shouldFocusWrap: true,
+      shouldFocusOnHover: false,
+      shouldSelectOnPressUp: true,
+      "aria-label": "لیست ایتم های کمبوباکس",
+    },
+    listState,
+    listBoxRef,
+  );
+
+  React.useEffect(() => {
+    if (!state.isOpen) return;
+
+    const keys = selectedKey ?? new Set();
+    manager.setSelectedKeys(keys);
+  }, [state.isOpen, selectedKey, manager]);
+
+  const [width, setWidth] = useState();
+  const [forceUpdate, setForceUpdate] = useState(0);
+
+  useLayoutEffect(() => {
+    if (!triggerRef.current) return;
+
+    const update = () => {
+      setWidth(triggerRef.current.offsetWidth);
+    };
+
+    update();
+
+    const obs = new ResizeObserver(update);
+    obs.observe(triggerRef.current);
+
+    return () => obs.disconnect();
+  }, [triggerRef]);
+
+  React.useEffect(() => {
+    if (state.isOpen) {
+      const timer = setTimeout(() => {
+        setForceUpdate((prev) => prev + 1);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [state.isOpen]);
+
+  const { overlayProps } = useOverlay(
+    {
+      isOpen: state.isOpen,
+      onClose: state.close,
+      isDismissable: true,
+      shouldCloseOnBlur: false,
+    },
+    ref,
+  );
+
+  const { overlayProps: positionProps } = useOverlayPosition({
+    targetRef: triggerRef,
+    overlayRef: ref,
+    isOpen: state.isOpen,
+    placement: "bottom start",
+    offset: 15,
+    onClose: () => {},
+  });
+
+  React.useEffect(() => {
+    if (!state.isOpen) return;
+    const t = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 0);
+
+    return () => clearTimeout(t);
+  }, [state.isOpen]);
+
+  const collections = useMemo(
+    () => Array.from(listState.collection),
+    [listState.collection],
+  );
+
+  const handleListKeyDown = (e) => {
+    listBoxProps.onKeyDown?.(e);
+
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      state.close?.();
+      return;
+    }
+
+    if (e.defaultPrevented) return;
+
+    const isTypingKey =
+      e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
+
+    if (isTypingKey) {
+      e.preventDefault();
+      inputRef.current?.focus();
+      setSearch((prev) => prev + e.key);
+    }
+    if (e.key === "Backspace") {
+      e.preventDefault();
+      inputRef.current?.focus();
+      setSearch((prev) => prev.slice(0, -1));
+    }
+  };
+
+  const isReady = positionProps.style.position !== "fixed";
+  const isFirstLoading = isEmpty && isLoading;
+  const isFirstError = isEmpty && isError;
+  const Container = portal ? Overlay : Fragment;
+
+  return (
+    <Container>
+      <div
+        key={forceUpdate}
+        {...overlayProps}
+        {...positionProps}
+        ref={ref}
+        style={{ ...positionProps.style, minWidth: width }}
+        onWheel={(e) => e.stopPropagation()}
+        className={`
+        fancy-scrollbar rounded-8r bg-surface-default p-8x hover:border-border-subtle z-[9999] max-h-56! origin-top overflow-y-auto border
+    border-transparent shadow transition-opacity duration-150 ease-out hover:border
+    ${state.isOpen && isReady ? "opacity-100" : " pointer-events-none opacity-0"}
+          `}
+      >
+        {canSearch && (
+          <div className="p-8x border-border-subtle body-base border-b">
+            <input
+              ref={inputRef}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="جستجو..."
+              className="outline-none"
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  const firstKey = listState.collection.getFirstKey();
+                  if (firstKey != null) {
+                    manager.setFocusedKey(firstKey);
+                    listBoxRef.current?.focus();
+                  }
+                }
+                if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  const lastKey = listState.collection.getLastKey();
+                  if (lastKey != null) {
+                    manager.setFocusedKey(lastKey);
+                    listBoxRef.current?.focus();
+                  }
+                }
+              }}
+            />
+          </div>
+        )}
+        {!isFirstLoading && !isFirstError && !isEmpty && (
+          <>
+            <ul
+              {...listBoxProps}
+              onKeyDown={handleListKeyDown}
+              ref={listBoxRef}
+              onWheel={(e) => e.stopPropagation()}
+              className={cn(
+                "overflow-x-hidden outline-none",
+                listBoxProps.className,
+              )}
+            >
+              {collections.map((item) => (
+                <Option
+                  key={item.key}
+                  item={item}
+                  state={listState}
+                  onSelect={onSelect}
+                />
+              ))}
+            </ul>
+            {isLoading && (
+              <div className="flex h-8 items-center justify-center">
+                <Spinner size={32} />
+              </div>
+            )}
+            {isError && (
+              <div className="text-font-erroDark body-base flex h-8 items-center justify-center">
+                خطایی رخ داده است
+              </div>
+            )}
+          </>
+        )}
+        {isFirstLoading && (
+          <div className="flex h-20 items-center justify-center">
+            <Spinner size={32} />
+          </div>
+        )}
+        {isFirstError && (
+          <div className="text-font-erroDark body-base flex h-20 items-center justify-center">
+            خطایی رخ داده است
+          </div>
+        )}
+        {isEmpty && !isLoading && !isError && (
+          <div className="text-font-neutral body-base flex h-20 items-center justify-center">
+            داده‌ای یافت نشد
+          </div>
+        )}
+      </div>
+    </Container>
+  );
+}

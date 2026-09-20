@@ -1,0 +1,476 @@
+import {
+  Table as RacTable,
+  TableHeader,
+  Column as AriaColumn,
+  TableBody,
+  Row,
+  Cell,
+  ResizableTableContainer,
+  Selection,
+} from "react-aria-components";
+import {
+  createSelectionColumn,
+  getValue,
+  humanize,
+  SELECTION_FIELD,
+  valueConvertor,
+} from "./utils/tableUtils";
+import { useBreakpoint } from "./hook/tableHook";
+import { Column, ITableProps, Breakpoint } from "./types/Table.types";
+import { cn } from "st/utils/utils";
+import EmptyStateDefault from "./EmptyStateDefault";
+import { useMemo, useState } from "react";
+import Spinner from "../Spinner";
+import TablePagination from "./TableRelated/TablePagination";
+import TruncateWithTooltip from "st/components/TruncateWithTooltip";
+import {
+  tableStyle,
+  tableHeaderStyle,
+  tableHeaderCellStyle,
+  tableHeaderDividerStyle,
+  tableBodyStyle,
+  tableRowStyle,
+  tableBodyCellStyle,
+  tableDetailCellStyle,
+  tableBodyCellWrapper,
+  tableBodyDividerStyle,
+  getTruncateWrapperClassName,
+  getTruncateInnerWrapperClassName,
+} from "./shared/tableStyles";
+// import { IconIcInfoCircle, IconIcSortFromTopToBottom } from "icons";
+
+const DETAIL_ROW_SUFFIX = "-detail";
+
+const BREAKPOINT_ORDER: Record<Breakpoint, number> = {
+  xs: 0,
+  sm: 1,
+  md: 2,
+  lg: 3,
+  xl: 4,
+  "2xl": 5,
+};
+
+const isResponsiveHidden = <T,>(col: Column<T>, breakpoint: Breakpoint) => {
+  const current = BREAKPOINT_ORDER[breakpoint];
+
+  if (
+    col.responsive?.hideBelow &&
+    current < BREAKPOINT_ORDER[col.responsive.hideBelow]
+  ) {
+    return true;
+  }
+
+  if (
+    col.responsive?.hideAbove &&
+    current > BREAKPOINT_ORDER[col.responsive.hideAbove]
+  ) {
+    return true;
+  }
+
+  return false;
+};
+
+export function Table<T extends Record<string, any>>({
+  title,
+  columns,
+  data,
+  rowKey = "id",
+  renderEmptyState,
+  hasEmptyLogo = true,
+  className,
+  onRowClick,
+  api,
+  hasDetailRow,
+  selectionMode = "none",
+  selectedKeys,
+  onSelectionChange,
+  onRowClickOnBreakpoint,
+  isLoading,
+  isError,
+  errorMessage,
+  totalItems,
+  pageNumber,
+  setPageNumber,
+  hasPagination,
+  pageSize = 10,
+  sortBy,
+  sortAscending = false,
+  setSorting,
+  tableBodyClassName,
+  tableBodyCellClassName,
+  tableHeaderCellClassName,
+  fullData,
+  onFullDataChange,
+  variant = "primary",
+}: ITableProps<T>) {
+  const breakpoint = useBreakpoint();
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
+  const ActionClmn = columns.find((it) => it.field === "action");
+
+  const enhancedColumns = useMemo(() => {
+    if (selectionMode === "none") return columns;
+
+    const selectionCol = createSelectionColumn<T>({ selectionMode });
+
+    return [selectionCol, ...columns] as Column<T>[];
+  }, [selectionMode, columns]);
+
+  // hideBelow / hideAbove on action control when detail can open
+  const useDetailRow =
+    !!hasDetailRow &&
+    !!ActionClmn?.render &&
+    !isResponsiveHidden(ActionClmn, breakpoint);
+
+  const visibleColumns = enhancedColumns.filter((col) => {
+    // With hasDetailRow, action is never a normal column — only expandable detail
+    if (col.field === "action" && hasDetailRow) return false;
+    if (isResponsiveHidden(col, breakpoint)) return false;
+    return true;
+  });
+
+  const flattenedRows = useMemo(() => {
+    type FlatRow = {
+      id: string;
+      type: "data" | "action";
+      data: T;
+      ix: number;
+    };
+
+    return data.flatMap((row, ix) => {
+      const key = String(row[rowKey]);
+      const items: FlatRow[] = [{ id: key, type: "data", data: row, ix }];
+
+      if (useDetailRow && expandedKey === key) {
+        items.push({
+          id: `${key}${DETAIL_ROW_SUFFIX}`,
+          type: "action",
+          data: row,
+          ix,
+        });
+      }
+      return items;
+    });
+  }, [data, useDetailRow, expandedKey, rowKey]);
+
+  const dataTable = isError || isLoading ? [] : flattenedRows;
+
+  const isRowClickable =
+    useDetailRow ||
+    (!!onRowClick &&
+      (onRowClickOnBreakpoint?.includes(breakpoint) ||
+        !onRowClickOnBreakpoint));
+
+  const OtherMode = data.length === 0 || isLoading || isError;
+
+  const rowHeaderField = visibleColumns.find(
+    (col) => col.field !== SELECTION_FIELD,
+  )?.field;
+
+  const detailRowKeys = useMemo(
+    () =>
+      flattenedRows.filter((row) => row.type === "action").map((it) => it.id),
+    [flattenedRows],
+  );
+
+  const handleSelectionChange = (keys: Selection) => {
+    const selectableKeys = data.map((row) => String(row[rowKey]));
+
+    const nextKeys =
+      keys === "all"
+        ? new Set(selectableKeys)
+        : new Set(
+            Array.from(keys, String).filter(
+              (key) => !key.endsWith(DETAIL_ROW_SUFFIX),
+            ),
+          );
+
+    onSelectionChange?.(nextKeys);
+
+    if (onFullDataChange) {
+      const knownRows = new Map<string, T>();
+      fullData?.forEach((row) => knownRows.set(String(row[rowKey]), row));
+      data.forEach((row) => knownRows.set(String(row[rowKey]), row));
+
+      onFullDataChange(
+        Array.from(nextKeys)
+          .map((key) => knownRows.get(key))
+          .filter((row): row is T => !!row),
+      );
+    }
+  };
+
+  return (
+    <>
+      <div className={cn("custom-rac-table overflow-y-auto", className)}>
+        <ResizableTableContainer className="h-full max-w-full overflow-x-auto">
+          <RacTable
+            aria-label="Data table"
+            className={cn(tableStyle())}
+            key={`table-${breakpoint}-${visibleColumns.length}`}
+            selectionMode={selectionMode}
+            selectionBehavior="toggle"
+            selectedKeys={selectedKeys}
+            onSelectionChange={handleSelectionChange}
+            disabledKeys={detailRowKeys}
+            disabledBehavior="selection"
+          >
+            <TableHeader className={tableHeaderStyle({ variant })}>
+              {visibleColumns.map((col, index) => (
+                <AriaColumn
+                  key={col.field + index}
+                  id={col.field + index}
+                  allowsSorting={col.hasSort}
+                  className={cn(
+                    tableHeaderCellStyle({ hasSort: !!col.hasSort }),
+                    tableHeaderCellClassName,
+                    col.headerClassName,
+                    col.renderCol ? "p-0!" : "",
+                  )}
+                  isRowHeader={col.field === rowHeaderField}
+                  width={col.width}
+                  maxWidth={col.maxWidth}
+                  minWidth={col.minWidth}
+                >
+                  <div
+                    className={cn(
+                      tableHeaderDividerStyle({ variant }),
+                      index === visibleColumns.length - 1 && "border-none",
+                    )}
+                  >
+                    {col.renderCol ? (
+                      col.renderCol
+                    ) : col.hasSort ? (
+                      <span
+                        className={cn(
+                          "gap-2x flex w-full cursor-pointer items-center justify-start p-1 transition-all active:scale-103",
+                          (col?.sortKey && sortBy === col?.sortKey) ||
+                            sortBy === col.field
+                            ? "text-primary-default"
+                            : "",
+                        )}
+                        onClick={() => {
+                          const sortName = col.sortKey ?? col.field;
+                          if (sortBy === sortName) setSorting?.(!sortAscending);
+                          else
+                            setSorting?.(
+                              sortAscending,
+                              col.sortKey ?? col.field,
+                            );
+                        }}
+                      >
+                        <span>{col.title ?? humanize(col.field)}</span>
+                        {/* <IconIcSortFromTopToBottom
+                          className={cn(
+                            sortAscending ? "-rotate-180" : "",
+                            "transition-all duration-75 ease-in",
+                          )}
+                          viewBox="0 0 20 20"
+                          width={20}
+                          height={20}
+                        /> */}
+                      </span>
+                    ) : (
+                      (col.title ?? humanize(col.field))
+                    )}
+                  </div>
+                </AriaColumn>
+              ))}
+            </TableHeader>
+            <TableBody
+              items={dataTable}
+              className={cn(
+                tableBodyStyle({ variant }),
+                OtherMode && variant === "primary" ? "h-auto before:h-2" : "",
+                OtherMode && variant === "secondary" ? "h-auto" : "",
+                tableBodyClassName,
+              )}
+              renderEmptyState={(props) => {
+                if (isLoading) {
+                  return (
+                    <div className="py-8x flex h-full w-full items-center justify-center">
+                      <Spinner size={100} />
+                    </div>
+                  );
+                }
+
+                if (isError) {
+                  return (
+                    <div className="gap-2x py-8x body-base flex h-full w-full flex-col items-center justify-center text-red-500">
+                      {/* <IconIcInfoCircle color="" width={36} height={36} /> */}
+                      {errorMessage ?? "خطایی رخ داده است"}
+                    </div>
+                  );
+                }
+
+                return renderEmptyState ? (
+                  renderEmptyState(props)
+                ) : (
+                  <EmptyStateDefault hasLogo={hasEmptyLogo} {...props} />
+                );
+              }}
+            >
+              {(item) => {
+                const rowData = item.data;
+                const isActionRow = item.type === "action";
+                const rowId = String(rowData[rowKey]);
+                const isExpanded = !isActionRow && expandedKey === rowId;
+
+                return (
+                  <Row
+                    id={item.id}
+                    className={cn(
+                      tableRowStyle({
+                        isOdd: item.ix % 2 !== 0,
+                        isExpanded,
+                        variant,
+                      }),
+                      isActionRow ? "action-row" : "",
+                      isRowClickable && !isActionRow ? "cursor-pointer" : "",
+                    )}
+                    onAction={() => {
+                      if (isActionRow) return;
+
+                      if (useDetailRow) {
+                        setExpandedKey((prev) =>
+                          prev === rowId ? null : rowId,
+                        );
+                      }
+
+                      if (
+                        onRowClick &&
+                        (onRowClickOnBreakpoint?.includes(breakpoint) ||
+                          !onRowClickOnBreakpoint)
+                      ) {
+                        onRowClick(item.data);
+                      }
+                    }}
+                  >
+                    {isActionRow && useDetailRow ? (
+                      <Cell
+                        colSpan={visibleColumns.length}
+                        className={cn(
+                          tableDetailCellStyle(),
+                          ActionClmn?.className,
+                        )}
+                      >
+                        <div className="border-border-subtle p-16x border-t border-dashed select-text">
+                          <div
+                            className={tableBodyCellWrapper({
+                              hasFullSize: true,
+                            })}
+                          >
+                            {ActionClmn?.render?.({
+                              value: getValue(rowData, ActionClmn.field),
+                              rowData: rowData,
+                              rowIndex: data.indexOf(rowData),
+                              api,
+                            })}
+                          </div>
+                        </div>
+                      </Cell>
+                    ) : (
+                      visibleColumns.map((col, index) => {
+                        const value = getValue(rowData, col.field);
+                        const hasFullSize =
+                          col.field === "action" || col.hasFullSize || false;
+                        const bodyCellContentClassName = cn(
+                          tableBodyCellWrapper({
+                            hasFullSize: hasFullSize || !!col.className,
+                          }),
+                          col.className,
+                        );
+
+                        return (
+                          <Cell
+                            key={col.field + index}
+                            className={cn(
+                              tableBodyCellStyle({ variant }),
+                              tableBodyCellClassName,
+                              col.className,
+                              col.hasTruncate && "max-w-0",
+                            )}
+                          >
+                            <div
+                              className={cn(
+                                tableBodyDividerStyle({ variant }),
+                                index === visibleColumns.length - 1 &&
+                                  "border-none",
+                                col.hasTruncate && "min-w-0 overflow-hidden",
+                              )}
+                            >
+                              {col.render ? (
+                                <div
+                                  className={cn(
+                                    bodyCellContentClassName,
+                                    getTruncateWrapperClassName(
+                                      col.hasTruncate,
+                                    ),
+                                  )}
+                                >
+                                  {col.render({
+                                    value,
+                                    rowData,
+                                    rowIndex: data.indexOf(rowData),
+                                    api,
+                                  })}
+                                </div>
+                              ) : (
+                                (() => {
+                                  const convertedValue = valueConvertor(value, {
+                                    hasDateFormatter: col.hasDateFormatter,
+                                    hasSeparator: col.hasSeparator,
+                                    hasTime: col.hasTime,
+                                  });
+                                  if (col.hasTruncate)
+                                    return (
+                                      <div
+                                        className={cn(
+                                          "flex",
+                                          getTruncateInnerWrapperClassName(
+                                            col.hasTruncate,
+                                          ),
+                                          bodyCellContentClassName,
+                                        )}
+                                      >
+                                        <TruncateWithTooltip
+                                          value={convertedValue}
+                                          truncateAt="always"
+                                          className="w-full"
+                                        />
+                                      </div>
+                                    );
+                                  return (
+                                    <div className={bodyCellContentClassName}>
+                                      {convertedValue}
+                                    </div>
+                                  );
+                                })()
+                              )}
+                            </div>
+                          </Cell>
+                        );
+                      })
+                    )}
+                  </Row>
+                );
+              }}
+            </TableBody>
+          </RacTable>
+        </ResizableTableContainer>
+      </div>
+      {pageNumber &&
+        setPageNumber &&
+        !isLoading &&
+        !isError &&
+        hasPagination && (
+          <TablePagination
+            title={title}
+            totalItems={totalItems}
+            onPageChange={setPageNumber}
+            currentPage={pageNumber}
+            itemsPerPage={pageSize}
+          />
+        )}
+    </>
+  );
+}

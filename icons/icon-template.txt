@@ -1,0 +1,10 @@
+import BaseIcon from "../base-icon";
+import type { SvgIcon } from '../icon.types';
+
+export default function SvgIcon(props:SvgIcon) {
+  return (
+    <BaseIcon viewBox="<%= viewBox %>" {...props}>
+      <%= contents %>
+    </BaseIcon>
+  );
+}

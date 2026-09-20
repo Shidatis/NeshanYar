@@ -1,0 +1,115 @@
+@reference "../../../../app/globals.css";
+
+/* فونت کنترل‌های dropdown (font/size/paragraph) داخل toolbar */
+:global(.jodit-container .jodit-ui-select__input),
+:global(.jodit-container .jodit-ui-select__dropdown),
+:global(.jodit-container [data-ref="font"] .jodit-toolbar-button__text),
+:global(.jodit-container [data-ref="fontsize"] .jodit-toolbar-button__text),
+:global(.jodit-container [data-ref="paragraph"] .jodit-toolbar-button__text),
+:global(.jodit-container .jodit-toolbar-button),
+:global(.jodit-container .jodit-toolbar-button__text) {
+  font-family: var(--fontfamily-iransans, iransans), sans-serif !important;
+}
+
+/* فونت آیتم‌های لیست بازشونده (مثل: پاراگراف، عنوان 1 و ...) */
+:global(.jodit-container .jodit-ui-list__item),
+:global(.jodit-container .jodit-ui-list__option),
+:global(.jodit-container .jodit-ui-list-item),
+:global(.jodit-popup .jodit-ui-list__item),
+:global(.jodit-popup .jodit-ui-list__option),
+:global(.jodit-popup .jodit-ui-list-item),
+:global(.jodit-popup [role="option"]) {
+  font-family: var(--fontfamily-iransans, iransans), sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.8 !important;
+}
+
+/* ریشه popup را هم ست می‌کنیم تا آیتم‌ها inherit کنند */
+:global(.jodit-popup),
+:global(.jodit-popup .jodit-ui-list),
+:global(.jodit-popup .jodit-ui-list__box) {
+  font-family: var(--fontfamily-iransans, iransans), sans-serif !important;
+}
+
+/* بعضی آیتم‌ها font را روی span داخلی/inline style می‌گیرند */
+:global(.jodit-popup [role="option"] *),
+:global(.jodit-popup .jodit-ui-list__item *),
+:global(.jodit-popup .jodit-ui-list-item *),
+:global(.jodit-popup [style*="font-family"]) {
+  font-family: var(--fontfamily-iransans, iransans), sans-serif !important;
+}
+
+:global(.jodit-ui-tooltip) {
+  font-family: iransans, sans-serif !important;
+  font-size: 12px !important;
+}
+
+:global(.jodit-container .jodit_text_icons .ToolbarButton:not([data-ref="preview"]) .ToolbarButton__text) {
+  display: none !important;
+}
+
+:global(.jodit-container .jodit-toolbar__box .jodit-icon--active) {
+  background-color: var(--jodit-color-primary) !important;
+  color: white !important;
+}
+
+/* دکمهٔ پیش‌نمایش — فقط متن (textIcons برای همین دکمه) */
+:global(.jodit-editor-container-wrapper .jodit_text_icons span[data-ref="preview"].ToolbarButton) {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+:global(.jodit-editor-container-wrapper .jodit_text_icons span[data-ref="preview"] .ToolbarButton__button) {
+  min-width: auto !important;
+  min-height: 2rem !important;
+  padding-inline: 0.75rem !important;
+  padding-block: 0.25rem !important;
+  border-radius: 9999px !important;
+  border: 1px solid #93c5fd !important;
+  background-color: #eff6ff !important;
+  color: #1d4ed8 !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+}
+
+:global(.jodit-editor-container-wrapper .jodit_text_icons span[data-ref="preview"] .ToolbarButton__button:hover:not(:disabled)) {
+  background-color: #dbeafe !important;
+  border-color: #3b82f6 !important;
+}
+
+:global(.jodit-editor-container-wrapper .jodit_text_icons span[data-ref="preview"] .ToolbarButton__text) {
+  white-space: nowrap !important;
+}
+
+:global(.jodit-editor-container-wrapper) {
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+
+:global(.jodit-editor-container-wrapper):focus-within {
+  box-shadow: 0 0 0 2px var(--jodit-color-primary) !important;
+  border-color: var(--jodit-color-primary) !important;
+}
+
+:global(.jodit-theme-dark .jodit-wysiwyg-custom) {
+  --jodit-color-bg: #1f2937;
+  --jodit-color-text: #f3f4f6;
+  --jodit-color-primary: #60a5fa;
+}
+
+:global(.jodit-wysiwyg-custom img) {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.25rem;
+}
+
+:global(.jodit-wysiwyg-custom blockquote) {
+  border-right: 4px solid var(--jodit-color-primary);
+  padding-right: 1rem;
+  margin: 1rem 0;
+  font-style: italic;
+  color: #4b5563;
+}

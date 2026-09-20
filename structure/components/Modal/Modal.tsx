@@ -1,0 +1,49 @@
+import { cn } from "st/utils/utils";
+import {
+  Dialog,
+  Modal as ReactAriaModal,
+  ModalOverlay,
+  composeRenderProps,
+} from "react-aria-components";
+import type { IModalProps } from "st/types/elementTypes";
+import { tv } from "tailwind-variants";
+
+const overlayStyles = tv({
+  base: "fixed inset-0 z-100 flex items-center justify-center bg-black/40",
+});
+
+const modalStyles = tv({
+  base: "bg-surface-defaultWhite rounded-xl md:rounded-2xl shadow-sm outline-none w-full max-w-[90vw] max-h-[90vh] overflow-y-auto overflow-x-hidden",
+});
+
+const dialogStyles = tv({ base: "w-full h-fit max-h-full  outline-none" });
+
+const Modal: React.FC<IModalProps> = ({
+  dialogClassName,
+  modalClassName,
+  overlayClassName,
+  isDismissable = true,
+  modalName,
+  ...props
+}) => {
+  return (
+    <ModalOverlay
+      {...props}
+      className={cn(overlayStyles(), overlayClassName)}
+      isDismissable={isDismissable}
+    >
+      {composeRenderProps(props.children, (children) => (
+        <ReactAriaModal className={cn(modalStyles(), modalClassName)}>
+          <Dialog
+            className={cn(dialogStyles(), dialogClassName)}
+            aria-label={modalName}
+          >
+            {children}
+          </Dialog>
+        </ReactAriaModal>
+      ))}
+    </ModalOverlay>
+  );
+};
+
+export default Modal;

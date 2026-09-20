@@ -1,0 +1,82 @@
+"use client";
+
+import {
+  Tab as RACTab,
+  TabList as RACTabList,
+  TabPanel as RACTabPanel,
+  Tabs as RACTabs,
+} from "react-aria-components";
+import { cn } from "st/utils/utils";
+import type { ITabProps } from "st/types/elementTypes";
+import { tv } from "tailwind-variants";
+
+const tabVariants = tv({
+  base: "body-base outline-none cursor-pointer transition-colors ease-in-out duration-300 flex items-center justify-center p-8x data-[disabled=true]:opacity-40 data-[disabled=true]:cursor-not-allowed data-[disabled=true]:pointer-events-none",
+  variants: {
+    variant: {
+      underlined:
+        "border-b-2 border-border-subtle text-font-neutral hover:border-black hover:text-font-default data-[selected=true]:border-border-brand data-[selected=true]:text-font-brand",
+      filled:
+        "text-font-default hover:bg-surface-brandMuted data-[selected=true]:bg-primary-500 data-[selected=true]:text-white",
+      outlined:
+        "border border-transparent text-font-default hover:border-border-brandSubtle hover:bg-surface-brandSubtle data-[selected=true]:border-borrder-brand data-[selected=true]:bg-surface-brandMuted",
+    },
+    shape: {
+      rounded: "rounded-full",
+      default: "rounded-8r",
+    },
+    
+  },
+  compoundVariants: [
+    {
+      variant: "underlined",
+      className: "rounded-none",
+    },
+  ],
+  defaultVariants: {
+    variant: "underlined",
+    shape: "default",
+  },
+});
+
+function Tab({
+  children,
+  variant = "filled",
+  shape = "default",
+  disabled = false,
+  className,
+  ...props
+}: ITabProps) {
+  return (
+    <RACTab
+      className={cn(tabVariants({ variant, shape }), className)}
+      isDisabled={disabled}
+      {...props}
+    >
+      {children}
+    </RACTab>
+  );
+}
+
+const tabListVariants = tv({
+  base: "flex flex-row",
+  variants: {},
+});
+
+function TabList({
+  className,
+  ...props
+}: React.ComponentProps<typeof RACTabList>) {
+  return <RACTabList className={cn(tabListVariants(), className)} {...props} />;
+}
+
+function TabPanel({
+  className,
+  ...props
+}: React.ComponentProps<typeof RACTabPanel>) {
+  return (
+    <RACTabPanel className={cn("pt-4 outline-none", className)} {...props} />
+  );
+}
+
+export { Tab, TabList, TabPanel, RACTabs as Tabs };
