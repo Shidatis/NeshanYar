@@ -114,3 +114,9 @@ export const formatWeightFromGrams = (
 };
 
 export const formatThicknessFromMm = formatLengthFromMm;
+
+export function formatCompactPrice(price: number): string {
+  const million = price / 1_000_000;
+
+  return `${Number.isInteger(million) ? million : million.toFixed(1)} م.ت`;
+}
