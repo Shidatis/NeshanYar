@@ -1,6 +1,5 @@
 import { PropsWithChildren } from "react";
 import { QueryParams } from "st/lib/api";
-import { GetApiItem } from "st/constants/api";
 
 export interface IListState {
   pageNumber: number;
@@ -40,4 +39,8 @@ export interface IListContainerProps extends PropsWithChildren {
   needParamsForFetch?: string[];
   hasPagination?: boolean;
   defaultSortBy?: string;
+  /** e.g. `"f_"` → `?f_status=open` maps to filter `status` */
+  urlFilterPrefix?: string;
+  /** Allowlist of filter keys (without prefix) synced with the URL */
+  urlFilterKeys?: readonly string[];
 }

@@ -80,6 +80,7 @@ const FilterDropDown: React.FC<Props> = ({
   useEffect(() => {
     if (controlledValue === undefined) return;
     if (multiple) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setValues(resolveMultiValue(controlledValue as ComboOption[] | Key[] | null, items));
     } else {
       setValue(resolveValue(controlledValue as ComboOption | Key | null, items));

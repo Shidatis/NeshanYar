@@ -1,6 +1,6 @@
 // import { IconIcAltArrowLeft } from "icons";
 
-import {  IconAltDashedArrowLeft, IconAltDashedArrowRight } from "icons";
+import { IconAltDashedArrowLeft, IconAltDashedArrowRight } from "icons";
 import Button from "st/components/Button";
 import { cn } from "st/utils/utils";
 

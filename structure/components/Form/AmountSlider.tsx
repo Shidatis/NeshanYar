@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
-import { FocusRing } from "react-aria";
+// import { FocusRing } from "react-aria";
 import {
   Slider as AriaSlider,
   type SliderProps as AriaSliderProps,
