@@ -3,6 +3,7 @@ import React, { ReactElement, ReactNode, useState } from "react";
 import { Key } from "react-stately";
 import { TabPanels, Tabs } from "react-aria-components";
 import { Tab, TabList, TabPanel } from "./Tab";
+import { cn } from "st/utils/utils";
 
 export type RtabItemType = {
   id: Key;
@@ -19,6 +20,8 @@ export interface IRTabs {
   className?: string;
   tabListClassName?: string;
   tabPanelClassName?: string;
+  shape?: "rounded" | "default";
+  variant?: "filled" | "underlined" | "outlined";
 }
 
 const RTabs: React.FC<IRTabs> = ({
@@ -26,6 +29,9 @@ const RTabs: React.FC<IRTabs> = ({
   defaultValue,
   onSelectChange,
   ariaLabel,
+  variant = "outlined",
+  tabListClassName,
+  shape = "default",
 }) => {
   const hash = items?.find((it) => it.id === window.location.hash)?.id;
 
@@ -45,7 +51,7 @@ const RTabs: React.FC<IRTabs> = ({
     >
       <TabList
         aria-label={ariaLabel}
-        className="rounded-4 bg-primary-soft tab-list gap-2x flex overflow-x-auto overflow-y-hidden"
+        className={cn("rounded-4 tab-list gap-2x flex overflow-x-auto overflow-y-hidden",tabListClassName)}
         style={{ scrollbarWidth: "none" }}
       >
         {items.map((tab) => (
@@ -53,7 +59,8 @@ const RTabs: React.FC<IRTabs> = ({
             key={"header" + tab.id}
             id={tab.id}
             disabled={tab.isDisabled}
-            variant="underlined"
+            variant={variant}
+            shape={shape}
             className="h-11 min-w-fit select-none"
           >
             {tab.label ?? tab.id}
