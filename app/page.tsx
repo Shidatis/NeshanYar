@@ -1,8 +1,12 @@
 "use client";
 
+import DashboardSidebar from "@/modules/dashboard/main/DashboardSidebar";
 
-export default function Home() {
+export default function Page() {
+
   return (
-  <div className="content-container flex items-center justify-center py-4 h-screen">
-  </div>);
+    <div className="grid w-full max-w-2xl grid-cols-2 gap-8">
+      <DashboardSidebar />
+    </div>
+  );
 }

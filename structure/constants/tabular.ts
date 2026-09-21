@@ -15,7 +15,28 @@ export type ITab = Record<
   }
 >;
 
-export const AllTab = {} satisfies ITab;
+export const AllTab = {
+  dashboard: {
+    label: "داشبورد",
+    link: "/",
+  },
+  overview: {
+    label: "مشاهده",
+    link: "/",
+  },
+  analytics: {
+    label: "تحلیل",
+    link: "/analytics",
+  },
+  settings: {
+    label: "تنظیمات",
+    link: "/settings",
+  },
+  help: {
+    label: "راهنما",
+    link: "/help",
+  },
+} satisfies ITab;
 
 export type TabKey = keyof typeof AllTab extends never
   ? string
