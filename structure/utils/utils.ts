@@ -145,7 +145,7 @@ const persianMonths = [
   "اسفند",
 ];
 
-function toPersianDateTitle(dateString: string): string {
+function toPersianDateTitle(dateString: string,hasYear:boolean = true): string {
   if (!dateString) return "";
 
   const date = new Date(dateString);
@@ -169,7 +169,7 @@ function toPersianDateTitle(dateString: string): string {
     return "";
   }
 
-  return `${day} ${persianMonths[month - 1]} ${year}`;
+  return `${day} ${persianMonths[month - 1]} ${hasYear ? year : ""}`;
 }
 
 const toPersianDateShort = (dateStr: string): string => {
