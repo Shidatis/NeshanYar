@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./brands.css";
 @plugin "tailwindcss-react-aria-components";
 @source "./lab*.{js,ts,jsx,tsx}";
 
@@ -10,7 +11,7 @@
   }
 }
 
-@theme inline {
+@theme {
 
  /* =========================
      Breakpoints
@@ -224,38 +225,38 @@
   /* =========================
   Admin Colors
 ========================= */
-  --color-adminP-50: #f3fafa;
-  --color-adminP-100: #ceecec;
-  --color-adminP-200: #9ed8d8;
-  --color-adminP-300: #6dc5c5;
-  --color-adminP-400: #3db1b1;
-  --color-adminP-500: #0c9e9e;
-  --color-adminP-600: #0a7e7e;
-  --color-adminP-700: #075f5f;
-  --color-adminP-800: #053f3f;
-  --color-adminP-900: #022020;
+  --color-adminP-50: var(--color-primary-50);
+  --color-adminP-100: var(--color-primary-100);
+  --color-adminP-200: var(--color-primary-200);
+  --color-adminP-300: var(--color-primary-300);
+  --color-adminP-400: var(--color-primary-400);
+  --color-adminP-500: var(--color-primary-500);
+  --color-adminP-600: var(--color-primary-600);
+  --color-adminP-700: var(--color-primary-700);
+  --color-adminP-800: var(--color-primary-800);
+  --color-adminP-900: var(--color-primary-900);
 
-  --color-adminS-50: #f3f4f5;
-  --color-adminS-100: #d0d4da;
-  --color-adminS-200: #a1a9b5;
-  --color-adminS-300: #717e8f;
-  --color-adminS-400: #42536a;
-  --color-adminS-500: #132845;
-  --color-adminS-600: #0f2037;
-  --color-adminS-700: #0b1829;
-  --color-adminS-800: #08181c;
-  --color-adminS-900: #04080e;
+  --color-adminS-50: var(--color-secondary-50);
+  --color-adminS-100: var(--color-secondary-100);
+  --color-adminS-200: var(--color-secondary-200);
+  --color-adminS-300: var(--color-secondary-300);
+  --color-adminS-400: var(--color-secondary-400);
+  --color-adminS-500: var(--color-secondary-500);
+  --color-adminS-600: var(--color-secondary-600);
+  --color-adminS-700: var(--color-secondary-700);
+  --color-adminS-800: var(--color-secondary-800);
+  --color-adminS-900: var(--color-secondary-900);
 
-  --color-adminA-50: #faf3f6;
-  --color-adminA-100: #eccedd;
-  --color-adminA-200: #d89ebb;
-  --color-adminA-300: #c56d99;
-  --color-adminA-400: #b13d77;
-  --color-adminA-500: #9e0c55;
-  --color-adminA-600: #7e0a44;
-  --color-adminA-700: #5f0733;
-  --color-adminA-800: #3f0522;
-  --color-adminA-900: #200211;
+  --color-adminA-50: var(--color-accent-50);
+  --color-adminA-100: var(--color-accent-100);
+  --color-adminA-200: var(--color-accent-200);
+  --color-adminA-300: var(--color-accent-300);
+  --color-adminA-400: var(--color-accent-400);
+  --color-adminA-500: var(--color-accent-500);
+  --color-adminA-600: var(--color-accent-600);
+  --color-adminA-700: var(--color-accent-700);
+  --color-adminA-800: var(--color-accent-800);
+  --color-adminA-900: var(--color-accent-900);
 
   --color-background-adminPLight: var(--color-adminP-50);
   --color-background-adminPDark: var(--color-adminP-100);

@@ -1,0 +1,36 @@
+/* CRM palette. Default Shidatis colors stay in globals.css */
+
+html[data-brand="crm"] {
+  --color-primary-50: #F9F7FF;
+  --color-primary-100: #E8DFFF;
+  --color-primary-200: #D1BEFF;
+  --color-primary-300: #B99EFF;
+  --color-primary-400: #A27DFF;
+  --color-primary-500: #8B5DFF;
+  --color-primary-600: #6F4ACC;
+  --color-primary-700: #533899;
+  --color-primary-800: #382566;
+  --color-primary-900: #1C1333;
+
+  --color-secondary-50: #F7F5FA;
+  --color-secondary-100: #DDD8EB;
+  --color-secondary-200: #BBB0D7;
+  --color-secondary-300: #9A89C4;
+  --color-secondary-400: #7861B0;
+  --color-secondary-500: #563A9C;
+  --color-secondary-600: #452E7D;
+  --color-secondary-700: #34235E;
+  --color-secondary-800: #22173E;
+  --color-secondary-900: #110C1F;
+
+  --color-accent-50: #FFF8F7;
+  --color-accent-100: #FFE4DE;
+  --color-accent-200: #FFCABD;
+  --color-accent-300: #FFAF9B;
+  --color-accent-400: #FF957A;
+  --color-accent-500: #FF7A59;
+  --color-accent-600: #CC6247;
+  --color-accent-700: #994935;
+  --color-accent-800: #663124;
+  --color-accent-900: #331812;
+}
