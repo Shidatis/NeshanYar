@@ -25,11 +25,12 @@ interface IEmptyStateDefaultProps {
   appearance?: "flat" | "outline" | "shadow";
   backgroundColor?: "white" | "neutral";
   status?: "empty" | "error" | "success";
-  section?:string;
-  button1?:React.ReactNode;
-  button2?:React.ReactNode;
-  title?:string;
-  description?:string;
+  section?: string;
+  button1?: React.ReactNode;
+  button2?: React.ReactNode;
+  title?: string;
+  description?: string;
+  hasLogo?: boolean;
 }
 
 const EmptyStateDefault: React.FC<IEmptyStateDefaultProps> = ({

@@ -11,6 +11,7 @@ export { default as IconArrowLeft } from './src/ArrowLeft';
 export { default as IconArrowRight } from './src/ArrowRight';
 export { default as IconBale } from './src/Bale';
 export { default as IconBell } from './src/Bell';
+export { default as IconCalendar } from './src/Calendar';
 export { default as IconCheck } from './src/Check';
 export { default as IconCheckSquare } from './src/CheckSquare';
 export { default as IconClose } from './src/Close';
@@ -40,6 +41,8 @@ export { default as IconRefresh } from './src/Refresh';
 export { default as IconRubika } from './src/Rubika';
 export { default as IconSettings } from './src/Settings';
 export { default as IconShieldCheck } from './src/ShieldCheck';
+export { default as IconSortFromBottomToTop } from './src/SortFromBottomToTop';
 export { default as IconTelegram } from './src/Telegram';
 export { default as IconTrashBin } from './src/TrashBin';
 export { default as IconUser } from './src/User';
+
