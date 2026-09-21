@@ -4,6 +4,7 @@ import { Group, Label, Text } from "react-aria-components";
 import { cn } from "st/utils/utils";
 import { IFieldFrameProps } from "st/types/elementTypes";
 import { tv } from "tailwind-variants";
+import { IconClose } from "icons";
 
 const InputStyle = tv({
   base: "w-full min-w-0 body-base border bg-surface-defaultWhite  hover:border-border-strong rounded-8r animate-in duration-300 transition-all flex justify-between items-center gap-2x p-8x ",
@@ -126,7 +127,7 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
           {Right}
           {children}
           <div className="gap-1x flex items-center">
-            {/* {hasClear && clearValue && state !== "disabled" && (
+            {hasClear && clearValue && state !== "disabled" && (
               <IconClose
                 className="text-error-400 cursor-pointer"
                 onClick={(e) => {
@@ -134,7 +135,7 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
                   clearValue();
                 }}
               />
-            )} */}
+            )}
             {Left}
           </div>
         </Wrapper>

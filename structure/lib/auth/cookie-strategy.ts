@@ -23,7 +23,9 @@ function redirectToLogin() {
 }
 
 export const cookieStrategy: AuthStrategy = {
-  getRequestAuth({ skipAuth, isExternalUrl }: RequestAuthOptions = {}) {
+  getRequestAuth({ 
+    // skipAuth ,
+     isExternalUrl }: RequestAuthOptions = {}) {
     return {
       headers: {},
       credentials: isExternalUrl ? "same-origin" : "include",

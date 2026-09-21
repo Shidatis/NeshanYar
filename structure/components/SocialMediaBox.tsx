@@ -2,10 +2,10 @@
 
 // import { IconAltDashedArrowDown } from "icons";
 import { useState } from "react";
-import { useFormContext } from "react-hook-form";
+// import { useFormContext } from "react-hook-form";
 import Button from "st/components/Button";
-import FileInput from "st/components/Form/FileUpload/FileInput";
-import ImageDisplay from "st/components/Form/FileUpload/ImageDisplay";
+// import FileInput from "st/components/Form/FileUpload/FileInput";
+// import ImageDisplay from "st/components/Form/FileUpload/ImageDisplay";
 import RField from "st/components/Form/RField";
 import TextInput from "st/components/Form/TextInput";
 import { validators } from "st/constants/validators";

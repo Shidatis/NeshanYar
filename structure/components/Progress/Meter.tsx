@@ -1,5 +1,4 @@
 "use client";
-import { I18nProvider } from "react-aria-components";
 import {
   Meter as AriaMeter,
   Label,
@@ -17,7 +16,10 @@ export function Meter({ label, ...props }: MeterProps) {
       {...props}
       className={cn(props.className, "gap-2x flex w-full flex-col")}
     >
-      {({ percentage, valueText }) => (
+      {({
+        percentage,
+        // valueText
+      }) => (
         <>
           <div className="flex justify-between gap-2">
             {label && <Label>{label}</Label>}
@@ -34,7 +36,7 @@ export function Meter({ label, ...props }: MeterProps) {
           </div>
           <div className="bg-surface-subtle relative  h-2 w-full max-w-full rounded-full outline -outline-offset-1 outline-transparent dark:bg-neutral-700">
             <div
-              className={`absolute top-0 right-0 h-full rounded-full ${getColor(percentage)} forced-colors:bg-[Highlight]`}
+              className={`absolute top-0 right-0 h-full rounded-full ${getColor()} forced-colors:bg-[Highlight]`}
               style={{ width: percentage + "%" }}
             />
           </div>
@@ -44,7 +46,9 @@ export function Meter({ label, ...props }: MeterProps) {
   );
 }
 
-function getColor(percentage: number) {
+function getColor(
+  // percentage: number
+) {
   //   if (percentage < 70) {
   //     return "bg-green-600";
   //   }
