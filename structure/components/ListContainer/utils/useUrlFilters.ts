@@ -63,6 +63,7 @@ export function useUrlFilters({
     });
 
     if (!filtersChanged(filters, next)) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFiltersState(next);
     onChange?.();
     // only react to URL search changes
