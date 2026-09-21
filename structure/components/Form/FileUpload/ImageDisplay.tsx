@@ -10,7 +10,7 @@ import { IconEye } from "icons";
 const ImageDisplay = ({
   hrefs = [],
   handleDelete,
-  label,
+  // label,
   className,
   onReplace,
   acceptedFileTypes = ["image/png", "image/jpeg", "image/webp"],

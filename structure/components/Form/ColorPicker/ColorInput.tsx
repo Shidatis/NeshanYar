@@ -2,7 +2,7 @@ import React from "react";
 
 import FieldFrame from "../FieldFrame";
 import { DefaultFieldProps } from "st/types/elementTypes";
-import { cn } from "st/utils/utils";
+// import { cn } from "st/utils/utils";
 
 import { Input, parseColor } from "react-aria-components";
 import { ColorPicker } from "./model1/ColorPicker";
@@ -20,19 +20,19 @@ const ColorInput: React.FC<IColorInputProps> = ({
   placeholder,
   label,
   Right,
-  Left,
+  // Left,
   state,
   size,
   groupOnClick,
   description,
   errorMessage,
-  className,
+  // className,
   hasSub,
   hasStar,
   hasClear,
-  isDisabled,
+  // isDisabled,
 }) => {
-  const ariaLabel = label?.toString() || placeholder || "color-input";
+  // const ariaLabel = label?.toString() || placeholder || "color-input";
 
   return (
     <div

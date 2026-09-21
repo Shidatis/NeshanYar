@@ -26,7 +26,9 @@ interface ColorSliderProps extends AriaColorSliderProps {
   label?: string;
 }
 
-export function ColorSlider({label, ...props}: ColorSliderProps) {
+export function ColorSlider({
+  // label,
+   ...props}: ColorSliderProps) {
   return (
     <AriaColorSlider
       {...props}

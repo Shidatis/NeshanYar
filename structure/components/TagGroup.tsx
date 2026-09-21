@@ -69,9 +69,9 @@ export interface TagProps extends AriaTagProps {
 }
 
 export function TagGroup<T extends object>({
-  label,
-  description,
-  errorMessage,
+  // label,
+  // description,
+  // errorMessage,
   items,
   children,
   renderEmptyState,
