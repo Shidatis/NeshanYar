@@ -41,7 +41,7 @@ const BrandSwitcher = () => {
         variant={brand === "shidatis" ? "default" : "outlined"}
         onPress={() => select("shidatis")}
       >
-        Shidatis
+        جواد
       </Button>
       <Button
         type="button"
@@ -50,7 +50,7 @@ const BrandSwitcher = () => {
         variant={brand === "crm" ? "default" : "outlined"}
         onPress={() => select("crm")}
       >
-        CRM
+        سینا
       </Button>
     </div>
   );

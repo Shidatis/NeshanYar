@@ -152,7 +152,7 @@ interface IStatusProps {
   icon?: React.ReactNode;
   caption?: string;
 }
-type TabVariants = "filled" | "underlined" | "outlined";
+type TabVariants = "filled" | "underlined" | "outlined" | "segmented";
 type TabSizes = "sm" | "lg";
 type TabShape = "rounded" | "default";
 
@@ -199,6 +199,8 @@ type OtpInputProps = {
   disabled?: boolean;
   name?: string; // برای فرم‌ها
   innerClassName?: string;
+  /** Frame with dashed top border + brand gradient (auth OTP step) */
+  framed?: boolean;
   handleResend: VoidFunction;
 };
 

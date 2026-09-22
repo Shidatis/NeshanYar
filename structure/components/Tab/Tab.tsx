@@ -20,12 +20,13 @@ const tabVariants = tv({
         "text-font-default hover:bg-surface-brandMuted data-[selected=true]:bg-primary-500 data-[selected=true]:text-white",
       outlined:
         "border border-transparent text-font-default hover:border-border-brandSubtle hover:bg-surface-brandSubtle data-[selected=true]:border-borrder-brand data-[selected=true]:bg-surface-brandMuted",
+      segmented:
+        "border border-transparent text-font-default data-[selected=true]:border-border-brand data-[selected=true]:bg-surface-brandMuted",
     },
     shape: {
       rounded: "rounded-full",
       default: "rounded-8r",
     },
-    
   },
   compoundVariants: [
     {
