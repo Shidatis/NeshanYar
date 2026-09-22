@@ -5,11 +5,17 @@ import { OtpCellProps } from "st/types/elementTypes";
 import { tv } from "tailwind-variants";
 
 const otpCellVariants = tv({
-  base: "h-12 w-12 md:h-13 md:w-13 lg:h-12 lg:w-12 rounded border border-border-subtle text-center text-lg disabled:bg-zinc-100 disabled:cursor-not-allowed focus:bg-primary-100/50 focus:outline-none focus:ring-1 focus:ring-primary-400 focus:text-tPrimary regular-md:text-lg cursor-pointer",
+  base: [
+    "size-12 shrink-0 rounded-8r border border-solid text-center body-base text-font-default",
+    "bg-surface-defaultWhite border-border-brandSubtle",
+    "outline-none cursor-pointer transition-colors",
+    "disabled:cursor-not-allowed disabled:opacity-40",
+    "focus:border-border-brand focus:bg-surface-brandSubtle",
+  ].join(" "),
   variants: {
     filled: {
-      true: "bg-surface-secondarySubtle text-font-neutralLight",
-      false: "bg-surface-subtle",
+      true: "border-border-brand",
+      false: "",
     },
   },
   defaultVariants: {
@@ -28,7 +34,6 @@ function OtpCell({
 }: OtpCellProps) {
   const ref = useRef<HTMLInputElement | null>(null);
 
-  // اتصال ref داخلی به ref خارجی
   useEffect(() => {
     inputRef(ref.current);
   }, [inputRef]);
@@ -57,4 +62,5 @@ function OtpCell({
     />
   );
 }
+
 export default OtpCell;

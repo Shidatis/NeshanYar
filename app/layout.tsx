@@ -3,9 +3,10 @@ import "./globals.css";
 import { iransans, shabnam } from "st/constants/fonts";
 import { brandInitScript } from "st/constants/brand";
 import BrandSwitcher from "st/components/BrandSwitcher";
+import Providers from "st/provider/Providers";
 
 export const metadata: Metadata = {
-  title: "shidatis-base app",
+  title: "نشان یار",
 };
 
 export default function RootLayout({
@@ -15,7 +16,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="fa"
       className={`h-full antialiased ${iransans.variable} ${shabnam.variable}`}
       dir="rtl"
       suppressHydrationWarning
@@ -23,9 +24,11 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: brandInitScript }} />
       </head>
-      <body className="flex min-h-full flex-col">
-        {children}
-        <BrandSwitcher />
+      <body className="text-font-default flex min-h-full flex-col">
+        <Providers>
+          {children}
+          <BrandSwitcher />
+        </Providers>
       </body>
     </html>
   );
