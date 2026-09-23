@@ -2,28 +2,34 @@
 
 import { useEffect, useState } from "react";
 import Button from "st/components/Button";
-import { BRAND_KEY } from "st/constants/brand";
+import { BRAND_KEY, type BrandId } from "st/constants/brand";
 
-type Brand = "shidatis" | "crm";
-
-function apply(brand: Brand) {
+function apply(brand: BrandId) {
   document.documentElement.setAttribute("data-brand", brand);
   localStorage.setItem(BRAND_KEY, brand);
+  document.cookie = `${BRAND_KEY}=${brand};path=/;max-age=31536000;SameSite=Lax`;
 }
 
-const BrandSwitcher = () => {
-  const [brand, setBrand] = useState<Brand>("shidatis");
+type BrandSwitcherProps = {
+  initialBrand: BrandId;
+};
+
+const BrandSwitcher = ({ initialBrand }: BrandSwitcherProps) => {
+  const [brand, setBrand] = useState<BrandId>(initialBrand);
 
   useEffect(() => {
     const saved = localStorage.getItem(BRAND_KEY);
-    if (saved === "crm" || saved === "shidatis") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setBrand(saved);
-      apply(saved);
+    if (saved !== "crm" && saved !== "shidatis") return;
+    if (saved === initialBrand) {
+      document.cookie = `${BRAND_KEY}=${saved};path=/;max-age=31536000;SameSite=Lax`;
+      return;
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setBrand(saved);
+    apply(saved);
+  }, [initialBrand]);
 
-  const select = (next: Brand) => {
+  const select = (next: BrandId) => {
     setBrand(next);
     apply(next);
   };

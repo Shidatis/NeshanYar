@@ -1,3 +1,4 @@
+'use client'
 import { IconInfoCircle, IconSettings } from "icons";
 import { Sidebar, SidebarNavItem } from "st/components/Navigation";
 import { adminNavConfig } from "st/constants/Sidebar";
