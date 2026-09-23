@@ -1,0 +1,146 @@
+"use client";
+
+import type { ReactNode } from "react";
+import {
+  GridList,
+  GridListItem,
+  type GridListProps,
+} from "react-aria-components";
+import { cn } from "st/utils/utils";
+import { useBoardColumnDnD } from "./useBoardColumnDnD";
+import type {
+  BoardItemBase,
+  BoardList,
+  RenderBoardItem,
+} from "./types";
+
+export type BoardColumnProps<T extends BoardItemBase> = {
+  list: BoardList<T>;
+  columnId: string;
+  title?: ReactNode;
+  /** Stage number / badge content shown before the title. */
+  index?: ReactNode;
+  /** Overrides the default count text next to the title. */
+  countLabel?: ReactNode;
+  /** Formats the default count when `countLabel` is omitted. */
+  formatCount?: (count: number) => ReactNode;
+  className?: string;
+  headerClassName?: string;
+  listClassName?: string;
+  itemClassName?: string | ((item: T) => string | undefined);
+  /** Full header override (skips default title / index / count). */
+  header?: ReactNode;
+  renderEmptyState?: () => ReactNode;
+  /**
+   * Optional drag handle (must use RAC `Button` with `slot="drag"`).
+   * When omitted, the whole row is draggable (`selectionMode="none"`).
+   */
+  renderDragHandle?: (item: T) => ReactNode;
+  children: RenderBoardItem<T>;
+  getItemLabel?: (item: T) => string;
+  dragType?: string;
+  isDisabled?: boolean;
+  selectionMode?: GridListProps<T>["selectionMode"];
+  "aria-label"?: string;
+};
+
+
+export default function BoardColumn<T extends BoardItemBase>({
+  list,
+  columnId,
+  title,
+  index,
+  countLabel,
+  formatCount,
+  className,
+  headerClassName,
+  listClassName,
+  itemClassName,
+  header,
+  renderEmptyState,
+  renderDragHandle,
+  children,
+  getItemLabel,
+  dragType,
+  isDisabled,
+  selectionMode = "none",
+  "aria-label": ariaLabel,
+}: BoardColumnProps<T>) {
+  const items = list.items.filter((item) => item.columnId === columnId);
+  const dndActive = !isDisabled;
+  const { dragAndDropHooks } = useBoardColumnDnD({
+    list,
+    columnId,
+    dragType,
+    getItemLabel,
+    isDisabled: !dndActive,
+  });
+
+  const resolvedCountLabel =
+    countLabel ??
+    (formatCount ? formatCount(items.length) : items.length);
+
+  return (
+    <section
+      className={cn("flex min-w-0 flex-1 flex-col gap-12x", className)}
+      data-column-id={columnId}
+    >
+      {header ?? (
+        <header
+          className={cn(
+            "flex flex-row items-center justify-between gap-8x",
+            headerClassName,
+          )}
+        >
+          <div className="flex min-w-0 flex-row items-center gap-8x">
+            {index != null ? (
+              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-6r border border-border-brand text-font-brand">
+                {index}
+              </span>
+            ) : null}
+            {title != null ? (
+              <h3 className="heading-b6 truncate text-font-default">{title}</h3>
+            ) : null}
+          </div>
+          <span className="body-base shrink-0 text-font-neutral">
+            {resolvedCountLabel}
+          </span>
+        </header>
+      )}
+
+      <GridList
+        aria-label={ariaLabel ?? (typeof title === "string" ? title : columnId)}
+        items={items}
+        selectionMode={selectionMode}
+        dragAndDropHooks={dndActive ? dragAndDropHooks : undefined}
+        renderEmptyState={renderEmptyState}
+        className={cn(
+          "flex min-h-40 flex-1 flex-col gap-12x overflow-y-auto outline-none drop-target:bg-surface-brandSubtle",
+          listClassName,
+        )}
+      >
+        {(item) => {
+          const label = getItemLabel?.(item) ?? String(item.id);
+          const resolvedItemClassName =
+            typeof itemClassName === "function"
+              ? itemClassName(item)
+              : itemClassName;
+
+          return (
+            <GridListItem
+              id={item.id}
+              textValue={label}
+              className={cn(
+                "outline-none dragging:opacity-50 selected:bg-surface-brandSubtle focus-visible:ring-2 focus-visible:ring-border-brand",
+                resolvedItemClassName,
+              )}
+            >
+              {children(item)}
+              {renderDragHandle?.(item)}
+            </GridListItem>
+          );
+        }}
+      </GridList>
+    </section>
+  );
+}

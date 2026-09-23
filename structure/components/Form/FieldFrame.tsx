@@ -146,7 +146,7 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
               // expose "description", which throws Invalid slot in production.
               <p
                 role="alert"
-                className="field-frame-error caption-sm text-font-error"
+                className="field-frame-error caption-sm text-font-error!"
               >
                 {errorMessage}
               </p>
