@@ -11,7 +11,7 @@ export const tableHeaderStyle = tv({
       primary:
         "bg-surface-default text-font-neutral [&_th]:border-border-brand [&_th:first-child]:rounded-r-8r [&_th:last-child]:rounded-l-8r",
       secondary:
-        "bg-surface-subtle text-font-default [&_th]:border [&_th]:border-border-subtle [&_th:first-child]:rounded-tr-12r [&_th:last-child]:rounded-tl-12r",
+        "bg-surface-brandSubtle text-font-default [&_th]:border [&_th]:border-border-subtle [&_th:first-child]:rounded-tr-12r [&_th:last-child]:rounded-tl-12r",
     },
   },
   defaultVariants: {
@@ -20,7 +20,7 @@ export const tableHeaderStyle = tv({
 });
 
 export const tableHeaderDividerStyle = tv({
-  base: "p-8x border-l text-center",
+  base: "p-8x text-center",
   variants: {
     variant: {
       primary: "border-border-strong",
@@ -104,7 +104,7 @@ export const tableDetailCellStyle = tv({
 });
 
 export const tableBodyDividerStyle = tv({
-  base: "p-8x! border-l transition-[border-color]",
+  base: "p-8x! transition-[border-color]",
   variants: {
     variant: {
       primary: "border-border-strong group-hover:border-border-default",

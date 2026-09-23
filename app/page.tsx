@@ -5,7 +5,7 @@
 export default function Page() {
 
   return (
-    <div className="grid w-full max-w-2xl grid-cols-2 gap-8">
+    <div className="w-full max-w-[1800px] mx-auto">
     </div>
   );
 }
