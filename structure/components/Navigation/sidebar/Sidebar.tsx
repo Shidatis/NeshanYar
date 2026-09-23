@@ -40,7 +40,7 @@ const Sidebar = ({
   return (
     <aside
       className={cn(
-        "flex h-200 flex-col border-e bg-surface-defaultWhite border-border-subtle transition-[width] duration-700 ease-in-out overflow-hidden",
+        "hidden md:flex shrink-0 h-200 flex-col border-e bg-surface-defaultWhite border-border-subtle transition-[width] duration-700 ease-in-out overflow-hidden",
         collapsed ? "w-20" : "w-73",
         className,
       )}

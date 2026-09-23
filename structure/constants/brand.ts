@@ -1,4 +1,9 @@
 export const BRAND_KEY = "neshanyar-brand";
 
-/** Runs before paint so the saved brand applies without a color flash. */
-export const brandInitScript = `try{var b=localStorage.getItem("${BRAND_KEY}");document.documentElement.setAttribute("data-brand",b==="crm"||b==="shidatis"?b:"shidatis")}catch(e){document.documentElement.setAttribute("data-brand","shidatis")}`;
+export type BrandId = "shidatis" | "crm";
+
+export const DEFAULT_BRAND: BrandId = "shidatis";
+
+export function parseBrand(value: string | undefined | null): BrandId {
+  return value === "crm" || value === "shidatis" ? value : DEFAULT_BRAND;
+}
