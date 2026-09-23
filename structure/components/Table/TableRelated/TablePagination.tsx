@@ -71,18 +71,15 @@ const TablePagination = ({
   };
 
   return (
-    <div className={cn("",title && "flex flex-col gap-16x md:flex-row md:items-center md:justify-between")}>
-      {title && <p className="body-base text-font-inverse">{`نمایش ${title}:  ${itemsOnCurrentPage} از ${totalItems}`}</p>}  
+    <div className={cn("",title && "flex flex-col gap-16x md:flex-row md:items-center md:justify-between pt-16x")}>
+      {title && <p className="body-base text-font-default">{`نمایش ${title}:  ${itemsOnCurrentPage} از ${totalItems}`}</p>}  
       <div
       className="flex items-center justify-between gap-48x md:justify-center"
       dir="ltr"
     >
-      <Button variant="default" shape="default" color="ghost" isDisabled={currentPage === 1} onPress={()=>goToPage(currentPage - 1)} iconRight={<IconAltDashedArrowLeft width={24} height={24} />}> صفحه قبل</Button>
-      
-
+      <Button variant="default" shape="default" color="ghost" isDisabled={currentPage === 1} onPress={()=>goToPage(currentPage - 1)} iconRight={<IconAltDashedArrowLeft width={24} height={24} />}>قبلی</Button>
       <span className="gap-8x hidden md:flex">{renderPageNumbers()}</span>
-
-      <Button variant="default" shape="default" color="ghost" isDisabled={currentPage >= totalPages} onPress={()=>goToPage(currentPage + 1)} iconLeft={<IconAltDashedArrowRight width={24} height={24} />}> صفحه بعد</Button>
+      <Button variant="default" shape="default" color="ghost" isDisabled={currentPage >= totalPages} onPress={()=>goToPage(currentPage + 1)} iconLeft={<IconAltDashedArrowRight width={24} height={24} />}>بعدی</Button>
     </div>
     </div>
   );
