@@ -3,6 +3,9 @@ export { default as TableAdapter } from "./TableAdapter";
 export { TableResponsive } from "./MobileTable/TableResponsive";
 export { MobileList, type MobileComponentType } from "./MobileTable/MobileList";
 export { default as MobileCard, MCText } from "./MobileTable/MobileCard";
+export { default as MobileExpandableCard } from "./MobileTable/MobileExpandableCard";
+export { default as MobileConfigCard } from "./MobileTable/MobileConfigCard";
+export { default as MobileFieldGrid } from "./MobileTable/MobileFieldGrid";
 export { LoadMoreTrigger } from "./TableRelated/LoadMoreTrigger";
 export { default as SearchBar } from "./TableRelated/SearchBar";
 export { default as SortToggle } from "./TableRelated/SortToggle";
@@ -13,4 +16,11 @@ export type {
   Column,
   ITableProps,
   TableApi,
+  MobileCardConfig,
+  MobileCustomItem,
+  MobileDividerItem,
+  MobileFieldItem,
+  MobileFieldParams,
+  MobileLayoutItem,
 } from "./types/Table.types";
+export type { IMobileConfigCardProps } from "./MobileTable/MobileConfigCard";

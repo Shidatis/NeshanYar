@@ -1,10 +1,15 @@
 import React, { useMemo } from "react";
 import { MobileList } from "./MobileList";
 import { getNestedValue } from "st/utils/utils";
-import { Breakpoint, ITableProps } from "../types/Table.types";
+import {
+  Breakpoint,
+  ITableProps,
+  MobileCardConfig,
+} from "../types/Table.types";
 import { useBreakpoint } from "../hook/tableHook";
 import { Table } from "../Table";
 import { useListContainer } from "st/components/ListContainer";
+import MobileConfigCard from "./MobileConfigCard";
 
 interface ITableResponsiveProps<T, TActions = unknown> extends Omit<
   ITableProps<T>,
@@ -32,6 +37,9 @@ interface ITableResponsiveProps<T, TActions = unknown> extends Omit<
     } & TActions
   >;
 
+  /** Config-driven mobile card; used when MobileComponent is not provided */
+  mobile?: MobileCardConfig<T>;
+
   mobileActions?: TActions;
   mobileBreakpoints?: Breakpoint[];
 }
@@ -41,6 +49,7 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
   datakey = "data.items",
   totalItemsKey = "data.total",
   MobileComponent,
+  mobile,
   mobileActions,
   mobileBreakpoints = ["xs", "sm"],
   ...props
@@ -95,12 +104,42 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
     }
   };
 
-  if (isMobile && MobileComponent) {
+  const ConfigMobileComponent = useMemo(() => {
+    if (!mobile) return null;
+
+    return function MobileCardFromConfig({
+      item,
+      index,
+      isSelected,
+      onSelectionChange,
+    }: {
+      item: T;
+      index: number;
+      itemActions?: TActions;
+      isSelected?: boolean;
+      onSelectionChange?: (isSelected: boolean) => void;
+    }) {
+      return (
+        <MobileConfigCard
+          item={item}
+          index={index}
+          config={mobile}
+          isSelected={isSelected}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+    };
+  }, [mobile]);
+
+  const ResolvedMobileComponent =
+    MobileComponent ?? ConfigMobileComponent ?? undefined;
+
+  if (isMobile && ResolvedMobileComponent) {
     return (
       <MobileList
         title={title}
         data={extractedData}
-        Component={MobileComponent}
+        Component={ResolvedMobileComponent}
         itemActions={mobileActions}
         isLoading={isLoading}
         isError={isError}

@@ -36,6 +36,55 @@ export interface TableApi<T> {
   deleteRow: (id: string | number) => void;
 }
 
+export type MobileFieldParams<T> = {
+  value: unknown;
+  rowData: T;
+  rowIndex: number;
+};
+
+/** Label ثابت بالا، Value با render اختیاری */
+export type MobileFieldItem<T> = {
+  type?: "field";
+  label: string;
+  field?: keyof T & string;
+  /** 1 = نیم‌عرض، 2 = تمام‌عرض — پیش‌فرض 1 */
+  cols?: 1 | 2;
+  render?: (params: MobileFieldParams<T>) => ReactNode;
+};
+
+export type MobileDividerItem = { type: "divider" };
+
+/** دکمه‌ها، آکاردئون تودرتو، یا هر محتوای سفارشی داخل گرید */
+export type MobileCustomItem<T> = {
+  type: "custom";
+  /** پیش‌فرض 2 (تمام‌عرض) */
+  cols?: 1 | 2;
+  render: (params: { rowData: T; rowIndex: number }) => ReactNode;
+};
+
+export type MobileLayoutItem<T> =
+  | MobileFieldItem<T>
+  | MobileDividerItem
+  | MobileCustomItem<T>;
+
+export type MobileCardConfig<T> = {
+  badge?: string | ((row: T, index: number) => ReactNode);
+  image?: string | ((row: T, index: number) => ReactNode);
+  title: {
+    field?: keyof T & string;
+    render?: (params: MobileFieldParams<T>) => ReactNode;
+  };
+  /** خط دوم کنار عنوان: Label + Value در یک سطر */
+  subtitle?: {
+    label: string;
+    field?: keyof T & string;
+    render?: (params: MobileFieldParams<T>) => ReactNode;
+  };
+  summary?: MobileLayoutItem<T>[];
+  expanded?: MobileLayoutItem<T>[];
+  footer?: (params: { rowData: T; rowIndex: number }) => ReactNode;
+};
+
 export interface ITableProps<T> {
   title?: string;
   columns: Column<T>[];
