@@ -6,16 +6,15 @@ import { cn } from "st/utils/utils";
 import { type TabKey } from "st/constants/tabular";
 import type { NavItemConfig } from "st/constants/Sidebar";
 import Button from "st/components/Button";
+import { useSidebarStore } from "st/store/sidebar";
 import SidebarNavGroup from "./NavGroup";
 import SidebarNavItem from "./NavItem";
 
 type SidebarProps = {
   items: NavItemConfig[];
   selectedKey: TabKey;
-  /** لوگو یا عنوان کنار دکمه‌ی جمع‌شدن (فقط وقتی باز است دیده می‌شود) */
   /** محتوای فوتر؛ collapsed را می‌گیرد تا خودش را جمع کند */
   footer?: (collapsed: boolean) => ReactNode;
-  defaultCollapsed?: boolean;
   className?: string;
 };
 
@@ -23,16 +22,16 @@ const Sidebar = ({
   items,
   selectedKey,
   footer,
-  defaultCollapsed = false,
   className,
 }: SidebarProps) => {
-  const [collapsed, setCollapsed] = useState(defaultCollapsed);
+  const collapsed = useSidebarStore((s) => s.collapsed);
+  const toggleCollapsed = useSidebarStore((s) => s.toggleCollapsed);
   const [fading, setFading] = useState(false);
 
   const toggle = () => {
     setFading(true);
     setTimeout(() => {
-      setCollapsed((c) => !c);
+      toggleCollapsed();
       setFading(false);
     }, 150);
   };
@@ -40,7 +39,7 @@ const Sidebar = ({
   return (
     <aside
       className={cn(
-        "hidden md:flex shrink-0 h-200 flex-col border-e bg-surface-defaultWhite border-border-subtle transition-[width] duration-700 ease-in-out overflow-hidden",
+        "hidden md:flex shrink-0 h-200 flex-col border-e bg-surface-defaultWhite border-border-subtle transition-[width] duration-700 ease-in-out overflow-hidden sticky top-0",
         collapsed ? "w-20" : "w-73",
         className,
       )}
