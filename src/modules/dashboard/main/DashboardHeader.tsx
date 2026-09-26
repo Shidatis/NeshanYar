@@ -11,7 +11,7 @@ const DashboardHeader = () => {
   const description = "این خلاصه وضعیت کسب‌وکار شماست.";
 
   return (
-    <div className="md:p-16x md:gap-16x lg:gap-8x border-border-subtle items-centerjustify-between  flex w-full  flex-col border-b md:flex-row">
+    <div className="md:p-16x md:gap-16x lg:gap-8x border-border-subtle md:bg-white items-centerjustify-between  sticky top-0  z-40 flex w-full flex-col border-b md:flex-row">
       <div className="pt-32x pb-16x px-20x gap-8x bg-surface-brandSubtle flex w-full items-center justify-between md:bg-transparent md:p-0">
         <div className="gap-8x flex items-center">
           <div className="relative  flex h-[48px] w-[48px] rounded-full">

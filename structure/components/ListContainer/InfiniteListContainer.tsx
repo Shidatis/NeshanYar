@@ -10,6 +10,7 @@ import {
 import { InfiniteListContext } from "./context/InfiniteListContext";
 import { getNestedValue } from "st/utils/utils";
 import { useUrlFilters } from "./utils/useUrlFilters";
+import { cleanFilters, filtersChanged } from "./utils/urlFilters";
 
 const InfiniteListContainer = ({
   url,
@@ -33,6 +34,11 @@ const InfiniteListContainer = ({
     keys: urlFilterKeys,
     defaultFilters,
   });
+
+  const hasFilter = useMemo(
+    () => filtersChanged(cleanFilters(filters), cleanFilters(defaultFilters)),
+    [filters, defaultFilters],
+  );
 
   const params = useMemo(
     () => ({
@@ -116,6 +122,7 @@ const InfiniteListContainer = ({
     setFilters,
     setSorting,
     resetFilters,
+    hasFilter,
   };
 
   return (

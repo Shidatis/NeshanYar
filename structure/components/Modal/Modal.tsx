@@ -13,10 +13,12 @@ const overlayStyles = tv({
 });
 
 const modalStyles = tv({
-  base: "bg-surface-defaultWhite rounded-xl md:rounded-2xl shadow-sm outline-none w-full max-w-[90vw] max-h-[90vh] overflow-y-auto overflow-x-hidden",
+  base: "bg-surface-defaultWhite p-32x rounded-xl md:rounded-2xl shadow-sm outline-none w-full max-w-[90vw] max-h-[90vh] overflow-y-auto overflow-x-hidden",
 });
 
-const dialogStyles = tv({ base: "w-full h-fit max-h-full  outline-none" });
+const dialogStyles = tv({
+  base: "w-full h-fit max-h-full flex flex-col gap-24x  outline-none",
+});
 
 const Modal: React.FC<IModalProps> = ({
   dialogClassName,

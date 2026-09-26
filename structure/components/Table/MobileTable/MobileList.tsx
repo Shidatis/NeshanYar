@@ -2,8 +2,9 @@ import React from "react";
 import Spinner from "../../Spinner";
 import { cn } from "st/utils/utils";
 import EmptyStateDefault from "../EmptyStateDefault";
+import TableIllustratedEmpty from "../TableIllustratedEmpty";
 import TablePagination from "../TableRelated/TablePagination";
-// import { IconIcInfoCircle } from "icons";
+import type { TableEmptyStateConfig } from "../types/Table.types";
 
 export type MobileComponentType<T = any, TActions = any> = {
   item: T;
@@ -30,6 +31,10 @@ interface IMobileListProps<
   hasPagination?: boolean;
   className?: string;
   renderEmptyState?: () => React.ReactNode;
+  emptyState?: TableEmptyStateConfig;
+  hasFilter?: boolean;
+  filteredEmptyTitle?: string;
+  filteredEmptyDescription?: string;
   itemActions?: TActions;
   rowKey?: keyof T;
   selectionMode?: "none" | "single" | "multiple";
@@ -51,38 +56,57 @@ export function MobileList<T extends Record<string, any>>({
   hasPagination = true,
   className,
   renderEmptyState,
+  emptyState,
+  hasFilter = false,
+  filteredEmptyTitle = "داده‌ای یافت نشد",
+  filteredEmptyDescription = "با فیلترهای فعلی نتیجه‌ای پیدا نشد.",
   itemActions,
   rowKey = "id" as keyof T,
   selectionMode = "none",
   selectedKeys,
   onSelectionChange,
 }: IMobileListProps<T>) {
-  // const showPagination =
-  //   totalItems && totalItems > pageSize && pageNumber && setPageNumber;
+  const showIllustratedEmpty =
+    !isLoading &&
+    !isError &&
+    data.length === 0 &&
+    !hasFilter &&
+    !!emptyState;
+
+  if (showIllustratedEmpty) {
+    return <TableIllustratedEmpty {...emptyState} className={className} />;
+  }
 
   return (
     <div className={cn("gap-16x flex w-full flex-col", className)}>
-      {/* Loading */}
       {isLoading && (
         <div className="py-3x flex justify-center">
           <Spinner size={100} />
         </div>
       )}
 
-      {/* Error */}
       {isError && !isLoading && (
         <div className="gap-2x py-8x body-base flex h-full w-full flex-col items-center justify-center text-red-500">
-          {/* <IconIcInfoCircle color="" width={36} height={36} /> */}
           {errorMessage ?? "خطایی رخ داده است"}
         </div>
       )}
 
-      {/* Empty */}
       {!isLoading && !isError && data.length === 0 && (
-        <>{renderEmptyState ? renderEmptyState() : <EmptyStateDefault />}</>
+        <>
+          {renderEmptyState ? (
+            renderEmptyState()
+          ) : hasFilter ? (
+            <EmptyStateDefault
+              layout="inline"
+              title={filteredEmptyTitle}
+              description={filteredEmptyDescription}
+            />
+          ) : (
+            <EmptyStateDefault />
+          )}
+        </>
       )}
 
-      {/* Data */}
       {!isLoading &&
         !isError &&
         !!(data.length > 0) &&
@@ -116,7 +140,6 @@ export function MobileList<T extends Record<string, any>>({
           );
         })}
 
-      {/* Pagination */}
       {pageNumber &&
         setPageNumber &&
         !isLoading &&

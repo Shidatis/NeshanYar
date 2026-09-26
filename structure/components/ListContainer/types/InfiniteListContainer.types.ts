@@ -23,6 +23,7 @@ export interface IInfiniteListContextValue extends IInfiniteListState {
   setFilters: (filters: Record<string, any>, type?: "add") => void;
   setSorting: (sortAscending: boolean, sortBy?: string | "reset") => void;
   resetFilters: VoidFunction;
+  hasFilter: boolean;
 }
 
 export interface IInfiniteListContainerProps extends PropsWithChildren {
