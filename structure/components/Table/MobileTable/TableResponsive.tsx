@@ -9,7 +9,11 @@ import {
 import { useBreakpoint } from "../hook/tableHook";
 import { Table } from "../Table";
 import { useListContainer } from "st/components/ListContainer";
+import { useSidebarStore } from "st/store/sidebar";
 import MobileConfigCard from "./MobileConfigCard";
+
+/** Tablet: sidebar open → mobile cards, collapsed → desktop table */
+const TABLET_BREAKPOINTS: Breakpoint[] = ["md"];
 
 interface ITableResponsiveProps<T, TActions = unknown> extends Omit<
   ITableProps<T>,
@@ -55,7 +59,11 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
   ...props
 }: ITableResponsiveProps<T, TActions>) {
   const breakpoint = useBreakpoint();
-  const isMobile = mobileBreakpoints.includes(breakpoint);
+  const sidebarCollapsed = useSidebarStore((s) => s.collapsed);
+
+  const isPhone = mobileBreakpoints.includes(breakpoint);
+  const isTablet = TABLET_BREAKPOINTS.includes(breakpoint);
+  const useMobileLayout = isPhone || (isTablet && !sidebarCollapsed);
 
   const {
     data,
@@ -134,7 +142,7 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
   const ResolvedMobileComponent =
     MobileComponent ?? ConfigMobileComponent ?? undefined;
 
-  if (isMobile && ResolvedMobileComponent) {
+  if (useMobileLayout && ResolvedMobileComponent) {
     return (
       <MobileList
         title={title}
