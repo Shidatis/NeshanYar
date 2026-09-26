@@ -201,7 +201,12 @@ export function Table<T extends Record<string, any>>({
 
   return (
     <>
-      <div className={cn("custom-rac-table overflow-y-auto", className)}>
+      <div
+        className={cn(
+          "custom-rac-table border-border-subtle overflow-hidden rounded-12r border",
+          className,
+        )}
+      >
         <ResizableTableContainer className="h-full max-w-full overflow-x-auto">
           <RacTable
             aria-label="Data table"
@@ -231,12 +236,7 @@ export function Table<T extends Record<string, any>>({
                   maxWidth={col.maxWidth}
                   minWidth={col.minWidth}
                 >
-                  <div
-                    className={cn(
-                      tableHeaderDividerStyle({ variant }),
-                      index === visibleColumns.length - 1 && "border-none",
-                    )}
-                  >
+                  <div className={tableHeaderDividerStyle({ variant })}>
                     {col.renderCol ? (
                       col.renderCol
                     ) : col.hasSort ? (
@@ -280,8 +280,7 @@ export function Table<T extends Record<string, any>>({
               items={dataTable}
               className={cn(
                 tableBodyStyle({ variant }),
-                OtherMode && variant === "primary" ? "h-auto before:h-2" : "",
-                OtherMode && variant === "secondary" ? "h-auto" : "",
+                OtherMode ? "h-auto" : "",
                 tableBodyClassName,
               )}
               renderEmptyState={(props) => {
@@ -357,6 +356,7 @@ export function Table<T extends Record<string, any>>({
                           <div
                             className={tableBodyCellWrapper({
                               hasFullSize: true,
+                              variant,
                             })}
                           >
                             {ActionClmn?.render?.({
@@ -376,6 +376,7 @@ export function Table<T extends Record<string, any>>({
                         const bodyCellContentClassName = cn(
                           tableBodyCellWrapper({
                             hasFullSize: hasFullSize || !!col.className,
+                            variant,
                           }),
                           col.className,
                         );
@@ -393,8 +394,6 @@ export function Table<T extends Record<string, any>>({
                             <div
                               className={cn(
                                 tableBodyDividerStyle({ variant }),
-                                index === visibleColumns.length - 1 &&
-                                  "border-none",
                                 col.hasTruncate && "min-w-0 overflow-hidden",
                               )}
                             >
