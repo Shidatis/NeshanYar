@@ -119,7 +119,8 @@ type KpiCardColor =
   | "info"
   | "success"
   | "warning"
-  | "error";
+  | "error"
+  | "white";
 interface IKpiCardProps {
   className?: string;
   color?: KpiCardColor;
@@ -130,6 +131,8 @@ interface IKpiCardProps {
   cssVars?: CardCssVars;
   onPress?: (e: PressEvent) => void;
   iconLocation?: "title" | "value";
+  variant?: "default" | "outlined" | "shadow";
+  description?: string;
 }
 
 type StatusColor =

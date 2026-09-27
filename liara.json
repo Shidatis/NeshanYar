@@ -1,5 +1,5 @@
 {
-  "app": "app-name",
+  "app": "shidatis-product",
   "port": 3000,
   "build": {
     "location": "iran"
