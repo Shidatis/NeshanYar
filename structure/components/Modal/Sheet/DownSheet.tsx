@@ -19,7 +19,7 @@ const overlayStyles = tv({
   base: "sheet-overlay-down fixed inset-0 z-100 flex items-end justify-center",
 });
 const modalStyles = tv({
-  base: "sheet-down p-24x pb-32x  w-full max-w-[90vw] max-h-[90vh] overflow-y-auto overflow-x-hidden",
+  base: "sheet-down p-16x pb-32x  w-full  max-h-[95vh] overflow-y-auto overflow-x-hidden",
 });
 const dialogStyles = tv({ base: "flex flex-col gap-24x w-full h-full " });
 
