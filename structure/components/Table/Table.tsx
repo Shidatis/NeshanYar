@@ -19,6 +19,7 @@ import { useBreakpoint } from "./hook/tableHook";
 import { Column, ITableProps, Breakpoint } from "./types/Table.types";
 import { cn } from "st/utils/utils";
 import EmptyStateDefault from "./EmptyStateDefault";
+import TableIllustratedEmpty from "./TableIllustratedEmpty";
 import { useMemo, useState } from "react";
 import Spinner from "../Spinner";
 import TablePagination from "./TableRelated/TablePagination";
@@ -77,6 +78,10 @@ export function Table<T extends Record<string, any>>({
   rowKey = "id",
   renderEmptyState,
   hasEmptyLogo = true,
+  emptyState,
+  hasFilter = false,
+  filteredEmptyTitle = "داده‌ای یافت نشد",
+  filteredEmptyDescription = "با فیلترهای فعلی نتیجه‌ای پیدا نشد.",
   className,
   onRowClick,
   api,
@@ -162,6 +167,13 @@ export function Table<T extends Record<string, any>>({
 
   const OtherMode = data.length === 0 || isLoading || isError;
 
+  const showIllustratedEmpty =
+    !isLoading &&
+    !isError &&
+    data.length === 0 &&
+    !hasFilter &&
+    !!emptyState;
+
   const rowHeaderField = visibleColumns.find(
     (col) => col.field !== SELECTION_FIELD,
   )?.field;
@@ -198,6 +210,10 @@ export function Table<T extends Record<string, any>>({
       );
     }
   };
+
+  if (showIllustratedEmpty) {
+    return <TableIllustratedEmpty {...emptyState} />;
+  }
 
   return (
     <>
@@ -303,6 +319,14 @@ export function Table<T extends Record<string, any>>({
 
                 return renderEmptyState ? (
                   renderEmptyState(props)
+                ) : hasFilter ? (
+                  <EmptyStateDefault
+                    layout="inline"
+                    title={filteredEmptyTitle}
+                    description={filteredEmptyDescription}
+                    hasLogo={hasEmptyLogo}
+                    {...props}
+                  />
                 ) : (
                   <EmptyStateDefault hasLogo={hasEmptyLogo} {...props} />
                 );

@@ -85,6 +85,13 @@ export type MobileCardConfig<T> = {
   footer?: (params: { rowData: T; rowIndex: number }) => ReactNode;
 };
 
+export type TableEmptyStateConfig = {
+  illustration?: string | ReactNode;
+  title: string;
+  subtitle?: string;
+  description?: string;
+};
+
 export interface ITableProps<T> {
   title?: string;
   columns: Column<T>[];
@@ -95,6 +102,14 @@ export interface ITableProps<T> {
   className?: string;
   renderEmptyState?: (props: TableBodyRenderProps) => ReactNode;
   hasEmptyLogo?: boolean;
+  /**
+   * When data is empty and `hasFilter` is false, hide the table and show this
+   * illustrated empty state instead.
+   */
+  emptyState?: TableEmptyStateConfig;
+  hasFilter?: boolean;
+  filteredEmptyTitle?: string;
+  filteredEmptyDescription?: string;
   hasDetailRow?: boolean;
   selectionMode?: "none" | "single" | "multiple";
   selectedKeys?: Set<string>;
