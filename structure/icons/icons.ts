@@ -11,6 +11,7 @@ export { default as IconArrowLeft } from './src/ArrowLeft';
 export { default as IconArrowRight } from './src/ArrowRight';
 export { default as IconBale } from './src/Bale';
 export { default as IconBell } from './src/Bell';
+export { default as IconBusinessDeal1 } from './src/BusinessDeal1';
 export { default as IconCalendar } from './src/Calendar';
 export { default as IconCheck } from './src/Check';
 export { default as IconCheckSquare } from './src/CheckSquare';
