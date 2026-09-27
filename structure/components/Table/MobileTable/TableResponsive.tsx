@@ -76,6 +76,7 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
     sortBy,
     sortAscending,
     setSorting,
+    hasFilter,
   } = useListContainer();
 
   const extractedData = useMemo(() => {
@@ -161,6 +162,15 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
         selectionMode={props.selectionMode}
         selectedKeys={mobileSelectedKeys}
         onSelectionChange={handleMobileSelectionChange}
+        emptyState={props.emptyState}
+        hasFilter={hasFilter}
+        filteredEmptyTitle={props.filteredEmptyTitle}
+        filteredEmptyDescription={props.filteredEmptyDescription}
+        renderEmptyState={
+          props.renderEmptyState
+            ? () => props.renderEmptyState!({} as any)
+            : undefined
+        }
       />
     );
   }
@@ -179,6 +189,7 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
       sortBy={sortBy}
       sortAscending={sortAscending}
       setSorting={setSorting}
+      hasFilter={hasFilter}
       {...props}
     />
   );

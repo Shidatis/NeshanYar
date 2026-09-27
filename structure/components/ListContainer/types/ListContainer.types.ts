@@ -27,6 +27,7 @@ export interface IListContextValue extends IListState {
   refetch: () => void;
   isFetched?: boolean;
   hasPagination?: boolean;
+  hasFilter: boolean;
 }
 
 export interface IListContainerProps extends PropsWithChildren {

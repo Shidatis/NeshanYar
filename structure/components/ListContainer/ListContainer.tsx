@@ -8,6 +8,7 @@ import {
 } from "./types/ListContainer.types";
 import { ListContainerContext } from "./context/ListContainerContext";
 import { useUrlFilters } from "./utils/useUrlFilters";
+import { cleanFilters, filtersChanged } from "./utils/urlFilters";
 
 const ListContainer = ({
   url: defaultUrl,
@@ -66,6 +67,11 @@ const ListContainer = ({
     sortBy === defaultSortBy &&
     JSON.stringify(filters) === JSON.stringify(defaultFilters);
 
+  const hasFilter = useMemo(
+    () => filtersChanged(cleanFilters(filters), cleanFilters(defaultFilters)),
+    [filters, defaultFilters],
+  );
+
   const { data, isLoading, isError, refetch, isFetched } = useApiQuery({
     url,
     queryKey,
@@ -114,6 +120,7 @@ const ListContainer = ({
     isError,
     refetch,
     isFetched,
+    hasFilter,
     setUrl,
     setQueryKey,
     setSource,
