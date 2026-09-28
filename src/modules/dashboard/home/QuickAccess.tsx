@@ -1,6 +1,5 @@
 "use client";
 import DashboardCard from "@/components/DashboardCard";
-import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
 import { IconAdd, IconPlay, IconWalletMoney } from "icons";
 import Button from "st/components/Button";
@@ -9,7 +8,6 @@ import { cn } from "st/utils/utils";
 
 const QuickAccess = () => {
   const createCustomerTutorialRef = useModalRef();
-  const createCustomerRef = useModalRef();
 
   return (
     <div className="gap-24x p-24x col-span-2 flex flex-col md:p-0 lg:order-2 lg:col-span-1 lg:h-full">
@@ -111,15 +109,7 @@ const QuickAccess = () => {
           </Button>
         </div>
       </DashboardCard>
-      <AddCustomerTutorialModal
-        ref={createCustomerTutorialRef}
-        onAddCustomer={() => {
-          // alert('x')
-          createCustomerRef.current.open();
-          createCustomerTutorialRef.current.close();
-        }}
-      />
-      <AddCustomerModal ref={createCustomerRef} />
+      <AddCustomerTutorialModal ref={createCustomerTutorialRef} />
     </div>
   );
 };
