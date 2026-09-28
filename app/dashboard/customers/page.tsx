@@ -1,12 +1,17 @@
-"use client";
-import KpiCard from "@/components/KpiCard";
+import Customers from "@/modules/dashboard/customers/Customers";
+import { Metadata } from "next";
+import { ListContainer } from "st/components/ListContainer";
 
-function UserCustomersPage() {
-    return (
-        <div className="p-16x">
-           
-      </div>
-    );
-}
+export const metadata: Metadata = {
+  title: "مشتریان",
+};
 
-export default UserCustomersPage;
+const page = () => {
+  return (
+    <ListContainer url="" queryKey={["dsadas"]}>
+      <Customers />
+    </ListContainer>
+  );
+};
+
+export default page;
