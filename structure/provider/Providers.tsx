@@ -1,5 +1,5 @@
 "use client";
-import { ToastListener } from "st/components/Toast";
+import { MyToastRegion, ToastListener } from "st/components/Toast";
 import AuthProvider from "./AuthProvider";
 import ReactQueryProvider from "./ReactQueryProvider";
 
@@ -13,6 +13,7 @@ export default function Providers({ children }: ProvidersProps) {
       <AuthProvider />
       {children}
       <ToastListener />
+      <MyToastRegion />
     </ReactQueryProvider>
   );
 }

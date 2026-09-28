@@ -46,7 +46,7 @@ const SearchBar: React.FC<ISearchBarProps> = ({
       onChange={handleChange}
       placeholder={searchPlaceHolder}
       className={cn("min-w-[180px] flex-1", className)}
-      Right={<IconMagnifer className="text-font-neutral" />}
+      Right={<IconMagnifer className="text-font-neutral ml-4x" />}
       Left={(clear && innerSearch) ? <IconClose className="text-font-error cursor-pointer" onClick={() => handleChange(undefined)} /> : undefined}
       hasSub={false}
       size="sm"

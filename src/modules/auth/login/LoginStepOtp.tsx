@@ -33,6 +33,7 @@ const LoginStepOtp = ({
             validators.required,
             validators.mobileNumber,
           ])}
+          isDisabled
         />
 
         <div className="gap-8x flex flex-col">
@@ -40,7 +41,7 @@ const LoginStepOtp = ({
             name="otpCode"
             Component={OtpInput}
             label="کد یکبار مصرف"
-            length={4}
+            length={5}
             framed
             handleResend={handleResend}
             validate={validators.required}

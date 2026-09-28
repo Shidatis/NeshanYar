@@ -73,6 +73,7 @@ const EmptyStateDefault: React.FC<IEmptyStateDefaultProps> = ({
     <div
       className={cn(
         emptyStateDefaultVariants({ appearance, backgroundColor }),
+        "animate-in fade-in duration-300",
         className,
       )}
     >

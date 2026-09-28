@@ -1,3 +1,4 @@
+"use client";
 import { createContext, useContext } from "react";
 import { IInfiniteListContextValue } from "../types/InfiniteListContainer.types";
 
@@ -8,7 +9,9 @@ export const InfiniteListContext = createContext<
 export function useInfiniteList() {
   const context = useContext(InfiniteListContext);
   if (!context) {
-    throw new Error("useInfiniteList must be used within InfiniteListContainer");
+    throw new Error(
+      "useInfiniteList must be used within InfiniteListContainer",
+    );
   }
   return context;
 }

@@ -12,9 +12,15 @@ type SidebarNavGroupProps = {
   item: NavItemConfig;
   selectedKey: TabKey;
   collapsed: boolean;
+  onNavigate?: () => void;
 };
 
-const SidebarNavGroup = ({ item, selectedKey, collapsed }: SidebarNavGroupProps) => {
+const SidebarNavGroup = ({
+  item,
+  selectedKey,
+  collapsed,
+  onNavigate,
+}: SidebarNavGroupProps) => {
   const children = item.children ?? [];
   const isActive = children.includes(selectedKey);
   const [override, setOverride] = useState<boolean | undefined>();
@@ -51,6 +57,7 @@ const SidebarNavGroup = ({ item, selectedKey, collapsed }: SidebarNavGroupProps)
           selected={selected}
           collapsed={false}
           level="sub"
+          onNavigate={onNavigate}
         />
       )}
     />

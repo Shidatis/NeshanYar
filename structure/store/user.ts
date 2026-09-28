@@ -109,3 +109,51 @@ export const hydrateTokensFromStorage = () => {
 };
 
 export const isLoggedIn = () => !!useUserStore.getState().user;
+
+function toUser(value: unknown): User | null {
+  if (!value || typeof value !== "object") return null;
+
+  const record = value as Record<string, unknown>;
+  const { id, role } = record;
+  if (
+    (typeof id !== "string" && typeof id !== "number") ||
+    typeof role !== "string"
+  ) {
+    return null;
+  }
+
+  return { id: String(id), role };
+}
+
+function readAuthPayload(payload: unknown): AuthPayload | null {
+  if (!payload || typeof payload !== "object") return null;
+
+  const root = payload as Record<string, unknown>;
+  const source =
+    root.data && typeof root.data === "object"
+      ? (root.data as Record<string, unknown>)
+      : root;
+
+  const user = toUser(source.user) ?? toUser(source);
+  if (!user) return null;
+
+  return {
+    user,
+    accessToken:
+      typeof source.accessToken === "string" ? source.accessToken : undefined,
+    refreshToken:
+      typeof source.refreshToken === "string" ? source.refreshToken : undefined,
+  };
+}
+
+/** Persist a login or register-verify response. Returns null when no user is present. */
+export function applyAuthResponse(
+  payload: unknown,
+  rememberMe = true,
+): User | null {
+  const auth = readAuthPayload(payload);
+  if (!auth) return null;
+
+  useUserStore.getState().setAuth({ ...auth, rememberMe });
+  return auth.user;
+}

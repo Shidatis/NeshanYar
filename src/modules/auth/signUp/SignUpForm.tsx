@@ -53,7 +53,7 @@ const SignUpForm = ({
             ])}
           />
           <RField
-            name="businessName"
+            name="companyName"
             label="نام کسب‌وکار / شرکت"
             Component={TextInput}
             className="flex-1"
@@ -67,7 +67,7 @@ const SignUpForm = ({
             name="otpCode"
             Component={OtpInput}
             label="کد یکبار مصرف"
-            length={4}
+            length={5}
             framed
             handleResend={handleResend}
             validate={validators.required}
@@ -75,7 +75,7 @@ const SignUpForm = ({
         ) : null}
 
         <RField
-          name="acceptTerms"
+          name="acceptedTerms"
           label="با قوانین استفاده و حریم خصوصی موافقم."
           Component={Checkbox}
           validate={validators.required}

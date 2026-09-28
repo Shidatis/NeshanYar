@@ -40,7 +40,7 @@ const Sidebar = ({
     <aside
       className={cn(
         "hidden md:flex shrink-0 h-200 flex-col border-e bg-surface-defaultWhite border-border-subtle transition-[width] duration-700 ease-in-out overflow-hidden sticky top-0",
-        collapsed ? "w-20" : "w-73",
+        collapsed ? "w-20" : "w-68",
         className,
       )}
       data-collapsed={collapsed || undefined}
@@ -53,7 +53,7 @@ const Sidebar = ({
           fading ? "opacity-0" : "opacity-100",
         )}
       >
-        <div className="flex flex-row items-center gap-8x">
+        <div className="flex flex-row items-center gap-4x">
           <h2 className="heading-b2">لوگو</h2>
           <div
             className={cn(

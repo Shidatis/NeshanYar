@@ -31,24 +31,36 @@ export async function refreshAuthUser() {
   }
 }
 
+let bootstrapPromise: Promise<void> | null = null;
+
+function bootstrapAuthSession() {
+  if (bootstrapPromise) return bootstrapPromise;
+
+  const { setUser, clearUser, setAuthStatus } = useUserStore.getState();
+  setAuthStatus("checking");
+
+  bootstrapPromise = getAuthStrategy()
+    .bootstrapSession({
+      meUrl: AUTH_CONFIG.meUrl,
+      setUser,
+      clearUser,
+      setAuthStatus,
+      fetchMe: (url) => api<{ data: User }>(url, { method: "GET" }),
+    })
+    .catch(() => {
+      useUserStore.getState().setAuthStatus("unauthenticated");
+    })
+    .finally(() => {
+      bootstrapPromise = null;
+    });
+
+  return bootstrapPromise;
+}
+
 export default function AuthProvider() {
-  const { setUser, clearUser, setAuthStatus } = useUserStore();
-
   useEffect(() => {
-    setAuthStatus("checking");
-
-    getAuthStrategy()
-      .bootstrapSession({
-        meUrl: AUTH_CONFIG.meUrl,
-        setUser,
-        clearUser,
-        setAuthStatus,
-        fetchMe: (url) => api<{ data: User }>(url, { method: "GET" }),
-      })
-      .catch(() => {
-        setAuthStatus("unauthenticated");
-      });
-  }, [setUser, clearUser, setAuthStatus]);
+    void bootstrapAuthSession();
+  }, []);
 
   return null;
 }

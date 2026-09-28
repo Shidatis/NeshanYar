@@ -82,7 +82,7 @@ const InfoIcon = () => (
 );
 
 const TaskCard = ({ item }: { item: ITaskItem }) => (
-  <div className="gap-12x rounded-12r border-border-subtle bg-surface-defaultWhite p-16x flex w-full flex-col border md:min-w-0 md:flex-1">
+  <div className="gap-12x rounded-12r border-border-subtle bg-surface-defaultWhite p-16x group flex w-full flex-col border md:min-w-0 md:flex-1">
     <div className="flex h-7 w-full items-center justify-start">
       <Badge variant="filled" color={item.badgeColor} size="sm">
         {item.badge}
@@ -102,7 +102,7 @@ const TaskCard = ({ item }: { item: ITaskItem }) => (
         size="md"
         variant="outlined"
         color="primary"
-        className="px-16x flex-1 shrink-0 max-w-sm"
+        className="press-wobble px-16x group-hover:wobble-hor-bottom max-w-sm flex-1 shrink-0"
       >
         {item.secondaryAction}
       </Button>

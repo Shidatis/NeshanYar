@@ -3,11 +3,15 @@
 import LoginStep1 from "@/modules/auth/login/LoginStep1";
 import LoginStepOtp from "@/modules/auth/login/LoginStepOtp";
 import type { ILoginStep, ILoginType } from "@/modules/auth/login/types";
+import { StepTransition } from "@/modules/auth/StepTransition";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import RForm from "st/components/Form/RForm";
 import RSegmentedTabs from "st/components/Tab/RSegmentedTabs";
+import { SendApi } from "st/constants/api";
+import { useApiMutation } from "st/hooks/useApi";
+import { applyAuthResponse } from "st/store/user";
 
 const LoginPage = () => {
   const methods = useForm();
@@ -23,19 +27,53 @@ const LoginPage = () => {
     [methods],
   );
 
+  const { mutate: loginOtp, isPending: isSendingOtp } = useApiMutation({
+    url: SendApi.loginOtp,
+    onSuccess: () => setStep("otp-2"),
+  });
+
+  const { mutate: loginVerify, isPending: isVerifyingOtp } = useApiMutation({
+    url: SendApi.loginVerify,
+    onSuccess: (data) => {
+      applyAuthResponse(data);
+    },
+  });
+
+  const { mutate: loginPassword, isPending: isLoggingInPassword } =
+    useApiMutation({
+      url: SendApi.loginPassword,
+      onSuccess: (data) => {
+        applyAuthResponse(data);
+      },
+    });
+
   const handleResend = useCallback(() => {
-    // OTP resend API will be wired later
-  }, []);
+    loginOtp({
+      phone: methods.getValues("phone"),
+    });
+  }, [loginOtp, methods]);
 
   const handleSubmit = useCallback(
-    (_values: Record<string, unknown>) => {
-      if (step === "step1" && loginType === "otp") {
-        setStep("otp-2");
+    (values: Record<string, unknown>) => {
+      if (step === "otp-2") {
+        loginVerify({
+          phone: values?.phone,
+          code: values?.otpCode,
+        });
         return;
       }
-      // password login / OTP verify APIs will be wired later
+
+      if (loginType === "otp") {
+        loginOtp({ phone: values?.phone });
+        return;
+      }
+
+      loginPassword({
+        phone: values?.phone,
+        password: values?.password,
+      });
     },
-    [loginType, step],
+    [loginOtp, loginPassword, loginType, loginVerify, step],
   );
 
   const renderComponent = useMemo(() => {
@@ -47,12 +85,26 @@ const LoginPage = () => {
             setStep("step1");
             methods.setValue("otpCode", "");
           }}
+          isPendingVerify={isVerifyingOtp || isSendingOtp}
         />
       );
     }
 
-    return <LoginStep1 loginType={loginType} />;
-  }, [handleResend, loginType, methods, step]);
+    return (
+      <LoginStep1
+        loginType={loginType}
+        isPending={isSendingOtp || isLoggingInPassword}
+      />
+    );
+  }, [
+    handleResend,
+    isLoggingInPassword,
+    isSendingOtp,
+    isVerifyingOtp,
+    loginType,
+    methods,
+    step,
+  ]);
 
   return (
     <RForm
@@ -73,7 +125,9 @@ const LoginPage = () => {
           { id: "password", label: "ورود با رمز عبور" },
         ]}
       />
-      {renderComponent}
+      <StepTransition stepKey={`${loginType}-${step}`}>
+        {renderComponent}
+      </StepTransition>
       <Link
         href="/sign-up"
         className="body-Mbase text-center underline-offset-4 hover:underline "

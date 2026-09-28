@@ -15,13 +15,13 @@ const tabVariants = tv({
   variants: {
     variant: {
       underlined:
-        "border-b-2 border-border-subtle text-font-neutral hover:border-black hover:text-font-default data-[selected=true]:border-border-brand data-[selected=true]:text-font-brand",
+        "border-b-2 border-border-subtle text-font-neutral transition-[border-color,color] duration-300 hover:border-black hover:text-font-default data-[selected=true]:border-border-brand data-[selected=true]:text-font-brand",
       filled:
         "text-font-default hover:bg-surface-brandMuted data-[selected=true]:bg-primary-500 data-[selected=true]:text-white",
       outlined:
         "border border-transparent text-font-default hover:border-border-brandSubtle hover:bg-surface-brandSubtle data-[selected=true]:border-borrder-brand data-[selected=true]:bg-surface-brandMuted",
       segmented:
-        "border border-transparent text-font-default data-[selected=true]:border-border-brand data-[selected=true]:bg-surface-brandMuted",
+        "border border-transparent text-font-default transition-[background-color,border-color,color,box-shadow] duration-300 data-[selected=true]:border-border-brand data-[selected=true]:bg-surface-brandMuted data-[selected=true]:shadow-sm",
     },
     shape: {
       rounded: "rounded-full",
@@ -76,7 +76,14 @@ function TabPanel({
   ...props
 }: React.ComponentProps<typeof RACTabPanel>) {
   return (
-    <RACTabPanel className={cn("pt-4 outline-none", className)} {...props} />
+    <RACTabPanel
+      className={cn(
+        "pt-4 outline-none",
+        "entering:animate-in entering:fade-in entering:slide-in-from-bottom-1 entering:duration-300",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 

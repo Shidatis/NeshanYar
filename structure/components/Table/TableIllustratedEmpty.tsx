@@ -55,10 +55,12 @@ const TableIllustratedEmpty: React.FC<ITableIllustratedEmptyProps> = ({
   return (
     <div
       className={cn(
-        "gap-24x flex w-full items-center justify-center",
+        "gap-24x animate-in fade-in flex w-full flex-col items-center justify-center duration-300 sm:flex-row",
         className,
       )}
     >
+      {renderIllustration(illustration)}
+
       <div className="gap-16x text-font-default flex max-w-[700px] flex-col items-start text-start">
         <div className="gap-8x flex flex-col items-start">
           <p className="heading-b5 text-font-default">{title}</p>
@@ -70,7 +72,6 @@ const TableIllustratedEmpty: React.FC<ITableIllustratedEmptyProps> = ({
           <p className="body-base text-font-default w-full">{description}</p>
         ) : null}
       </div>
-      {renderIllustration(illustration)}
     </div>
   );
 };

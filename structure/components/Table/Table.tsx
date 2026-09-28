@@ -223,7 +223,7 @@ export function Table<T extends Record<string, any>>({
           className,
         )}
       >
-        <ResizableTableContainer className="h-full max-w-full overflow-x-auto">
+        <div className="h-full max-w-full overflow-x-auto">
           <RacTable
             aria-label="Data table"
             className={cn(tableStyle())}
@@ -479,7 +479,7 @@ export function Table<T extends Record<string, any>>({
               }}
             </TableBody>
           </RacTable>
-        </ResizableTableContainer>
+        </div>
       </div>
       {pageNumber &&
         setPageNumber &&

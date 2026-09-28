@@ -18,23 +18,27 @@ export type ITab = Record<
 export const AllTab = {
   dashboard: {
     label: "داشبورد",
-    link: "/",
+    link: "/dashboard",
   },
   overview: {
     label: "مشاهده",
-    link: "/",
+    link: "/dashboard",
   },
   analytics: {
     label: "تحلیل",
-    link: "/analytics",
+    link: "/dashboard/analytics",
   },
   settings: {
     label: "تنظیمات",
-    link: "/settings",
+    link: "/dashboard/settings",
   },
   help: {
     label: "راهنما",
-    link: "/help",
+    link: "/dashboard/help",
+  },
+  customers: {
+    label: "مشتریان",
+    link: "/dashboard/customers",
   },
 } satisfies ITab;
 

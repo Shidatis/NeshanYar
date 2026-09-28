@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type CSSProperties } from "react";
 import {
   UNSTABLE_ToastRegion as ToastRegion,
   UNSTABLE_Toast as Toast,
@@ -31,7 +31,7 @@ export interface MyToastContent {
 }
 
 const toastVariants = tv({
-  base: "min-w-[280px] sm:min-w-[400px] gap-2 px-2 py-1 rounded-lg shrink-0 animate-in ease-in-out fade-in slide-in-from-bottom-2 duration-400 text-white forced-colors:outline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2",
+  base: "min-w-[280px] sm:min-w-[400px] gap-2 px-2 py-1 rounded-lg shrink-0 animate-in ease-out fade-in slide-in-from-top-2 duration-300 text-white forced-colors:outline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 [view-transition-name:var(--toast-vt)]",
   variants: {
     variant: {
       info: " border border-border-info text-font-info bg-surface-infoSubtle",
@@ -51,7 +51,15 @@ const toastVariants = tv({
 const toastActionButtonClass =
   "copy-button flex flex-none appearance-none w-8 cursor-pointer h-8 rounded-sm bg-transparent border-none p-0 outline-none hover:bg-white/10 pressed:bg-white/15 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 items-center justify-center [-webkit-tap-highlight-color:transparent]";
 
-export const queue = new ToastQueue<MyToastContent>();
+export const queue = new ToastQueue<MyToastContent>({
+  wrapUpdate(fn) {
+    if (typeof document !== "undefined" && "startViewTransition" in document) {
+      document.startViewTransition(fn);
+    } else {
+      fn();
+    }
+  },
+});
 
 function copyToClipboard(text: string) {
   if (typeof navigator?.clipboard?.writeText === "function") {
@@ -111,9 +119,15 @@ export function MyToastRegion() {
 
 export function ToastComponent(props: ToastProps<MyToastContent>) {
   const variant = props.toast?.content?.variant ?? "info";
+  const toastKey = props.toast?.key ?? "toast";
   return (
     <Toast
       {...props}
+      style={
+        {
+          "--toast-vt": `toast-${toastKey}`,
+        } as CSSProperties
+      }
       className={cn(
         toastVariants({ variant }),
         typeof props.className === "string" ? props.className : undefined,
