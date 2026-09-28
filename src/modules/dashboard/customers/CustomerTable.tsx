@@ -33,7 +33,18 @@ const CustomerTable = () => {
     },
   ];
 
-  return <TableResponsive columns={columns} />;
+  return (
+    <TableResponsive
+      columns={columns}
+      emptyState={{
+        // illustration:
+        title: "مشتری اولت رو ثبت کن!",
+        subtitle: "اطلاعات مشتریانت این بالا اضافه میشه و همیشه در دسترسه.",
+        description:
+          "با ثبت اولین مشتری، می‌تونی فاکتورها، تاریخچه سفارش‌ها و مشخصاتش رو یک‌جا مدیریت کنی.",
+      }}
+    />
+  );
 };
 
 export default CustomerTable;

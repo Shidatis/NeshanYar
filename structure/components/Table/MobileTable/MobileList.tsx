@@ -115,28 +115,33 @@ export function MobileList<T extends Record<string, any>>({
           const isSelected = selectedKeys?.has(key) ?? false;
 
           return (
-            <Component
-              item={item}
-              index={index}
+            <div
               key={key}
-              itemActions={itemActions}
-              isSelected={isSelected}
-              onSelectionChange={
-                selectionMode === "none"
-                  ? undefined
-                  : (checked) => {
-                      const nextKeys =
-                        selectionMode === "single"
-                          ? new Set<string>()
-                          : new Set(selectedKeys);
+              className="animate-in fade-in slide-in-from-bottom-1 duration-300"
+              style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
+            >
+              <Component
+                item={item}
+                index={index}
+                itemActions={itemActions}
+                isSelected={isSelected}
+                onSelectionChange={
+                  selectionMode === "none"
+                    ? undefined
+                    : (checked) => {
+                        const nextKeys =
+                          selectionMode === "single"
+                            ? new Set<string>()
+                            : new Set(selectedKeys);
 
-                      if (checked) nextKeys.add(key);
-                      else nextKeys.delete(key);
+                        if (checked) nextKeys.add(key);
+                        else nextKeys.delete(key);
 
-                      onSelectionChange?.(nextKeys);
-                    }
-              }
-            />
+                        onSelectionChange?.(nextKeys);
+                      }
+                }
+              />
+            </div>
           );
         })}
 

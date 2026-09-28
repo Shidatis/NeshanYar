@@ -38,6 +38,7 @@ const MobileExpandableCard: React.FC<IMobileExpandableCardProps> = ({
     >
       <div
         className={cn(
+          "transition-[border-color] duration-300",
           open && "border-border-subtle border-b border-dashed",
         )}
       >
@@ -47,12 +48,20 @@ const MobileExpandableCard: React.FC<IMobileExpandableCardProps> = ({
 
       <div
         className={cn(
-          "grid transition-[grid-template-rows] duration-500 ease-in-out bg-surface-default",
-          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+          "grid bg-surface-default transition-[grid-template-rows,opacity] duration-300 ease-in-out",
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
         )}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className={detailsClassName}>{details}</div>
+          <div
+            className={cn(
+              "transition-transform duration-300 ease-out",
+              open ? "translate-y-0" : "translate-y-1",
+              detailsClassName,
+            )}
+          >
+            {details}
+          </div>
         </div>
       </div>
 
@@ -63,7 +72,16 @@ const MobileExpandableCard: React.FC<IMobileExpandableCardProps> = ({
           shape="default"
           className="text-font-default w-full rounded-xl border-none px-16x "
           onPress={() => setOpen((prev) => !prev)}
-          iconLeft={open ? <IconAltArrowUp /> : <IconAltArrowDown />}
+          iconLeft={
+            <span
+              className={cn(
+                "inline-flex transition-transform duration-300",
+                open && "rotate-180",
+              )}
+            >
+              <IconAltArrowDown />
+            </span>
+          }
         >
           {open ? closeLabel : openLabel}
         </Button>

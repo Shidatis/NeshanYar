@@ -4,6 +4,7 @@ import ForgetStep1 from "@/modules/auth/forgetPassword/ForgetStep1";
 import ForgetStepOtp from "@/modules/auth/forgetPassword/ForgetStepOtp";
 import ForgetStepPassword from "@/modules/auth/forgetPassword/ForgetStepPassword";
 import type { IForgetStep } from "@/modules/auth/forgetPassword/types";
+import { StepTransition } from "@/modules/auth/StepTransition";
 import { useCallback, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import RForm from "st/components/Form/RForm";
@@ -69,7 +70,7 @@ const ForgetPasswordPage = () => {
         <h5 className="heading-5">فراموشی رمز عبور</h5>
         <p className="body-base">به نشانیار خوش آمدید.</p>
       </div>
-      {renderComponent}
+      <StepTransition stepKey={step}>{renderComponent}</StepTransition>
     </RForm>
   );
 };

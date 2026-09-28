@@ -2,6 +2,7 @@
 
 import SignUpForm from "@/modules/auth/signUp/SignUpForm";
 import type { ISignUpStep } from "@/modules/auth/signUp/types";
+import { StepTransition } from "@/modules/auth/StepTransition";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import RForm from "st/components/Form/RForm";
@@ -76,12 +77,14 @@ const SignUpPage = () => {
         <h5 className="heading-5">ثبت‌نام</h5>
         <p className="body-base">به نشانیار خوش آمدید.</p>
       </div>
-      <SignUpForm
-        step={step}
-        handleResend={handleResend}
-        handleBack={handleBack}
-        isPending={isSendingOtp || isRegistering}
-      />
+      <StepTransition stepKey={step}>
+        <SignUpForm
+          step={step}
+          handleResend={handleResend}
+          handleBack={handleBack}
+          isPending={isSendingOtp || isRegistering}
+        />
+      </StepTransition>
     </RForm>
   );
 };

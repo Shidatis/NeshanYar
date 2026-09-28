@@ -23,7 +23,9 @@ const AddCustomerTutorialModal = ({ ref }: { ref: ModalRefType }) => {
       isOpen={isOpen}
       onOpenChange={(open) => {
         setIsOpen(open);
-        if (!open) setStep("tutorial");
+        if (!open) {
+          setTimeout(() => setStep("tutorial"), 300);
+        }
       }}
       modalName="AddCustomerTutorialModal"
       desktopModalClassName="w-[550px]"

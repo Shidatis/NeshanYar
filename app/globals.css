@@ -16,8 +16,8 @@
   /* =========================
      Breakpoints
   ========================= */
-  --breakpoint-xs: 20rem;
-  /* 320px */
+  --breakpoint-xs: 25rem;
+  /* 400px */
   --breakpoint-sm: 30rem;
   /* 480px */
   --breakpoint-md: 48rem;
@@ -1130,4 +1130,93 @@ h3 {
 
 .ease-linear {
   transition-timing-function: linear;
+}
+
+@-webkit-keyframes wobble-hor-bottom {
+
+  0%,
+  100% {
+    -webkit-transform: translateX(0%);
+    transform: translateX(0%);
+    -webkit-transform-origin: 50% 50%;
+    transform-origin: 50% 50%;
+  }
+
+  15% {
+    -webkit-transform: translateX(-30px) rotate(-2.5deg);
+    transform: translateX(-30px) rotate(-2.5deg);
+  }
+
+  30% {
+    -webkit-transform: translateX(15px) rotate(2.5deg);
+    transform: translateX(15px) rotate(2.5deg);
+  }
+
+  45% {
+    -webkit-transform: translateX(-15px) rotate(-1.5deg);
+    transform: translateX(-15px) rotate(-1.5deg);
+  }
+
+  60% {
+    -webkit-transform: translateX(9px) rotate(1deg);
+    transform: translateX(9px) rotate(1deg);
+  }
+
+  75% {
+    -webkit-transform: translateX(-6px) rotate(-0.5deg);
+    transform: translateX(-6px) rotate(-0.5deg);
+  }
+}
+
+@keyframes wobble-hor-bottom {
+
+  0%,
+  100% {
+    -webkit-transform: translateX(0%);
+    transform: translateX(0%);
+    -webkit-transform-origin: 50% 50%;
+    transform-origin: 50% 50%;
+  }
+
+  15% {
+    -webkit-transform: translateX(-30px) rotate(-2.5deg);
+    transform: translateX(-30px) rotate(-2.5deg);
+  }
+
+  30% {
+    -webkit-transform: translateX(15px) rotate(2.5deg);
+    transform: translateX(15px) rotate(2.5deg);
+  }
+
+  45% {
+    -webkit-transform: translateX(-15px) rotate(-1.5deg);
+    transform: translateX(-15px) rotate(-1.5deg);
+  }
+
+  60% {
+    -webkit-transform: translateX(9px) rotate(1deg);
+    transform: translateX(9px) rotate(1deg);
+  }
+
+  75% {
+    -webkit-transform: translateX(-6px) rotate(-0.5deg);
+    transform: translateX(-6px) rotate(-0.5deg);
+  }
+}
+
+
+@utility wobble-hor-bottom {
+  -webkit-animation: wobble-hor-bottom 0.9s both;
+  animation: wobble-hor-bottom 0.9s both;
+}
+
+@media (hover: none) {
+  .press-wobble:focus {
+    -webkit-animation: wobble-hor-bottom 0.9s both;
+    animation: wobble-hor-bottom 0.9s both;
+  }
+
+  .press-wobble:active {
+    animation: none;
+  }
 }

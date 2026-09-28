@@ -20,7 +20,7 @@ const CustomerFilters = () => {
           placeholder="جستجو براساس مشتری، پروژه یا مسئول پرونده ..."
           className="xl:min-w-[250px] 2xl:min-w-[420px]"
         />
-        <div className="gap-8x flex">
+        <div className="gap-8x flex flex-col sm:flex-row">
           <SortToggle title="تاریخ ثبت‌نام" />
           <SortToggle title="آخرین تعامل" />
         </div>

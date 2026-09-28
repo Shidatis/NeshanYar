@@ -2,7 +2,8 @@
 import Image from "next/image";
 import HamburgerMenu from "./HamburgerMenu";
 import Button from "st/components/Button";
-import { IconBell, IconUser } from "icons";
+import { IconBell } from "icons";
+import AccountMenu from "./AccountMenu";
 
 const DashboardHeader = () => {
   const imageSrc = "/images/Avatar.png";
@@ -35,12 +36,7 @@ const DashboardHeader = () => {
           aria-label="notification"
           shape="rounded"
         />
-        <Button
-          iconLeft={<IconUser />}
-          color="primary"
-          aria-label="profile"
-          shape="rounded"
-        />
+        <AccountMenu />
       </div>
     </div>
   );

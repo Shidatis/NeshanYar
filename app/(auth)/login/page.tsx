@@ -3,6 +3,7 @@
 import LoginStep1 from "@/modules/auth/login/LoginStep1";
 import LoginStepOtp from "@/modules/auth/login/LoginStepOtp";
 import type { ILoginStep, ILoginType } from "@/modules/auth/login/types";
+import { StepTransition } from "@/modules/auth/StepTransition";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -124,7 +125,9 @@ const LoginPage = () => {
           { id: "password", label: "ورود با رمز عبور" },
         ]}
       />
-      {renderComponent}
+      <StepTransition stepKey={`${loginType}-${step}`}>
+        {renderComponent}
+      </StepTransition>
       <Link
         href="/sign-up"
         className="body-Mbase text-center underline-offset-4 hover:underline "
