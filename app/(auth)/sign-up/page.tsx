@@ -5,6 +5,9 @@ import type { ISignUpStep } from "@/modules/auth/signUp/types";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import RForm from "st/components/Form/RForm";
+import { SendApi } from "st/constants/api";
+import { useApiMutation } from "st/hooks/useApi";
+import { applyAuthResponse } from "st/store/user";
 
 const SignUpPage = () => {
   const methods = useForm<any>({
@@ -14,9 +17,28 @@ const SignUpPage = () => {
   });
   const [step, setStep] = useState<ISignUpStep>("step1");
 
+  
+
+  const { mutate: SendingOtp, isPending: isSendingOtp } = useApiMutation({
+    url: SendApi.registerOtp,
+    onSuccess: () => setStep("otp"),
+  });
+  const { mutate: registerVerify, isPending: isRegistering } = useApiMutation({
+    url: SendApi.registerVerify,
+    onSuccess: (data) => {
+      applyAuthResponse(data);
+    },
+  });
+
   const handleResend = useCallback(() => {
-    // OTP resend API will be wired later
-  }, []);
+    const values = methods.getValues();
+    SendingOtp({
+      fullName: values?.fullName,
+      phone: values?.phone,
+      companyName: values?.companyName,
+      acceptTerms: values?.acceptTerms,
+    });
+  }, [methods, SendingOtp]);
 
   const handleBack = useCallback(() => {
     setStep("step1");
@@ -24,14 +46,24 @@ const SignUpPage = () => {
   }, [methods]);
 
   const handleSubmit = useCallback(
-    (_values: Record<string, unknown>) => {
+    (values: Record<string, unknown>) => {
       if (step === "step1") {
-        setStep("otp");
+        SendingOtp({
+          fullName: values?.fullName,
+          phone: values?.phone,
+          companyName: values?.companyName,
+          acceptedTerms: values?.acceptedTerms,
+        });
         return;
       }
-      // sign-up verify API will be wired later
+      if (step === "otp") {
+        registerVerify({
+          phone: values?.phone,
+          code: values?.otpCode,
+        });
+      }
     },
-    [step],
+    [SendingOtp, registerVerify, step],
   );
 
   return (
@@ -48,6 +80,7 @@ const SignUpPage = () => {
         step={step}
         handleResend={handleResend}
         handleBack={handleBack}
+        isPending={isSendingOtp || isRegistering}
       />
     </RForm>
   );
