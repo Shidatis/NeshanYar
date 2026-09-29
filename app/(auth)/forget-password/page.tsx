@@ -5,31 +5,63 @@ import ForgetStepOtp from "@/modules/auth/forgetPassword/ForgetStepOtp";
 import ForgetStepPassword from "@/modules/auth/forgetPassword/ForgetStepPassword";
 import type { IForgetStep } from "@/modules/auth/forgetPassword/types";
 import { StepTransition } from "@/modules/auth/StepTransition";
+import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import RForm from "st/components/Form/RForm";
+import { SendApi } from "st/constants/api";
+import { useApiMutation } from "st/hooks/useApi";
 
 const ForgetPasswordPage = () => {
   const methods = useForm();
+  const router = useRouter();
   const [step, setStep] = useState<IForgetStep>("step1");
 
+  const { mutate: requestOtp, isPending: isRequestingOtp } = useApiMutation({
+    url: SendApi.forgetPasswordOtp,
+    onSuccess: () => setStep("otp"),
+  });
+
+  const { mutate: verifyOtp, isPending: isVerifyingOtp } = useApiMutation({
+    url: SendApi.verifyPasswordOtp,
+    onSuccess: () => setStep("password"),
+  });
+
+  const { mutate: resetPassword, isPending: isResetting } = useApiMutation({
+    url: SendApi.resetForgetPassword,
+    onSuccess: () => router.push("/login"),
+    successMessage: "رمز عبور با موفقیت تغییر کرد",
+  });
+
   const handleResend = useCallback(() => {
-    // OTP resend API will be wired later
-  }, []);
+    requestOtp({
+      phone: methods.getValues("phone"),
+    });
+  }, [methods, requestOtp]);
 
   const handleSubmit = useCallback(
-    (_values: any) => {
+    (values: Record<string, unknown>) => {
       if (step === "step1") {
-        setStep("otp");
+        requestOtp({
+          phone: values?.phone,
+        });
         return;
       }
+
       if (step === "otp") {
-        setStep("password");
+        verifyOtp({
+          phone: values?.phone,
+          code: values?.otpCode,
+        });
         return;
       }
-      // reset password API will be wired later
+
+      resetPassword({
+        newPassword: values?.password,
+        confirmPassword: values?.rePassword,
+      });
     },
-    [step],
+    [requestOtp, resetPassword, step, verifyOtp],
   );
 
   const renderComponent = useMemo(() => {
@@ -41,6 +73,7 @@ const ForgetPasswordPage = () => {
             setStep("step1");
             methods.setValue("otpCode", "");
           }}
+          isPending={isRequestingOtp || isVerifyingOtp}
         />
       );
     }
@@ -53,12 +86,20 @@ const ForgetPasswordPage = () => {
             methods.setValue("password", "");
             methods.setValue("rePassword", "");
           }}
+          isPending={isResetting}
         />
       );
     }
 
-    return <ForgetStep1 />;
-  }, [handleResend, methods, step]);
+    return <ForgetStep1 isPending={isRequestingOtp} />;
+  }, [
+    handleResend,
+    isRequestingOtp,
+    isResetting,
+    isVerifyingOtp,
+    methods,
+    step,
+  ]);
 
   return (
     <RForm

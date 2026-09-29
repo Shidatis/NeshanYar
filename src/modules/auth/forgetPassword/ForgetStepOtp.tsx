@@ -20,7 +20,7 @@ const ForgetStepOtp = ({
         name="otpCode"
         Component={OtpInput}
         label="کد یکبار مصرف"
-        length={4}
+        length={5}
         framed
         handleResend={handleResend}
         validate={validators.required}
