@@ -99,7 +99,7 @@ const RUnderlineTabs: React.FC<IRUnderlineTabs> = ({
     <Tabs
       selectedKey={currentKey}
       onSelectionChange={onSelectionChange}
-      className={cn("w-full", className)}
+      className={cn("w-full min-w-0 max-w-full", className)}
     >
       <div
         ref={listRef}

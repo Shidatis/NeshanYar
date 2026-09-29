@@ -180,6 +180,7 @@ export default function ListBoxPopup({
         {...overlayProps}
         {...positionProps}
         ref={ref}
+        {...(portal ? { "data-react-aria-top-layer": true } : null)}
         style={{ ...positionProps.style, minWidth: width }}
         onWheel={(e) => e.stopPropagation()}
         className={`
