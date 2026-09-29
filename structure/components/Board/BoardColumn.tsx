@@ -8,11 +8,7 @@ import {
 } from "react-aria-components";
 import { cn } from "st/utils/utils";
 import { useBoardColumnDnD } from "./useBoardColumnDnD";
-import type {
-  BoardItemBase,
-  BoardList,
-  RenderBoardItem,
-} from "./types";
+import type { BoardItemBase, BoardList, RenderBoardItem } from "./types";
 
 export type BoardColumnProps<T extends BoardItemBase> = {
   list: BoardList<T>;
@@ -43,7 +39,6 @@ export type BoardColumnProps<T extends BoardItemBase> = {
   selectionMode?: GridListProps<T>["selectionMode"];
   "aria-label"?: string;
 };
-
 
 export default function BoardColumn<T extends BoardItemBase>({
   list,
@@ -77,32 +72,31 @@ export default function BoardColumn<T extends BoardItemBase>({
   });
 
   const resolvedCountLabel =
-    countLabel ??
-    (formatCount ? formatCount(items.length) : items.length);
+    countLabel ?? (formatCount ? formatCount(items.length) : items.length);
 
   return (
     <section
-      className={cn("flex min-w-0 flex-1 flex-col gap-12x", className)}
+      className={cn("gap-12x flex min-w-0 flex-1 flex-col", className)}
       data-column-id={columnId}
     >
       {header ?? (
         <header
           className={cn(
-            "flex flex-row items-center justify-between gap-8x",
+            "gap-8x border-border-brandSubtle flex flex-row items-center justify-between  border-b",
             headerClassName,
           )}
         >
-          <div className="flex min-w-0 flex-row items-center gap-8x">
+          <div className="gap-8x flex min-w-0 flex-row items-center">
             {index != null ? (
-              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-6r border border-border-brand text-font-brand">
+              <span className="border-border-brand bg-primary-50 text-font-brand rounded-6r inline-flex size-8 shrink-0 items-center justify-center border text-sm font-medium">
                 {index}
               </span>
             ) : null}
             {title != null ? (
-              <h3 className="heading-b6 truncate text-font-default">{title}</h3>
+              <h3 className="heading-b6 text-font-default truncate">{title}</h3>
             ) : null}
           </div>
-          <span className="body-base shrink-0 text-font-neutral">
+          <span className="body-base text-font-neutral shrink-0">
             {resolvedCountLabel}
           </span>
         </header>
@@ -115,7 +109,7 @@ export default function BoardColumn<T extends BoardItemBase>({
         dragAndDropHooks={dndActive ? dragAndDropHooks : undefined}
         renderEmptyState={renderEmptyState}
         className={cn(
-          "flex min-h-40 flex-1 flex-col gap-12x overflow-y-auto outline-none drop-target:bg-surface-brandSubtle",
+          "gap-12x drop-target:bg-surface-brandSubtle flex min-h-40 flex-1 flex-col overflow-y-auto outline-none",
           listClassName,
         )}
       >
@@ -131,7 +125,7 @@ export default function BoardColumn<T extends BoardItemBase>({
               id={item.id}
               textValue={label}
               className={cn(
-                "outline-none dragging:opacity-50 selected:bg-surface-brandSubtle focus-visible:ring-2 focus-visible:ring-border-brand",
+                "dragging:opacity-50 selected:bg-surface-brandSubtle focus-visible:ring-border-brand outline-none focus-visible:ring-2",
                 resolvedItemClassName,
               )}
             >
