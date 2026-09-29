@@ -1,8 +1,21 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-// import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import dynamic from "next/dynamic";
 import { PropsWithChildren, useState } from "react";
+
+const isReactQueryDevtoolsEnabled =
+  process.env.NEXT_PUBLIC_REACT_QUERY_DEVTOOLS === "true";
+
+const ReactQueryDevtools = isReactQueryDevtoolsEnabled
+  ? dynamic(
+      () =>
+        import("@tanstack/react-query-devtools").then(
+          (mod) => mod.ReactQueryDevtools,
+        ),
+      { ssr: false },
+    )
+  : null;
 
 const ReactQueryProvider = ({ children }: PropsWithChildren) => {
   const [queryClient] = useState(
@@ -22,7 +35,9 @@ const ReactQueryProvider = ({ children }: PropsWithChildren) => {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      {/* {process.env.NODE_ENV === "development" && <ReactQueryDevtools initialIsOpen={false} />} */}
+      {ReactQueryDevtools ? (
+        <ReactQueryDevtools initialIsOpen={false} />
+      ) : null}
     </QueryClientProvider>
   );
 };

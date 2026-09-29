@@ -39,30 +39,37 @@ const Sidebar = ({
   return (
     <aside
       className={cn(
-        "hidden md:flex shrink-0 h-200 flex-col border-e bg-surface-defaultWhite border-border-subtle transition-[width] duration-700 ease-in-out overflow-hidden sticky top-0",
-        collapsed ? "w-20" : "w-68",
+        "border-border-subtle bg-surface-defaultWhite sticky top-0 hidden h-200 shrink-0 flex-col overflow-hidden border-e transition-[width] duration-700 ease-in-out md:flex",
+        collapsed ? "w-20" : "w-56 lg:w-68",
         className,
       )}
       data-collapsed={collapsed || undefined}
     >
       <header
         className={cn(
-          "flex shrink-0 items-center gap-16x overflow-hidden border-b border-dashed border-border-subtle px-16x pb-20x pt-32x",
+          "border-border-subtle flex shrink-0 items-center overflow-hidden border-b border-dashed",
+          "gap-8x px-12x pt-20x pb-16x lg:gap-12x lg:px-16x lg:pt-32x lg:pb-20x",
           "transition-opacity duration-300 ease-in-out",
           collapsed ? "flex-col justify-center" : "flex-row justify-between",
           fading ? "opacity-0" : "opacity-100",
         )}
       >
-        <div className="flex flex-row items-center gap-4x">
-          <h2 className="heading-b2">لوگو</h2>
+        <div className="gap-4x flex min-w-0 flex-row items-center">
+          <h2 className="heading-b4 lg:heading-b2 shrink-0">لوگو</h2>
           <div
             className={cn(
-              "flex flex-col gap-2x overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-900 ease-in-out",
-              collapsed ? "max-w-0 opacity-0" : "max-w-48 opacity-100",
+              "gap-2x flex flex-col overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-900 ease-in-out",
+              collapsed
+                ? "max-w-0 opacity-0"
+                : "max-w-32 opacity-100 lg:max-w-48",
             )}
           >
-            <h6 className="heading-b6 text-font-default">عنوان برند</h6>
-            <p className="body-xs text-font-default!">مسیر روشن کسب و کار شما</p>
+            <h6 className="heading-b6 text-font-default truncate">
+              عنوان برند
+            </h6>
+            <p className="body-xs text-font-default! truncate">
+              مسیر روشن کسب و کار شما
+            </p>
           </div>
         </div>
         <Button
@@ -74,12 +81,19 @@ const Sidebar = ({
         />
       </header>
 
-      <nav aria-label="ناوبری" className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
-        <ul className="flex flex-col gap-12x p-16x">
+      <nav
+        aria-label="ناوبری"
+        className="no-scrollbar min-h-0 flex-1 overflow-y-auto"
+      >
+        <ul className="gap-12x p-12x lg:p-16x flex flex-col">
           {items.map((item) => (
             <li key={item.key}>
               {item.children?.length ? (
-                <SidebarNavGroup item={item} selectedKey={selectedKey} collapsed={collapsed} />
+                <SidebarNavGroup
+                  item={item}
+                  selectedKey={selectedKey}
+                  collapsed={collapsed}
+                />
               ) : (
                 <SidebarNavItem
                   itemKey={item.key}

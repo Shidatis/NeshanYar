@@ -10,15 +10,15 @@ export const metadata: Metadata = {
 const layout = ({ children }: PropsWithChildren) => {
   return (
     <>
-      {/* <AuthGuard> */}
-      <div className="flex">
-        <DashboardSidebar />
-        <div className="flex w-full flex-col">
-          <DashboardHeader />
-          <div className="md:p-16x">{children}</div>
+      <AuthGuard>
+        <div className="flex min-h-screen">
+          <DashboardSidebar />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <DashboardHeader />
+            <div className="min-w-0 md:p-16x">{children}</div>
+          </div>
         </div>
-      </div>
-      {/* </AuthGuard> */}
+      </AuthGuard>
     </>
   );
 };

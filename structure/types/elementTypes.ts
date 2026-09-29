@@ -155,7 +155,7 @@ interface IStatusProps {
   icon?: React.ReactNode;
   caption?: string;
 }
-type TabVariants = "filled" | "underlined" | "outlined" | "segmented";
+type TabVariants = "filled" | "underlined" | "outlined" | "segmented" | "underlineBar";
 type TabSizes = "sm" | "lg";
 type TabShape = "rounded" | "default";
 

@@ -4,6 +4,9 @@ export const SendApi = {
   loginOtp: "/auth/login/otp",
   loginVerify: "/auth/login/verify",
   loginPassword: "/auth/login/password",
+  forgetPasswordOtp: "/auth/password/forgot/otp",
+  verifyPasswordOtp: "/auth/password/forgot/verify",
+  resetForgetPassword: "/auth/password/forgot/reset",
   logout: "/auth/logout",
 } as const;
 
