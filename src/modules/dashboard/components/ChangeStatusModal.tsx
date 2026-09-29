@@ -32,6 +32,7 @@ const ChangeStatusModal = ({
 
   useEffect(() => {
     if (!isOpen) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelected(current ? toOption(current) : null);
   }, [isOpen, currentColumnId, current]);
 

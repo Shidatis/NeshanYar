@@ -5,7 +5,7 @@ import {
   TableBody,
   Row,
   Cell,
-  ResizableTableContainer,
+  // ResizableTableContainer,
   Selection,
 } from "react-aria-components";
 import {

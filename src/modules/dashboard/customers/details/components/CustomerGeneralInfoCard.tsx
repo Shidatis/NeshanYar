@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { IconBillList } from "icons";
 import Button from "st/components/Button";
@@ -192,12 +192,14 @@ const CustomerGeneralInfoCard = () => {
     setIsEditing(false);
   };
 
+  const dd = useMemo(() => methods.watch(), [methods]);
+
   return (
     <RForm methods={methods} onSubmit={handleSave} className="w-full">
       <DetailCard
         title="اطلاعات عمومی"
         icon={<IconBillList />}
-        data={isEditing ? methods.watch() : customer}
+        data={isEditing ? dd : customer}
         fields={fields}
         isEditing={isEditing}
         viewFooter={
