@@ -1,5 +1,4 @@
 import React from "react";
-import Badge from "st/components/Badge";
 import { SearchBar, SortToggle } from "st/components/Table";
 import Tag from "st/components/Tag";
 
