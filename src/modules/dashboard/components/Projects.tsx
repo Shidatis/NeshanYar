@@ -31,7 +31,7 @@ const ProjectsCard = ({
   onManage,
 }: ProjectsCardProps) => {
   return (
-    <div className="gap-12x border-border-subtle hover:border-border-brandSubtle rounded-6r p-12x flex flex-col border bg-white transition-all duration-400 ease-in-out">
+    <div className="gap-12x hover:border-border-brandSubtle rounded-6r p-12x flex flex-col border border-transparent bg-white transition-all duration-400 ease-in-out">
       <div className="gap-12x border-border-subtle pb-12x flex flex-col border-b">
         <div className="gap-8x flex items-center justify-between">
           <h6 className="heading-b6 text-font-default">{title}</h6>

@@ -99,7 +99,7 @@ const RUnderlineTabs: React.FC<IRUnderlineTabs> = ({
     <Tabs
       selectedKey={currentKey}
       onSelectionChange={onSelectionChange}
-      className={cn("w-full min-w-0 max-w-full", className)}
+      className={cn("w-full max-w-full min-w-0", className)}
     >
       <div
         ref={listRef}
@@ -127,7 +127,7 @@ const RUnderlineTabs: React.FC<IRUnderlineTabs> = ({
           className={cn(
             "bg-border-brand pointer-events-none absolute bottom-0 z-[1] h-[2.5px]",
             canSlide &&
-              "transition-[left,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+              "transition-[left,width] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           )}
           style={{ left: indicator.left, width: indicator.width }}
         />

@@ -8,7 +8,7 @@ import TodayWork from "./TodayWork";
 
 const UserDashboard = () => {
   return (
-    <div className="md:gap-16x grid grid-cols-1 items-stretch md:grid-cols-2">
+    <div className="dashboard-grid md:gap-16x grid grid-cols-1 items-stretch md:grid-cols-2">
       <TodayWork state="hasData" />
       <Overview state="hasData" />
       <QuickAccess />
