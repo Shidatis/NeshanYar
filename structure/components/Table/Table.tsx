@@ -15,13 +15,13 @@ import {
   SELECTION_FIELD,
   valueConvertor,
 } from "./utils/tableUtils";
-import { useBreakpoint } from "./hook/tableHook";
+import { useBreakpoint, useDeferredLoading } from "./hook/tableHook";
 import { Column, ITableProps, Breakpoint } from "./types/Table.types";
 import { cn } from "st/utils/utils";
 import EmptyStateDefault from "./EmptyStateDefault";
 import TableIllustratedEmpty from "./TableIllustratedEmpty";
+import { TableSkeleton } from "./TableSkeleton";
 import { useMemo, useState } from "react";
-import Spinner from "../Spinner";
 import TablePagination from "./TableRelated/TablePagination";
 import TruncateWithTooltip from "st/components/TruncateWithTooltip";
 import {
@@ -173,6 +173,8 @@ export function Table<T extends Record<string, any>>({
     data.length === 0 &&
     !hasFilter &&
     !!emptyState;
+  const awaitingFirstResult = !!isLoading && data.length === 0;
+  const showSkeleton = useDeferredLoading(awaitingFirstResult);
 
   const rowHeaderField = visibleColumns.find(
     (col) => col.field !== SELECTION_FIELD,
@@ -211,8 +213,16 @@ export function Table<T extends Record<string, any>>({
     }
   };
 
+  if (awaitingFirstResult && !showSkeleton) {
+    return <div className="min-h-48" aria-busy aria-label="در حال بارگذاری" />;
+  }
+
   if (showIllustratedEmpty) {
-    return <TableIllustratedEmpty {...emptyState} />;
+    return (
+      <div className="animate-in fade-in duration-300">
+        <TableIllustratedEmpty {...emptyState} />
+      </div>
+    );
   }
 
   return (
@@ -301,11 +311,8 @@ export function Table<T extends Record<string, any>>({
               )}
               renderEmptyState={(props) => {
                 if (isLoading) {
-                  return (
-                    <div className="py-8x flex h-full w-full items-center justify-center">
-                      <Spinner size={100} />
-                    </div>
-                  );
+                  if (!showSkeleton && data.length === 0) return null;
+                  return <TableSkeleton columns={visibleColumns.length} />;
                 }
 
                 if (isError) {

@@ -1,6 +1,25 @@
 import { useEffect, useState } from "react";
 import { Breakpoint } from "../types/Table.types";
 
+const SKELETON_DELAY_MS = 180;
+
+/** Skeleton only after loading has lasted past a short delay. Fast empty responses skip it. */
+export function useDeferredLoading(isLoading?: boolean, delay = SKELETON_DELAY_MS) {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setReady(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setReady(true), delay);
+    return () => window.clearTimeout(timer);
+  }, [isLoading, delay]);
+
+  return !!isLoading && ready;
+}
+
 export function useBreakpoint(): Breakpoint {
   const get = () => {
     if (typeof window === "undefined") return "md";

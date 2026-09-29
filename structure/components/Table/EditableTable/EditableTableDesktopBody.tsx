@@ -5,7 +5,8 @@ import { useEditableTable } from "./EditableContext";
 import ViewRow from "./ViewRow";
 import { TableGridBody, TableGridEmptyRow } from "../shared/TableGrid";
 import EmptyStateDefault from "../EmptyStateDefault";
-import Spinner from "../../Spinner";
+import { TableSkeleton } from "../TableSkeleton";
+import { useDeferredLoading } from "../hook/tableHook";
 
 interface EditableTableDesktopBodyProps<T extends Record<string, any>> {
   rows: T[];
@@ -30,15 +31,20 @@ export function EditableTableDesktopBody<T extends Record<string, any>>({
 }: EditableTableDesktopBodyProps<T>) {
   const { columns, columnGroups, isEditing, mode } = useEditableTable<T>();
   const colSpan = Math.max(columns.length, 1);
+  const awaitingFirstResult = !!isLoading && rows.length === 0;
+  const showSkeleton = useDeferredLoading(awaitingFirstResult);
   const isEmpty = !isLoading && !isError && rows.length === 0;
 
   return (
     <TableGridBody isEmpty={isEmpty}>
-      {isLoading && (
+      {awaitingFirstResult && !showSkeleton && (
         <TableGridEmptyRow colSpan={colSpan}>
-          <div className="py-8x flex w-full items-center justify-center">
-            <Spinner size={100} />
-          </div>
+          <div className="min-h-48" aria-busy />
+        </TableGridEmptyRow>
+      )}
+      {showSkeleton && (
+        <TableGridEmptyRow colSpan={colSpan}>
+          <TableSkeleton columns={colSpan} className="px-0" />
         </TableGridEmptyRow>
       )}
 

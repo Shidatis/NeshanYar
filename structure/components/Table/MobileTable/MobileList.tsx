@@ -1,8 +1,9 @@
 import React from "react";
-import Spinner from "../../Spinner";
 import { cn } from "st/utils/utils";
 import EmptyStateDefault from "../EmptyStateDefault";
 import TableIllustratedEmpty from "../TableIllustratedEmpty";
+import { TableCardSkeleton } from "../TableSkeleton";
+import { useDeferredLoading } from "../hook/tableHook";
 import TablePagination from "../TableRelated/TablePagination";
 import type { TableEmptyStateConfig } from "../types/Table.types";
 
@@ -66,6 +67,8 @@ export function MobileList<T extends Record<string, any>>({
   selectedKeys,
   onSelectionChange,
 }: IMobileListProps<T>) {
+  const awaitingFirstResult = !!isLoading && data.length === 0;
+  const showSkeleton = useDeferredLoading(awaitingFirstResult);
   const showIllustratedEmpty =
     !isLoading &&
     !isError &&
@@ -73,17 +76,21 @@ export function MobileList<T extends Record<string, any>>({
     !hasFilter &&
     !!emptyState;
 
+  if (awaitingFirstResult && !showSkeleton) {
+    return <div className="min-h-48" aria-busy aria-label="در حال بارگذاری" />;
+  }
+
   if (showIllustratedEmpty) {
-    return <TableIllustratedEmpty {...emptyState} className={className} />;
+    return (
+      <div className="animate-in fade-in duration-300">
+        <TableIllustratedEmpty {...emptyState} className={className} />
+      </div>
+    );
   }
 
   return (
     <div className={cn("gap-16x flex w-full flex-col", className)}>
-      {isLoading && (
-        <div className="py-3x flex justify-center">
-          <Spinner size={100} />
-        </div>
-      )}
+      {showSkeleton && <TableCardSkeleton />}
 
       {isError && !isLoading && (
         <div className="gap-2x py-8x body-base flex h-full w-full flex-col items-center justify-center text-red-500">
