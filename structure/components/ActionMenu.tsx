@@ -17,7 +17,7 @@ export type ActionMenuItem = {
   onAction?: () => void;
 };
 
-type ActionMenuProps = {
+export type ActionMenuProps = {
   trigger: ReactElement;
   items: ActionMenuItem[];
   ariaLabel: string;
