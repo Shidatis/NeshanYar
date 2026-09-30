@@ -30,6 +30,7 @@ interface IMobileListProps<
   setPageNumber?: (page: number) => void;
   pageSize?: number;
   hasPagination?: boolean;
+  paginationPlacement?: "pinned" | "inline";
   className?: string;
   renderEmptyState?: () => React.ReactNode;
   emptyState?: TableEmptyStateConfig;
@@ -55,6 +56,7 @@ export function MobileList<T extends Record<string, any>>({
   setPageNumber,
   pageSize = 10,
   hasPagination = true,
+  paginationPlacement = "pinned",
   className,
   renderEmptyState,
   emptyState,
@@ -90,67 +92,69 @@ export function MobileList<T extends Record<string, any>>({
 
   return (
     <div className={cn("gap-16x flex w-full flex-col", className)}>
-      {showSkeleton && <TableCardSkeleton />}
+      <div className="gap-16x flex flex-col">
+        {showSkeleton && <TableCardSkeleton />}
 
-      {isError && !isLoading && (
-        <div className="gap-2x py-8x body-base flex h-full w-full flex-col items-center justify-center text-red-500">
-          {errorMessage ?? "خطایی رخ داده است"}
-        </div>
-      )}
+        {isError && !isLoading && (
+          <div className="gap-2x py-8x body-base flex h-full w-full flex-col items-center justify-center text-red-500">
+            {errorMessage ?? "خطایی رخ داده است"}
+          </div>
+        )}
 
-      {!isLoading && !isError && data.length === 0 && (
-        <>
-          {renderEmptyState ? (
-            renderEmptyState()
-          ) : hasFilter ? (
-            <EmptyStateDefault
-              layout="inline"
-              title={filteredEmptyTitle}
-              description={filteredEmptyDescription}
-            />
-          ) : (
-            <EmptyStateDefault />
-          )}
-        </>
-      )}
-
-      {!isLoading &&
-        !isError &&
-        !!(data.length > 0) &&
-        data.map((item, index) => {
-          const key = String(item[rowKey]);
-          const isSelected = selectedKeys?.has(key) ?? false;
-
-          return (
-            <div
-              key={key}
-              className="animate-in fade-in slide-in-from-bottom-1 duration-300"
-              style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
-            >
-              <Component
-                item={item}
-                index={index}
-                itemActions={itemActions}
-                isSelected={isSelected}
-                onSelectionChange={
-                  selectionMode === "none"
-                    ? undefined
-                    : (checked) => {
-                        const nextKeys =
-                          selectionMode === "single"
-                            ? new Set<string>()
-                            : new Set(selectedKeys);
-
-                        if (checked) nextKeys.add(key);
-                        else nextKeys.delete(key);
-
-                        onSelectionChange?.(nextKeys);
-                      }
-                }
+        {!isLoading && !isError && data.length === 0 && (
+          <>
+            {renderEmptyState ? (
+              renderEmptyState()
+            ) : hasFilter ? (
+              <EmptyStateDefault
+                layout="inline"
+                title={filteredEmptyTitle}
+                description={filteredEmptyDescription}
               />
-            </div>
-          );
-        })}
+            ) : (
+              <EmptyStateDefault />
+            )}
+          </>
+        )}
+
+        {!isLoading &&
+          !isError &&
+          !!(data.length > 0) &&
+          data.map((item, index) => {
+            const key = String(item[rowKey]);
+            const isSelected = selectedKeys?.has(key) ?? false;
+
+            return (
+              <div
+                key={key}
+                className="animate-in fade-in slide-in-from-bottom-1 duration-300"
+                style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
+              >
+                <Component
+                  item={item}
+                  index={index}
+                  itemActions={itemActions}
+                  isSelected={isSelected}
+                  onSelectionChange={
+                    selectionMode === "none"
+                      ? undefined
+                      : (checked) => {
+                          const nextKeys =
+                            selectionMode === "single"
+                              ? new Set<string>()
+                              : new Set(selectedKeys);
+
+                          if (checked) nextKeys.add(key);
+                          else nextKeys.delete(key);
+
+                          onSelectionChange?.(nextKeys);
+                        }
+                  }
+                />
+              </div>
+            );
+          })}
+      </div>
 
       {pageNumber &&
         setPageNumber &&
@@ -163,6 +167,7 @@ export function MobileList<T extends Record<string, any>>({
             currentPage={pageNumber!}
             itemsPerPage={pageSize}
             onPageChange={setPageNumber!}
+            placement={paginationPlacement}
           />
         )}
     </div>

@@ -1,6 +1,6 @@
 "use client";
 import { ReactNode, useState } from "react";
-import { IconAltArrowDown, IconAltArrowUp } from "icons";
+import { IconAltArrowDown } from "icons";
 import Button from "st/components/Button";
 import { cn } from "st/utils/utils";
 import MobileCard from "./MobileCard";

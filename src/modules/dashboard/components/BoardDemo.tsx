@@ -15,6 +15,7 @@ import ProjectsCard from "./Projects";
 import ChangeStatusModal from "./ChangeStatusModal";
 import { ConfirmationModal } from "st/components/Modal";
 import { useModalRef } from "st/hooks/ModalRef";
+import Button from "st/components/Button";
 
 type OpportunityItem = BoardItemBase & {
   title: string;
@@ -227,9 +228,12 @@ export default function BoardDemo() {
 
   return (
     <div className="gap-16x flex flex-col">
+      <Button color="secondary" className="lg:w-fit">
+        مشاهده فرصت‌های از دست رفته
+      </Button>
       <Board
         aria-label="بورد فرصت‌ها"
-        className="gap-16x body-base min-w-0 w-full flex-col items-stretch lg:min-h-[70vh] lg:flex-row lg:overflow-x-auto"
+        className="gap-16x body-base w-full min-w-0 flex-col items-stretch lg:min-h-[70vh] lg:flex-row lg:overflow-x-auto"
       >
         {COLUMNS.map((column) => (
           <BoardColumn
@@ -240,7 +244,7 @@ export default function BoardDemo() {
             title={column.title}
             formatCount={(count) => `${e2p(String(count))} فرصت`}
             getItemLabel={(item) => item.title}
-            className="border-border-subtle rounded-12r bg-surface-default p-16x w-full min-w-0 max-w-full border lg:min-w-72 lg:flex-1 lg:max-w-none lg:border-0 lg:shadow-sm"
+            className="border-border-subtle rounded-12r bg-surface-default p-16x w-full max-w-full min-w-0 border lg:max-w-none lg:min-w-72 lg:flex-1 lg:border-0 lg:shadow-sm"
             headerClassName="pb-12x"
             listClassName="min-h-56 gap-12x drop-target:bg-surface-brandSubtle lg:min-h-80 lg:rounded-8r lg:bg-surface-default lg:p-8x"
             itemClassName="rounded-6r"

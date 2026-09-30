@@ -97,6 +97,7 @@ export function Table<T extends Record<string, any>>({
   pageNumber,
   setPageNumber,
   hasPagination,
+  paginationPlacement = "pinned",
   pageSize = 10,
   sortBy,
   sortAscending = false,
@@ -226,14 +227,13 @@ export function Table<T extends Record<string, any>>({
   }
 
   return (
-    <>
+    <div className={cn("flex flex-col", className)}>
       <div
         className={cn(
           "custom-rac-table border-border-subtle overflow-hidden rounded-12r border",
-          className,
         )}
       >
-        <div className="h-full max-w-full overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <RacTable
             aria-label="Data table"
             className={cn(tableStyle())}
@@ -495,12 +495,13 @@ export function Table<T extends Record<string, any>>({
         hasPagination && (
           <TablePagination
             title={title}
-            totalItems={totalItems}
+            totalItems={totalItems ?? 0}
             onPageChange={setPageNumber}
             currentPage={pageNumber}
             itemsPerPage={pageSize}
+            placement={paginationPlacement}
           />
         )}
-    </>
+    </div>
   );
 }

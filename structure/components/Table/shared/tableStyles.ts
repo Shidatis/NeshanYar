@@ -20,7 +20,7 @@ export const tableHeaderStyle = tv({
 });
 
 export const tableHeaderDividerStyle = tv({
-  base: "body-base p-8x text-start",
+  base: "heading-6 px-8x py-16x text-start",
   variants: {
     variant: {
       primary: "",
@@ -33,7 +33,7 @@ export const tableHeaderDividerStyle = tv({
 });
 
 export const tableHeaderCellStyle = tv({
-  base: "body-base text-font-default",
+  base: "heading-6 text-font-default",
   variants: {
     hasSort: {
       true: "justify-between items-center",

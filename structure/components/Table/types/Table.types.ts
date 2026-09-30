@@ -124,6 +124,7 @@ export interface ITableProps<T> {
   pageNumber?: number;
   setPageNumber?: (page: number) => void;
   hasPagination?: boolean;
+  paginationPlacement?: "pinned" | "inline";
   sortBy?: string;
   sortAscending?: boolean;
   setSorting?: (sortAscending: boolean, sortBy?: string) => void;

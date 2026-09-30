@@ -36,6 +36,7 @@ const CustomerTable = () => {
   return (
     <TableResponsive
       columns={columns}
+      className="min-h-0 flex-1"
       emptyState={{
         // illustration:
         title: "مشتری اولت رو ثبت کن!",

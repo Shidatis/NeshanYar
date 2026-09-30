@@ -1,6 +1,6 @@
 "use client";
 
-import { IconAdd, IconArrowLeft, IconTrashBin } from "icons";
+import { IconArrowLeft, IconTrashBin } from "icons";
 import Button from "st/components/Button";
 import { ConfirmationModal } from "st/components/Modal";
 import { useModalRef } from "st/hooks/ModalRef";
@@ -9,6 +9,9 @@ import CustomerGeneralInfoCard from "./components/CustomerGeneralInfoCard";
 import CustomerFinancialSummaryCard from "./components/CustomerFinancialSummaryCard";
 import AddSaleChance from "./components/AddSaleChance";
 import BoardDemo from "@/modules/dashboard/components/BoardDemo";
+import Link from "next/link";
+import { AllTab } from "st/constants/tabular";
+import CustomerOrders from "./components/CustomerOrders";
 
 const CustomerDetail = () => {
   const companyName = "فن پردازان داده گستران";
@@ -18,7 +21,7 @@ const CustomerDetail = () => {
 
   return (
     <>
-      <div className="p-16x gap-8x flex shadow-md sm:hidden">
+      <div className="px-16x gap-8x flex shadow-md sm:hidden">
         <Button
           color="error"
           variant="outlined"
@@ -29,14 +32,16 @@ const CustomerDetail = () => {
         </Button>
         <AddSaleChance />
       </div>
-      <div className="p-16x gap-32x flex flex-col">
-        <Button
-          color="ghost"
-          iconLeft={<IconArrowLeft />}
-          className="w-full sm:hidden"
-        >
-          بازگشت به لیست مشتریان
-        </Button>
+      <div className="px-16x gap-32x flex flex-col">
+        <Link href={AllTab.customers.link}>
+          <Button
+            color="ghost"
+            iconLeft={<IconArrowLeft />}
+            className="w-full sm:hidden"
+          >
+            بازگشت به لیست مشتریان
+          </Button>
+        </Link>
 
         <div className="gap-16x flex flex-col justify-between lg:flex-row">
           <div className="gap-8x flex flex-col">
@@ -55,9 +60,11 @@ const CustomerDetail = () => {
               حذف مشتری
             </Button>
             <AddSaleChance />
-            <Button color="ghost" iconLeft={<IconArrowLeft />}>
-              بازگشت به لیست مشتریان
-            </Button>
+            <Link href={AllTab.customers.link}>
+              <Button color="ghost" iconLeft={<IconArrowLeft />}>
+                بازگشت به لیست مشتریان
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
@@ -76,7 +83,7 @@ const CustomerDetail = () => {
             ),
           },
           { id: "sales", label: "فرصت‌های فروش", render: <BoardDemo /> },
-          { id: "orders", label: "سفارشات" },
+          { id: "orders", label: "سفارشات", render: <CustomerOrders /> },
           { id: "designVersion", label: "نسخه‌های طراحی‌ها" },
           { id: "loans", label: "وام‌ها" },
           { id: "fiscal", label: "مالی" },
