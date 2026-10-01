@@ -8,8 +8,12 @@ import { cn } from "st/utils/utils";
 import MobileCard from "./MobileCard";
 import MobileFieldGrid from "./MobileFieldGrid";
 import SelectionCheckbox from "../TableRelated/SelectionCheckbox";
-import { getValue } from "../utils/tableUtils";
-import { MobileCardConfig, MobileFieldParams } from "../types/Table.types";
+import { getValue, valueConvertor } from "../utils/tableUtils";
+import {
+  MobileCardConfig,
+  MobileFieldParams,
+  ValueFormatOptions,
+} from "../types/Table.types";
 
 export interface IMobileConfigCardProps<T extends Record<string, any>> {
   item: T;
@@ -38,9 +42,13 @@ function resolveFieldValue<T>(
   render: ((params: MobileFieldParams<T>) => ReactNode) | undefined,
   rowData: T,
   rowIndex: number,
+  format?: ValueFormatOptions,
 ): ReactNode {
   const value = getValue(rowData, field);
   if (render) return render({ value, rowData, rowIndex });
+  if (format?.hasDateFormatter || format?.hasSeparator || format?.hasTime) {
+    return valueConvertor(value, format);
+  }
   if (value == null || value === "") return null;
   return String(value);
 }
@@ -94,6 +102,7 @@ function MobileConfigCard<T extends Record<string, any>>({
     config.title.render,
     item,
     index,
+    config.title,
   );
 
   const subtitleValue = config.subtitle
@@ -102,6 +111,7 @@ function MobileConfigCard<T extends Record<string, any>>({
         config.subtitle.render,
         item,
         index,
+        config.subtitle,
       )
     : null;
 

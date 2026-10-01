@@ -3,7 +3,13 @@ import { TableBodyRenderProps } from "react-aria-components";
 
 export type Breakpoint = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
 
-export interface Column<T> {
+export type ValueFormatOptions = {
+  hasDateFormatter?: boolean;
+  hasTime?: boolean;
+  hasSeparator?: boolean;
+};
+
+export interface Column<T> extends ValueFormatOptions {
   title?: string;
   field: string;
   width?: number;
@@ -15,9 +21,6 @@ export interface Column<T> {
   };
   className?: string;
   headerClassName?: string;
-  hasDateFormatter?: boolean;
-  hasTime?: boolean;
-  hasSeparator?: boolean;
   hasFullSize?: boolean;
   hasTruncate?: boolean;
   hasSort?: boolean;
@@ -43,7 +46,7 @@ export type MobileFieldParams<T> = {
 };
 
 /** Label ثابت بالا، Value با render اختیاری */
-export type MobileFieldItem<T> = {
+export type MobileFieldItem<T> = ValueFormatOptions & {
   type?: "field";
   label: string;
   field?: keyof T & string;
@@ -70,12 +73,12 @@ export type MobileLayoutItem<T> =
 export type MobileCardConfig<T> = {
   badge?: string | ((row: T, index: number) => ReactNode);
   image?: string | ((row: T, index: number) => ReactNode);
-  title: {
+  title: ValueFormatOptions & {
     field?: keyof T & string;
     render?: (params: MobileFieldParams<T>) => ReactNode;
   };
   /** خط دوم کنار عنوان: Label + Value در یک سطر */
-  subtitle?: {
+  subtitle?: ValueFormatOptions & {
     label: string;
     field?: keyof T & string;
     render?: (params: MobileFieldParams<T>) => ReactNode;

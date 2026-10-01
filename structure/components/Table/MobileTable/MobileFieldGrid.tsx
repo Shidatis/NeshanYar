@@ -1,7 +1,7 @@
 "use client";
 import { ReactNode } from "react";
 import { cn } from "st/utils/utils";
-import { getValue } from "../utils/tableUtils";
+import { getValue, valueConvertor } from "../utils/tableUtils";
 import {
   MobileCustomItem,
   MobileFieldItem,
@@ -36,12 +36,20 @@ function FieldCell<T>({
 }) {
   const value = getValue(rowData, item.field);
   const cols = item.cols ?? 1;
+  const hasFormat =
+    item.hasDateFormatter || item.hasSeparator || item.hasTime;
 
   const content: ReactNode = item.render
     ? item.render({ value, rowData, rowIndex })
-    : value == null || value === ""
-      ? "—"
-      : String(value);
+    : hasFormat
+      ? valueConvertor(value, {
+          hasDateFormatter: item.hasDateFormatter,
+          hasSeparator: item.hasSeparator,
+          hasTime: item.hasTime,
+        })
+      : value == null || value === ""
+        ? "—"
+        : String(value);
 
   return (
     <div
