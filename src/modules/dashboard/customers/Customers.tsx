@@ -18,15 +18,15 @@ const Customers = () => {
   const customerRef = useModalRef();
   return (
     <>
+      <div className="gap-8x p-16x  sticky top-0 z-10 flex bg-white shadow sm:hidden">
+        <Button variant="outlined" className="w-full">
+          ارسال پیامک گروهی
+        </Button>
+        <Button onPress={() => customerRef.current.open()} className="w-full">
+          افزودن مشتری جدید
+        </Button>
+      </div>
       <div className="gap-16x p-16x grid">
-        <div className="gap-8x sticky top-0 z-10 flex bg-white shadow sm:hidden">
-          <Button variant="outlined" className="w-full">
-            ارسال پیامک گروهی
-          </Button>
-          <Button onPress={() => customerRef.current.open()} className="w-full">
-            افزودن مشتری جدید
-          </Button>
-        </div>
         <div className="gap-16x flex flex-col justify-between lg:flex-row xl:items-center">
           <div className="gap-8x flex flex-col">
             <div className="gap-8x flex items-center">
@@ -38,10 +38,16 @@ const Customers = () => {
             </p>
           </div>
           <div className="gap-8x sm:gap-16x grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
-            <Button iconLeft={<IconImport className="shrink-0" />} color="ghost">
+            <Button
+              iconLeft={<IconImport className="shrink-0" />}
+              color="ghost"
+            >
               بارگذاری اکسل
             </Button>
-            <Button iconLeft={<IconExport className="shrink-0" />} color="ghost">
+            <Button
+              iconLeft={<IconExport className="shrink-0" />}
+              color="ghost"
+            >
               دانلود لیست مشتریان
             </Button>
             <Button

@@ -9,6 +9,7 @@ import Modal from "./Modal";
 export type ConfirmationModalRef = {
   open: () => void;
   close: () => void;
+  payload?: any;
 };
 
 interface IConfirmationModalProps {
@@ -18,6 +19,7 @@ interface IConfirmationModalProps {
   confirmButtonText: string;
   cancelButtonText?: string;
   modalClassName?: string;
+  isSubmiting?: boolean;
 }
 
 const ConfirmationModal = forwardRef<
@@ -32,6 +34,7 @@ const ConfirmationModal = forwardRef<
       confirmButtonText,
       cancelButtonText = "لغو و بازگشت",
       modalClassName,
+      isSubmiting,
     },
     ref,
   ) => {
@@ -39,7 +42,6 @@ const ConfirmationModal = forwardRef<
 
     const onConfirm = () => {
       handleSubmit?.();
-      close();
     };
 
     return (
@@ -68,7 +70,12 @@ const ConfirmationModal = forwardRef<
           >
             {cancelButtonText}
           </Button>
-          <Button color="error" onPress={onConfirm} className="flex-1">
+          <Button
+            color="error"
+            onPress={onConfirm}
+            className="flex-1"
+            isPending={isSubmiting}
+          >
             {confirmButtonText}
           </Button>
         </div>

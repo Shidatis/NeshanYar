@@ -66,7 +66,7 @@ function renderImage(content: ReactNode): ReactNode {
   if (isValidElement(content)) return content;
   if (typeof content === "string") {
     return (
-      <div className="relative h-[100px] w-full overflow-hidden rounded-6r">
+      <div className="rounded-6r relative h-[100px] w-full overflow-hidden">
         <Image src={content} alt="" fill className="object-cover" />
       </div>
     );
@@ -111,19 +111,23 @@ function MobileConfigCard<T extends Record<string, any>>({
   return (
     <MobileCard
       className={cn(
-        "border-border-subtle bg-surface-defaultWhite overflow-hidden rounded-16r border p-0",
+        "border-border-subtle bg-surface-defaultWhite rounded-16r overflow-hidden border p-0",
         className,
       )}
     >
-      {(badgeNode || imageNode || titleNode || subtitleValue || showCheckbox) && (
-        <div className="border-border-subtle flex flex-col gap-16x border-b border-dashed p-16x">
+      {(badgeNode ||
+        imageNode ||
+        titleNode ||
+        subtitleValue ||
+        showCheckbox) && (
+        <div className="border-border-subtle bg-surface-brandSubtle gap-16x p-16x flex flex-col border-b border-dashed">
           {badgeNode}
           {(imageNode || titleNode || subtitleValue || showCheckbox) && (
-            <div className="flex flex-col gap-8x">
+            <div className="gap-8x flex flex-col">
               {imageNode}
               {(titleNode || subtitleValue || showCheckbox) && (
-                <div className="flex items-center gap-16x">
-                  <div className="flex min-w-0 flex-1 flex-col gap-2x">
+                <div className="gap-16x  flex items-center">
+                  <div className="gap-2x flex min-w-0 flex-1 flex-col">
                     {titleNode != null && (
                       <span className="body-base text-font-default truncate">
                         {titleNode}
@@ -168,7 +172,7 @@ function MobileConfigCard<T extends Record<string, any>>({
           )}
         >
           <div className="min-h-0 overflow-hidden">
-            <div className="border-border-default bg-surface-default flex flex-col gap-16x border-t border-dashed p-16x">
+            <div className="border-border-default bg-surface-default gap-16x p-16x flex flex-col border-t border-dashed">
               {!!config.expanded?.length && (
                 <MobileFieldGrid
                   items={config.expanded}
@@ -184,12 +188,12 @@ function MobileConfigCard<T extends Record<string, any>>({
       )}
 
       {hasExpanded && (
-        <div className="border-border-subtle flex flex-col border-t border-dashed p-16x">
+        <div className="border-border-subtle p-16x flex flex-col border-t border-dashed">
           <Button
             variant="default"
             color="ghost"
             shape="default"
-            className="bg-surface-subtle text-font-default w-full rounded-8r border-none px-16x"
+            className="bg-surface-subtle text-font-default rounded-8r px-16x w-full border-none"
             onPress={() => setOpen((prev) => !prev)}
             iconLeft={open ? <IconAltArrowUp /> : <IconAltArrowDown />}
           >
