@@ -23,6 +23,7 @@ import {
 import { ColumnGroup, ShellColumn } from "../EditableTable/types";
 import { resolveColumnGroup, buildGroupHeaderSpans } from "./columnGroupUtils";
 import { humanize } from "../utils/tableUtils";
+import "../table-columns.css";
 
 interface TableGridProps extends PropsWithChildren {
   className?: string;

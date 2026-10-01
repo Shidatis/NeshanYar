@@ -45,4 +45,8 @@ export const GetApi = {
     url: "/customers/summary",
     key: ["/customers/summary"],
   },
+  customer: {
+    url: (id: number | string) => `/customers/${id}`,
+    key: (id: number | string) => [`/customers/${id}`] as const,
+  },
 } as const satisfies Record<string, GetApiItem>;

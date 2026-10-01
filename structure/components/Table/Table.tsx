@@ -5,10 +5,11 @@ import {
   TableBody,
   Row,
   Cell,
-  // ResizableTableContainer,
+  ResizableTableContainer,
   Selection,
 } from "react-aria-components";
 import {
+  columnSizeStyle,
   createSelectionColumn,
   getValue,
   humanize,
@@ -38,6 +39,7 @@ import {
   getTruncateWrapperClassName,
   getTruncateInnerWrapperClassName,
 } from "./shared/tableStyles";
+import "./table-columns.css";
 // import { IconIcInfoCircle, IconIcSortFromTopToBottom } from "icons";
 
 const DETAIL_ROW_SUFFIX = "-detail";
@@ -233,7 +235,7 @@ export function Table<T extends Record<string, any>>({
           "custom-rac-table border-border-subtle overflow-hidden rounded-12r border",
         )}
       >
-        <div className="max-w-full overflow-x-auto">
+        <ResizableTableContainer className="max-w-full overflow-x-auto">
           <RacTable
             aria-label="Data table"
             className={cn(tableStyle())}
@@ -261,6 +263,12 @@ export function Table<T extends Record<string, any>>({
                   width={col.width}
                   maxWidth={col.maxWidth}
                   minWidth={col.minWidth}
+                  style={columnSizeStyle(col)}
+                  data-col-sized={
+                    col.width != null ||
+                    col.minWidth != null ||
+                    col.maxWidth != null
+                  }
                 >
                   <div className={tableHeaderDividerStyle({ variant })}>
                     {col.renderCol ? (
@@ -415,6 +423,12 @@ export function Table<T extends Record<string, any>>({
                         return (
                           <Cell
                             key={col.field + index}
+                            style={columnSizeStyle(col)}
+                            data-col-sized={
+                              col.width != null ||
+                              col.minWidth != null ||
+                              col.maxWidth != null
+                            }
                             className={cn(
                               tableBodyCellStyle({ variant }),
                               tableBodyCellClassName,
@@ -486,7 +500,7 @@ export function Table<T extends Record<string, any>>({
               }}
             </TableBody>
           </RacTable>
-        </div>
+        </ResizableTableContainer>
       </div>
       {pageNumber &&
         setPageNumber &&

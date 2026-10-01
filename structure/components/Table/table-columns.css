@@ -1,0 +1,5 @@
+.custom-rac-table :is(th, td)[data-col-sized="true"] {
+  width: var(--col-w) !important;
+  min-width: var(--col-min, var(--col-w)) !important;
+  max-width: var(--col-max, var(--col-w)) !important;
+}

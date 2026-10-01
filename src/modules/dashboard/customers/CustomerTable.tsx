@@ -9,7 +9,6 @@ import { GetApi, SendApi } from "st/constants/api";
 import { AllTab } from "st/constants/tabular";
 import { useApiMutation } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
-import { toJalali } from "st/utils/utils";
 
 type CustomerRow = {
   id: string;
@@ -25,8 +24,6 @@ type CustomerRow = {
 
 const projectCountLabel = (row: CustomerRow) =>
   `${formatNumber(row.projectCount ?? 0)} / ${formatNumber(row.salesOpportunityCount ?? 0)}`;
-
-const formatDate = (value?: string | null) => (value ? toJalali(value) : "---");
 
 const CustomerTable = () => {
   const router = useRouter();
@@ -86,7 +83,6 @@ const CustomerTable = () => {
     {
       field: "jobCategory.label",
       title: "شغل",
-      maxWidth: 150,
       responsive: {
         hideBelow: "lg",
       },
@@ -102,6 +98,7 @@ const CustomerTable = () => {
       field: "ac",
       title: "عملیات",
       hasFullSize: true,
+      width: 120,
       render: ({ rowData }) => (
         <TableMenuAction
           items={[
@@ -146,7 +143,7 @@ const CustomerTable = () => {
         label: "تاریخ ثبت‌نام",
         field: "createdAt",
         cols: 2,
-        render: ({ value }) => formatDate(value as string | null | undefined),
+        hasDateFormatter: true,
       },
     ],
     expanded: [
@@ -154,7 +151,7 @@ const CustomerTable = () => {
         label: "آخرین تعامل",
         field: "lastInteractionAt",
         cols: 2,
-        render: ({ value }) => formatDate(value as string | null | undefined),
+        hasDateFormatter: true,
       },
       {
         type: "divider",

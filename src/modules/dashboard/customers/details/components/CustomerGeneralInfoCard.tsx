@@ -1,74 +1,138 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { IconBillList } from "icons";
+import { PERSON_TYPE_ITEMS } from "@/constants/constants";
+import DetailCard, {
+  DetailField,
+} from "@/modules/dashboard/components/DetailCard";
 import Button from "st/components/Button";
-import Combobox, { ComboOption } from "st/components/Form/Combobox/Combobox";
+import Combobox from "st/components/Form/Combobox/Combobox";
+import ComboboxById from "st/components/Form/Combobox/ComboboxById";
+import ComboboxData from "st/components/Form/ComboboxData";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
-import DetailCard, {
-  DetailField,
-} from "@/modules/dashboard/components/DetailCard";
+import { GetApi, SendApi } from "st/constants/api";
+import { validators } from "st/constants/validators";
+import { useApiMutation } from "st/hooks/useApi";
+import { multiplyValidator, toJalali } from "st/utils/utils";
+import { CustomerDetail, CustomerLookup } from "./customer";
 
-export type CustomerGeneralInfo = {
+type CustomerGeneralInfo = {
   customerName: string;
-  customerType: ComboOption | null;
+  customerType: string;
   phone: string;
   registeredAt: string;
   job: string;
-  acquaintanceMethod: ComboOption | null;
+  acquaintanceMethod: string;
   address: string;
   email: string;
   ceo: string;
-  accountManager: ComboOption | null;
+  accountManager: string;
   lastInteraction: string;
 };
 
-const CUSTOMER_TYPE_OPTIONS: ComboOption[] = [
-  { id: "real", label: "حقیقی" },
-  { id: "legal", label: "حقوقی" },
-];
-
-const ACQUAINTANCE_OPTIONS: ComboOption[] = [
-  { id: "google", label: "گوگل" },
-  { id: "referral", label: "معرفی" },
-  { id: "instagram", label: "اینستاگرام" },
-];
-
-const ACCOUNT_MANAGER_OPTIONS: ComboOption[] = [
-  { id: "1", label: "احمد احمدی ( پشتیبانی )" },
-  { id: "2", label: "علی رضایی" },
-];
-
-const MOCK_CUSTOMER: CustomerGeneralInfo = {
-  customerName: "محمد رضایی",
-  customerType: CUSTOMER_TYPE_OPTIONS[0],
-  phone: "09112345678",
-  registeredAt: "۱۴۰۵/۰۶/۲۹",
-  job: "قصابی",
-  acquaintanceMethod: ACQUAINTANCE_OPTIONS[0],
-  address: "تهران، خیابان ولیعصر، برج آریا، طبقه ۸",
-  email: "info@arya-steel.com",
-  ceo: "علی محمدی",
-  accountManager: ACCOUNT_MANAGER_OPTIONS[0],
-  lastInteraction: "۱۴۰۵/۰۶/۲۰ - نصب تابلو (تابلوسردر فروشگاه آریا)",
+type CustomerEditForm = {
+  customerName: string;
+  customerType: string;
+  phone: string;
+  job: CustomerLookup | null;
+  acquaintanceMethod: CustomerLookup | null;
+  address: string;
+  email: string;
+  ceo: string;
+  accountManager: string;
 };
 
-function comboLabel(value: unknown) {
-  if (value && typeof value === "object" && "label" in value) {
-    return String((value as ComboOption).label);
-  }
-  return value == null || value === "" ? "—" : String(value);
-}
+const emptyInfo: CustomerGeneralInfo = {
+  customerName: "",
+  customerType: "",
+  phone: "",
+  registeredAt: "",
+  job: "",
+  acquaintanceMethod: "",
+  address: "",
+  email: "",
+  ceo: "",
+  accountManager: "",
+  lastInteraction: "",
+};
 
-const CustomerGeneralInfoCard = () => {
+const textOf = (value: unknown) =>
+  typeof value === "string" && value.trim() ? value : "";
+
+const formatDate = (value?: string | null) => {
+  const text = textOf(value);
+  return text ? toJalali(text) : "";
+};
+
+const toInfo = (customer?: CustomerDetail): CustomerGeneralInfo => {
+  if (!customer) return emptyInfo;
+
+  const managerName = textOf(customer.accountManagerName);
+  const managerRole = textOf(customer.accountManagerRole);
+  const interactionDate = formatDate(customer.lastInteractionAt);
+  const interactionNote = textOf(customer.lastInteractionNote);
+
+  return {
+    customerName: customer.fullName ?? "",
+    customerType: customer.type ?? "",
+    phone: customer.primaryPhone ?? "",
+    registeredAt: formatDate(customer.createdAt),
+    job: customer.jobCategory?.label ?? "",
+    acquaintanceMethod: customer.referralSource?.label ?? "",
+    address: textOf(customer.address),
+    email: "",
+    ceo: "",
+    accountManager: managerRole
+      ? `${managerName} (${managerRole})`
+      : managerName,
+    lastInteraction: [interactionDate, interactionNote].filter(Boolean).join(" - "),
+  };
+};
+
+const toEditForm = (
+  info: CustomerGeneralInfo,
+  customer?: CustomerDetail,
+): CustomerEditForm => ({
+  customerName: info.customerName,
+  customerType: info.customerType,
+  phone: info.phone,
+  job: customer?.jobCategory ?? null,
+  acquaintanceMethod: customer?.referralSource ?? null,
+  address: info.address,
+  email: info.email,
+  ceo: info.ceo,
+  accountManager: info.accountManager,
+});
+
+const nullableText = (value?: string | null) => textOf(value) || null;
+
+const CustomerGeneralInfoCard = ({
+  customer,
+}: {
+  customer?: CustomerDetail;
+}) => {
+  const viewInfo = toInfo(customer);
   const [isEditing, setIsEditing] = useState(false);
-  const [customer, setCustomer] = useState(MOCK_CUSTOMER);
-  const methods = useForm<CustomerGeneralInfo>({
-    defaultValues: MOCK_CUSTOMER,
+  const methods = useForm<CustomerEditForm>({
+    defaultValues: toEditForm(viewInfo, customer),
+  });
+
+  const { mutate: updateCustomer, isPending } = useApiMutation({
+    url: customer?.id ? SendApi.customerEd(customer.id) : "",
+    method: "PATCH",
+    invalidateQueries: customer?.id
+      ? [
+          GetApi.customers.key,
+          GetApi.customersSummary.key,
+          GetApi.customer.key(customer.id),
+        ]
+      : [GetApi.customers.key, GetApi.customersSummary.key],
+    onSuccess: () => setIsEditing(false),
   });
 
   const fields: DetailField<CustomerGeneralInfo>[] = [
@@ -76,19 +140,26 @@ const CustomerGeneralInfoCard = () => {
       field: "customerName",
       label: "نام مشتری",
       renderField: () => (
-        <RField name="customerName" label="نام مشتری" Component={TextInput} />
+        <RField
+          name="customerName"
+          label="نام مشتری"
+          Component={TextInput}
+          validate={validators.required}
+        />
       ),
     },
     {
       field: "customerType",
       label: "نوع مشتری",
-      render: ({ value }) => comboLabel(value),
+      render: ({ value }) =>
+        PERSON_TYPE_ITEMS.find((item) => item.id === value)?.label || "—",
       renderField: () => (
         <RField
           name="customerType"
           label="نوع مشتری"
-          Component={Combobox}
-          items={CUSTOMER_TYPE_OPTIONS}
+          Component={ComboboxById}
+          items={PERSON_TYPE_ITEMS}
+          hasClear={false}
         />
       ),
     },
@@ -103,6 +174,10 @@ const CustomerGeneralInfoCard = () => {
           number
           hasSeparator={false}
           maxLength={11}
+          validate={multiplyValidator([
+            validators.required,
+            validators.mobileNumber,
+          ])}
         />
       ),
     },
@@ -115,20 +190,38 @@ const CustomerGeneralInfoCard = () => {
       field: "job",
       label: "شغل",
       renderField: () => (
-        <RField name="job" label="شغل" Component={TextInput} />
+        <ComboboxData
+          url={GetApi.jobCategories.url}
+          queryKey={GetApi.jobCategories.key}
+          datakey="data"
+        >
+          <RField
+            name="job"
+            label="شغل"
+            Component={Combobox}
+            canSearch
+            portal
+          />
+        </ComboboxData>
       ),
     },
     {
       field: "acquaintanceMethod",
       label: "نحوه آشنایی",
-      render: ({ value }) => comboLabel(value),
       renderField: () => (
-        <RField
-          name="acquaintanceMethod"
-          label="نحوه آشنایی"
-          Component={Combobox}
-          items={ACQUAINTANCE_OPTIONS}
-        />
+        <ComboboxData
+          url={GetApi.referralSources.url}
+          queryKey={GetApi.referralSources.key}
+          datakey="data"
+        >
+          <RField
+            name="acquaintanceMethod"
+            label="نحوه آشنایی"
+            Component={Combobox}
+            canSearch
+            portal
+          />
+        </ComboboxData>
       ),
     },
     {
@@ -159,13 +252,11 @@ const CustomerGeneralInfoCard = () => {
     {
       field: "accountManager",
       label: "مسئول پرونده مشتری",
-      render: ({ value }) => comboLabel(value),
       renderField: () => (
         <RField
           name="accountManager"
           label="مسئول پرونده مشتری"
-          Component={Combobox}
-          items={ACCOUNT_MANAGER_OPTIONS}
+          Component={TextInput}
         />
       ),
     },
@@ -178,28 +269,39 @@ const CustomerGeneralInfoCard = () => {
   ];
 
   const startEdit = () => {
-    methods.reset(customer);
-    queueMicrotask(() => setIsEditing(true));
+    methods.reset(toEditForm(viewInfo, customer));
+    setIsEditing(true);
   };
 
   const cancelEdit = () => {
-    methods.reset(customer);
+    methods.reset(toEditForm(viewInfo, customer));
     setIsEditing(false);
   };
 
-  const handleSave = (data: CustomerGeneralInfo) => {
-    setCustomer(data);
-    setIsEditing(false);
-  };
+  const handleSave = (data: CustomerEditForm) => {
+    if (!customer?.id) return;
 
-  const dd = useMemo(() => methods.watch(), [methods]);
+    updateCustomer({
+      fullName: data.customerName,
+      primaryPhone: data.phone,
+      type: data.customerType,
+      secondaryPhone: nullableText(customer.secondaryPhone),
+      birthDate: nullableText(customer.birthDate),
+      provinceId: customer.province?.id ?? null,
+      cityId: customer.city?.id ?? null,
+      address: nullableText(data.address),
+      jobCategoryId: data.job?.id ?? null,
+      referralSourceId: data.acquaintanceMethod?.id ?? null,
+      socialLink: nullableText(customer.socialLink),
+    });
+  };
 
   return (
     <RForm methods={methods} onSubmit={handleSave} className="w-full">
       <DetailCard
         title="اطلاعات عمومی"
         icon={<IconBillList />}
-        data={isEditing ? dd : customer}
+        data={viewInfo}
         fields={fields}
         isEditing={isEditing}
         viewFooter={
@@ -227,7 +329,9 @@ const CustomerGeneralInfoCard = () => {
             <Button type="button" color="ghost" onPress={cancelEdit}>
               لغو ویرایش
             </Button>
-            <Button type="submit">ذخیره تغییرات</Button>
+            <Button type="submit" isPending={isPending} isDisabled={!customer?.id}>
+              ذخیره تغییرات
+            </Button>
           </div>
         }
       />
