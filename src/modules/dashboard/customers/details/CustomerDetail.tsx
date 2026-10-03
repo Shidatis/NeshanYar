@@ -27,6 +27,9 @@ const CustomerDetail = () => {
     url: id ? GetApi.customer.url(id) : "",
     queryKey: id ? GetApi.customer.key(id) : ["customer"],
     queryOptions: { enabled: Boolean(id) },
+    onError: () => {
+      setTimeout(() => router.push(AllTab.customers.link), 1500);
+    },
   });
 
   const customer = data

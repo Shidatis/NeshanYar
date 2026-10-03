@@ -31,7 +31,7 @@ const RefetchButton = ({ onRefetch }: { onRefetch: () => void }) => (
     color="error"
     variant="outlined"
     size="md"
-    iconLeft={<IconRefresh width={16} height={16} />}
+    iconLeft={<IconRefresh width={16} height={16} color="" />}
     onPress={onRefetch}
     className="px-16x"
   >
