@@ -1,5 +1,8 @@
 "use client";
 
+import DesignFollowUpsModal, {
+  type DesignFollowUp,
+} from "@/modules/dashboard/customers/details/components/DesignFollowUpsModal";
 import { IconImport } from "icons";
 import Image from "next/image";
 import { useMemo, useRef, useState } from "react";
@@ -34,7 +37,36 @@ const INITIAL_DESIGNS: DesignVersion[] = [
   },
 ];
 
-const DesignVersionCard = ({ item }: { item: DesignVersion }) => (
+const INITIAL_FOLLOW_UPS: Record<string, DesignFollowUp[]> = {
+  "design-1": [
+    {
+      id: "fu-1",
+      title: "تغییر رنگ طرح",
+      description: "مشتری از رنگ طرح خوشش نیامد و طرح را تغییر داد.",
+      createdAt: "2026-08-01T10:00:00.000Z",
+    },
+    {
+      id: "fu-2",
+      title: "اشتباه طراحی",
+      description: "در طراحی حروف اشتباه وجود داشت.",
+      createdAt: "2026-07-01T10:00:00.000Z",
+    },
+    {
+      id: "fu-3",
+      title: "تغییر",
+      description: "طرح تغییر کرد.",
+      createdAt: "2026-06-01T10:00:00.000Z",
+    },
+  ],
+};
+
+const DesignVersionCard = ({
+  item,
+  onOpenFollowUps,
+}: {
+  item: DesignVersion;
+  onOpenFollowUps: (item: DesignVersion) => void;
+}) => (
   <article className="border-border-subtle bg-surface-defaultWhite gap-8x p-16x rounded-12r flex min-w-0 flex-col border">
     <div className="rounded-8r relative aspect-240/200 h-[200px] w-full overflow-hidden">
       <Image
@@ -74,7 +106,12 @@ const DesignVersionCard = ({ item }: { item: DesignVersion }) => (
       <Button color="ghost" className="flex-1">
         مشاهده طرح
       </Button>
-      <Button variant="outlined" color="primary" className="flex-1">
+      <Button
+        variant="outlined"
+        color="primary"
+        className="flex-1"
+        onPress={() => onOpenFollowUps(item)}
+      >
         پیگیری‌ها
       </Button>
     </div>
@@ -85,6 +122,9 @@ const DesignVersions = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [designs, setDesigns] = useState(INITIAL_DESIGNS);
   const [pageNumber, setPageNumber] = useState(1);
+  const [followUpsByDesign, setFollowUpsByDesign] =
+    useState<Record<string, DesignFollowUp[]>>(INITIAL_FOLLOW_UPS);
+  const [activeDesign, setActiveDesign] = useState<DesignVersion | null>(null);
 
   const pageItems = useMemo(() => {
     const start = (pageNumber - 1) * PAGE_SIZE;
@@ -142,7 +182,11 @@ const DesignVersions = () => {
       ) : (
         <div className="gap-16x grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid">
           {pageItems.map((item) => (
-            <DesignVersionCard key={item.id} item={item} />
+            <DesignVersionCard
+              key={item.id}
+              item={item}
+              onOpenFollowUps={setActiveDesign}
+            />
           ))}
         </div>
       )}
@@ -153,6 +197,24 @@ const DesignVersions = () => {
         itemsPerPage={PAGE_SIZE}
         currentPage={pageNumber}
         onPageChange={setPageNumber}
+      />
+
+      <DesignFollowUpsModal
+        isOpen={activeDesign != null}
+        onOpenChange={(open) => {
+          if (!open) setActiveDesign(null);
+        }}
+        designTitle={activeDesign?.title ?? ""}
+        followUps={
+          activeDesign ? (followUpsByDesign[activeDesign.id] ?? []) : []
+        }
+        onChangeFollowUps={(next) => {
+          if (!activeDesign) return;
+          setFollowUpsByDesign((prev) => ({
+            ...prev,
+            [activeDesign.id]: next,
+          }));
+        }}
       />
     </div>
   );
