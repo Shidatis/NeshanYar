@@ -80,9 +80,23 @@ const EmptyStateDefault: React.FC<IEmptyStateDefaultProps> = ({
       <h5 className="heading-b5 text-font-defaultBlack">
         {status === "empty" ? section : undefined}
       </h5>
-      {layout === "card" ?
-      (<Card title={title || stateTitle } description={description || stateDescription} type={status} Button1={button1} Button2={button2} />) :
-    (<Inline title={title || stateTitle} description={description || stateDescription} type={status} />)}
+      {layout === "card" ? (
+        <Card
+          title={title || stateTitle}
+          description={description || stateDescription}
+          type={status}
+          Button1={button1}
+          Button2={button2}
+        />
+      ) : (
+        <Inline
+          title={title || stateTitle}
+          description={description || stateDescription}
+          type={status}
+          Button1={button1}
+          Button2={button2}
+        />
+      )}
     </div>
   );
 };

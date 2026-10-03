@@ -5,6 +5,7 @@ import { useEditableTable } from "./EditableContext";
 import ViewRow from "./ViewRow";
 import { TableGridBody, TableGridEmptyRow } from "../shared/TableGrid";
 import EmptyStateDefault from "../EmptyStateDefault";
+import TableErrorState from "../TableErrorState";
 import { TableSkeleton } from "../TableSkeleton";
 import { useDeferredLoading } from "../hook/tableHook";
 
@@ -17,6 +18,7 @@ interface EditableTableDesktopBodyProps<T extends Record<string, any>> {
   isLoading?: boolean;
   isError?: boolean;
   errorMessage?: string;
+  onRefetch?: () => void;
 }
 
 export function EditableTableDesktopBody<T extends Record<string, any>>({
@@ -28,6 +30,7 @@ export function EditableTableDesktopBody<T extends Record<string, any>>({
   isLoading,
   isError,
   errorMessage,
+  onRefetch,
 }: EditableTableDesktopBodyProps<T>) {
   const { columns, columnGroups, isEditing, mode } = useEditableTable<T>();
   const colSpan = Math.max(columns.length, 1);
@@ -50,9 +53,7 @@ export function EditableTableDesktopBody<T extends Record<string, any>>({
 
       {isError && !isLoading && (
         <TableGridEmptyRow colSpan={colSpan}>
-          <div className="gap-2x py-8x body-base flex w-full flex-col items-center justify-center text-red-500">
-            {errorMessage ?? "خطایی رخ داده است"}
-          </div>
+          <TableErrorState message={errorMessage} onRefetch={onRefetch} />
         </TableGridEmptyRow>
       )}
 

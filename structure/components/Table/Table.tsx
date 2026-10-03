@@ -19,6 +19,7 @@ import { useBreakpoint, useDeferredLoading } from "./hook/tableHook";
 import { Column, ITableProps, Breakpoint } from "./types/Table.types";
 import { cn } from "st/utils/utils";
 import EmptyStateDefault from "./EmptyStateDefault";
+import TableErrorState from "./TableErrorState";
 import TableIllustratedEmpty from "./TableIllustratedEmpty";
 import { TableSkeleton } from "./TableSkeleton";
 import { useMemo, useState } from "react";
@@ -94,6 +95,7 @@ export function Table<T extends Record<string, any>>({
   isLoading,
   isError,
   errorMessage,
+  onRefetch,
   totalItems,
   pageNumber,
   setPageNumber,
@@ -324,10 +326,10 @@ export function Table<T extends Record<string, any>>({
 
                 if (isError) {
                   return (
-                    <div className="gap-2x py-8x body-base flex h-full w-full flex-col items-center justify-center text-red-500">
-                      {/* <IconIcInfoCircle color="" width={36} height={36} /> */}
-                      {errorMessage ?? "خطایی رخ داده است"}
-                    </div>
+                    <TableErrorState
+                      message={errorMessage}
+                      onRefetch={onRefetch}
+                    />
                   );
                 }
 

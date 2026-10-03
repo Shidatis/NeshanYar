@@ -1,6 +1,7 @@
 import React from "react";
 import { cn } from "st/utils/utils";
 import EmptyStateDefault from "../EmptyStateDefault";
+import TableErrorState from "../TableErrorState";
 import TableIllustratedEmpty from "../TableIllustratedEmpty";
 import { TableCardSkeleton } from "../TableSkeleton";
 import { useDeferredLoading } from "../hook/tableHook";
@@ -25,6 +26,7 @@ interface IMobileListProps<
   isLoading?: boolean;
   isError?: boolean;
   errorMessage?: string;
+  onRefetch?: () => void;
   totalItems?: number;
   pageNumber?: number;
   setPageNumber?: (page: number) => void;
@@ -51,6 +53,7 @@ export function MobileList<T extends Record<string, any>>({
   isLoading,
   isError,
   errorMessage,
+  onRefetch,
   totalItems,
   pageNumber,
   setPageNumber,
@@ -96,9 +99,7 @@ export function MobileList<T extends Record<string, any>>({
         {showSkeleton && <TableCardSkeleton />}
 
         {isError && !isLoading && (
-          <div className="gap-2x py-8x body-base flex h-full w-full flex-col items-center justify-center text-red-500">
-            {errorMessage ?? "خطایی رخ داده است"}
-          </div>
+          <TableErrorState message={errorMessage} onRefetch={onRefetch} />
         )}
 
         {!isLoading && !isError && data.length === 0 && (

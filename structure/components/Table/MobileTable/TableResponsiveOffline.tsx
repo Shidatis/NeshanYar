@@ -143,6 +143,7 @@ export function TableResponsiveOffline<
         isLoading={isLoading}
         isError={isError}
         errorMessage={props.errorMessage}
+        onRefetch={props.onRefetch}
         totalItems={totalItems}
         pageNumber={pageNumber}
         setPageNumber={setPageNumber}

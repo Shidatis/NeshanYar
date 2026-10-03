@@ -11,6 +11,7 @@ export { default as MobileExpandableCard } from "./MobileTable/MobileExpandableC
 export { default as MobileConfigCard } from "./MobileTable/MobileConfigCard";
 export { default as MobileFieldGrid } from "./MobileTable/MobileFieldGrid";
 export { default as EmptyStateDefault } from "./EmptyStateDefault";
+export { default as TableErrorState } from "./TableErrorState";
 export { default as TableIllustratedEmpty } from "./TableIllustratedEmpty";
 export { LoadMoreTrigger } from "./TableRelated/LoadMoreTrigger";
 export { default as SearchBar } from "./TableRelated/SearchBar";

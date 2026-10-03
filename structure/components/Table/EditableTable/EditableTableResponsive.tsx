@@ -44,6 +44,7 @@ function EditableTableContent<T extends Record<string, any>>({
     pageSize,
     hasPagination,
     data,
+    refetch,
   } = useListContainer();
 
   useEffect(() => {
@@ -69,6 +70,7 @@ function EditableTableContent<T extends Record<string, any>>({
           isLoading={isLoading}
           isError={isError}
           errorMessage={errorMessage}
+          onRefetch={refetch}
           totalItems={totalItems ?? undefined}
           pageNumber={pageNumber}
           setPageNumber={setPageNumber}
@@ -101,6 +103,7 @@ function EditableTableContent<T extends Record<string, any>>({
                 isLoading={isLoading}
                 isError={isError}
                 errorMessage={errorMessage}
+                onRefetch={refetch}
               />
             </TableGrid>
           );

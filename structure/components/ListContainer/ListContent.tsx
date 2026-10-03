@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import EmptyStateDefault from "st/components/Table/EmptyStateDefault";
+import TableErrorState from "st/components/Table/TableErrorState";
 import TablePagination from "st/components/Table/TableRelated/TablePagination";
 import Spinner from "st/components/Spinner";
 import { cn, getNestedValue } from "st/utils/utils";
@@ -61,13 +62,7 @@ export function ListContent<T>({
       )}
 
       {isError && !isLoading && (
-        <button
-          type="button"
-          className="body-base text-font-error py-48x flex min-h-48 w-full cursor-pointer items-center justify-center text-center"
-          onClick={refetch}
-        >
-          {errorMessage}
-        </button>
+        <TableErrorState message={errorMessage} onRefetch={refetch} />
       )}
 
       {!isLoading &&

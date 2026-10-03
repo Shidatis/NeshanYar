@@ -122,6 +122,7 @@ export interface ITableProps<T> {
   isLoading?: boolean;
   isError?: boolean;
   errorMessage?: string;
+  onRefetch?: () => void;
   totalItems?: number | null;
   pageSize?: number;
   pageNumber?: number;
