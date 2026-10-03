@@ -18,6 +18,7 @@ import TextInput from "st/components/Form/TextInput";
 import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useApiMutation } from "st/hooks/useApi";
+import { normalizeDigits } from "st/utils/parser";
 import { multiplyValidator, toJalali } from "st/utils/utils";
 import { CustomerDetail, CustomerLookup } from "../customer";
 
@@ -296,6 +297,19 @@ const CustomerGeneralInfoCard = ({
     });
   };
 
+  const phoneNumber = normalizeDigits(viewInfo.phone || "");
+  const hasPhone = phoneNumber.length > 0;
+
+  const handleCallCustomer = () => {
+    if (!hasPhone) return;
+    window.location.href = `tel:${phoneNumber}`;
+  };
+
+  const handleSendSms = () => {
+    if (!hasPhone) return;
+    window.location.href = `sms:${phoneNumber}`;
+  };
+
   return (
     <RForm methods={methods} onSubmit={handleSave} className="w-full">
       <DetailCard
@@ -315,10 +329,20 @@ const CustomerGeneralInfoCard = ({
               ویرایش اطلاعات مشتری
             </Button>
             <div className="gap-8x flex flex-wrap items-center">
-              <Button type="button" color="ghost">
+              <Button
+                type="button"
+                color="ghost"
+                onPress={handleCallCustomer}
+                isDisabled={!hasPhone}
+              >
                 تماس با مشتری
               </Button>
-              <Button type="button" color="ghost">
+              <Button
+                type="button"
+                color="ghost"
+                onPress={handleSendSms}
+                isDisabled={!hasPhone}
+              >
                 ارسال پیامک
               </Button>
             </div>

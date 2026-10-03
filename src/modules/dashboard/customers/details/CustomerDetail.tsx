@@ -1,24 +1,25 @@
 "use client";
 
 import { IconArrowLeft, IconTrashBin } from "icons";
-import { useParams } from "next/navigation";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import BoardDemo from "@/modules/dashboard/components/BoardDemo";
 import Button from "st/components/Button";
 import { ConfirmationModal } from "st/components/Modal";
-import { useModalRef } from "st/hooks/ModalRef";
-import { useApiQuery } from "st/hooks/useApi";
 import RUnderlineTabs from "st/components/Tab/RUnderlineTabs";
-import { GetApi } from "st/constants/api";
-import CustomerGeneralInfoCard from "./components/CustomerGeneralInfoCard";
-import CustomerFinancialSummaryCard from "./components/CustomerFinancialSummaryCard";
-import AddSaleChance from "./components/AddSaleChance";
-import BoardDemo from "@/modules/dashboard/components/BoardDemo";
-import Link from "next/link";
+import { GetApi, SendApi } from "st/constants/api";
 import { AllTab } from "st/constants/tabular";
+import { useModalRef } from "st/hooks/ModalRef";
+import { useApiMutation, useApiQuery } from "st/hooks/useApi";
+import AddSaleChance from "./components/AddSaleChance";
+import CustomerFinancialSummaryCard from "./components/CustomerFinancialSummaryCard";
+import CustomerGeneralInfoCard from "./components/CustomerGeneralInfoCard";
 import CustomerOrders from "./components/CustomerOrders";
 import { CustomerDetailResponse, isCustomerDetail } from "./customer";
 
 const CustomerDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const deleteCustomerRef = useModalRef();
 
   const { data } = useApiQuery<CustomerDetailResponse>({
@@ -36,7 +37,23 @@ const CustomerDetail = () => {
   const heading =
     customer?.type === "legal" ? `شرکت ${customerName}` : customerName;
 
+  const { mutate: deleteCustomer, isPending: isDeleting } = useApiMutation({
+    url: SendApi.customerEd(""),
+    method: "DELETE",
+    invalidateQueries: [GetApi.customers.key, GetApi.customersSummary.key],
+    onSuccess: () => {
+      deleteCustomerRef.current.close();
+      router.push(AllTab.customers.link);
+    },
+    successMessage: "حدف با موفقیت انجام گرفت",
+  });
+
   const openDeleteModal = () => deleteCustomerRef.current.open();
+
+  const handleConfirmDelete = () => {
+    if (!id) return;
+    deleteCustomer(undefined, SendApi.customerEd(id));
+  };
 
   return (
     <>
@@ -46,12 +63,13 @@ const CustomerDetail = () => {
           variant="outlined"
           className="w-full"
           onPress={openDeleteModal}
+          isDisabled={!id}
         >
           حذف مشتری
         </Button>
         <AddSaleChance />
       </div>
-      <div className="px-16x gap-32x flex flex-col">
+      <div className="px-16x gap-32x mb-16x flex flex-col">
         <Link href={AllTab.customers.link}>
           <Button
             color="ghost"
@@ -75,6 +93,7 @@ const CustomerDetail = () => {
               variant="outlined"
               iconLeft={<IconTrashBin />}
               onPress={openDeleteModal}
+              isDisabled={!id}
             >
               حذف مشتری
             </Button>
@@ -89,7 +108,7 @@ const CustomerDetail = () => {
       </div>
       <RUnderlineTabs
         ariaLabel="بخش‌های مشتری"
-        tabPanelClassName="p-16x"
+        tabPanelClassName="p-16x "
         items={[
           {
             id: "profile",
@@ -113,7 +132,8 @@ const CustomerDetail = () => {
         title={`شما در حال حذف مشتری ( ${customerName} ) هستید.`}
         description="در صورت تایید، تمام پروژه‌ها، اطلاعات و فرصت‌های فروش به طور کامل از بین رفته و قابل بازگشت نیست. از انجام این عملیات اطمینان حاصل فرمایید."
         confirmButtonText="تایید حذف"
-        handleSubmit={() => {}}
+        isSubmiting={isDeleting}
+        handleSubmit={handleConfirmDelete}
       />
     </>
   );
