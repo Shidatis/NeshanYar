@@ -1,6 +1,10 @@
 export { Table } from "./Table";
 export { default as TableAdapter } from "./TableAdapter";
 export { TableResponsive } from "./MobileTable/TableResponsive";
+export {
+  TableResponsiveOffline,
+  type ITableResponsiveOfflineProps,
+} from "./MobileTable/TableResponsiveOffline";
 export { MobileList, type MobileComponentType } from "./MobileTable/MobileList";
 export { default as MobileCard, MCText } from "./MobileTable/MobileCard";
 export { default as MobileExpandableCard } from "./MobileTable/MobileExpandableCard";

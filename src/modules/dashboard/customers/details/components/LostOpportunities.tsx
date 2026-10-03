@@ -4,7 +4,13 @@ import TableMenuAction from "@/components/TableMenuAction";
 import { IconArrowLeft } from "icons";
 import { useMemo, useState } from "react";
 import Button from "st/components/Button";
-import { Column, SearchBar, SortToggle, Table } from "st/components/Table";
+import {
+  Column,
+  MobileCardConfig,
+  SearchBar,
+  SortToggle,
+  TableResponsiveOffline,
+} from "st/components/Table";
 import type { SortOption } from "st/components/Table/TableRelated/SortToggle";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
@@ -34,6 +40,7 @@ const LostOpportunities = ({ items, onBack }: Props) => {
   const [search, setSearch] = useState<string | undefined>();
   const [sort, setSort] = useState<SortOption>("newest");
   const [pageNumber, setPageNumber] = useState(1);
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
 
   const filteredItems = useMemo(() => {
     const query = search?.trim().toLowerCase() ?? "";
@@ -55,11 +62,6 @@ const LostOpportunities = ({ items, onBack }: Props) => {
 
     return next;
   }, [items, search, sort]);
-
-  const pageItems = useMemo(() => {
-    const start = (pageNumber - 1) * PAGE_SIZE;
-    return filteredItems.slice(start, start + PAGE_SIZE);
-  }, [filteredItems, pageNumber]);
 
   const columns: Column<LostOpportunityRow>[] = [
     {
@@ -114,9 +116,55 @@ const LostOpportunities = ({ items, onBack }: Props) => {
     },
   ];
 
+  const mobile: MobileCardConfig<LostOpportunityRow> = {
+    title: { field: "title" },
+    subtitle: {
+      field: "customer",
+      label: "مشتری",
+    },
+    summary: [
+      {
+        label: "ارزش تقریبی",
+        field: "price",
+        render: ({ rowData }) => formatPrice(rowData.price),
+      },
+      {
+        label: "آخرین مسیر",
+        field: "lastStage",
+      },
+      { type: "divider" },
+      {
+        label: "تاریخ ثبت",
+        field: "createdAt",
+        cols: 2,
+        render: ({ rowData }) =>
+          rowData.createdAt ? toJalali(rowData.createdAt) : "—",
+      },
+    ],
+    expanded: [
+      {
+        label: "شماره تماس",
+        field: "phone",
+      },
+      {
+        label: "مسئول",
+        field: "sellerName",
+      },
+    ],
+  };
+
   return (
     <div className="gap-16x flex min-w-0 flex-col">
       <div className="gap-16x flex flex-col justify-between lg:flex-row lg:items-center">
+        <Button
+          color="ghost"
+          variant="admin"
+          iconLeft={<IconArrowLeft />}
+          onPress={onBack}
+          className="w-full lg:w-fit"
+        >
+          لیست فرصت‌های فروش
+        </Button>
         <div className="gap-16x flex w-full flex-col sm:flex-row sm:items-center lg:w-auto lg:justify-end">
           <SortToggle
             title="تاریخ ثبت"
@@ -139,25 +187,23 @@ const LostOpportunities = ({ items, onBack }: Props) => {
             clear
           />
         </div>
-        <Button
-          color="ghost"
-          iconLeft={<IconArrowLeft />}
-          onPress={onBack}
-          className="w-full lg:w-fit"
-        >
-          لیست فرصت‌های فروش
-        </Button>
       </div>
 
-      <Table
+      <TableResponsiveOffline
         columns={columns}
-        data={pageItems}
+        data={filteredItems}
+        className="min-w-0"
+        selectionMode="multiple"
+        selectedKeys={selectedKeys}
+        onSelectionChange={setSelectedKeys}
         hasPagination
+        paginateLocally
         pageNumber={pageNumber}
         setPageNumber={setPageNumber}
         pageSize={PAGE_SIZE}
-        totalItems={filteredItems.length}
         title="فرصت‌های از دست‌رفته"
+        hasFilter={Boolean(search?.trim())}
+        mobile={mobile}
         emptyState={{
           title: "فرصت از دست‌رفته‌ای ثبت نشده",
           subtitle: "وقتی فرصتی از دست برود، اینجا نمایش داده می‌شود.",
