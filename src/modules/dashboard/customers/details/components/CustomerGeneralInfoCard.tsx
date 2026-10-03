@@ -19,7 +19,7 @@ import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useApiMutation } from "st/hooks/useApi";
 import { multiplyValidator, toJalali } from "st/utils/utils";
-import { CustomerDetail, CustomerLookup } from "./customer";
+import { CustomerDetail, CustomerLookup } from "../customer";
 
 type CustomerGeneralInfo = {
   customerName: string;
