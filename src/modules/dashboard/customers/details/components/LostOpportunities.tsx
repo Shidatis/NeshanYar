@@ -1,7 +1,7 @@
 "use client";
 
 import TableMenuAction from "@/components/TableMenuAction";
-import { IconArrowLeft } from "icons";
+import { IconArrowLeft, IconTrashBin } from "icons";
 import { useMemo, useState } from "react";
 import Button from "st/components/Button";
 import {
@@ -107,7 +107,13 @@ const LostOpportunities = ({ items, onBack }: Props) => {
           items={[
             {
               id: "view",
-              label: "مشاهده فرصت",
+              label: "بازگردانی به لیست فرصت‌های فروش",
+            },
+            {
+              id: "delete",
+              label: "حذف کامل",
+              tone: "danger",
+              icon: IconTrashBin,
             },
           ]}
           ariaLabel="lost-opportunity-action"
@@ -156,15 +162,6 @@ const LostOpportunities = ({ items, onBack }: Props) => {
   return (
     <div className="gap-16x flex min-w-0 flex-col">
       <div className="gap-16x flex flex-col justify-between lg:flex-row lg:items-center">
-        <Button
-          color="ghost"
-          variant="admin"
-          iconLeft={<IconArrowLeft />}
-          onPress={onBack}
-          className="w-full lg:w-fit"
-        >
-          لیست فرصت‌های فروش
-        </Button>
         <div className="gap-16x flex w-full flex-col sm:flex-row sm:items-center lg:w-auto lg:justify-end">
           <SortToggle
             title="تاریخ ثبت"
@@ -187,6 +184,14 @@ const LostOpportunities = ({ items, onBack }: Props) => {
             clear
           />
         </div>
+        <Button
+          color="ghost"
+          iconLeft={<IconArrowLeft />}
+          onPress={onBack}
+          className="w-full lg:w-fit"
+        >
+          لیست فرصت‌های فروش
+        </Button>
       </div>
 
       <TableResponsiveOffline

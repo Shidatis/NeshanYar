@@ -15,6 +15,7 @@ import AddSaleChance from "./components/AddSaleChance";
 import CustomerFinancialSummaryCard from "./components/CustomerFinancialSummaryCard";
 import CustomerGeneralInfoCard from "./components/CustomerGeneralInfoCard";
 import CustomerOrders from "./components/CustomerOrders";
+import DesignVersions from "./components/DesignVersions";
 import { CustomerDetailResponse, isCustomerDetail } from "./customer";
 
 const CustomerDetail = () => {
@@ -122,7 +123,11 @@ const CustomerDetail = () => {
           },
           { id: "sales", label: "فرصت‌های فروش", render: <BoardDemo /> },
           { id: "orders", label: "سفارشات", render: <CustomerOrders /> },
-          { id: "designVersion", label: "نسخه‌های طراحی‌ها" },
+          {
+            id: "designVersion",
+            label: "نسخه‌های طراحی‌ها",
+            render: <DesignVersions />,
+          },
           { id: "loans", label: "وام‌ها" },
           { id: "fiscal", label: "مالی" },
         ]}
