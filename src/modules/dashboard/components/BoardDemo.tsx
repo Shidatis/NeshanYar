@@ -1,5 +1,8 @@
 "use client";
 
+import LostOpportunities, {
+  type LostOpportunityRow,
+} from "@/modules/dashboard/customers/details/components/LostOpportunities";
 import { useState, type ReactNode } from "react";
 import type { Key } from "react-stately";
 import {
@@ -10,12 +13,12 @@ import {
   type BoardItemBase,
   type BoardMoveColumnOption,
 } from "st/components/Board";
-import { e2p } from "st/utils/parser";
-import ProjectsCard from "./Projects";
-import ChangeStatusModal from "./ChangeStatusModal";
+import Button from "st/components/Button";
 import { ConfirmationModal } from "st/components/Modal";
 import { useModalRef } from "st/hooks/ModalRef";
-import Button from "st/components/Button";
+import { e2p } from "st/utils/parser";
+import ChangeStatusModal from "./ChangeStatusModal";
+import ProjectsCard from "./Projects";
 
 type OpportunityItem = BoardItemBase & {
   title: string;
@@ -186,6 +189,32 @@ const INITIAL_ITEMS: OpportunityItem[] = [
   },
 ];
 
+const INITIAL_LOST_ITEMS: LostOpportunityRow[] = [
+  {
+    id: "lost-1",
+    title: "تابلوفلکسی مجتمع الماس",
+    customer: "مجتمع تجاری الماس",
+    phone: "09112345678",
+    price: 0,
+    sellerName: "علی رضایی",
+    lastStage: "آگاهی",
+    createdAt: "2026-09-29T10:00:00.000Z",
+  },
+  {
+    id: "lost-2",
+    title: "تابلوسردر فروشگاه آریا",
+    customer: "شرکت آریا",
+    phone: "09112345678",
+    price: 32_000_000,
+    sellerName: "علی رضایی",
+    lastStage: "آگاهی",
+    createdAt: "2026-09-29T09:00:00.000Z",
+  },
+];
+
+const columnTitleById = (columnId: string) =>
+  COLUMNS.find((column) => column.id === columnId)?.title ?? "—";
+
 function ColumnEmptyState({
   title,
   description,
@@ -218,6 +247,9 @@ export default function BoardDemo() {
   });
   const [moveTarget, setMoveTarget] = useState<MoveTarget>(null);
   const [lostTarget, setLostTarget] = useState<OpportunityItem | null>(null);
+  const [lostItems, setLostItems] =
+    useState<LostOpportunityRow[]>(INITIAL_LOST_ITEMS);
+  const [view, setView] = useState<"board" | "lost">("board");
   const lostOpportunityRef = useModalRef();
 
   const sheetColumns: BoardMoveColumnOption[] = COLUMNS.map((column) => ({
@@ -226,9 +258,19 @@ export default function BoardDemo() {
     index: e2p(String(column.index)),
   }));
 
+  if (view === "lost") {
+    return (
+      <LostOpportunities items={lostItems} onBack={() => setView("board")} />
+    );
+  }
+
   return (
     <div className="gap-16x flex flex-col">
-      <Button color="secondary" className="lg:w-fit">
+      <Button
+        color="secondary"
+        className="lg:w-fit"
+        onPress={() => setView("lost")}
+      >
         مشاهده فرصت‌های از دست رفته
       </Button>
       <Board
@@ -308,6 +350,20 @@ export default function BoardDemo() {
         confirmButtonText="تایید"
         handleSubmit={() => {
           if (!lostTarget) return;
+          const lostId = String(lostTarget.id);
+          setLostItems((prev) => [
+            {
+              id: lostId,
+              title: lostTarget.title,
+              customer: lostTarget.customer,
+              phone: lostTarget.phone,
+              price: lostTarget.price,
+              sellerName: lostTarget.sellerName,
+              lastStage: columnTitleById(lostTarget.columnId),
+              createdAt: new Date().toISOString(),
+            },
+            ...prev.filter((item) => item.id !== lostId),
+          ]);
           list.remove(lostTarget.id);
           setLostTarget(null);
         }}
