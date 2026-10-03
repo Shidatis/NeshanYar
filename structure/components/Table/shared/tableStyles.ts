@@ -1,7 +1,7 @@
 import { tv } from "tailwind-variants";
 
 export const tableStyle = tv({
-  base: "border-separate border-spacing-0 text-start",
+  base: "w-full table-fixed border-separate border-spacing-0 text-start",
 });
 
 export const tableHeaderStyle = tv({

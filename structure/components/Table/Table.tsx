@@ -5,7 +5,6 @@ import {
   TableBody,
   Row,
   Cell,
-  ResizableTableContainer,
   Selection,
 } from "react-aria-components";
 import {
@@ -232,13 +231,13 @@ export function Table<T extends Record<string, any>>({
     <div className={cn("flex min-w-0 flex-col", className)}>
       <div
         className={cn(
-          "custom-rac-table border-border-subtle min-w-0 overflow-hidden rounded-12r border",
+          "custom-rac-table border-border-subtle w-full min-w-0 overflow-hidden rounded-12r border",
         )}
       >
-        <ResizableTableContainer className="w-full min-w-0 max-w-full overflow-x-auto">
+        <div className="w-full min-w-0 max-w-full overflow-x-auto">
           <RacTable
             aria-label="Data table"
-            className={cn(tableStyle(), "w-full")}
+            className={cn(tableStyle())}
             key={`table-${breakpoint}-${visibleColumns.length}`}
             selectionMode={selectionMode}
             selectionBehavior="toggle"
@@ -500,7 +499,7 @@ export function Table<T extends Record<string, any>>({
               }}
             </TableBody>
           </RacTable>
-        </ResizableTableContainer>
+        </div>
       </div>
       {pageNumber &&
         setPageNumber &&
