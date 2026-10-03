@@ -1,50 +1,62 @@
 "use client";
 
 import { IconWalletMoney } from "icons";
-import Button from "st/components/Button";
 import DetailCard, {
   DetailField,
 } from "@/modules/dashboard/components/DetailCard";
+import Button from "st/components/Button";
+import { formatNumber } from "st/utils/parser";
+import { CustomerFinance } from "../customer";
 
-type CustomerFinancialSummary = {
-  totalFacilities: string;
-  remainingDebt: string;
-  activeProjects: string;
-  salesOpportunities: string;
-};
+const toman = (value?: number) =>
+  value == null ? "—" : `${formatNumber(value)} تومان`;
 
-const MOCK_FINANCIAL: CustomerFinancialSummary = {
-  totalFacilities: "۸۰ میلیارد تومان",
-  remainingDebt: "۳۲ میلیارد تومان",
-  activeProjects: "۱ پروژه فعال",
-  salesOpportunities: "ندارد",
-};
-
-const fields: DetailField<CustomerFinancialSummary>[] = [
+const fields: DetailField<CustomerFinance>[] = [
   {
-    field: "totalFacilities",
+    field: "totalFacilitiesToman",
     label: "مجموع تسهیلات دریافتی:",
+    render: ({ value }) => toman(value as number),
   },
   {
-    field: "remainingDebt",
+    field: "principalDebtToman",
     label: "مانده اصل بدهی تسهیلات:",
+    render: ({ value }) => toman(value as number),
   },
   {
-    field: "activeProjects",
+    field: "activeProjectCount",
     label: "تعداد پروژه‌های فعال:",
+    render: ({ value }) =>
+      value == null ? "—" : `${formatNumber(value as number)} پروژه فعال`,
   },
   {
-    field: "salesOpportunities",
+    field: "salesOpportunityCount",
     label: "فرصت‌های فروش",
+    render: ({ value }) =>
+      value == null
+        ? "—"
+        : Number(value) === 0
+          ? "ندارد"
+          : `${formatNumber(value as number)} فرصت`,
   },
 ];
 
-const CustomerFinancialSummaryCard = () => {
+const blankFinance = {
+  totalFacilitiesToman: undefined,
+  principalDebtToman: undefined,
+  activeProjectCount: undefined,
+  salesOpportunityCount: undefined,
+} as unknown as CustomerFinance;
+
+const CustomerFinancialSummaryCard = ({
+  finance,
+}: {
+  finance?: CustomerFinance;
+}) => {
   return (
     <DetailCard
       title="خلاصه وضعیت مالی مشتری"
       icon={<IconWalletMoney />}
-      data={MOCK_FINANCIAL}
+      data={finance ?? blankFinance}
       fields={fields}
       viewFooter={
         <div className="flex items-center">

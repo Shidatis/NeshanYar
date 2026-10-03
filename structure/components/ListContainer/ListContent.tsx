@@ -83,6 +83,7 @@ export function ListContent<T>({
           currentPage={pageNumber}
           itemsPerPage={pageSize}
           onPageChange={setPageNumber}
+          placement="inline"
         />
       )}
     </div>

@@ -1,8 +1,15 @@
-// import { IconIcAltArrowLeft } from "icons";
+"use client";
 
 import { IconAltDashedArrowLeft, IconAltDashedArrowRight } from "icons";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Button from "st/components/Button";
+import { e2p } from "st/utils/parser";
 import { cn } from "st/utils/utils";
+
+const PINNED_FOOTER_ID = "dashboard-pinned-footer";
+
+export type PaginationPlacement = "pinned" | "inline";
 
 interface TablePaginationProps {
   title?: string;
@@ -10,6 +17,7 @@ interface TablePaginationProps {
   itemsPerPage: number;
   currentPage: number;
   onPageChange: (page: number) => void;
+  placement?: PaginationPlacement;
 }
 
 const TablePagination = ({
@@ -18,71 +26,75 @@ const TablePagination = ({
   itemsPerPage,
   currentPage,
   onPageChange,
+  placement = "pinned",
 }: TablePaginationProps) => {
-  const totalPages = Math.ceil(totalItems / itemsPerPage);
-  
+  const [footerEl, setFooterEl] = useState<HTMLElement | null>(null);
+  const [footerReady, setFooterReady] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setFooterEl(document.getElementById(PINNED_FOOTER_ID));
+    setFooterReady(true);
+  }, []);
+
+  const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+
   const goToPage = (page: number) => {
     if (page < 1 || page > totalPages) return;
-
     onPageChange(page);
-  };
-
-  const getVisiblePages = () => {
-    if (totalPages <= 5) {
-      return Array.from({ length: totalPages }, (_, i) => i + 1);
-    }
-
-    const pages = new Set<number>();
-
-    pages.add(1);
-    pages.add(totalPages);
-
-    pages.add(currentPage);
-    if (currentPage - 1 > 1) pages.add(currentPage - 1);
-    if (currentPage + 1 < totalPages) pages.add(currentPage + 1);
-    if (currentPage - 2 > 1) pages.add(currentPage - 2);
-    if (currentPage + 2 < totalPages) pages.add(currentPage + 2);
-
-    let result = Array.from(pages).sort((a, b) => a - b);
-
-    if (result.length > 5) {
-      const middle = result.filter((p) => p !== 1 && p !== totalPages);
-
-      middle.sort(
-        (a, b) => Math.abs(a - currentPage) - Math.abs(b - currentPage),
-      );
-
-      const limitedMiddle = middle.slice(0, 3);
-
-      result = [1, ...limitedMiddle, totalPages].sort((a, b) => a - b);
-    }
-
-    return result;
   };
 
   const startItem = (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalItems);
-  const itemsOnCurrentPage = endItem - startItem + 1;
-  
-  const renderPageNumbers = () => {
-    return getVisiblePages().map((page) =>(
-      <Button variant="outlined" shape="default" color="ghost" key={page} isDisabled={page > totalPages || totalItems <=  itemsPerPage} onPress={()=>{goToPage(page)}} className={`${currentPage === page && "bg-neutral-200 border-transparent"} px-16x text-font-default border-0`}> {page}</Button>
-    ));
-  };
+  const itemsOnCurrentPage = Math.max(0, endItem - startItem + 1);
+  const label = title ? `نمایش ${title}` : "نمایش";
 
-  return (
-    <div className={cn("",title && "flex flex-col gap-16x md:flex-row md:items-center md:justify-between pt-16x")}>
-      {title && <p className="body-base text-font-default">{`نمایش ${title}:  ${itemsOnCurrentPage} از ${totalItems}`}</p>}  
-      <div
-      className="flex items-center justify-between gap-48x md:justify-center"
-      dir="ltr"
+  const bar = (
+    <div
+      className={cn(
+        "px-16x py-12x flex shrink-0 items-center justify-between gap-16x",
+        placement === "pinned"
+          ? "bg-surface-defaultWhite border-border-subtle border-t"
+          : "mt-16x",
+      )}
     >
-      <Button variant="default" shape="default" color="ghost" isDisabled={currentPage === 1} onPress={()=>goToPage(currentPage - 1)} iconRight={<IconAltDashedArrowLeft width={24} height={24} />}>قبلی</Button>
-      <span className="gap-8x hidden md:flex">{renderPageNumbers()}</span>
-      <Button variant="default" shape="default" color="ghost" isDisabled={currentPage >= totalPages} onPress={()=>goToPage(currentPage + 1)} iconLeft={<IconAltDashedArrowRight width={24} height={24} />}>بعدی</Button>
-    </div>
+      <p className="body-base text-font-default">
+        {label}: {e2p(String(itemsOnCurrentPage))} از {e2p(String(totalItems))}
+      </p>
+      <div className="gap-8x flex items-center">
+        <Button
+          variant="default"
+          color="ghost"
+          size="md"
+          isDisabled={currentPage <= 1}
+          onPress={() => goToPage(currentPage - 1)}
+          iconRight={<IconAltDashedArrowRight width={20} height={20} />}
+        >
+          قبلی
+        </Button>
+        <span className="bg-primary-500 text-font-inverse flex size-8 shrink-0 items-center justify-center rounded-full text-sm">
+          {e2p(String(currentPage))}
+        </span>
+        <Button
+          variant="default"
+          color="ghost"
+          size="md"
+          isDisabled={currentPage >= totalPages}
+          onPress={() => goToPage(currentPage + 1)}
+          iconLeft={<IconAltDashedArrowLeft width={20} height={20} />}
+        >
+          بعدی
+        </Button>
+      </div>
     </div>
   );
+
+  if (placement === "pinned") {
+    if (!footerReady) return null;
+    if (footerEl) return createPortal(bar, footerEl);
+  }
+
+  return bar;
 };
 
 export default TablePagination;

@@ -119,6 +119,7 @@ function EditableTableContent<T extends Record<string, any>>({
             onPageChange={setPageNumber}
             currentPage={pageNumber}
             itemsPerPage={pageSize}
+            placement="pinned"
           />
         )}
     </>

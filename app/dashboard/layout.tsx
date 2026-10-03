@@ -11,11 +11,14 @@ const layout = ({ children }: PropsWithChildren) => {
   return (
     <>
       <AuthGuard>
-        <div className="flex min-h-screen">
+        <div className="flex h-screen overflow-hidden">
           <DashboardSidebar />
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <DashboardHeader />
-            <div className="min-w-0 md:p-16x">{children}</div>
+            <div className="min-h-0 min-w-0 flex-1 overflow-y-auto md:p-16x">
+              {children}
+            </div>
+            <div id="dashboard-pinned-footer" className="shrink-0 px-16x" />
           </div>
         </div>
       </AuthGuard>

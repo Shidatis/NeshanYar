@@ -5,10 +5,10 @@ import {
   TableBody,
   Row,
   Cell,
-  // ResizableTableContainer,
   Selection,
 } from "react-aria-components";
 import {
+  columnSizeStyle,
   createSelectionColumn,
   getValue,
   humanize,
@@ -38,6 +38,7 @@ import {
   getTruncateWrapperClassName,
   getTruncateInnerWrapperClassName,
 } from "./shared/tableStyles";
+import "./table-columns.css";
 // import { IconIcInfoCircle, IconIcSortFromTopToBottom } from "icons";
 
 const DETAIL_ROW_SUFFIX = "-detail";
@@ -97,6 +98,7 @@ export function Table<T extends Record<string, any>>({
   pageNumber,
   setPageNumber,
   hasPagination,
+  paginationPlacement = "pinned",
   pageSize = 10,
   sortBy,
   sortAscending = false,
@@ -226,14 +228,13 @@ export function Table<T extends Record<string, any>>({
   }
 
   return (
-    <>
+    <div className={cn("flex min-w-0 flex-col", className)}>
       <div
         className={cn(
-          "custom-rac-table border-border-subtle overflow-hidden rounded-12r border",
-          className,
+          "custom-rac-table border-border-subtle w-full min-w-0 overflow-hidden rounded-12r border",
         )}
       >
-        <div className="h-full max-w-full overflow-x-auto">
+        <div className="w-full min-w-0 max-w-full overflow-x-auto">
           <RacTable
             aria-label="Data table"
             className={cn(tableStyle())}
@@ -261,6 +262,12 @@ export function Table<T extends Record<string, any>>({
                   width={col.width}
                   maxWidth={col.maxWidth}
                   minWidth={col.minWidth}
+                  style={columnSizeStyle(col)}
+                  data-col-sized={
+                    col.width != null ||
+                    col.minWidth != null ||
+                    col.maxWidth != null
+                  }
                 >
                   <div className={tableHeaderDividerStyle({ variant })}>
                     {col.renderCol ? (
@@ -415,6 +422,12 @@ export function Table<T extends Record<string, any>>({
                         return (
                           <Cell
                             key={col.field + index}
+                            style={columnSizeStyle(col)}
+                            data-col-sized={
+                              col.width != null ||
+                              col.minWidth != null ||
+                              col.maxWidth != null
+                            }
                             className={cn(
                               tableBodyCellStyle({ variant }),
                               tableBodyCellClassName,
@@ -495,12 +508,13 @@ export function Table<T extends Record<string, any>>({
         hasPagination && (
           <TablePagination
             title={title}
-            totalItems={totalItems}
+            totalItems={totalItems ?? 0}
             onPageChange={setPageNumber}
             currentPage={pageNumber}
             itemsPerPage={pageSize}
+            placement={paginationPlacement}
           />
         )}
-    </>
+    </div>
   );
 }

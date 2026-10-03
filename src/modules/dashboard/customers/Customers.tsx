@@ -17,8 +17,8 @@ import CustomerTable from "./CustomerTable";
 const Customers = () => {
   const customerRef = useModalRef();
   return (
-    <div className="gap-16x p-16x flex flex-col">
-      <div className="gap-8x  sticky top-0 flex  bg-white shadow sm:hidden">
+    <>
+      <div className="gap-8x p-16x  sticky top-0 z-10 flex bg-white shadow sm:hidden">
         <Button variant="outlined" className="w-full">
           ارسال پیامک گروهی
         </Button>
@@ -26,44 +26,52 @@ const Customers = () => {
           افزودن مشتری جدید
         </Button>
       </div>
-      <div className="gap-16x flex flex-col justify-between lg:flex-row xl:items-center">
-        <div className="gap-8x flex  flex-col">
-          <div className="gap-8x flex items-center">
-            <IconUsersGroupTwoRounded />
-            <h5 className="heading-b5">مشتریان</h5>
+      <div className="gap-16x p-16x grid">
+        <div className="gap-16x flex flex-col justify-between lg:flex-row xl:items-center">
+          <div className="gap-8x flex flex-col">
+            <div className="gap-8x flex items-center">
+              <IconUsersGroupTwoRounded />
+              <h5 className="heading-b5">مشتریان</h5>
+            </div>
+            <p className="body-base">
+              مدیریت مشتریان، ارتباطات و اقدام بعدی هر پرونده.
+            </p>
           </div>
-          <p className="body-base">
-            مدیریت مشتریان، ارتباطات و اقدام بعدی هر پرونده.
-          </p>
+          <div className="gap-8x sm:gap-16x grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+            <Button
+              iconLeft={<IconImport className="shrink-0" />}
+              color="ghost"
+            >
+              بارگذاری اکسل
+            </Button>
+            <Button
+              iconLeft={<IconExport className="shrink-0" />}
+              color="ghost"
+            >
+              دانلود لیست مشتریان
+            </Button>
+            <Button
+              iconLeft={<IconChatLine className="shrink-0" color="" />}
+              variant="outlined"
+              className="hidden sm:block"
+            >
+              ارسال پیامک گروهی
+            </Button>
+            <Button
+              iconLeft={<IconAdd className="shrink-0" />}
+              onPress={() => customerRef.current.open()}
+              className="hidden sm:block"
+            >
+              افزودن مشتری جدید
+            </Button>
+          </div>
         </div>
-        <div className="gap-8x sm:gap-16x grid  grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
-          <Button iconLeft={<IconImport className="shrink-0" />} color="ghost">
-            بارگذاری اکسل
-          </Button>
-          <Button iconLeft={<IconExport className="shrink-0" />} color="ghost">
-            دانلود لیست مشتریان
-          </Button>
-          <Button
-            iconLeft={<IconChatLine className="shrink-0" color="" />}
-            variant="outlined"
-            className="hidden sm:block"
-          >
-            ارسال پیامک گروهی
-          </Button>
-          <Button
-            iconLeft={<IconAdd className="shrink-0" />}
-            onPress={() => customerRef.current.open()}
-            className="hidden sm:block"
-          >
-            افزودن مشتری جدید
-          </Button>
-        </div>
+        <CustomerFilters />
+        <CustomerKpis />
+        <CustomerTable />
       </div>
-      <CustomerFilters />
-      <CustomerKpis />
-      <CustomerTable />
       <AddCustomerModal ref={customerRef} />
-    </div>
+    </>
   );
 };
 

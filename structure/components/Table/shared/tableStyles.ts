@@ -1,7 +1,7 @@
 import { tv } from "tailwind-variants";
 
 export const tableStyle = tv({
-  base: "w-full border-separate border-spacing-0 text-start",
+  base: "w-full table-fixed border-separate border-spacing-0 text-start",
 });
 
 export const tableHeaderStyle = tv({
@@ -20,7 +20,7 @@ export const tableHeaderStyle = tv({
 });
 
 export const tableHeaderDividerStyle = tv({
-  base: "body-base p-8x text-start",
+  base: "heading-6 px-8x py-16x text-start",
   variants: {
     variant: {
       primary: "",
@@ -33,7 +33,7 @@ export const tableHeaderDividerStyle = tv({
 });
 
 export const tableHeaderCellStyle = tv({
-  base: "body-base text-font-default",
+  base: "heading-6 text-font-default",
   variants: {
     hasSort: {
       true: "justify-between items-center",

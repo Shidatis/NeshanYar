@@ -8,7 +8,6 @@ import {
   TableBody,
   Row,
   Cell,
-  ResizableTableContainer,
 } from "react-aria-components";
 import { cn } from "st/utils/utils";
 import {
@@ -23,6 +22,7 @@ import {
 import { ColumnGroup, ShellColumn } from "../EditableTable/types";
 import { resolveColumnGroup, buildGroupHeaderSpans } from "./columnGroupUtils";
 import { humanize } from "../utils/tableUtils";
+import "../table-columns.css";
 
 interface TableGridProps extends PropsWithChildren {
   className?: string;
@@ -37,13 +37,13 @@ export function TableGrid({
   groupHeader,
 }: TableGridProps) {
   return (
-    <div className={cn("custom-rac-table flex flex-col gap-0 overflow-y-auto", className)}>
+    <div className={cn("custom-rac-table flex min-w-0 flex-col gap-0 overflow-y-auto", className)}>
       {groupHeader}
-      <ResizableTableContainer className="h-full max-w-full overflow-x-auto">
+      <div className="h-full w-full min-w-0 max-w-full overflow-x-auto">
         <RacTable aria-label={ariaLabel} className={cn(tableStyle())} selectionMode="none">
           {children}
         </RacTable>
-      </ResizableTableContainer>
+      </div>
     </div>
   );
 }
