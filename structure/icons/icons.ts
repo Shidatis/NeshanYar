@@ -49,6 +49,7 @@ export { default as IconRubika } from './src/Rubika';
 export { default as IconSettings } from './src/Settings';
 export { default as IconShieldCheck } from './src/ShieldCheck';
 export { default as IconSortFromBottomToTop } from './src/SortFromBottomToTop';
+export { default as IconTarget } from './src/Target';
 export { default as IconTelegram } from './src/Telegram';
 export { default as IconTrashBin } from './src/TrashBin';
 export { default as IconUser } from './src/User';

@@ -40,6 +40,13 @@ export const AllTab = {
     label: "مشتریان",
     link: "/dashboard/customers",
   },
+  registerOrder: {
+    label: "ثبت سفارش",
+  },
+  Opportunity: {
+    label: "فرصت فروش",
+    link: "/dashboard/opportunity",
+  },
 } satisfies ITab;
 
 export type TabKey = keyof typeof AllTab extends never

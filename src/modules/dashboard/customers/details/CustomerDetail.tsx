@@ -37,6 +37,8 @@ const CustomerDetail = () => {
   const customerName = customer?.fullName || "—";
   const heading =
     customer?.type === "legal" ? `شرکت ${customerName}` : customerName;
+  const isFirstOpportunity =
+    (customer?.finance?.salesOpportunityCount ?? 0) === 0;
 
   const { mutate: deleteCustomer, isPending: isDeleting } = useApiMutation({
     url: SendApi.customerEd(""),
@@ -68,7 +70,10 @@ const CustomerDetail = () => {
         >
           حذف مشتری
         </Button>
-        <AddSaleChance />
+        <AddSaleChance
+          customerName={customer?.fullName}
+          isFirstOpportunity={isFirstOpportunity}
+        />
       </div>
       <div className="px-16x gap-32x mb-16x flex flex-col">
         <Link href={AllTab.customers.link}>
@@ -98,7 +103,10 @@ const CustomerDetail = () => {
             >
               حذف مشتری
             </Button>
-            <AddSaleChance />
+            <AddSaleChance
+              customerName={customer?.fullName}
+              isFirstOpportunity={isFirstOpportunity}
+            />
             <Link href={AllTab.customers.link}>
               <Button color="ghost" iconLeft={<IconArrowLeft />}>
                 بازگشت به لیست مشتریان

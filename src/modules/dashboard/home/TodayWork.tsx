@@ -102,7 +102,7 @@ const TaskCard = ({ item }: { item: ITaskItem }) => (
         size="md"
         variant="outlined"
         color="primary"
-        className="press-wobble px-16x group-hover:wobble-hor-bottom max-w-sm flex-1 shrink-0"
+        className="px-16x slow max-w-sm flex-1 shrink-0 group-hover:scale-102"
       >
         {item.secondaryAction}
       </Button>

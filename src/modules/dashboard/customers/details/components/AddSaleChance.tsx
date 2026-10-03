@@ -1,123 +1,58 @@
 "use client";
 
-import { IconAdd, IconClose } from "icons";
+import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
+import { AddSaleChanceFormContent } from "@/modules/dashboard/customers/details/components/AddSaleChanceFormContent";
+import { IconAdd } from "icons";
 import { useState } from "react";
 import Button from "st/components/Button";
-import RForm from "st/components/Form/RForm";
 import { ResponsiveModal } from "st/components/Modal";
+import { useModalRef } from "st/hooks/ModalRef";
 import { useMediaQuery } from "st/hooks/useMediaQuery";
-import { useForm } from "react-hook-form";
-import RField from "st/components/Form/RField";
-// import ComboboxData from "st/components/Form/ComboboxData";
-import TextInput from "st/components/Form/TextInput";
-import TextAreaInput from "st/components/Form/TextAreaInput";
-const AddSaleChance = () => {
+
+type Props = {
+  customerName?: string;
+  isFirstOpportunity?: boolean;
+};
+
+const AddSaleChance = ({ customerName, isFirstOpportunity = false }: Props) => {
   const isMobile = useMediaQuery("(max-width: 480px)");
-  const [isOpen, setIsOpen] = useState(false);
-  const handleToggle = () => {
-    setIsOpen(!isOpen);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const tutorialRef = useModalRef();
+
+  const handleOpen = () => {
+    if (isFirstOpportunity) {
+      tutorialRef.current.open();
+      return;
+    }
+    setIsFormOpen(true);
   };
-  const methods = useForm();
+
   return (
     <>
       <Button
         size="lg"
-        onPress={handleToggle}
+        onPress={handleOpen}
         iconLeft={!isMobile ? <IconAdd /> : undefined}
         className="w-full sm:w-fit"
       >
         ایجاد فرصت فروش
       </Button>
+
+      <AddSaleChanceTutorialModal
+        ref={tutorialRef}
+        customerName={customerName}
+      />
+
       <ResponsiveModal
-        sheetBreakpoints={["xs", "sm"]}
-        isOpen={isOpen}
-        onOpenChange={handleToggle}
+        isOpen={isFormOpen}
+        onOpenChange={setIsFormOpen}
         modalClassName="max-w-xl!"
+        desktopModalClassName="w-[550px]"
       >
-        <RForm
-          className="gap-24x flex flex-col items-start"
-          methods={methods}
-          onSubmit={() => {}}
-        >
-          <div className="pb-12x flex w-full flex-col items-start justify-between md:flex-row md:items-center md:pb-0">
-            <div className="gap-16x md:gap-2x flex flex-col">
-              <h6 className="heading-b6 text-font-default">افزودن فرصت فروش</h6>
-              <p className="body-base text-font-neutral">
-                پرونده مشتری را در چند قدم کوتاه ثبت کنید
-              </p>
-            </div>
-            <Button
-              size="md"
-              shape="rounded"
-              color="ghost"
-              className="hidden md:block"
-              onPress={handleToggle}
-              icon={<IconClose width={20} height={20} />}
-              iconOnly
-            />
-          </div>
-          <div className="gap-16x grid w-full grid-cols-1 md:grid-cols-2">
-            <RField
-              name="customerName"
-              label="انتخاب مشتری"
-              Component={TextInput}
-              placeholder="مشتری را انتخاب کنید"
-              isDisabled
-            />
-            <RField
-              name="chanceName"
-              label="نام فرصت"
-              Component={TextInput}
-              placeholder="مثلا فروشگاه آرین"
-            />
-            <RField
-              name="chanceValue"
-              label="ارزش تقریبی پروژه"
-              Component={TextInput}
-              placeholder="مثلا 100000000"
-              Left={<p className="body-base text-font-neutral">تومان</p>}
-              number
-              hasSeparator
-              className="md:col-span-2"
-            />
-            {/* <RField
-                        name="Assignee"
-                        label="مسئول پرونده"
-                        Component={ComboboxData}
-                        placeholder="مسئول پرونده را انتخاب کنید"
-                        className="md:col-span-2"
-                        isDisabled
-                        /> */}
-            <RField
-              name="chanceDescription"
-              label="توضیح کوتاه (اختیاری)"
-              Component={TextAreaInput}
-              rows={4}
-              placeholder="هرگونه توضیح اضافه در ارتباط با این فرصت فروش را اینجا وارد کنید."
-              className="md:col-span-2"
-            />
-          </div>
-          <div className="gap-16x pt-12x border-border-subtle grid w-full border-t border-dashed md:grid-cols-2">
-            <Button
-              size="lg"
-              color="primary"
-              type="submit"
-              className="md:order-2"
-            >
-              ثبت فرصت فروش
-            </Button>
-            <Button
-              size="lg"
-              color="ghost"
-              onPress={() => {
-                handleToggle();
-                methods.reset();
-              }}
-            >
-              لغو و بازگشت
-            </Button>
-          </div>
-        </RForm>
+        <AddSaleChanceFormContent
+          onCancel={() => setIsFormOpen(false)}
+          customerName={customerName}
+        />
       </ResponsiveModal>
     </>
   );
