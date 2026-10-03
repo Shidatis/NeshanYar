@@ -229,16 +229,16 @@ export function Table<T extends Record<string, any>>({
   }
 
   return (
-    <div className={cn("flex flex-col", className)}>
+    <div className={cn("flex min-w-0 flex-col", className)}>
       <div
         className={cn(
-          "custom-rac-table border-border-subtle overflow-hidden rounded-12r border",
+          "custom-rac-table border-border-subtle min-w-0 overflow-hidden rounded-12r border",
         )}
       >
-        <ResizableTableContainer className="max-w-full overflow-x-auto">
+        <ResizableTableContainer className="w-full min-w-0 max-w-full overflow-x-auto">
           <RacTable
             aria-label="Data table"
-            className={cn(tableStyle())}
+            className={cn(tableStyle(), "w-full")}
             key={`table-${breakpoint}-${visibleColumns.length}`}
             selectionMode={selectionMode}
             selectionBehavior="toggle"

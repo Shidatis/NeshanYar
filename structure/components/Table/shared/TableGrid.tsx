@@ -38,10 +38,10 @@ export function TableGrid({
   groupHeader,
 }: TableGridProps) {
   return (
-    <div className={cn("custom-rac-table flex flex-col gap-0 overflow-y-auto", className)}>
+    <div className={cn("custom-rac-table flex min-w-0 flex-col gap-0 overflow-y-auto", className)}>
       {groupHeader}
-      <ResizableTableContainer className="h-full max-w-full overflow-x-auto">
-        <RacTable aria-label={ariaLabel} className={cn(tableStyle())} selectionMode="none">
+      <ResizableTableContainer className="h-full w-full min-w-0 max-w-full overflow-x-auto">
+        <RacTable aria-label={ariaLabel} className={cn(tableStyle(), "w-full")} selectionMode="none">
           {children}
         </RacTable>
       </ResizableTableContainer>
