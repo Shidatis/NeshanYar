@@ -3,10 +3,7 @@
 import { useFocusRing, usePress } from "react-aria";
 import { tv } from "tailwind-variants";
 
-import type {
-  IKpiCardProps,
-  KpiCardColor,
-} from "st/types/elementTypes";
+import type { IKpiCardProps, KpiCardColor } from "st/types/elementTypes";
 
 import { formatNumber } from "st/utils/parser";
 import { cn } from "st/utils/utils";
@@ -23,7 +20,10 @@ const kpiCardVariants = tv({
       "rounded-12r",
       "transition-all",
       "duration-300",
-      "ease-in-out",
+      "ease-spring",
+      "hover:scale-110",
+      "hover:shadow-sm",
+      "hover:backdrop-blur-sm",
     ],
 
     title: [
@@ -53,18 +53,8 @@ const kpiCardVariants = tv({
       "text-font-defaultBlack",
     ],
 
-    icon: [
-      "flex",
-      "shrink-0",
-      "items-center",
-      "justify-center",
-    ],
-    description: [
-      "caption-md",
-      "text-font-success",
-      "text-start",
-      "w-full"
-    ],
+    icon: ["flex", "shrink-0", "items-center", "justify-center"],
+    description: ["caption-md", "text-font-success", "text-start", "w-full"],
   },
 
   variants: {
@@ -84,7 +74,7 @@ const kpiCardVariants = tv({
 
     color: {
       white: {
-        root: "bg-surface-white",
+        root: "bg-surface-defaultWhite",
         title: "text-font-neutral group-hover:text-font-brand",
       },
 
@@ -154,7 +144,7 @@ const kpiCardVariants = tv({
       color: "white",
       variant: "outlined",
       class: {
-        root: "border-border-subtle hover:border-border-brand",
+        root: "border-border-subtle bg-surface-defaultWhite hover:border-border-brand",
         title: "group-hover:text-font-brand",
       },
     },
@@ -470,23 +460,18 @@ const KpiCard = ({
   description,
   value,
   valueText,
+  descriptionClassName,
 
   onPress,
 }: IKpiCardProps) => {
   const isInteractive = !!onPress;
 
-  const {
-    pressProps,
-    isPressed,
-  } = usePress({
+  const { pressProps, isPressed } = usePress({
     isDisabled: !isInteractive,
     onPress,
   });
 
-  const {
-    focusProps,
-    isFocusVisible,
-  } = useFocusRing();
+  const { focusProps, isFocusVisible } = useFocusRing();
 
   const {
     root,
@@ -512,8 +497,7 @@ const KpiCard = ({
       className={cn(
         root(),
 
-        isFocusVisible &&
-          isInteractive
+        isFocusVisible && isInteractive
           ? cn(
               "outline-2",
               "outline-offset-2",
@@ -528,9 +512,7 @@ const KpiCard = ({
       {/* Title */}
       <div className={titleClass()}>
         {icon && iconLocation === "title" && (
-          <span className={iconClass()}>
-            {icon}
-          </span>
+          <span className={iconClass()}>{icon}</span>
         )}
 
         <span>{title}</span>
@@ -540,9 +522,7 @@ const KpiCard = ({
       <div className={valueClass()}>
         <div className={valueContent()}>
           {icon && iconLocation === "value" && (
-            <span className={iconClass()}>
-              {icon}
-            </span>
+            <span className={iconClass()}>{icon}</span>
           )}
 
           {value !== undefined && value !== null ? (
@@ -551,15 +531,13 @@ const KpiCard = ({
             <span>---</span>
           ) : null}
 
-          {valueText && (
-            <span>{valueText}</span>
-          )}
+          {valueText && <span>{valueText}</span>}
         </div>
       </div>
 
       {/* Description */}
       {description && (
-        <p className={descriptionClass()}>
+        <p className={cn(descriptionClass(), descriptionClassName)}>
           {description}
         </p>
       )}

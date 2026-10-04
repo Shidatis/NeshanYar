@@ -1,11 +1,14 @@
 "use client";
 import DashboardCard from "@/components/DashboardCard";
+import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
+import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
 import React from "react";
 import { IconInfoCircle } from "icons";
 import Badge, { type IBadgeColor } from "st/components/Badge";
 import Button from "st/components/Button";
-import { cn } from "tailwind-variants";
+import { useModalRef } from "st/hooks/ModalRef";
 import { useSidebarStore } from "st/store/sidebar";
+import { cn } from "st/utils/utils";
 
 type ITodayWorkState = "first" | "completed" | "empty" | "hasData";
 
@@ -102,7 +105,7 @@ const TaskCard = ({ item }: { item: ITaskItem }) => (
         size="md"
         variant="outlined"
         color="primary"
-        className="press-wobble px-16x group-hover:wobble-hor-bottom max-w-sm flex-1 shrink-0"
+        className="px-16x slow max-w-sm flex-1 shrink-0 group-hover:scale-102"
       >
         {item.secondaryAction}
       </Button>
@@ -112,6 +115,8 @@ const TaskCard = ({ item }: { item: ITaskItem }) => (
 
 const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
   const isCollapsed = useSidebarStore((state) => state.collapsed);
+  const createCustomerTutorialRef = useModalRef();
+  const createSaleChanceTutorialRef = useModalRef();
   const isHasData = state === "hasData";
   const primaryLabel =
     state === "first"
@@ -124,9 +129,22 @@ const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
 
   const renderActions = () => (
     <div className="gap-8x flex shrink-0 items-center">
-      <Button className="px-16x">{primaryLabel}</Button>
+      <Button
+        className="px-16x"
+        onPress={
+          state === "first"
+            ? () => createCustomerTutorialRef.current.open()
+            : undefined
+        }
+      >
+        {primaryLabel}
+      </Button>
       {state === "first" && (
-        <Button color="ghost" className="px-16x">
+        <Button
+          color="ghost"
+          className="px-16x"
+          onPress={() => createSaleChanceTutorialRef.current.open()}
+        >
           فرصت فروش
         </Button>
       )}
@@ -210,6 +228,9 @@ const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
           </>
         )}
       </DashboardCard>
+
+      <AddCustomerTutorialModal ref={createCustomerTutorialRef} />
+      <AddSaleChanceTutorialModal ref={createSaleChanceTutorialRef} />
     </div>
   );
 };

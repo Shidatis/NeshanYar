@@ -1,11 +1,17 @@
 "use client";
 
-import { IconAltDashedArrowLeft, IconAltDashedArrowRight } from "icons";
+import {
+  IconAltArrowLeft,
+  IconAltArrowRight,
+  IconAltDashedArrowLeft,
+  IconAltDashedArrowRight,
+} from "icons";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Button from "st/components/Button";
 import { e2p } from "st/utils/parser";
 import { cn } from "st/utils/utils";
+import { useBreakpoint } from "../hook/tableHook";
 
 const PINNED_FOOTER_ID = "dashboard-pinned-footer";
 
@@ -28,6 +34,8 @@ const TablePagination = ({
   onPageChange,
   placement = "pinned",
 }: TablePaginationProps) => {
+  const breakpoint = useBreakpoint();
+  const isMobile = breakpoint === "xs" || breakpoint === "sm";
   const [footerEl, setFooterEl] = useState<HTMLElement | null>(null);
   const [footerReady, setFooterReady] = useState(false);
 
@@ -49,7 +57,37 @@ const TablePagination = ({
   const itemsOnCurrentPage = Math.max(0, endItem - startItem + 1);
   const label = title ? `نمایش ${title}` : "نمایش";
 
-  const bar = (
+  const bar = isMobile ? (
+    <div
+      className={cn(
+        "p-24x flex shrink-0 items-center justify-between",
+        placement === "pinned"
+          ? "bg-surface-defaultWhite border-border-subtle border-t"
+          : "mt-16x",
+      )}
+    >
+      <Button
+        variant="admin"
+        color="ghost"
+        size="lg"
+        isDisabled={currentPage <= 1}
+        onPress={() => goToPage(currentPage - 1)}
+        iconRight={<IconAltArrowRight width={24} height={24} />}
+      >
+        قبلی
+      </Button>
+      <Button
+        variant="admin"
+        color="ghost"
+        size="lg"
+        isDisabled={currentPage >= totalPages}
+        onPress={() => goToPage(currentPage + 1)}
+        iconLeft={<IconAltArrowLeft width={24} height={24} />}
+      >
+        بعدی
+      </Button>
+    </div>
+  ) : (
     <div
       className={cn(
         "px-16x py-12x flex shrink-0 items-center justify-between gap-16x",

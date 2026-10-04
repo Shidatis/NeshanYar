@@ -2,6 +2,7 @@ import {
   IconHome,
   IconInfoCircle,
   IconSettings,
+  IconTarget,
   IconUsersGroupTwoRounded,
 } from "icons";
 import type { ComponentType } from "react";
@@ -14,7 +15,9 @@ export interface NavItemConfig {
   children?: TabKey[];
 }
 
-export const adminNavConfig: NavItemConfig[] = [
+export const adminNavConfig: NavItemConfig[] = [];
+
+export const UserNavConfig: NavItemConfig[] = [
   {
     key: "dashboard",
     icon: IconHome,
@@ -25,6 +28,11 @@ export const adminNavConfig: NavItemConfig[] = [
     icon: IconUsersGroupTwoRounded,
   },
   {
+    key: "registerOrder",
+    icon: IconTarget,
+    children: ["Opportunity"],
+  },
+  {
     key: "settings",
     icon: IconSettings,
   },
@@ -33,5 +41,3 @@ export const adminNavConfig: NavItemConfig[] = [
     icon: IconInfoCircle,
   },
 ];
-
-export const UserNavConfig: NavItemConfig[] = [];

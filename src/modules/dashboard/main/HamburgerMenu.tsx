@@ -5,7 +5,7 @@ import { useState } from "react";
 import Button from "st/components/Button";
 import { LeftSheet } from "st/components/Modal";
 import { SidebarNavGroup, SidebarNavItem } from "st/components/Navigation";
-import { adminNavConfig } from "st/constants/Sidebar";
+import { UserNavConfig } from "st/constants/Sidebar";
 import type { TabKey } from "st/constants/tabular";
 
 const HamburgerMenu = () => {
@@ -34,7 +34,9 @@ const HamburgerMenu = () => {
           <div className="gap-8x flex items-center justify-between">
             <div className="gap-2x flex flex-col">
               <h6 className="heading-b6">عنوان برند</h6>
-              <p className="body-xs text-font-neutral">مسیر روشن کسب و کار شما</p>
+              <p className="body-xs text-font-neutral">
+                مسیر روشن کسب و کار شما
+              </p>
             </div>
             <Button
               iconLeft={<IconClose />}
@@ -44,9 +46,12 @@ const HamburgerMenu = () => {
               onPress={() => setIsOpen(false)}
             />
           </div>
-          <nav aria-label="ناوبری موبایل" className="min-h-0 flex-1 overflow-y-auto">
+          <nav
+            aria-label="ناوبری موبایل"
+            className="min-h-0 flex-1 overflow-y-auto"
+          >
             <ul className="gap-12x flex flex-col">
-              {adminNavConfig.map((item) => (
+              {UserNavConfig.map((item) => (
                 <li key={item.key}>
                   {item.children?.length ? (
                     <SidebarNavGroup

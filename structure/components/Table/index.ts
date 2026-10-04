@@ -1,12 +1,17 @@
 export { Table } from "./Table";
 export { default as TableAdapter } from "./TableAdapter";
 export { TableResponsive } from "./MobileTable/TableResponsive";
+export {
+  TableResponsiveOffline,
+  type ITableResponsiveOfflineProps,
+} from "./MobileTable/TableResponsiveOffline";
 export { MobileList, type MobileComponentType } from "./MobileTable/MobileList";
 export { default as MobileCard, MCText } from "./MobileTable/MobileCard";
 export { default as MobileExpandableCard } from "./MobileTable/MobileExpandableCard";
 export { default as MobileConfigCard } from "./MobileTable/MobileConfigCard";
 export { default as MobileFieldGrid } from "./MobileTable/MobileFieldGrid";
 export { default as EmptyStateDefault } from "./EmptyStateDefault";
+export { default as TableErrorState } from "./TableErrorState";
 export { default as TableIllustratedEmpty } from "./TableIllustratedEmpty";
 export { LoadMoreTrigger } from "./TableRelated/LoadMoreTrigger";
 export { default as SearchBar } from "./TableRelated/SearchBar";

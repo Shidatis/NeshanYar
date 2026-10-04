@@ -1,5 +1,5 @@
 import DashboardCard from "@/components/DashboardCard";
-import React from "react";
+import KpiCard from "@/components/KpiCard";
 import { cn } from "st/utils/utils";
 
 type IOverviewState = "empty" | "hasData";
@@ -7,40 +7,41 @@ type IOverviewState = "empty" | "hasData";
 type IKpiTone = "success" | "error" | "accent";
 
 interface IKpiItem {
-  label: string;
-  value: string;
-  hint: string;
+  title: string;
+  value?: number;
+  valueText?: string;
+  description: string;
   tone: IKpiTone;
 }
 
 const KPI_ITEMS: IKpiItem[] = [
   {
-    label: "فرصت‌های فعال",
-    value: "۲۴",
-    hint: "↑ ۴ فرصت جدید این ماه",
+    title: "فرصت‌های فعال",
+    value: 24,
+    description: "↑ ۴ فرصت جدید این ماه",
     tone: "success",
   },
   {
-    label: "پیش‌فاکتورهای باز",
-    value: "۸",
-    hint: "۳ مورد منتظر پاسخ",
+    title: "پیش‌فاکتورهای باز",
+    value: 8,
+    description: "۳ مورد منتظر پاسخ",
     tone: "accent",
   },
   {
-    label: "فروش این ماه",
-    value: "۱۲۰ م.ت",
-    hint: "↑ ۱۸٪ نسبت به ماه قبل",
+    title: "فروش این ماه",
+    valueText: "۱۲۰ م.ت",
+    description: "↑ ۱۸٪ نسبت به ماه قبل",
     tone: "success",
   },
   {
-    label: "اقدام‌های عقب‌افتاده",
-    value: "۳",
-    hint: "نیازمند بررسی",
+    title: "اقدام‌های عقب‌افتاده",
+    value: 3,
+    description: "نیازمند بررسی",
     tone: "error",
   },
 ];
 
-const TONE_CLASS: Record<IKpiTone, string> = {
+const TONE_DESCRIPTION_CLASS: Record<IKpiTone, string> = {
   success: "text-font-success",
   error: "text-font-error",
   accent: "text-font-accent",
@@ -96,22 +97,19 @@ const Overview = ({ state = "empty" }: IOverviewProps) => {
             </p>
           </div>
         ) : (
-          <div className="gap-8x grid w-full grid-cols-2 lg:h-full xl:flex xl:flex-wrap ">
+          <div className="gap-8x grid w-full grid-cols-2 lg:h-full xl:flex xl:flex-wrap">
             {KPI_ITEMS.map((item) => (
-              <div
-                key={item.label}
-                className="gap-8x rounded-12r border-border-subtle bg-surface-defaultWhite p-16x flex  min-w-0 flex-col justify-center border lg:flex-1"
-              >
-                <div className="gap-8x flex flex-col text-start">
-                  <p className="heading-6 text-font-neutral">{item.label}</p>
-                  <p className="heading-b5 text-font-default">{item.value}</p>
-                </div>
-                <p
-                  className={cn("caption-md text-start", TONE_CLASS[item.tone])}
-                >
-                  {item.hint}
-                </p>
-              </div>
+              <KpiCard
+                key={item.title}
+                title={item.title}
+                value={item.value}
+                valueText={item.valueText}
+                description={item.description}
+                descriptionClassName={TONE_DESCRIPTION_CLASS[item.tone]}
+                color="white"
+                variant="outlined"
+                className="min-w-0 lg:flex-1"
+              />
             ))}
           </div>
         )}

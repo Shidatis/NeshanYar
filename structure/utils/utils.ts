@@ -1,11 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { p2e } from "./parser";
-import {
-  defineEnumMeta,
-  getComboLabel,
-  toIdLabelArray,
-} from "./enumMeta";
+import { defineEnumMeta, getComboLabel, toIdLabelArray } from "./enumMeta";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -145,7 +141,10 @@ const persianMonths = [
   "اسفند",
 ];
 
-function toPersianDateTitle(dateString: string,hasYear:boolean = true): string {
+function toPersianDateTitle(
+  dateString: string,
+  hasYear: boolean = true,
+): string {
   if (!dateString) return "";
 
   const date = new Date(dateString);
@@ -266,7 +265,6 @@ const handlePasteFromClipboard = async () => {
   }
 };
 
-
 function CreateDownloadLink(url: string) {
   const link = document.createElement("a");
   link.href = url;
@@ -308,6 +306,33 @@ function parseJsonArrayToRecord<T extends Record<string, unknown>>(
   }, {});
 }
 
+function formatPrice(value, unit = "tooman") {
+  const num = Number(value);
+
+  if (!Number.isFinite(num)) {
+    throw new Error("Invalid number");
+  }
+
+  const toman = unit === "rial" ? num / 10 : num;
+
+  const units = [
+    { value: 1e12, label: "تریلیون" },
+    { value: 1e9, label: "میلیارد" },
+    { value: 1e6, label: "میلیون" },
+    { value: 1e3, label: "هزار" },
+  ];
+
+  for (const { value: divisor, label } of units) {
+    if (toman >= divisor) {
+      const amount = toman / divisor;
+
+      return `${amount % 1 === 0 ? amount : amount.toFixed(1)} ${label} تومان`;
+    }
+  }
+
+  return `${toman.toLocaleString("fa-IR")} تومان`;
+}
+
 export {
   cn,
   noOp,
@@ -327,4 +352,5 @@ export {
   parseJsonArrayToRecord,
   getComboLabel,
   defineEnumMeta,
+  formatPrice,
 };

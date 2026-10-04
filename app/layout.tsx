@@ -3,7 +3,6 @@ import { cookies } from "next/headers";
 import "./globals.css";
 import { iransans, shabnam } from "st/constants/fonts";
 import { BRAND_KEY, parseBrand } from "st/constants/brand";
-import BrandSwitcher from "st/components/BrandSwitcher";
 import Providers from "st/provider/Providers";
 
 export const metadata: Metadata = {
@@ -27,10 +26,7 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="text-font-default flex min-h-full max-w-[1920px] flex-col">
-        <Providers>
-          {children}
-          <BrandSwitcher initialBrand={brand} />
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

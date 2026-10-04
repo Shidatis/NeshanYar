@@ -1,6 +1,15 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import LostOpportunities, {
+  type LostOpportunityRow,
+} from "@/modules/dashboard/customers/details/components/LostOpportunities";
+import {
+  useImperativeHandle,
+  useState,
+  type ReactNode,
+  type Ref,
+} from "react";
+import { useRouter } from "next/navigation";
 import type { Key } from "react-stately";
 import {
   Board,
@@ -10,12 +19,23 @@ import {
   type BoardItemBase,
   type BoardMoveColumnOption,
 } from "st/components/Board";
-import { e2p } from "st/utils/parser";
-import ProjectsCard from "./Projects";
-import ChangeStatusModal from "./ChangeStatusModal";
-import { ConfirmationModal } from "st/components/Modal";
-import { useModalRef } from "st/hooks/ModalRef";
 import Button from "st/components/Button";
+import { ConfirmationModal } from "st/components/Modal";
+import { AllTab } from "st/constants/tabular";
+import { useModalRef } from "st/hooks/ModalRef";
+import { e2p } from "st/utils/parser";
+import ChangeStatusModal from "./ChangeStatusModal";
+import ProjectsCard from "./Projects";
+
+export type BoardDemoHandle = {
+  openLost: () => void;
+  closeLost: () => void;
+};
+
+type BoardDemoProps = {
+  showLostButton?: boolean;
+  ref?: Ref<BoardDemoHandle>;
+};
 
 type OpportunityItem = BoardItemBase & {
   title: string;
@@ -186,6 +206,32 @@ const INITIAL_ITEMS: OpportunityItem[] = [
   },
 ];
 
+const INITIAL_LOST_ITEMS: LostOpportunityRow[] = [
+  {
+    id: "lost-1",
+    title: "تابلوفلکسی مجتمع الماس",
+    customer: "مجتمع تجاری الماس",
+    phone: "09112345678",
+    price: 0,
+    sellerName: "علی رضایی",
+    lastStage: "آگاهی",
+    createdAt: "2026-09-29T10:00:00.000Z",
+  },
+  {
+    id: "lost-2",
+    title: "تابلوسردر فروشگاه آریا",
+    customer: "شرکت آریا",
+    phone: "09112345678",
+    price: 32_000_000,
+    sellerName: "علی رضایی",
+    lastStage: "آگاهی",
+    createdAt: "2026-09-29T09:00:00.000Z",
+  },
+];
+
+const columnTitleById = (columnId: string) =>
+  COLUMNS.find((column) => column.id === columnId)?.title ?? "—";
+
 function ColumnEmptyState({
   title,
   description,
@@ -212,13 +258,29 @@ type MoveTarget = {
   label: string;
 } | null;
 
-export default function BoardDemo() {
+const BoardDemo = ({ showLostButton = false, ref }: BoardDemoProps) => {
+  const router = useRouter();
   const list = useListData<OpportunityItem>({
     initialItems: INITIAL_ITEMS,
   });
   const [moveTarget, setMoveTarget] = useState<MoveTarget>(null);
   const [lostTarget, setLostTarget] = useState<OpportunityItem | null>(null);
+  const [lostItems, setLostItems] =
+    useState<LostOpportunityRow[]>(INITIAL_LOST_ITEMS);
+  const [view, setView] = useState<"board" | "lost">("board");
   const lostOpportunityRef = useModalRef();
+
+  const openOpportunityDetail = (opportunityId: Key) => {
+    const link = AllTab.opportunityDetail.link;
+    if (typeof link === "function") {
+      router.push(link(String(opportunityId)));
+    }
+  };
+
+  useImperativeHandle(ref, () => ({
+    openLost: () => setView("lost"),
+    closeLost: () => setView("board"),
+  }));
 
   const sheetColumns: BoardMoveColumnOption[] = COLUMNS.map((column) => ({
     id: column.id,
@@ -226,11 +288,23 @@ export default function BoardDemo() {
     index: e2p(String(column.index)),
   }));
 
+  if (view === "lost") {
+    return (
+      <LostOpportunities items={lostItems} onBack={() => setView("board")} />
+    );
+  }
+
   return (
     <div className="gap-16x flex flex-col">
-      <Button color="secondary" className="lg:w-fit">
-        مشاهده فرصت‌های از دست رفته
-      </Button>
+      {showLostButton && (
+        <Button
+          color="secondary"
+          className="lg:w-fit"
+          onPress={() => setView("lost")}
+        >
+          مشاهده فرصت‌های از دست رفته
+        </Button>
+      )}
       <Board
         aria-label="بورد فرصت‌ها"
         className="gap-16x body-base w-full min-w-0 flex-col items-stretch lg:min-h-[70vh] lg:flex-row lg:overflow-x-auto"
@@ -276,6 +350,7 @@ export default function BoardDemo() {
                   setLostTarget(item);
                   lostOpportunityRef.current?.open();
                 }}
+                onManage={() => openOpportunityDetail(item.id)}
               />
             )}
           </BoardColumn>
@@ -308,10 +383,26 @@ export default function BoardDemo() {
         confirmButtonText="تایید"
         handleSubmit={() => {
           if (!lostTarget) return;
+          const lostId = String(lostTarget.id);
+          setLostItems((prev) => [
+            {
+              id: lostId,
+              title: lostTarget.title,
+              customer: lostTarget.customer,
+              phone: lostTarget.phone,
+              price: lostTarget.price,
+              sellerName: lostTarget.sellerName,
+              lastStage: columnTitleById(lostTarget.columnId),
+              createdAt: new Date().toISOString(),
+            },
+            ...prev.filter((item) => item.id !== lostId),
+          ]);
           list.remove(lostTarget.id);
           setLostTarget(null);
         }}
       />
     </div>
   );
-}
+};
+
+export default BoardDemo;

@@ -77,6 +77,7 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
     sortAscending,
     setSorting,
     hasFilter,
+    refetch,
   } = useListContainer();
 
   const extractedData = useMemo(() => {
@@ -153,6 +154,7 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
         isLoading={isLoading}
         isError={isError}
         errorMessage={props.errorMessage}
+        onRefetch={props.onRefetch ?? refetch}
         totalItems={totalItems}
         pageNumber={pageNumber}
         setPageNumber={setPageNumber}
@@ -193,6 +195,7 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
       setSorting={setSorting}
       hasFilter={hasFilter}
       {...props}
+      onRefetch={props.onRefetch ?? refetch}
     />
   );
 }

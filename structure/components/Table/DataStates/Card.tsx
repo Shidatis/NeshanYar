@@ -26,7 +26,7 @@ const Card = ({ title, description, type, Button1, Button2 }: ICardProps) => {
         case "empty":
             return "اطلاعیه عدم وجود داده";
         case "error":
-            return "خطای سیستمی";
+            return "خطای شبکه";
         case "success":
             return "عملیات موفقیت آمیز";
         default:
@@ -46,10 +46,12 @@ const Card = ({ title, description, type, Button1, Button2 }: ICardProps) => {
                         {description}
                     </p>
                 </div>
-                <div className="flex items-center gap-8x justify-center">
+                {(Button1 || Button2) && (
+                  <div className="flex items-center gap-8x justify-center">
                     {Button1}
                     {Button2}
-                </div>
+                  </div>
+                )}
         </div>
     );
 }

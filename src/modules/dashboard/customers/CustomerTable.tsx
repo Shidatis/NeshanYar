@@ -9,6 +9,7 @@ import { GetApi, SendApi } from "st/constants/api";
 import { AllTab } from "st/constants/tabular";
 import { useApiMutation } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
+import { toJalali } from "st/utils/utils";
 
 type CustomerRow = {
   id: string;
@@ -17,13 +18,65 @@ type CustomerRow = {
   projectCount?: number;
   salesOpportunityCount?: number;
   lastInteractionAt?: string | null;
+  lastInteractionNote?: string | null;
   createdAt?: string;
   jobCategory?: { label?: string } | null;
   referralSource?: { label?: string } | null;
 };
 
-const projectCountLabel = (row: CustomerRow) =>
-  `${formatNumber(row.projectCount ?? 0)} / ${formatNumber(row.salesOpportunityCount ?? 0)}`;
+const projectCountLabel = (count: number) =>
+  count > 0 ? `${formatNumber(count)} پروژه` : "بدون پروژه";
+
+const opportunityCountLabel = (count: number) =>
+  count > 0 ? `${formatNumber(count)} فرصت فروش` : "بدون فرصت فروش";
+
+const ProjectOpportunityCell = ({ row }: { row: CustomerRow }) => {
+  const projects = row.projectCount ?? 0;
+  const opportunities = row.salesOpportunityCount ?? 0;
+
+  return (
+    <div className="gap-8x flex items-center justify-start">
+      <span
+        className={projects > 0 ? "text-font-success" : "text-font-neutral"}
+      >
+        {projectCountLabel(projects)}
+      </span>
+      <span className="text-font-neutral">/</span>
+      <span
+        className={
+          opportunities > 0 ? "text-font-success" : "text-font-neutral"
+        }
+      >
+        {opportunityCountLabel(opportunities)}
+      </span>
+    </div>
+  );
+};
+
+const CustomerIdentityCell = ({ row }: { row: CustomerRow }) => (
+  <div className="flex min-w-0 flex-col text-start">
+    <span className="body-base text-font-brand truncate">
+      {row.fullName || "—"}
+    </span>
+    <span className="body-xs text-font-neutral truncate">
+      {row.primaryPhone || "—"}
+    </span>
+  </div>
+);
+
+const LastInteractionCell = ({ row }: { row: CustomerRow }) => {
+  const date = row.lastInteractionAt ? toJalali(row.lastInteractionAt) : "—";
+  const note = row.lastInteractionNote?.trim();
+
+  return (
+    <div className="flex min-w-0 flex-col text-start">
+      <span className="body-base text-font-brand">{date}</span>
+      {note ? (
+        <span className="body-xs text-font-neutral truncate">{note}</span>
+      ) : null}
+    </div>
+  );
+};
 
 const CustomerTable = () => {
   const router = useRouter();
@@ -61,37 +114,43 @@ const CustomerTable = () => {
     {
       field: "fullName",
       title: "نام مشتری",
+      hasFullSize: true,
+      render: ({ rowData }) => <CustomerIdentityCell row={rowData} />,
     },
     {
       field: "projectCount",
       title: "تعداد پروژه / فرصت فروش",
-      render: ({ rowData }) => projectCountLabel(rowData),
+      hasFullSize: true,
+      render: ({ rowData }) => <ProjectOpportunityCell row={rowData} />,
     },
     {
       field: "lastInteractionAt",
       title: "آخرین تعامل",
-      hasDateFormatter: true,
+      hasFullSize: true,
       responsive: {
-        hideBelow: "lg",
+        hideBelow: "xl",
       },
+      maxWidth: 120,
+      render: ({ rowData }) => <LastInteractionCell row={rowData} />,
     },
     {
       field: "createdAt",
       title: "تاریخ ثبت‌نام",
       hasDateFormatter: true,
+      maxWidth: 120,
     },
     {
       field: "jobCategory.label",
       title: "شغل",
       responsive: {
-        hideBelow: "lg",
+        hideBelow: "xl",
       },
     },
     {
       field: "referralSource.label",
       title: "نحوه آشنایی",
       responsive: {
-        hideBelow: "lg",
+        hideBelow: "xl",
       },
     },
     {
@@ -134,7 +193,7 @@ const CustomerTable = () => {
         label: "تعداد پروژه / فرصت فروش",
         field: "projectCount",
         cols: 2,
-        render: ({ rowData }) => projectCountLabel(rowData),
+        render: ({ rowData }) => <ProjectOpportunityCell row={rowData} />,
       },
       {
         type: "divider",
@@ -151,7 +210,7 @@ const CustomerTable = () => {
         label: "آخرین تعامل",
         field: "lastInteractionAt",
         cols: 2,
-        hasDateFormatter: true,
+        render: ({ rowData }) => <LastInteractionCell row={rowData} />,
       },
       {
         type: "divider",
@@ -185,7 +244,7 @@ const CustomerTable = () => {
     <>
       <TableResponsive
         columns={columns}
-        className="min-h-0 flex-1"
+        className="min-h-0 min-w-0 flex-1"
         emptyState={{
           title: "مشتری اولت رو ثبت کن!",
           subtitle: "اطلاعات مشتریانت این بالا اضافه میشه و همیشه در دسترسه.",

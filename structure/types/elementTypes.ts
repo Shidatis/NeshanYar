@@ -133,6 +133,7 @@ interface IKpiCardProps {
   iconLocation?: "title" | "value";
   variant?: "default" | "outlined" | "shadow";
   description?: string;
+  descriptionClassName?: string;
 }
 
 type StatusColor =

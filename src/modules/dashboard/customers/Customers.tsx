@@ -26,7 +26,7 @@ const Customers = () => {
           افزودن مشتری جدید
         </Button>
       </div>
-      <div className="gap-16x p-16x grid">
+      <div className="gap-16x p-16x grid min-w-0">
         <div className="gap-16x flex flex-col justify-between lg:flex-row xl:items-center">
           <div className="gap-8x flex flex-col">
             <div className="gap-8x flex items-center">

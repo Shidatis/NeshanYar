@@ -49,6 +49,7 @@ export function AddCustomerFormContent({
       provinceId: values?.province?.id,
       referralSourceId: values?.meetingMethod?.id,
       cityId: values?.city?.id,
+      description: values?.description,
     });
   };
 

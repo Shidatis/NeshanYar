@@ -1,13 +1,13 @@
-'use client'
+"use client";
 import { IconInfoCircle, IconSettings } from "icons";
 import { Sidebar, SidebarNavItem } from "st/components/Navigation";
-import { adminNavConfig } from "st/constants/Sidebar";
+import { UserNavConfig } from "st/constants/Sidebar";
 import { TabKey } from "st/constants/tabular";
 
 const footerKeys = [
-    { key: "settings" as TabKey, icon: IconSettings },
-    { key: "help" as TabKey, icon: IconInfoCircle },
-  ];
+  { key: "settings" as TabKey, icon: IconSettings },
+  { key: "help" as TabKey, icon: IconInfoCircle },
+];
 
 const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
   return (
@@ -27,12 +27,14 @@ const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
 };
 
 const DashboardSidebar = () => {
-    const selectedKey: TabKey = "dashboard";
-    return (
-        <Sidebar items={adminNavConfig} footer={(collapsed) => (
-            DashboardFooter(collapsed, selectedKey)
-          )} selectedKey="dashboard" />
-    );
-}
+  const selectedKey: TabKey = "dashboard";
+  return (
+    <Sidebar
+      items={UserNavConfig}
+      footer={(collapsed) => DashboardFooter(collapsed, selectedKey)}
+      selectedKey="dashboard"
+    />
+  );
+};
 
 export default DashboardSidebar;

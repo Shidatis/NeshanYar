@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { IconAltArrowLeft, IconAltArrowRight } from "icons";
 import { cn } from "st/utils/utils";
 import { type TabKey } from "st/constants/tabular";
@@ -26,20 +26,11 @@ const Sidebar = ({
 }: SidebarProps) => {
   const collapsed = useSidebarStore((s) => s.collapsed);
   const toggleCollapsed = useSidebarStore((s) => s.toggleCollapsed);
-  const [fading, setFading] = useState(false);
-
-  const toggle = () => {
-    setFading(true);
-    setTimeout(() => {
-      toggleCollapsed();
-      setFading(false);
-    }, 150);
-  };
 
   return (
     <aside
       className={cn(
-        "hidden h-full shrink-0 flex-col overflow-hidden border-e border-border-subtle bg-surface-defaultWhite transition-[width] duration-700 ease-in-out md:flex sticky top-0",
+        "hidden h-full shrink-0 flex-col overflow-hidden border-e border-border-subtle bg-surface-defaultWhite transition-[width] duration-300 ease-in-out md:flex sticky top-0",
         collapsed ? "w-20" : "w-56 lg:w-68",
         className,
       )}
@@ -49,16 +40,14 @@ const Sidebar = ({
         className={cn(
           "border-border-subtle flex shrink-0 items-center overflow-hidden border-b border-dashed",
           "gap-8x px-12x pt-20x pb-16x lg:gap-12x lg:px-16x lg:pt-32x lg:pb-20x",
-          "transition-opacity duration-300 ease-in-out",
           collapsed ? "flex-col justify-center" : "flex-row justify-between",
-          fading ? "opacity-0" : "opacity-100",
         )}
       >
         <div className="gap-4x flex min-w-0 flex-row items-center">
           <h2 className="heading-b4 lg:heading-b2 shrink-0">لوگو</h2>
           <div
             className={cn(
-              "gap-2x flex flex-col overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-900 ease-in-out",
+              "gap-2x flex flex-col overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ease-in-out",
               collapsed
                 ? "max-w-0 opacity-0"
                 : "max-w-32 opacity-100 lg:max-w-48",
@@ -73,7 +62,7 @@ const Sidebar = ({
           </div>
         </div>
         <Button
-          onPress={toggle}
+          onPress={toggleCollapsed}
           iconOnly
           icon={collapsed ? <IconAltArrowLeft /> : <IconAltArrowRight />}
           className="shrink-0"
