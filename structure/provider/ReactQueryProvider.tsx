@@ -36,7 +36,7 @@ const ReactQueryProvider = ({ children }: PropsWithChildren) => {
     <QueryClientProvider client={queryClient}>
       {children}
       {ReactQueryDevtools ? (
-        <ReactQueryDevtools initialIsOpen={false} />
+        <ReactQueryDevtools initialIsOpen={false} buttonPosition="top-right" />
       ) : null}
     </QueryClientProvider>
   );

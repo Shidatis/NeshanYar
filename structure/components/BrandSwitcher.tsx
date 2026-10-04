@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Button from "st/components/Button";
-import { BRAND_KEY, type BrandId } from "st/constants/brand";
+import {
+  BRAND_KEY,
+  DEFAULT_BRAND,
+  parseBrand,
+  type BrandId,
+} from "st/constants/brand";
 
 function apply(brand: BrandId) {
   document.documentElement.setAttribute("data-brand", brand);
@@ -11,16 +16,25 @@ function apply(brand: BrandId) {
 }
 
 type BrandSwitcherProps = {
-  initialBrand: BrandId;
+  initialBrand?: BrandId;
 };
 
 const BrandSwitcher = ({ initialBrand }: BrandSwitcherProps) => {
-  const [brand, setBrand] = useState<BrandId>(initialBrand);
+  const [brand, setBrand] = useState<BrandId>(
+    () =>
+      initialBrand ??
+      (typeof document !== "undefined"
+        ? parseBrand(document.documentElement.getAttribute("data-brand"))
+        : DEFAULT_BRAND),
+  );
 
   useEffect(() => {
     const saved = localStorage.getItem(BRAND_KEY);
     if (saved !== "crm" && saved !== "shidatis") return;
-    if (saved === initialBrand) {
+    const baseline =
+      initialBrand ??
+      parseBrand(document.documentElement.getAttribute("data-brand"));
+    if (saved === baseline) {
       document.cookie = `${BRAND_KEY}=${saved};path=/;max-age=31536000;SameSite=Lax`;
       return;
     }
@@ -36,7 +50,7 @@ const BrandSwitcher = ({ initialBrand }: BrandSwitcherProps) => {
 
   return (
     <div
-      className="bottom-24x right-24x rounded-12r border-border-default bg-surface-defaultWhite gap-8x p-8x fixed z-300 flex items-center border shadow-sm"
+      className="gap-8x flex items-center"
       role="group"
       aria-label="انتخاب طیف رنگی"
     >

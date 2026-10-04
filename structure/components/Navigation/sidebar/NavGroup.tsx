@@ -41,9 +41,9 @@ const SidebarNavGroup = ({
       rowClassName={sidebarNavItem({ collapsed })}
       triggerClassName={cn(
         "gap-8x",
-        collapsed ? "justify-center" : " py-12x",
+        collapsed ? "justify-center" : " py-6x",
       )}
-      toggleClassName="px-12x py-12x"
+      toggleClassName="px-12x py-6x"
       listClassName="gap-4x p-8x"
       label={
         <>

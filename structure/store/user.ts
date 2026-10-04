@@ -10,6 +10,9 @@ import {
 export interface User {
   id: string;
   role: string;
+  fullName: string;
+  phone: string;
+  companyName: string;
 }
 
 const initialUser: User | null = null;
@@ -59,11 +62,7 @@ export const useUserStore = create<UserState>((set) => ({
   },
 
   setAuth: ({ user, accessToken, refreshToken, rememberMe = true }) => {
-    if (
-      AUTH_CONFIG.mode === "bearer" &&
-      accessToken &&
-      refreshToken
-    ) {
+    if (AUTH_CONFIG.mode === "bearer" && accessToken && refreshToken) {
       setAuthTokens(accessToken, refreshToken, rememberMe);
       set({
         user,
@@ -122,7 +121,16 @@ function toUser(value: unknown): User | null {
     return null;
   }
 
-  return { id: String(id), role };
+  const readString = (value: unknown) =>
+    typeof value === "string" ? value : "";
+
+  return {
+    id: String(id),
+    role,
+    fullName: readString(record.fullName),
+    phone: readString(record.phone),
+    companyName: readString(record.companyName),
+  };
 }
 
 function readAuthPayload(payload: unknown): AuthPayload | null {

@@ -2,20 +2,23 @@
 import Image from "next/image";
 import HamburgerMenu from "./HamburgerMenu";
 import Button from "st/components/Button";
+import BrandSwitcher from "st/components/BrandSwitcher";
 import { IconBell } from "icons";
 import AccountMenu from "./AccountMenu";
+import { useUserStore } from "st/store/user";
 
 const DashboardHeader = () => {
+  const { user } = useUserStore();
   const imageSrc = "/images/Avatar.png";
-  const firstName = "علی";
+  const firstName = user.fullName?.split(" ")?.[0];
   const role = "مدیر کارگاه";
   const description = "این خلاصه وضعیت کسب‌وکار شماست.";
 
   return (
-    <div className="md:p-16x md:gap-16x lg:gap-8x border-border-subtle md:bg-white items-centerjustify-between  sticky top-0  z-40 flex w-full flex-col border-b md:flex-row">
+    <div className="md:p-16x md:gap-16x lg:gap-8x border-border-subtle items-centerjustify-between sticky top-0 z-40 flex w-full flex-col border-b md:flex-row md:bg-white">
       <div className="pt-32x pb-16x px-20x gap-8x bg-surface-brandSubtle flex w-full items-center justify-between md:bg-transparent md:p-0">
         <div className="gap-8x flex items-center">
-          <div className="relative  flex h-[48px] w-[48px] rounded-full">
+          <div className="relative flex h-[48px] w-[48px] rounded-full">
             <Image src={imageSrc} alt="profile" className="object-cover" fill />
           </div>
           <div className="gap-4x flex flex-col">
@@ -26,10 +29,13 @@ const DashboardHeader = () => {
             <p className="body-base text-font-neutral">{description}</p>
           </div>
         </div>
-        <HamburgerMenu />
+        <div className="gap-8x flex items-center md:hidden">
+          <BrandSwitcher />
+          <HamburgerMenu />
+        </div>
       </div>
-      {/* <div></div> */}
-      <div className="gap-8x hidden md:flex">
+      <div className="gap-8x hidden items-center md:flex">
+        <BrandSwitcher />
         <Button
           iconLeft={<IconBell />}
           color="ghost"
