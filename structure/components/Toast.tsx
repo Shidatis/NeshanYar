@@ -18,10 +18,7 @@ import { IconClose, IconCopy } from "icons";
 
 export type ToastVariant = "info" | "success" | "warning" | "error";
 export type ToastMode =
-  | "noAction"
-  | "withClose"
-  | "withCopy"
-  | "withCloseAndCopy";
+  "noAction" | "withClose" | "withCopy" | "withCloseAndCopy";
 
 export interface MyToastContent {
   title: string;
@@ -49,7 +46,7 @@ const toastVariants = tv({
 });
 
 const toastActionButtonClass =
-  "copy-button flex flex-none appearance-none w-8 cursor-pointer h-8 rounded-sm bg-transparent border-none p-0 outline-none hover:bg-white/10 pressed:bg-white/15 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 items-center justify-center [-webkit-tap-highlight-color:transparent]";
+  "copy-button flex flex-none hover:bg-white/10 appearance-none w-8 cursor-pointer h-8 rounded-sm bg-transparent border-none p-0 outline-none hover:bg-white/10 pressed:bg-white/15 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 items-center justify-center [-webkit-tap-highlight-color:transparent]";
 
 export const queue = new ToastQueue<MyToastContent>({
   wrapUpdate(fn) {

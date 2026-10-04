@@ -1,16 +1,16 @@
 "use client";
 import Image from "next/image";
-import HamburgerMenu from "./HamburgerMenu";
 import Button from "st/components/Button";
 import BrandSwitcher from "st/components/BrandSwitcher";
 import { IconBell } from "icons";
 import AccountMenu from "./AccountMenu";
+import HamburgerMenu from "./HamburgerMenu";
 import { useUserStore } from "st/store/user";
 
 const DashboardHeader = () => {
   const { user } = useUserStore();
   const imageSrc = "/images/Avatar.png";
-  const firstName = user.fullName?.split(" ")?.[0];
+  const firstName = user?.fullName?.split(" ")?.[0];
   const role = "مدیر کارگاه";
   const description = "این خلاصه وضعیت کسب‌وکار شماست.";
 

@@ -1,4 +1,5 @@
 import DashboardHeader from "@/modules/dashboard/main/DashboardHeader";
+import DashboardMobileBottomNav from "@/modules/dashboard/main/DashboardMobileBottomNav";
 import DashboardSidebar from "@/modules/dashboard/main/DashboardSidebar";
 import { Metadata } from "next";
 import { PropsWithChildren } from "react";
@@ -19,6 +20,7 @@ const layout = ({ children }: PropsWithChildren) => {
               {children}
             </div>
             <div id="dashboard-pinned-footer" className="shrink-0 px-16x" />
+            <DashboardMobileBottomNav />
           </div>
         </div>
       </AuthGuard>
