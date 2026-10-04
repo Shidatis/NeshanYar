@@ -7,13 +7,50 @@ import {
   setAuthTokens,
 } from "st/lib/auth-token";
 
+export const WORKSPACE_ROLES = [
+  "manager",
+  "salesperson",
+  "producer",
+  "test",
+] as const;
+
+export type WorkspaceRole = (typeof WORKSPACE_ROLES)[number];
+
+export interface ActiveWorkspace {
+  id: string;
+  name: string;
+  role: WorkspaceRole;
+}
+
 export interface User {
   id: string;
-  role: string;
+  role: WorkspaceRole | "USER";
   fullName: string;
   phone: string;
   companyName: string;
+  activeWorkspace: ActiveWorkspace | null;
+  needsWorkspaceSelection: boolean;
 }
+
+export interface AuthUserDto {
+  id: string;
+  fullName: string;
+  phone: string;
+  companyName?: string;
+  activeWorkspace: ActiveWorkspace | null;
+  needsWorkspaceSelection: boolean;
+}
+
+export type AuthApiResponse = {
+  data?: {
+    user?: AuthUserDto;
+    accessToken?: string;
+    refreshToken?: string;
+  } & Partial<AuthUserDto>;
+  user?: AuthUserDto;
+  accessToken?: string;
+  refreshToken?: string;
+};
 
 const initialUser: User | null = null;
 
@@ -109,54 +146,34 @@ export const hydrateTokensFromStorage = () => {
 
 export const isLoggedIn = () => !!useUserStore.getState().user;
 
-function toUser(value: unknown): User | null {
-  if (!value || typeof value !== "object") return null;
-
-  const record = value as Record<string, unknown>;
-  const { id, role } = record;
-  if (
-    (typeof id !== "string" && typeof id !== "number") ||
-    typeof role !== "string"
-  ) {
-    return null;
-  }
-
-  const readString = (value: unknown) =>
-    typeof value === "string" ? value : "";
+function toUser(dto: AuthUserDto): User {
+  const activeWorkspace = dto.activeWorkspace ?? null;
 
   return {
-    id: String(id),
-    role,
-    fullName: readString(record.fullName),
-    phone: readString(record.phone),
-    companyName: readString(record.companyName),
+    id: dto.id,
+    role: activeWorkspace?.role ?? "USER",
+    fullName: dto.fullName,
+    phone: dto.phone,
+    companyName: dto.companyName || activeWorkspace?.name || "",
+    activeWorkspace,
+    needsWorkspaceSelection: dto.needsWorkspaceSelection ?? false,
   };
 }
 
-function readAuthPayload(payload: unknown): AuthPayload | null {
-  if (!payload || typeof payload !== "object") return null;
-
-  const root = payload as Record<string, unknown>;
-  const source =
-    root.data && typeof root.data === "object"
-      ? (root.data as Record<string, unknown>)
-      : root;
-
-  const user = toUser(source.user) ?? toUser(source);
-  if (!user) return null;
+function readAuthPayload(payload: AuthApiResponse): AuthPayload | null {
+  const source = payload.data ?? payload;
+  const dto = source.user ?? ("id" in source && source.id ? (source as AuthUserDto) : null);
+  if (!dto?.id) return null;
 
   return {
-    user,
-    accessToken:
-      typeof source.accessToken === "string" ? source.accessToken : undefined,
-    refreshToken:
-      typeof source.refreshToken === "string" ? source.refreshToken : undefined,
+    user: toUser(dto),
+    accessToken: source.accessToken ?? payload.accessToken,
+    refreshToken: source.refreshToken ?? payload.refreshToken,
   };
 }
 
-/** Persist a login or register-verify response. Returns null when no user is present. */
 export function applyAuthResponse(
-  payload: unknown,
+  payload: AuthApiResponse,
   rememberMe = true,
 ): User | null {
   const auth = readAuthPayload(payload);

@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import RForm from "st/components/Form/RForm";
 import { SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
-import { applyAuthResponse } from "st/store/user";
+import { applyAuthResponse, type AuthApiResponse } from "st/store/user";
 
 const SignUpPage = () => {
   const methods = useForm<any>({
@@ -24,12 +24,13 @@ const SignUpPage = () => {
     url: SendApi.registerOtp,
     onSuccess: () => setStep("otp"),
   });
-  const { mutate: registerVerify, isPending: isRegistering } = useApiMutation({
-    url: SendApi.registerVerify,
-    onSuccess: (data) => {
-      applyAuthResponse(data);
-    },
-  });
+  const { mutate: registerVerify, isPending: isRegistering } =
+    useApiMutation<AuthApiResponse>({
+      url: SendApi.registerVerify,
+      onSuccess: (data) => {
+        applyAuthResponse(data);
+      },
+    });
 
   const handleResend = useCallback(() => {
     const values = methods.getValues();

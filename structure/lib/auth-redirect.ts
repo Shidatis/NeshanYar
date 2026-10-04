@@ -1,24 +1,19 @@
 import type { User } from "st/store/user";
 
-const ADMIN_ROLES = [
-  "ADMIN",
-  "SUPER_ADMIN",
-  "MANAGER",
-] as readonly string[];
+const ADMIN_ROLES = ["ADMIN", "SUPER_ADMIN"] as const;
 
 export function canAccessAdminPanel(role: User["role"] | undefined): boolean {
-  return !!role && ADMIN_ROLES.includes(role);
+  return !!role && ADMIN_ROLES.includes(role as (typeof ADMIN_ROLES)[number]);
 }
 
 /** Default landing after login when no usable ?redirect= is present. */
-export function getAuthRedirect(user: User): string {
-  return canAccessAdminPanel(user.role) ? "/admin" : "/dashboard";
+export function getAuthRedirect(_user: User): string {
+  return "/dashboard";
 }
 
 /**
  * Pick a single post-login destination.
- * Honors ?redirect= only when the user is allowed to open that path,
- * so we never do login → /admin → /dashboard for non-admin users.
+ * Honors ?redirect= only when the user is allowed to open that path.
  */
 export function resolvePostLoginRedirect(
   user: User,

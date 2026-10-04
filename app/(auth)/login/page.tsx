@@ -11,7 +11,7 @@ import RForm from "st/components/Form/RForm";
 import RSegmentedTabs from "st/components/Tab/RSegmentedTabs";
 import { SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
-import { applyAuthResponse } from "st/store/user";
+import { applyAuthResponse, type AuthApiResponse } from "st/store/user";
 
 const LoginPage = () => {
   const methods = useForm();
@@ -32,15 +32,16 @@ const LoginPage = () => {
     onSuccess: () => setStep("otp-2"),
   });
 
-  const { mutate: loginVerify, isPending: isVerifyingOtp } = useApiMutation({
-    url: SendApi.loginVerify,
-    onSuccess: (data) => {
-      applyAuthResponse(data);
-    },
-  });
+  const { mutate: loginVerify, isPending: isVerifyingOtp } =
+    useApiMutation<AuthApiResponse>({
+      url: SendApi.loginVerify,
+      onSuccess: (data) => {
+        applyAuthResponse(data);
+      },
+    });
 
   const { mutate: loginPassword, isPending: isLoggingInPassword } =
-    useApiMutation({
+    useApiMutation<AuthApiResponse>({
       url: SendApi.loginPassword,
       onSuccess: (data) => {
         applyAuthResponse(data);
