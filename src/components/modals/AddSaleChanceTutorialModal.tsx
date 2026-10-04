@@ -12,9 +12,14 @@ type Step = "tutorial" | "form";
 type Props = {
   ref: ModalRefType;
   customerName?: string;
+  onSuccess?: () => void;
 };
 
-const AddSaleChanceTutorialModal = ({ ref, customerName }: Props) => {
+const AddSaleChanceTutorialModal = ({
+  ref,
+  customerName,
+  onSuccess,
+}: Props) => {
   const [step, setStep] = useState<Step>("tutorial");
   const { isOpen, setIsOpen } = useModalController({
     ref,
@@ -73,6 +78,7 @@ const AddSaleChanceTutorialModal = ({ ref, customerName }: Props) => {
         ) : (
           <AddSaleChanceFormContent
             onCancel={close}
+            onSuccess={onSuccess}
             customerName={customerName}
           />
         )}

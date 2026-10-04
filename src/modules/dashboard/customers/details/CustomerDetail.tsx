@@ -132,7 +132,11 @@ const CustomerDetail = () => {
               </div>
             ),
           },
-          { id: "sales", label: "فرصت‌های فروش", render: <BoardDemo /> },
+          {
+            id: "sales",
+            label: "فرصت‌های فروش",
+            render: <BoardDemo showLostButton />,
+          },
           { id: "orders", label: "سفارشات", render: <CustomerOrders /> },
           {
             id: "designVersion",

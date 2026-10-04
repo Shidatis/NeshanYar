@@ -3,7 +3,13 @@
 import LostOpportunities, {
   type LostOpportunityRow,
 } from "@/modules/dashboard/customers/details/components/LostOpportunities";
-import { useState, type ReactNode } from "react";
+import {
+  useImperativeHandle,
+  useState,
+  type ReactNode,
+  type Ref,
+} from "react";
+import { useRouter } from "next/navigation";
 import type { Key } from "react-stately";
 import {
   Board,
@@ -15,10 +21,21 @@ import {
 } from "st/components/Board";
 import Button from "st/components/Button";
 import { ConfirmationModal } from "st/components/Modal";
+import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import { e2p } from "st/utils/parser";
 import ChangeStatusModal from "./ChangeStatusModal";
 import ProjectsCard from "./Projects";
+
+export type BoardDemoHandle = {
+  openLost: () => void;
+  closeLost: () => void;
+};
+
+type BoardDemoProps = {
+  showLostButton?: boolean;
+  ref?: Ref<BoardDemoHandle>;
+};
 
 type OpportunityItem = BoardItemBase & {
   title: string;
@@ -241,7 +258,8 @@ type MoveTarget = {
   label: string;
 } | null;
 
-export default function BoardDemo() {
+const BoardDemo = ({ showLostButton = false, ref }: BoardDemoProps) => {
+  const router = useRouter();
   const list = useListData<OpportunityItem>({
     initialItems: INITIAL_ITEMS,
   });
@@ -251,6 +269,18 @@ export default function BoardDemo() {
     useState<LostOpportunityRow[]>(INITIAL_LOST_ITEMS);
   const [view, setView] = useState<"board" | "lost">("board");
   const lostOpportunityRef = useModalRef();
+
+  const openOpportunityDetail = (opportunityId: Key) => {
+    const link = AllTab.opportunityDetail.link;
+    if (typeof link === "function") {
+      router.push(link(String(opportunityId)));
+    }
+  };
+
+  useImperativeHandle(ref, () => ({
+    openLost: () => setView("lost"),
+    closeLost: () => setView("board"),
+  }));
 
   const sheetColumns: BoardMoveColumnOption[] = COLUMNS.map((column) => ({
     id: column.id,
@@ -266,13 +296,15 @@ export default function BoardDemo() {
 
   return (
     <div className="gap-16x flex flex-col">
-      <Button
-        color="secondary"
-        className="lg:w-fit"
-        onPress={() => setView("lost")}
-      >
-        مشاهده فرصت‌های از دست رفته
-      </Button>
+      {showLostButton && (
+        <Button
+          color="secondary"
+          className="lg:w-fit"
+          onPress={() => setView("lost")}
+        >
+          مشاهده فرصت‌های از دست رفته
+        </Button>
+      )}
       <Board
         aria-label="بورد فرصت‌ها"
         className="gap-16x body-base w-full min-w-0 flex-col items-stretch lg:min-h-[70vh] lg:flex-row lg:overflow-x-auto"
@@ -318,6 +350,7 @@ export default function BoardDemo() {
                   setLostTarget(item);
                   lostOpportunityRef.current?.open();
                 }}
+                onManage={() => openOpportunityDetail(item.id)}
               />
             )}
           </BoardColumn>
@@ -370,4 +403,6 @@ export default function BoardDemo() {
       />
     </div>
   );
-}
+};
+
+export default BoardDemo;

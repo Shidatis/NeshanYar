@@ -1,0 +1,73 @@
+import React from "react";
+import Button from "st/components/Button";
+import { timeDifference } from "st/utils/parser";
+import { formatPrice, toPersianDateShort } from "st/utils/utils";
+
+interface IReceiptChooseBoxProps {
+  title: string;
+  amount: number;
+  createdAt: string;
+  validUntil: string;
+  link: string;
+}
+
+const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
+  title: propTitle,
+  amount,
+  createdAt,
+  validUntil,
+  link,
+}) => {
+  const title = "پیش‌فاکتور #" + propTitle;
+  const amountTitle = formatPrice(amount);
+  const createdAtTitle = "ایجاد شده: " + timeDifference(createdAt);
+  const validUntilTitle = "معتبر تا " + toPersianDateShort(validUntil);
+
+  const metaItems = [
+    { key: "amount", label: amountTitle },
+    { key: "created", label: createdAtTitle },
+    { key: "valid", label: validUntilTitle },
+  ];
+
+  return (
+    <div className="border-border-subtle hover:border-border-brandSubtle fast rounded-8r gap-24x p-12x flex flex-col border bg-white ease-in md:flex-row md:items-center">
+      <div className="gap-8x flex min-w-0 flex-col">
+        <h6 className="heading-b6">{title}</h6>
+
+        <div className="gap-8x text-font-brand body-base flex flex-col md:hidden">
+          {metaItems.map((item) => (
+            <div key={item.key} className="gap-8x flex items-center">
+              <Circle />
+              <span>{item.label}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="gap-8x text-font-brand body-base hidden items-center md:flex">
+          <span>{amountTitle}</span>
+          <Circle />
+          <span>{createdAtTitle}</span>
+          <Circle />
+          <span>{validUntilTitle}</span>
+        </div>
+      </div>
+
+      <div className="gap-8x flex w-full md:w-auto md:justify-end">
+        <Button
+          color="ghost"
+          className="order-2 flex-1 md:order-1 md:flex-none"
+        >
+          مشاهده
+        </Button>
+        <Button className="order-1 flex-[1.6] md:order-2 md:flex-none">
+          <span className="md:hidden">ارسال پیش‌فاکتور</span>
+          <span className="hidden md:inline">ارسال فاکتور</span>
+        </Button>
+      </div>
+    </div>
+  );
+};
+const Circle = () => (
+  <div className="bg-primary-500 size-2 shrink-0 rounded-full" />
+);
+export default ReceiptChooseBox;

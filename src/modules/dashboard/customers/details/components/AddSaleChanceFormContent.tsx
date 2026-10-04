@@ -17,10 +17,15 @@ type AddSaleChanceForm = {
 
 type Props = {
   onCancel: () => void;
+  onSuccess?: () => void;
   customerName?: string;
 };
 
-export function AddSaleChanceFormContent({ onCancel, customerName }: Props) {
+export function AddSaleChanceFormContent({
+  onCancel,
+  onSuccess,
+  customerName,
+}: Props) {
   const methods = useForm<AddSaleChanceForm>({
     defaultValues: {
       customerName: customerName ?? "",
@@ -36,6 +41,7 @@ export function AddSaleChanceFormContent({ onCancel, customerName }: Props) {
       methods={methods}
       onSubmit={() => {
         methods.reset();
+        onSuccess?.();
         onCancel();
       }}
     >
