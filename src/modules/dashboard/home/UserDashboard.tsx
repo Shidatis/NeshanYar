@@ -1,4 +1,3 @@
-import React from "react";
 import ActiveProjects from "./ActiveProjects";
 import AttentionNeeded from "./AttentionNeeded";
 import Overview from "./Overview";

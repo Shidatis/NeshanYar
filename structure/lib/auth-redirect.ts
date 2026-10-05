@@ -3,7 +3,8 @@ import type { User } from "st/store/user";
 const ADMIN_ROLES = ["ADMIN", "SUPER_ADMIN"] as const;
 
 export function canAccessAdminPanel(role: User["role"] | undefined): boolean {
-  return !!role && ADMIN_ROLES.includes(role as (typeof ADMIN_ROLES)[number]);
+  if (!role) return false;
+  return (ADMIN_ROLES as readonly string[]).includes(role);
 }
 
 /** Default landing after login when no usable ?redirect= is present. */
