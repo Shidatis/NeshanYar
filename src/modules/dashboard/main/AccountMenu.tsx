@@ -1,13 +1,18 @@
 "use client";
 
-import { IconAltArrowUp, IconLogout, IconUser } from "icons";
+import { openWorkspaceManagement } from "@/modules/dashboard/workspace/openWorkspaceManagement";
+import { IconAltArrowUp, IconLogout, IconRefresh, IconUser } from "icons";
+import ActionMenu, {
+  type ActionMenuItem,
+  type ActionMenuProps,
+} from "st/components/ActionMenu";
 import Button from "st/components/Button";
-import ActionMenu from "st/components/ActionMenu";
 import { SendApi } from "st/constants/api";
 import { api } from "st/lib/api";
 import { useUserStore } from "st/store/user";
+import { cn } from "st/utils/utils";
 
-async function logout() {
+export async function logout() {
   try {
     await api(SendApi.logout, { method: "POST" });
   } catch {
@@ -18,31 +23,50 @@ async function logout() {
   window.location.assign("/login");
 }
 
-const AccountMenu = () => {
+export const ACCOUNT_MENU_ITEMS: ActionMenuItem[] = [
+  { id: "upgrade", label: "ارتقاء حساب", icon: IconAltArrowUp },
+  { id: "profile", label: "پروفایل کاربری", icon: IconUser },
+  {
+    id: "workspace",
+    label: "تغییر / افزودن میزکار",
+    icon: IconRefresh,
+    onAction: () => openWorkspaceManagement(),
+  },
+  {
+    id: "logout",
+    label: "خروج از حساب",
+    icon: IconLogout,
+    tone: "danger",
+    onAction: () => {
+      void logout();
+    },
+  },
+];
+
+type AccountMenuProps = {
+  className?: string;
+  placement?: ActionMenuProps["placement"];
+};
+
+const AccountMenu = ({ className, placement }: AccountMenuProps) => {
+  const workspaceName = useUserStore(
+    (s) => s.user?.activeWorkspace?.name ?? "اصلی",
+  );
+
   return (
     <ActionMenu
-      ariaLabel="حساب کاربری"
+      ariaLabel="منوی میزکار"
+      placement={placement}
       trigger={
         <Button
-          iconLeft={<IconUser />}
-          color="primary"
-          aria-label="حساب کاربری"
-          shape="rounded"
-        />
+          color="secondary"
+          iconRight={<IconUser />}
+          className={cn("whitespace-nowrap", className)}
+        >
+          {`میزکار ( ${workspaceName} )`}
+        </Button>
       }
-      items={[
-        { id: "upgrade", label: "ارتقاء حساب", icon: IconAltArrowUp },
-        { id: "profile", label: "پروفایل کاربری", icon: IconUser },
-        {
-          id: "logout",
-          label: "خروج از حساب",
-          icon: IconLogout,
-          tone: "danger",
-          onAction: () => {
-            void logout();
-          },
-        },
-      ]}
+      items={ACCOUNT_MENU_ITEMS}
     />
   );
 };

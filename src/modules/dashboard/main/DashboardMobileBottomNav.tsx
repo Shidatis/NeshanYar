@@ -3,25 +3,21 @@
 import {
   IconHamburgerMenu,
   IconHome,
-  IconLogout,
   IconSettings,
   IconTarget,
-  IconUser,
   IconUsersGroupTwoRounded,
 } from "icons";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import type { ComponentType } from "react";
 import ActionMenu from "st/components/ActionMenu";
 import Button from "st/components/Button";
-import { SendApi } from "st/constants/api";
 import type { NavItemConfig } from "st/constants/Sidebar";
 import { AllTab, type TabKey } from "st/constants/tabular";
 import type { SvgIcon } from "st/icons/icon.types";
-import { api } from "st/lib/api";
-import { useUserStore } from "st/store/user";
 import { getActiveTabKey, getNavLink } from "st/utils/navigation";
 import { cn } from "st/utils/utils";
+import { ACCOUNT_MENU_ITEMS } from "./AccountMenu";
 
 const BOTTOM_NAV_ITEMS: NavItemConfig[] = [
   { key: "registerOrder", icon: IconTarget, children: ["Opportunity"] },
@@ -63,18 +59,8 @@ const NavCircleIcon = ({ icon: Icon, selected = false }: NavCircleProps) => (
   </span>
 );
 
-async function logout() {
-  try {
-    await api(SendApi.logout, { method: "POST" });
-  } catch {}
-
-  useUserStore.getState().clearUser();
-  window.location.assign("/login");
-}
-
 const DashboardMobileBottomNav = () => {
   const pathname = usePathname();
-  const router = useRouter();
   const selectedKey = getActiveTabKey(pathname, BOTTOM_NAV_ITEMS);
 
   return (
@@ -97,24 +83,7 @@ const DashboardMobileBottomNav = () => {
                 className="bg-surface-subtle text-font-default size-11! border-0 p-0 shadow-none hover:shadow-none"
               />
             }
-            items={[
-              { id: "profile", label: "پروفایل", icon: IconUser },
-              {
-                id: "workspace",
-                label: "میزکار",
-                icon: IconHome,
-                onAction: () => router.push("/dashboard"),
-              },
-              {
-                id: "logout",
-                label: "خروج از حساب",
-                icon: IconLogout,
-                tone: "danger",
-                onAction: () => {
-                  void logout();
-                },
-              },
-            ]}
+            items={ACCOUNT_MENU_ITEMS}
           />
         </li>
 
