@@ -1,0 +1,74 @@
+"use client";
+
+import { IconClose } from "icons";
+import { usePathname } from "next/navigation";
+import Button from "st/components/Button";
+import { LeftSheet } from "st/components/Modal";
+import { SidebarNavGroup, SidebarNavItem } from "st/components/Navigation";
+import { UserNavConfig } from "st/constants/Sidebar";
+import { getSelectedNavKey } from "st/utils/navigation";
+
+type MobileNavDrawerProps = {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+const MobileNavDrawer = ({ isOpen, onOpenChange }: MobileNavDrawerProps) => {
+  const pathname = usePathname();
+  const selectedKey = getSelectedNavKey(pathname, UserNavConfig);
+
+  return (
+    <LeftSheet
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      isDismissable
+      modalName="منوی اصلی"
+      modalClassName="bg-surface-defaultWhite max-w-[min(85%,320px)]"
+    >
+      <div className="gap-16x flex h-full flex-col">
+        <div className="gap-8x flex items-center justify-between">
+          <div className="gap-2x flex flex-col">
+            <h6 className="heading-b6">عنوان برند</h6>
+            <p className="body-xs text-font-neutral">مسیر روشن کسب و کار شما</p>
+          </div>
+          <Button
+            iconLeft={<IconClose />}
+            color="ghost"
+            shape="rounded"
+            aria-label="بستن منو"
+            onPress={() => onOpenChange(false)}
+          />
+        </div>
+        <nav
+          aria-label="منوی سایدبار"
+          className="min-h-0 flex-1 overflow-y-auto"
+        >
+          <ul className="gap-12x flex flex-col">
+            {UserNavConfig.map((item) => (
+              <li key={item.key}>
+                {item.children?.length ? (
+                  <SidebarNavGroup
+                    item={item}
+                    selectedKey={selectedKey}
+                    collapsed={false}
+                    onNavigate={() => onOpenChange(false)}
+                  />
+                ) : (
+                  <SidebarNavItem
+                    itemKey={item.key}
+                    icon={item.icon}
+                    selected={item.key === selectedKey}
+                    collapsed={false}
+                    onNavigate={() => onOpenChange(false)}
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </LeftSheet>
+  );
+};
+
+export default MobileNavDrawer;

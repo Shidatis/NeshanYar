@@ -1,22 +1,22 @@
 "use client";
 import Image from "next/image";
-import HamburgerMenu from "./HamburgerMenu";
 import Button from "st/components/Button";
 import BrandSwitcher from "st/components/BrandSwitcher";
 import { IconBell } from "icons";
 import AccountMenu from "./AccountMenu";
+import HamburgerMenu from "./HamburgerMenu";
 import { useUserStore } from "st/store/user";
 
 const DashboardHeader = () => {
   const { user } = useUserStore();
   const imageSrc = "/images/Avatar.png";
-  const firstName = user.fullName?.split(" ")?.[0];
+  const firstName = user?.fullName?.split(" ")?.[0];
   const role = "مدیر کارگاه";
   const description = "این خلاصه وضعیت کسب‌وکار شماست.";
 
   return (
-    <div className="md:p-16x md:gap-16x lg:gap-8x border-border-subtle items-centerjustify-between sticky top-0 z-40 flex w-full flex-col border-b md:flex-row md:bg-white">
-      <div className="pt-32x pb-16x px-20x gap-8x bg-surface-brandSubtle flex w-full items-center justify-between md:bg-transparent md:p-0">
+    <div className="md:p-16x md:gap-16x lg:gap-8x border-border-subtle sticky top-0 z-40 flex w-full flex-col lg:items-center justify-between border-b lg:flex-row md:bg-white">
+      <div className="pt-32x pb-16x px-20x gap-8x bg-surface-brandSubtle flex  w-full items-center justify-between md:bg-transparent md:p-0">
         <div className="gap-8x flex items-center">
           <div className="relative flex h-[48px] w-[48px] rounded-full">
             <Image src={imageSrc} alt="profile" className="object-cover" fill />

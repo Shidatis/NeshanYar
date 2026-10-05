@@ -60,29 +60,39 @@ const TablePagination = ({
   const bar = isMobile ? (
     <div
       className={cn(
-        "p-24x flex shrink-0 items-center justify-between",
+        "flex shrink-0 items-center justify-between",
         placement === "pinned"
-          ? "bg-surface-defaultWhite border-border-subtle border-t"
-          : "mt-16x",
+          ? "bg-surface-defaultWhite border-border-subtle px-16x py-12x border-t"
+          : "mt-16x p-24x",
       )}
     >
       <Button
         variant="admin"
         color="ghost"
-        size="lg"
+        size={placement === "pinned" ? "md" : "lg"}
         isDisabled={currentPage <= 1}
         onPress={() => goToPage(currentPage - 1)}
-        iconRight={<IconAltArrowRight width={24} height={24} />}
+        iconRight={
+          <IconAltArrowRight
+            width={placement === "pinned" ? 20 : 24}
+            height={placement === "pinned" ? 20 : 24}
+          />
+        }
       >
         قبلی
       </Button>
       <Button
         variant="admin"
         color="ghost"
-        size="lg"
+        size={placement === "pinned" ? "md" : "lg"}
         isDisabled={currentPage >= totalPages}
         onPress={() => goToPage(currentPage + 1)}
-        iconLeft={<IconAltArrowLeft width={24} height={24} />}
+        iconLeft={
+          <IconAltArrowLeft
+            width={placement === "pinned" ? 20 : 24}
+            height={placement === "pinned" ? 20 : 24}
+          />
+        }
       >
         بعدی
       </Button>

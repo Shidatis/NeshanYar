@@ -22,10 +22,11 @@ const ACTIVITIES = [
 ];
 
 const RecentActivities = () => {
+  if (!ACTIVITIES.length) return null;
   return (
     <div
       className={cn(
-        "gap-24x order-6 col-span-2 flex flex-col p-24x",
+        "gap-24x p-24x order-6 col-span-2 flex flex-col",
         "bg-surface-default",
         "md:bg-transparent md:p-0",
       )}
@@ -36,7 +37,7 @@ const RecentActivities = () => {
 
       <DashboardCard
         className={cn(
-          "gap-16x rounded-16r flex flex-col p-24x md:p-24x",
+          "gap-16x rounded-16r p-24x md:p-24x flex flex-col",
           "bg-surface-defaultWhite",
           "md:bg-surface-default",
         )}

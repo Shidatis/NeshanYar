@@ -31,6 +31,7 @@ const SignUpForm = ({
           label="نام و نام‌خانوادگی"
           Component={TextInput}
           placeholder="مثال: علی رضایی"
+          isDisabled={showOtp}
           validate={multiplyValidator([
             validators.required,
             validators.fullName,
@@ -58,7 +59,8 @@ const SignUpForm = ({
             Component={TextInput}
             className="flex-1"
             placeholder="مثال: تابلوسازی آریا"
-            validate={validators.required}
+            isDisabled={showOtp}
+            // validate={validators.required}
           />
         </div>
 
