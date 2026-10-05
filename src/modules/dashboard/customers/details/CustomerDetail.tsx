@@ -74,6 +74,7 @@ const CustomerDetail = () => {
           حذف مشتری
         </Button>
         <AddSaleChance
+          customerId={id}
           customerName={customer?.fullName}
           isFirstOpportunity={isFirstOpportunity}
         />
@@ -107,6 +108,7 @@ const CustomerDetail = () => {
               حذف مشتری
             </Button>
             <AddSaleChance
+              customerId={id}
               customerName={customer?.fullName}
               isFirstOpportunity={isFirstOpportunity}
             />

@@ -10,11 +10,12 @@ import { useModalRef } from "st/hooks/ModalRef";
 import { useMediaQuery } from "st/hooks/useMediaQuery";
 
 type Props = {
+  customerId?: string;
   customerName?: string;
   isFirstOpportunity?: boolean;
 };
 
-const AddSaleChance = ({ customerName, isFirstOpportunity = false }: Props) => {
+const AddSaleChance = ({ customerId, customerName, isFirstOpportunity = false }: Props) => {
   const isMobile = useMediaQuery("(max-width: 480px)");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const tutorialRef = useModalRef();
@@ -40,6 +41,7 @@ const AddSaleChance = ({ customerName, isFirstOpportunity = false }: Props) => {
 
       <AddSaleChanceTutorialModal
         ref={tutorialRef}
+        customerId={customerId}
         customerName={customerName}
       />
 
@@ -51,6 +53,7 @@ const AddSaleChance = ({ customerName, isFirstOpportunity = false }: Props) => {
       >
         <AddSaleChanceFormContent
           onCancel={() => setIsFormOpen(false)}
+          customerId={customerId}
           customerName={customerName}
         />
       </ResponsiveModal>
