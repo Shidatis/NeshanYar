@@ -105,7 +105,7 @@ export default function Board({
       role="region"
       aria-label={ariaLabel}
       className={cn(
-        "flex flex-row gap-16x items-stretch overflow-x-auto",
+        "flex w-full min-w-0 max-w-full flex-row items-stretch gap-16x overflow-x-auto",
         className,
       )}
       {...rest}

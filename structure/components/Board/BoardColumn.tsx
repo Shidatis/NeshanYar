@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import type { Key } from "react-stately";
 import {
   GridList,
   GridListItem,
@@ -38,6 +39,11 @@ export type BoardColumnProps<T extends BoardItemBase> = {
   isDisabled?: boolean;
   selectionMode?: GridListProps<T>["selectionMode"];
   "aria-label"?: string;
+  onColumnChange?: (
+    itemId: Key,
+    columnId: string,
+    previousColumnId: string,
+  ) => void;
 };
 
 export default function BoardColumn<T extends BoardItemBase>({
@@ -60,6 +66,7 @@ export default function BoardColumn<T extends BoardItemBase>({
   isDisabled,
   selectionMode = "none",
   "aria-label": ariaLabel,
+  onColumnChange,
 }: BoardColumnProps<T>) {
   const items = list.items.filter((item) => item.columnId === columnId);
   const dndActive = !isDisabled;
@@ -69,6 +76,7 @@ export default function BoardColumn<T extends BoardItemBase>({
     dragType,
     getItemLabel,
     isDisabled: !dndActive,
+    onColumnChange,
   });
 
   const resolvedCountLabel =

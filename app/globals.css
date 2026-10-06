@@ -726,20 +726,18 @@
 }
 
 .table-shimmer {
-  background-image: linear-gradient(
-    90deg,
-    var(--color-neutral-100) 25%,
-    var(--color-primary-50) 42%,
-    var(--color-neutral-50) 50%,
-    var(--color-primary-50) 58%,
-    var(--color-neutral-100) 75%
-  );
+  background-image: linear-gradient(90deg,
+      var(--color-neutral-100) 25%,
+      var(--color-primary-50) 42%,
+      var(--color-neutral-50) 50%,
+      var(--color-primary-50) 58%,
+      var(--color-neutral-100) 75%);
   background-size: 220% 100%;
   animation: table-shimmer 1.35s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dashboard-grid > * {
+  .dashboard-grid>* {
     animation: none;
   }
 
@@ -748,27 +746,27 @@
   }
 }
 
-.dashboard-grid > * {
+.dashboard-grid>* {
   animation: dashboard-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.dashboard-grid > *:nth-child(2) {
+.dashboard-grid>*:nth-child(2) {
   animation-delay: 70ms;
 }
 
-.dashboard-grid > *:nth-child(3) {
+.dashboard-grid>*:nth-child(3) {
   animation-delay: 140ms;
 }
 
-.dashboard-grid > *:nth-child(4) {
+.dashboard-grid>*:nth-child(4) {
   animation-delay: 210ms;
 }
 
-.dashboard-grid > *:nth-child(5) {
+.dashboard-grid>*:nth-child(5) {
   animation-delay: 280ms;
 }
 
-.dashboard-grid > *:nth-child(6) {
+.dashboard-grid>*:nth-child(6) {
   animation-delay: 350ms;
 }
 
@@ -1200,4 +1198,3 @@ h3 {
 .ease-linear {
   transition-timing-function: linear;
 }
-

@@ -18,6 +18,11 @@ export type UseBoardColumnDnDOptions<T extends BoardItemBase> = {
   getItemLabel?: (item: T) => string;
   isDisabled?: boolean;
   renderDropIndicator?: DragAndDropHooks<T>["renderDropIndicator"];
+  onColumnChange?: (
+    itemId: Key,
+    columnId: string,
+    previousColumnId: string,
+  ) => void;
 };
 
 export function useBoardColumnDnD<T extends BoardItemBase>({
@@ -27,6 +32,7 @@ export function useBoardColumnDnD<T extends BoardItemBase>({
   getItemLabel = (item) => String(item.id),
   isDisabled,
   renderDropIndicator: renderDropIndicatorProp,
+  onColumnChange,
 }: UseBoardColumnDnDOptions<T>) {
   const { dragAndDropHooks } = useDragAndDrop<T>({
     isDisabled,
@@ -50,7 +56,7 @@ export function useBoardColumnDnD<T extends BoardItemBase>({
       const ids = await Promise.all(
         e.items.filter(isTextDropItem).map((item) => item.getText(dragType)),
       );
-      applyColumnMove(list, ids, columnId);
+      applyColumnMove(list, ids, columnId, onColumnChange);
       if (e.target.dropPosition === "before") {
         list.moveBefore(e.target.key, ids);
       } else if (e.target.dropPosition === "after") {
@@ -61,7 +67,7 @@ export function useBoardColumnDnD<T extends BoardItemBase>({
       const ids = await Promise.all(
         e.items.filter(isTextDropItem).map((item) => item.getText(dragType)),
       );
-      applyColumnMove(list, ids, columnId);
+      applyColumnMove(list, ids, columnId, onColumnChange);
     },
     onReorder(e) {
       if (e.target.dropPosition === "before") {
@@ -79,8 +85,17 @@ function applyColumnMove<T extends BoardItemBase>(
   list: BoardList<T>,
   ids: string[],
   columnId: string,
+  onColumnChange?: (
+    itemId: Key,
+    columnId: string,
+    previousColumnId: string,
+  ) => void,
 ) {
   for (const id of ids) {
+    const current = list.getItem(id as Key);
+    if (!current || current.columnId === columnId) continue;
+    const previousColumnId = current.columnId;
     moveBoardItem(list, id as Key, columnId);
+    onColumnChange?.(id as Key, columnId, previousColumnId);
   }
 }

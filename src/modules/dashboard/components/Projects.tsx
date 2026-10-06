@@ -24,7 +24,7 @@ const ProjectsCard = ({
   phone,
   price,
   sellerName,
-  status = "تماس گرفته شده",
+  status,
   nextStep,
   onChangeStatus,
   onLostOpportunity,
@@ -53,9 +53,11 @@ const ProjectsCard = ({
         <h6 className="heading-6 text-font-default">
           مسئول: <span>{sellerName}</span>
         </h6>
-        <Badge variant="outlined" color="success" size="sm" shape="default">
-          {status}
-        </Badge>
+        {status ? (
+          <Badge variant="outlined" color="success" size="sm" shape="default">
+            {status}
+          </Badge>
+        ) : null}
       </div>
 
       <p className="body-base bg-surface-brandSubtle text-font-default rounded-8r p-8x">
