@@ -19,7 +19,7 @@ export const SendApi = {
   createWorkspace: "/workspaces",
   /** POST */
   selectWorkspace: (workspaceId: string) => `/workspaces/${workspaceId}/select`,
-  /** POST — update workspace, body: `{ name }`. */
+  /** PATCH — update workspace, body: `{ name }`. */
   editWorkspace: (workspaceId: string) => `/workspaces/${workspaceId}`,
   /** DELETE — permanently delete a workspace (managers only, "حذف میزکار"). */
   deleteWorkspace: (workspaceId: string) => `/workspaces/${workspaceId}`,

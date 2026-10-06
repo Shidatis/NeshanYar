@@ -244,7 +244,7 @@ const EditWorkspaceForm = ({
 
   const save = useApiMutation<unknown, { name: string }>({
     url: SendApi.editWorkspace(workspace.id),
-    method: "POST",
+    method: "PATCH",
     hasSuccessToast: false,
     onSuccess: async () => {
       const followUps = Array.from(removedIds).map((userId) =>
