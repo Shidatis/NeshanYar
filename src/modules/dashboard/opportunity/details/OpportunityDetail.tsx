@@ -164,7 +164,7 @@ const OpportunityDetail = () => {
             {
               id: "designs",
               label: "نسخه‌های طراحی",
-              render: <DesignVersions designs={designs} />,
+              render: <DesignVersions designs={designs} opportunityId={opportunity.id} />,
             },
             { id: "followups", label: "پیگیری‌های مشتری" },
           ]}

@@ -158,3 +158,29 @@ export function useEditSalesOp(
     onSuccess: options?.onSuccess,
   });
 }
+
+export type DesignSalesOpBody = {
+  title: string;
+  designDate: string;
+  svgUrl: string;
+};
+
+export function useDesignSalesOp(
+  id?: string,
+  options?: { onSuccess?: () => void },
+) {
+  return useApiMutation<unknown, DesignSalesOpBody>({
+    url: id ? SendApi.designSalesOp(id) : "",
+    method: "POST",
+    invalidateQueries: id
+      ? [
+          GetApi.salesOpDetail.key(id),
+          GetApi.salesOpDetailDesign.key(id),
+          GetApi.salesOp.key,
+          GetApi.salesOpSummary.key,
+        ]
+      : SALES_OP_MUTATION_INVALIDATE_KEYS,
+    successMessage: "نسخه طراحی با موفقیت بارگذاری شد",
+    onSuccess: options?.onSuccess,
+  });
+}
