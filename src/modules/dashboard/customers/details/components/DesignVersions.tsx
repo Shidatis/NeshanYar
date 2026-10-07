@@ -5,12 +5,12 @@ import DesignFollowUpsModal, {
 } from "@/modules/dashboard/customers/details/components/DesignFollowUpsModal";
 import { IconImport } from "icons";
 import Image from "next/image";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Button from "st/components/Button";
 import { TablePagination } from "st/components/Table";
 import { toJalali } from "st/utils/utils";
 
-type DesignVersion = {
+export type DesignVersion = {
   id: string;
   title: string;
   designedAt: string;
@@ -20,45 +20,8 @@ type DesignVersion = {
 
 const PAGE_SIZE = 6;
 
-const INITIAL_DESIGNS: DesignVersion[] = [
-  {
-    id: "design-1",
-    title: "نسخه ۱ طراحی تابلو سردر فروشگاه آریا",
-    designedAt: "2026-07-11T10:00:00.000Z",
-    fileName: "Design2.svg",
-    imageSrc: "/images/design-versions/design-1.png",
-  },
-  {
-    id: "design-2",
-    title: "نسخه ۱ طراحی تابلو سردر فروشگاه آریا",
-    designedAt: "2026-07-11T09:00:00.000Z",
-    fileName: "Design2.svg",
-    imageSrc: "/images/design-versions/design-2.png",
-  },
-];
-
-const INITIAL_FOLLOW_UPS: Record<string, DesignFollowUp[]> = {
-  "design-1": [
-    {
-      id: "fu-1",
-      title: "تغییر رنگ طرح",
-      description: "مشتری از رنگ طرح خوشش نیامد و طرح را تغییر داد.",
-      createdAt: "2026-08-01T10:00:00.000Z",
-    },
-    {
-      id: "fu-2",
-      title: "اشتباه طراحی",
-      description: "در طراحی حروف اشتباه وجود داشت.",
-      createdAt: "2026-07-01T10:00:00.000Z",
-    },
-    {
-      id: "fu-3",
-      title: "تغییر",
-      description: "طرح تغییر کرد.",
-      createdAt: "2026-06-01T10:00:00.000Z",
-    },
-  ],
-};
+const isRemoteOrBlobSrc = (src: string) =>
+  /^https?:\/\//i.test(src) || src.startsWith("blob:");
 
 const DesignVersionCard = ({
   item,
@@ -69,13 +32,24 @@ const DesignVersionCard = ({
 }) => (
   <article className="border-border-subtle bg-surface-defaultWhite gap-8x p-16x rounded-12r flex min-w-0 flex-col border">
     <div className="rounded-8r relative aspect-240/200 h-[200px] w-full overflow-hidden">
-      <Image
-        src={item.imageSrc}
-        alt={item.title}
-        fill
-        className="object-cover"
-        sizes="(max-width: 768px) 100vw, 360px"
-      />
+      {!item.imageSrc ? (
+        <div className="bg-surface-neutral absolute inset-0" aria-hidden />
+      ) : isRemoteOrBlobSrc(item.imageSrc) ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={item.imageSrc}
+          alt={item.title}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : (
+        <Image
+          src={item.imageSrc}
+          alt={item.title}
+          fill
+          className="object-cover"
+          sizes="(max-width: 768px) 100vw, 360px"
+        />
+      )}
       <div className="absolute inset-0 bg-black/20" aria-hidden />
     </div>
 
@@ -118,13 +92,28 @@ const DesignVersionCard = ({
   </article>
 );
 
-const DesignVersions = () => {
+type DesignVersionsProps = {
+  designs?: DesignVersion[];
+};
+
+const DesignVersions = ({ designs: designsProp }: DesignVersionsProps = {}) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [designs, setDesigns] = useState(INITIAL_DESIGNS);
+  const [designs, setDesigns] = useState<DesignVersion[]>(
+    () => designsProp ?? [],
+  );
   const [pageNumber, setPageNumber] = useState(1);
-  const [followUpsByDesign, setFollowUpsByDesign] =
-    useState<Record<string, DesignFollowUp[]>>(INITIAL_FOLLOW_UPS);
+  const [followUpsByDesign, setFollowUpsByDesign] = useState<
+    Record<string, DesignFollowUp[]>
+  >({});
   const [activeDesign, setActiveDesign] = useState<DesignVersion | null>(null);
+
+  useEffect(() => {
+    if (designsProp !== undefined) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setDesigns(designsProp);
+      setPageNumber(1);
+    }
+  }, [designsProp]);
 
   const pageItems = useMemo(() => {
     const start = (pageNumber - 1) * PAGE_SIZE;

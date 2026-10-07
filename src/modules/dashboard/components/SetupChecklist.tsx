@@ -8,7 +8,6 @@ export type SetupChecklistItem = {
   id: string;
   label: string;
   completed?: boolean;
-  onPress?: () => void;
 };
 
 export interface SetupChecklistProps {
@@ -16,6 +15,7 @@ export interface SetupChecklistProps {
   items: SetupChecklistItem[];
   closeLabel?: string;
   onClose?: () => void;
+  onToggleItem?: (id: string) => void;
   className?: string;
 }
 
@@ -23,7 +23,7 @@ const ChecklistIndicator = ({ completed }: { completed: boolean }) => (
   <span
     aria-hidden
     className={cn(
-      "size-6 shrink-0 rounded-6r border border-solid",
+      "rounded-6r size-6 shrink-0 border border-solid",
       completed
         ? "border-border-brand bg-primary-300"
         : "border-border-subtle bg-surface-defaultWhite",
@@ -36,6 +36,7 @@ const SetupChecklist = ({
   items,
   closeLabel = "بستن چک‌لیست",
   onClose,
+  onToggleItem,
   className,
 }: SetupChecklistProps) => {
   const completedCount = items.filter((item) => item.completed).length;
@@ -44,15 +45,15 @@ const SetupChecklist = ({
   return (
     <div
       className={cn(
-        "flex w-full flex-col items-center gap-16x rounded-8r border border-border-brandSubtle bg-surface-brandSubtle p-16x",
+        "gap-16x rounded-8r border-border-brandSubtle bg-surface-brandSubtle p-16x flex w-full flex-col items-center border",
         className,
       )}
     >
-      <div className="flex w-full items-center gap-8x border-b border-border-subtle pb-8x">
-        <h6 className="heading-b6 min-w-0 flex-1 text-start text-font-default">
+      <div className="gap-8x border-border-subtle pb-8x flex w-full items-center border-b">
+        <h6 className="heading-b6 text-font-default min-w-0 flex-1 text-start">
           {title}
         </h6>
-        <p className="body-base shrink-0 text-font-default whitespace-nowrap">
+        <p className="body-base text-font-default shrink-0 whitespace-nowrap">
           {formatNumber(completedCount)} از {formatNumber(totalCount)}
         </p>
       </div>
@@ -74,9 +75,9 @@ const SetupChecklist = ({
           </>
         );
 
-        if (item.completed || !item.onPress) {
+        if (!onToggleItem) {
           return (
-            <div key={item.id} className="flex w-full items-center gap-8x">
+            <div key={item.id} className="gap-8x flex w-full items-center">
               {content}
             </div>
           );
@@ -86,8 +87,9 @@ const SetupChecklist = ({
           <button
             key={item.id}
             type="button"
-            onClick={item.onPress}
-            className="flex w-full cursor-pointer items-center gap-8x appearance-none bg-transparent p-0"
+            onClick={() => onToggleItem(item.id)}
+            aria-pressed={!!item.completed}
+            className="gap-8x flex w-full cursor-pointer appearance-none items-center bg-transparent p-0"
           >
             {content}
           </button>

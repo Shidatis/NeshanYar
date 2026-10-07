@@ -1,49 +1,115 @@
 "use client";
 
 import { IconClose } from "icons";
+import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import Button from "st/components/Button";
+import Combobox, {
+  type ComboOption,
+} from "st/components/Form/Combobox/Combobox";
+import ComboboxData from "st/components/Form/ComboboxData";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
+import { GetApi, SendApi } from "st/constants/api";
+import { validators } from "st/constants/validators";
+import { useApiMutation } from "st/hooks/useApi";
+import { useUserStore } from "st/store/user";
 
 type AddSaleChanceForm = {
-  customerName: string;
+  customer: ComboOption | null;
   chanceName: string;
   chanceValue: string;
   chanceDescription: string;
 };
 
+type CreateSalesOpBody = {
+  title: string;
+  approximateValueToman: number;
+  customerId?: string;
+  ownerUserId: string;
+  description?: string;
+  stage: "awareness";
+};
+
 type Props = {
   onCancel: () => void;
   onSuccess?: () => void;
+  /** اگر مقدار داشته باشد (ورود از صفحه مشتری) مشتری ثابت و غیرفعال می‌شود */
+  customerId?: string;
   customerName?: string;
 };
 
 export function AddSaleChanceFormContent({
   onCancel,
   onSuccess,
+  customerId,
   customerName,
 }: Props) {
+  const isCustomerLocked = Boolean(customerId);
+
+  const lockedCustomer = useMemo<ComboOption | null>(
+    () => (customerId ? { id: customerId, label: customerName ?? "" } : null),
+    [customerId, customerName],
+  );
+
+  const getDefaultValues = (): AddSaleChanceForm => ({
+    customer: lockedCustomer,
+    chanceName: "",
+    chanceValue: "",
+    chanceDescription: "",
+  });
+
   const methods = useForm<AddSaleChanceForm>({
-    defaultValues: {
-      customerName: customerName ?? "",
-      chanceName: "",
-      chanceValue: "",
-      chanceDescription: "",
+    defaultValues: getDefaultValues(),
+  });
+
+  useEffect(() => {
+    if (lockedCustomer) methods.setValue("customer", lockedCustomer);
+  }, [lockedCustomer, methods]);
+
+  const { mutate, isPending } = useApiMutation<unknown, CreateSalesOpBody>({
+    url: SendApi.salesOp,
+    invalidateQueries: [
+      GetApi.salesOp.key,
+      GetApi.salesOpSummary.key,
+      ...(customerId ? [GetApi.customer.key(customerId)] : []),
+    ],
+    successMessage: "فرصت فروش با موفقیت ثبت شد",
+    onSuccess: () => {
+      methods.reset(getDefaultValues());
+      onSuccess?.();
+      onCancel();
     },
   });
+
+  const handleSubmit = (values: AddSaleChanceForm) => {
+    const ownerUserId = useUserStore.getState().user?.id;
+    if (!ownerUserId) return;
+
+    const selectedCustomerId = isCustomerLocked
+      ? customerId
+      : values.customer?.id != null
+        ? String(values.customer.id)
+        : undefined;
+    const description = values.chanceDescription?.trim();
+
+    mutate({
+      title: values.chanceName.trim(),
+      approximateValueToman: Number(values.chanceValue),
+      ...(selectedCustomerId ? { customerId: selectedCustomerId } : {}),
+      ownerUserId,
+      ...(description ? { description } : {}),
+      stage: "awareness",
+    });
+  };
 
   return (
     <RForm
       className="gap-24x flex flex-col items-start"
       methods={methods}
-      onSubmit={() => {
-        methods.reset();
-        onSuccess?.();
-        onCancel();
-      }}
+      onSubmit={handleSubmit}
     >
       <div className="pb-12x flex w-full flex-col items-start justify-between md:flex-row md:items-center md:pb-0">
         <div className="gap-16x md:gap-2x flex flex-col">
@@ -63,18 +129,31 @@ export function AddSaleChanceFormContent({
         />
       </div>
       <div className="gap-16x grid w-full grid-cols-1 md:grid-cols-2">
-        <RField
-          name="customerName"
-          label="انتخاب مشتری"
-          Component={TextInput}
-          placeholder="مشتری را انتخاب کنید"
-          isDisabled
-        />
+        <ComboboxData
+          url={GetApi.customers.url}
+          queryKey={GetApi.customers.key}
+          datakey="data.items"
+          label="fullName"
+          hasPagination
+        >
+          <RField
+            name="customer"
+            label="انتخاب مشتری"
+            Component={Combobox}
+            placeholder="مشتری را انتخاب کنید"
+            canSearch
+            portal
+            isDisabled={isCustomerLocked}
+            hasClear={!isCustomerLocked}
+            validate={validators.required}
+          />
+        </ComboboxData>
         <RField
           name="chanceName"
           label="نام فرصت"
           Component={TextInput}
           placeholder="مثلا فروشگاه آرین"
+          validate={validators.required}
         />
         <RField
           name="chanceValue"
@@ -85,6 +164,7 @@ export function AddSaleChanceFormContent({
           number
           hasSeparator
           className="md:col-span-2"
+          validate={validators.required}
         />
         <RField
           name="chanceDescription"
@@ -96,14 +176,20 @@ export function AddSaleChanceFormContent({
         />
       </div>
       <div className="gap-16x pt-12x border-border-subtle grid w-full border-t border-dashed md:grid-cols-2">
-        <Button size="lg" color="primary" type="submit" className="md:order-2">
+        <Button
+          size="lg"
+          color="primary"
+          type="submit"
+          className="md:order-2"
+          isPending={isPending}
+        >
           ثبت فرصت فروش
         </Button>
         <Button
           size="lg"
           color="ghost"
           onPress={() => {
-            methods.reset();
+            methods.reset(getDefaultValues());
             onCancel();
           }}
         >

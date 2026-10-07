@@ -34,8 +34,8 @@ const PROJECT_ITEMS: IProjectItem[] = [
   {
     title: "حروف برجسته کافه روما",
     client: "کافه روما",
-    stage: "پیوند و رضایت",
-    stageColor: "success",
+    stage: "تصمیم و خرید",
+    stageColor: "info",
     deadline: "فردا",
     deadlineTone: "neutral",
     progress: 50,

@@ -1,42 +1,60 @@
 "use client";
 
-import { useState } from "react";
 import { SearchBar } from "st/components/Table";
 import Tag from "st/components/Tag";
+import {
+  SALES_OP_FILTER_COUNT_KEY,
+  type SalesOpFilterCounts,
+  type SalesOpFilterParam,
+} from "./opportunity.types";
 
-const TABS = [
+const TABS: { id: SalesOpFilterParam; label: string }[] = [
   { id: "all", label: "همه" },
   { id: "new", label: "جدید" },
   { id: "needs_follow_up", label: "نیازمند پیگیری" },
-  { id: "waiting", label: "منتظر پاسخ" },
-] as const;
+  { id: "follow_up_related", label: "منتظر پاسخ" },
+];
 
-type TabId = (typeof TABS)[number]["id"];
+type Props = {
+  search: string;
+  onSearchChange: (value: string) => void;
+  activeFilter: SalesOpFilterParam;
+  onFilterChange: (filter: SalesOpFilterParam) => void;
+  counts?: SalesOpFilterCounts;
+};
 
-const OpportunityFilters = () => {
-  const [search, setSearch] = useState("");
-  const [activeTab, setActiveTab] = useState<TabId>("all");
-
+const OpportunityFilters = ({
+  search,
+  onSearchChange,
+  activeFilter,
+  onFilterChange,
+  counts,
+}: Props) => {
   return (
     <div className="gap-16x flex w-full flex-col items-stretch lg:flex-row lg:items-center lg:justify-between">
       <SearchBar
         placeholder="جستجو براساس مشتری، پروژه یا مسئول پرونده ..."
         className="w-full lg:max-w-xl"
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={onSearchChange}
         clear
       />
       <div className="gap-12x flex flex-wrap">
-        {TABS.map((tab) => (
-          <Tag
-            key={tab.id}
-            selected={activeTab === tab.id}
-            onChange={() => setActiveTab(tab.id)}
-            className="min-w-24 justify-center"
-          >
-            {tab.label}
-          </Tag>
-        ))}
+        {TABS.map((tab) => {
+          const count = counts?.[SALES_OP_FILTER_COUNT_KEY[tab.id]];
+          const label =
+            count != null ? `${tab.label} (${count})` : tab.label;
+          return (
+            <Tag
+              key={tab.id}
+              selected={activeFilter === tab.id}
+              onChange={() => onFilterChange(tab.id)}
+              className="min-w-24 justify-center"
+            >
+              {label}
+            </Tag>
+          );
+        })}
       </div>
     </div>
   );

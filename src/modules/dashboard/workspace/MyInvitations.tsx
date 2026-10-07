@@ -75,8 +75,8 @@ const MyInvitations = ({ onClose, onCloseAll }: MyInvitationsProps) => {
         return false;
       if (!query) return true;
       return (
-        invitation.inviterName.includes(query) ||
-        invitation.inviterPhone.includes(query) ||
+        invitation.invitedByName.includes(query) ||
+        invitation.invitedByPhone.includes(query) ||
         invitation.workspaceName.includes(query)
       );
     });
@@ -123,17 +123,15 @@ const MyInvitations = ({ onClose, onCloseAll }: MyInvitationsProps) => {
       field: "inviterName",
       title: "دعوت کننده",
       hasFullSize: true,
-      render: ({ rowData }) => (
-        <span className="text-font-brand truncate">
-          {rowData.inviterName || "—"}
-        </span>
+      render: ({ value }) => (
+        <span className="text-font-brand truncate">{value || "—"}</span>
       ),
     },
     {
       field: "inviterPhone",
       title: "شماره تماس",
-      render: ({ rowData }) => (
-        <span className="text-font-brand">{rowData.inviterPhone || "—"}</span>
+      render: ({ value }) => (
+        <span className="text-font-brand">{value || "—"}</span>
       ),
     },
     {
@@ -145,7 +143,7 @@ const MyInvitations = ({ onClose, onCloseAll }: MyInvitationsProps) => {
       field: "status",
       title: "وضعیت",
       hasFullSize: true,
-      render: ({ rowData }) => <StatusBadge status={rowData.status} />,
+      render: ({ value }) => <StatusBadge status={value} />,
     },
     {
       field: "ac",
@@ -183,13 +181,13 @@ const MyInvitations = ({ onClose, onCloseAll }: MyInvitationsProps) => {
   ];
 
   const mobileCard: MobileCardConfig<InvitationRow> = {
-    badge: (row) => <StatusBadge status={row.status} />,
+    // badge: (row) => <StatusBadge status={row.status} />,
     title: {
-      render: ({ rowData }) => `نام کاربر: ${rowData.inviterName || "—"}`,
+      render: ({ rowData }) => `نام کاربر: ${rowData.invitedByName || "—"}`,
     },
     subtitle: {
       label: "شماره تماس",
-      field: "inviterPhone",
+      field: "invitedByPhone",
     },
     summary: [
       {

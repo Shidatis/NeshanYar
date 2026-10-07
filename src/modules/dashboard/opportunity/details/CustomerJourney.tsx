@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  IconHeart,
-  IconLinkCircle,
   IconMagnifer,
   IconQuestionSquare,
   IconRouting,
@@ -12,31 +10,54 @@ import {
 import type { ReactNode } from "react";
 import Button from "st/components/Button";
 import { cn } from "st/utils/utils";
-import { OPPORTUNITY_STAGES } from "./mockOpportunity";
 import type { OpportunityStageId } from "./types";
+import type { SalesOpJourneyStep } from "../opportunity.types";
 
 const STAGE_ICONS: Record<OpportunityStageId, ReactNode> = {
-  awareness: <IconUser className="size-5" />,
-  evaluation: <IconMagnifer className="size-5" />,
-  decision: <IconTagPrice className="size-5" />,
-  bonding: <IconLinkCircle className="size-5" />,
-  feedback: <IconLinkCircle className="size-5" />,
-  advocacy: <IconHeart color="" className="size-5" />,
+  awareness: <IconUser />,
+  evaluation: <IconMagnifer />,
+  decision: <IconTagPrice />,
+};
+
+const fallbackIcon = <IconRouting />;
+
+type JourneyViewStep = {
+  id: string;
+  label: string;
+  description: string;
+  isActive: boolean;
+  isCompleted: boolean;
 };
 
 type CustomerJourneyProps = {
-  activeStageId: OpportunityStageId;
+  journey?: SalesOpJourneyStep[] | null;
+  activeStageId?: OpportunityStageId | string;
   className?: string;
 };
 
+function buildSteps(
+  journey: SalesOpJourneyStep[] | null | undefined,
+  _activeStageId?: string,
+): JourneyViewStep[] {
+  if (journey && journey.length > 0) {
+    return journey.map((step) => ({
+      id: String(step.stage),
+      label: step.label,
+      description: step.description,
+      isActive: Boolean(step.current),
+      isCompleted: Boolean(step.reached) && !step.current,
+    }));
+  }
+
+  return [];
+}
+
 const CustomerJourney = ({
+  journey,
   activeStageId,
   className,
 }: CustomerJourneyProps) => {
-  const activeIndex = Math.max(
-    0,
-    OPPORTUNITY_STAGES.findIndex((stage) => stage.id === activeStageId),
-  );
+  const steps = buildSteps(journey, activeStageId);
 
   return (
     <section
@@ -50,16 +71,23 @@ const CustomerJourney = ({
           <IconRouting color="" />
           <h6 className="heading-b6">مسیر مشتری</h6>
         </div>
-        <Button color="ghost" size="sm" iconRight={<IconQuestionSquare />}>
+        <Button
+          color="ghost"
+          size="sm"
+          iconRight={<IconQuestionSquare />}
+          isDisabled
+        >
           راهنمایی مسیر مشتری
         </Button>
       </div>
 
       <ol className="gap-8x pb-4x flex w-full items-start overflow-x-auto">
-        {OPPORTUNITY_STAGES.map((stage, index) => {
-          const isActive = index === activeIndex;
-          const isCompleted = index < activeIndex;
-          const isLast = index === OPPORTUNITY_STAGES.length - 1;
+        {steps.map((stage, index) => {
+          const isActive = stage.isActive;
+          const isCompleted = stage.isCompleted;
+          const isLast = index === steps.length - 1;
+          const icon =
+            STAGE_ICONS[stage.id as OpportunityStageId] ?? fallbackIcon;
 
           return (
             <li
@@ -88,7 +116,7 @@ const CustomerJourney = ({
                         : "border-border-subtle bg-surface-default text-font-neutral",
                   )}
                 >
-                  {STAGE_ICONS[stage.id]}
+                  {icon}
                 </span>
                 <span
                   className={cn(

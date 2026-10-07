@@ -19,7 +19,7 @@ export const SendApi = {
   createWorkspace: "/workspaces",
   /** POST */
   selectWorkspace: (workspaceId: string) => `/workspaces/${workspaceId}/select`,
-  /** POST — update workspace, body: `{ name }`. */
+  /** PATCH — update workspace, body: `{ name }`. */
   editWorkspace: (workspaceId: string) => `/workspaces/${workspaceId}`,
   /** DELETE — permanently delete a workspace (managers only, "حذف میزکار"). */
   deleteWorkspace: (workspaceId: string) => `/workspaces/${workspaceId}`,
@@ -40,6 +40,16 @@ export const SendApi = {
   /** PATCH — change a member's role, body: `{ role }`. */
   updateWorkspaceMember: (workspaceId: string, userId: string) =>
     `/workspaces/${workspaceId}/members/${userId}`,
+
+  // sales opportunities
+  salesOp: "/sales-opportunities",
+  salesOpImport: "/sales-opportunities/import",
+  editSalesOp: (id: string) => `/sales-opportunities/${id}`,
+  changeStageSalesOp: (id: string) => `/sales-opportunities/${id}/stage`,
+  markLostSalesOp: (id: string) => `/sales-opportunities/${id}/mark-lost`,
+  designSalesOp: (id: string) => `/sales-opportunities/${id}/designs`,
+  editDesignSalesOp: (id: string, designId: string) =>
+    `/sales-opportunities/${id}/designs/${designId}`,
 } as const;
 
 type GetApiItem<TKey extends string = string> = {
@@ -92,5 +102,29 @@ export const GetApi = {
       `/workspaces/${workspaceId}/invitations`,
     key: (workspaceId: number | string) =>
       [`/workspaces/${workspaceId}/invitations`] as const,
+  },
+  salesOp: {
+    url: "/sales-opportunities",
+    key: ["/sales-opportunities"],
+  },
+  salesOpSummary: {
+    url: "/sales-opportunities/summary",
+    key: ["/sales-opportunities/summary"],
+  },
+  salesOpImportTemplate: {
+    url: "/sales-opportunities/summary",
+    key: ["/sales-opportunities/summary"],
+  },
+  salesOpDetail: {
+    url: (id: string) => `/sales-opportunities/${id}`,
+    key: (id: string) => ["/sales-opportunities", id] as const,
+  },
+  salesOpLost: {
+    url: "/sales-opportunities/lost",
+    key: ["/sales-opportunities/lost"],
+  },
+  salesOpDetailDesign: {
+    url: (id: string) => `/sales-opportunities/${id}/designs`,
+    key: (id: string) => [`/sales-opportunities/${id}/designs`],
   },
 } as const satisfies Record<string, GetApiItem>;

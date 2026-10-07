@@ -23,12 +23,9 @@ export type WorkspaceInvitation = {
   workspaceName: string;
   role: WorkspaceRole;
   createdAt: string;
-  /** Optional fields — not confirmed by backend yet; rendered when present. */
+  invitedByName?: string;
+  invitedByPhone?: string;
   status?: string;
-  inviterName?: string;
-  inviterPhone?: string;
-  invitedBy?: { fullName?: string; name?: string; phone?: string } | null;
-  workspace?: { id?: string; name?: string } | null;
 };
 
 export type WorkspacesListPayload = {
@@ -82,8 +79,8 @@ export type InvitationRow = {
   id: string;
   workspaceId: string;
   workspaceName: string;
-  inviterName: string;
-  inviterPhone: string;
+  invitedByName: string;
+  invitedByPhone: string;
   role: WorkspaceRole | null;
   status: InvitationStatus;
   createdAt: string | null;
@@ -203,16 +200,10 @@ export function normalizeInvitation(
 ): InvitationRow {
   return {
     id: String(invitation.id),
-    workspaceId: String(
-      invitation.workspaceId ?? invitation.workspace?.id ?? "",
-    ),
-    workspaceName: invitation.workspaceName ?? invitation.workspace?.name ?? "",
-    inviterName:
-      invitation.inviterName ??
-      invitation.invitedBy?.fullName ??
-      invitation.invitedBy?.name ??
-      "",
-    inviterPhone: invitation.inviterPhone ?? invitation.invitedBy?.phone ?? "",
+    workspaceId: String(invitation.workspaceId ?? ""),
+    workspaceName: invitation.workspaceName ?? "",
+    invitedByName: invitation?.invitedByName,
+    invitedByPhone: invitation?.invitedByPhone,
     role: isWorkspaceRole(invitation.role) ? invitation.role : null,
     // GET /workspaces lists open invitations; missing status means pending.
     status: normalizeInvitationStatus(invitation.status) ?? "pending",

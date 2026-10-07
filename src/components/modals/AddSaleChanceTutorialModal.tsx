@@ -11,12 +11,14 @@ type Step = "tutorial" | "form";
 
 type Props = {
   ref: ModalRefType;
+  customerId?: string;
   customerName?: string;
   onSuccess?: () => void;
 };
 
 const AddSaleChanceTutorialModal = ({
   ref,
+  customerId,
   customerName,
   onSuccess,
 }: Props) => {
@@ -79,6 +81,7 @@ const AddSaleChanceTutorialModal = ({
           <AddSaleChanceFormContent
             onCancel={close}
             onSuccess={onSuccess}
+            customerId={customerId}
             customerName={customerName}
           />
         )}
