@@ -2,7 +2,6 @@
 
 import DesignVersions from "@/modules/dashboard/customers/details/components/DesignVersions";
 import {
-  IconAdd,
   IconArrowLeft,
   IconRulerPen,
   IconWalletMoney,
@@ -99,36 +98,30 @@ const OpportunityDetail = () => {
 
   return (
     <>
-      <div className="gap-8x p-16x sticky top-0 z-10 flex flex-col bg-white shadow sm:hidden">
-        <div className="gap-8x flex">
-          <Button
-            color="secondary"
-            className="w-full"
-            iconLeft={<IconWalletMoney />}
-          >
-            افزودن پیش‌فاکتور
-          </Button>
-          <Button className="w-full" iconLeft={<IconAdd />}>
-            طراحی جدید
-          </Button>
-        </div>
-        <Link href={listHref} className="w-full">
-          <Button color="ghost" className="w-full" iconLeft={<IconArrowLeft />}>
-            بازگشت به لیست فرصت‌های فروش
-          </Button>
-        </Link>
-        <Button variant="outlined" color="primary" className="w-full">
-          اعطای وام
+      <div className="gap-8x p-16x sticky top-0 z-10 flex bg-white shadow sm:hidden">
+        <Button color="secondary" className="w-full">
+          افزودن پیش‌فاکتور
         </Button>
+        <Button className="w-full">طراحی جدید</Button>
       </div>
 
-      <div className="px-16x gap-32x mb-16x flex flex-col">
+      <div className="px-16x pt-16x gap-32x mb-16x flex flex-col">
         <div className="gap-16x flex flex-col justify-between lg:flex-row lg:items-start">
           <div className="gap-8x flex flex-col">
             <div className="gap-8x flex items-center">
               <h5 className="heading-b5">{opportunity.title}</h5>
             </div>
             <p className="body-base text-font-neutral">{customerLabel}</p>
+          </div>
+          <div className="gap-8x flex flex-col sm:hidden">
+            <Link href={listHref} className="w-full">
+              <Button color="ghost" className="w-full" iconLeft={<IconArrowLeft />}>
+                بازگشت به لیست فرصت‌های فروش
+              </Button>
+            </Link>
+            <Button variant="outlined" color="primary" className="w-full">
+              اعطای وام
+            </Button>
           </div>
 
           <div className="gap-8x sm:gap-16x hidden flex-wrap items-center sm:flex">
