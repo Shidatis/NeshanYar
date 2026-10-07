@@ -21,7 +21,6 @@ export const UserNavConfig: NavItemConfig[] = [
   {
     key: "dashboard",
     icon: IconHome,
-    children: ["overview", "analytics"],
   },
   {
     key: "customers",
