@@ -103,6 +103,31 @@ export function useMarkLostSalesOp() {
   });
 }
 
+export function useRestoreSalesOp() {
+  const refetchListOnError = useRefetchSalesOpListOnError();
+
+  return useApiMutation<unknown, undefined>({
+    url: SendApi.restoreSalesOp(""),
+    method: "POST",
+    invalidateQueries: SALES_OP_MUTATION_INVALIDATE_KEYS,
+    successMessage: "فرصت فروش بازگردانی شد",
+    onError: refetchListOnError,
+  });
+}
+
+export function useDeleteLostSalesOp() {
+  const refetchListOnError = useRefetchSalesOpListOnError();
+
+  return useApiMutation<unknown, undefined>({
+    url: SendApi.deleteLostSalesOp(""),
+    method: "DELETE",
+    invalidateQueries: SALES_OP_MUTATION_INVALIDATE_KEYS,
+    successMessage: "فرصت از دست‌رفته حذف شد",
+    onError: refetchListOnError,
+  });
+}
+
+
 export type EditSalesOpBody = {
   title: string;
   approximateValueToman: number | null;
