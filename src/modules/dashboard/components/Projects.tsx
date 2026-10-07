@@ -3,7 +3,6 @@
 import Badge from "st/components/Badge";
 import Button from "st/components/Button";
 import { formatCompactPrice } from "st/utils/unitDisplay";
-import { e2p } from "st/utils/parser";
 
 interface ProjectsCardProps {
   title: string;
@@ -43,7 +42,7 @@ const ProjectsCard = ({
           <p className="body-base text-font-neutral">{customer}</p>
           {phone ? (
             <p className="body-base text-font-brand shrink-0" dir="ltr">
-              {e2p(phone)}
+              {phone}
             </p>
           ) : null}
         </div>

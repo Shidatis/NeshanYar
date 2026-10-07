@@ -1,21 +1,11 @@
-export type OpportunityStageId =
-  | "awareness"
-  | "evaluation"
-  | "decision"
-  | "bonding"
-  | "feedback"
-  | "advocacy";
+import type { SalesOpStage } from "../opportunity.types";
 
-export type OpportunityDetailData = {
-  id: string;
-  title: string;
-  customer: string;
-  customerType: string;
-  phone: string;
-  registeredAt: string;
-  projectValue: number;
-  accountManager: string;
-  lastInteraction: string;
-  description: string;
-  stageId: OpportunityStageId;
-};
+/** Displayed opportunity stages: awareness / evaluation / decision */
+export type OpportunityStageId = SalesOpStage;
+
+export type {
+  SalesOpDetail,
+  SalesOpDesign,
+  SalesOpJourneyStep,
+  SalesOpStatus,
+} from "../opportunity.types";

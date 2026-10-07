@@ -1,48 +1,131 @@
 "use client";
 
-import { IconAdd, IconBillList } from "icons";
+import DetailCard, {
+  type DetailField,
+} from "@/modules/dashboard/components/DetailCard";
+import type { SalesOpDetail } from "@/modules/dashboard/opportunity/opportunity.types";
+import { useEditSalesOp } from "@/modules/dashboard/opportunity/useSalesOpportunities";
+import { IconBillList } from "icons";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 import Button from "st/components/Button";
+import RField from "st/components/Form/RField";
+import RForm from "st/components/Form/RForm";
+import TextAreaInput from "st/components/Form/TextAreaInput";
 import { cn } from "st/utils/utils";
 
+type DescriptionInfo = {
+  description: string;
+};
+
+type DescriptionEditForm = {
+  description: string;
+};
+
 type Props = {
-  description?: string;
+  opportunity: SalesOpDetail;
   className?: string;
 };
 
-const OpportunityDescriptionCard = ({ description, className }: Props) => {
-  const hasDescription = Boolean(description?.trim());
+const textOf = (value: unknown) =>
+  typeof value === "string" && value.trim() ? value.trim() : "";
+
+const OpportunityDescriptionCard = ({ opportunity, className }: Props) => {
+  const trimmed = textOf(opportunity.description);
+  const hasDescription = Boolean(trimmed);
+  const [isEditing, setIsEditing] = useState(false);
+
+  const methods = useForm<DescriptionEditForm>({
+    defaultValues: { description: trimmed },
+  });
+
+  const { mutate: updateOpportunity, isPending } = useEditSalesOp(
+    opportunity.id,
+    { onSuccess: () => setIsEditing(false) },
+  );
+
+  const data: DescriptionInfo = {
+    description: trimmed,
+  };
+
+  const fields: DetailField<DescriptionInfo>[] = [
+    {
+      field: "description",
+      label: "توضیح کوتاه",
+      cols: 2,
+      render: ({ value }) => {
+        const text = typeof value === "string" ? value.trim() : "";
+        if (!text) {
+          return "هنوز هیچ توضیحی برای این فرصت فروش یادداشت نشده است.";
+        }
+        return <span className="whitespace-pre-wrap">{text}</span>;
+      },
+      renderField: () => (
+        <RField
+          name="description"
+          label="توضیح کوتاه"
+          Component={TextAreaInput}
+          rows={4}
+        />
+      ),
+    },
+  ];
+
+  const startEdit = () => {
+    methods.reset({ description: textOf(opportunity.description) });
+    setIsEditing(true);
+  };
+
+  const cancelEdit = () => {
+    methods.reset({ description: textOf(opportunity.description) });
+    setIsEditing(false);
+  };
+
+  const handleSave = (form: DescriptionEditForm) => {
+    if (!opportunity.id || !opportunity.ownerUserId) return;
+
+    updateOpportunity({
+      title: opportunity.title,
+      approximateValueToman: opportunity.approximateValueToman,
+      customerId: opportunity.customerId ?? null,
+      ownerUserId: opportunity.ownerUserId,
+      description: textOf(form.description) || null,
+      stage: opportunity.stage,
+      customerPhone: textOf(opportunity.customerPhone) || null,
+      customerType: textOf(opportunity.customerType) || null,
+    });
+  };
 
   return (
-    <div
-      className={cn(
-        "border-border-subtle rounded-12r bg-surface-defaultWhite flex h-fit  flex-col border",
-        className,
-      )}
-    >
-      <div className="border-border-subtle gap-8x p-16x flex items-center border-b">
-        <IconBillList />
-        <h6 className="heading-b6">توضیح در مورد فرصت فروش</h6>
-      </div>
-
-      <div className="gap-16x p-16x flex flex-1 flex-col justify-between">
-        <h6 className="text-font-neutral heading-6">توضیح کوتاه</h6>
-        {hasDescription ? (
-          <p className="body-base text-font-default whitespace-pre-wrap">
-            {description}
-          </p>
-        ) : (
-          <p className="body-base ">
-            هنوز هیچ توضیحی برای این فرصت فروش یادداشت نشده است.
-          </p>
-        )}
-
-        <div className="border-border-default pt-8x border-t border-dashed">
-          <Button color="ghost" iconLeft={<IconAdd className="size-5" />}>
+    <RForm methods={methods} onSubmit={handleSave} className="w-full">
+      <DetailCard
+        title="توضیح در مورد فرصت فروش"
+        icon={<IconBillList />}
+        data={data}
+        fields={fields}
+        isEditing={isEditing}
+        className={cn("h-fit", className)}
+        viewFooter={
+          <Button type="button" color="ghost" onPress={startEdit}>
             {hasDescription ? "ویرایش توضیح کوتاه" : "افزودن توضیح کوتاه"}
           </Button>
-        </div>
-      </div>
-    </div>
+        }
+        editFooter={
+          <div className="gap-8x flex flex-wrap items-center justify-between">
+            <Button type="button" color="ghost" onPress={cancelEdit}>
+              لغو ویرایش
+            </Button>
+            <Button
+              type="submit"
+              isPending={isPending}
+              isDisabled={!opportunity.id}
+            >
+              ذخیره تغییرات
+            </Button>
+          </div>
+        }
+      />
+    </RForm>
   );
 };
 

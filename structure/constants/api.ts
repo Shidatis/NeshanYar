@@ -117,7 +117,11 @@ export const GetApi = {
   },
   salesOpDetail: {
     url: (id: string) => `/sales-opportunities/${id}`,
-    key: (id: string) => ["/sales-opportunities", id],
+    key: (id: string) => ["/sales-opportunities", id] as const,
+  },
+  salesOpLost: {
+    url: "/sales-opportunities/lost",
+    key: ["/sales-opportunities/lost"],
   },
   salesOpDetailDesign: {
     url: (id: string) => `/sales-opportunities/${id}/designs`,

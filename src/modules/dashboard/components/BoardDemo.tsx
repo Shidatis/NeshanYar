@@ -1,12 +1,11 @@
 "use client";
 
-import LostOpportunities, {
-  type LostOpportunityRow,
-} from "@/modules/dashboard/customers/details/components/LostOpportunities";
+import LostOpportunities from "@/modules/dashboard/customers/details/components/LostOpportunities";
 import {
   useEffect,
   useImperativeHandle,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
   type Ref,
@@ -25,14 +24,23 @@ import Button from "st/components/Button";
 import { ConfirmationModal } from "st/components/Modal";
 import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
-import { e2p } from "st/utils/parser";
 import {
   useChangeSalesOpStage,
   useMarkLostSalesOp,
+  useSalesOpportunities,
   type ChangeSalesOpStageBody,
 } from "@/modules/dashboard/opportunity/useSalesOpportunities";
-import type { ChangeableSalesOpStage } from "@/modules/dashboard/opportunity/opportunity.types";
+import type {
+  SalesOpColumn,
+  SalesOpStage,
+} from "@/modules/dashboard/opportunity/opportunity.types";
+import {
+  toBoardColumns,
+  toBoardItems,
+} from "@/modules/dashboard/opportunity/salesOpBoard";
+import { cn } from "st/utils/utils";
 import { SendApi } from "st/constants/api";
+import Spinner from "st/components/Spinner";
 import ChangeStatusModal from "./ChangeStatusModal";
 import ProjectsCard from "./Projects";
 
@@ -51,14 +59,25 @@ export type OpportunityBoardItem = BoardItemBase & {
   nextStep: string;
 };
 
+export type BoardDemoColumn = { id: string; title: string };
+
 type BoardDemoProps = {
   showLostButton?: boolean;
   items?: OpportunityBoardItem[];
-  columns?: { id: string; title: string }[];
+  columns?: BoardDemoColumn[];
   ref?: Ref<BoardDemoHandle>;
+  /**
+   * با هر رسیدن داده‌ی تازه از سرور عوض می‌شود (مثلاً `dataUpdatedAt`).
+   * لازم است چون structural sharing در React Query مرجع `items` را برای
+   * refetch بدون تغییر ثابت نگه می‌دارد.
+   */
+  syncKey?: number | string;
+  /**
+   * محدود کردن بورد و لیست از دست‌رفته‌ها به یک مشتری (query param `customerId`).
+   * اگر `items` پاس داده نشود، بورد خودش فرصت‌های فعال همین مشتری را می‌گیرد.
+   */
+  customerId?: string;
 };
-
-type OpportunityItem = OpportunityBoardItem;
 
 type ColumnDef = BoardMoveColumnOption & {
   emptyTitle: string;
@@ -66,6 +85,14 @@ type ColumnDef = BoardMoveColumnOption & {
   emptyIllustration: ReactNode;
 };
 
+/** کارتی که کاربر می‌خواهد مرحله‌اش را از طریق مودال تغییر دهد */
+type MoveTarget = {
+  itemId: Key;
+  columnId: string;
+  label: string;
+} | null;
+
+type BoardView = "board" | "lost";
 function FunnelEmptyIllustration() {
   return (
     <svg width="120" height="100" viewBox="0 0 120 100" fill="none" aria-hidden>
@@ -175,7 +202,7 @@ function AwarenessEmptyIllustration() {
   );
 }
 
-const COLUMNS: ColumnDef[] = [
+const DEFAULT_COLUMN_DEFS: ColumnDef[] = [
   {
     id: "awareness",
     title: "آگاهی",
@@ -205,46 +232,11 @@ const COLUMNS: ColumnDef[] = [
   },
 ];
 
-const INITIAL_ITEMS: OpportunityItem[] = [
-  {
-    id: "opp-1",
-    columnId: "awareness",
-    title: "تابلوفلکسی مجتمع الماس",
-    customer: "مجتمع تجاری الماس",
-    phone: "09112345678",
-    price: 0,
-    sellerName: "علی رضایی",
-    status: "تماس گرفته شده",
-    nextStep: "تماس اولیه",
-  },
-];
+const EMPTY_ITEMS: OpportunityBoardItem[] = [];
+const EMPTY_SALES_OP_COLUMNS: SalesOpColumn[] = [];
 
-const EMPTY_LOST_ITEMS: LostOpportunityRow[] = [];
-
-const INITIAL_LOST_ITEMS: LostOpportunityRow[] = [
-  {
-    id: "lost-1",
-    title: "تابلوفلکسی مجتمع الماس",
-    customer: "مجتمع تجاری الماس",
-    phone: "09112345678",
-    price: 0,
-    sellerName: "علی رضایی",
-    lastStage: "آگاهی",
-    createdAt: "2026-09-29T10:00:00.000Z",
-  },
-  {
-    id: "lost-2",
-    title: "تابلوسردر فروشگاه آریا",
-    customer: "شرکت آریا",
-    phone: "09112345678",
-    price: 32_000_000,
-    sellerName: "علی رضایی",
-    lastStage: "آگاهی",
-    createdAt: "2026-09-29T09:00:00.000Z",
-  },
-];
-
-const genericColumnDef = (id: string, title: string): ColumnDef => ({
+/** برای stage ناشناخته از سرور */
+const createFallbackColumnDef = (id: string, title: string): ColumnDef => ({
   id,
   title,
   index: 0,
@@ -253,17 +245,31 @@ const genericColumnDef = (id: string, title: string): ColumnDef => ({
   emptyIllustration: <FunnelEmptyIllustration />,
 });
 
-const resolveColumns = (
-  apiColumns?: { id: string; title: string }[],
-): ColumnDef[] =>
-  apiColumns?.length
-    ? apiColumns.map((column, i) => ({
-        ...(COLUMNS.find((def) => def.id === column.id) ??
-          genericColumnDef(column.id, column.title)),
-        title: column.title || column.id,
-        index: i + 1,
-      }))
-    : COLUMNS;
+/**
+ * ستون‌های سرور را با متن/تصویر حالت خالیِ پیش‌فرض ترکیب می‌کند.
+ * ترتیب و عنوان از سرور می‌آید؛ اگر سرور ستونی نفرستد، ستون‌های پیش‌فرض.
+ */
+const resolveColumns = (serverColumns?: BoardDemoColumn[]): ColumnDef[] => {
+  if (!serverColumns?.length) return DEFAULT_COLUMN_DEFS;
+
+  return serverColumns.map((column, i) => {
+    const baseDef =
+      DEFAULT_COLUMN_DEFS.find((def) => def.id === column.id) ??
+      createFallbackColumnDef(column.id, column.title);
+    return {
+      ...baseDef,
+      title: column.title || column.id,
+      index: i + 1,
+    };
+  });
+};
+
+const formatOpportunityCount = (count: number) => `${count} فرصت`;
+
+const buildLostConfirmTitle = (target: OpportunityBoardItem | null) =>
+  target
+    ? `شما در حال تبدیل فرصت فروش ( ${target.title} ) به یک فرصت از دست‌رفته هستید.`
+    : undefined;
 
 function ColumnEmptyState({
   title,
@@ -285,54 +291,85 @@ function ColumnEmptyState({
   );
 }
 
-const CHANGEABLE_STAGES = new Set<string>([
-  "awareness",
-  "evaluation",
-  "decision",
-]);
-
-function toChangeableStage(stage: string): ChangeableSalesOpStage | null {
-  return CHANGEABLE_STAGES.has(stage)
-    ? (stage as ChangeableSalesOpStage)
-    : null;
-}
-
-type MoveTarget = {
-  itemId: Key;
-  columnId: string;
-  label: string;
-} | null;
-
-const BoardDemo = ({
+const BoardDemoView = ({
   showLostButton = false,
-  items: apiItems,
-  columns: apiColumns,
+  items: serverItems,
+  columns: serverColumns,
   ref,
+  syncKey,
+  customerId,
 }: BoardDemoProps) => {
   const router = useRouter();
-  const isApiMode = apiItems !== undefined;
-  const { mutate: changeStage } = useChangeSalesOpStage();
+  const { mutateAsync: changeStageAsync } = useChangeSalesOpStage();
   const { mutateAsync: markLostAsync, isPending: isMarkingLost } =
     useMarkLostSalesOp();
-  const items = apiItems ?? INITIAL_ITEMS;
-  const list = useListData<OpportunityItem>({
-    initialItems: items,
-  });
 
+  const items = serverItems ?? EMPTY_ITEMS;
+  const list = useListData<OpportunityBoardItem>({ initialItems: items });
+
+  const [view, setView] = useState<BoardView>("board");
+  const [moveTarget, setMoveTarget] = useState<MoveTarget>(null);
+  const [lostTarget, setLostTarget] = useState<OpportunityBoardItem | null>(
+    null,
+  );
+  const lostConfirmModalRef = useModalRef();
+
+  // ─── همگام‌سازی بورد با سرور ───
+
+  // افزایشش یعنی «حالت خوش‌بینانه را دور بریز و از props سرور بازسازی کن»
+  // (مثلاً بعد از شکست PATCH).
+  const [resyncToken, setResyncToken] = useState(0);
+  const requestResync = () => setResyncToken((n) => n + 1);
+
+  // تعداد PATCH های مرحله که در جریان‌اند. تا وقتی > 0 است، refetch پس‌زمینه
+  // نباید جابه‌جایی‌های خوش‌بینانه‌ی دیگر را پاک کند؛ هر کدام بعد از اتمام
+  // خودش refetch/resync را راه می‌اندازد.
+  // ref برای گارد همگام‌سازی (بدون تریگر رندر)؛ state برای نمایش overlay.
+  const pendingStageChangesRef = useRef(0);
+  const [pendingStageCount, setPendingStageCount] = useState(0);
+  // گارد همگام‌سازی هنگام mark-lost (optimistic remove)
+  const isMarkingLostRef = useRef(false);
+
+  const beginStagePending = () => {
+    pendingStageChangesRef.current += 1;
+    setPendingStageCount(pendingStageChangesRef.current);
+  };
+  const endStagePending = () => {
+    pendingStageChangesRef.current -= 1;
+    setPendingStageCount(pendingStageChangesRef.current);
+  };
+
+  const isBoardBusy = pendingStageCount > 0 || isMarkingLost;
+
+  // `items` به‌تنهایی کافی نیست: refetch بدون تغییر همان مرجع را برمی‌گرداند،
+  // برای همین syncKey و resyncToken هم در وابستگی‌ها هستند.
   useEffect(() => {
+    if (pendingStageChangesRef.current > 0 || isMarkingLostRef.current) return;
     const currentIds = list.items.map((item) => item.id);
     if (currentIds.length) list.remove(...currentIds);
     if (items.length) list.append(...items);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- فقط با تغییر داده
-  }, [items]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- list is recreated every render
+  }, [items, syncKey, resyncToken]);
 
-  const [moveTarget, setMoveTarget] = useState<MoveTarget>(null);
-  const [lostTarget, setLostTarget] = useState<OpportunityItem | null>(null);
-  const [lostItems, setLostItems] = useState<LostOpportunityRow[]>(
-    isApiMode ? EMPTY_LOST_ITEMS : INITIAL_LOST_ITEMS,
+  useImperativeHandle(ref, () => ({
+    openLost: () => setView("lost"),
+    closeLost: () => setView("board"),
+  }));
+
+  const resolvedColumns = useMemo(
+    () => resolveColumns(serverColumns),
+    [serverColumns],
   );
-  const [view, setView] = useState<"board" | "lost">("board");
-  const lostOpportunityRef = useModalRef();
+
+  const moveColumnOptions: BoardMoveColumnOption[] = resolvedColumns.map(
+    (column) => ({
+      id: column.id,
+      title: column.title,
+      index: column.index,
+    }),
+  );
+
+  // ─── Actions ───
 
   const openOpportunityDetail = (opportunityId: Key) => {
     const link = AllTab.opportunityDetail.link;
@@ -341,197 +378,224 @@ const BoardDemo = ({
     }
   };
 
-  useImperativeHandle(ref, () => ({
-    openLost: () => setView("lost"),
-    closeLost: () => setView("board"),
-  }));
-
-  const resolvedColumns = useMemo(
-    () => resolveColumns(apiColumns),
-    [apiColumns],
-  );
-
+  /** ذخیره‌ی مرحله‌ی جدید؛ جابه‌جایی کارت قبلاً به‌صورت خوش‌بینانه انجام شده */
   const persistStageChange = (itemId: Key, stage: string) => {
-    if (!isApiMode) return;
-    const next = toChangeableStage(stage);
-    if (!next) return;
-    const body: ChangeSalesOpStageBody = { stage: next };
-    changeStage(body, SendApi.changeStageSalesOp(String(itemId)));
+    const body: ChangeSalesOpStageBody = { stage: stage as SalesOpStage };
+
+    beginStagePending();
+    void changeStageAsync({
+      body,
+      url: SendApi.changeStageSalesOp(String(itemId)),
+    })
+      .then(endStagePending)
+      .catch(() => {
+        endStagePending();
+        // همین حالا به ستون‌های سرور برگرد؛ invalidate در onError هم
+        // دوباره از طریق syncKey همگام می‌کند.
+        requestResync();
+      });
   };
 
-  const columnTitleById = (columnId: string) =>
-    resolvedColumns.find((column) => column.id === columnId)?.title ?? "—";
+  const handleConfirmMove = (nextColumnId: string) => {
+    if (!moveTarget) return;
+    const { itemId, columnId: previousColumnId } = moveTarget;
+    setMoveTarget(null);
+    if (previousColumnId === nextColumnId) return;
 
-  const sheetColumns: BoardMoveColumnOption[] = resolvedColumns.map(
-    (column) => ({
-      id: column.id,
-      title: column.title,
-      index: e2p(String(column.index)),
-    }),
-  );
+    moveBoardItem(list, itemId, nextColumnId);
+    persistStageChange(itemId, nextColumnId);
+  };
+
+  const openLostConfirm = (item: OpportunityBoardItem) => {
+    setLostTarget(item);
+    lostConfirmModalRef.current?.open();
+  };
+
+  const handleConfirmLost = () => {
+    if (!lostTarget || isMarkingLost) return;
+    const target = lostTarget;
+
+    // حذف خوش‌بینانه؛ در صورت خطا کارت با resync از داده‌ی سرور برمی‌گردد
+    list.remove(target.id);
+    isMarkingLostRef.current = true;
+    void markLostAsync({
+      body: undefined,
+      url: SendApi.markLostSalesOp(String(target.id)),
+    })
+      .then(() => {
+        isMarkingLostRef.current = false;
+        // لیست از دست‌رفته‌ها با invalidateQueries (salesOpLost) تازه می‌شود
+        setLostTarget(null);
+        lostConfirmModalRef.current?.close();
+      })
+      .catch(() => {
+        isMarkingLostRef.current = false;
+        requestResync();
+      });
+  };
+
+  // ─── Render ───
 
   if (view === "lost") {
     return (
-      <LostOpportunities items={lostItems} onBack={() => setView("board")} />
+      <LostOpportunities
+        customerId={customerId}
+        onBack={() => setView("board")}
+      />
     );
   }
 
   return (
-    <div className="gap-16x flex w-full max-w-full min-w-0 flex-col">
+    <div className="gap-16x relative flex w-full max-w-full min-w-0 flex-col">
       {showLostButton && (
         <Button
           color="secondary"
           className="lg:w-fit"
           onPress={() => setView("lost")}
+          isDisabled={isBoardBusy}
         >
           مشاهده فرصت‌های از دست رفته
         </Button>
       )}
-      <Board
-        aria-label="بورد فرصت‌ها"
-        className="gap-16x body-base w-full max-w-full min-w-0 flex-col items-stretch overflow-x-auto lg:min-h-[70vh] lg:flex-row"
+      <div
+        className={`relative min-w-0${isBoardBusy ? " pointer-events-none" : ""}`}
+        aria-busy={isBoardBusy || undefined}
       >
-        {resolvedColumns.map((column) => (
-          <BoardColumn
-            key={column.id}
-            list={list}
-            columnId={column.id}
-            index={e2p(String(column.index))}
-            title={column.title}
-            formatCount={(count) => `${e2p(String(count))} فرصت`}
-            getItemLabel={(item) => item.title}
-            onColumnChange={(itemId, nextColumnId) => {
-              persistStageChange(itemId, nextColumnId);
-            }}
-            className="border-border-subtle rounded-12r bg-surface-default p-16x w-full max-w-full min-w-0 border lg:w-auto lg:max-w-none lg:min-w-75 lg:flex-1 lg:border-0 lg:shadow-sm"
-            headerClassName="pb-12x"
-            listClassName="min-h-56 gap-12x drop-target:bg-surface-brandSubtle lg:min-h-80 lg:rounded-8r lg:bg-surface-default lg:p-8x"
-            itemClassName="rounded-6r"
-            renderEmptyState={() => (
-              <ColumnEmptyState
-                title={column.emptyTitle}
-                description={column.emptyDescription}
-                illustration={column.emptyIllustration}
-              />
-            )}
+        <Board
+          aria-label="بورد فرصت‌ها"
+          className="gap-16x body-base w-full max-w-full min-w-0 flex-col items-stretch overflow-x-auto lg:min-h-[70vh] lg:flex-row"
+        >
+          {resolvedColumns.map((column) => (
+            <BoardColumn
+              key={column.id}
+              list={list}
+              columnId={column.id}
+              index={column.index}
+              title={column.title}
+              formatCount={formatOpportunityCount}
+              getItemLabel={(item) => item.title}
+              onColumnChange={persistStageChange}
+              className="border-border-subtle rounded-12r bg-surface-default p-16x w-full max-w-full min-w-0 border lg:w-auto lg:max-w-none lg:min-w-75 lg:flex-1 lg:border-0 lg:shadow-sm"
+              headerClassName="pb-12x"
+              listClassName="min-h-56 gap-12x drop-target:bg-surface-brandSubtle lg:min-h-80 lg:rounded-8r lg:bg-surface-default lg:p-8x"
+              itemClassName="rounded-6r"
+              renderEmptyState={() => (
+                <ColumnEmptyState
+                  title={column.emptyTitle}
+                  description={column.emptyDescription}
+                  illustration={column.emptyIllustration}
+                />
+              )}
+            >
+              {(item) => (
+                <ProjectsCard
+                  title={item.title}
+                  customer={item.customer}
+                  phone={item.phone}
+                  price={item.price}
+                  sellerName={item.sellerName}
+                  status={item.status}
+                  nextStep={item.nextStep}
+                  onChangeStatus={() =>
+                    setMoveTarget({
+                      itemId: item.id,
+                      columnId: item.columnId,
+                      label: item.title,
+                    })
+                  }
+                  onLostOpportunity={() => openLostConfirm(item)}
+                  onManage={() => openOpportunityDetail(item.id)}
+                />
+              )}
+            </BoardColumn>
+          ))}
+        </Board>
+        {isBoardBusy && (
+          <div
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+            className="rounded-12r bg-surface-defaultWhite/65 pointer-events-none absolute inset-0 z-20 flex items-center justify-center backdrop-blur-[3px]"
           >
-            {(item) => (
-              <ProjectsCard
-                title={item.title}
-                customer={item.customer}
-                phone={item.phone}
-                price={item.price}
-                sellerName={item.sellerName}
-                status={item.status}
-                nextStep={item.nextStep}
-                onChangeStatus={() =>
-                  setMoveTarget({
-                    itemId: item.id,
-                    columnId: item.columnId,
-                    label: item.title,
-                  })
-                }
-                onLostOpportunity={() => {
-                  setLostTarget(item);
-                  lostOpportunityRef.current?.open();
-                }}
-                onManage={() => openOpportunityDetail(item.id)}
+            <div className="gap-8x border-border-subtle bg-surface-defaultWhite/90 px-14x py-8x flex items-center rounded-full border shadow-sm">
+              <Spinner
+                size={20}
+                className="[&_.spinner-line]:fill-primary-500!"
               />
-            )}
-          </BoardColumn>
-        ))}
-      </Board>
+              <p className="body-xs text-secondary-600">در حال ذخیره…</p>
+            </div>
+          </div>
+        )}
+      </div>
 
       <ChangeStatusModal
         isOpen={moveTarget != null}
         onOpenChange={(open) => {
           if (!open) setMoveTarget(null);
         }}
-        columns={sheetColumns}
+        columns={moveColumnOptions}
         currentColumnId={moveTarget?.columnId ?? ""}
         itemLabel={moveTarget?.label}
-        onConfirm={(columnId) => {
-          if (!moveTarget) return;
-          const { itemId, columnId: previousColumnId } = moveTarget;
-          if (previousColumnId === columnId) {
-            setMoveTarget(null);
-            return;
-          }
-          moveBoardItem(list, itemId, columnId);
-          setMoveTarget(null);
-          persistStageChange(itemId, columnId);
-        }}
+        onConfirm={handleConfirmMove}
       />
       <ConfirmationModal
-        ref={lostOpportunityRef}
+        ref={lostConfirmModalRef}
         modalClassName="w-[500px] max-w-[90vw]"
-        title={
-          lostTarget
-            ? `شما در حال تبدیل فرصت فروش ( ${lostTarget.title} ) به یک فرصت از دست‌رفته هستید.`
-            : undefined
-        }
+        title={buildLostConfirmTitle(lostTarget)}
         description="لطفا از انجام این عملیات اطمینان حاصل فرمایید."
         confirmButtonText="تایید"
         isSubmiting={isMarkingLost}
-        handleSubmit={() => {
-          if (!lostTarget || isMarkingLost) return;
-          const target = lostTarget;
-          const lostId = String(target.id);
-
-          const applyLocalLost = () => {
-            setLostItems((prev) => [
-              {
-                id: lostId,
-                title: target.title,
-                customer: target.customer,
-                phone: target.phone,
-                price: target.price,
-                sellerName: target.sellerName,
-                lastStage: columnTitleById(target.columnId),
-                createdAt: new Date().toISOString(),
-              },
-              ...prev.filter((item) => item.id !== lostId),
-            ]);
-            list.remove(target.id);
-            setLostTarget(null);
-            lostOpportunityRef.current?.close();
-          };
-
-          if (!isApiMode) {
-            applyLocalLost();
-            return;
-          }
-
-          // Optimistic remove; list restored via invalidate/refetch on error
-          list.remove(target.id);
-          void markLostAsync({
-            body: undefined,
-            url: SendApi.markLostSalesOp(lostId),
-          })
-            .then(() => {
-              setLostItems((prev) => [
-                {
-                  id: lostId,
-                  title: target.title,
-                  customer: target.customer,
-                  phone: target.phone,
-                  price: target.price,
-                  sellerName: target.sellerName,
-                  lastStage: columnTitleById(target.columnId),
-                  createdAt: new Date().toISOString(),
-                },
-                ...prev.filter((item) => item.id !== lostId),
-              ]);
-              setLostTarget(null);
-              lostOpportunityRef.current?.close();
-            })
-            .catch(() => {
-              // BoardDemo syncs from API items after onError invalidate
-            });
-        }}
+        handleSubmit={handleConfirmLost}
       />
     </div>
   );
+};
+
+/** بورد فرصت‌های فعالِ یک مشتری؛ داده را با فیلتر `customerId` از سرور می‌گیرد */
+const CustomerBoardDemo = ({
+  customerId,
+  ...props
+}: BoardDemoProps & { customerId: string }) => {
+  const { list, isLoading, isFetching, dataUpdatedAt } = useSalesOpportunities(
+    { customerId },
+    { enabled: Boolean(customerId) },
+  );
+
+  const columns = list?.columns ?? EMPTY_SALES_OP_COLUMNS;
+  const items = useMemo(() => toBoardItems(columns), [columns]);
+  const boardColumns = useMemo(() => toBoardColumns(columns), [columns]);
+
+  if (isLoading) {
+    return (
+      <p className="body-base text-font-neutral py-32x text-center">
+        در حال دریافت فرصت‌های فروش...
+      </p>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        "max-w-full min-w-0 transition-opacity",
+        isFetching && "opacity-70",
+      )}
+    >
+      <BoardDemoView
+        {...props}
+        customerId={customerId}
+        items={items}
+        columns={boardColumns}
+        syncKey={dataUpdatedAt}
+      />
+    </div>
+  );
+};
+
+const BoardDemo = (props: BoardDemoProps) => {
+  if (props.customerId && props.items === undefined) {
+    return <CustomerBoardDemo {...props} customerId={props.customerId} />;
+  }
+  return <BoardDemoView {...props} />;
 };
 
 export default BoardDemo;

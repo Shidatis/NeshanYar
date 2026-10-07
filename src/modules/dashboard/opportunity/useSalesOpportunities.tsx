@@ -4,67 +4,132 @@ import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import { GetApi, SendApi } from "st/constants/api";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import {
+  unwrapSalesOpDetail,
   unwrapSalesOpList,
-  type ChangeableSalesOpStage,
+  type SalesOpStage,
+  type SalesOpDetailResponse,
   type SalesOpFilterParam,
   type SalesOpListResponse,
 } from "./opportunity.types";
 
-type Params = {
+type SalesOpListParams = {
   search?: string;
   filter?: SalesOpFilterParam;
+  customerId?: string;
 };
 
-export function useSalesOpportunities({ search, filter }: Params = {}) {
+type SalesOpListOptions = {
+  enabled?: boolean;
+};
+
+const SALES_OP_MUTATION_INVALIDATE_KEYS = [
+  GetApi.salesOp.key,
+  GetApi.salesOpSummary.key,
+  GetApi.salesOpLost.key,
+];
+
+const SALES_OP_DETAIL_IDLE_KEY = ["sales-opportunity-detail"];
+
+const toListQueryParams = ({
+  search,
+  filter,
+  customerId,
+}: SalesOpListParams) => ({
+  search: search || undefined,
+  filter: filter && filter !== "all" ? filter : undefined,
+  customerId: customerId || undefined,
+});
+
+export function useSalesOpportunities(
+  params: SalesOpListParams = {},
+  { enabled = true }: SalesOpListOptions = {},
+) {
   const query = useApiQuery<SalesOpListResponse>({
     url: GetApi.salesOp.url,
     queryKey: GetApi.salesOp.key,
-    params: {
-      search: search || undefined,
-      filter: filter && filter !== "all" ? filter : undefined,
-    },
-    queryOptions: { placeholderData: keepPreviousData },
+    params: toListQueryParams(params),
+    queryOptions: { placeholderData: keepPreviousData, enabled },
   });
 
   return { ...query, list: unwrapSalesOpList(query.data) };
 }
 
+export function useSalesOpportunityDetail(id?: string) {
+  const query = useApiQuery<SalesOpDetailResponse>({
+    url: id ? GetApi.salesOpDetail.url(id) : "",
+    queryKey: id ? GetApi.salesOpDetail.key(id) : SALES_OP_DETAIL_IDLE_KEY,
+    queryOptions: { enabled: Boolean(id) },
+  });
+
+  return { ...query, detail: unwrapSalesOpDetail(query.data) };
+}
+
+function useRefetchSalesOpListOnError() {
+  const queryClient = useQueryClient();
+
+  return () => {
+    queryClient.invalidateQueries({
+      queryKey: GetApi.salesOp.key,
+      exact: false,
+    });
+  };
+}
+
 export type ChangeSalesOpStageBody = {
-  stage: ChangeableSalesOpStage;
+  stage: SalesOpStage;
 };
 
 export function useChangeSalesOpStage() {
-  const queryClient = useQueryClient();
+  const refetchListOnError = useRefetchSalesOpListOnError();
 
   return useApiMutation<unknown, ChangeSalesOpStageBody>({
     url: SendApi.changeStageSalesOp(""),
     method: "PATCH",
-    invalidateQueries: [GetApi.salesOp.key, GetApi.salesOpSummary.key],
+    invalidateQueries: SALES_OP_MUTATION_INVALIDATE_KEYS,
     successMessage: "وضعیت فرصت فروش به‌روزرسانی شد",
-    onError: () => {
-      // Undo optimistic board moves by refetching list
-      queryClient.invalidateQueries({
-        queryKey: GetApi.salesOp.key,
-        exact: false,
-      });
-    },
+    onError: refetchListOnError,
   });
 }
 
 export function useMarkLostSalesOp() {
-  const queryClient = useQueryClient();
+  const refetchListOnError = useRefetchSalesOpListOnError();
 
   return useApiMutation<unknown, undefined>({
     url: SendApi.markLostSalesOp(""),
     method: "POST",
-    invalidateQueries: [GetApi.salesOp.key, GetApi.salesOpSummary.key],
+    invalidateQueries: SALES_OP_MUTATION_INVALIDATE_KEYS,
     successMessage: "فرصت فروش به از دست‌رفته منتقل شد",
-    onError: () => {
-      // Undo optimistic board remove by refetching list
-      queryClient.invalidateQueries({
-        queryKey: GetApi.salesOp.key,
-        exact: false,
-      });
-    },
+    onError: refetchListOnError,
+  });
+}
+
+export type EditSalesOpBody = {
+  title: string;
+  approximateValueToman: number | null;
+  customerId: string | null;
+  ownerUserId: string;
+  description: string | null;
+  stage: SalesOpStage | string;
+  customerPhone: string | null;
+  customerType: string | null;
+};
+
+export function useEditSalesOp(
+  id?: string,
+  options?: { onSuccess?: () => void },
+) {
+  return useApiMutation<unknown, EditSalesOpBody>({
+    url: id ? SendApi.editSalesOp(id) : "",
+    method: "PATCH",
+    invalidateQueries: id
+      ? [
+          GetApi.salesOp.key,
+          GetApi.salesOpSummary.key,
+          GetApi.salesOpDetail.key(id),
+          GetApi.salesOpLost.key,
+        ]
+      : SALES_OP_MUTATION_INVALIDATE_KEYS,
+    successMessage: "اطلاعات فرصت فروش به‌روزرسانی شد",
+    onSuccess: options?.onSuccess,
   });
 }

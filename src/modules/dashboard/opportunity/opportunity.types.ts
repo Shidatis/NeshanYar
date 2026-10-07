@@ -1,19 +1,4 @@
-/** مدل پاسخ لیست فرصت‌های فروش — GET /sales-opportunities */
-
-export type SalesOpStage =
-  | "awareness"
-  | "evaluation"
-  | "decision"
-  | "bonding"
-  | "feedback"
-  | "advocacy";
-
-/** Stages accepted by PATCH /sales-opportunities/{id}/stage */
-export type ChangeableSalesOpStage =
-  | "awareness"
-  | "evaluation"
-  | "decision";
-
+export type SalesOpStage = "awareness" | "evaluation" | "decision";
 
 export type SalesOpSummary = {
   activeCount: number;
@@ -30,14 +15,9 @@ export type SalesOpFilterCounts = {
   followUpRelated: number;
 };
 
-/** مقادیر query param فیلتر — مطابق Swagger (snake_case) */
 export type SalesOpFilterParam =
-  | "all"
-  | "new"
-  | "needs_follow_up"
-  | "follow_up_related";
+  "all" | "new" | "needs_follow_up" | "follow_up_related";
 
-/** نگاشت پارامتر فیلتر → کلید شمارنده در پاسخ */
 export const SALES_OP_FILTER_COUNT_KEY: Record<
   SalesOpFilterParam,
   keyof SalesOpFilterCounts
@@ -48,7 +28,6 @@ export const SALES_OP_FILTER_COUNT_KEY: Record<
   follow_up_related: "followUpRelated",
 };
 
-/** @deprecated alias — از SalesOpFilterParam استفاده کنید */
 export type SalesOpFilterKey = SalesOpFilterParam;
 
 export type SalesOpListItem = {
@@ -79,16 +58,114 @@ export type SalesOpListData = {
 
 export type SalesOpListResponse = SalesOpListData | { data: SalesOpListData };
 
-const isListData = (value: SalesOpListResponse): value is SalesOpListData =>
-  "columns" in value || "summary" in value;
+const isSalesOpListData = (
+  response: SalesOpListResponse,
+): response is SalesOpListData =>
+  "columns" in response || "summary" in response;
 
 export const unwrapSalesOpList = (
   response?: SalesOpListResponse,
-): SalesOpListData | undefined =>
-  response ? (isListData(response) ? response : response.data) : undefined;
+): SalesOpListData | undefined => {
+  if (!response) return undefined;
+  return isSalesOpListData(response) ? response : response.data;
+};
+
+const countColumnItems = (column: SalesOpColumn) =>
+  column.count ?? column.items?.length ?? 0;
 
 export const countSalesOpItems = (columns?: SalesOpColumn[]) =>
   (columns ?? []).reduce(
-    (total, column) => total + (column.count ?? column.items?.length ?? 0),
+    (total, column) => total + countColumnItems(column),
     0,
   );
+
+export type SalesOpStatus = "active" | "lost" | "won" | string;
+
+export type SalesOpJourneyStep = {
+  stage: SalesOpStage | string;
+  label: string;
+  description: string;
+  reached: boolean;
+  current: boolean;
+};
+
+export type SalesOpDesign = {
+  id: string;
+  title: string;
+  designDate: string | null;
+  svgUrl: string | null;
+  createdAt: string;
+};
+
+export type SalesOpDetail = {
+  id: string;
+  title: string;
+  approximateValueToman: number | null;
+  description: string | null;
+  stage: SalesOpStage | string;
+  status: SalesOpStatus;
+  createdAt: string;
+  customerId: string | null;
+  customerName: string | null;
+  customerType: string | null;
+  customerPhone: string | null;
+  ownerUserId: string;
+  ownerName: string;
+  ownerRole: string | null;
+  lastInteractionAt: string | null;
+  lastInteractionNote: string | null;
+  nextAction: string | null;
+  journey: SalesOpJourneyStep[];
+  designs: SalesOpDesign[];
+};
+
+export type SalesOpDetailResponse = SalesOpDetail | { data: SalesOpDetail };
+
+const hasWrappedDetail = (
+  response: SalesOpDetailResponse,
+): response is { data: SalesOpDetail } =>
+  "data" in response &&
+  Boolean(response.data) &&
+  typeof response.data === "object" &&
+  "id" in response.data;
+
+const isBareDetail = (
+  response: SalesOpDetailResponse,
+): response is SalesOpDetail =>
+  "id" in response && "title" in response && "stage" in response;
+
+export const unwrapSalesOpDetail = (
+  response?: SalesOpDetailResponse,
+): SalesOpDetail | undefined => {
+  if (!response) return undefined;
+  if (hasWrappedDetail(response)) return response.data;
+  if (isBareDetail(response)) return response;
+  return undefined;
+};
+
+export type SalesOpLostItem = {
+  id: string;
+  title: string;
+  approximateValueToman: number | null;
+  customerName: string | null;
+  customerPhone: string | null;
+  ownerName: string | null;
+  lastStage: string | null;
+  lastStageLabel: string | null;
+  createdAt: string;
+};
+
+export type SalesOpLostListPayload = {
+  items: SalesOpLostItem[];
+  total: number;
+  page?: number;
+  limit?: number;
+};
+
+export type SalesOpLostListResponse = {
+  data: SalesOpLostListPayload;
+};
+
+export const unwrapSalesOpLostList = (
+  response?: SalesOpLostListResponse,
+): SalesOpLostItem[] => response?.data?.items ?? [];

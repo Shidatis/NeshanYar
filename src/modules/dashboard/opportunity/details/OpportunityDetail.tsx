@@ -9,24 +9,57 @@ import {
 } from "icons";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useMemo } from "react";
 import Button from "st/components/Button";
 import RUnderlineTabs from "st/components/Tab/RUnderlineTabs";
 import { AllTab } from "st/constants/tabular";
+import { useSalesOpportunityDetail } from "../useSalesOpportunities";
 import CustomerJourney from "./CustomerJourney";
-import { getOpportunityDetail } from "./mockOpportunity";
 import OpportunityBasicInfoCard from "./OpportunityBasicInfoCard";
 import OpportunityDescriptionCard from "./OpportunityDescriptionCard";
+import type { SalesOpDesign } from "../opportunity.types";
 
 const listHref =
   typeof AllTab.Opportunity.link === "string"
     ? AllTab.Opportunity.link
     : "/dashboard/opportunity";
 
+function mapDesigns(designs?: SalesOpDesign[] | null) {
+  if (!designs?.length) return [];
+  return designs.map((d) => {
+    const svgUrl = d.svgUrl?.trim() || "";
+    const fileName = svgUrl
+      ? svgUrl.split("/").pop()?.split("?")[0] || "design.svg"
+      : "design.svg";
+    return {
+      id: d.id,
+      title: d.title || "طرح",
+      designedAt: d.designDate || d.createdAt || "",
+      fileName,
+      imageSrc: svgUrl,
+    };
+  });
+}
+
 const OpportunityDetail = () => {
   const { id } = useParams<{ id: string }>();
-  const opportunity = getOpportunityDetail(id);
+  const { detail: opportunity, isLoading, isError } =
+    useSalesOpportunityDetail(id);
 
-  if (!opportunity) {
+  const designs = useMemo(
+    () => mapDesigns(opportunity?.designs),
+    [opportunity?.designs],
+  );
+
+  if (isLoading && !opportunity) {
+    return (
+      <div className="p-16x gap-16x flex flex-col">
+        <p className="body-base text-font-neutral">در حال بارگذاری...</p>
+      </div>
+    );
+  }
+
+  if (isError || !opportunity) {
     return (
       <div className="p-16x gap-16x flex flex-col">
         <p className="body-base">فرصت فروش یافت نشد.</p>
@@ -38,6 +71,8 @@ const OpportunityDetail = () => {
       </div>
     );
   }
+
+  const customerLabel = opportunity.customerName?.trim() || "—";
 
   const headerActions = (
     <>
@@ -93,9 +128,7 @@ const OpportunityDetail = () => {
             <div className="gap-8x flex items-center">
               <h5 className="heading-b5">{opportunity.title}</h5>
             </div>
-            <p className="body-base text-font-neutral">
-              {opportunity.customer}
-            </p>
+            <p className="body-base text-font-neutral">{customerLabel}</p>
           </div>
 
           <div className="gap-8x sm:gap-16x hidden flex-wrap items-center sm:flex">
@@ -108,7 +141,10 @@ const OpportunityDetail = () => {
           </div>
         </div>
 
-        <CustomerJourney activeStageId={opportunity.stageId} />
+        <CustomerJourney
+          journey={opportunity.journey}
+          activeStageId={opportunity.stage}
+        />
 
         <RUnderlineTabs
           ariaLabel="بخش‌های فرصت فروش"
@@ -118,11 +154,9 @@ const OpportunityDetail = () => {
               id: "basic",
               label: "مشخصات پایه",
               render: (
-                <div className="gap-16x grid grid-cols-1  xl:grid-cols-2">
+                <div className="gap-16x grid grid-cols-1 items-start xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
                   <OpportunityBasicInfoCard opportunity={opportunity} />
-                  <OpportunityDescriptionCard
-                    description={opportunity.description}
-                  />
+                  <OpportunityDescriptionCard opportunity={opportunity} />
                 </div>
               ),
             },
@@ -130,7 +164,7 @@ const OpportunityDetail = () => {
             {
               id: "designs",
               label: "نسخه‌های طراحی",
-              render: <DesignVersions />,
+              render: <DesignVersions designs={designs} />,
             },
             { id: "followups", label: "پیگیری‌های مشتری" },
           ]}

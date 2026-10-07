@@ -2,7 +2,6 @@
 
 import { SearchBar } from "st/components/Table";
 import Tag from "st/components/Tag";
-import { e2p } from "st/utils/parser";
 import {
   SALES_OP_FILTER_COUNT_KEY,
   type SalesOpFilterCounts,
@@ -44,7 +43,7 @@ const OpportunityFilters = ({
         {TABS.map((tab) => {
           const count = counts?.[SALES_OP_FILTER_COUNT_KEY[tab.id]];
           const label =
-            count != null ? `${tab.label} (${e2p(String(count))})` : tab.label;
+            count != null ? `${tab.label} (${count})` : tab.label;
           return (
             <Tag
               key={tab.id}
