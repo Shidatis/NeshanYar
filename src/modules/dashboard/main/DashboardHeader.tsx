@@ -15,8 +15,8 @@ const DashboardHeader = () => {
   const description = "این خلاصه وضعیت کسب‌وکار شماست.";
 
   return (
-    <div className="md:p-16x md:gap-16x lg:gap-8x border-border-subtle sticky top-0 z-40 flex w-full flex-col lg:items-center justify-between border-b lg:flex-row md:bg-white">
-      <div className="pt-32x pb-16x px-20x gap-8x bg-surface-brandSubtle flex  w-full items-center justify-between md:bg-transparent md:p-0">
+    <div className="md:p-16x md:gap-16x lg:gap-8x border-border-subtle sticky top-0 z-40 flex w-full flex-col justify-between border-b md:bg-surface-defaultWhite lg:flex-row lg:items-center">
+      <div className="pt-32x pb-16x px-20x gap-8x bg-surface-brandSubtle flex w-full items-center justify-between md:bg-transparent md:p-0">
         <div className="gap-8x flex items-center">
           <div className="relative flex h-[48px] w-[48px] rounded-full">
             <Image src={imageSrc} alt="profile" className="object-cover" fill />
