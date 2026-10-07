@@ -16,7 +16,7 @@ const SORT_CYCLE: SortOption[] = ["newest", "oldest"];
 
 const CustomerFilters = () => {
   const { filters, setFilters } = useListContainer();
-
+  // console.log(filters["search"]);
   const activeTab = filters.tab ?? "all";
   const sortBy = filters.sortBy ?? "created_at";
   const sortDir = filters.sortDir ?? "desc";
@@ -24,7 +24,10 @@ const CustomerFilters = () => {
   const sortOption = (field: string): SortOption =>
     sortBy === field && sortDir === "asc" ? "oldest" : "newest";
 
-  const applySort = (field: "created_at" | "last_interaction", next: SortOption) => {
+  const applySort = (
+    field: "created_at" | "last_interaction",
+    next: SortOption,
+  ) => {
     setFilters(
       {
         sortBy: field,
@@ -40,7 +43,7 @@ const CustomerFilters = () => {
         <SearchBar
           placeholder="جستجو براساس مشتری، پروژه یا مسئول پرونده ..."
           className="xl:min-w-[250px] 2xl:min-w-[420px]"
-          search={typeof filters.search === "string" ? filters.search : undefined}
+          search={filters["search"]}
           onSearchChange={(search) => setFilters({ search }, "add")}
           clear
         />
@@ -55,9 +58,7 @@ const CustomerFilters = () => {
           <SortToggle
             title="آخرین تعامل"
             sort={sortOption("last_interaction")}
-            SortItems={
-              sortBy === "last_interaction" ? SORT_CYCLE : ["newest"]
-            }
+            SortItems={sortBy === "last_interaction" ? SORT_CYCLE : ["newest"]}
             isActive={sortBy === "last_interaction"}
             onChange={(next) => applySort("last_interaction", next)}
           />
