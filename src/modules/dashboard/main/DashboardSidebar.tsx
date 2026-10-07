@@ -1,8 +1,10 @@
 "use client";
 import { IconInfoCircle, IconSettings } from "icons";
+import { usePathname } from "next/navigation";
 import { Sidebar, SidebarNavItem } from "st/components/Navigation";
 import { UserNavConfig } from "st/constants/Sidebar";
 import { TabKey } from "st/constants/tabular";
+import { getSelectedNavKey } from "st/utils/navigation";
 
 const footerKeys = [
   { key: "settings" as TabKey, icon: IconSettings },
@@ -27,12 +29,13 @@ const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
 };
 
 const DashboardSidebar = () => {
-  const selectedKey: TabKey = "dashboard";
+  const pathname = usePathname();
+  const selectedKey = getSelectedNavKey(pathname, UserNavConfig);
   return (
     <Sidebar
       items={UserNavConfig}
       footer={(collapsed) => DashboardFooter(collapsed, selectedKey)}
-      selectedKey="dashboard"
+      selectedKey={selectedKey}
     />
   );
 };

@@ -103,6 +103,31 @@ export function useMarkLostSalesOp() {
   });
 }
 
+export function useRestoreSalesOp() {
+  const refetchListOnError = useRefetchSalesOpListOnError();
+
+  return useApiMutation<unknown, undefined>({
+    url: SendApi.restoreSalesOp(""),
+    method: "POST",
+    invalidateQueries: SALES_OP_MUTATION_INVALIDATE_KEYS,
+    successMessage: "فرصت فروش بازگردانی شد",
+    onError: refetchListOnError,
+  });
+}
+
+export function useDeleteLostSalesOp() {
+  const refetchListOnError = useRefetchSalesOpListOnError();
+
+  return useApiMutation<unknown, undefined>({
+    url: SendApi.deleteLostSalesOp(""),
+    method: "DELETE",
+    invalidateQueries: SALES_OP_MUTATION_INVALIDATE_KEYS,
+    successMessage: "فرصت از دست‌رفته حذف شد",
+    onError: refetchListOnError,
+  });
+}
+
+
 export type EditSalesOpBody = {
   title: string;
   approximateValueToman: number | null;
@@ -130,6 +155,32 @@ export function useEditSalesOp(
         ]
       : SALES_OP_MUTATION_INVALIDATE_KEYS,
     successMessage: "اطلاعات فرصت فروش به‌روزرسانی شد",
+    onSuccess: options?.onSuccess,
+  });
+}
+
+export type DesignSalesOpBody = {
+  title: string;
+  designDate: string;
+  svgUrl: string;
+};
+
+export function useDesignSalesOp(
+  id?: string,
+  options?: { onSuccess?: () => void },
+) {
+  return useApiMutation<unknown, DesignSalesOpBody>({
+    url: id ? SendApi.designSalesOp(id) : "",
+    method: "POST",
+    invalidateQueries: id
+      ? [
+          GetApi.salesOpDetail.key(id),
+          GetApi.salesOpDetailDesign.key(id),
+          GetApi.salesOp.key,
+          GetApi.salesOpSummary.key,
+        ]
+      : SALES_OP_MUTATION_INVALIDATE_KEYS,
+    successMessage: "نسخه طراحی با موفقیت بارگذاری شد",
     onSuccess: options?.onSuccess,
   });
 }

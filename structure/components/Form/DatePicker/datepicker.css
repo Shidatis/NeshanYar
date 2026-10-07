@@ -98,3 +98,11 @@
 .custom-calendar .rmdp-top-class {
   flex-direction: column;
 }
+
+.custom-datepicker-container {
+  position: relative;
+}
+
+.custom-datepicker-popover {
+  overflow: visible;
+}

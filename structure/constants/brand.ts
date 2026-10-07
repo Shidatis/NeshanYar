@@ -1,9 +1,45 @@
 export const BRAND_KEY = "neshanyar-brand";
 
-export type BrandId = "shidatis" | "crm";
+export const BRANDS = [
+  "shidatis",
+  "crm",
+  "ocean",
+  "forest",
+  "sunset",
+  "indigo",
+  "mint",
+  "sand",
+] as const;
+
+export type BrandId = (typeof BRANDS)[number];
 
 export const DEFAULT_BRAND: BrandId = "shidatis";
 
+export const BRAND_LABELS: Record<BrandId, string> = {
+  shidatis: "شیداتیس",
+  crm: "CRM",
+  ocean: "اقیانوس",
+  forest: "جنگل",
+  sunset: "غروب",
+  indigo: "ایندیگو",
+  mint: "نعنایی",
+  sand: "شن",
+};
+
+/** Primary-500 hex per brand — for swatches in BrandSwitcher */
+export const BRAND_COLORS: Record<BrandId, string> = {
+  shidatis: "#0C9E9E",
+  crm: "#8B5DFF",
+  ocean: "#147DC8",
+  forest: "#239B46",
+  sunset: "#F06428",
+  indigo: "#4B3CDC",
+  mint: "#10B981",
+  sand: "#C4A035",
+};
+
 export function parseBrand(value: string | undefined | null): BrandId {
-  return value === "crm" || value === "shidatis" ? value : DEFAULT_BRAND;
+  return (BRANDS as readonly string[]).includes(value ?? "")
+    ? (value as BrandId)
+    : DEFAULT_BRAND;
 }

@@ -1,11 +1,10 @@
 "use client";
 
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
-import BoardDemo, {
-  type BoardDemoHandle,
-} from "@/modules/dashboard/components/BoardDemo";
+import BoardDemo from "@/modules/dashboard/components/BoardDemo";
 import SetupChecklist from "@/modules/dashboard/components/SetupChecklist";
 import { AddSaleChanceFormContent } from "@/modules/dashboard/customers/details/components/AddSaleChanceFormContent";
+import LostOpportunities from "@/modules/dashboard/customers/details/components/LostOpportunities";
 import OpportunityEmptyState from "@/modules/dashboard/opportunity/OpportunityEmptyState";
 import OpportunityFilters from "@/modules/dashboard/opportunity/OpportunityFilters";
 import OpportunityKpis from "@/modules/dashboard/opportunity/OpportunityKpis";
@@ -21,7 +20,7 @@ import {
 import { useOpportunityChecklist } from "@/modules/dashboard/opportunity/useOpportunityChecklist";
 import { useSalesOpportunities } from "@/modules/dashboard/opportunity/useSalesOpportunities";
 import { IconAdd, IconImport, IconTarget } from "icons";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import Button from "st/components/Button";
 import { ResponsiveModal } from "st/components/Modal";
 import { useModalRef } from "st/hooks/ModalRef";
@@ -46,7 +45,8 @@ const Opportunities = () => {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<SalesOpFilterParam>("all");
   const tutorialRef = useModalRef();
-  const boardRef = useRef<BoardDemoHandle>(null);
+  const [view, setView] = useState<"board" | "lost">("board");
+  const isLostView = view === "lost";
   const {
     open: isChecklistOpen,
     openChecklist,
@@ -193,38 +193,43 @@ const Opportunities = () => {
         ) : (
           <div className="gap-32x flex w-full max-w-full min-w-0 flex-col">
             {renderChecklist("w-full max-w-lg self-center lg:self-stretch")}
-            <OpportunityFilters
-              search={search}
-              onSearchChange={setSearch}
-              activeFilter={filter}
-              onFilterChange={setFilter}
-              counts={filterCounts}
-            />
-            <Button
-              color="secondary"
-              className="rounded-8r h-44x bg-secondary-500 w-full justify-center text-center text-white sm:w-auto sm:self-start"
-              onPress={() => boardRef.current?.openLost()}
-            >
-              مشاهده فرصت‌های از دست‌رفته
-            </Button>
-            {isLoading ? (
-              <p className="body-base text-font-neutral py-32x text-center">
-                در حال دریافت فرصت‌های فروش...
-              </p>
+            {isLostView ? (
+              <LostOpportunities onBack={() => setView("board")} />
             ) : (
-              <div
-                className={cn(
-                  "max-w-full min-w-0 transition-opacity",
-                  isFetching && "opacity-70",
-                )}
-              >
-                <BoardDemo
-                  ref={boardRef}
-                  items={boardItems}
-                  columns={boardColumns}
-                  syncKey={dataUpdatedAt}
+              <>
+                <OpportunityFilters
+                  search={search}
+                  onSearchChange={setSearch}
+                  activeFilter={filter}
+                  onFilterChange={setFilter}
+                  counts={filterCounts}
                 />
-              </div>
+                <Button
+                  color="secondary"
+                  className="rounded-8r h-44x bg-secondary-500 w-full justify-center text-center text-white sm:w-auto sm:self-start"
+                  onPress={() => setView("lost")}
+                >
+                  مشاهده فرصت‌های از دست‌رفته
+                </Button>
+                {isLoading ? (
+                  <p className="body-base text-font-neutral py-32x text-center">
+                    در حال دریافت فرصت‌های فروش...
+                  </p>
+                ) : (
+                  <div
+                    className={cn(
+                      "max-w-full min-w-0 transition-opacity",
+                      isFetching && "opacity-70",
+                    )}
+                  >
+                    <BoardDemo
+                      items={boardItems}
+                      columns={boardColumns}
+                      syncKey={dataUpdatedAt}
+                    />
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}

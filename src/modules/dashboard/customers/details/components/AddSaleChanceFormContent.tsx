@@ -152,7 +152,7 @@ export function AddSaleChanceFormContent({
           name="chanceName"
           label="نام فرصت"
           Component={TextInput}
-          placeholder="مثلا فروشگاه آرین"
+          placeholder="مثلا فرصت فروش"
           validate={validators.required}
         />
         <RField

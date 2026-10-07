@@ -47,6 +47,10 @@ export const SendApi = {
   editSalesOp: (id: string) => `/sales-opportunities/${id}`,
   changeStageSalesOp: (id: string) => `/sales-opportunities/${id}/stage`,
   markLostSalesOp: (id: string) => `/sales-opportunities/${id}/mark-lost`,
+  /** POST — restore a lost opportunity back to the active board. */
+  restoreSalesOp: (id: string) => `/sales-opportunities/${id}/restore`,
+  /** DELETE — permanently remove a lost opportunity. */
+  deleteLostSalesOp: (id: string) => `/sales-opportunities/lost/${id}`,
   designSalesOp: (id: string) => `/sales-opportunities/${id}/designs`,
   editDesignSalesOp: (id: string, designId: string) =>
     `/sales-opportunities/${id}/designs/${designId}`,
