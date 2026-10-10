@@ -169,3 +169,41 @@ export type SalesOpLostListResponse = {
 export const unwrapSalesOpLostList = (
   response?: SalesOpLostListResponse,
 ): SalesOpLostItem[] => response?.data?.items ?? [];
+
+// Types برای API /sales-opportunities/designs-by-customer
+export type SalesOpDesignsByCustomerOpportunity = {
+  id: string;
+  title: string;
+  designCount: number;
+  designs: SalesOpDesign[];
+};
+
+export type SalesOpDesignsByCustomerItem = {
+  customerId: string;
+  customerName: string;
+  opportunities: SalesOpDesignsByCustomerOpportunity[];
+};
+
+export type SalesOpDesignsByCustomerPayload = {
+  items: SalesOpDesignsByCustomerItem[];
+};
+
+export type SalesOpDesignsByCustomerResponse = {
+  data: SalesOpDesignsByCustomerPayload;
+  meta?: Record<string, unknown>;
+};
+
+export const unwrapSalesOpDesignsByCustomer = (
+  response?: SalesOpDesignsByCustomerResponse,
+): SalesOpDesign[] => {
+  if (!response?.data?.items) return [];
+  
+  const allDesigns: SalesOpDesign[] = [];
+  response.data.items.forEach((customerItem) => {
+    customerItem.opportunities.forEach((opportunity) => {
+      allDesigns.push(...opportunity.designs);
+    });
+  });
+  
+  return allDesigns;
+};

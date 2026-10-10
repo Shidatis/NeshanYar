@@ -89,8 +89,8 @@ html:has(.sheet-overlay-left) body {
   position: fixed;
   top: auto;
   bottom: 0;
-  left: 0;
-  right: 0;
+  left: 16px;
+  right: 16px;
   z-index: 1;
   max-height: 95%;
   height: auto;
@@ -204,7 +204,7 @@ html:has(.sheet-overlay-left) body {
 
 @keyframes sheet-slide-down-out {
   from {
-    transform: translateY(0);
+    transform: translateY(var(--sheet-drag, 0px));
   }
 
   to {

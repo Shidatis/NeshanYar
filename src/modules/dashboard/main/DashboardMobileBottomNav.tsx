@@ -1,67 +1,213 @@
 "use client";
 
 import {
-  IconHamburgerMenu,
+  IconBillList,
   IconHome,
-  IconSettings,
   IconTarget,
+  IconUser,
   IconUsersGroupTwoRounded,
 } from "icons";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { ComponentType } from "react";
-import ActionMenu from "st/components/ActionMenu";
-import Button from "st/components/Button";
-import type { NavItemConfig } from "st/constants/Sidebar";
-import { AllTab, type TabKey } from "st/constants/tabular";
+import { usePathname, useRouter } from "next/navigation";
+import type { ComponentType, ReactNode } from "react";
+import {
+  Menu,
+  MenuItem,
+  MenuTrigger,
+  Popover,
+  Button as AriaButton,
+} from "react-aria-components";
+import type { Key } from "react-aria-components";
 import type { SvgIcon } from "st/icons/icon.types";
-import { getActiveTabKey, getNavLink } from "st/utils/navigation";
 import { cn } from "st/utils/utils";
 import { ACCOUNT_MENU_ITEMS } from "./AccountMenu";
 
-const BOTTOM_NAV_ITEMS: NavItemConfig[] = [
-  { key: "registerOrder", icon: IconTarget, children: ["Opportunity"] },
-  { key: "dashboard", icon: IconHome },
-  { key: "customers", icon: IconUsersGroupTwoRounded },
-  { key: "settings", icon: IconSettings },
+type NavVisualState = "idle" | "activePage" | "dashboard" | "dashboardActive";
+
+type BottomNavItem = {
+  id: string;
+  label: string;
+  icon: ComponentType<SvgIcon>;
+  href?: string;
+  matchPrefixes?: string[];
+  kind: "link" | "dashboard" | "sales" | "workspace" | "disabled";
+};
+
+const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
+  {
+    id: "projects",
+    label: "پروژه‌ها",
+    icon: IconBillList,
+    kind: "disabled",
+  },
+  {
+    id: "sales",
+    label: "فروش",
+    icon: IconTarget,
+    kind: "sales",
+    matchPrefixes: ["/dashboard/opportunity"],
+  },
+  {
+    id: "dashboard",
+    label: "داشبورد",
+    icon: IconHome,
+    href: "/dashboard",
+    kind: "dashboard",
+    matchPrefixes: ["/dashboard"],
+  },
+  {
+    id: "customers",
+    label: "مشتریان",
+    icon: IconUsersGroupTwoRounded,
+    href: "/dashboard/customers",
+    kind: "link",
+    matchPrefixes: ["/dashboard/customers"],
+  },
+  {
+    id: "workspace",
+    label: "میزکار",
+    icon: IconUser,
+    kind: "workspace",
+  },
 ];
 
-function getItemHref(item: NavItemConfig): string | undefined {
-  const ownLink = getNavLink(item.key);
-  if (ownLink) return ownLink;
+const SALES_MENU_ITEMS = [
+  { id: "opportunities", label: "فرصت‌های فروش", href: "/dashboard/opportunity" },
+  { id: "pricing", label: "قیمت‌گذاری", isDisabled: true },
+  { id: "proformas", label: "پیش‌فاکتورها", isDisabled: true },
+];
 
-  const firstChild = item.children?.[0];
-  return firstChild ? getNavLink(firstChild) : undefined;
-}
+const WORKSPACE_MENU_ITEMS = ACCOUNT_MENU_ITEMS.filter((item) =>
+  ["upgrade", "profile", "workspace"].includes(item.id),
+).map((item) => ({
+  id: item.id,
+  label:
+    item.id === "workspace" ? "تغییر - افزودن میزکار" : item.label,
+  onAction: item.onAction,
+}));
 
-function isItemSelected(item: NavItemConfig, selectedKey: TabKey): boolean {
-  if (item.key === selectedKey) return true;
-  return item.children?.includes(selectedKey) ?? false;
-}
+const isPrefixActive = (pathname: string, prefixes?: string[]) => {
+  if (!prefixes?.length) return false;
+  return prefixes.some((prefix) => {
+    if (prefix === "/dashboard") {
+      return pathname === "/dashboard" || pathname === "/dashboard/";
+    }
+    return pathname === prefix || pathname.startsWith(`${prefix}/`);
+  });
+};
 
-const circleClassName = (selected: boolean) =>
+const itemClassName = (state: NavVisualState) =>
   cn(
-    "flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,box-shadow,color]",
-    selected
-      ? "bg-primary-600 text-font-inverse shadow-[0_0_14px_rgba(12,158,158,0.45)]"
-      : "bg-surface-subtle text-font-default",
+    "flex size-[52px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-full px-8x py-4x outline-none transition-[background-color,box-shadow,color,border-color]",
+    "notif-sm leading-[18px]",
+    state === "idle" && "bg-surface-subtle text-font-default",
+    state === "activePage" &&
+      "bg-surface-default text-font-brand border-border-brand border",
+    state === "dashboard" && "bg-primary-500 text-font-inverse",
+    state === "dashboardActive" &&
+      "bg-primary-700 text-font-inverse shadow-[0_0_2px_2px_var(--color-primary-100)]",
   );
 
 type NavCircleProps = {
   icon: ComponentType<SvgIcon>;
   label: string;
-  selected?: boolean;
+  state: NavVisualState;
+  className?: string;
 };
 
-const NavCircleIcon = ({ icon: Icon, selected = false }: NavCircleProps) => (
-  <span className={circleClassName(selected)} aria-hidden>
-    <Icon width={22} height={22} color="" />
+const NavCircle = ({ icon: Icon, label, state, className }: NavCircleProps) => (
+  <span className={cn(itemClassName(state), className)}>
+    <Icon width={16} height={16} color="" className="shrink-0" />
+    <span className="whitespace-nowrap">{label}</span>
   </span>
 );
 
+type SheetMenuProps = {
+  title: string;
+  ariaLabel: string;
+  trigger: ReactNode;
+  items: {
+    id: string;
+    label: string;
+    href?: string;
+    onAction?: () => void;
+    isDisabled?: boolean;
+  }[];
+};
+
+const BottomSheetMenu = ({
+  title,
+  ariaLabel,
+  trigger,
+  items,
+}: SheetMenuProps) => {
+  const router = useRouter();
+
+  const onAction = (key: Key) => {
+    const item = items.find((entry) => entry.id === String(key));
+    if (!item || item.isDisabled) return;
+    item.onAction?.();
+    if (item.href) router.push(item.href);
+  };
+
+  return (
+    <MenuTrigger>
+      {trigger}
+      <Popover
+        placement="top"
+        offset={8}
+        containerPadding={8}
+        dir="rtl"
+        className="entering:animate-in entering:fade-in entering:zoom-in-95 entering:duration-200 exiting:animate-out exiting:fade-out exiting:zoom-out-95 exiting:duration-150 z-50 w-[calc(100vw-16px)] overflow-visible bg-transparent p-0 shadow-none outline-none"
+      >
+        <div className="border-border-brand bg-surface-defaultWhite rounded-6r flex w-full flex-col overflow-hidden border">
+          <div className="border-border-brand px-12x py-8x border-b">
+            <p className="body-base text-font-default">{title}</p>
+          </div>
+          <Menu
+            aria-label={ariaLabel}
+            onAction={onAction}
+            className="flex w-full items-stretch outline-none"
+          >
+            {items.map((item, index) => (
+              <MenuItem
+                key={item.id}
+                id={item.id}
+                textValue={item.label}
+                isDisabled={item.isDisabled}
+                className={cn(
+                  "body-base text-font-neutral px-12x py-12x flex min-h-[46px] flex-1 cursor-pointer items-center justify-center text-center outline-none",
+                  "data-[focused]:bg-surface-brandSubtle data-[hovered]:bg-surface-brandSubtle",
+                  "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40",
+                  index > 0 && "border-border-subtle border-s",
+                )}
+              >
+                {item.label}
+              </MenuItem>
+            ))}
+          </Menu>
+        </div>
+      </Popover>
+    </MenuTrigger>
+  );
+};
+
 const DashboardMobileBottomNav = () => {
   const pathname = usePathname();
-  const selectedKey = getActiveTabKey(pathname, BOTTOM_NAV_ITEMS);
+
+  const activeId =
+    BOTTOM_NAV_ITEMS.find(
+      (item) =>
+        item.kind !== "dashboard" && isPrefixActive(pathname, item.matchPrefixes),
+    )?.id ??
+    (isPrefixActive(pathname, ["/dashboard"]) ? "dashboard" : null);
+
+  const getState = (item: BottomNavItem): NavVisualState => {
+    if (item.kind === "dashboard") {
+      return activeId === "dashboard" ? "dashboardActive" : "dashboard";
+    }
+    return activeId === item.id ? "activePage" : "idle";
+  };
 
   return (
     <nav
@@ -69,45 +215,81 @@ const DashboardMobileBottomNav = () => {
       dir="ltr"
       className="border-border-subtle bg-surface-defaultWhite shrink-0 border-t md:hidden"
     >
-      <ul className="px-20x py-12x flex items-center justify-between">
-        <li>
-          <ActionMenu
-            ariaLabel="منوی حساب"
-            placement="top start"
-            trigger={
-              <Button
-                iconLeft={<IconHamburgerMenu width={22} height={22} />}
-                color="ghost"
-                shape="rounded"
-                aria-label="منوی حساب"
-                className="bg-surface-subtle text-font-default size-11! border-0 p-0 shadow-none hover:shadow-none"
-              />
-            }
-            items={ACCOUNT_MENU_ITEMS}
-          />
-        </li>
-
+      <ul className="px-16x py-12x flex items-center justify-between">
         {BOTTOM_NAV_ITEMS.map((item) => {
-          const href = getItemHref(item);
-          if (!href || !item.icon) return null;
+          const state = getState(item);
+          const circle = (
+            <NavCircle icon={item.icon} label={item.label} state={state} />
+          );
 
-          const selected = selectedKey
-            ? isItemSelected(item, selectedKey)
-            : false;
-          const label = AllTab[item.key].label;
+          if (item.kind === "sales") {
+            return (
+              <li key={item.id}>
+                <BottomSheetMenu
+                  title="فروش"
+                  ariaLabel="منوی فروش"
+                  trigger={
+                    <AriaButton
+                      aria-label={item.label}
+                      className="cursor-pointer outline-none"
+                    >
+                      {circle}
+                    </AriaButton>
+                  }
+                  items={[...SALES_MENU_ITEMS]}
+                />
+              </li>
+            );
+          }
+
+          if (item.kind === "workspace") {
+            return (
+              <li key={item.id}>
+                <BottomSheetMenu
+                  title="میزکار"
+                  ariaLabel="منوی میزکار"
+                  trigger={
+                    <AriaButton
+                      aria-label={item.label}
+                      className="cursor-pointer outline-none"
+                    >
+                      {circle}
+                    </AriaButton>
+                  }
+                  items={WORKSPACE_MENU_ITEMS}
+                />
+              </li>
+            );
+          }
+
+          if (item.kind === "disabled" || !item.href) {
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  aria-label={item.label}
+                  disabled
+                  className="cursor-not-allowed opacity-60 outline-none"
+                >
+                  {circle}
+                </button>
+              </li>
+            );
+          }
 
           return (
-            <li key={item.key}>
+            <li key={item.id}>
               <Link
-                href={href}
-                aria-label={label}
-                aria-current={selected ? "page" : undefined}
+                href={item.href}
+                aria-label={item.label}
+                aria-current={
+                  state === "activePage" || state === "dashboardActive"
+                    ? "page"
+                    : undefined
+                }
+                className="outline-none"
               >
-                <NavCircleIcon
-                  icon={item.icon}
-                  label={label}
-                  selected={selected}
-                />
+                {circle}
               </Link>
             </li>
           );

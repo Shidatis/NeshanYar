@@ -62,6 +62,7 @@ const AccountMenu = ({ className, placement }: AccountMenuProps) => {
           color="secondary"
           iconRight={<IconUser />}
           className={cn("whitespace-nowrap", className)}
+          variant="outlined"
         >
           {`میزکار ( ${workspaceName} )`}
         </Button>

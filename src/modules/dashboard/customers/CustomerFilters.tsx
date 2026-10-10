@@ -16,7 +16,7 @@ const SORT_CYCLE: SortOption[] = ["newest", "oldest"];
 
 const CustomerFilters = () => {
   const { filters, setFilters } = useListContainer();
-  // console.log(filters["search"]);
+
   const activeTab = filters.tab ?? "all";
   const sortBy = filters.sortBy ?? "created_at";
   const sortDir = filters.sortDir ?? "desc";

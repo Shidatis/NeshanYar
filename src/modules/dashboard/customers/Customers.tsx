@@ -18,7 +18,7 @@ const Customers = () => {
   const customerRef = useModalRef();
   return (
     <>
-      <div className="gap-8x p-16x  sticky top-0 z-10 flex bg-surface-defaultWhite shadow sm:hidden">
+      <div className="gap-8x p-16x  bg-surface-defaultWhite sticky top-0 z-10 flex shadow sm:hidden">
         <Button variant="outlined" className="w-full">
           ارسال پیامک گروهی
         </Button>
@@ -66,8 +66,8 @@ const Customers = () => {
             </Button>
           </div>
         </div>
-        <CustomerFilters />
         <CustomerKpis />
+        <CustomerFilters />
         <CustomerTable />
       </div>
       <AddCustomerModal ref={customerRef} />

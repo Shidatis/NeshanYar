@@ -12,7 +12,6 @@ const HamburgerMenu = () => {
     <>
       <Button
         iconLeft={<IconHamburgerMenu />}
-        color="ghost"
         shape="rounded"
         className="md:hidden"
         variant="outlined"

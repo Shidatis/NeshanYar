@@ -17,7 +17,7 @@ export const DEFAULT_BRAND: BrandId = "shidatis";
 
 export const BRAND_LABELS: Record<BrandId, string> = {
   shidatis: "شیداتیس",
-  crm: "CRM",
+  crm: "مدرن",
   ocean: "اقیانوس",
   forest: "جنگل",
   sunset: "غروب",
