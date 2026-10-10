@@ -10,7 +10,6 @@ import DashboardChildLayerHost from "./DashboardChildLayerHost";
 import { useIsChildLayerMobile } from "./useDashboardChildLayer";
 
 const DashboardMainArea = ({ children }: PropsWithChildren) => {
-  // فقط لایه‌های page محتوای اصلی را در موبایل می‌پوشانند
   const hasPage = useDashboardChildLayerStore((s) =>
     s.stack.some((entry) => entry.kind !== "action"),
   );
@@ -21,6 +20,7 @@ const DashboardMainArea = ({ children }: PropsWithChildren) => {
   return (
     <div className="relative min-h-0 min-w-0 flex-1">
       <div
+        data-dashboard-scroll
         className={cn(
           "h-full min-h-0 overflow-y-auto md:p-16x",
           showMobileLayer && "pointer-events-none invisible",

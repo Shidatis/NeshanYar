@@ -42,9 +42,10 @@ function BrandSwatch({
 
 type BrandSwitcherProps = {
   initialBrand?: BrandId;
+  className?: string;
 };
 
-const BrandSwitcher = ({ initialBrand }: BrandSwitcherProps) => {
+const BrandSwitcher = ({ initialBrand, className }: BrandSwitcherProps) => {
   const [brand, setBrand] = useState<BrandId>(
     () =>
       initialBrand ??
@@ -85,16 +86,19 @@ const BrandSwitcher = ({ initialBrand }: BrandSwitcherProps) => {
       <AriaButton
         aria-label="انتخاب برند"
         className={cn(
-          "gap-8x px-8x py-4x border-border-subtle bg-surface-defaultWhite",
-          "body-xs text-font-default flex h-8 items-center rounded-8r border",
-          "outline-none transition-colors",
+          "gap-8x px-12x border-border-subtle bg-surface-defaultWhite",
+          "body-base text-font-default flex h-10.5 items-center rounded-8r border",
+          "cursor-pointer outline-none transition-colors",
           "hover:bg-surface-subtle pressed:bg-surface-muted",
           "focus-visible:ring-border-brand focus-visible:ring-2",
+          className,
         )}
       >
-        <BrandSwatch color={BRAND_COLORS[brand]} />
-        <span className="max-w-24 truncate">{BRAND_LABELS[brand]}</span>
-        <IconAltArrowDown width={16} height={16} className="text-font-neutral shrink-0" />
+        <BrandSwatch color={BRAND_COLORS[brand]} className="size-6" />
+        <span className="flex-1 truncate text-start">
+          رنگبندی: {BRAND_LABELS[brand]}
+        </span>
+        <IconAltArrowDown width={20} height={20} className="text-font-neutral shrink-0" />
       </AriaButton>
       <Popover
         placement="bottom end"
@@ -107,7 +111,7 @@ const BrandSwitcher = ({ initialBrand }: BrandSwitcherProps) => {
           onAction={onAction}
           selectedKeys={new Set([brand])}
           selectionMode="single"
-          className="border-border-subtle bg-surface-defaultWhite py-8x rounded-12r flex min-w-40 flex-col overflow-hidden border shadow-md outline-none"
+          className="border-border-subtle bg-surface-defaultWhite py-8x rounded-12r flex min-w-[max(10rem,var(--trigger-width))] flex-col overflow-hidden border shadow-md outline-none rtl"
         >
           {BRANDS.map((id) => (
             <MenuItem
