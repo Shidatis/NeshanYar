@@ -127,11 +127,10 @@ export function useDeleteLostSalesOp() {
   });
 }
 
-
 export type EditSalesOpBody = {
   title: string;
   approximateValueToman: number | null;
-  customerId: string | null;
+  customerId: Key;
   ownerUserId: string;
   description: string | null;
   stage: SalesOpStage | string;

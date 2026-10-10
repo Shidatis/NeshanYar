@@ -27,6 +27,7 @@ import { toJalali } from "st/utils/utils";
 type OpportunityBasicInfo = {
   title: string;
   customerType: string;
+  customerName: string;
   phone: string;
   registeredAt: string;
   projectValue: string;
@@ -40,6 +41,7 @@ type OpportunityEditForm = {
   customerType: string;
   phone: string;
   owner: ComboOption | null;
+  customer?: ComboOption;
 };
 
 const textOf = (value: unknown) =>
@@ -69,6 +71,7 @@ const toViewInfo = (opportunity: SalesOpDetail): OpportunityBasicInfo => {
 
   return {
     title: textOf(opportunity.title) || "—",
+    customerName: opportunity?.customerName,
     customerType: customerTypeLabel(opportunity.customerType),
     phone: phone || "—",
     registeredAt: formatDate(opportunity.createdAt) || "—",
@@ -87,6 +90,9 @@ const toEditForm = (opportunity: SalesOpDetail): OpportunityEditForm => ({
     opportunity.approximateValueToman != null
       ? String(opportunity.approximateValueToman)
       : "",
+  customer: opportunity.customerId
+    ? { id: opportunity.customerId, label: opportunity.customerName }
+    : null,
   customerType: textOf(opportunity.customerType),
   phone: textOf(opportunity.customerPhone),
   owner: opportunity.ownerUserId
@@ -160,7 +166,6 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
       ]
     : [];
 
-  // Same field order for view + edit (screenshot only).
   const fields: DetailField<OpportunityBasicInfo>[] = [
     {
       field: "title",
@@ -172,6 +177,29 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
           Component={TextInput}
           validate={validators.required}
         />
+      ),
+    },
+    {
+      field: "customerName",
+      label: "مشتری",
+      renderField: () => (
+        <ComboboxData
+          url={GetApi.customers.url}
+          queryKey={GetApi.customers.key}
+          datakey="data.items"
+          label="fullName"
+        >
+          <RField
+            name="customer"
+            label="مشتری"
+            Component={Combobox}
+            validate={validators.required}
+            onChange={(value) => {
+              methods.setValue("customerType", value?.type);
+              methods.setValue("phone", value?.primaryPhone);
+            }}
+          />
+        </ComboboxData>
       ),
     },
     {
@@ -283,7 +311,7 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
     updateOpportunity({
       title: data.title.trim(),
       approximateValueToman: Number(data.approximateValueToman),
-      customerId: opportunity.customerId ?? null,
+      customerId: data?.customer?.id,
       ownerUserId,
       description: textOf(opportunity.description) || null,
       stage: textOf(opportunity.stage) || "awareness",
