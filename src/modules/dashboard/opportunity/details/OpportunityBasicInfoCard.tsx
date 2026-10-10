@@ -1,12 +1,19 @@
 "use client";
 
+import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import { PERSON_TYPE_ITEMS } from "@/constants/constants";
 import DetailCard, {
   type DetailField,
 } from "@/modules/dashboard/components/DetailCard";
 import type { SalesOpDetail } from "@/modules/dashboard/opportunity/opportunity.types";
 import { useEditSalesOp } from "@/modules/dashboard/opportunity/useSalesOpportunities";
-import { IconBillList, IconChatLine, IconPen, IconPhone } from "icons";
+import {
+  IconBillList,
+  IconChatLine,
+  IconPen,
+  IconPhone,
+  IconUser,
+} from "icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import Button from "st/components/Button";
@@ -20,6 +27,7 @@ import RForm from "st/components/Form/RForm";
 import TextInput from "st/components/Form/TextInput";
 import { GetApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
+import { useModalRef } from "st/hooks/ModalRef";
 import { useUserStore } from "st/store/user";
 import { e2p, formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
@@ -145,6 +153,7 @@ type Props = {
 const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
   const viewInfo = toViewInfo(opportunity);
   const [isEditing, setIsEditing] = useState(false);
+  const addCustomerRef = useModalRef();
   const workspaceId = useUserStore((s) => s.user?.activeWorkspace?.id);
   const methods = useForm<OpportunityEditForm>({
     defaultValues: toEditForm(opportunity),
@@ -188,12 +197,21 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
           queryKey={GetApi.customers.key}
           datakey="data.items"
           label="fullName"
+          hasPagination
         >
           <RField
             name="customer"
             label="مشتری"
             Component={Combobox}
+            canSearch
             validate={validators.required}
+            emptyAction={{
+              title: "مشتری پیدا نشد!",
+              description: "برای افزودن مشتری، روی دکمه زیر کلیک کنید.",
+              actionLabel: "افزودن مشتری",
+              icon: <IconUser />,
+              onAction: () => addCustomerRef.current.open(),
+            }}
             onChange={(value) => {
               methods.setValue("customerType", value?.type);
               methods.setValue("phone", value?.primaryPhone);
@@ -331,65 +349,68 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
   };
 
   return (
-    <RForm methods={methods} onSubmit={handleSave} className="w-full">
-      <div>
-        <DetailCard
-          title="مشخصات پایه"
-          icon={<IconBillList />}
-          data={viewInfo}
-          fields={fields}
-          isEditing={isEditing}
-          className="h-fit"
-          viewFooter={
-            <div className="gap-8x flex w-full flex-wrap items-center justify-between">
-              <Button
-                type="button"
-                variant="outlined"
-                color="ghost"
-                iconLeft={<IconPen />}
-                onPress={startEdit}
-              >
-                ویرایش اطلاعات فرصت فروش
-              </Button>
-              <div className="gap-8x flex">
+    <>
+      <RForm methods={methods} onSubmit={handleSave} className="w-full">
+        <div>
+          <DetailCard
+            title="مشخصات پایه"
+            icon={<IconBillList />}
+            data={viewInfo}
+            fields={fields}
+            isEditing={isEditing}
+            className="h-fit"
+            viewFooter={
+              <div className="gap-8x flex w-full flex-wrap items-center justify-between">
                 <Button
                   type="button"
+                  variant="outlined"
                   color="ghost"
-                  iconLeft={<IconChatLine color="" />}
-                  onPress={handleSms}
-                  isDisabled={!phone}
+                  iconLeft={<IconPen />}
+                  onPress={startEdit}
                 >
-                  ارسال پیامک
+                  ویرایش اطلاعات فرصت فروش
+                </Button>
+                <div className="gap-8x flex">
+                  <Button
+                    type="button"
+                    color="ghost"
+                    iconLeft={<IconChatLine color="" />}
+                    onPress={handleSms}
+                    isDisabled={!phone}
+                  >
+                    ارسال پیامک
+                  </Button>
+                  <Button
+                    type="button"
+                    color="ghost"
+                    iconLeft={<IconPhone color="" />}
+                    onPress={handleCall}
+                    isDisabled={!phone}
+                  >
+                    تماس با مشتری
+                  </Button>
+                </div>
+              </div>
+            }
+            editFooter={
+              <div className="gap-8x flex flex-wrap items-center justify-between">
+                <Button type="button" color="ghost" onPress={cancelEdit}>
+                  لغو ویرایش
                 </Button>
                 <Button
-                  type="button"
-                  color="ghost"
-                  iconLeft={<IconPhone color="" />}
-                  onPress={handleCall}
-                  isDisabled={!phone}
+                  type="submit"
+                  isPending={isPending}
+                  isDisabled={!opportunity.id}
                 >
-                  تماس با مشتری
+                  ذخیره تغییرات
                 </Button>
               </div>
-            </div>
-          }
-          editFooter={
-            <div className="gap-8x flex flex-wrap items-center justify-between">
-              <Button type="button" color="ghost" onPress={cancelEdit}>
-                لغو ویرایش
-              </Button>
-              <Button
-                type="submit"
-                isPending={isPending}
-                isDisabled={!opportunity.id}
-              >
-                ذخیره تغییرات
-              </Button>
-            </div>
-          }
-        />
-      </div>
-    </RForm>
+            }
+          />
+        </div>
+      </RForm>
+      <AddCustomerModal ref={addCustomerRef} />
+    </>
   );
 };
 

@@ -8,9 +8,10 @@ import React, {
 import { Overlay, useOverlay, useOverlayPosition } from "react-aria";
 import { Item, useListState } from "react-stately";
 import { useListBox } from "react-aria";
-import { ComboOption } from "./Combobox";
+import { ComboEmptyAction, ComboOption } from "./Combobox";
 import Option from "./Option";
 import Spinner from "st/components/Spinner";
+import Button from "st/components/Button";
 import { cn } from "st/utils/utils";
 import { LoadMoreTrigger } from "st/components/Table";
 
@@ -30,6 +31,12 @@ export default function ListBoxPopup({
   onScrollFetch,
   needFetchMore,
   portal,
+  emptyAction,
+  onEmptyAction,
+}: {
+  emptyAction?: ComboEmptyAction;
+  onEmptyAction?: VoidFunction;
+  [key: string]: any;
 }) {
   const ref = useRef(null);
   const inputRef = useRef(null);
@@ -261,9 +268,36 @@ export default function ListBoxPopup({
             خطایی رخ داده است
           </div>
         )}
-        {isEmpty && !isLoading && !isError && (
+        {isEmpty && !isLoading && !isError && !emptyAction && (
           <div className="text-font-neutral body-base flex h-20 items-center justify-center">
             داده‌ای یافت نشد
+          </div>
+        )}
+        {isEmpty && !isLoading && !isError && emptyAction && (
+          <div className="gap-16x p-8x flex flex-col">
+            <div className="gap-4x flex flex-col">
+              <span className="heading-6 text-font-default">
+                {typeof emptyAction.title === "function"
+                  ? emptyAction.title(search)
+                  : (emptyAction.title ?? "داده‌ای یافت نشد")}
+              </span>
+              {emptyAction.description && (
+                <p className="body-base text-font-neutral">
+                  {typeof emptyAction.description === "function"
+                    ? emptyAction.description(search)
+                    : emptyAction.description}
+                </p>
+              )}
+            </div>
+            <Button
+              className="w-full"
+              iconLeft={emptyAction.icon}
+              onPress={onEmptyAction}
+            >
+              {typeof emptyAction.actionLabel === "function"
+                ? emptyAction.actionLabel(search)
+                : emptyAction.actionLabel}
+            </Button>
           </div>
         )}
       </div>

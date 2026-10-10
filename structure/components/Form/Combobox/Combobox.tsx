@@ -18,6 +18,15 @@ export type ComboOption = {
   [key: string]: unknown;
 };
 
+export type ComboEmptyAction = {
+  title?: React.ReactNode | ((search: string) => React.ReactNode);
+  description?: React.ReactNode | ((search: string) => React.ReactNode);
+  actionLabel: React.ReactNode | ((search: string) => React.ReactNode);
+  onAction: (search: string) => void;
+  icon?: React.ReactNode;
+  closeOnAction?: boolean;
+};
+
 interface IComboBoxProps extends DefaultFieldProps {
   items?: ComboOption[];
   value?: ComboOption | null;
@@ -33,6 +42,7 @@ interface IComboBoxProps extends DefaultFieldProps {
   onSearch?: (search: string) => void;
   needFetchMore?: boolean;
   portal?: boolean;
+  emptyAction?: ComboEmptyAction;
 }
 
 export default function Combobox({
@@ -59,7 +69,8 @@ export default function Combobox({
   onScrollFetch,
   onSearch,
   needFetchMore,
-  portal
+  portal,
+  emptyAction,
 }: IComboBoxProps) {
   const [search, setSearch] = React.useState("");
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -151,6 +162,11 @@ export default function Combobox({
         onScrollFetch={onScrollFetch}
         needFetchMore={needFetchMore}
         portal={portal}
+        emptyAction={emptyAction}
+        onEmptyAction={() => {
+          emptyAction?.onAction(search);
+          if (emptyAction?.closeOnAction !== false) ComboState.close();
+        }}
       />
     </div>
   );
