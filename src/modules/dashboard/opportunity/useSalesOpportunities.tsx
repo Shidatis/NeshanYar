@@ -6,11 +6,14 @@ import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import {
   unwrapSalesOpDetail,
   unwrapSalesOpList,
+  unwrapSalesOpDesignsByCustomer,
   type SalesOpStage,
   type SalesOpDetailResponse,
   type SalesOpFilterParam,
   type SalesOpListResponse,
+  type SalesOpDesignsByCustomerResponse,
 } from "./opportunity.types";
+import { Key } from "react-stately";
 
 type SalesOpListParams = {
   search?: string;
@@ -182,4 +185,22 @@ export function useDesignSalesOp(
     successMessage: "نسخه طراحی با موفقیت بارگذاری شد",
     onSuccess: options?.onSuccess,
   });
+}
+
+export function useSalesOpportunityDesignsByCustomer(
+  customerId?: string,
+  options?: { enabled?: boolean },
+) {
+  const query = useApiQuery<SalesOpDesignsByCustomerResponse>({
+    url: customerId ? GetApi.salesOpDesignsByCustomer.url(customerId) : "",
+    queryKey: customerId
+      ? GetApi.salesOpDesignsByCustomer.key(customerId)
+      : ["sales-op-designs-by-customer"],
+    queryOptions: {
+      enabled: Boolean(customerId) && options?.enabled !== false,
+    },
+  });
+
+  const designs = unwrapSalesOpDesignsByCustomer(query.data);
+  return { ...query, designs };
 }

@@ -63,7 +63,7 @@ const CustomerDetail = () => {
 
   return (
     <>
-      <div className="px-16x gap-8x flex shadow-md sm:hidden">
+      <div className="p-16x gap-8x flex shadow-md sm:hidden">
         <Button
           color="error"
           variant="outlined"
@@ -79,7 +79,7 @@ const CustomerDetail = () => {
           isFirstOpportunity={isFirstOpportunity}
         />
       </div>
-      <div className="px-16x gap-32x mb-16x flex flex-col">
+      <div className="px-16x gap-32x mb-16x mt-8x flex flex-col">
         <Link href={AllTab.customers.link}>
           <Button
             color="ghost"
@@ -143,7 +143,7 @@ const CustomerDetail = () => {
           {
             id: "designVersion",
             label: "نسخه‌های طراحی‌ها",
-            render: <DesignVersions />,
+            render: <DesignVersions customerId={id} />,
           },
           { id: "loans", label: "وام‌ها" },
           { id: "fiscal", label: "مالی" },

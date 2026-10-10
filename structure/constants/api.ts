@@ -131,4 +131,8 @@ export const GetApi = {
     url: (id: string) => `/sales-opportunities/${id}/designs`,
     key: (id: string) => [`/sales-opportunities/${id}/designs`],
   },
+  salesOpDesignsByCustomer: {
+    url: (customerId: string) => `/sales-opportunities/designs-by-customer?customerId=${customerId}`,
+    key: (customerId: string) => [`/sales-opportunities/designs-by-customer`, customerId] as const,
+  },
 } as const satisfies Record<string, GetApiItem>;
