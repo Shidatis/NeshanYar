@@ -1,7 +1,7 @@
 "use client";
 
 import { IconCheck, IconClose } from "icons";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Button from "st/components/Button";
 import { LeftSheet } from "st/components/Modal";
 import Spinner from "st/components/Spinner";
@@ -12,29 +12,37 @@ import { cn } from "st/utils/utils";
 import {
   type NotificationCategory,
   type NotificationItem,
+  type NotificationListParams,
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
   useNotifications,
 } from "./useNotifications";
 
-type FilterId = "all" | "unread" | NotificationCategory;
-
-const FILTERS: { id: FilterId; label: string }[] = [
-  { id: "all", label: "همه اعلان‌ها" },
-  { id: "unread", label: "خوانده نشده" },
-  { id: "projects", label: "پروژه‌ها" },
-  { id: "sales_opportunities", label: "فرصت‌های فروش" },
-  { id: "customers", label: "مشتریان" },
-  { id: "loans", label: "وام‌ها" },
-];
-
 const CATEGORY_LABEL: Record<NotificationCategory, string> = {
-  projects: "پروژه‌ها",
-  sales_opportunities: "فرصت‌های فروش",
-  customers: "مشتریان",
-  loans: "وام‌ها",
+  project: "پروژه‌ها",
+  sales_opportunity: "فرصت‌های فروش",
+  customer: "مشتریان",
+  loan: "وام‌ها",
+  workspace: "میزکار",
 };
 
+type FilterId = "all" | "unread" | NotificationCategory;
+
+const FILTERS: {
+  id: FilterId;
+  label: string;
+  params: NotificationListParams;
+}[] = [
+  { id: "all", label: "همه اعلان‌ها", params: { read: "all" } },
+  { id: "unread", label: "خوانده نشده", params: { read: "unread" } },
+  ...(Object.keys(CATEGORY_LABEL) as NotificationCategory[]).map(
+    (category) => ({
+      id: category,
+      label: CATEGORY_LABEL[category],
+      params: { read: "all" as const, category },
+    }),
+  ),
+];
 const relativeTime = (iso: string) => {
   const diff = Math.max(0, Date.now() - new Date(iso).getTime());
   const minutes = Math.floor(diff / 60000);
@@ -69,11 +77,9 @@ const NotificationRow = ({
           <p className="body-xs text-font-neutral">{item.body}</p>
         )}
         <div className="gap-8x flex items-center">
-          {item.category && (
-            <span className="border-border-brand text-font-brand rounded-6r px-8x py-4x body-xs border bg-white">
-              {CATEGORY_LABEL[item.category]}
-            </span>
-          )}
+          <span className="border-border-brand text-font-brand rounded-6r px-8x py-4x body-xs border bg-white">
+            {CATEGORY_LABEL[item.category] ?? item.category}
+          </span>
           <span className="body-xs text-font-neutral">
             {relativeTime(item.createdAt)}
           </span>
@@ -92,18 +98,15 @@ const NotificationRow = ({
 const NotificationsPanel = ({ ref }: { ref: ModalRefType }) => {
   const { isOpen, setIsOpen } = useModalController({ ref });
   const [filter, setFilter] = useState<FilterId>("all");
-  const { items, unreadCount, isLoading } = useNotifications({
-    enabled: isOpen,
-  });
+  const activeFilter = FILTERS.find((it) => it.id === filter) ?? FILTERS[0];
+  const {
+    items: visible,
+    unreadCount,
+    isLoading,
+  } = useNotifications(activeFilter.params, { enabled: isOpen });
   const { mutate: markAllRead, isPending: isMarkingAll } =
     useMarkAllNotificationsRead();
   const { markRead } = useMarkNotificationRead();
-
-  const visible = useMemo(() => {
-    if (filter === "all") return items;
-    if (filter === "unread") return items.filter((it) => !it.readAt);
-    return items.filter((it) => it.category === filter);
-  }, [items, filter]);
 
   return (
     <LeftSheet
