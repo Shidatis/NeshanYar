@@ -145,7 +145,6 @@ export function AddSaleChanceFormContent({
             portal
             isDisabled={isCustomerLocked}
             hasClear={!isCustomerLocked}
-            validate={validators.required}
           />
         </ComboboxData>
         <RField
