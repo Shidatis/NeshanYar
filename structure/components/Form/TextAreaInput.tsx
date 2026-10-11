@@ -14,9 +14,10 @@ interface ITextAreaInputProps extends DefaultFieldProps {
   rows?: number;
   hasStar?: boolean;
   starColor?: "primary" | "accent" | "error" | "warning" | "info" | "success";
+  maxHeight?: number;
 }
 
-const EXPANDED_MAX = 320;
+const MAX_HEIGHT = 240;
 const KEY_STEP = 24;
 const DRAG_THRESHOLD = 4;
 
@@ -35,6 +36,7 @@ const TextAreaInput: React.FC<ITextAreaInputProps> = ({
   rows = 3,
   hasStar,
   starColor,
+  maxHeight = MAX_HEIGHT,
   ref: externalRef,
   ...rest
 }) => {
@@ -63,12 +65,14 @@ const TextAreaInput: React.FC<ITextAreaInputProps> = ({
   };
 
   const resizeTo = (next: number) =>
-    setHeight(next > getBaseHeight() ? Math.round(next) : null);
+    setHeight(
+      next > getBaseHeight() ? Math.round(Math.min(next, maxHeight)) : null,
+    );
 
   const toggleSize = () => {
     const base = getBaseHeight();
     resizeTo(
-      isExpanded ? base : Math.max(base * 2, Math.min(EXPANDED_MAX, base * 3)),
+      isExpanded ? base : Math.max(base * 2, Math.min(maxHeight, base * 3)),
     );
   };
 
