@@ -52,7 +52,7 @@ const ConfirmationModal = forwardRef<
         modalClassName={modalClassName ?? "w-[580px] max-w-[90vw]"}
         dialogClassName="items-center text-center"
       >
-        <span className="bg-surface-accentSubtle border-border-error text-font-error rounded-10r p-8x flex items-center justify-center border">
+        <span className="bg-surface-defaultWhite border-border-error text-font-error rounded-10r p-8x flex items-center justify-center border">
           <IconDangerTriangle width={32} height={32} />
         </span>
         <div className="gap-16x flex w-full flex-col">

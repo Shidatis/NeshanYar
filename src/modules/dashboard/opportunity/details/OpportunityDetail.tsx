@@ -1,14 +1,10 @@
 "use client";
 
 import DesignVersions from "@/modules/dashboard/customers/details/components/DesignVersions";
-import {
-  IconArrowLeft,
-  IconRulerPen,
-  IconWalletMoney,
-} from "icons";
-import Link from "next/link";
+import { IconRulerPen, IconWalletMoney } from "icons";
 import { useParams } from "next/navigation";
 import { useMemo } from "react";
+import BackButton from "st/components/BackButton";
 import Button from "st/components/Button";
 import RUnderlineTabs from "st/components/Tab/RUnderlineTabs";
 import { AllTab } from "st/constants/tabular";
@@ -62,11 +58,7 @@ const OpportunityDetail = () => {
     return (
       <div className="p-16x gap-16x flex flex-col">
         <p className="body-base">فرصت فروش یافت نشد.</p>
-        <Link href={listHref}>
-          <Button color="ghost" iconLeft={<IconArrowLeft />}>
-            بازگشت به لیست فرصت‌ها
-          </Button>
-        </Link>
+        <BackButton fallbackHref={listHref} />
       </div>
     );
   }
@@ -114,11 +106,7 @@ const OpportunityDetail = () => {
             <p className="body-base text-font-neutral">{customerLabel}</p>
           </div>
           <div className="gap-8x flex flex-col sm:hidden">
-            <Link href={listHref} className="w-full">
-              <Button color="ghost" className="w-full" iconLeft={<IconArrowLeft />}>
-                بازگشت به لیست فرصت‌های فروش
-              </Button>
-            </Link>
+            <BackButton fallbackHref={listHref} className="w-full" />
             <Button variant="outlined" color="primary" className="w-full">
               اعطای وام
             </Button>
@@ -126,11 +114,7 @@ const OpportunityDetail = () => {
 
           <div className="gap-8x sm:gap-16x hidden flex-wrap items-center sm:flex">
             {headerActions}
-            <Link href={listHref}>
-              <Button color="ghost" iconLeft={<IconArrowLeft />}>
-                بازگشت به لیست فرصت‌ها
-              </Button>
-            </Link>
+            <BackButton fallbackHref={listHref} />
           </div>
         </div>
 
