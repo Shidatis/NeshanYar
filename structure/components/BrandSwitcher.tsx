@@ -111,7 +111,7 @@ const BrandSwitcher = ({ initialBrand, className }: BrandSwitcherProps) => {
           onAction={onAction}
           selectedKeys={new Set([brand])}
           selectionMode="single"
-          className="border-border-subtle bg-surface-defaultWhite py-8x rounded-12r flex min-w-[max(10rem,var(--trigger-width))] flex-col overflow-hidden border shadow-md outline-none rtl"
+          className="border-border-subtle bg-surface-defaultWhite py-8x rounded-12r flex max-h-80 min-w-[max(10rem,var(--trigger-width))] flex-col overflow-y-auto overscroll-contain border shadow-md outline-none rtl"
         >
           {BRANDS.map((id) => (
             <MenuItem
