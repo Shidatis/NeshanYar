@@ -155,6 +155,15 @@ const Opportunities = () => {
 
           {/* دسکتاپ: فقط اکسل + افزودن (و چک‌لیست جدا) در هدر */}
           <div className="gap-8x sm:gap-16x hidden   flex-wrap  items-center sm:flex">
+            {!isChecklistOpen && (
+              <Button
+                color="ghost"
+                onPress={openChecklist}
+                className="border-border-subtle px-16x hidden w-fit border sm:inline-flex"
+              >
+                مشاهده چک‌لیست
+              </Button>
+            )}
             <Button
               iconLeft={<IconImport className="shrink-0" />}
               variant="outlined"
@@ -169,15 +178,6 @@ const Opportunities = () => {
             >
               افزودن فرصت فروش
             </Button>
-            {!isChecklistOpen && (
-              <Button
-                color="ghost"
-                onPress={openChecklist}
-                className="border-border-subtle px-16x hidden w-fit border sm:inline-flex"
-              >
-                مشاهده چک‌لیست
-              </Button>
-            )}
           </div>
         </div>
 
