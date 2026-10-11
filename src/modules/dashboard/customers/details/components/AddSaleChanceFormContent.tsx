@@ -119,12 +119,11 @@ export function AddSaleChanceFormContent({
           </p>
         </div>
         <Button
-          size="md"
           shape="rounded"
           color="ghost"
           className="hidden md:block"
           onPress={onCancel}
-          icon={<IconClose width={20} height={20} />}
+          icon={<IconClose />}
           iconOnly
         />
       </div>
