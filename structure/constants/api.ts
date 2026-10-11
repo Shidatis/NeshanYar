@@ -116,8 +116,8 @@ export const GetApi = {
     key: ["/sales-opportunities/summary"],
   },
   salesOpImportTemplate: {
-    url: "/sales-opportunities/summary",
-    key: ["/sales-opportunities/summary"],
+    url: "/sales-opportunities/import-template",
+    key: ["/sales-opportunities/import-template"],
   },
   salesOpDetail: {
     url: (id: string) => `/sales-opportunities/${id}`,
@@ -132,7 +132,9 @@ export const GetApi = {
     key: (id: string) => [`/sales-opportunities/${id}/designs`],
   },
   salesOpDesignsByCustomer: {
-    url: (customerId: string) => `/sales-opportunities/designs-by-customer?customerId=${customerId}`,
-    key: (customerId: string) => [`/sales-opportunities/designs-by-customer`, customerId] as const,
+    url: (customerId: string) =>
+      `/sales-opportunities/designs-by-customer?customerId=${customerId}`,
+    key: (customerId: string) =>
+      [`/sales-opportunities/designs-by-customer`, customerId] as const,
   },
 } as const satisfies Record<string, GetApiItem>;

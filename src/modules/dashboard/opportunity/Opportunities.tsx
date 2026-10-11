@@ -1,6 +1,7 @@
 "use client";
 
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
+import ImportSaleChancesModal from "@/components/modals/ImportSaleChancesModal";
 import BoardDemo from "@/modules/dashboard/components/BoardDemo";
 import SetupChecklist from "@/modules/dashboard/components/SetupChecklist";
 import { AddSaleChanceFormContent } from "@/modules/dashboard/customers/details/components/AddSaleChanceFormContent";
@@ -36,7 +37,6 @@ const CHECKLIST_ITEMS = [
   { id: "pipeline-tour", label: "مشاهده تور آشنایی با پایپ‌لاین" },
 ] as const;
 
-
 const formatPipelineValue = (valueToman?: number | null) =>
   valueToman != null ? formatCompactPrice(valueToman) : undefined;
 
@@ -45,6 +45,7 @@ const Opportunities = () => {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<SalesOpFilterParam>("all");
   const tutorialRef = useModalRef();
+  const importRef = useModalRef();
   const [view, setView] = useState<"board" | "lost">("board");
   const isLostView = view === "lost";
   const {
@@ -107,7 +108,12 @@ const Opportunities = () => {
     <>
       <div className="gap-8x p-16x sticky top-0 z-10 flex flex-col bg-white shadow sm:hidden">
         <div className="gap-8x flex ">
-          <Button variant="outlined" color="primary" className="w-full">
+          <Button
+            variant="outlined"
+            color="primary"
+            className="w-full"
+            onPress={() => importRef.current.open()}
+          >
             بارگذاری فایل اکسل
           </Button>
           <Button className="w-full" onPress={openAddOpportunity}>
@@ -153,6 +159,7 @@ const Opportunities = () => {
               iconLeft={<IconImport className="shrink-0" />}
               variant="outlined"
               color="primary"
+              onPress={() => importRef.current.open()}
             >
               بارگذاری فایل اکسل
             </Button>
@@ -236,6 +243,7 @@ const Opportunities = () => {
       </div>
 
       <AddSaleChanceTutorialModal ref={tutorialRef} />
+      <ImportSaleChancesModal ref={importRef} />
 
       <ResponsiveModal
         isOpen={isFormOpen}
