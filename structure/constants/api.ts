@@ -13,6 +13,8 @@ export const SendApi = {
   // Dashboard
   createCustomer: "/customers",
   customerEd: (id: string) => `/customers/${id}`,
+  customersImport: "/customers/import",
+
 
   // Workspaces
   /** POST — body: `{ name, invites: [{ phone, role }] }` */
@@ -81,6 +83,10 @@ export const GetApi = {
   customers: {
     url: "/customers",
     key: ["/customers"],
+  },
+customersImportTemplate: {
+    url: "/customers/import-template",
+    key: ["/customers/import-template"],
   },
   customersSummary: {
     url: "/customers/summary",
