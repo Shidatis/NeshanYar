@@ -196,7 +196,7 @@ const ActiveProjects = ({ state = "empty" }: IActiveProjectsProps) => {
         "gap-24x p-24x col-span-2 flex flex-col",
         "bg-surface-default",
         "md:bg-transparent md:p-0",
-        "lg:order-4 lg:col-span-1 lg:h-full",
+        "lg:order-4 lg:col-span-3 lg:h-full",
       )}
     >
       {/* Mobile: title + link outside */}

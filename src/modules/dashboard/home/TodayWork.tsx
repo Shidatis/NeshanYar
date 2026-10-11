@@ -153,7 +153,7 @@ const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
 
   if (isHasData) {
     return (
-      <div className="gap-24x p-24x col-span-2 flex flex-col md:p-0">
+      <div className="gap-24x p-24x col-span-2 flex flex-col md:p-0 lg:col-span-6">
         {/* Mobile: title outside, cards stacked (no outer card) */}
         <h5 className="heading-b5 text-font-default md:hidden">کارهای امروز</h5>
         <div className="gap-12x flex w-full flex-col md:hidden">
@@ -184,7 +184,7 @@ const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
   }
 
   return (
-    <div className="gap-24x p-24x col-span-2 flex flex-col md:p-0">
+    <div className="gap-24x p-24x col-span-2 flex flex-col md:p-0 lg:col-span-6">
       <h5 className="heading-b5 text-font-default md:hidden">کارهای امروز</h5>
 
       <DashboardCard
