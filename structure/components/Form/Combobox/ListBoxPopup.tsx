@@ -128,14 +128,35 @@ export default function ListBoxPopup({
     ref,
   );
 
-  const { overlayProps: positionProps } = useOverlayPosition({
+  const { overlayProps: positionProps, updatePosition } = useOverlayPosition({
     targetRef: triggerRef,
     overlayRef: ref,
     isOpen: state.isOpen,
     placement: "bottom start",
     offset: 15,
-    onClose: () => {},
+    // null disables react-aria's close-on-scroll; we reposition instead
+    onClose: null,
   });
+
+  React.useEffect(() => {
+    if (!state.isOpen) return;
+
+    const onScroll = (event: Event) => {
+      const target = event.target;
+      // Keep list internal scroll from triggering reposition
+      if (
+        target instanceof Node &&
+        ref.current &&
+        ref.current.contains(target)
+      ) {
+        return;
+      }
+      updatePosition();
+    };
+
+    window.addEventListener("scroll", onScroll, true);
+    return () => window.removeEventListener("scroll", onScroll, true);
+  }, [state.isOpen, updatePosition]);
 
   React.useEffect(() => {
     if (!state.isOpen) return;

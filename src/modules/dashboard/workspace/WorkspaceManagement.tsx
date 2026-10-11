@@ -2,6 +2,7 @@
 
 import { IconAdd, IconUser } from "icons";
 import { useState } from "react";
+import Badge from "st/components/Badge";
 import Button from "st/components/Button";
 import {
   ChildLayerPanel,
@@ -11,6 +12,7 @@ import RestSync from "st/components/RestSync";
 import { SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
 import { e2p } from "st/utils/parser";
+import { cn } from "st/utils/utils";
 import {
   openDeleteWorkspaceConfirm,
   openLeaveWorkspaceConfirm,
@@ -104,9 +106,29 @@ const WorkspaceManagement = ({ onClose }: WorkspaceManagementProps) => {
           {workspaces.map((workspace) => (
             <li
               key={workspace.id}
-              className="border-border-subtle rounded-12r gap-12x p-12x flex items-center justify-between border"
+              aria-current={workspace.isActive ? "true" : undefined}
+              className={cn(
+                "rounded-12r gap-12x p-12x flex items-center justify-between border",
+                workspace.isActive
+                  ? "border-border-brand bg-surface-brandSubtle"
+                  : "border-border-subtle bg-surface-defaultWhite",
+              )}
             >
-              <p className="heading-b6 min-w-0 truncate">{workspace.name}</p>
+              <div className="gap-8x flex min-w-0 items-center">
+                <p
+                  className={cn(
+                    "heading-b6 min-w-0 truncate",
+                    workspace.isActive && "text-font-brand",
+                  )}
+                >
+                  {workspace.name}
+                </p>
+                {workspace.isActive && (
+                  <Badge variant="outlined" color="primary" size="sm">
+                    فعال
+                  </Badge>
+                )}
+              </div>
               <div className="gap-8x flex flex-wrap justify-end">
                 <Button
                   color="ghost"

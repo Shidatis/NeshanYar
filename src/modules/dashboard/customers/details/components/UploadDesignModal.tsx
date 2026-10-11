@@ -124,7 +124,7 @@ const UploadDesignModal = ({
             color="ghost"
             shape="rounded"
             iconOnly
-            icon={<IconClose width={20} height={20} />}
+            icon={<IconClose  />}
             aria-label="close"
             onPress={close}
             className="hidden sm:inline-flex"

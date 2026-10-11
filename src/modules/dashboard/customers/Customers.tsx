@@ -1,6 +1,7 @@
 "use client";
 
 import AddCustomerModal from "@/components/modals/AddCustomerModal";
+import ImportCustomersModal from "@/components/modals/ImportCustomersModal";
 import {
   IconAdd,
   IconChatLine,
@@ -16,6 +17,7 @@ import CustomerTable from "./CustomerTable";
 
 const Customers = () => {
   const customerRef = useModalRef();
+  const importRef = useModalRef();
   return (
     <>
       <div className="gap-8x p-16x  bg-surface-defaultWhite sticky top-0 z-10 flex shadow sm:hidden">
@@ -42,6 +44,7 @@ const Customers = () => {
               iconLeft={<IconImport className="shrink-0" />}
               color="ghost"
               className="max-sm:border-border-subtle"
+              onPress={() => importRef.current.open()}
             >
               بارگذاری اکسل
             </Button>
@@ -73,6 +76,7 @@ const Customers = () => {
         <CustomerTable />
       </div>
       <AddCustomerModal ref={customerRef} />
+      <ImportCustomersModal ref={importRef} />
     </>
   );
 };

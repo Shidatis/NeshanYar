@@ -2,10 +2,8 @@
 
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import { GetApi, SendApi } from "st/constants/api";
-import { useState } from "react";
-import { api } from "st/lib/api";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
-import { useToast } from "st/hooks/useToast";
+import { useDownloadFile } from "st/hooks/useDownloadFile";
 import {
   unwrapSalesOpDetail,
   unwrapSalesOpList,
@@ -225,37 +223,5 @@ export function useImportSalesOp({
 }
 
 export function useDownloadSalesOpImportTemplate() {
-  const { showToast } = useToast();
-  const [isDownloading, setIsDownloading] = useState(false);
-
-  const download = async () => {
-    try {
-      setIsDownloading(true);
-      const blob = await api<Blob>(GetApi.salesOpImportTemplate.url, {
-        method: "GET",
-        responseType: "blob",
-      });
-      const extension = blob.type.includes("csv") ? "csv" : "xlsx";
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = `قالب-فرصت-فروش.${extension}`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-    } catch (err: any) {
-      showToast({
-        type: "error",
-        content: err?.message || "خطا در دریافت فایل",
-        hasClose: true,
-        hasCopy: false,
-        duration: 3000,
-      });
-    } finally {
-      setIsDownloading(false);
-    }
-  };
-
-  return { download, isDownloading };
+  return useDownloadFile(GetApi.salesOpImportTemplate.url, "قالب-فرصت-فروش");
 }

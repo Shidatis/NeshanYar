@@ -1,9 +1,9 @@
 "use client";
 
-import { IconArrowLeft, IconTrashBin } from "icons";
-import Link from "next/link";
+import { IconTrashBin } from "icons";
 import { useParams, useRouter } from "next/navigation";
 import BoardDemo from "@/modules/dashboard/components/BoardDemo";
+import BackButton from "st/components/BackButton";
 import Button from "st/components/Button";
 import { ConfirmationModal } from "st/components/Modal";
 import RUnderlineTabs from "st/components/Tab/RUnderlineTabs";
@@ -80,11 +80,10 @@ const CustomerDetail = () => {
         />
       </div>
       <div className="px-16x gap-32x mb-16x mt-8x flex flex-col  sm:mb-0">
-        <Link href={AllTab.customers.link} className="sm:hidden">
-          <Button color="ghost" iconLeft={<IconArrowLeft />} className="w-full">
-            بازگشت به لیست مشتریان
-          </Button>
-        </Link>
+        <BackButton
+          fallbackHref={AllTab.customers.link}
+          className="w-full sm:hidden"
+        />
 
         <div className="gap-16x flex flex-col justify-between lg:flex-row">
           <div className="gap-8x flex flex-col">
@@ -108,17 +107,14 @@ const CustomerDetail = () => {
               customerName={customer?.fullName}
               // isFirstOpportunity={isFirstOpportunity}
             />
-            <Link href={AllTab.customers.link}>
-              <Button color="ghost" iconLeft={<IconArrowLeft />}>
-                بازگشت به لیست مشتریان
-              </Button>
-            </Link>
+            <BackButton fallbackHref={AllTab.customers.link} />
           </div>
         </div>
       </div>
       <RUnderlineTabs
         ariaLabel="بخش‌های مشتری"
-        tabPanelClassName="p-16x "
+        tabPanelClassName="p-16x"
+        className="mt-8x"
         items={[
           {
             id: "profile",

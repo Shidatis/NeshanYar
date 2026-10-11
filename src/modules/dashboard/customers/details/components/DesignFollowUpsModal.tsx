@@ -179,7 +179,7 @@ const DesignFollowUpsModal = ({
               color="ghost"
               shape="rounded"
               iconOnly
-              icon={<IconClose width={20} height={20} />}
+              icon={<IconClose />}
               aria-label="close"
               onPress={close}
               className="hidden sm:inline-flex"
@@ -233,7 +233,7 @@ const DesignFollowUpsModal = ({
               color="ghost"
               shape="rounded"
               iconOnly
-              icon={<IconClose width={20} height={20} />}
+              icon={<IconClose />}
               aria-label="close"
               onPress={goToList}
               className="hidden sm:inline-flex"

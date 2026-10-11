@@ -13,6 +13,11 @@ export const SendApi = {
   // Dashboard
   createCustomer: "/customers",
   customerEd: (id: string) => `/customers/${id}`,
+  customersImport: "/customers/import",
+
+  // Notifications
+  notificationsReadAll: "/notifications/read",
+  notificationRead: (id: string) => `/notifications/${id}/read`,
 
   // Workspaces
   /** POST — body: `{ name, invites: [{ phone, role }] }` */
@@ -62,6 +67,10 @@ type GetApiItem<TKey extends string = string> = {
 };
 
 export const GetApi = {
+  notifications: {
+    url: "/notifications",
+    key: ["/notifications"],
+  },
   jobCategories: {
     url: "/lookups/job-categories",
     key: ["/lookups/job-categories"],
@@ -81,6 +90,10 @@ export const GetApi = {
   customers: {
     url: "/customers",
     key: ["/customers"],
+  },
+  customersImportTemplate: {
+    url: "/customers/import-template",
+    key: ["/customers/import-template"],
   },
   customersSummary: {
     url: "/customers/summary",

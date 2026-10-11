@@ -26,7 +26,7 @@ const RecentActivities = () => {
   return (
     <div
       className={cn(
-        "gap-24x p-24x order-6 col-span-2 flex flex-col",
+        "gap-24x p-24x order-6 col-span-2 flex flex-col lg:col-span-6",
         "bg-surface-default",
         "md:bg-transparent md:p-0",
       )}
