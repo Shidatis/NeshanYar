@@ -2,6 +2,7 @@
 
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
 import ImportSaleChancesModal from "@/components/modals/ImportSaleChancesModal";
+import SalesOpportunitiesTourModal from "@/components/modals/SalesOpportunitiesTourModal";
 import BoardDemo from "@/modules/dashboard/components/BoardDemo";
 import SetupChecklist from "@/modules/dashboard/components/SetupChecklist";
 import { AddSaleChanceFormContent } from "@/modules/dashboard/customers/details/components/AddSaleChanceFormContent";
@@ -46,6 +47,7 @@ const Opportunities = () => {
   const [filter, setFilter] = useState<SalesOpFilterParam>("all");
   const tutorialRef = useModalRef();
   const importRef = useModalRef();
+  const tourRef = useModalRef();
   const [view, setView] = useState<"board" | "lost">("board");
   const isLostView = view === "lost";
   const {
@@ -94,13 +96,21 @@ const Opportunities = () => {
     setIsFormOpen(true);
   };
 
+  const handleChecklistItem = (id: string) => {
+    if (id === "pipeline-tour") {
+      tourRef.current.open();
+      return;
+    }
+    toggleItem(id);
+  };
+
   const renderChecklist = (className: string) =>
     isChecklistOpen && (
       <SetupChecklist
         className={className}
         items={checklistItems}
         onClose={closeChecklist}
-        onToggleItem={toggleItem}
+        onToggleItem={handleChecklistItem}
       />
     );
 
@@ -244,6 +254,12 @@ const Opportunities = () => {
 
       <AddSaleChanceTutorialModal ref={tutorialRef} />
       <ImportSaleChancesModal ref={importRef} />
+      <SalesOpportunitiesTourModal
+        ref={tourRef}
+        onFinish={() => {
+          if (!isCompleted("pipeline-tour")) toggleItem("pipeline-tour");
+        }}
+      />
 
       <ResponsiveModal
         isOpen={isFormOpen}
