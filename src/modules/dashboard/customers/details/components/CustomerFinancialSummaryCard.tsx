@@ -58,13 +58,6 @@ const CustomerFinancialSummaryCard = ({
       icon={<IconWalletMoney />}
       data={finance ?? blankFinance}
       fields={fields}
-      viewFooter={
-        <div className="flex items-center">
-          <Button type="button" color="ghost">
-            مشاهده اقساط وام
-          </Button>
-        </div>
-      }
     />
   );
 };

@@ -40,8 +40,8 @@ const CustomerDetail = () => {
   const customerName = customer?.fullName || "—";
   const heading =
     customer?.type === "legal" ? `شرکت ${customerName}` : customerName;
-  const isFirstOpportunity =
-    (customer?.finance?.salesOpportunityCount ?? 0) === 0;
+  // const isFirstOpportunity =
+  //   (customer?.finance?.salesOpportunityCount ?? 0) === 0;
 
   const { mutate: deleteCustomer, isPending: isDeleting } = useApiMutation({
     url: SendApi.customerEd(""),
@@ -63,7 +63,7 @@ const CustomerDetail = () => {
 
   return (
     <>
-      <div className="p-16x gap-8x flex shadow-md sm:hidden">
+      <div className="p-16x gap-8x bg-surface-defaultWhite sticky top-0 z-50 flex shadow-sm sm:hidden">
         <Button
           color="error"
           variant="outlined"
@@ -76,16 +76,12 @@ const CustomerDetail = () => {
         <AddSaleChance
           customerId={id}
           customerName={customer?.fullName}
-          isFirstOpportunity={isFirstOpportunity}
+          isFirstOpportunity={false}
         />
       </div>
-      <div className="px-16x gap-32x mb-16x mt-8x flex flex-col">
-        <Link href={AllTab.customers.link}>
-          <Button
-            color="ghost"
-            iconLeft={<IconArrowLeft />}
-            className="w-full sm:hidden"
-          >
+      <div className="px-16x gap-32x mb-16x mt-8x flex flex-col  sm:mb-0">
+        <Link href={AllTab.customers.link} className="sm:hidden">
+          <Button color="ghost" iconLeft={<IconArrowLeft />} className="w-full">
             بازگشت به لیست مشتریان
           </Button>
         </Link>
@@ -110,7 +106,7 @@ const CustomerDetail = () => {
             <AddSaleChance
               customerId={id}
               customerName={customer?.fullName}
-              isFirstOpportunity={isFirstOpportunity}
+              // isFirstOpportunity={isFirstOpportunity}
             />
             <Link href={AllTab.customers.link}>
               <Button color="ghost" iconLeft={<IconArrowLeft />}>

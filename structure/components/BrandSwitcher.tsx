@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import type { Key } from "react-aria-components";
 import { Menu, MenuItem, MenuTrigger, Popover, Button as AriaButton } from "react-aria-components";
 import { IconAltArrowDown } from "icons";
@@ -20,6 +20,18 @@ function apply(brand: BrandId) {
   localStorage.setItem(BRAND_KEY, brand);
   document.cookie = `${BRAND_KEY}=${brand};path=/;max-age=31536000;SameSite=Lax`;
 }
+
+function subscribeToBrand(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-brand"],
+  });
+  return () => observer.disconnect();
+}
+
+const readBrand = () =>
+  parseBrand(document.documentElement.getAttribute("data-brand"));
 
 function BrandSwatch({
   color,
@@ -46,12 +58,10 @@ type BrandSwitcherProps = {
 };
 
 const BrandSwitcher = ({ initialBrand, className }: BrandSwitcherProps) => {
-  const [brand, setBrand] = useState<BrandId>(
-    () =>
-      initialBrand ??
-      (typeof document !== "undefined"
-        ? parseBrand(document.documentElement.getAttribute("data-brand"))
-        : DEFAULT_BRAND),
+  const brand = useSyncExternalStore(
+    subscribeToBrand,
+    readBrand,
+    () => initialBrand ?? DEFAULT_BRAND,
   );
 
   useEffect(() => {
@@ -60,25 +70,15 @@ const BrandSwitcher = ({ initialBrand, className }: BrandSwitcherProps) => {
       return;
     }
     const parsed = saved as BrandId;
-    const baseline =
-      initialBrand ??
-      parseBrand(document.documentElement.getAttribute("data-brand"));
-    if (parsed === baseline) {
+    if (parsed === readBrand()) {
       document.cookie = `${BRAND_KEY}=${parsed};path=/;max-age=31536000;SameSite=Lax`;
       return;
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setBrand(parsed);
     apply(parsed);
-  }, [initialBrand]);
-
-  const select = (next: BrandId) => {
-    setBrand(next);
-    apply(next);
-  };
+  }, []);
 
   const onAction = (key: Key) => {
-    select(String(key) as BrandId);
+    apply(String(key) as BrandId);
   };
 
   return (
@@ -111,7 +111,7 @@ const BrandSwitcher = ({ initialBrand, className }: BrandSwitcherProps) => {
           onAction={onAction}
           selectedKeys={new Set([brand])}
           selectionMode="single"
-          className="border-border-subtle bg-surface-defaultWhite py-8x rounded-12r flex min-w-[max(10rem,var(--trigger-width))] flex-col overflow-hidden border shadow-md outline-none rtl"
+          className="border-border-subtle bg-surface-defaultWhite py-8x rounded-12r flex max-h-80 min-w-[max(10rem,var(--trigger-width))] flex-col overflow-y-auto overscroll-contain border shadow-md outline-none rtl"
         >
           {BRANDS.map((id) => (
             <MenuItem

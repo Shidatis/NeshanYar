@@ -19,11 +19,11 @@ const Customers = () => {
   return (
     <>
       <div className="gap-8x p-16x  bg-surface-defaultWhite sticky top-0 z-10 flex shadow sm:hidden">
-        <Button variant="outlined" className="w-full">
-          ارسال پیامک گروهی
-        </Button>
         <Button onPress={() => customerRef.current.open()} className="w-full">
           افزودن مشتری جدید
+        </Button>
+        <Button variant="outlined" color="primary" className="w-full">
+          ارسال پیامک گروهی
         </Button>
       </div>
       <div className="gap-16x p-16x grid min-w-0">
@@ -41,12 +41,14 @@ const Customers = () => {
             <Button
               iconLeft={<IconImport className="shrink-0" />}
               color="ghost"
+              className="max-sm:border-border-subtle"
             >
               بارگذاری اکسل
             </Button>
             <Button
               iconLeft={<IconExport className="shrink-0" />}
               color="ghost"
+              className="max-sm:border-border-subtle max-sm:order-first"
             >
               دانلود لیست مشتریان
             </Button>

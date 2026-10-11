@@ -190,7 +190,7 @@ const DesignFollowUpsModal = ({
             <Button
               iconLeft={<IconAdd />}
               onPress={openAdd}
-              className="w-full sm:w-fit sm:self-end"
+              className="w-full sm:w-fit sm:self-start"
             >
               ثبت پیگیری جدید
             </Button>

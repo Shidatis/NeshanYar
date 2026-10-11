@@ -135,8 +135,7 @@ const WorkspaceManagement = ({ onClose }: WorkspaceManagementProps) => {
                     انتخاب میزکار
                   </Button>
                 )}
-                {workspace.role === "manager" ? (
-                  // Managers don't leave — they delete the workspace.
+                {workspace.isOwner ? (
                   <Button
                     color="error"
                     variant="outlined"
@@ -146,7 +145,7 @@ const WorkspaceManagement = ({ onClose }: WorkspaceManagementProps) => {
                   >
                     حذف میزکار
                   </Button>
-                ) : workspace.isActive ? (
+                ) : (
                   <Button
                     color="error"
                     variant="outlined"
@@ -156,7 +155,7 @@ const WorkspaceManagement = ({ onClose }: WorkspaceManagementProps) => {
                   >
                     ترک میزکار
                   </Button>
-                ) : null}
+                )}
               </div>
             </li>
           ))}

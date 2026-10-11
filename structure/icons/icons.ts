@@ -40,6 +40,7 @@ export { default as IconLogout } from './src/Logout';
 export { default as IconLogout2 } from './src/Logout2';
 export { default as IconMagnifer } from './src/Magnifer';
 export { default as IconMapPoint } from './src/MapPoint';
+export { default as IconMaximizeSquare } from './src/MaximizeSquare';
 export { default as IconMinus } from './src/Minus';
 export { default as IconMonitor } from './src/Monitor';
 export { default as IconPen } from './src/Pen';

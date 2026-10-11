@@ -12,6 +12,7 @@ export type WorkspaceListItem = {
   role: WorkspaceRole;
   isDefault: boolean;
   isActive: boolean;
+  isOwner: boolean;
 };
 
 export type InvitationStatus = "pending" | "accepted" | "rejected";
