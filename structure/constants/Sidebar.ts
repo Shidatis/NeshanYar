@@ -1,7 +1,7 @@
 import {
   IconHome,
-  IconInfoCircle,
-  IconSettings,
+  // IconInfoCircle,
+  // IconSettings,
   IconTarget,
   IconUsersGroupTwoRounded,
 } from "icons";
@@ -29,14 +29,14 @@ export const UserNavConfig: NavItemConfig[] = [
   {
     key: "registerOrder",
     icon: IconTarget,
-    children: ["Opportunity"],
+    children: ["Opportunity", "pricing"],
   },
-  {
-    key: "settings",
-    icon: IconSettings,
-  },
-  {
-    key: "help",
-    icon: IconInfoCircle,
-  },
+  // {
+  //   key: "settings",
+  //   icon: IconSettings,
+  // },
+  // {
+  //   key: "help",
+  //   icon: IconInfoCircle,
+  // },
 ];

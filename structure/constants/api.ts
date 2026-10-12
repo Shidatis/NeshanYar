@@ -54,6 +54,8 @@ export const SendApi = {
   designSalesOp: (id: string) => `/sales-opportunities/${id}/designs`,
   editDesignSalesOp: (id: string, designId: string) =>
     `/sales-opportunities/${id}/designs/${designId}`,
+//pricing
+calculatePrice: "/price-quote/calculate",
 } as const;
 
 type GetApiItem<TKey extends string = string> = {
@@ -134,5 +136,15 @@ export const GetApi = {
   salesOpDesignsByCustomer: {
     url: (customerId: string) => `/sales-opportunities/designs-by-customer?customerId=${customerId}`,
     key: (customerId: string) => [`/sales-opportunities/designs-by-customer`, customerId] as const,
+  },
+  //price-quote
+  options: {
+    url: "/price-quote/options",
+    key: ["/price-quote/options"],
+  },
+  //materials
+  materialOptions: {
+    url: "/materials/options",
+    key: ["/materials/options"],
   },
 } as const satisfies Record<string, GetApiItem>;

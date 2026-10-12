@@ -54,7 +54,7 @@ const DashboardHeader = () => {
   return (
     <header
       ref={headerRef}
-      className="bg-surface-defaultWhite p-16x gap-8x md:gap-x-16x md:gap-y-12x md:border-border-subtle xl:gap-8x sticky top-0 z-40 flex w-full items-center justify-between border-b border-transparent transition-[box-shadow,border-color] duration-200 md:grid md:grid-cols-[1fr_auto] md:border-border-subtle xl:flex [&.is-scrolled]:border-border-subtle [&.is-scrolled]:shadow-sm"
+      className="bg-surface-defaultWhite p-16x gap-8x md:gap-x-16x md:gap-y-12x xl:gap-8x sticky top-0 z-40 flex w-full items-center justify-between border-b border-transparent transition-[box-shadow,border-color] duration-200 md:grid md:grid-cols-[1fr_auto] md:border-border-subtle xl:flex [&.is-scrolled]:border-border-subtle [&.is-scrolled]:shadow-sm"
     >
       <div className="gap-8x flex min-w-0 items-center xl:shrink-0">
         <div className="relative hidden size-12 shrink-0 rounded-full md:block">

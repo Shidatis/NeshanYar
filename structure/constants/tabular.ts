@@ -33,7 +33,7 @@ export const AllTab = {
     link: "/dashboard/customers",
   },
   registerOrder: {
-    label: "ثبت سفارش",
+    label: "فروش",
   },
   Opportunity: {
     label: "فرصت فروش",
@@ -42,6 +42,10 @@ export const AllTab = {
   opportunityDetail: {
     label: "جزئیات فرصت فروش",
     link: (id: string | number) => `/dashboard/opportunity/${id}`,
+  },
+  pricing: {
+    label: "قیمت‌گذاری",
+    link: "/dashboard/pricing",
   },
 } satisfies ITab;
 

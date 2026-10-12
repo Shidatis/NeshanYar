@@ -94,9 +94,9 @@ export default function Combobox({
   );
 
   const filtered = hasPagination
-    ? items
-    : items.filter((i) => i.label.toLowerCase().includes(search.toLowerCase()));
-
+  ? items
+  : items.filter((i) => i.label.toLowerCase().includes(search.toLowerCase()));
+  
   const disabled = state === "disabled" || isDisabled;
 
   return (
@@ -105,7 +105,7 @@ export default function Combobox({
         label={label}
         Right={Right}
         Left={
-          <button
+          !isDisabled && <button
             type="button"
             tabIndex={-1}
             className={cn(

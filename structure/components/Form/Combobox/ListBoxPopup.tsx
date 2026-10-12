@@ -128,23 +128,31 @@ export default function ListBoxPopup({
     ref,
   );
 
-  const { overlayProps: positionProps } = useOverlayPosition({
+  const { overlayProps: positionProps, updatePosition } = useOverlayPosition({
     targetRef: triggerRef,
     overlayRef: ref,
     isOpen: state.isOpen,
     placement: "bottom start",
     offset: 15,
-    onClose: () => {},
+    onClose: null,
   });
 
   React.useEffect(() => {
     if (!state.isOpen) return;
-    const t = setTimeout(() => {
-      inputRef.current?.focus();
-    }, 0);
-
-    return () => clearTimeout(t);
-  }, [state.isOpen]);
+    let frame = 0;
+    const onScroll = (event: Event) => {
+      const target = event.target;
+      // اسکرول داخل خود لیست، پاپ‌آپ را جابه‌جا نکند
+      if (target instanceof Node && ref.current?.contains(target)) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => updatePosition());
+    };
+    window.addEventListener("scroll", onScroll, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll, true);
+    };
+  }, [state.isOpen, updatePosition]);
 
   const handleListKeyDown = (e) => {
     listBoxProps.onKeyDown?.(e);
