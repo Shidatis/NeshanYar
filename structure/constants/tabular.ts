@@ -43,6 +43,14 @@ export const AllTab = {
     label: "جزئیات فرصت فروش",
     link: (id: string | number) => `/dashboard/opportunity/${id}`,
   },
+  performaInvoices: {
+    label: "پیش‌فاکتورها",
+    link: "/dashboard/performa-invoices",
+  },
+  performaInvoicesForm: {
+    label: "فرم پیش‌فاکتور",
+    link: "/dashboard/performa-invoices/form",
+  },
 } satisfies ITab;
 
 export type TabKey = keyof typeof AllTab extends never

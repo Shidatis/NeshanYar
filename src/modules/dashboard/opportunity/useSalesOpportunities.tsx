@@ -30,6 +30,7 @@ const SALES_OP_MUTATION_INVALIDATE_KEYS = [
   GetApi.salesOp.key,
   GetApi.salesOpSummary.key,
   GetApi.salesOpLost.key,
+  GetApi.customers.key,
 ];
 
 const SALES_OP_DETAIL_IDLE_KEY = ["sales-opportunity-detail"];
@@ -155,6 +156,7 @@ export function useEditSalesOp(
           GetApi.salesOpSummary.key,
           GetApi.salesOpDetail.key(id),
           GetApi.salesOpLost.key,
+          GetApi.customers.key,
         ]
       : SALES_OP_MUTATION_INVALIDATE_KEYS,
     successMessage: "اطلاعات فرصت فروش به‌روزرسانی شد",

@@ -144,6 +144,7 @@ const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
           color="ghost"
           className="px-16x"
           onPress={() => createSaleChanceTutorialRef.current.open()}
+          variant="outlined"
         >
           فرصت فروش
         </Button>

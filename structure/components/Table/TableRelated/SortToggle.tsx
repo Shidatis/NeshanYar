@@ -43,8 +43,8 @@ const SORT_LABELS: Record<SortOption, string> = {
   lastActivity: "اخیراً فعال",
   most_projects: "بیشترین پروژه",
   highest_purchase: "بیشترین مجموع خرید",
-  amount_asc: "پیشترین قیمت",
-  amount_desc: "کمترین قیمت",
+  amount_asc: "پیشترین مبلغ",
+  amount_desc: "کمترین مبلغ",
   balance_asc: "پیشترین مجموع واریزی",
   balance_desc: "کمترین مجموع واریزی",
 };

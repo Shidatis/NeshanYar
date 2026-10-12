@@ -22,7 +22,7 @@ const DashboardMainArea = ({ children }: PropsWithChildren) => {
       <div
         data-dashboard-scroll
         className={cn(
-          "h-full min-h-0 overflow-y-auto md:p-16x",
+          "scroll-stable h-full min-h-0 overflow-y-auto md:p-16x",
           showMobileLayer && "pointer-events-none invisible",
         )}
         inert={showMobileLayer ? true : undefined}
@@ -35,7 +35,7 @@ const DashboardMainArea = ({ children }: PropsWithChildren) => {
         id={CHILD_LAYER_SLOT_ID}
         ref={setSlotEl}
         className={cn(
-          "bg-surface-defaultWhite absolute inset-0 z-10 overflow-y-auto",
+          "bg-surface-defaultWhite scroll-stable absolute inset-0 z-10 overflow-y-auto",
           !showMobileLayer && "hidden",
         )}
       />

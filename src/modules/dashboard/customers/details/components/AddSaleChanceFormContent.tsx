@@ -36,7 +36,6 @@ type CreateSalesOpBody = {
 type Props = {
   onCancel: () => void;
   onSuccess?: () => void;
-  /** اگر مقدار داشته باشد (ورود از صفحه مشتری) مشتری ثابت و غیرفعال می‌شود */
   customerId?: string;
   customerName?: string;
 };
@@ -123,8 +122,8 @@ export function AddSaleChanceFormContent({
           color="ghost"
           className="hidden md:block"
           onPress={onCancel}
-          icon={<IconClose />}
-          iconOnly
+          iconLeft={<IconClose />}
+          // iconOnly
         />
       </div>
       <div className="gap-16x grid w-full grid-cols-1 md:grid-cols-2">

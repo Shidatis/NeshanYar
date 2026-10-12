@@ -232,7 +232,6 @@ const DesignFollowUpsModal = ({
             <Button
               color="ghost"
               shape="rounded"
-              iconOnly
               icon={<IconClose />}
               aria-label="close"
               onPress={goToList}
