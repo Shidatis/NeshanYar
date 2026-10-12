@@ -1,0 +1,318 @@
+"use client";
+
+import { IconAdd, IconClose } from "icons";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import {
+  Controller,
+  useFieldArray,
+  useFormContext,
+  useWatch,
+} from "react-hook-form";
+import Button from "st/components/Button";
+import Combobox, {
+  type ComboOption,
+} from "st/components/Form/Combobox/Combobox";
+import StepperInput from "st/components/Form/StepperInput";
+import { ListContainerContext } from "st/components/ListContainer/context/ListContainerContext";
+import type { IListContextValue } from "st/components/ListContainer/types/ListContainer.types";
+import {
+  EditableTableResponsive,
+  TableGridCell,
+  TableGridRow,
+  type EditRowFormProps,
+  type ShellColumn,
+} from "st/components/Table/EditableTable";
+import EmptyStateDefault from "st/components/Table/EmptyStateDefault";
+import { e2p, formatNumber } from "st/utils/parser";
+import { cn } from "st/utils/utils";
+
+export type PerformaInvoiceItem = {
+  key?: string;
+  productType: ComboOption | null;
+  product: ComboOption | null;
+  count: number;
+  unitPrice: number;
+};
+
+type ItemsForm = { items: PerformaInvoiceItem[] };
+
+const PRODUCT_TYPES: ComboOption[] = [
+  { id: "supplies", label: "ملزومات" },
+  { id: "services", label: "خدمات" },
+];
+
+// TODO: no products endpoint exists yet; product name options stay empty until one is added.
+const PRODUCT_OPTIONS: ComboOption[] = [];
+
+const createItem = (): PerformaInvoiceItem => ({
+  productType: null,
+  product: null,
+  count: 1,
+  unitPrice: 0,
+});
+
+const toman = (value: number) => `${e2p(formatNumber(value))} تومان`;
+
+const RemoveContext = createContext<(index: number) => void>(() => {});
+
+const noop = () => {};
+
+/** EditableTable reads rows from ListContainer; feed it the local form rows instead of a URL. */
+const LocalList = ({
+  items,
+  children,
+}: {
+  items: unknown[];
+  children: ReactNode;
+}) => {
+  const value = useMemo<IListContextValue>(
+    () => ({
+      data: { data: { items } },
+      isLoading: false,
+      isError: false,
+      hasPagination: false,
+      hasFilter: false,
+      pageNumber: 1,
+      pageSize: items.length || 1,
+      filters: {},
+      sortAscending: true,
+      refetch: noop,
+      setPageNumber: noop,
+      setPageSize: noop,
+      setFilters: noop,
+      setSorting: noop,
+      setUrl: noop,
+      setQueryKey: noop,
+      setSource: noop,
+      resetUrl: noop,
+      resetQueryKey: noop,
+      resetSource: noop,
+      resetFilters: noop,
+    }),
+    [items],
+  );
+  return (
+    <ListContainerContext.Provider value={value}>
+      {children}
+    </ListContainerContext.Provider>
+  );
+};
+
+const useRowFields = (index: number) => {
+  const { control } = useFormContext<ItemsForm>();
+  const row = useWatch({ control, name: `items.${index}` });
+  const remove = useContext(RemoveContext);
+  const count = row?.count ?? 0;
+  const unitPrice = row?.unitPrice ?? 0;
+
+  const field = (id: string): ReactNode => {
+    switch (id) {
+      case "productType":
+        return (
+          <Controller
+            control={control}
+            name={`items.${index}.productType`}
+            render={({ field: f }) => (
+              <Combobox
+                items={PRODUCT_TYPES}
+                value={f.value}
+                onChange={f.onChange}
+                placeholder="انتخاب کنید"
+                aria-label="نوع محصول"
+                hasClear={false}
+              />
+            )}
+          />
+        );
+      case "product":
+        return (
+          <Controller
+            control={control}
+            name={`items.${index}.product`}
+            render={({ field: f }) => (
+              <Combobox
+                items={PRODUCT_OPTIONS}
+                value={f.value}
+                onChange={f.onChange}
+                placeholder="انتخاب کنید"
+                aria-label="نام محصول"
+                hasClear={false}
+              />
+            )}
+          />
+        );
+      case "count":
+        return (
+          <Controller
+            control={control}
+            name={`items.${index}.count`}
+            render={({ field: f }) => (
+              <StepperInput
+                value={f.value}
+                onChange={(v) => f.onChange(v ?? 1)}
+                min={1}
+                // className="w-[112px]"
+                label=""
+                placeholder="تعداد"
+              />
+            )}
+          />
+        );
+      case "unitPrice":
+        return (
+          <span className="body-base text-font-brand whitespace-nowrap">
+            {toman(unitPrice)}
+          </span>
+        );
+      case "total":
+        return (
+          <span className="body-base text-font-brand whitespace-nowrap">
+            {e2p(formatNumber(count * unitPrice))}
+          </span>
+        );
+      case "actions":
+        return (
+          <Button
+            color="error"
+            variant="outlined"
+            size="sm"
+            className="border-border-errorSubtle size-8"
+            iconOnly
+            aria-label="حذف ردیف"
+            onPress={() => remove(index)}
+          >
+            <IconClose />
+          </Button>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return { field, count, unitPrice };
+};
+
+const columns: ShellColumn<PerformaInvoiceItem>[] = [
+  { id: "productType", title: "نوع محصول", headerClassName: "w-[22%]" },
+  { id: "product", title: "نام محصول", headerClassName: "w-[22%]" },
+  { id: "count", title: "تعداد", headerClassName: "w-[15%]" },
+  { id: "unitPrice", title: "مبلغ واحد", headerClassName: "w-[18%]" },
+  { id: "total", title: "مجموع مبلغ" },
+  { id: "actions", title: "", headerClassName: "w-[72px]" },
+].map((col) => ({
+  ...col,
+  headerClassName: cn("text-start", col.headerClassName),
+  headerInnerClassName: "border-none px-12x",
+  cellInnerClassName: "border-none p-12x!",
+}));
+
+const ItemRow = ({ rowIndex, row }: EditRowFormProps<PerformaInvoiceItem>) => {
+  const { field } = useRowFields(rowIndex);
+  return (
+    <TableGridRow id={row.key} className="hover:bg-transparent">
+      {columns.map((col, i) => (
+        <TableGridCell
+          key={col.id}
+          column={col}
+          columnIndex={i}
+          totalColumns={columns.length}
+        >
+          {field(col.id)}
+        </TableGridCell>
+      ))}
+    </TableGridRow>
+  );
+};
+
+const MobileLabel = ({ children }: { children: ReactNode }) => (
+  <span className="body-base text-font-default">{children}</span>
+);
+
+const ItemCard = ({ index }: { item: PerformaInvoiceItem; index: number }) => {
+  const { field } = useRowFields(index);
+  return (
+    <div className="border-border-subtle rounded-8r divide-border-subtle flex flex-col divide-y overflow-hidden border">
+      <div className="bg-surface-default p-12x gap-8x flex flex-col">
+        <MobileLabel>نوع محصول</MobileLabel>
+        <div className="gap-8x flex items-center">
+          <div className="min-w-0 flex-1">{field("productType")}</div>
+          {field("actions")}
+        </div>
+      </div>
+      <div className="bg-surface-defaultWhite p-12x gap-12x flex flex-col">
+        <div className="gap-8x flex flex-col">
+          <MobileLabel>نام محصول</MobileLabel>
+          {field("product")}
+        </div>
+        <div className="gap-8x flex items-start justify-between">
+          <div className="gap-8x flex w-1/2 flex-col">
+            <MobileLabel>تعداد</MobileLabel>
+            {field("count")}
+          </div>
+          <div className="gap-8x flex shrink-0 flex-col whitespace-nowrap">
+            <MobileLabel>مبلغ واحد</MobileLabel>
+            {field("unitPrice")}
+          </div>
+        </div>
+      </div>
+      <div className="bg-surface-defaultWhite p-12x gap-8x flex flex-col">
+        <MobileLabel>مبلغ کل</MobileLabel>
+        {field("total")}
+      </div>
+    </div>
+  );
+};
+const EmptyItems = () => (
+  <EmptyStateDefault
+    layout="inline"
+    title="هنوز قلمی به پیش‌فاکتور اضافه نشده است."
+    description="با «افزودن ملزومات - خدمات» یا «قیمت‌گذاری محصول» اقلام را اضافه کنید."
+    className="p-16x"
+  />
+);
+
+/** reserved for the existing "قیمت‌گذاری محصول" button — passed through untouched */
+const PerformaInvoiceItemsTable = ({
+  pricingButton,
+}: {
+  pricingButton?: ReactNode;
+}) => {
+  const { control } = useFormContext<ItemsForm>();
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "items",
+    keyName: "key",
+  });
+
+  return (
+    <RemoveContext.Provider value={remove}>
+      <LocalList items={fields}>
+        <EditableTableResponsive<PerformaInvoiceItem>
+          columns={columns}
+          rowKey="key"
+          mode="inline-all"
+          totalItemsKey=""
+          EditRowForm={ItemRow}
+          MobileCard={ItemCard}
+          onConfirmEdit={async () => {}}
+          renderEmptyState={() => <EmptyItems />}
+          className="border-border-subtle md:rounded-8r md:overflow-hidden md:border"
+        />
+      </LocalList>
+      <div className="gap-8x flex flex-col justify-between sm:flex-row">
+        <Button
+          color="ghost"
+          variant="outlined"
+          iconLeft={<IconAdd />}
+          className="w-full sm:w-auto"
+          onPress={() => append(createItem())}
+        >
+          افزودن ملزومات - خدمات
+        </Button>
+        {pricingButton}
+      </div>
+    </RemoveContext.Provider>
+  );
+};
+
+export default PerformaInvoiceItemsTable;
