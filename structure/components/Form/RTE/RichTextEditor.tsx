@@ -23,6 +23,7 @@ import {
     PREVIEW_FONT_STYLE_ID,
 } from "st/constants/RTE";
 import Button from "st/components/Button";
+import { useTheme } from "st/hooks/useTheme";
 
 export interface EditorStyles {
     container?: React.CSSProperties;
@@ -192,6 +193,7 @@ function RichTextEditor<T extends FieldValues>({
 }: RichTextEditorProps<T>) {
     const resolvedStyles = styles ?? EMPTY_STYLES;
     const resolvedCustomConfig = customConfig ?? EMPTY_CUSTOM_CONFIG;
+    const appTheme = useTheme();
 
     const [isClient, setIsClient] = useState(false);
     const previewButtonRootsRef = useRef<PreviewButtonEntry[]>([]);
@@ -352,7 +354,10 @@ function RichTextEditor<T extends FieldValues>({
                     } as ConfigType["i18n"]),
             height:
                 resolvedStyles.height ?? merged.height ?? DEFAULT_RTE_CONFIG.height,
-            theme: resolvedStyles.theme ?? merged.theme ?? DEFAULT_RTE_CONFIG.theme,
+            theme:
+                resolvedStyles.theme ??
+                resolvedCustomConfig.theme ??
+                (appTheme === "dark" ? "dark" : DEFAULT_RTE_CONFIG.theme),
             toolbarButtonSize:
                 resolvedStyles.buttonSize ??
                 merged.toolbarButtonSize ??
@@ -364,11 +369,11 @@ function RichTextEditor<T extends FieldValues>({
                 fontSize: resolvedStyles.fontSize ?? baseStyle.fontSize,
             },
         };
-    }, [resolvedCustomConfig, resolvedStyles]);
+    }, [appTheme, resolvedCustomConfig, resolvedStyles]);
 
     const containerStyle: React.CSSProperties = {
         borderRadius: "0.5rem",
-        border: `1px solid ${resolvedStyles.borderColor ?? "#d1d5db"}`,
+        border: `1px solid ${resolvedStyles.borderColor ?? "var(--color-border-default)"}`,
         boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
         transition: "border-color 0.2s, box-shadow 0.2s",
         ...resolvedStyles.container,

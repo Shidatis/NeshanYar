@@ -1,8 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./brands.css";
+@import "./theme-dark.css" layer(theme-dark);
 @plugin "tailwindcss-react-aria-components";
 @source "./lab*.{js,ts,jsx,tsx}";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @layer base {
   html {
@@ -382,20 +385,19 @@
   --radius-28r: 1.75rem;
   --radius-32r: 2rem;
 
-  /* shadows */
-  --shadow-xs: 0 1px 3px rgb(178 178 178 / 0.25);
-  --shadow-sm: 0 2px 6px rgb(178 178 178 / 0.3);
-  --shadow-md: 0 4px 12px rgb(178 178 178 / 0.35);
-  --shadow-lg: 0 8px 24px rgb(178 178 178 / 0.35);
-  --shadow-xl: 0 16px 48px rgb(178 178 178 / 0.35);
-  --show-modal: 0 0 48px rgb(77 77 77 / 0.2);
-  --shadow-cDefault: 0 4px 32px rgb(128 128 128 / 0.2);
-  --shadow-cHover: 2 4px 32px rgb(102 102 102 / 0.15);
-  --shadow-cHover: 2 4px 32px rgb(102 102 102 / 0.15);
-  --shadow-bDefault1: 0 2px 4px 16px rgba(204, 204, 204, 0.20);
-  --shadow-bDefault2: 0 0 16px -1px rgba(191, 191, 191, 0.20);
-  --shadow-bHover1: 0 0 32px rgba(178, 178, 178, 0.20);
-  --shadow-bHover2: 6px 6px 16px -1px rgba(153, 153, 153, 0.20);
+  /* shadows — --shadow-rgb is only set by the dark theme; light keeps the fallbacks */
+  --shadow-xs: 0 1px 3px rgb(var(--shadow-rgb, 178 178 178) / 0.25);
+  --shadow-sm: 0 2px 6px rgb(var(--shadow-rgb, 178 178 178) / 0.3);
+  --shadow-md: 0 4px 12px rgb(var(--shadow-rgb, 178 178 178) / 0.35);
+  --shadow-lg: 0 8px 24px rgb(var(--shadow-rgb, 178 178 178) / 0.35);
+  --shadow-xl: 0 16px 48px rgb(var(--shadow-rgb, 178 178 178) / 0.35);
+  --show-modal: 0 0 48px rgb(var(--shadow-rgb, 77 77 77) / 0.2);
+  --shadow-cDefault: 0 4px 32px rgb(var(--shadow-rgb, 128 128 128) / 0.2);
+  --shadow-cHover: 2 4px 32px rgb(var(--shadow-rgb, 102 102 102) / 0.15);
+  --shadow-bDefault1: 0 2px 4px 16px rgb(var(--shadow-rgb, 204 204 204) / 0.2);
+  --shadow-bDefault2: 0 0 16px -1px rgb(var(--shadow-rgb, 191 191 191) / 0.2);
+  --shadow-bHover1: 0 0 32px rgb(var(--shadow-rgb, 178 178 178) / 0.2);
+  --shadow-bHover2: 6px 6px 16px -1px rgb(var(--shadow-rgb, 153 153 153) / 0.2);
   --shadow-bFocus: 0 0 2px 2px #000000;
   --shadow-focus-primary: 0 0 2px 2px var(--primary-100);
   --shadow-focus-secondary: 0 0 2px 2px var(--secondary-100);

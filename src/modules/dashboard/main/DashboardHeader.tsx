@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import Button from "st/components/Button";
 import BrandSwitcher from "st/components/BrandSwitcher";
+import ThemeSwitcher from "st/components/ThemeSwitcher";
 import { IconBell } from "icons";
 import NotificationsPanel from "@/modules/dashboard/notifications/NotificationsPanel";
 import { useModalRef } from "st/hooks/ModalRef";
@@ -82,6 +83,7 @@ const DashboardHeader = () => {
         </div>
 
         <div className="gap-8x flex shrink-0 items-center md:hidden">
+          <ThemeSwitcher />
           {notificationButton}
           <HamburgerMenu />
         </div>
@@ -92,6 +94,7 @@ const DashboardHeader = () => {
 
         <div className="gap-8x hidden md:col-start-2 md:row-start-2 md:flex md:items-center md:justify-end xl:justify-start">
           <AccountMenu />
+          <ThemeSwitcher />
           {notificationButton}
         </div>
       </header>
