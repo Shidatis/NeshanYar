@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./brands.css";
-@import "./theme-dark.css" layer(theme-dark);
+@import "./theme-dark.css";
 @plugin "tailwindcss-react-aria-components";
 @source "./lab*.{js,ts,jsx,tsx}";
 
@@ -795,7 +795,7 @@
 }
 
 .spinner-line {
-  fill: #000;
+  fill: var(--color-font-default);
   opacity: 0.15;
   animation: spinner-fade 1s linear infinite;
 }

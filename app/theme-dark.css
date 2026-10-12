@@ -114,50 +114,20 @@ html[data-theme="dark"] {
   --color-action-disabled: var(--color-surface-strong);
 }
 
-html[data-theme="dark"] .spinner-line {
-  fill: #fff;
-}
-
-/* react-multi-date-picker ships light-only styles */
-html[data-theme="dark"] .custom-calendar.rmdp-wrapper,
-html[data-theme="dark"] .custom-calendar .rmdp-wrapper {
-  background-color: var(--color-surface-default);
-  color: var(--color-font-default);
-}
-
-html[data-theme="dark"] .custom-calendar .rmdp-day,
-html[data-theme="dark"] .custom-calendar .rmdp-week-day,
-html[data-theme="dark"] .custom-calendar .rmdp-header-values {
-  color: var(--color-font-default) !important;
-}
-
-html[data-theme="dark"] .custom-calendar .rmdp-day .sd,
-html[data-theme="dark"] .custom-calendar .rmdp-day.rmdp-today span {
-  background-color: var(--color-surface-subtle) !important;
-  color: var(--color-font-default) !important;
-}
-
-html[data-theme="dark"] .custom-calendar .rmdp-week>*:last-child .sd {
-  background-color: var(--color-surface-brandSubtle) !important;
-  color: var(--color-font-brand) !important;
-}
-
-html[data-theme="dark"] .custom-calendar .rmdp-day.rmdp-today .sd {
-  border-color: var(--color-border-brand);
-}
-
-html[data-theme="dark"] .custom-calendar .rmdp-day.rmdp-range .sd,
-html[data-theme="dark"] .custom-calendar .rmdp-day.rmdp-in-range .sd,
-html[data-theme="dark"] .custom-calendar .rmdp-day.rmdp-selected .sd {
-  background-color: var(--color-primary-500) !important;
-  color: var(--color-font-inverse) !important;
-}
-
-html[data-theme="dark"] .custom-calendar .rmdp-arrow {
-  border-color: var(--color-font-default) !important;
-}
-
-html[data-theme="dark"] .custom-calendar .rmdp-day.rmdp-disabled .sd,
-html[data-theme="dark"] .custom-calendar .rmdp-day.rmdp-deactive .sd {
-  color: var(--color-content-disabled) !important;
+/* react-multi-date-picker: datepicker.css reads these variables */
+html[data-theme="dark"] .custom-calendar {
+  --dp-surface: var(--color-surface-default);
+  --dp-shadow: rgb(0 0 0 / 0.5);
+  --dp-heading: var(--color-font-default);
+  --dp-text: var(--color-font-default);
+  --dp-day-bg: var(--color-surface-subtle);
+  --dp-disabled-text: var(--color-content-disabled);
+  --dp-accent: var(--color-font-brand);
+  --dp-weekend-bg: var(--color-surface-brandSubtle);
+  --dp-selected-bg: var(--color-primary-500);
+  --dp-selected-text: var(--color-font-inverse);
+  --dp-hover-bg: var(--color-surface-brandMuted);
+  --dp-hover-text: var(--color-font-default);
+  --dp-arrow: var(--color-font-default);
+  --dp-arrow-hover-bg: var(--color-primary-500);
 }
