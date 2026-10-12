@@ -10,7 +10,7 @@ const tagStyle = tv({
   variants: {
     selected: {
       true: "",
-      false: " border border-white",
+      false: " border border-surface-defaultWhite",
     },
     color: {
       primary: "",
@@ -86,7 +86,7 @@ const tagStyle = tv({
       color: "secondary",
       variant: "outline",
       className:
-        "bg-surface-secondarySubtle border-border-default text-secondary-400 hover:text-font-default hover:border-neutral-300",
+        "bg-surface-secondarySubtle border-border-default text-secondary-400 hover:text-font-default hover:border-surface-strong",
     },
     {
       selected: true,

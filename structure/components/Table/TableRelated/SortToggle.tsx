@@ -52,10 +52,10 @@ const SORT_LABELS: Record<SortOption, string> = {
 const sortToggleStyles = tv({
   base: [
     "inline-flex items-center gap-8x p-8x rounded-8r border border-solid",
-    "bg-white cursor-pointer select-none whitespace-nowrap outline-none",
+    "bg-surface-defaultWhite cursor-pointer select-none whitespace-nowrap outline-none",
     "transition-all duration-200 ease-in-out",
     "text-font-neutral border-border-subtle",
-    "hover:border-neutral-900 hover:text-font-default",
+    "hover:border-font-default hover:text-font-default",
     "disabled:cursor-not-allowed disabled:opacity-20 disabled:hover:border-border-subtle disabled:hover:text-font-neutral",
   ],
   variants: {

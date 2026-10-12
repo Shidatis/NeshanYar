@@ -8,7 +8,7 @@ import { IconAltArrowDown } from "icons";
 export const accordionVariants = tv({
   slots: {
     root: [
-      "group rounded-16r border border-border-subtle bg-white ",
+      "group rounded-16r border border-border-subtle bg-surface-defaultWhite ",
       "flex flex-col gap-4x overflow-hidden transition-all",
       "p-4x",
     ],

@@ -20,12 +20,12 @@ export default async function RootLayout({
   return (
     <html
       lang="fa"
-      className={`h-full antialiased ${iransans.variable} ${shabnam.variable}`}
+      className={`bg-surface-defaultWhite h-full antialiased ${iransans.variable} ${shabnam.variable}`}
       dir="rtl"
       data-brand={brand}
       suppressHydrationWarning
     >
-      <body className="text-font-default flex min-h-full max-w-[1920px] flex-col">
+      <body className="bg-surface-defaultWhite text-font-default flex min-h-full max-w-[1920px] flex-col">
         <Providers>{children}</Providers>
       </body>
     </html>

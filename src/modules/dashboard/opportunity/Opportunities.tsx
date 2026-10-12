@@ -116,7 +116,7 @@ const Opportunities = () => {
 
   return (
     <>
-      <div className="gap-8x p-16x sticky top-0 z-10 flex flex-col bg-white shadow sm:hidden">
+      <div className="gap-8x p-16x sticky top-0 z-10 flex flex-col bg-surface-defaultWhite shadow sm:hidden">
         <div className="gap-8x flex ">
           <Button
             variant="outlined"

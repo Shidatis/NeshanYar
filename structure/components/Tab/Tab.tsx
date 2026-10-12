@@ -15,7 +15,7 @@ const tabVariants = tv({
   variants: {
     variant: {
       underlined:
-        "border-b-2 border-border-subtle text-font-neutral transition-[border-color,color] duration-300 hover:border-black hover:text-font-default data-[selected=true]:border-border-brand data-[selected=true]:text-font-brand",
+        "border-b-2 border-border-subtle text-font-neutral transition-[border-color,color] duration-300 hover:border-font-default hover:text-font-default data-[selected=true]:border-border-brand data-[selected=true]:text-font-brand",
       filled:
         "text-font-default hover:bg-surface-brandMuted data-[selected=true]:bg-primary-500 data-[selected=true]:text-white",
       outlined:
@@ -23,7 +23,7 @@ const tabVariants = tv({
       segmented:
         "border border-transparent text-font-default transition-[background-color,border-color,color,box-shadow] duration-300 data-[selected=true]:border-border-brand data-[selected=true]:bg-surface-brandMuted data-[selected=true]:shadow-sm",
       underlineBar:
-        "rounded-none border-b border-border-subtle body-base text-neutral-400 px-8x pt-8x pb-12x whitespace-nowrap transition-colors duration-300 hover:text-font-default data-[selected=true]:text-primary-600",
+        "rounded-none border-b border-border-subtle body-base text-neutral-400 px-8x pt-8x pb-12x whitespace-nowrap transition-colors duration-300 hover:text-font-default data-[selected=true]:text-primary-600 dark:data-[selected=true]:text-font-brand",
     },
     shape: {
       rounded: "rounded-full",

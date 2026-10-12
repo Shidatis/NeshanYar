@@ -380,7 +380,7 @@ function RichTextEditor<T extends FieldValues>({
     };
 
     if (!isClient) {
-        return <div className="h-[400px] animate-pulse rounded-lg bg-gray-50" />;
+        return <div className="h-[400px] animate-pulse rounded-lg bg-surface-default" />;
     }
 
     const stringValue = typeof value === "string" ? value : "";

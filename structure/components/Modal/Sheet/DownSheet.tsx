@@ -51,7 +51,7 @@ function SheetModal({
         className={cn(dialogStyles(), dialogClassName)}
         aria-label={modalName}
       >
-        <div className="h-2x rounded-8 w-37.5 self-center bg-neutral-300" />
+        <div className="h-2x rounded-8 w-37.5 self-center bg-surface-strong" />
         {children}
       </Dialog>
     </Modal>

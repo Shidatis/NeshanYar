@@ -118,7 +118,7 @@ const buttonVariants = tv({
       variant: "admin",
       color: "ghost",
       className:
-        "bg-surface-subtle text-font-neutral border border-0 hover:bg-neutral-200 pressed:bg-surface-default0 pressed:text-white",
+        "bg-surface-subtle text-font-neutral border border-0 hover:bg-surface-muted pressed:bg-surface-default0 pressed:text-white",
     },
     
     {

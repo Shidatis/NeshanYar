@@ -168,10 +168,10 @@ const FilterDropDown: React.FC<Props> = ({
         onClick={() => state.toggle()}
         className={cn(
           "gap-8x p-4x rounded-8r flex h-11 w-full cursor-pointer items-center select-none",
-          "body-base  border-primary-100 border transition-all duration-200",
+          "body-base  border-surface-brandMuted border transition-all duration-200",
           "whitespace-nowrap",
           isActive ? "text-font-brand" : "text-font-default",
-          state.isOpen && !fromTableHeader ? "bg-white" : "bg-white",
+          "bg-surface-defaultWhite",
           fromTableHeader
             ? state.isOpen
               ? "bg-primary-soft"
