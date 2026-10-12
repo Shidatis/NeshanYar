@@ -522,7 +522,7 @@ const BoardDemoView = ({
                 size={20}
                 className="[&_.spinner-line]:fill-primary-500!"
               />
-              <p className="body-xs text-secondary-600">در حال ذخیره…</p>
+              <p className="body-xs text-font-secondary">در حال ذخیره…</p>
             </div>
           </div>
         )}

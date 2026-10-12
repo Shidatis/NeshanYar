@@ -169,7 +169,7 @@ const SearchSelect: React.FC<SearchSelectProps> = ({
             const selectedData = data.find((it) => it.id === key);
             onSelectChange(selectedData);
           }}
-          className="border-primary-100 rounded-b-4 max-h-56 overflow-y-auto border"
+          className="border-surface-brandMuted rounded-b-4 max-h-56 overflow-y-auto border"
         >
           {!isLoading &&
             !isError &&
@@ -182,7 +182,7 @@ const SearchSelect: React.FC<SearchSelectProps> = ({
                 className={({ isSelected }) =>
                   cn(
                     "body-base flex h-11 cursor-pointer items-center justify-center border border-transparent transition-all ease-in-out",
-                    "border-b-border-light hover:bg-primary-100",
+                    "border-b-border-light hover:bg-surface-brandMuted",
                     isSelected ? "bg-primary-500 text-white!" : "",
                   )
                 }

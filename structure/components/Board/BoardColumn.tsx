@@ -96,7 +96,7 @@ export default function BoardColumn<T extends BoardItemBase>({
         >
           <div className="gap-8x flex min-w-0 flex-row items-center">
             {index != null ? (
-              <span className="border-border-brand bg-primary-50 text-font-brand rounded-6r inline-flex size-8 shrink-0 items-center justify-center border text-sm font-medium">
+              <span className="border-border-brand bg-surface-brandSubtle text-font-brand rounded-6r inline-flex size-8 shrink-0 items-center justify-center border text-sm font-medium">
                 {index}
               </span>
             ) : null}

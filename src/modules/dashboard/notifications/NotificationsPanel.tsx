@@ -77,7 +77,7 @@ const NotificationRow = ({
           <p className="body-xs text-font-neutral">{item.body}</p>
         )}
         <div className="gap-8x flex items-center">
-          <span className="border-border-brand text-font-brand rounded-6r px-8x py-4x body-xs border bg-white">
+          <span className="border-border-brand text-font-brand rounded-6r px-8x py-4x body-xs border bg-surface-defaultWhite">
             {CATEGORY_LABEL[item.category] ?? item.category}
           </span>
           <span className="body-xs text-font-neutral">
