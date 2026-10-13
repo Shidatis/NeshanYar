@@ -1,15 +1,26 @@
 "use client";
 import DashboardCard from "@/components/DashboardCard";
+import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
 import AddSaleChanceModal from "@/components/modals/AddSaleChanceModal";
+import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
 import { IconAdd, IconPlay, IconWalletMoney } from "icons";
 import Button from "st/components/Button";
 import { useModalRef } from "st/hooks/ModalRef";
+import { useUserProgress } from "st/store/user";
 import { cn } from "st/utils/utils";
 
 const QuickAccess = () => {
-  const createCustomerTutorialRef = useModalRef();
+  const customerRef = useModalRef();
+  const customerTutorialRef = useModalRef();
   const saleChanceRef = useModalRef();
+  const saleChanceTutorialRef = useModalRef();
+  const { hasCustomer, hasSalesOpportunity } = useUserProgress();
+
+  const openAddCustomer = () =>
+    (hasCustomer ? customerRef : customerTutorialRef).current.open();
+  const openAddSaleChance = () =>
+    (hasSalesOpportunity ? saleChanceRef : saleChanceTutorialRef).current.open();
 
   return (
     <div className="gap-8x lg:gap-16x p-24x col-span-2 flex flex-col md:p-0 lg:col-span-1 lg:h-full">
@@ -34,7 +45,7 @@ const QuickAccess = () => {
               className="flex-1"
               color="primary"
               iconLeft={<IconAdd className="shrink-0" />}
-              onPress={() => createCustomerTutorialRef.current.open()}
+              onPress={openAddCustomer}
             >
               افزودن مشتری جدید
             </Button>
@@ -43,7 +54,7 @@ const QuickAccess = () => {
               variant="outlined"
               color="primary"
               iconLeft={<IconAdd className="shrink-0" />}
-              onPress={() => saleChanceRef.current.open()}
+              onPress={openAddSaleChance}
             >
               فرصت فروش
             </Button>
@@ -80,7 +91,7 @@ const QuickAccess = () => {
           <Button
             className="px-8x w-full"
             color="primary"
-            onPress={() => createCustomerTutorialRef.current.open()}
+            onPress={openAddCustomer}
           >
             افزودن مشتری جدید
           </Button>
@@ -88,7 +99,7 @@ const QuickAccess = () => {
             className="px-8x w-full"
             variant="outlined"
             color="primary"
-            onPress={() => saleChanceRef.current.open()}
+            onPress={openAddSaleChance}
           >
             فرصت فروش
           </Button>
@@ -107,8 +118,10 @@ const QuickAccess = () => {
           </Button>
         </div>
       </DashboardCard>
-      <AddCustomerTutorialModal ref={createCustomerTutorialRef} />
+      <AddCustomerModal ref={customerRef} />
+      <AddCustomerTutorialModal ref={customerTutorialRef} />
       <AddSaleChanceModal ref={saleChanceRef} />
+      <AddSaleChanceTutorialModal ref={saleChanceTutorialRef} />
     </div>
   );
 };

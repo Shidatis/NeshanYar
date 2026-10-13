@@ -22,6 +22,18 @@ export interface ActiveWorkspace {
   role: WorkspaceRole;
 }
 
+export interface UserProgress {
+  hasCustomer: boolean;
+  hasSalesOpportunity: boolean;
+}
+
+export type UserProgressKey = keyof UserProgress;
+
+const EMPTY_PROGRESS: UserProgress = {
+  hasCustomer: false,
+  hasSalesOpportunity: false,
+};
+
 export interface User {
   id: string;
   role: WorkspaceRole | "USER";
@@ -30,6 +42,7 @@ export interface User {
   companyName: string;
   activeWorkspace: ActiveWorkspace | null;
   needsWorkspaceSelection: boolean;
+  progress: UserProgress;
 }
 
 export interface AuthUserDto {
@@ -39,6 +52,7 @@ export interface AuthUserDto {
   companyName?: string;
   activeWorkspace: ActiveWorkspace | null;
   needsWorkspaceSelection: boolean;
+  progress?: Partial<UserProgress> | null;
 }
 
 export type AuthApiResponse = {
@@ -77,6 +91,7 @@ interface UserState {
   setAuth: (payload: AuthPayload) => void;
   clearUser: () => void;
   setAuthStatus: (status: AuthStatus) => void;
+  markProgress: (key: UserProgressKey) => void;
 }
 
 export const useUserStore = create<UserState>((set) => ({
@@ -131,7 +146,22 @@ export const useUserStore = create<UserState>((set) => ({
     set({
       authStatus,
     }),
+
+  markProgress: (key) =>
+    set((state) =>
+      !state.user || state.user.progress[key]
+        ? state
+        : {
+            user: {
+              ...state.user,
+              progress: { ...state.user.progress, [key]: true },
+            },
+          },
+    ),
 }));
+
+export const useUserProgress = () =>
+  useUserStore((state) => state.user?.progress ?? EMPTY_PROGRESS);
 
 export const hydrateTokensFromStorage = () => {
   if (AUTH_CONFIG.mode !== "bearer") return null;
@@ -157,12 +187,18 @@ function toUser(dto: AuthUserDto): User {
     companyName: dto.companyName || activeWorkspace?.name || "",
     activeWorkspace,
     needsWorkspaceSelection: dto.needsWorkspaceSelection ?? false,
+    progress: {
+      hasCustomer: dto.progress?.hasCustomer ?? false,
+      hasSalesOpportunity: dto.progress?.hasSalesOpportunity ?? false,
+    },
   };
 }
 
 function readAuthPayload(payload: AuthApiResponse): AuthPayload | null {
   const source = payload.data ?? payload;
-  const dto = source.user ?? ("id" in source && source.id ? (source as AuthUserDto) : null);
+  const dto =
+    source.user ??
+    ("id" in source && source.id ? (source as AuthUserDto) : null);
   if (!dto?.id) return null;
 
   return {

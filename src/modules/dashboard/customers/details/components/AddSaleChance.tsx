@@ -6,25 +6,21 @@ import { IconAdd } from "icons";
 import Button from "st/components/Button";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useMediaQuery } from "st/hooks/useMediaQuery";
+import { useUserProgress } from "st/store/user";
 
 type Props = {
   customerId?: string;
   customerName?: string;
-  isFirstOpportunity?: boolean;
 };
 
-const AddSaleChance = ({ customerId, customerName, isFirstOpportunity = false }: Props) => {
+const AddSaleChance = ({ customerId, customerName }: Props) => {
   const isMobile = useMediaQuery("(max-width: 480px)");
   const formRef = useModalRef();
   const tutorialRef = useModalRef();
+  const { hasSalesOpportunity } = useUserProgress();
 
-  const handleOpen = () => {
-    if (isFirstOpportunity) {
-      tutorialRef.current.open();
-      return;
-    }
-    formRef.current.open();
-  };
+  const handleOpen = () =>
+    (hasSalesOpportunity ? formRef : tutorialRef).current.open();
 
   return (
     <>

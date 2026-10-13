@@ -4,6 +4,7 @@ import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import { GetApi, SendApi } from "st/constants/api";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { useDownloadFile } from "st/hooks/useDownloadFile";
+import { useUserStore } from "st/store/user";
 import {
   unwrapSalesOpDetail,
   unwrapSalesOpList,
@@ -14,6 +15,7 @@ import {
   type SalesOpListResponse,
   type SalesOpDesignsByCustomerResponse,
 } from "./opportunity.types";
+import { SALES_OP_CHECKLIST_KEY } from "./useOpportunityChecklist";
 import { Key } from "react-stately";
 
 type SalesOpListParams = {
@@ -218,9 +220,15 @@ export function useImportSalesOp({
   return useApiMutation<unknown, ImportSalesOpBody>({
     url: SendApi.salesOpImport,
     method: "POST",
-    invalidateQueries: SALES_OP_MUTATION_INVALIDATE_KEYS,
+    invalidateQueries: [
+      ...SALES_OP_MUTATION_INVALIDATE_KEYS,
+      SALES_OP_CHECKLIST_KEY,
+    ],
     successMessage: "فرصت‌های فروش با موفقیت بارگذاری شدند",
-    onSuccess,
+    onSuccess: () => {
+      useUserStore.getState().markProgress("hasSalesOpportunity");
+      onSuccess?.();
+    },
   });
 }
 

@@ -8,6 +8,7 @@ export type SetupChecklistItem = {
   id: string;
   label: string;
   completed?: boolean;
+  actionable?: boolean;
 };
 
 export interface SetupChecklistProps {
@@ -15,7 +16,7 @@ export interface SetupChecklistProps {
   items: SetupChecklistItem[];
   closeLabel?: string;
   onClose?: () => void;
-  onToggleItem?: (id: string) => void;
+  onItemPress?: (id: string) => void;
   className?: string;
 }
 
@@ -36,7 +37,7 @@ const SetupChecklist = ({
   items,
   closeLabel = "بستن چک‌لیست",
   onClose,
-  onToggleItem,
+  onItemPress,
   className,
 }: SetupChecklistProps) => {
   const completedCount = items.filter((item) => item.completed).length;
@@ -75,7 +76,7 @@ const SetupChecklist = ({
           </>
         );
 
-        if (!onToggleItem) {
+        if (!onItemPress || !item.actionable) {
           return (
             <div key={item.id} className="gap-8x flex w-full items-center">
               {content}
@@ -87,8 +88,7 @@ const SetupChecklist = ({
           <button
             key={item.id}
             type="button"
-            onClick={() => onToggleItem(item.id)}
-            aria-pressed={!!item.completed}
+            onClick={() => onItemPress(item.id)}
             className="gap-8x flex w-full cursor-pointer appearance-none items-center bg-transparent p-0"
           >
             {content}

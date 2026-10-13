@@ -14,6 +14,7 @@ import TextInput from "st/components/Form/TextInput";
 import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useApiMutation } from "st/hooks/useApi";
+import { useUserStore } from "st/store/user";
 import { multiplyValidator } from "st/utils/utils";
 
 type AddCustomerFormContentProps = {
@@ -34,6 +35,7 @@ export function AddCustomerFormContent({
   const { mutate } = useApiMutation({
     url: SendApi.createCustomer,
     onSuccess: () => {
+      useUserStore.getState().markProgress("hasCustomer");
       methods.reset();
       onCancel();
     },

@@ -1,6 +1,7 @@
 "use client";
 
 import AddCustomerModal from "@/components/modals/AddCustomerModal";
+import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
 import ImportCustomersModal from "@/components/modals/ImportCustomersModal";
 import {
   IconAdd,
@@ -11,17 +12,24 @@ import {
 } from "icons";
 import Button from "st/components/Button";
 import { useModalRef } from "st/hooks/ModalRef";
+import { useUserProgress } from "st/store/user";
 import CustomerKpis from "./CustomerKpis";
 import CustomerFilters from "./CustomerFilters";
 import CustomerTable from "./CustomerTable";
 
 const Customers = () => {
   const customerRef = useModalRef();
+  const customerTutorialRef = useModalRef();
   const importRef = useModalRef();
+  const { hasCustomer } = useUserProgress();
+
+  const openAddCustomer = () =>
+    (hasCustomer ? customerRef : customerTutorialRef).current.open();
+
   return (
     <>
       <div className="gap-8x p-16x  bg-surface-defaultWhite sticky top-0 z-10 flex shadow sm:hidden">
-        <Button onPress={() => customerRef.current.open()} className="w-full">
+        <Button onPress={openAddCustomer} className="w-full">
           افزودن مشتری جدید
         </Button>
         <Button variant="outlined" color="primary" className="w-full">
@@ -64,7 +72,7 @@ const Customers = () => {
             </Button>
             <Button
               iconLeft={<IconAdd className="shrink-0" />}
-              onPress={() => customerRef.current.open()}
+              onPress={openAddCustomer}
               className="hidden sm:block"
             >
               افزودن مشتری جدید
@@ -76,6 +84,7 @@ const Customers = () => {
         <CustomerTable />
       </div>
       <AddCustomerModal ref={customerRef} />
+      <AddCustomerTutorialModal ref={customerTutorialRef} />
       <ImportCustomersModal ref={importRef} />
     </>
   );
