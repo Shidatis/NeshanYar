@@ -43,6 +43,10 @@ export const AllTab = {
     label: "جزئیات فرصت فروش",
     link: (id: string | number) => `/dashboard/opportunity/${id}`,
   },
+  pricing: {
+    label: "قیمت‌گذاری",
+    link: "/dashboard/pricing",
+  },
   performaInvoices: {
     label: "پیش‌فاکتورها",
     link: "/dashboard/performa-invoices",
