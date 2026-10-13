@@ -4,9 +4,7 @@ import { isValidElement, ReactNode } from "react";
 import Image from "next/image";
 import { cn } from "st/utils/utils";
 import type { TableEmptyStateConfig } from "./types/Table.types";
-
-export const DEFAULT_TABLE_EMPTY_ILLUSTRATION =
-  "/images/empty-states/empty-pointing.svg";
+import EmptyPointingIllustration from "./EmptyPointingIllustration";
 
 interface ITableIllustratedEmptyProps extends TableEmptyStateConfig {
   className?: string;
@@ -14,16 +12,7 @@ interface ITableIllustratedEmptyProps extends TableEmptyStateConfig {
 
 function renderIllustration(illustration?: string | ReactNode) {
   if (illustration == null) {
-    return (
-      <Image
-        src={DEFAULT_TABLE_EMPTY_ILLUSTRATION}
-        alt=""
-        width={143}
-        height={250}
-        className="h-[250px] w-[143px] shrink-0 object-contain"
-        unoptimized
-      />
-    );
+    return <EmptyPointingIllustration className="h-[250px] w-[143px] shrink-0" />;
   }
 
   if (isValidElement(illustration)) return illustration;

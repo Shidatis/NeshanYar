@@ -30,7 +30,7 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
   ];
 
   return (
-    <div className="border-border-subtle hover:border-border-brandSubtle fast rounded-8r gap-24x p-12x flex flex-col border bg-white ease-in md:flex-row md:items-center">
+    <div className="border-border-subtle hover:border-border-brandSubtle fast rounded-8r gap-24x p-12x flex flex-col border bg-surface-defaultWhite ease-in md:flex-row md:items-center">
       <div className="gap-8x flex min-w-0 flex-col">
         <h6 className="heading-b6">{title}</h6>
 

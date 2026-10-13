@@ -1,5 +1,5 @@
 
-import type { LayerMode } from "@/modules/dashboard/pricing/PricingForm.types";
+import type { LayerMode } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
 // نوع لایه
 export type MaterialLayer = "layer1" | "layer2" | "pvc";

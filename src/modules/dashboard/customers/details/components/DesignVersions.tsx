@@ -3,6 +3,7 @@
 import DesignFollowUpsModal, {
   type DesignFollowUp,
 } from "@/modules/dashboard/customers/details/components/DesignFollowUpsModal";
+import DesignPreviewModal from "@/modules/dashboard/customers/details/components/DesignPreviewModal";
 import UploadDesignModal from "@/modules/dashboard/customers/details/components/UploadDesignModal";
 import { useSalesOpportunityDesignsByCustomer } from "@/modules/dashboard/opportunity/useSalesOpportunities";
 import type { SalesOpDesign } from "@/modules/dashboard/opportunity/opportunity.types";
@@ -41,9 +42,11 @@ const mapSalesOpDesignToDesignVersion = (
 
 const DesignVersionCard = ({
   item,
+  onOpenPreview,
   onOpenFollowUps,
 }: {
   item: DesignVersion;
+  onOpenPreview: (item: DesignVersion) => void;
   onOpenFollowUps: (item: DesignVersion) => void;
 }) => (
   <article className="border-border-subtle bg-surface-defaultWhite gap-8x p-16x rounded-12r flex min-w-0 flex-col border">
@@ -96,7 +99,12 @@ const DesignVersionCard = ({
     </div>
 
     <div className="gap-8x flex w-full items-start">
-      <Button color="ghost" className="flex-1">
+      <Button
+        color="ghost"
+        className="flex-1"
+        isDisabled={!item.imageSrc}
+        onPress={() => onOpenPreview(item)}
+      >
         مشاهده طرح
       </Button>
       <Button
@@ -139,6 +147,15 @@ const DesignVersions = ({
     Record<string, DesignFollowUp[]>
   >({});
   const [activeDesign, setActiveDesign] = useState<DesignVersion | null>(null);
+  const [previewDesign, setPreviewDesign] = useState<DesignVersion | null>(
+    null,
+  );
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+
+  const openPreview = (item: DesignVersion) => {
+    setPreviewDesign(item);
+    setIsPreviewOpen(true);
+  };
 
   // برای حالت مشتری: نمایش loading state
   if (customerId && isLoadingCustomerDesigns) {
@@ -181,6 +198,7 @@ const DesignVersions = ({
             <DesignVersionCard
               key={item.id}
               item={item}
+              onOpenPreview={openPreview}
               onOpenFollowUps={setActiveDesign}
             />
           ))}
@@ -194,6 +212,14 @@ const DesignVersions = ({
           opportunityId={opportunityId}
         />
       )}
+
+      <DesignPreviewModal
+        isOpen={isPreviewOpen}
+        onOpenChange={setIsPreviewOpen}
+        title={previewDesign?.title ?? ""}
+        imageSrc={previewDesign?.imageSrc ?? ""}
+        fileName={previewDesign?.fileName ?? "design.svg"}
+      />
 
       <DesignFollowUpsModal
         isOpen={activeDesign != null}

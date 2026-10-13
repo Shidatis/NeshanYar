@@ -1,0 +1,15 @@
+import PerformaInvoices from "@/modules/dashboard/performaInvoices/list/PerformaInvoices";
+import { ListContainer } from "st/components/ListContainer";
+import { GetApi } from "st/constants/api";
+
+const page = () => {
+  return (
+    <ListContainer url={GetApi.customers.url} queryKey={GetApi.customers.key}>
+      <div className="gap-16x flex flex-col">
+        <PerformaInvoices />
+      </div>
+    </ListContainer>
+  );
+};
+
+export default page;

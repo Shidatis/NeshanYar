@@ -4,9 +4,9 @@
 import { useEffect, useRef } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
-import type { PricingFormValues } from "@/modules/dashboard/pricing/PricingForm.types";
+import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
-import { getMaterialCategoryRule } from "./materialRules";
+import { getMaterialCategoryRule } from "./MaterialRules";
 
 const emptyMaterial = {
   materialName: null,
@@ -72,6 +72,35 @@ const MaterialCategoryReset = () => {
       shouldDirty: true,
       shouldValidate: false,
     });
+    // پاک‌سازی ضخامت چوب
+setValue("modules.material.woodThickness", null, {
+  shouldDirty: true,
+  shouldValidate: false,
+});
+
+// پاک‌سازی پانچ متریال هر دو لایه هنگام تغییر دسته
+for (const layer of ["layer1", "layer2"] as const) {
+  setValue(`modules.material.${layer}.enablePunch`, false, {
+    shouldDirty: true,
+  });
+
+  setValue(`modules.material.${layer}.punchId`, null, {
+    shouldDirty: true,
+  });
+}
+
+// غیرفعال‌کردن پانچ لبه در دسته‌های غیرمجاز
+if (rule?.canEdgePunch === false) {
+  setValue("edge.enablePunch", false, {
+    shouldValidate: false,
+    shouldDirty: false,
+  });
+
+  setValue("edge.punchId", null, {
+    shouldValidate: false,
+    shouldDirty: false,
+  });
+}
   }, [category, getFieldState, setValue]);
 
   return null;

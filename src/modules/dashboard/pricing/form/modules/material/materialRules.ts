@@ -1,4 +1,4 @@
-import type { LayerMode } from "@/modules/dashboard/pricing/PricingForm.types";
+import type { LayerMode } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
 export type MaterialCategoryRule = {
   // حالت اجباری لایه؛ اگر تعریف نشود قابل انتخاب است
@@ -11,6 +11,10 @@ export type MaterialCategoryRule = {
   };
   showLayer1Thickness?:boolean;
   showWoodThickness?:boolean;
+  canMaterialPunch?:boolean;
+  canEdgePunch?:boolean;
+  showLayer2Thickness?: boolean;
+  showEdgeThickness?: boolean;
 };
 
 export const materialCategoryRules: Record<
@@ -23,6 +27,7 @@ export const materialCategoryRules: Record<
     fixedMaterialNames: {
       layer1: "پلکسی",
     },
+    canMaterialPunch: true,
   },
 
   // سوئدی
@@ -31,6 +36,7 @@ export const materialCategoryRules: Record<
     fixedMaterialNames: {
       layer1: "پلکسی",
     },
+    canMaterialPunch: true,
   },
 
   // سوئدی مکس
@@ -39,6 +45,7 @@ export const materialCategoryRules: Record<
     fixedMaterialNames: {
       layer1: "پلکسی",
     },
+    canMaterialPunch: true,
   },
 
   // پلاستیک
@@ -47,6 +54,7 @@ export const materialCategoryRules: Record<
     fixedMaterialNames: {
       layer1: "پلکسی",
     },
+    canMaterialPunch: true,
   },
 
   // استیل ساده
@@ -55,7 +63,8 @@ export const materialCategoryRules: Record<
     fixedMaterialNames: {
       layer1: "استیل",
     },
-    showLayer1Thickness: true,
+    showEdgeThickness: true,
+    canMaterialPunch: true,
   },
 
   // آهن ساده
@@ -64,7 +73,8 @@ export const materialCategoryRules: Record<
     fixedMaterialNames: {
       layer1: "آهن",
     },
-    showLayer1Thickness: true,
+    showEdgeThickness: true,
+    canMaterialPunch: true,
   },
 
   // استیل رینگی
@@ -75,6 +85,8 @@ export const materialCategoryRules: Record<
       layer2: "پلکسی",
     },
     showLayer1Thickness: true,
+    showEdgeThickness: true,
+    canMaterialPunch: true,
   },
 
   // آهن رینگی
@@ -85,6 +97,8 @@ export const materialCategoryRules: Record<
       layer2: "پلکسی",
     },
     showLayer1Thickness: true,
+    showEdgeThickness: true,
+    canMaterialPunch: true,
   },
 
   // وکیوم با رینگ آهن
@@ -96,6 +110,8 @@ export const materialCategoryRules: Record<
     },
     showLayer1Thickness: true,
     showWoodThickness: true,
+    canMaterialPunch:false,
+    showEdgeThickness: true,
   },
 
   // وکیوم با رینگ استیل
@@ -107,10 +123,16 @@ export const materialCategoryRules: Record<
     },
     showLayer1Thickness: true,
     showWoodThickness: true,
+    canMaterialPunch:false,
+    showEdgeThickness: true,
   },
   Cut: {
     defaultLayerMode: "Double",
     fixedMaterialNames: {},
+    canMaterialPunch:false,
+    canEdgePunch:false,
+    showLayer1Thickness: true,
+    showLayer2Thickness: true,
   },
 };
 

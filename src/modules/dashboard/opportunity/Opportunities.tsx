@@ -1,6 +1,8 @@
 "use client";
 
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
+import ImportSaleChancesModal from "@/components/modals/ImportSaleChancesModal";
+import SalesOpportunitiesTourModal from "@/components/modals/SalesOpportunitiesTourModal";
 import BoardDemo from "@/modules/dashboard/components/BoardDemo";
 import SetupChecklist from "@/modules/dashboard/components/SetupChecklist";
 import { AddSaleChanceFormContent } from "@/modules/dashboard/customers/details/components/AddSaleChanceFormContent";
@@ -36,7 +38,6 @@ const CHECKLIST_ITEMS = [
   { id: "pipeline-tour", label: "مشاهده تور آشنایی با پایپ‌لاین" },
 ] as const;
 
-
 const formatPipelineValue = (valueToman?: number | null) =>
   valueToman != null ? formatCompactPrice(valueToman) : undefined;
 
@@ -45,6 +46,8 @@ const Opportunities = () => {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<SalesOpFilterParam>("all");
   const tutorialRef = useModalRef();
+  const importRef = useModalRef();
+  const tourRef = useModalRef();
   const [view, setView] = useState<"board" | "lost">("board");
   const isLostView = view === "lost";
   const {
@@ -93,21 +96,34 @@ const Opportunities = () => {
     setIsFormOpen(true);
   };
 
+  const handleChecklistItem = (id: string) => {
+    if (id === "pipeline-tour") {
+      tourRef.current.open();
+      return;
+    }
+    toggleItem(id);
+  };
+
   const renderChecklist = (className: string) =>
     isChecklistOpen && (
       <SetupChecklist
         className={className}
         items={checklistItems}
         onClose={closeChecklist}
-        onToggleItem={toggleItem}
+        onToggleItem={handleChecklistItem}
       />
     );
 
   return (
     <>
-      <div className="gap-8x p-16x sticky top-0 z-10 flex flex-col bg-white shadow sm:hidden">
+      <div className="gap-8x p-16x sticky top-0 z-10 flex flex-col bg-surface-defaultWhite shadow sm:hidden">
         <div className="gap-8x flex ">
-          <Button variant="outlined" color="primary" className="w-full">
+          <Button
+            variant="outlined"
+            color="primary"
+            className="w-full"
+            onPress={() => importRef.current.open()}
+          >
             بارگذاری فایل اکسل
           </Button>
           <Button className="w-full" onPress={openAddOpportunity}>
@@ -149,19 +165,6 @@ const Opportunities = () => {
 
           {/* دسکتاپ: فقط اکسل + افزودن (و چک‌لیست جدا) در هدر */}
           <div className="gap-8x sm:gap-16x hidden   flex-wrap  items-center sm:flex">
-            <Button
-              iconLeft={<IconImport className="shrink-0" />}
-              variant="outlined"
-              color="primary"
-            >
-              بارگذاری فایل اکسل
-            </Button>
-            <Button
-              iconLeft={<IconAdd className="shrink-0" />}
-              onPress={openAddOpportunity}
-            >
-              افزودن فرصت فروش
-            </Button>
             {!isChecklistOpen && (
               <Button
                 color="ghost"
@@ -171,6 +174,20 @@ const Opportunities = () => {
                 مشاهده چک‌لیست
               </Button>
             )}
+            <Button
+              iconLeft={<IconImport className="shrink-0" />}
+              variant="outlined"
+              color="primary"
+              onPress={() => importRef.current.open()}
+            >
+              بارگذاری فایل اکسل
+            </Button>
+            <Button
+              iconLeft={<IconAdd className="shrink-0" />}
+              onPress={openAddOpportunity}
+            >
+              افزودن فرصت فروش
+            </Button>
           </div>
         </div>
 
@@ -236,6 +253,13 @@ const Opportunities = () => {
       </div>
 
       <AddSaleChanceTutorialModal ref={tutorialRef} />
+      <ImportSaleChancesModal ref={importRef} />
+      <SalesOpportunitiesTourModal
+        ref={tourRef}
+        onFinish={() => {
+          if (!isCompleted("pipeline-tour")) toggleItem("pipeline-tour");
+        }}
+      />
 
       <ResponsiveModal
         isOpen={isFormOpen}

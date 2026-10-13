@@ -1,7 +1,7 @@
 
-import type { PricingFormValues } from "@/modules/dashboard/pricing/PricingForm.types";
+import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
-import { getMaterialCategoryRule } from "./materialRules";
+import { getMaterialCategoryRule } from "./MaterialRules";
 
 type MaterialLayerValues =
   PricingFormValues["modules"]["material"]["layer1"];
@@ -14,6 +14,9 @@ export const getEmptyMaterialLayer = (): MaterialLayerValues => ({
     materialColor: null,
     materialThickness: null,
   },
+  enablePunch: false,
+  punchId: null,
+  khash: null,
 });
 
 // مقادیر اولیه کل ماژول متریال

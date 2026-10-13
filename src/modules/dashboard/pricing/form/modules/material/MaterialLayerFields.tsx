@@ -1,27 +1,30 @@
 
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import RField from "st/components/Form/RField";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
+import Checkbox from "st/components/Form/Checkbox";
 import { validators } from "st/constants/validators";
 
 import type {
   LayerMode,
   PricingFormValues,
-} from "@/modules/dashboard/pricing/PricingForm.types";
+  PunchOption,
+} from "@/modules/dashboard/pricing/form/PricingForm.types";
 
 import type { MaterialLayer } from "./Material.types";
 import { useMaterialOptions } from "./useMaterialOptions";
-import { getMaterialCategoryRule } from "./materialRules";
+import { getMaterialCategoryRule } from "./MaterialRules";
 
 type Props = {
   category: string;
   layer: Exclude<MaterialLayer, "pvc">;
   layerMode: LayerMode;
   fixedMaterialName?: string;
+  punches: PunchOption[];
 };
 
 const toItems = (values: (string | number)[]) =>
@@ -35,29 +38,54 @@ const MaterialLayerFields = ({
   layer,
   layerMode,
   fixedMaterialName,
+  punches,
 }: Props) => {
-  const { control, getValues, setValue } =
-    useFormContext<PricingFormValues>();
+  const {
+    control,
+    getValues,
+    setValue,
+    clearErrors,
+  } = useFormContext<PricingFormValues>();
+
+  // -----------------------------------------
+  // مسیر فیلدها
+  // -----------------------------------------
+
+  const layerPath =
+    `modules.material.${layer}` as const;
 
   const fieldName =
-    `modules.material.${layer}.material` as const;
+    `${layerPath}.material` as const;
 
   const materialNamePath =
     `${fieldName}.materialName` as const;
 
+  const enablePunchPath =
+    `${layerPath}.enablePunch` as const;
+
+  const punchIdPath =
+    `${layerPath}.punchId` as const;
+
   const isLayer2 = layer === "layer2";
-  const layerLabel = isLayer2 ? "لایه دوم" : "لایه اول";
 
-  // قوانین دسته انتخاب‌شده
-  const rule = getMaterialCategoryRule(category);
-
-  // ضخامت فقط برای لایه اول دسته‌های مجاز
-  const showThickness =
-    layer === "layer1" &&
-    Boolean(rule?.showLayer1Thickness);
+  const layerLabel = isLayer2
+    ? "لایه دوم"
+    : "لایه اول";
 
   // -----------------------------------------
-  // مقادیر انتخاب‌شده در فرم
+  // قوانین دسته
+  // -----------------------------------------
+
+  const rule = getMaterialCategoryRule(category);
+
+  const showThickness =
+    (layer === "layer1" &&
+      rule?.showLayer1Thickness === true) ||
+    (layer === "layer2" &&
+      rule?.showLayer2Thickness === true);
+
+  // -----------------------------------------
+  // مقادیر انتخاب‌شده
   // -----------------------------------------
 
   const selection = useWatch({
@@ -65,21 +93,66 @@ const MaterialLayerFields = ({
     name: fieldName,
   });
 
-  const materialName = selection?.materialName ?? null;
-  const brandName = selection?.brandName ?? null;
+  const materialName =
+    selection?.materialName ?? null;
+
+  const brandName =
+    selection?.brandName ?? null;
+
+  const enablePunch = useWatch({
+    control,
+    name: enablePunchPath,
+  });
+
+  const isPunchEnabled = enablePunch === true;
 
   // -----------------------------------------
-  // اعمال جنس ثابت طبق قوانین دسته
+  // فیلتر پانچ بر اساس جنس متریال
+  // -----------------------------------------
+
+  const availablePunches = useMemo(() => {
+    if (!materialName) return [];
+
+    return punches.filter(
+      (punch) =>
+        punch.materialName === materialName
+    );
+  }, [punches, materialName]);
+
+  // امکان پانچ بر اساس دسته و جنس
+  const canMaterialPunch =
+    rule != null &&
+    rule.canMaterialPunch !== false &&
+    availablePunches.length > 0;
+
+  const punchItems = useMemo(
+    () =>
+      availablePunches.map((punch) => ({
+        id: String(punch.id),
+        label: punch.punchTitle,
+      })),
+    [availablePunches]
+  );
+
+  // -----------------------------------------
+  // اعمال جنس ثابت
   // -----------------------------------------
 
   useEffect(() => {
     if (!fixedMaterialName) return;
 
-    if (getValues(materialNamePath) !== fixedMaterialName) {
-      setValue(materialNamePath, fixedMaterialName, {
-        shouldValidate: true,
-        shouldDirty: false,
-      });
+    if (
+      getValues(materialNamePath) !==
+      fixedMaterialName
+    ) {
+      setValue(
+        materialNamePath,
+        fixedMaterialName,
+        {
+          shouldValidate: true,
+          shouldDirty: false,
+        }
+      );
     }
   }, [
     fixedMaterialName,
@@ -89,7 +162,7 @@ const MaterialLayerFields = ({
   ]);
 
   // -----------------------------------------
-  // پاک‌سازی فیلدهایی که نباید وجود داشته باشند
+  // پاک‌سازی فیلدهای غیرمجاز
   // -----------------------------------------
 
   useEffect(() => {
@@ -99,15 +172,18 @@ const MaterialLayerFields = ({
     const thicknessPath =
       `${fieldName}.materialThickness` as const;
 
-    // لایه اول رنگ ندارد
-    if (!isLayer2 && getValues(colorPath) != null) {
+    // رنگ پلکسی در Payload ثابت است
+    if (
+      materialName === "پلکسی" &&
+      getValues(colorPath) != null
+    ) {
       setValue(colorPath, null, {
         shouldDirty: false,
         shouldValidate: false,
       });
     }
 
-    // ضخامت فقط در لایه اول دسته‌های مجاز است
+    // پاک‌سازی ضخامت غیرمجاز
     if (
       !showThickness &&
       getValues(thicknessPath) != null
@@ -118,7 +194,7 @@ const MaterialLayerFields = ({
       });
     }
   }, [
-    isLayer2,
+    materialName,
     showThickness,
     fieldName,
     getValues,
@@ -126,7 +202,7 @@ const MaterialLayerFields = ({
   ]);
 
   // -----------------------------------------
-  // دریافت جنس‌های متریال
+  // دریافت جنس‌ها
   // -----------------------------------------
 
   const namesQuery = useMaterialOptions({
@@ -136,7 +212,7 @@ const MaterialLayerFields = ({
   });
 
   // -----------------------------------------
-  // دریافت برندها بر اساس جنس
+  // دریافت برندها
   // -----------------------------------------
 
   const brandsQuery = useMaterialOptions(
@@ -150,8 +226,12 @@ const MaterialLayerFields = ({
   );
 
   // -----------------------------------------
-  // دریافت رنگ فقط برای لایه دوم
+  // دریافت رنگ‌ها
   // -----------------------------------------
+
+  const showColor =
+    !!materialName &&
+    materialName !== "پلکسی";
 
   const colorsQuery = useMaterialOptions(
     {
@@ -160,11 +240,11 @@ const MaterialLayerFields = ({
       layerMode,
       materialName: materialName ?? undefined,
     },
-    isLayer2 && !!materialName
+    showColor
   );
 
   // -----------------------------------------
-  // دریافت ضخامت فقط برای لایه اول مجاز
+  // دریافت ضخامت‌ها
   // -----------------------------------------
 
   const thicknessQuery = useMaterialOptions(
@@ -191,17 +271,17 @@ const MaterialLayerFields = ({
     ? brandsQuery.data?.data?.brandNames ?? []
     : [];
 
-  const materialColors =
-    isLayer2 && materialName
-      ? colorsQuery.data?.data?.materialColors ?? []
-      : [];
-  const materialThicknesses =
-  showThickness && materialName && brandName
-    ? thicknessQuery.data?.data?.materialThicknesses ?? []
+  const materialColors = showColor
+    ? colorsQuery.data?.data?.materialColors ?? []
     : [];
 
+  const materialThicknesses =
+    showThickness && materialName && brandName
+      ? thicknessQuery.data?.data?.materialThicknesses ?? []
+      : [];
+
   // -----------------------------------------
-  // مدیریت وابستگی انتخاب‌های کاربر
+  // مدیریت وابستگی انتخاب‌ها
   // -----------------------------------------
 
   const previous = useRef<{
@@ -218,7 +298,7 @@ const MaterialLayerFields = ({
     const prev = previous.current;
     previous.current = current;
 
-    // در اولین رندر، مقادیر اولیه پاک نشوند
+    // اولین رندر
     if (!prev) return;
 
     const clear = (
@@ -233,14 +313,14 @@ const MaterialLayerFields = ({
       });
     };
 
-    // تغییر جنس: پاک‌سازی انتخاب‌های وابسته
+    // تغییر جنس
     if (prev.materialName !== materialName) {
       clear("brandName");
       clear("materialColor");
       clear("materialThickness");
     }
 
-    // تغییر برند: پاک‌سازی رنگ و ضخامت
+    // تغییر برند
     else if (prev.brandName !== brandName) {
       clear("materialThickness");
     }
@@ -252,60 +332,182 @@ const MaterialLayerFields = ({
   ]);
 
   // -----------------------------------------
+  // مدیریت پانچ هر لایه
+  // -----------------------------------------
+
+  useEffect(() => {
+    const currentPunchId =
+      getValues(punchIdPath);
+
+    // پانچ مجاز نیست یا گزینه‌ای برای جنس وجود ندارد
+    if (!canMaterialPunch) {
+      if (getValues(enablePunchPath)) {
+        setValue(enablePunchPath, false, {
+          shouldDirty: false,
+          shouldValidate: false,
+        });
+      }
+
+      if (currentPunchId != null) {
+        setValue(punchIdPath, null, {
+          shouldDirty: false,
+          shouldValidate: false,
+        });
+      }
+
+      clearErrors(punchIdPath);
+      return;
+    }
+
+    // کاربر پانچ را غیرفعال کرده
+    if (!isPunchEnabled) {
+      if (currentPunchId != null) {
+        setValue(punchIdPath, null, {
+          shouldDirty: true,
+          shouldValidate: false,
+        });
+      }
+
+      clearErrors(punchIdPath);
+      return;
+    }
+
+    // بررسی اعتبار پانچ انتخاب‌شده برای جنس فعلی
+    const isValid = availablePunches.some(
+      (punch) =>
+        String(punch.id) === currentPunchId
+    );
+
+    if (isValid) return;
+
+    // پانچ قبلی نامعتبر است؛ انتخاب پیش‌فرض جنس جدید
+    const defaultPunch = availablePunches.find(
+      (punch) => punch.isDefault
+    );
+
+    const nextPunchId = defaultPunch
+      ? String(defaultPunch.id)
+      : null;
+
+    if (currentPunchId !== nextPunchId) {
+      setValue(
+        punchIdPath,
+        nextPunchId,
+        {
+          shouldDirty: false,
+          shouldValidate: true,
+        }
+      );
+    }
+  }, [
+    canMaterialPunch,
+    isPunchEnabled,
+    availablePunches,
+    enablePunchPath,
+    punchIdPath,
+    getValues,
+    setValue,
+    clearErrors,
+  ]);
+
+  // -----------------------------------------
   // Render
   // -----------------------------------------
-  
+
+  const isMetal =
+    materialName === "آهن" ||
+    materialName === "استیل";
+
   return (
-    <div className="grid grid-cols-1 gap-16x md:grid-cols-2 lg:grid-cols-3">
+    <div className="flex flex-col gap-24x">
+      <div className="grid grid-cols-1 gap-16x md:grid-cols-2">
 
-      {/* جنس متریال */}
-      <RField
-        name={`${fieldName}.materialName`}
-        label={`جنس ${layerLabel}`}
-        Component={ComboboxById}
-        items={toItems(materialNames)}
-        isDisabled={Boolean(fixedMaterialName)}
-        validate={validators.required}
-        portal
-      />
-
-      {/* برند متریال */}
-      <RField
-        name={`${fieldName}.brandName`}
-        label={`برند ${layerLabel}`}
-        Component={ComboboxById}
-        items={toItems(brandNames)}
-        validate={validators.required}
-        portal
-        isDisabled={!materialName}
+        {/* جنس متریال */}
+        <RField
+          name={`${fieldName}.materialName`}
+          label={`جنس ${layerLabel}`}
+          Component={ComboboxById}
+          items={toItems(materialNames)}
+          isDisabled={Boolean(fixedMaterialName)}
+          validate={validators.required}
+          portal
         />
 
-      {/* رنگ فقط برای لایه دوم */}
-      {isLayer2 && materialName !== "پلکسی" && (
+        {/* برند متریال */}
         <RField
-        name={`${fieldName}.materialColor`}
-        label="رنگ لایه دوم"
-        Component={ComboboxById}
-        items={toItems(materialColors)}
-        validate={validators.required}
-        portal
-        isDisabled={!materialName}
+          name={`${fieldName}.brandName`}
+          label={`برند ${
+            materialName || layerLabel
+          }`}
+          Component={ComboboxById}
+          items={toItems(brandNames)}
+          validate={validators.required}
+          portal
+          isDisabled={!materialName}
         />
-      )}
 
-      {/* ضخامت فقط برای لایه اول دسته‌های مجاز */}
-      {showThickness && (
-        <RField
-        name={`${fieldName}.materialThickness`}
-        label="ضخامت فلز لایه اول"
-        Component={ComboboxById}
-        items={toItems(materialThicknesses)}
-        isDisabled={!materialName || !brandName}
-        validate={validators.required}
-        portal
-      />
-      )}
+        {/* رنگ متریال */}
+        {showColor && (
+          <RField
+            name={`${fieldName}.materialColor`}
+            label={`رنگ ${
+              materialName || layerLabel
+            }`}
+            Component={ComboboxById}
+            items={toItems(materialColors)}
+            validate={validators.required}
+            portal
+          />
+        )}
 
+        {/* ضخامت متریال */}
+        {showThickness && (
+          <RField
+            name={`${fieldName}.materialThickness`}
+            label={`ضخامت ${
+              isMetal ? materialName : layerLabel
+            }`}
+            Component={ComboboxById}
+            items={toItems(materialThicknesses)}
+            isDisabled={
+              !materialName || !brandName
+            }
+            validate={validators.required}
+            portal
+          />
+        )}
+
+      </div>
+
+      {/* پانچ مستقل هر لایه */}
+      {canMaterialPunch && (
+        <div className="flex flex-col gap-24x">
+
+          {/* فعال‌سازی پانچ */}
+          <RField
+            name={enablePunchPath}
+            label={`آیا نیاز به پانچ ${
+              materialName || layerLabel
+            } دارید؟`}
+            Component={Checkbox}
+          />
+
+          {/* نوع پانچ */}
+          {isPunchEnabled && (
+            <RField
+              name={punchIdPath}
+              label={`نوع پانچ ${
+                materialName || layerLabel
+              }`}
+              Component={ComboboxById}
+              items={punchItems}
+              validate={validators.required}
+              portal
+            />
+          )}
+
+        </div>
+      )}
     </div>
   );
 };

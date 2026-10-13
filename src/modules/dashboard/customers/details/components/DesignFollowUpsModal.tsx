@@ -179,7 +179,7 @@ const DesignFollowUpsModal = ({
               color="ghost"
               shape="rounded"
               iconOnly
-              icon={<IconClose width={20} height={20} />}
+              icon={<IconClose />}
               aria-label="close"
               onPress={close}
               className="hidden sm:inline-flex"
@@ -190,7 +190,7 @@ const DesignFollowUpsModal = ({
             <Button
               iconLeft={<IconAdd />}
               onPress={openAdd}
-              className="w-full sm:w-fit sm:self-end"
+              className="w-full sm:w-fit sm:self-start"
             >
               ثبت پیگیری جدید
             </Button>
@@ -232,8 +232,7 @@ const DesignFollowUpsModal = ({
             <Button
               color="ghost"
               shape="rounded"
-              iconOnly
-              icon={<IconClose width={20} height={20} />}
+              icon={<IconClose />}
               aria-label="close"
               onPress={goToList}
               className="hidden sm:inline-flex"

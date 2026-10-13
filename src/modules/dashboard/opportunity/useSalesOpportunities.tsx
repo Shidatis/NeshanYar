@@ -3,6 +3,7 @@
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import { GetApi, SendApi } from "st/constants/api";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
+import { useDownloadFile } from "st/hooks/useDownloadFile";
 import {
   unwrapSalesOpDetail,
   unwrapSalesOpList,
@@ -29,6 +30,7 @@ const SALES_OP_MUTATION_INVALIDATE_KEYS = [
   GetApi.salesOp.key,
   GetApi.salesOpSummary.key,
   GetApi.salesOpLost.key,
+  GetApi.customers.key,
 ];
 
 const SALES_OP_DETAIL_IDLE_KEY = ["sales-opportunity-detail"];
@@ -154,6 +156,7 @@ export function useEditSalesOp(
           GetApi.salesOpSummary.key,
           GetApi.salesOpDetail.key(id),
           GetApi.salesOpLost.key,
+          GetApi.customers.key,
         ]
       : SALES_OP_MUTATION_INVALIDATE_KEYS,
     successMessage: "اطلاعات فرصت فروش به‌روزرسانی شد",
@@ -203,4 +206,24 @@ export function useSalesOpportunityDesignsByCustomer(
 
   const designs = unwrapSalesOpDesignsByCustomer(query.data);
   return { ...query, designs };
+}
+
+export type ImportSalesOpBody = {
+  fileUrl: string;
+};
+
+export function useImportSalesOp({
+  onSuccess,
+}: { onSuccess?: () => void } = {}) {
+  return useApiMutation<unknown, ImportSalesOpBody>({
+    url: SendApi.salesOpImport,
+    method: "POST",
+    invalidateQueries: SALES_OP_MUTATION_INVALIDATE_KEYS,
+    successMessage: "فرصت‌های فروش با موفقیت بارگذاری شدند",
+    onSuccess,
+  });
+}
+
+export function useDownloadSalesOpImportTemplate() {
+  return useDownloadFile(GetApi.salesOpImportTemplate.url, "قالب-فرصت-فروش");
 }

@@ -130,7 +130,7 @@ const Checkbox: React.FC<ICheckbox> = ({
                 <div className="flex flex-col gap-2x">
                   <span
                     className={cn(
-                      "animate-in checkbox-label duration-300 hover:text-font-brand!",
+                      "animate-in checkbox-label duration-300 hover:text-font-brand! text-font-default",
                       !isEffectivelyDisabled && "cursor-pointer",
                     )}
                     data-hasvalue={selected}

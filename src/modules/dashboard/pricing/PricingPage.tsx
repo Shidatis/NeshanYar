@@ -11,7 +11,7 @@ import { useModalRef } from "st/hooks/ModalRef";
 import CustomerSelectionModal, {
   type SelectedCustomer,
 } from "./CustomerSelectionModal";
-import PricingForm from "./PricingForm";
+import PricingForm from "./form/PricingForm";
 
 type PricingSource = "opportunity" | "customer" | "preInvoice";
 type PricingSourceConfig = {

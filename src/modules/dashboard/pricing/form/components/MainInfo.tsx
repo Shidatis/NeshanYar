@@ -15,7 +15,7 @@ const MainInfo = () => {
             icon={<IconDatabase width={20} height={20} />}
             defaultOpen
         >
-            <div className="flex flex-col gap-16x">
+            <div className="grid grid-cols-1 gap-24x md:grid-cols-2">
             <RField
                 name="title"
                 label="عنوان پیش‌فاکتور"

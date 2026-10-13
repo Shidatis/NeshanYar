@@ -28,7 +28,7 @@ export function ColorPicker({ ...props }: ColorPickerProps) {
           <ColorSwatch />
         </Button>
         <Popover placement="bottom start" offset={15}>
-          <Dialog className="border-border-strong p-16x rounded-12r flex flex-col gap-2 border bg-white! shadow-md">
+          <Dialog className="border-border-strong p-16x rounded-12r flex flex-col gap-2 border bg-surface-defaultWhite! shadow-md">
             <ColorArea
               colorSpace="hsb"
               xChannel="saturation"

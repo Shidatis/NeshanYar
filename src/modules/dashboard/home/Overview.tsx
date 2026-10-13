@@ -62,7 +62,7 @@ const Overview = ({ state = "empty" }: IOverviewProps) => {
         "bg-surface-default",
         // Tablet+: no section band; sits in grid beside QuickAccess
         "md:bg-transparent md:p-0",
-        "lg:order-3 lg:col-span-1 lg:h-full",
+        "lg:col-span-1 lg:h-full lg:min-w-0",
       )}
     >
       {/* Mobile: title outside */}

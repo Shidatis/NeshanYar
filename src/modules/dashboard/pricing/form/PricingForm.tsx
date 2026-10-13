@@ -1,17 +1,17 @@
 "use client";
 import { useForm, useWatch } from "react-hook-form";
 import RForm from "st/components/Form/RForm";
-import MainInfo from "./form/components/MainInfo";
+import MainInfo from "./components/MainInfo";
 import Button from "st/components/Button";
 import { PricingConfigResponse, PricingFormValues } from "./PricingForm.types";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { GetApi, SendApi } from "st/constants/api";
-import BuildDetails from "./form/components/BuildDetails";
+import BuildDetails from "./components/BuildDetails";
 import MaterialCategoryReset from "@/modules/dashboard/pricing/form/modules/material/MaterialCategoryReset";
 import { getMaterialDefaults } from "@/modules/dashboard/pricing/form/modules/material/Material.defaults";
-import OrderDetails from "./form/components/OrderDetails";
-import DesignAndDescription from "./form/components/DesignAndDescription";
-import { buildPricingPayload } from "./form/Pricing.payload";
+import OrderDetails from "./components/OrderDetails";
+import DesignAndDescription from "./components/DesignAndDescription";
+import { buildPricingPayload } from "./Pricing.payload";
 
 
 const PricingForm = () => {
@@ -63,10 +63,9 @@ const methods = useForm<PricingFormValues>({
         method: "POST",
     });
     const onSubmit = (values: PricingFormValues) => {
-        const payload = buildPricingPayload(values);
-        console.log("Pricing Payload:", payload);
-        createPricing(payload);
-
+      const payload = buildPricingPayload(values, configData);
+      console.log("Pricing Payload:", payload);
+      createPricing(payload);
     }
     return (
         <RForm methods={methods} onSubmit={onSubmit} className="p-16x flex flex-col gap-16x" >

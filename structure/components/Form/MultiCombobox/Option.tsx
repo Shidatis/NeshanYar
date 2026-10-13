@@ -41,7 +41,7 @@ function Option({ item, state, onSelect }) {
           "rounded-4r flex size-[16px] shrink-0 items-center justify-center border",
           isSelected
             ? "border-border-brand bg-primary-500"
-            : "border-border-subtle bg-white",
+            : "border-border-subtle bg-surface-defaultWhite",
         )}
       >
         {isSelected && (

@@ -1,11 +1,13 @@
-import type { PricingFormValues } from
-  "@/modules/dashboard/pricing/PricingForm.types";
+import type { PricingConfigData, PricingFormValues } from
+  "@/modules/dashboard/pricing/form/PricingForm.types";
 
 import { buildMaterialPayload } from
   "./modules/material/Material.payload";
+import { buildEdgePayload } from "./modules/edge/Edge.payload";
 
 export const buildPricingPayload = (
-  values: PricingFormValues
+  values: PricingFormValues,
+  config: PricingConfigData
 ) => {
   const material = buildMaterialPayload(values);
 
@@ -14,16 +16,6 @@ export const buildPricingPayload = (
     title: values.title,
     description: values.description,
     ...material,
-    edge: {
-    property: {
-      brandName: "A",
-      edgeColor: "سفید",
-      edgeThickness: 2.8,
-      edgeSize: 1,
-    //   implementationModel: "هندی"
-    },
-    edgeColor2: "آبی",
-    enablePunch: false,
-    punchId: 1,
-  }};
+    edge: buildEdgePayload(values,config),
+  };
 };

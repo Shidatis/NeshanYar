@@ -7,10 +7,11 @@ import RField from "st/components/Form/RField";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import { validators } from "st/constants/validators";
 
-import type { PricingConfigData } from "@/modules/dashboard/pricing/PricingForm.types";
+import type { PricingConfigData } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
 import MaterialModule from "../modules/material/MaterialModule";
-import { getMaterialCategoryRule } from "../modules/material/materialRules";
+import { getMaterialCategoryRule } from "../modules/material/MaterialRules";
+import EdgeModule from "../modules/edge/EdgeModule";
 
 type Props = {
   currentConfig: PricingConfigData | null;
@@ -24,7 +25,6 @@ const BuildDetails = ({ currentConfig }: Props) => {
   const layerModes = currentConfig.layerModes;
 
   const materialRule = getMaterialCategoryRule(category);
-
   return (
     <FormAccordion
       title="جزئیات ساخت"
@@ -32,8 +32,18 @@ const BuildDetails = ({ currentConfig }: Props) => {
       icon={<IconWidget3 width={20} height={20} />}
       defaultOpen
     >
-      <div className="flex flex-col gap-16x">
+      <div className="flex flex-col gap-24x">
 
+        {currentConfig.edge && (
+          <EdgeModule
+            category={category}
+            options={currentConfig.edge}
+            punches={currentConfig.edgePunches}
+            requiresSecondColor={
+              currentConfig.edgeRequiresSecondColor
+            }
+          />
+        )}
         {/* مدل اجرای لبه روی حروف */}
         <RField
           name="layerMode"
@@ -54,6 +64,10 @@ const BuildDetails = ({ currentConfig }: Props) => {
         <MaterialModule
           category={category}
           layerModes={layerModes}
+          punches={{
+            layer1: currentConfig.layer1?.punches ?? [],
+            layer2: currentConfig.layer2?.punches ?? [],
+          }}
         />
 
       </div>

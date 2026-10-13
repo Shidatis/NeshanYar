@@ -7,8 +7,10 @@ export const BRANDS = [
   "forest",
   "sunset",
   "indigo",
-  "mint",
+  "emerald",
   "sand",
+  "navy",
+  "graphite",
 ] as const;
 
 export type BrandId = (typeof BRANDS)[number];
@@ -22,8 +24,10 @@ export const BRAND_LABELS: Record<BrandId, string> = {
   forest: "جنگل",
   sunset: "غروب",
   indigo: "ایندیگو",
-  mint: "نعنایی",
+  emerald: "زمردی",
   sand: "شن",
+  navy: "سرمه‌ای",
+  graphite: "زغالی",
 };
 
 /** Primary-500 hex per brand — for swatches in BrandSwitcher */
@@ -34,8 +38,10 @@ export const BRAND_COLORS: Record<BrandId, string> = {
   forest: "#239B46",
   sunset: "#F06428",
   indigo: "#4B3CDC",
-  mint: "#10B981",
+  emerald: "#047857",
   sand: "#C4A035",
+  navy: "#1E40AF",
+  graphite: "#334155",
 };
 
 export function parseBrand(value: string | undefined | null): BrandId {

@@ -1,8 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./brands.css";
+@import "./theme-dark.css";
 @plugin "tailwindcss-react-aria-components";
 @source "./lab*.{js,ts,jsx,tsx}";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @layer base {
   html {
@@ -382,20 +385,19 @@
   --radius-28r: 1.75rem;
   --radius-32r: 2rem;
 
-  /* shadows */
-  --shadow-xs: 0 1px 3px rgb(178 178 178 / 0.25);
-  --shadow-sm: 0 2px 6px rgb(178 178 178 / 0.3);
-  --shadow-md: 0 4px 12px rgb(178 178 178 / 0.35);
-  --shadow-lg: 0 8px 24px rgb(178 178 178 / 0.35);
-  --shadow-xl: 0 16px 48px rgb(178 178 178 / 0.35);
-  --show-modal: 0 0 48px rgb(77 77 77 / 0.2);
-  --shadow-cDefault: 0 4px 32px rgb(128 128 128 / 0.2);
-  --shadow-cHover: 2 4px 32px rgb(102 102 102 / 0.15);
-  --shadow-cHover: 2 4px 32px rgb(102 102 102 / 0.15);
-  --shadow-bDefault1: 0 2px 4px 16px rgba(204, 204, 204, 0.20);
-  --shadow-bDefault2: 0 0 16px -1px rgba(191, 191, 191, 0.20);
-  --shadow-bHover1: 0 0 32px rgba(178, 178, 178, 0.20);
-  --shadow-bHover2: 6px 6px 16px -1px rgba(153, 153, 153, 0.20);
+  /* shadows — --shadow-rgb is only set by the dark theme; light keeps the fallbacks */
+  --shadow-xs: 0 1px 3px rgb(var(--shadow-rgb, 178 178 178) / 0.25);
+  --shadow-sm: 0 2px 6px rgb(var(--shadow-rgb, 178 178 178) / 0.3);
+  --shadow-md: 0 4px 12px rgb(var(--shadow-rgb, 178 178 178) / 0.35);
+  --shadow-lg: 0 8px 24px rgb(var(--shadow-rgb, 178 178 178) / 0.35);
+  --shadow-xl: 0 16px 48px rgb(var(--shadow-rgb, 178 178 178) / 0.35);
+  --show-modal: 0 0 48px rgb(var(--shadow-rgb, 77 77 77) / 0.2);
+  --shadow-cDefault: 0 4px 32px rgb(var(--shadow-rgb, 128 128 128) / 0.2);
+  --shadow-cHover: 2 4px 32px rgb(var(--shadow-rgb, 102 102 102) / 0.15);
+  --shadow-bDefault1: 0 2px 4px 16px rgb(var(--shadow-rgb, 204 204 204) / 0.2);
+  --shadow-bDefault2: 0 0 16px -1px rgb(var(--shadow-rgb, 191 191 191) / 0.2);
+  --shadow-bHover1: 0 0 32px rgb(var(--shadow-rgb, 178 178 178) / 0.2);
+  --shadow-bHover2: 6px 6px 16px -1px rgb(var(--shadow-rgb, 153 153 153) / 0.2);
   --shadow-bFocus: 0 0 2px 2px #000000;
   --shadow-focus-primary: 0 0 2px 2px var(--primary-100);
   --shadow-focus-secondary: 0 0 2px 2px var(--secondary-100);
@@ -727,17 +729,18 @@
 
 .table-shimmer {
   background-image: linear-gradient(90deg,
-      var(--color-neutral-100) 25%,
-      var(--color-primary-50) 42%,
-      var(--color-neutral-50) 50%,
-      var(--color-primary-50) 58%,
-      var(--color-neutral-100) 75%);
+      var(--color-surface-subtle) 25%,
+      var(--color-surface-brandSubtle) 42%,
+      var(--color-surface-default) 50%,
+      var(--color-surface-brandSubtle) 58%,
+      var(--color-surface-subtle) 75%);
   background-size: 220% 100%;
   animation: table-shimmer 1.35s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dashboard-grid>* {
+  .dashboard-grid>*,
+  .dashboard-grid>.contents>* {
     animation: none;
   }
 
@@ -746,7 +749,8 @@
   }
 }
 
-.dashboard-grid>* {
+.dashboard-grid>*,
+.dashboard-grid>.contents>* {
   animation: dashboard-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -791,7 +795,7 @@
 }
 
 .spinner-line {
-  fill: #000;
+  fill: var(--color-font-default);
   opacity: 0.15;
   animation: spinner-fade 1s linear infinite;
 }
@@ -1129,6 +1133,106 @@ h3 {
 
 @utility linear {
   transition-timing-function: linear;
+}
+
+/* Scrollbar auto-hide: the thumb is invisible until the element scrolls.
+   useScrollActivity toggles data-scrolling; --scrollbar-alpha is animated
+   because scrollbar pseudo-elements can't use transitions.
+   It must stay non-inherited: an inherited value would restyle the scroller's
+   whole subtree on every fade frame (~140x slower on a 12k-node table).
+   Touch devices (hover: none) keep their native overlay scrollbars. */
+@property --scrollbar-alpha {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+:root {
+  --scrollbar-size: 10px;
+  --scrollbar-thumb: color-mix(in srgb, var(--color-font-neutral) 55%, transparent);
+  --scrollbar-thumb-hover: var(--color-primary-500);
+  --scrollbar-thumb-active: var(--color-primary-600);
+  --scrollbar-fade-out: 600ms;
+}
+
+@keyframes scrollbar-fade-out {
+  from {
+    --scrollbar-alpha: 1;
+  }
+
+  to {
+    --scrollbar-alpha: 0;
+  }
+}
+
+@utility scroll-stable {
+  scrollbar-gutter: stable;
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  @media (hover: hover) {
+    [data-scrolling="true"] {
+      --scrollbar-alpha: 1;
+    }
+
+    [data-scrolling="false"] {
+      animation: scrollbar-fade-out var(--scrollbar-fade-out) ease-out;
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--scrollbar-thumb) calc(var(--scrollbar-alpha) * 100%), transparent) transparent;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: var(--scrollbar-size);
+      height: var(--scrollbar-size);
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-button {
+      display: none;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      --scrollbar-alpha: inherit;
+      background-color: color-mix(in srgb, var(--scrollbar-thumb) calc(var(--scrollbar-alpha) * 100%), transparent);
+      background-clip: padding-box;
+      border: 2px solid transparent;
+      border-radius: 999px;
+    }
+
+    /* Still grabbable while hidden: hovering the gutter reveals the thumb */
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--scrollbar-thumb-hover);
+      border-width: 1px;
+    }
+
+    ::-webkit-scrollbar-thumb:active {
+      background-color: var(--scrollbar-thumb-active);
+      border-width: 1px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-scrolling="false"] {
+      animation: none;
+    }
+  }
+}
+
+@utility fancy-scrollbar {
+  --scrollbar-size: 4px;
 }
 
 @utility no-scrollbar {

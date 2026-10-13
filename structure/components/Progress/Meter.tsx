@@ -25,7 +25,7 @@ export function Meter({ label, ...props }: MeterProps) {
               {label}
             </Label>
           )}
-          <div className="bg-primary-100 relative h-32x w-full overflow-hidden rounded-full">
+          <div className="bg-surface-brandMuted relative h-32x w-full overflow-hidden rounded-full">
             <div
               className="bg-primary-500 absolute inset-y-0 start-0 rounded-full transition-[width] duration-300"
               style={{ width: `${percentage}%` }}

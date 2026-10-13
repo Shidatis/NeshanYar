@@ -1,16 +1,20 @@
 "use client";
 import DashboardCard from "@/components/DashboardCard";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
+import { AddSaleChanceFormContent } from "@/modules/dashboard/customers/details/components/AddSaleChanceFormContent";
 import { IconAdd, IconPlay, IconWalletMoney } from "icons";
+import { useState } from "react";
 import Button from "st/components/Button";
+import { ResponsiveModal } from "st/components/Modal";
 import { useModalRef } from "st/hooks/ModalRef";
 import { cn } from "st/utils/utils";
 
 const QuickAccess = () => {
   const createCustomerTutorialRef = useModalRef();
+  const [isSaleChanceOpen, setIsSaleChanceOpen] = useState(false);
 
   return (
-    <div className="gap-24x p-24x col-span-2 flex flex-col md:p-0 lg:order-2 lg:col-span-1 lg:h-full">
+    <div className="gap-8x lg:gap-16x p-24x col-span-2 flex flex-col md:p-0 lg:col-span-1 lg:h-full">
       {/* Mobile: title outside (282:17588) */}
       <h5 className="heading-b5 text-font-default md:hidden">
         دسترسی‌های سریع
@@ -22,18 +26,16 @@ const QuickAccess = () => {
           "md:bg-surface-default bg-transparent",
         )}
       >
-        {/* Tablet/Desktop: title inside (64:6805 / 282:10386) */}
         <h5 className="heading-b5 text-font-default hidden text-start md:block">
           دسترسی‌های سریع
         </h5>
-
         {/* Desktop / Tablet: 2-col grid + full-width accent */}
-        <div className="gap-16x hidden w-full flex-col md:flex">
-          <div className="gap-16x flex w-full">
+        <div className="gap-8x hidden w-full flex-col md:flex">
+          <div className="gap-8x flex w-full">
             <Button
               className="flex-1"
               color="primary"
-              iconLeft={<IconAdd />}
+              iconLeft={<IconAdd className="shrink-0" />}
               onPress={() => createCustomerTutorialRef.current.open()}
             >
               افزودن مشتری جدید
@@ -42,20 +44,25 @@ const QuickAccess = () => {
               className="flex-1"
               variant="outlined"
               color="primary"
-              iconLeft={<IconAdd />}
+              iconLeft={<IconAdd className="shrink-0" />}
+              onPress={() => setIsSaleChanceOpen(true)}
             >
-              ثبت سفارش
+              فرصت فروش
             </Button>
           </div>
-          <div className="gap-16x flex w-full">
-            <Button className="flex-1" color="secondary" iconLeft={<IconAdd />}>
-              افزودن پروژه جدید
+          <div className="gap-8x flex w-full">
+            <Button
+              className="flex-1"
+              color="secondary"
+              iconLeft={<IconAdd className="shrink-0" />}
+            >
+              تولید و نصب
             </Button>
             <Button
               className="flex-1"
               variant="outlined"
               color="secondary"
-              iconLeft={<IconWalletMoney />}
+              iconLeft={<IconWalletMoney className="shrink-0" />}
             >
               دریافت وام
             </Button>
@@ -64,52 +71,53 @@ const QuickAccess = () => {
             className="w-full"
             variant="outlined"
             color="accent"
-            iconLeft={<IconPlay />}
+            iconLeft={<IconPlay className="shrink-0" />}
           >
             فیلم‌های آموزشی
           </Button>
         </div>
 
-        {/* Mobile: stacked full-width buttons (282:17588) */}
-        <div className="gap-12x flex w-full flex-col md:hidden">
+        {/* Mobile: 2-col grid without icons */}
+        <div className="gap-12x grid w-full grid-cols-2 md:hidden">
           <Button
-            className="w-full"
-            variant="outlined"
-            color="accent"
-            iconLeft={<IconPlay />}
-          >
-            فیلم‌های آموزشی
-          </Button>
-          <Button
-            className="w-full"
+            className="px-8x w-full"
             color="primary"
-            iconLeft={<IconAdd />}
             onPress={() => createCustomerTutorialRef.current.open()}
           >
             افزودن مشتری جدید
           </Button>
-          <Button className="w-full" color="secondary" iconLeft={<IconAdd />}>
-            افزودن پروژه جدید
-          </Button>
           <Button
-            className="w-full"
+            className="px-8x w-full"
             variant="outlined"
             color="primary"
-            iconLeft={<IconAdd />}
+            onPress={() => setIsSaleChanceOpen(true)}
           >
-            ثبت سفارش
+            فرصت فروش
+          </Button>
+          <Button className="px-8x w-full" color="secondary">
+            تولید و نصب
+          </Button>
+          <Button className="px-8x w-full" variant="outlined" color="secondary">
+            دریافت وام
           </Button>
           <Button
-            className="w-full"
+            className="col-span-2 w-full"
             variant="outlined"
-            color="secondary"
-            iconLeft={<IconWalletMoney />}
+            color="accent"
           >
-            دریافت وام
+            فیلم‌های آموزشی
           </Button>
         </div>
       </DashboardCard>
       <AddCustomerTutorialModal ref={createCustomerTutorialRef} />
+      <ResponsiveModal
+        isOpen={isSaleChanceOpen}
+        onOpenChange={setIsSaleChanceOpen}
+        modalClassName="max-w-xl!"
+        desktopModalClassName="w-[550px]"
+      >
+        <AddSaleChanceFormContent onCancel={() => setIsSaleChanceOpen(false)} />
+      </ResponsiveModal>
     </div>
   );
 };

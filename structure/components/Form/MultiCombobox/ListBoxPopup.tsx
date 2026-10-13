@@ -100,14 +100,34 @@ export default function ListBoxPopup({
     ref,
   );
 
-  const { overlayProps: positionProps } = useOverlayPosition({
+  const { overlayProps: positionProps, updatePosition } = useOverlayPosition({
     targetRef: triggerRef,
     overlayRef: ref,
     isOpen: state.isOpen,
     placement: "bottom start",
     offset: 15,
-    onClose: () => {},
+    // null disables react-aria's close-on-scroll; we reposition instead
+    onClose: null,
   });
+
+  React.useEffect(() => {
+    if (!state.isOpen) return;
+
+    const onScroll = (event: Event) => {
+      const target = event.target;
+      if (
+        target instanceof Node &&
+        ref.current &&
+        ref.current.contains(target)
+      ) {
+        return;
+      }
+      updatePosition();
+    };
+
+    window.addEventListener("scroll", onScroll, true);
+    return () => window.removeEventListener("scroll", onScroll, true);
+  }, [state.isOpen, updatePosition]);
 
   React.useEffect(() => {
     if (!state.isOpen) return;
@@ -166,7 +186,7 @@ export default function ListBoxPopup({
         style={{ ...positionProps.style, minWidth: width }}
         onWheel={(e) => e.stopPropagation()}
         className={`
-        fancy-scrollbar rounded-8r bg-surface-default p-8x hover:border-border-subtle z-[9999] max-h-56! origin-top overflow-y-auto border
+        fancy-scrollbar scroll-stable rounded-8r bg-surface-default p-8x hover:border-border-subtle z-[9999] max-h-56! origin-top overflow-y-auto border
     border-transparent shadow transition-opacity duration-150 ease-out hover:border
     ${state.isOpen && isReady ? "opacity-100" : " pointer-events-none opacity-0"}
           `}

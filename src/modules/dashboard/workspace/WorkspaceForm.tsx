@@ -57,13 +57,13 @@ const UserTags = ({ chips }: { chips: UserChip[] }) => (
           key={chip.id}
           id={chip.id}
           textValue={chip.label}
-          className="bg-surface-brandSubtle border-border-brandSubtle text-primary-700 gap-6x py-6x ps-12x pe-8x body-base focus-visible:ring-border-brand rounded-8r flex max-w-full cursor-default items-center border outline-none focus-visible:ring-2"
+          className="bg-surface-brandSubtle border-border-brandSubtle text-font-brand gap-6x py-6x ps-12x pe-8x body-base focus-visible:ring-border-brand rounded-8r flex max-w-full cursor-default items-center border outline-none focus-visible:ring-2"
         >
           <span className="truncate">{chip.label}</span>
           <AriaButton
             slot="remove"
             aria-label={`حذف ${chip.label}`}
-            className="text-primary-700 hover:bg-surface-brandMuted p-2x flex shrink-0 cursor-pointer items-center justify-center rounded-full outline-none"
+            className="text-font-brand hover:bg-surface-brandMuted p-2x flex shrink-0 cursor-pointer items-center justify-center rounded-full outline-none"
           >
             <IconClose />
           </AriaButton>

@@ -16,7 +16,7 @@ const overlayStyles = tv({
 });
 
 const modalStyles = tv({
-  base: "modal-panel bg-surface-defaultWhite p-32x rounded-xl md:rounded-2xl shadow-sm outline-none w-full max-w-[90vw] max-h-[90vh] overflow-y-auto overflow-x-hidden",
+  base: "modal-panel bg-surface-defaultWhite p-32x rounded-xl md:rounded-2xl shadow-sm outline-none w-full max-w-[90vw] max-h-[90vh] overflow-y-auto overflow-x-hidden scroll-stable",
 });
 
 const dialogStyles = tv({

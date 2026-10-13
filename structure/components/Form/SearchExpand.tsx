@@ -165,7 +165,7 @@ const SearchExpand: React.FC<ISearchExpandProps> = ({
         }}
         style={{ width: widthPx }}
         className={cn(
-          "absolute inset-y-0 end-0 z-19 flex items-center overflow-hidden rounded-8r border bg-white shadow-sm",
+          "absolute inset-y-0 end-0 z-19 flex items-center overflow-hidden rounded-8r border bg-surface-defaultWhite shadow-sm",
           "border-border-subtle",
           "transition-[width] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
           isExpanded

@@ -1,135 +1,179 @@
 
 import type {
-    LayerMode,
-    PricingFormValues,
-  } from "@/modules/dashboard/pricing/PricingForm.types";
-  
-  import { getMaterialCategoryRule } from "./materialRules";
-  
-  type MaterialFormValues =
-    PricingFormValues["modules"]["material"]["layer1"]["material"];
-  
-  type MaterialDataPayload = {
-    materialName: string | null;
-    brandName: string | null;
-    materialColor: string | null;
-    materialThickness: number | null;
-  };
-  
-  type MaterialLayerPayload = {
-    material: MaterialDataPayload;
-  };
-  
-  export type MaterialPayload = {
-    category: string;
-    layerMode: LayerMode;
-    layer1: MaterialLayerPayload;
-    layer2?: MaterialLayerPayload;
-    woodThickness?: number | null;
-  };
+  LayerMode,
+  PricingFormValues,
+} from "@/modules/dashboard/pricing/form/PricingForm.types";
 
-    const PLEXI_COLOR = "قرمز";
-    const PLEXI_THICKNESS = 2.8;
-  
-  // تبدیل مقدار Combobox به عدد
-  const toNumber = (
-    value: string | null | undefined
-  ): number | null => {
-    if (value == null || value.trim() === "") {
-      return null;
-    }
-  
-    const result = Number(value);
-  
-    if (!Number.isFinite(result)) {
-      throw new Error("مقدار عددی متریال نامعتبر است.");
-    }
-  
-    return result;
-  };
-  
-  // تبدیل اطلاعات یک لایه
-  
+import { getMaterialCategoryRule } from "./MaterialRules";
+
+// اطلاعات فرم یک لایه
+type MaterialLayerFormValues =
+  PricingFormValues["modules"]["material"]["layer1"];
+
+// اطلاعات متریال در Payload
+type MaterialDataPayload = {
+  materialName: string | null;
+  brandName: string | null;
+  materialColor: string | null;
+  materialThickness: number | null;
+};
+
+// خروجی هر لایه شامل متریال و پانچ
+type MaterialLayerPayload = {
+  material: MaterialDataPayload;
+  enablePunch: boolean;
+  punchId: number | null;
+  khash: number | null;
+};
+
+export type MaterialPayload = {
+  category: string;
+  layerMode: LayerMode;
+  layer1: MaterialLayerPayload;
+  layer2?: MaterialLayerPayload;
+  woodThickness?: number | null;
+};
+
+const PLEXI_COLOR = "قرمز";
+const PLEXI_THICKNESS = 2.8;
+
+// -----------------------------------------
+// تبدیل مقدار Combobox به عدد
+// -----------------------------------------
+
+const toNumber = (
+  value: string | null | undefined
+): number | null => {
+  if (value == null || value.trim() === "") {
+    return null;
+  }
+
+  const result = Number(value);
+
+  if (!Number.isFinite(result)) {
+    throw new Error("مقدار عددی نامعتبر است.");
+  }
+
+  return result;
+};
+
+// -----------------------------------------
+// ساخت Payload هر لایه
+// -----------------------------------------
+
 const buildLayerPayload = (
-    values: MaterialFormValues,
-    category: string,
-    layer: "layer1" | "layer2"
-  ): MaterialLayerPayload => {
-    const rule = getMaterialCategoryRule(category);
+  values: MaterialLayerFormValues,
+  category: string,
+  layer: "layer1" | "layer2"
+): MaterialLayerPayload => {
+  const rule = getMaterialCategoryRule(category);
+
+  const material = values.material;
+
+  // جنس ثابت یا انتخاب‌شده
+  const materialName =
+    rule?.fixedMaterialNames[layer] ??
+    material.materialName;
+
+  const isPlexi = materialName === "پلکسی";
+
+  // بررسی امکان انتخاب ضخامت
+  const canHaveThickness =
+    layer === "layer1"
+      ? rule?.showLayer1Thickness === true
+      : rule?.showLayer2Thickness === true;
+
+  // بررسی مجاز بودن پانچ متریال
+  const canMaterialPunch =
+    rule?.canMaterialPunch !== false;
+
+  // پانچ فقط در صورت مجاز بودن و فعال بودن
+    const enablePunch =
+    canMaterialPunch && values.enablePunch === true;
   
-    const materialName =
-      rule?.fixedMaterialNames[layer] ??
-      values.materialName;
+  const punchId = enablePunch
+    ? toNumber(values.punchId)
+    : null;
   
-    const isPlexi = materialName === "پلکسی";
-  
-    const showThickness =
-      layer === "layer1" &&
-      Boolean(rule?.showLayer1Thickness);
-  
-    return {
-      material: {
-        materialName,
-  
-        brandName: values.brandName,
-  
-        materialColor: isPlexi
-          ? PLEXI_COLOR
-          : values.materialColor,
-  
-        materialThickness: isPlexi
-          ? PLEXI_THICKNESS
-          : showThickness
-            ? toNumber(values.materialThickness)
-            : null,
-      },
-    };
+  if (enablePunch && punchId === null) {
+    throw new Error(`نوع پانچ ${layer} انتخاب نشده است.`);
+  }
+
+  return {
+    material: {
+      materialName,
+
+      brandName: material.brandName,
+
+      materialColor: isPlexi
+        ? PLEXI_COLOR
+        : material.materialColor,
+
+      materialThickness: isPlexi
+        ? PLEXI_THICKNESS
+        : canHaveThickness
+          ? toNumber(material.materialThickness)
+          : null,
+    },
+
+    // پانچ مستقل هر لایه
+    enablePunch,
+
+    punchId,
+    khash:0
   };
-  
-  
-  // ساخت Payload متریال
-  export const buildMaterialPayload = (
-    values: PricingFormValues
-  ): MaterialPayload => {
-    const category = values.boardType?.id;
-    const layerMode = values.layerMode;
-  
-    if (!category) {
-      throw new Error("نوع تابلو انتخاب نشده است.");
-    }
-  
-    if (!layerMode) {
-      throw new Error("مدل اجرای لایه‌ها انتخاب نشده است.");
-    }
-  
-    const rule = getMaterialCategoryRule(category);
-  
-    const material = values.modules.material;
-  
-    const effectiveLayerMode =
-      rule?.fixedLayerMode ?? layerMode;
-  
-    return {
+};
+
+// -----------------------------------------
+// ساخت Payload متریال
+// -----------------------------------------
+
+export const buildMaterialPayload = (
+  values: PricingFormValues
+): MaterialPayload => {
+  const category = values.boardType?.id;
+  const layerMode = values.layerMode;
+
+  if (!category) {
+    throw new Error("نوع تابلو انتخاب نشده است.");
+  }
+
+  if (!layerMode) {
+    throw new Error("مدل اجرای لایه‌ها انتخاب نشده است.");
+  }
+
+  const rule = getMaterialCategoryRule(category);
+
+  const material = values.modules.material;
+
+  const effectiveLayerMode =
+    rule?.fixedLayerMode ?? layerMode;
+
+  return {
+    category,
+    layerMode: effectiveLayerMode,
+
+    // لایه اول
+    layer1: buildLayerPayload(
+      material.layer1,
       category,
-      layerMode: effectiveLayerMode,
-  
-      layer1: buildLayerPayload(
-        material.layer1.material,
+      "layer1"
+    ),
+
+    // لایه دوم فقط در حالت Double
+    ...(effectiveLayerMode === "Double" && {
+      layer2: buildLayerPayload(
+        material.layer2,
         category,
-        "layer1"
+        "layer2"
       ),
-  
-      ...(effectiveLayerMode === "Double" && {
-        layer2: buildLayerPayload(
-          material.layer2.material,
-          category,
-          "layer2"
-        ),
-      }),
-  
-      ...(rule?.showWoodThickness && {
-        woodThickness: toNumber(material.woodThickness),
-      }),
-    };
+    }),
+
+    // ضخامت چوب فقط برای دسته‌های مجاز
+    ...(rule?.showWoodThickness && {
+      woodThickness: toNumber(
+        material.woodThickness
+      ),
+    }),
   };
-  
+};

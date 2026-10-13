@@ -83,7 +83,7 @@ const AttentionNeeded = ({ state = "empty" }: IAttentionNeededProps) => {
         "gap-24x col-span-2 flex flex-col p-24x",
         "bg-surface-defaultWhite",
         "md:bg-transparent md:p-0",
-        "lg:order-5 lg:col-span-1 lg:h-full",
+        "lg:order-5 lg:col-span-3 lg:h-full",
       )}
     >
       <h5 className="heading-b5 text-font-default md:hidden">نیازمند توجه</h5>

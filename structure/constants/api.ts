@@ -13,6 +13,11 @@ export const SendApi = {
   // Dashboard
   createCustomer: "/customers",
   customerEd: (id: string) => `/customers/${id}`,
+  customersImport: "/customers/import",
+
+  // Notifications
+  notificationsReadAll: "/notifications/read",
+  notificationRead: (id: string) => `/notifications/${id}/read`,
 
   // Workspaces
   /** POST — body: `{ name, invites: [{ phone, role }] }` */
@@ -64,6 +69,10 @@ type GetApiItem<TKey extends string = string> = {
 };
 
 export const GetApi = {
+  notifications: {
+    url: "/notifications",
+    key: ["/notifications"],
+  },
   jobCategories: {
     url: "/lookups/job-categories",
     key: ["/lookups/job-categories"],
@@ -83,6 +92,10 @@ export const GetApi = {
   customers: {
     url: "/customers",
     key: ["/customers"],
+  },
+  customersImportTemplate: {
+    url: "/customers/import-template",
+    key: ["/customers/import-template"],
   },
   customersSummary: {
     url: "/customers/summary",
@@ -118,8 +131,8 @@ export const GetApi = {
     key: ["/sales-opportunities/summary"],
   },
   salesOpImportTemplate: {
-    url: "/sales-opportunities/summary",
-    key: ["/sales-opportunities/summary"],
+    url: "/sales-opportunities/import-template",
+    key: ["/sales-opportunities/import-template"],
   },
   salesOpDetail: {
     url: (id: string) => `/sales-opportunities/${id}`,
@@ -134,8 +147,10 @@ export const GetApi = {
     key: (id: string) => [`/sales-opportunities/${id}/designs`],
   },
   salesOpDesignsByCustomer: {
-    url: (customerId: string) => `/sales-opportunities/designs-by-customer?customerId=${customerId}`,
-    key: (customerId: string) => [`/sales-opportunities/designs-by-customer`, customerId] as const,
+    url: (customerId: string) =>
+      `/sales-opportunities/designs-by-customer?customerId=${customerId}`,
+    key: (customerId: string) =>
+      [`/sales-opportunities/designs-by-customer`, customerId] as const,
   },
   //price-quote
   options: {

@@ -22,7 +22,7 @@ function Option({ item, state }) {
         "p-8x body-base border-border-subtle flex h-11 cursor-pointer items-center justify-start border-b transition-all ease-in-out last:border-b-0",
         "border-b-border-light hover:bg-primary-500 hover:rounded-8r hover:text-font-defaultWhite",
         isSelected &&
-          "bg-surface-brandSubtle text-font-brand rounded-8r hover:text-white border-b-0",
+          "bg-surface-brandMuted text-font-brand rounded-8r border-b-0 hover:text-white",
         isFocused &&
           !isSelected &&
           "bg-primary-500 rounded-8r text-font-defaultWhite border-b-0",

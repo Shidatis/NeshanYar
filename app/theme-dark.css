@@ -1,0 +1,133 @@
+/* Dark theme. Only semantic tokens are overridden here, so every brand palette
+   in brands.css keeps working: tinted surfaces/borders are mixed from the
+   active brand's palette at runtime. Raw palette scales stay untouched because
+   solid fills (bg-primary-500 + text-font-inverse) must look the same in both themes. */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --shadow-rgb: 0 0 0;
+
+
+  /* Page background lightness. 8.6% = #161616; higher = lighter (e.g. 12%, 15%) */
+  --dark-lightness: 12%;
+  /* Gap between layers (page → card → hover → border). 1 = default, 1.3 = more separation */
+  --dark-contrast: 1.1;
+  /* Tint. 0% = pure gray; e.g. hue 220 + saturation 8% = slightly bluish */
+  --dark-hue: 0;
+  --dark-saturation: 0%;
+
+  /* =========================
+  Surface Colors
+========================= */
+  --color-surface-defaultWhite: hsl(var(--dark-hue) var(--dark-saturation) var(--dark-lightness));
+  --color-surface-default: hsl(var(--dark-hue) var(--dark-saturation) calc(var(--dark-lightness) + 3.5% * var(--dark-contrast)));
+  --color-surface-subtle: hsl(var(--dark-hue) var(--dark-saturation) calc(var(--dark-lightness) + 7.9% * var(--dark-contrast)));
+  --color-surface-muted: hsl(var(--dark-hue) var(--dark-saturation) calc(var(--dark-lightness) + 12.6% * var(--dark-contrast)));
+  --color-surface-strong: hsl(var(--dark-hue) var(--dark-saturation) calc(var(--dark-lightness) + 20.4% * var(--dark-contrast)));
+  --color-surface-inverse: var(--color-neutral-50);
+
+  --color-surface-brandSubtle: color-mix(in srgb, var(--color-primary-400) 15%, var(--color-surface-default));
+  --color-surface-brandMuted: color-mix(in srgb, var(--color-primary-400) 26%, var(--color-surface-default));
+  --color-surface-secondarySubtle: color-mix(in srgb, var(--color-secondary-300) 15%, var(--color-surface-default));
+  --color-surface-secondaryMuted: color-mix(in srgb, var(--color-secondary-300) 26%, var(--color-surface-default));
+  --color-surface-accentSubtle: color-mix(in srgb, var(--color-accent-400) 15%, var(--color-surface-default));
+  --color-surface-accentMuted: color-mix(in srgb, var(--color-accent-400) 26%, var(--color-surface-default));
+  --color-surface-infoSubtle: color-mix(in srgb, var(--color-info-400) 15%, var(--color-surface-default));
+  --color-surface-infoMuted: color-mix(in srgb, var(--color-info-400) 26%, var(--color-surface-default));
+  --color-surface-errorSubtle: color-mix(in srgb, var(--color-error-400) 15%, var(--color-surface-default));
+  --color-surface-errorMuted: color-mix(in srgb, var(--color-error-400) 26%, var(--color-surface-default));
+  --color-surface-successSubtle: color-mix(in srgb, var(--color-success-400) 15%, var(--color-surface-default));
+  --color-surface-successMuted: color-mix(in srgb, var(--color-success-400) 26%, var(--color-surface-default));
+  --color-surface-warningSubtle: color-mix(in srgb, var(--color-warning-400) 15%, var(--color-surface-default));
+  --color-surface-warningMuted: color-mix(in srgb, var(--color-warning-400) 26%, var(--color-surface-default));
+
+  /* =========================
+  Border Colors
+========================= */
+  --color-border-subtle: hsl(var(--dark-hue) var(--dark-saturation) calc(var(--dark-lightness) + 9.4% * var(--dark-contrast)));
+  --color-border-default: hsl(var(--dark-hue) var(--dark-saturation) calc(var(--dark-lightness) + 14.5% * var(--dark-contrast)));
+  --color-border-strong: hsl(var(--dark-hue) var(--dark-saturation) calc(var(--dark-lightness) + 27.5% * var(--dark-contrast)));
+  --color-border-brandSubtle: color-mix(in srgb, var(--color-primary-400) 45%, var(--color-surface-default));
+  --color-border-brand: var(--color-primary-400);
+  --color-border-secondarySubtle: color-mix(in srgb, var(--color-secondary-300) 45%, var(--color-surface-default));
+  --color-border-secondary: var(--color-secondary-300);
+  --color-border-accentSubtle: color-mix(in srgb, var(--color-accent-400) 45%, var(--color-surface-default));
+  --color-border-accent: var(--color-accent-400);
+  --color-border-infoSubtle: color-mix(in srgb, var(--color-info-400) 45%, var(--color-surface-default));
+  --color-border-info: var(--color-info-400);
+  --color-border-errorSubtle: color-mix(in srgb, var(--color-error-400) 45%, var(--color-surface-default));
+  --color-border-error: var(--color-error-400);
+  --color-border-successSubtle: color-mix(in srgb, var(--color-success-400) 45%, var(--color-surface-default));
+  --color-border-success: var(--color-success-400);
+  --color-border-warningSubtle: color-mix(in srgb, var(--color-warning-400) 45%, var(--color-surface-default));
+  --color-border-warning: var(--color-warning-400);
+
+  /* =========================
+  Typography Colors
+  (font-inverse is text on solid brand fills, so it stays light)
+========================= */
+  --color-font-defaultBrown: #d9c2b1;
+  --color-font-default: #ededed;
+  --color-font-neutral: #a3a3a3;
+  --color-font-brand: var(--color-primary-300);
+  --color-font-secondary: var(--color-secondary-200);
+  --color-font-accent: var(--color-accent-300);
+  --color-font-error: var(--color-error-300);
+  --color-font-success: var(--color-success-300);
+  --color-font-info: var(--color-info-300);
+  --color-font-warning: var(--color-warning-300);
+
+  /* =========================
+  Content Colors
+========================= */
+  --color-content-primary: #ededed;
+  --color-content-secondary: #c6c6c6;
+  --color-content-teritary: #a3a3a3;
+  --color-content-disabled: #6f6f6f;
+  --color-content-brand: var(--color-primary-300);
+  --color-content-accent: var(--color-accent-300);
+  --color-content-error: var(--color-error-300);
+  --color-content-success: var(--color-success-300);
+  --color-content-warning: var(--color-warning-300);
+  --color-content-info: var(--color-info-300);
+
+  /* =========================
+  Admin Colors
+========================= */
+  --color-background-adminPLight: color-mix(in srgb, var(--color-adminP-400) 15%, var(--color-surface-default));
+  --color-background-adminPDark: color-mix(in srgb, var(--color-adminP-400) 26%, var(--color-surface-default));
+  --color-background-adminSLight: color-mix(in srgb, var(--color-adminS-300) 15%, var(--color-surface-default));
+  --color-background-adminSDark: color-mix(in srgb, var(--color-adminS-300) 26%, var(--color-surface-default));
+  --color-background-adminALight: color-mix(in srgb, var(--color-adminA-400) 15%, var(--color-surface-default));
+  --color-background-adminADark: color-mix(in srgb, var(--color-adminA-400) 26%, var(--color-surface-default));
+  --color-font-adminPDark: var(--color-adminP-300);
+  --color-font-adminSDark: var(--color-adminS-200);
+  --color-font-adminADark: var(--color-adminA-300);
+  --color-border-adminPLight: color-mix(in srgb, var(--color-adminP-400) 45%, var(--color-surface-default));
+  --color-border-adminSLight: color-mix(in srgb, var(--color-adminS-300) 45%, var(--color-surface-default));
+  --color-border-adminALight: color-mix(in srgb, var(--color-adminA-400) 45%, var(--color-surface-default));
+
+  /* =========================
+  Action Colors
+========================= */
+  --color-action-disabled: var(--color-surface-strong);
+}
+
+/* react-multi-date-picker: datepicker.css reads these variables */
+html[data-theme="dark"] .custom-calendar {
+  --dp-surface: var(--color-surface-default);
+  --dp-shadow: rgb(0 0 0 / 0.5);
+  --dp-heading: var(--color-font-default);
+  --dp-text: var(--color-font-default);
+  --dp-day-bg: var(--color-surface-subtle);
+  --dp-disabled-text: var(--color-content-disabled);
+  --dp-accent: var(--color-font-brand);
+  --dp-weekend-bg: var(--color-surface-brandSubtle);
+  --dp-selected-bg: var(--color-primary-500);
+  --dp-selected-text: var(--color-font-inverse);
+  --dp-hover-bg: var(--color-surface-brandMuted);
+  --dp-hover-text: var(--color-font-default);
+  --dp-arrow: var(--color-font-default);
+  --dp-arrow-hover-bg: var(--color-primary-500);
+}
