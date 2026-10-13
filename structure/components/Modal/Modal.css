@@ -6,7 +6,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: rgb(0 0 0 / 0.4);
+  background: var(--overlay-backdrop, rgb(0 0 0 / 0.4));
   opacity: 0;
   pointer-events: none;
 }

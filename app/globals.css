@@ -385,19 +385,20 @@
   --radius-28r: 1.75rem;
   --radius-32r: 2rem;
 
-  /* shadows — --shadow-rgb is only set by the dark theme; light keeps the fallbacks */
-  --shadow-xs: 0 1px 3px rgb(var(--shadow-rgb, 178 178 178) / 0.25);
-  --shadow-sm: 0 2px 6px rgb(var(--shadow-rgb, 178 178 178) / 0.3);
-  --shadow-md: 0 4px 12px rgb(var(--shadow-rgb, 178 178 178) / 0.35);
-  --shadow-lg: 0 8px 24px rgb(var(--shadow-rgb, 178 178 178) / 0.35);
-  --shadow-xl: 0 16px 48px rgb(var(--shadow-rgb, 178 178 178) / 0.35);
-  --show-modal: 0 0 48px rgb(var(--shadow-rgb, 77 77 77) / 0.2);
-  --shadow-cDefault: 0 4px 32px rgb(var(--shadow-rgb, 128 128 128) / 0.2);
-  --shadow-cHover: 2 4px 32px rgb(var(--shadow-rgb, 102 102 102) / 0.15);
-  --shadow-bDefault1: 0 2px 4px 16px rgb(var(--shadow-rgb, 204 204 204) / 0.2);
-  --shadow-bDefault2: 0 0 16px -1px rgb(var(--shadow-rgb, 191 191 191) / 0.2);
-  --shadow-bHover1: 0 0 32px rgb(var(--shadow-rgb, 178 178 178) / 0.2);
-  --shadow-bHover2: 6px 6px 16px -1px rgb(var(--shadow-rgb, 153 153 153) / 0.2);
+  /* shadows — --shadow-rgb / --shadow-strength are only set by the dark theme; light keeps the fallbacks */
+  --shadow: 0 1px 3px 0 rgb(var(--shadow-rgb, 0 0 0) / calc(0.1 * var(--shadow-strength, 1))), 0 1px 2px -1px rgb(var(--shadow-rgb, 0 0 0) / calc(0.1 * var(--shadow-strength, 1)));
+  --shadow-xs: 0 1px 3px rgb(var(--shadow-rgb, 178 178 178) / calc(0.25 * var(--shadow-strength, 1)));
+  --shadow-sm: 0 2px 6px rgb(var(--shadow-rgb, 178 178 178) / calc(0.3 * var(--shadow-strength, 1)));
+  --shadow-md: 0 4px 12px rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
+  --shadow-lg: 0 8px 24px rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
+  --shadow-xl: 0 16px 48px rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
+  --show-modal: 0 0 48px rgb(var(--shadow-rgb, 77 77 77) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-cDefault: 0 4px 32px rgb(var(--shadow-rgb, 128 128 128) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-cHover: 2 4px 32px rgb(var(--shadow-rgb, 102 102 102) / calc(0.15 * var(--shadow-strength, 1)));
+  --shadow-bDefault1: 0 2px 4px 16px rgb(var(--shadow-rgb, 204 204 204) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-bDefault2: 0 0 16px -1px rgb(var(--shadow-rgb, 191 191 191) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-bHover1: 0 0 32px rgb(var(--shadow-rgb, 178 178 178) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-bHover2: 6px 6px 16px -1px rgb(var(--shadow-rgb, 153 153 153) / calc(0.2 * var(--shadow-strength, 1)));
   --shadow-bFocus: 0 0 2px 2px #000000;
   --shadow-focus-primary: 0 0 2px 2px var(--primary-100);
   --shadow-focus-secondary: 0 0 2px 2px var(--secondary-100);

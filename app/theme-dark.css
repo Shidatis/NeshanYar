@@ -7,6 +7,12 @@ html[data-theme="dark"] {
   color-scheme: dark;
 
   --shadow-rgb: 0 0 0;
+  /* Shadow opacity multiplier; black on dark surfaces needs ~2.5x to read */
+  --shadow-strength: 2.5;
+  /* Floating layers (modal, sheet): dimmer backdrop + light hairline edge */
+  --overlay-backdrop: rgb(0 0 0 / 0.65);
+  --overlay-edge: rgb(255 255 255 / 0.09);
+  --overlay-shadow: 0 24px 64px rgb(0 0 0 / 0.6);
 
 
   /* Page background lightness. 8.6% = #161616; higher = lighter (e.g. 12%, 15%) */
@@ -112,6 +118,14 @@ html[data-theme="dark"] {
   Action Colors
 ========================= */
   --color-action-disabled: var(--color-surface-strong);
+}
+
+/* Modal/sheet panels share the page colour, so elevation comes from the edge + deep shadow */
+html[data-theme="dark"] .modal-panel,
+html[data-theme="dark"] .sheet,
+html[data-theme="dark"] .sheet-down,
+html[data-theme="dark"] .sheet-left {
+  box-shadow: 0 0 0 1px var(--overlay-edge), var(--overlay-shadow);
 }
 
 /* react-multi-date-picker: datepicker.css reads these variables */
