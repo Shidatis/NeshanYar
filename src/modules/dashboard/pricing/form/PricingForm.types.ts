@@ -47,7 +47,6 @@ export type PricingFormValues = {
 export type PunchOption = {
   id: number;
   materialName: string;
-  punchTitle: string;
   punchModel: string;
   isDefault: boolean;
 };

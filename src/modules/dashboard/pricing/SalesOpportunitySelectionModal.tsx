@@ -1,22 +1,25 @@
 "use client";
 import { ResponsiveModal } from "st/components/Modal";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
-import AddCustomerContent, {
-  type SelectedCustomer,
-} from "./AddCustomerContent";
+import {
+  type SelectedSalesOpportunity,
+} from "./AddSalesOpportunityContent";
+import AddSalesOpportunityContent from "./AddSalesOpportunityContent";
 
-export type { SelectedCustomer };
+export type { SelectedSalesOpportunity };
 
-const CustomerSelectionModal = ({
+const SalesOpportunitySelectionModal = ({
   ref,
   customerName,
   customerPhone,
+  opportunityName,
   onSelect,
 }: {
   ref: ModalRefType;
   customerName?: string;
   customerPhone?: string;
-  onSelect: (customer: SelectedCustomer) => void;
+  opportunityName?: string;
+  onSelect: (customer: SelectedSalesOpportunity) => void;
 }) => {
   const { isOpen, setIsOpen } = useModalController({ ref });
 
@@ -27,8 +30,9 @@ const CustomerSelectionModal = ({
       desktopModalClassName="max-w-xl!"
       modalClassName="w-[calc(100%-16px)] max-w-xl!"
     >
-      <AddCustomerContent
+      <AddSalesOpportunityContent
         onCancel={() => setIsOpen(false)}
+        opportunityName={opportunityName}
         customerName={customerName}
         customerPhone={customerPhone}
         onSelect={(customer) => {
@@ -40,4 +44,4 @@ const CustomerSelectionModal = ({
   );
 };
 
-export default CustomerSelectionModal;
+export default SalesOpportunitySelectionModal;

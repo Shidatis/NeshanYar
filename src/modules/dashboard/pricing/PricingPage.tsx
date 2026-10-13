@@ -8,10 +8,8 @@ import { useSearchParams } from "next/navigation";
 import { useApiQuery } from "st/hooks/useApi";
 import { useRouter } from "next/navigation";
 import { useModalRef } from "st/hooks/ModalRef";
-import CustomerSelectionModal, {
-  type SelectedCustomer,
-} from "./CustomerSelectionModal";
-import PricingForm from "./form/PricingForm";
+import PricingForm from "@/modules/dashboard/pricing/form/PricingForm";
+import SalesOpportunitySelectionModal, { SelectedSalesOpportunity } from "./SalesOpportunitySelectionModal";
 
 type PricingSource = "opportunity" | "customer" | "preInvoice";
 type PricingSourceConfig = {
@@ -46,8 +44,7 @@ const PricingPage = () => {
   const customerRef = useModalRef();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [selectedCustomer, setSelectedCustomer] =
-    useState<SelectedCustomer>(null);
+  const [selectedSalesOpportunity, setSelectedSalesOpportunity] =useState<SelectedSalesOpportunity>(null);
 
   const sourceParam = searchParams.get("source");
   const id = searchParams.get("id");
@@ -70,18 +67,16 @@ const PricingPage = () => {
     },
   });
 
-  const customerName = selectedCustomer
-    ? selectedCustomer.fullName
+  const opportunityName = selectedSalesOpportunity
+    ? selectedSalesOpportunity.title
     : isDirectEntry
-      ? "هیچ مشتری انتخاب نشده!"
-      : sourceData?.data?.customerName;
-
-  const opportunityName = selectedCustomer
-    ? "هنوز فرصتی انتخاب نشده"
-    : isDirectEntry
-      ? "ابتدا یک مشتری انتخاب کنید."
+      ? "ابتدا یک فرصت فروش انتخاب کنید."
       : sourceData?.data?.title;
-
+  const customerName = selectedSalesOpportunity
+    ? (selectedSalesOpportunity.customer?.fullName ?? "---")
+    : isDirectEntry
+      ? "---"
+      : (sourceData?.data?.customer?.fullName ?? "---");
 
   if (hasInvalidParams) {
     return (
@@ -109,22 +104,34 @@ const PricingPage = () => {
           size="lg"
           className="w-full"
           iconLeft={<IconArrowLeft width={24} height={24} />}
-          onClick={() => router.push("/dashboard")}
+          onClick={() => router.back()}
         >
-          بازگشت به داشبورد
+          بازگشت 
         </Button>
       </div>
       <div className="flex flex-col gap-32x py-32x lg:gap-16x px-16x">
         <div className="flex flex-col gap-16x">
-          <div className="flex flex-col gap-8x text-font-default">
-            <div className="flex flex-row items-center gap-8x ">
-              <IconTarget width={24} height={24} />
-              <h5 className="heading-b5">قیمت گذاری</h5>
+          <div className="flex flex-row items-center justify-between gap-16x">
+            <div className="flex flex-col gap-8x text-font-default">
+              <div className="flex flex-row items-center gap-8x ">
+                <IconTarget width={24} height={24} />
+                <h5 className="heading-b5">قیمت گذاری</h5>
+              </div>
+              <p className="body-base">
+                قیمت نهایی سفارش را بر اساس مشخصات، متریال و نیازهای مشتری محاسبه
+                و برای ارسال یا ذخیره آماده کنید.
+              </p>
             </div>
-            <p className="body-base">
-              قیمت نهایی سفارش را بر اساس مشخصات، متریال و نیازهای مشتری محاسبه
-              و برای ارسال یا ذخیره آماده کنید.
-            </p>
+            <Button
+              variant="default"
+              color="ghost"
+              size="lg"
+              className="hidden md:block"
+              iconLeft={<IconArrowLeft width={24} height={24} />}
+              onClick={() => router.back()}
+            >
+              بازگشت 
+            </Button>
           </div>
           <div className="divide-y divide-border-subtle rounded-12r border border-border-subtle">
             <div className="flex flex-col gap-8x p-16x text-font-default">
@@ -137,15 +144,15 @@ const PricingPage = () => {
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-16x p-16x rounded-10r bg-surface-brandSubtle">
                 <div className="flex flex-col gap-4x">
                   <h5 className="heading-b5 text-font-default">
-                    {customerName}
+                  {selectedSalesOpportunity ? `فرصت فروش: ${opportunityName}` : `${opportunityName}`}
                   </h5>
-                  <p className="body-base text-font-neutral">
-                    {`فرصت: ${opportunityName}`}
-                  </p>
+                  {selectedSalesOpportunity && <p className="body-base text-font-neutral">
+                    {`مشتری: ${customerName}`}
+                  </p>}
                 </div>
                 {isDirectEntry && (
                   <Button size="lg" onPress={() => customerRef.current.open()}>
-                    {selectedCustomer ? "تغییر مشتری" : "انتخاب مشتری"}
+                    {selectedSalesOpportunity ? "تغییر فرصت فروش" : "انتخاب فرصت فروش"}
                   </Button>
                 )}
               </div>
@@ -153,11 +160,12 @@ const PricingPage = () => {
           </div>
         </div>
       </div>
-      <CustomerSelectionModal
+      <SalesOpportunitySelectionModal
         ref={customerRef}
-        customerName={selectedCustomer?.fullName}
-        customerPhone={selectedCustomer?.primaryPhone}
-        onSelect={setSelectedCustomer}
+        opportunityName={selectedSalesOpportunity?.title}
+        customerName={selectedSalesOpportunity?.customer?.fullName}
+        customerPhone={selectedSalesOpportunity?.customer?.primaryPhone}
+        onSelect={(opportunity) => setSelectedSalesOpportunity(opportunity)}
       />
       <PricingForm />
     </div>

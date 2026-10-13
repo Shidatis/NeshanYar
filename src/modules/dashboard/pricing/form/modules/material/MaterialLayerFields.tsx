@@ -125,11 +125,11 @@ const MaterialLayerFields = ({
     rule.canMaterialPunch !== false &&
     availablePunches.length > 0;
 
-  const punchItems = useMemo(
+    const punchItems = useMemo(
     () =>
       availablePunches.map((punch) => ({
         id: String(punch.id),
-        label: punch.punchTitle,
+        label: punch.punchModel,
       })),
     [availablePunches]
   );

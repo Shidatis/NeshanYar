@@ -11,11 +11,13 @@ import type {
   // -----------------------------------------
   
   export type EdgePayload = {
-    brandName: string | null;
-    edgeColor: string | null;
-    secondEdgeColor: string | null;
-    edgeThickness: number | null;
-    edgeSize: number | null;
+    property: {
+      brandName: string | null;
+      edgeColor: string | null;
+      secondEdgeColor: string | null;
+      edgeThickness: number | null;
+      edgeSize: number | null;
+    },
     enablePunch: boolean;
     punchId: number | null;
   };
@@ -86,7 +88,8 @@ import type {
     }
   
     return {
-      brandName: edge.brandName,
+      property:{
+        brandName: edge.brandName,
   
       edgeColor: edge.edgeColor,
   
@@ -99,13 +102,14 @@ import type {
       // ضخامت فقط برای فلزات
       edgeThickness: canHaveThickness
         ? toNumber(edge.edgeThickness)
-        : 1,
+        : 2.8,
   
       edgeSize: toNumber(edge.edgeSize),
   
       // پانچ لبه
-      enablePunch,
-      punchId,
+    },
+    enablePunch,
+    punchId
     };
   };
   

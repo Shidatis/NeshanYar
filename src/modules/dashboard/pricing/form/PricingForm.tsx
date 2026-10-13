@@ -1,83 +1,174 @@
+
 "use client";
+
+import { keepPreviousData } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
+
 import RForm from "st/components/Form/RForm";
 import MainInfo from "./components/MainInfo";
-import Button from "st/components/Button";
-import { PricingConfigResponse, PricingFormValues } from "./PricingForm.types";
-import { useApiMutation, useApiQuery } from "st/hooks/useApi";
-import { GetApi, SendApi } from "st/constants/api";
 import BuildDetails from "./components/BuildDetails";
-import MaterialCategoryReset from "@/modules/dashboard/pricing/form/modules/material/MaterialCategoryReset";
-import { getMaterialDefaults } from "@/modules/dashboard/pricing/form/modules/material/Material.defaults";
 import OrderDetails from "./components/OrderDetails";
 import DesignAndDescription from "./components/DesignAndDescription";
+
+import type {
+  PricingConfigResponse,
+  PricingFormValues,
+} from "./PricingForm.types";
+
+import { useApiMutation, useApiQuery } from "st/hooks/useApi";
+import { GetApi, SendApi } from "st/constants/api";
+
+import MaterialCategoryReset from
+  "@/modules/dashboard/pricing/form/modules/material/MaterialCategoryReset";
+
+import { getMaterialDefaults } from
+  "@/modules/dashboard/pricing/form/modules/material/Material.defaults";
+
+import { getEdgeDefaults } from
+  "@/modules/dashboard/pricing/form/modules/edge/Edge.default";
+
 import { buildPricingPayload } from "./Pricing.payload";
 
-
 const PricingForm = () => {
-    
-const methods = useForm<PricingFormValues>({
+  const methods = useForm<PricingFormValues>({
     defaultValues: {
       fileAddress: null,
       description: null,
       title: "",
-  
+
       boardType: {
         id: "Chanelium",
         label: "چنلیوم",
       },
-  
+
       layerMode: "Double",
-  
+
       modules: {
         material: getMaterialDefaults("Chanelium"),
+        edge: getEdgeDefaults(),
       },
     },
   });
-  
-    const boardType = useWatch({
-        control: methods.control,
-        name: "boardType",
-    })
-    const category = boardType?.id;
 
-    const { data } = useApiQuery<PricingConfigResponse>({
-        url: GetApi.options.url,
-        queryKey: GetApi.options.key,
-        params: {
-          category,
-        },
-        queryOptions: {
-          enabled: !!category,
-        },
-      });
-      const configData = data?.data;
+  // -----------------------------------------
+  // مقادیر انتخاب‌شده
+  // -----------------------------------------
 
-      const currentConfig =
-        configData?.selectedCategory === boardType?.id
-          ? configData
-          : null;
+  const boardType = useWatch({
+    control: methods.control,
+    name: "boardType",
+  });
 
-    const {mutate: createPricing} = useApiMutation({
-        url: SendApi.calculatePrice,
-        method: "POST",
-    });
-    const onSubmit = (values: PricingFormValues) => {
-      const payload = buildPricingPayload(values, configData);
-      console.log("Pricing Payload:", payload);
-      createPricing(payload);
+  const layerMode = useWatch({
+    control: methods.control,
+    name: "layerMode",
+  });
+
+  const layer1MaterialName = useWatch({
+    control: methods.control,
+    name: "modules.material.layer1.material.materialName",
+  });
+
+  const layer2MaterialName = useWatch({
+    control: methods.control,
+    name: "modules.material.layer2.material.materialName",
+  });
+
+  const category = boardType?.id ?? null;
+
+  // ارسال لایه دوم فقط در حالت Double
+  const effectiveLayer2MaterialName =
+    layerMode === "Double"
+      ? layer2MaterialName
+      : null;
+
+  // -----------------------------------------
+  // دریافت تنظیمات قیمت‌گذاری
+  // -----------------------------------------
+
+  const { data } = useApiQuery<PricingConfigResponse>({
+    url: GetApi.options.url,
+
+    queryKey: [
+      GetApi.options.key,
+      category,
+      layerMode,
+      layer1MaterialName,
+      effectiveLayer2MaterialName,
+    ],
+
+    params: {
+      category: category ?? undefined,
+      layerMode: layerMode ?? undefined,
+      layer1MaterialName:
+        layer1MaterialName ?? undefined,
+      layer2MaterialName:
+        effectiveLayer2MaterialName ?? undefined,
+    },
+
+    queryOptions: {
+      enabled: !!category && !!layerMode,
+      placeholderData: keepPreviousData,
+    },
+  });
+
+  const configData = data?.data;
+
+  const currentConfig =
+    configData?.selectedCategory === category
+      ? configData
+      : null;
+
+  // -----------------------------------------
+  // محاسبه قیمت
+  // -----------------------------------------
+
+  const { mutate: createPricing } = useApiMutation({
+    url: SendApi.calculatePrice,
+    method: "POST",
+  });
+
+  const onSubmit = (values: PricingFormValues) => {
+    if (!currentConfig) {
+      console.error("تنظیمات قیمت‌گذاری دریافت نشده است.");
+      return;
     }
-    return (
-        <RForm methods={methods} onSubmit={onSubmit} className="p-16x flex flex-col gap-16x" >
-            <MaterialCategoryReset />
-            <MainInfo />
-            <BuildDetails currentConfig={currentConfig} />
-            {/* <Requirements /> */}
-            <DesignAndDescription />
-            <OrderDetails />
-            <Button type="submit">ثبت استعلام قیمت</Button>
-        </RForm>
+
+    const payload = buildPricingPayload(
+      values,
+      currentConfig
     );
-}
+
+    console.log("Pricing Payload:", payload);
+
+    createPricing(payload);
+  };
+
+  // -----------------------------------------
+  // Render
+  // -----------------------------------------
+
+  return (
+    <RForm
+      methods={methods}
+      onSubmit={onSubmit}
+      className="p-16x flex flex-col gap-16x xl:flex-row"
+    >
+      <div className="flex flex-col gap-16x w-full">
+        <MaterialCategoryReset />
+
+        <MainInfo />
+
+        <BuildDetails currentConfig={currentConfig} />
+
+        {/* <Requirements /> */}
+
+        <DesignAndDescription />
+      </div>
+
+      <OrderDetails config={currentConfig} />
+    </RForm>
+  );
+};
 
 export default PricingForm;
