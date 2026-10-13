@@ -6,26 +6,19 @@ import { cn } from "st/utils/utils";
 
 const formAccordionStyle = tv({
     slots: {
-        base: "rounded-10r p-16x border border-border-subtle flex flex-col w-full h-fit select-none transition-all duration-300 text-font-default ",
-        header: "flex cursor-pointer justify-between items-center select-none gap-8x rounded-8r px-12x py-8x transition-all duration-500 ease-in-out",
+        base: "rounded-12r p-24x border border-border-subtle bg-surface-default flex flex-col w-full h-fit select-none transition-all duration-300 text-font-default",
+        header: "flex cursor-pointer justify-between items-center select-none gap-12x transition-all duration-500 ease-in-out",
         titleWrapper: "flex flex-row items-center gap-8x body-base rounded-6r",
-        title: "heading-5 select-none",
+        title: "heading-b6 select-none",
         icon: "cursor-pointer transition-transform duration-300 ease-in-out",
         contentWrapper: "grid transition-all duration-500 ease-in-out",
-        contentInner: "overflow-hidden",
+        contentInner: "overflow-hidden min-h-0",
         content: "transition-all duration-500 ease-in-out",
     },
     variants: {
         variant: {
-            default: {
-                base: "gap-16x",
-                contentWrapper: "grid-rows-[1fr] opacity-100",
-                content: "",
-            },
+            default: {},
             admin: {
-                base: "gap-16x",
-                contentWrapper: "grid-rows-[1fr] opacity-100",
-                content: "",
                 header: "bg-surface-default p-12x! rounded-6r",
             },
         },
@@ -33,12 +26,13 @@ const formAccordionStyle = tv({
             true: {
                 base: "gap-16x",
                 contentWrapper: "grid-rows-[1fr] opacity-100",
-                content: "",
+                header: "pb-12x border-b border-border-subtle",
             },
             false: {
-                base: "",
+                base: "gap-0",
                 contentWrapper: "grid-rows-[0fr] opacity-0",
                 content: "p-0",
+                header: "border-b border-b-transparent",
             },
         },
     },
@@ -46,6 +40,8 @@ const formAccordionStyle = tv({
 
 interface IFormAccordionProps {
     title: string;
+    description?: string;
+    icon?: React.ReactNode;
     variant?: "default" | "admin";
     children?: React.ReactNode;
     defaultOpen?: boolean;
@@ -55,6 +51,8 @@ interface IFormAccordionProps {
 
 const FormAccordion: React.FC<IFormAccordionProps> = ({
     title,
+    description,
+    icon,
     variant = "default",
     children,
     defaultOpen = false,
@@ -70,9 +68,16 @@ const FormAccordion: React.FC<IFormAccordionProps> = ({
         <div className={cn(styles.base(), className)}>
             <div className={styles.header()} onClick={() => setOpen((prev) => !prev)}>
                 <div className={styles.titleWrapper()}>
+                    {icon && 
+                    <div className="rounded-8r bg-surface-brandSubtle p-8x border border-border-brand flex items-center justify-center text-font-brand">
+                        {icon}
+                    </div>}
+                    <div className="flex flex-col gap-4x">
                     <h6 className={styles.title()}>{title}</h6>
+                    {description && <p className="body-base text-font-neutral">{description}</p>}
+                    </div>
                 </div>
-                {!isOpen ? <IconAltArrowDown width={24} height={24} /> : <IconAltArrowUp width={24} height={24} />}
+                {!isExpanded ? <IconAltArrowDown width={24} height={24} /> : <IconAltArrowUp width={24} height={24} />}
             </div>
             <div className={styles.contentWrapper()}>
                 <div className={styles.contentInner()}>

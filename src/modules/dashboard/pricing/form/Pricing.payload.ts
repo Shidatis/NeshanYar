@@ -1,0 +1,21 @@
+import type { PricingConfigData, PricingFormValues } from
+  "@/modules/dashboard/pricing/form/PricingForm.types";
+
+import { buildMaterialPayload } from
+  "./modules/material/Material.payload";
+import { buildEdgePayload } from "./modules/edge/Edge.payload";
+
+export const buildPricingPayload = (
+  values: PricingFormValues,
+  config: PricingConfigData
+) => {
+  const material = buildMaterialPayload(values);
+
+  return {
+    fileAddress: values.fileAddress,
+    title: values.title,
+    description: values.description,
+    ...material,
+    edge: buildEdgePayload(values,config),
+  };
+};
