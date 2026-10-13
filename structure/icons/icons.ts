@@ -46,6 +46,7 @@ export { default as IconMonitor } from './src/Monitor';
 export { default as IconMoon } from './src/Moon';
 export { default as IconPen } from './src/Pen';
 export { default as IconPhone } from './src/Phone';
+export { default as IconPlain } from './src/Plain';
 export { default as IconPlay } from './src/Play';
 export { default as IconQuestionSquare } from './src/QuestionSquare';
 export { default as IconRefresh } from './src/Refresh';
