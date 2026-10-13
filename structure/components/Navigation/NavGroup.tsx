@@ -67,7 +67,12 @@ const NavGroup = ({
   const firstLink = childKeys.length ? getNavLink(childKeys[0]) : null;
   const showToggle = !(hideToggleWhenCollapsed && collapsed);
 
-  const goToFirstChild = () => {
+  const handleTriggerClick = () => {
+    if (!collapsed) {
+      onToggle();
+      return;
+    }
+
     onExpand();
     if (firstLink) {
       router.push(firstLink);
@@ -87,7 +92,8 @@ const NavGroup = ({
           disabled={disabled}
           aria-label={triggerAriaLabel}
           title={triggerTitle}
-          onClick={goToFirstChild}
+          aria-expanded={collapsed ? undefined : expanded}
+          onClick={handleTriggerClick}
         >
           {label}
         </button>

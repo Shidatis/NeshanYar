@@ -29,7 +29,7 @@ export const UserNavConfig: NavItemConfig[] = [
   {
     key: "registerOrder",
     icon: IconTarget,
-    children: ["Opportunity", "performaInvoices"],
+    children: ["Opportunity","pricing", "performaInvoices"],
   },
   {
     key: "settings",
