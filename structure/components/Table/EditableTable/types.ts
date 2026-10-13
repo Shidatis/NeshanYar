@@ -62,6 +62,7 @@ export interface EditableTableResponsiveProps<T extends Record<string, any>> {
   createDraftRow?: () => T;
   isDraftRow?: (row: T) => boolean;
   mapRow?: (row: any) => T;
+  isMobile?: boolean;
   children?: ReactNode;
 }
 

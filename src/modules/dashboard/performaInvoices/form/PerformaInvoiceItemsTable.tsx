@@ -1,7 +1,15 @@
 "use client";
 
 import { IconAdd, IconClose } from "icons";
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   Controller,
   useFieldArray,
@@ -195,10 +203,10 @@ const useRowFields = (index: number) => {
 const columns: ShellColumn<PerformaInvoiceItem>[] = [
   { id: "productType", title: "نوع محصول", headerClassName: "w-[22%]" },
   { id: "product", title: "نام محصول", headerClassName: "w-[22%]" },
-  { id: "count", title: "تعداد", headerClassName: "w-[15%]" },
+  { id: "count", title: "تعداد", headerClassName: "w-[18%]" },
   { id: "unitPrice", title: "مبلغ واحد", headerClassName: "w-[18%]" },
   { id: "total", title: "مجموع مبلغ" },
-  { id: "actions", title: "", headerClassName: "w-[72px]" },
+  { id: "actions", title: "", headerClassName: "w-[60px]" },
 ].map((col) => ({
   ...col,
   headerClassName: cn("text-start", col.headerClassName),
@@ -262,6 +270,26 @@ const ItemCard = ({ index }: { item: PerformaInvoiceItem; index: number }) => {
     </div>
   );
 };
+
+/** below this available width (px) the table is cramped, so rows render as cards */
+const TABLE_MIN_WIDTH = 900;
+
+/** measures the actual container width (the form may sit inside a modal) */
+const useIsNarrow = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [isNarrow, setIsNarrow] = useState<boolean | undefined>(undefined);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) =>
+      setIsNarrow(entry.contentRect.width < TABLE_MIN_WIDTH),
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return { ref, isNarrow };
+};
+
 const EmptyItems = () => (
   <EmptyStateDefault
     layout="inline"
@@ -283,22 +311,30 @@ const PerformaInvoiceItemsTable = ({
     name: "items",
     keyName: "key",
   });
+  const { ref, isNarrow } = useIsNarrow();
 
   return (
     <RemoveContext.Provider value={remove}>
-      <LocalList items={fields}>
-        <EditableTableResponsive<PerformaInvoiceItem>
-          columns={columns}
-          rowKey="key"
-          mode="inline-all"
-          totalItemsKey=""
-          EditRowForm={ItemRow}
-          MobileCard={ItemCard}
-          onConfirmEdit={async () => {}}
-          renderEmptyState={() => <EmptyItems />}
-          className="border-border-subtle md:rounded-8r md:overflow-hidden md:border"
-        />
-      </LocalList>
+      <div ref={ref} className="min-w-0">
+        <LocalList items={fields}>
+          <EditableTableResponsive<PerformaInvoiceItem>
+            isMobile={isNarrow}
+            columns={columns}
+            rowKey="key"
+            mode="inline-all"
+            totalItemsKey=""
+            EditRowForm={ItemRow}
+            MobileCard={ItemCard}
+            onConfirmEdit={async () => {}}
+            renderEmptyState={() => <EmptyItems />}
+            className={
+              isNarrow === false
+                ? "border-border-subtle rounded-8r overflow-hidden border"
+                : undefined
+            }
+          />
+        </LocalList>
+      </div>
       <div className="gap-8x flex flex-col justify-between sm:flex-row">
         <Button
           color="ghost"

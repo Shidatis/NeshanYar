@@ -167,7 +167,7 @@ const PerformaInvoiceForm = () => {
           label="توضیح کوتاه ( اختیاری )"
           placeholder="هرگونه توضیح اضافه در ارتباط با این فرصت فروش را اینجا وارد کنید."
           Component={TextAreaInput}
-          className="sm:col-span-2"
+          className="mb-8x sm:col-span-2 sm:mb-0"
         />
         <div className="col-span-2 hidden justify-end sm:flex ">
           <Button type="submit">افزودن پیش‌فاکتور</Button>

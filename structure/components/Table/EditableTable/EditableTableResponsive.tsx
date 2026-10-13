@@ -28,12 +28,13 @@ function EditableTableContent<T extends Record<string, any>>({
   hasEmptyLogo = true,
   errorMessage,
   totalItemsKey,
+  isMobile: isMobileProp,
 }: EditableTableResponsiveProps<T> & {
   rows: T[];
   rowKey: keyof T;
 }) {
   const breakpoint = useBreakpoint();
-  const isMobile = ["xs", "sm"].includes(breakpoint);
+  const isMobile = isMobileProp ?? ["xs", "sm"].includes(breakpoint);
   const { cancelEdit, editingKey } = useEditableTable<T>();
 
   const {
