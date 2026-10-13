@@ -1,11 +1,9 @@
 "use client";
 
+import AddSaleChanceModal from "@/components/modals/AddSaleChanceModal";
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
-import { AddSaleChanceFormContent } from "@/modules/dashboard/customers/details/components/AddSaleChanceFormContent";
 import { IconAdd } from "icons";
-import { useState } from "react";
 import Button from "st/components/Button";
-import { ResponsiveModal } from "st/components/Modal";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useMediaQuery } from "st/hooks/useMediaQuery";
 
@@ -17,7 +15,7 @@ type Props = {
 
 const AddSaleChance = ({ customerId, customerName, isFirstOpportunity = false }: Props) => {
   const isMobile = useMediaQuery("(max-width: 480px)");
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const formRef = useModalRef();
   const tutorialRef = useModalRef();
 
   const handleOpen = () => {
@@ -25,7 +23,7 @@ const AddSaleChance = ({ customerId, customerName, isFirstOpportunity = false }:
       tutorialRef.current.open();
       return;
     }
-    setIsFormOpen(true);
+    formRef.current.open();
   };
 
   return (
@@ -45,18 +43,11 @@ const AddSaleChance = ({ customerId, customerName, isFirstOpportunity = false }:
         customerName={customerName}
       />
 
-      <ResponsiveModal
-        isOpen={isFormOpen}
-        onOpenChange={setIsFormOpen}
-        modalClassName="max-w-xl!"
-        desktopModalClassName="w-[550px]"
-      >
-        <AddSaleChanceFormContent
-          onCancel={() => setIsFormOpen(false)}
-          customerId={customerId}
-          customerName={customerName}
-        />
-      </ResponsiveModal>
+      <AddSaleChanceModal
+        ref={formRef}
+        customerId={customerId}
+        customerName={customerName}
+      />
     </>
   );
 };

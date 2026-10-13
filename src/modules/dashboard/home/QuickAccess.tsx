@@ -1,17 +1,15 @@
 "use client";
 import DashboardCard from "@/components/DashboardCard";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
-import { AddSaleChanceFormContent } from "@/modules/dashboard/customers/details/components/AddSaleChanceFormContent";
+import AddSaleChanceModal from "@/components/modals/AddSaleChanceModal";
 import { IconAdd, IconPlay, IconWalletMoney } from "icons";
-import { useState } from "react";
 import Button from "st/components/Button";
-import { ResponsiveModal } from "st/components/Modal";
 import { useModalRef } from "st/hooks/ModalRef";
 import { cn } from "st/utils/utils";
 
 const QuickAccess = () => {
   const createCustomerTutorialRef = useModalRef();
-  const [isSaleChanceOpen, setIsSaleChanceOpen] = useState(false);
+  const saleChanceRef = useModalRef();
 
   return (
     <div className="gap-8x lg:gap-16x p-24x col-span-2 flex flex-col md:p-0 lg:col-span-1 lg:h-full">
@@ -45,7 +43,7 @@ const QuickAccess = () => {
               variant="outlined"
               color="primary"
               iconLeft={<IconAdd className="shrink-0" />}
-              onPress={() => setIsSaleChanceOpen(true)}
+              onPress={() => saleChanceRef.current.open()}
             >
               فرصت فروش
             </Button>
@@ -90,7 +88,7 @@ const QuickAccess = () => {
             className="px-8x w-full"
             variant="outlined"
             color="primary"
-            onPress={() => setIsSaleChanceOpen(true)}
+            onPress={() => saleChanceRef.current.open()}
           >
             فرصت فروش
           </Button>
@@ -110,14 +108,7 @@ const QuickAccess = () => {
         </div>
       </DashboardCard>
       <AddCustomerTutorialModal ref={createCustomerTutorialRef} />
-      <ResponsiveModal
-        isOpen={isSaleChanceOpen}
-        onOpenChange={setIsSaleChanceOpen}
-        modalClassName="max-w-xl!"
-        desktopModalClassName="w-[550px]"
-      >
-        <AddSaleChanceFormContent onCancel={() => setIsSaleChanceOpen(false)} />
-      </ResponsiveModal>
+      <AddSaleChanceModal ref={saleChanceRef} />
     </div>
   );
 };

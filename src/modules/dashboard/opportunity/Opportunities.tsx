@@ -1,11 +1,11 @@
 "use client";
 
+import AddSaleChanceModal from "@/components/modals/AddSaleChanceModal";
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
 import ImportSaleChancesModal from "@/components/modals/ImportSaleChancesModal";
 import SalesOpportunitiesTourModal from "@/components/modals/SalesOpportunitiesTourModal";
 import BoardDemo from "@/modules/dashboard/components/BoardDemo";
 import SetupChecklist from "@/modules/dashboard/components/SetupChecklist";
-import { AddSaleChanceFormContent } from "@/modules/dashboard/customers/details/components/AddSaleChanceFormContent";
 import LostOpportunities from "@/modules/dashboard/customers/details/components/LostOpportunities";
 import OpportunityEmptyState from "@/modules/dashboard/opportunity/OpportunityEmptyState";
 import OpportunityFilters from "@/modules/dashboard/opportunity/OpportunityFilters";
@@ -24,7 +24,6 @@ import { useSalesOpportunities } from "@/modules/dashboard/opportunity/useSalesO
 import { IconAdd, IconImport, IconTarget } from "icons";
 import { useMemo, useState } from "react";
 import Button from "st/components/Button";
-import { ResponsiveModal } from "st/components/Modal";
 import { useModalRef } from "st/hooks/ModalRef";
 import { formatCompactPrice } from "st/utils/unitDisplay";
 import { cn } from "st/utils/utils";
@@ -42,9 +41,9 @@ const formatPipelineValue = (valueToman?: number | null) =>
   valueToman != null ? formatCompactPrice(valueToman) : undefined;
 
 const Opportunities = () => {
-  const [isFormOpen, setIsFormOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<SalesOpFilterParam>("all");
+  const formRef = useModalRef();
   const tutorialRef = useModalRef();
   const importRef = useModalRef();
   const tourRef = useModalRef();
@@ -93,7 +92,7 @@ const Opportunities = () => {
       tutorialRef.current.open();
       return;
     }
-    setIsFormOpen(true);
+    formRef.current.open();
   };
 
   const handleChecklistItem = (id: string) => {
@@ -261,14 +260,7 @@ const Opportunities = () => {
         }}
       />
 
-      <ResponsiveModal
-        isOpen={isFormOpen}
-        onOpenChange={setIsFormOpen}
-        modalClassName="max-w-xl!"
-        desktopModalClassName="w-[550px]"
-      >
-        <AddSaleChanceFormContent onCancel={() => setIsFormOpen(false)} />
-      </ResponsiveModal>
+      <AddSaleChanceModal ref={formRef} />
     </>
   );
 };
