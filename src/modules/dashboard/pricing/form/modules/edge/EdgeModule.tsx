@@ -166,13 +166,14 @@ const EdgeModule = ({
           portal
         />
         {/* رنگ دوم فقط در صورت نیاز */}
-        {requiresSecondColor && (
+        {requiresSecondColor && options.edgeColors2.length > 0 && (
           <RField
           name="modules.edge.secondEdgeColor"
           label="رنگ دوم لبه"
           Component={ComboboxById}
-          items={toItems(options.edgeColors)}
+          items={toItems(options.edgeColors2)}
           validate={validators.required}
+          isDisabled={options.edgeColors2.length === 0}
           portal
           />
         )}

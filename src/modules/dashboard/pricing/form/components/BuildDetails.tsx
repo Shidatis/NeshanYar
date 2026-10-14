@@ -1,10 +1,12 @@
 
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
 import { IconWidget3 } from "icons";
 import FormAccordion from "st/components/Accordion/FormAccordion";
 import RField from "st/components/Form/RField";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
+import Spinner from "st/components/Spinner";
 import { validators } from "st/constants/validators";
 
 import type { PricingConfigData } from "@/modules/dashboard/pricing/form/PricingForm.types";
@@ -18,13 +20,51 @@ type Props = {
 };
 
 const BuildDetails = ({ currentConfig }: Props) => {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const lastHeight = useRef(0);
+
+  // ارتفاع قبلی تا رسیدن تنظیمات دسته جدید حفظ می‌شود تا صفحه کوتاه نشود
+  useLayoutEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+
+    if (currentConfig) {
+      el.style.minHeight = "";
+      lastHeight.current = el.offsetHeight;
+    } else if (lastHeight.current) {
+      el.style.minHeight = `${lastHeight.current}px`;
+    }
+  });
+
   const category = currentConfig?.selectedCategory;
 
-  if (!category || !currentConfig) return null;
+  return (
+    <div ref={wrapperRef} className="flex flex-col">
+      {!category || !currentConfig ? (
+        <div className="rounded-12r border border-border-subtle bg-surface-default flex min-h-40 flex-1 items-center justify-center">
+          <Spinner size={32} />
+        </div>
+      ) : (
+        <BuildDetailsContent
+          currentConfig={currentConfig}
+          category={category}
+        />
+      )}
+    </div>
+  );
+};
 
+const BuildDetailsContent = ({
+  currentConfig,
+  category,
+}: {
+  currentConfig: PricingConfigData;
+  category: string;
+}) => {
   const layerModes = currentConfig.layerModes;
 
   const materialRule = getMaterialCategoryRule(category);
+
   return (
     <FormAccordion
       title="جزئیات ساخت"
