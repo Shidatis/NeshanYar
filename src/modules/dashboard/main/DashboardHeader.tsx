@@ -61,7 +61,7 @@ const DashboardHeader = () => {
       >
         <div className="gap-8x flex min-w-0 items-center md:col-start-1 md:row-start-1 xl:shrink-0">
           <div className="relative hidden size-12 shrink-0 rounded-full md:block">
-            <Image src={imageSrc} alt="profile" className="object-cover" fill />
+            <Image src={imageSrc} alt="profile" className="object-cover" fill sizes="48px" />
           </div>
           <div className="gap-4x flex min-w-0 flex-col">
             <h6 className="heading-b6 truncate">

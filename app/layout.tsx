@@ -7,7 +7,10 @@ import { THEME_KEY, parseTheme } from "st/constants/theme";
 import Providers from "st/provider/Providers";
 
 export const metadata: Metadata = {
-  title: "نشان یار",
+  title: {
+    default: "نشان یار",
+    template: "%s | نشان یار",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
