@@ -349,8 +349,8 @@
   --lh-58x: 3.625rem;
 
 
-  --fontfamily-shabnam: "shabnam", sans-serif;
-  --fontfamily-iransans: "iransans", sans-serif;
+  --fontfamily-shabnam: var(--font-shabnam), sans-serif;
+  --fontfamily-iransans: var(--font-iransans), sans-serif;
 
   /* spacing */
   --spacing-2x: 0.125rem;
