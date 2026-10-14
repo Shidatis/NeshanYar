@@ -20,11 +20,15 @@ import CustomerTable from "./CustomerTable";
 const ImportCustomersModal = dynamic(() => import("@/components/modals/ImportCustomersModal"), {
   ssr: false,
 });
+const ExportCustomersModal = dynamic(() => import("@/components/modals/ExportCustomersModal"), {
+  ssr: false,
+});
 
 const Customers = () => {
   const customerRef = useModalRef();
   const customerTutorialRef = useModalRef();
   const importRef = useModalRef();
+  const exportRef = useModalRef();
   const { hasCustomer } = useUserProgress();
 
   const openAddCustomer = () =>
@@ -64,6 +68,7 @@ const Customers = () => {
               iconLeft={<IconExport className="shrink-0" />}
               color="ghost"
               className="max-sm:border-border-subtle max-sm:order-first"
+              onPress={() => exportRef.current.open()}
             >
               دانلود لیست مشتریان
             </Button>
@@ -90,6 +95,7 @@ const Customers = () => {
       <AddCustomerModal ref={customerRef} />
       <AddCustomerTutorialModal ref={customerTutorialRef} />
       <ImportCustomersModal ref={importRef} />
+      <ExportCustomersModal ref={exportRef} />
     </>
   );
 };
