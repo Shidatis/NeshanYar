@@ -1,6 +1,6 @@
 "use client";
+import dynamic from "next/dynamic";
 import AddCustomerModal from "@/components/modals/AddCustomerModal";
-import AddSaleChanceModal from "@/components/modals/AddSaleChanceModal";
 import {
   unwrapSalesOpList,
   type SalesOpListResponse,
@@ -13,7 +13,6 @@ import Combobox, {
 } from "st/components/Form/Combobox/Combobox";
 import ComboboxData from "st/components/Form/ComboboxData";
 import { useModalRef } from "st/hooks/ModalRef";
-import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
@@ -24,6 +23,11 @@ import PerformaInvoiceItemsTable from "./PerformaInvoiceItemsTable";
 import { useUserStore } from "st/store/user";
 import BackButton from "st/components/BackButton";
 import { AllTab } from "st/constants/tabular";
+
+const AddSaleChanceModal = dynamic(() => import("@/components/modals/AddSaleChanceModal"), {
+  ssr: false,
+});
+const CustomDatePicker = dynamic(() => import("st/components/Form/DatePicker/CustomDatePicker"));
 
 type PerformaInvoiceFormValues = {
   customer: ComboOption | null;

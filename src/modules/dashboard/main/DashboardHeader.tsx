@@ -1,17 +1,20 @@
 "use client";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import Button from "st/components/Button";
 import BrandSwitcher from "st/components/BrandSwitcher";
 import ThemeSwitcher from "st/components/ThemeSwitcher";
-import { IconBell } from "icons";
-import NotificationsPanel from "@/modules/dashboard/notifications/NotificationsPanel";
 import { useModalRef } from "st/hooks/ModalRef";
+import NotificationBell from "@/modules/dashboard/notifications/NotificationBell";
 import AccountMenu from "./AccountMenu";
 import DashboardSearch from "./DashboardSearch";
 import HamburgerMenu from "./HamburgerMenu";
 import { useUserStore } from "st/store/user";
 import { toJalali } from "st/utils/utils";
+
+const NotificationsPanel = dynamic(() => import("@/modules/dashboard/notifications/NotificationsPanel"), {
+  ssr: false,
+});
 
 const SCROLL_SHADOW_THRESHOLD = 8;
 const SCROLLED_CLASS = "is-scrolled";
@@ -47,13 +50,7 @@ const DashboardHeader = () => {
   }, []);
 
   const notificationButton = (
-    <Button
-      iconLeft={<IconBell />}
-      color="ghost"
-      aria-label="notification"
-      shape="rounded"
-      onPress={() => notificationsRef.current.open()}
-    />
+    <NotificationBell onPress={() => notificationsRef.current.open()} />
   );
 
   return (

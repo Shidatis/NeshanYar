@@ -1,9 +1,7 @@
 "use client";
+import dynamic from "next/dynamic";
 
-import AddSaleChanceModal from "@/components/modals/AddSaleChanceModal";
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
-import ImportSaleChancesModal from "@/components/modals/ImportSaleChancesModal";
-import SalesOpportunitiesTourModal from "@/components/modals/SalesOpportunitiesTourModal";
 import BoardDemo from "@/modules/dashboard/components/BoardDemo";
 import SetupChecklist from "@/modules/dashboard/components/SetupChecklist";
 import LostOpportunities from "@/modules/dashboard/customers/details/components/LostOpportunities";
@@ -28,6 +26,16 @@ import { useModalRef } from "st/hooks/ModalRef";
 import { useUserProgress } from "st/store/user";
 import { formatCompactPrice } from "st/utils/unitDisplay";
 import { cn } from "st/utils/utils";
+
+const AddSaleChanceModal = dynamic(() => import("@/components/modals/AddSaleChanceModal"), {
+  ssr: false,
+});
+const ImportSaleChancesModal = dynamic(() => import("@/components/modals/ImportSaleChancesModal"), {
+  ssr: false,
+});
+const SalesOpportunitiesTourModal = dynamic(() => import("@/components/modals/SalesOpportunitiesTourModal"), {
+  ssr: false,
+});
 
 const EMPTY_COLUMNS: SalesOpColumn[] = [];
 

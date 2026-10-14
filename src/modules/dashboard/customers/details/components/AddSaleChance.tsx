@@ -1,12 +1,16 @@
 "use client";
+import dynamic from "next/dynamic";
 
-import AddSaleChanceModal from "@/components/modals/AddSaleChanceModal";
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
 import { IconAdd } from "icons";
 import Button from "st/components/Button";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useMediaQuery } from "st/hooks/useMediaQuery";
 import { useUserProgress } from "st/store/user";
+
+const AddSaleChanceModal = dynamic(() => import("@/components/modals/AddSaleChanceModal"), {
+  ssr: false,
+});
 
 type Props = {
   customerId?: string;

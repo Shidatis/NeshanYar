@@ -119,7 +119,7 @@ const MyInvitations = ({ onClose, onCloseAll }: MyInvitationsProps) => {
 
   const columns: Column<InvitationRow>[] = [
     {
-      field: "inviterName",
+      field: "invitedByName",
       title: "دعوت کننده",
       hasFullSize: true,
       render: ({ value }) => (
@@ -127,7 +127,7 @@ const MyInvitations = ({ onClose, onCloseAll }: MyInvitationsProps) => {
       ),
     },
     {
-      field: "inviterPhone",
+      field: "invitedByPhone",
       title: "شماره تماس",
       render: ({ value }) => (
         <span className="text-font-brand">{value || "—"}</span>
@@ -182,7 +182,7 @@ const MyInvitations = ({ onClose, onCloseAll }: MyInvitationsProps) => {
   const mobileCard: MobileCardConfig<InvitationRow> = {
     // badge: (row) => <StatusBadge status={row.status} />,
     title: {
-      render: ({ rowData }) => `نام کاربر: ${rowData.invitedByName || "—"}`,
+      render: ({ rowData }) => `دعوت کننده: ${rowData.invitedByName || "—"}`,
     },
     subtitle: {
       label: "شماره تماس",

@@ -1,8 +1,8 @@
 "use client";
+import dynamic from "next/dynamic";
 
 import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
-import ImportCustomersModal from "@/components/modals/ImportCustomersModal";
 import {
   IconAdd,
   IconChatLine,
@@ -16,6 +16,10 @@ import { useUserProgress } from "st/store/user";
 import CustomerKpis from "./CustomerKpis";
 import CustomerFilters from "./CustomerFilters";
 import CustomerTable from "./CustomerTable";
+
+const ImportCustomersModal = dynamic(() => import("@/components/modals/ImportCustomersModal"), {
+  ssr: false,
+});
 
 const Customers = () => {
   const customerRef = useModalRef();

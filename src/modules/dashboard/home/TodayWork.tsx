@@ -1,8 +1,8 @@
 "use client";
+import dynamic from "next/dynamic";
 import DashboardCard from "@/components/DashboardCard";
 import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
-import AddSaleChanceModal from "@/components/modals/AddSaleChanceModal";
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
 import React from "react";
 import { IconInfoCircle } from "icons";
@@ -12,6 +12,10 @@ import { useModalRef } from "st/hooks/ModalRef";
 import { useSidebarStore } from "st/store/sidebar";
 import { useUserProgress } from "st/store/user";
 import { cn } from "st/utils/utils";
+
+const AddSaleChanceModal = dynamic(() => import("@/components/modals/AddSaleChanceModal"), {
+  ssr: false,
+});
 
 type ITodayWorkState = "first" | "completed" | "empty" | "hasData";
 
