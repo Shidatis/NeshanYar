@@ -31,7 +31,7 @@ import {
   type ShellColumn,
 } from "st/components/Table/EditableTable";
 import EmptyStateDefault from "st/components/Table/EmptyStateDefault";
-import { e2p, formatNumber } from "st/utils/parser";
+import { formatNumber } from "st/utils/parser";
 import { cn } from "st/utils/utils";
 
 export type PerformaInvoiceItem = {
@@ -59,7 +59,7 @@ const createItem = (): PerformaInvoiceItem => ({
   unitPrice: 0,
 });
 
-const toman = (value: number) => `${e2p(formatNumber(value))} تومان`;
+const toman = (value: number) => `${formatNumber(value)} تومان`;
 
 const RemoveContext = createContext<(index: number) => void>(() => {});
 
@@ -175,7 +175,7 @@ const useRowFields = (index: number) => {
       case "total":
         return (
           <span className="body-base text-font-brand whitespace-nowrap">
-            {e2p(formatNumber(count * unitPrice))}
+            {formatNumber(count * unitPrice)}
           </span>
         );
       case "actions":

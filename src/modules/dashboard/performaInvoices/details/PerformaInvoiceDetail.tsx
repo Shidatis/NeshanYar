@@ -12,7 +12,7 @@ import {
 } from "st/components/Table";
 import { AllTab } from "st/constants/tabular";
 import { useSmartBack } from "st/hooks/useSmartBack";
-import { e2p, formatNumber } from "st/utils/parser";
+import { formatNumber } from "st/utils/parser";
 import { cn } from "st/utils/utils";
 import {
   getMockPerformaInvoice,
@@ -29,7 +29,7 @@ const formHref =
     ? AllTab.performaInvoicesForm.link
     : "/dashboard/performa-invoices/form";
 
-const toman = (value: number) => `${e2p(formatNumber(value))} تومان`;
+const toman = (value: number) => `${formatNumber(value)} تومان`;
 
 const SummaryChip = ({ label, value }: { label: string; value: string }) => (
   <div className="bg-surface-default rounded-8r p-12x gap-4x flex min-w-0 flex-1 flex-col">
@@ -85,7 +85,7 @@ const PerformaItemMobileCard = ({
         <div className="gap-4x flex min-w-0 flex-1 flex-col">
           <span className="body-base text-font-neutral">تعداد</span>
           <span className="body-base text-font-brand">
-            {e2p(String(item.quantity))}
+            {String(item.quantity)}
           </span>
         </div>
         <div className="gap-4x flex min-w-0 flex-1 flex-col">
@@ -139,7 +139,7 @@ const PerformaInvoiceDetail = () => {
       title: "تعداد",
       width: 90,
       render: ({ value }) => (
-        <span className="text-font-brand">{e2p(String(value ?? ""))}</span>
+        <span className="text-font-brand">{String(value ?? "")}</span>
       ),
     },
     {
@@ -234,7 +234,7 @@ const PerformaInvoiceDetail = () => {
           {invoice.customerFullName}
         </span>
         <span className="body-base text-font-neutral">
-          {e2p(invoice.customerPhone)}
+          {invoice.customerPhone}
         </span>
       </div>
     </InfoCard>
@@ -293,19 +293,19 @@ const PerformaInvoiceDetail = () => {
         <div className="gap-8x flex items-center justify-between">
           <span className="body-base text-font-neutral">پیش پرداخت</span>
           <span className="body-base text-font-default">
-            {e2p(String(invoice.paymentAdvancePercent))}٪
+            {String(invoice.paymentAdvancePercent)}٪
           </span>
         </div>
         <div className="gap-8x flex items-center justify-between">
           <span className="body-base text-font-neutral">باقیمانده</span>
           <span className="body-base text-font-default">
-            {e2p(String(invoice.paymentRemainPercent))}٪
+            {String(invoice.paymentRemainPercent)}٪
           </span>
         </div>
         <div className="gap-8x flex items-center justify-between">
           <span className="body-base text-font-neutral">اعتبار</span>
           <span className="body-base text-font-default">
-            {e2p(String(invoice.validityDays))} روز
+            {String(invoice.validityDays)} روز
           </span>
         </div>
       </div>

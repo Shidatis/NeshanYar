@@ -17,7 +17,6 @@ import {
 } from "st/components/Table";
 import { SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
-import { e2p } from "st/utils/parser";
 import ListToolbar, { ALL_FILTER_ID } from "./components/ListToolbar";
 import { useSyncActiveWorkspace, useWorkspaces } from "./useWorkspaceApi";
 import {
@@ -228,7 +227,7 @@ const MyInvitations = ({ onClose, onCloseAll }: MyInvitationsProps) => {
   return (
     <ChildLayerPanel
       title="دعوت‌های من"
-      subtitle={`${e2p(String(pendingCount))} دعوت به میزکار دارید.`}
+      subtitle={`${String(pendingCount)} دعوت به میزکار دارید.`}
       onDismiss={onCloseAll}
       backLabel="بازگشت به مدیریت میزکارها"
       onBack={onClose}

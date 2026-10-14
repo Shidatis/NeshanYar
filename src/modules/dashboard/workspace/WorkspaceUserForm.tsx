@@ -142,11 +142,11 @@ const WorkspaceUserForm = ({
         onDismiss={onCloseAll}
         footer={
           <>
-            <Button type="submit" className="w-full" isPending={isPending}>
-              {isEdit ? "ذخیره تغییرات" : "افزودن کاربر"}
-            </Button>
             <Button color="ghost" className="w-full" onPress={onClose}>
               لغو و بازگشت
+            </Button>
+            <Button type="submit" className="w-full" isPending={isPending}>
+              {isEdit ? "ذخیره تغییرات" : "افزودن کاربر"}
             </Button>
           </>
         }

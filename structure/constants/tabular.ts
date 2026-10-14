@@ -4,7 +4,7 @@ export type ITab = Record<
   string,
   {
     label: string;
-    link?: string | ((id: string | number) => string);
+    link?: string | ((...ids: (string | number)[]) => string);
     isReferLink?: boolean;
     /**
      * Wang: `{ permission: "AdminUsers" }` (was `permKey`)

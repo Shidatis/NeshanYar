@@ -11,7 +11,6 @@ import {
 import RestSync from "st/components/RestSync";
 import { SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
-import { e2p } from "st/utils/parser";
 import { cn } from "st/utils/utils";
 import {
   openDeleteWorkspaceConfirm,
@@ -84,7 +83,7 @@ const WorkspaceManagement = ({ onClose }: WorkspaceManagementProps) => {
 
   const invitationsButton = (
     <Button color="secondary" className="w-full" onPress={openMyInvitations}>
-      {`مشاهده دعوت‌نامه‌های من ( ${e2p(String(pendingInvites))} دعوت در انتظار )`}
+      {`مشاهده دعوت‌نامه‌های من ( ${String(pendingInvites)} دعوت در انتظار )`}
     </Button>
   );
 
@@ -93,7 +92,7 @@ const WorkspaceManagement = ({ onClose }: WorkspaceManagementProps) => {
       <div className="flex items-center justify-between">
         <p className="body-base">لیست میزکارها</p>
         <p className="body-xs text-font-neutral">
-          {e2p(String(workspaces.length))} مورد
+          {String(workspaces.length)} مورد
         </p>
       </div>
 

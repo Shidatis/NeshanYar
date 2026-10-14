@@ -9,7 +9,6 @@ import {
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Button from "st/components/Button";
-import { e2p } from "st/utils/parser";
 import { cn } from "st/utils/utils";
 import { useBreakpoint } from "../hook/tableHook";
 
@@ -107,7 +106,7 @@ const TablePagination = ({
       )}
     >
       <p className="body-base text-font-default">
-        {label}: {e2p(String(itemsOnCurrentPage))} از {e2p(String(totalItems))}
+        {label}: {String(itemsOnCurrentPage)} از {String(totalItems)}
       </p>
       <div className="gap-8x flex items-center">
         <Button
@@ -121,7 +120,7 @@ const TablePagination = ({
           قبلی
         </Button>
         <span className="bg-primary-500 text-font-inverse flex size-8 shrink-0 items-center justify-center rounded-full text-sm">
-          {e2p(String(currentPage))}
+          {String(currentPage)}
         </span>
         <Button
           variant="default"

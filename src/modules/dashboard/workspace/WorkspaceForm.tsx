@@ -293,11 +293,11 @@ const EditWorkspaceForm = ({
         onDismiss={onCloseAll}
         footer={
           <>
-            <Button type="submit" className="w-full" isPending={save.isPending}>
-              ذخیره تغییرات
-            </Button>
             <Button color="ghost" className="w-full" onPress={onClose}>
               لغو و بازگشت
+            </Button>
+            <Button type="submit" className="w-full" isPending={save.isPending}>
+              ذخیره تغییرات
             </Button>
           </>
         }

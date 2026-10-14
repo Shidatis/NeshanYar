@@ -65,8 +65,8 @@ export const SendApi = {
 } as const;
 
 type GetApiItem<TKey extends string = string> = {
-  url: string | ((id: number | string) => string);
-  key: readonly TKey[] | ((id: number | string) => readonly TKey[]);
+  url: string | ((...ids: (number | string)[]) => string);
+  key: readonly TKey[] | ((...ids: (number | string)[]) => readonly TKey[]);
 };
 
 export const GetApi = {

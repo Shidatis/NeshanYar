@@ -7,7 +7,6 @@ import { LeftSheet } from "st/components/Modal";
 import Spinner from "st/components/Spinner";
 import Tag from "st/components/Tag";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
-import { e2p } from "st/utils/parser";
 import { cn } from "st/utils/utils";
 import {
   type NotificationCategory,
@@ -47,10 +46,10 @@ const relativeTime = (iso: string) => {
   const diff = Math.max(0, Date.now() - new Date(iso).getTime());
   const minutes = Math.floor(diff / 60000);
   if (minutes < 1) return "همین الان";
-  if (minutes < 60) return `${e2p(String(minutes))} دقیقه پیش`;
+  if (minutes < 60) return `${String(minutes)} دقیقه پیش`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${e2p(String(hours))} ساعت پیش`;
-  return `${e2p(String(Math.floor(hours / 24)))} روز پیش`;
+  if (hours < 24) return `${String(hours)} ساعت پیش`;
+  return `${String(Math.floor(hours / 24))} روز پیش`;
 };
 
 const NotificationRow = ({
@@ -77,7 +76,7 @@ const NotificationRow = ({
           <p className="body-xs text-font-neutral">{item.body}</p>
         )}
         <div className="gap-8x flex items-center">
-          <span className="border-border-brand text-font-brand rounded-6r px-8x py-4x body-xs border bg-surface-defaultWhite">
+          <span className="border-border-brand text-font-brand rounded-6r px-8x py-4x body-xs bg-surface-defaultWhite border">
             {CATEGORY_LABEL[item.category] ?? item.category}
           </span>
           <span className="body-xs text-font-neutral">
@@ -122,7 +121,7 @@ const NotificationsPanel = ({ ref }: { ref: ModalRefType }) => {
             <h6 className="heading-b6 text-font-default">اعلانات</h6>
             {unreadCount > 0 && (
               <span className="bg-surface-warningSubtle text-font-warning rounded-6r px-8x py-4x body-xs">
-                {e2p(String(unreadCount))} خوانده نشده
+                {String(unreadCount)} خوانده نشده
               </span>
             )}
           </div>
