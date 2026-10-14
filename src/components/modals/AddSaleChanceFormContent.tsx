@@ -12,6 +12,7 @@ import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
+import { SALES_OP_CHECKLIST_KEY } from "@/modules/dashboard/opportunity/useOpportunityChecklist";
 import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useApiMutation } from "st/hooks/useApi";
@@ -73,10 +74,12 @@ export function AddSaleChanceFormContent({
     invalidateQueries: [
       GetApi.salesOp.key,
       GetApi.salesOpSummary.key,
+      SALES_OP_CHECKLIST_KEY,
       ...(customerId ? [GetApi.customer.key(customerId)] : []),
     ],
     successMessage: "فرصت فروش با موفقیت ثبت شد",
     onSuccess: () => {
+      useUserStore.getState().markProgress("hasSalesOpportunity");
       methods.reset(getDefaultValues());
       onSuccess?.();
       onCancel();

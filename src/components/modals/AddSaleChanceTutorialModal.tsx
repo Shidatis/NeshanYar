@@ -1,6 +1,6 @@
 "use client";
 
-import { AddSaleChanceFormContent } from "@/modules/dashboard/customers/details/components/AddSaleChanceFormContent";
+import { AddSaleChanceFormContent } from "./AddSaleChanceFormContent";
 import Image from "next/image";
 import { useState } from "react";
 import Button from "st/components/Button";

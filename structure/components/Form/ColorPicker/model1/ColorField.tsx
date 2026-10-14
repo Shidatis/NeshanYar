@@ -14,14 +14,14 @@ export const fieldBorderStyles = tv({
   variants: {
     isFocusWithin: {
       false:
-        'border-neutral-300 hover:border-neutral-400 dark:border-neutral-600 dark:hover:border-neutral-500 forced-colors:border-[ButtonBorder]',
-      true: 'border-neutral-600 dark:border-neutral-300 forced-colors:border-[Highlight]'
+        'border-border-default hover:border-border-strong forced-colors:border-[ButtonBorder]',
+      true: 'border-border-brand forced-colors:border-[Highlight]'
     },
     isInvalid: {
-      true: 'border-red-600 dark:border-red-600 forced-colors:border-[Mark]'
+      true: 'border-border-error forced-colors:border-[Mark]'
     },
     isDisabled: {
-      true: 'border-neutral-200 dark:border-neutral-700 forced-colors:border-[GrayText]'
+      true: 'border-border-subtle forced-colors:border-[GrayText]'
     }
   }
 });

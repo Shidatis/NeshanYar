@@ -18,7 +18,7 @@ const p2e = (s: string) =>
     .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d).toString())
     .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d).toString());
 
-const e2p = (s: string) => s.replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+// const e2p = (s: string) => s.replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 
 const normalizeDigits = (s: string) => p2e(s).replace(/\D/g, "");
 function onlyDigits(s: string) {
@@ -225,7 +225,7 @@ function extractHeadings(htmlWithIds: string): Heading[] {
 export {
   formatNumber,
   p2e,
-  e2p,
+  // e2p,
   onlyDigits,
   normalizeDigits,
   getBankCodeFromSheba,

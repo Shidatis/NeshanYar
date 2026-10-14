@@ -17,7 +17,6 @@ import {
 } from "st/components/Table";
 import { SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
-import { e2p } from "st/utils/parser";
 import ListToolbar, { ALL_FILTER_ID } from "./components/ListToolbar";
 import { useSyncActiveWorkspace, useWorkspaces } from "./useWorkspaceApi";
 import {
@@ -120,7 +119,7 @@ const MyInvitations = ({ onClose, onCloseAll }: MyInvitationsProps) => {
 
   const columns: Column<InvitationRow>[] = [
     {
-      field: "inviterName",
+      field: "invitedByName",
       title: "دعوت کننده",
       hasFullSize: true,
       render: ({ value }) => (
@@ -128,7 +127,7 @@ const MyInvitations = ({ onClose, onCloseAll }: MyInvitationsProps) => {
       ),
     },
     {
-      field: "inviterPhone",
+      field: "invitedByPhone",
       title: "شماره تماس",
       render: ({ value }) => (
         <span className="text-font-brand">{value || "—"}</span>
@@ -183,7 +182,7 @@ const MyInvitations = ({ onClose, onCloseAll }: MyInvitationsProps) => {
   const mobileCard: MobileCardConfig<InvitationRow> = {
     // badge: (row) => <StatusBadge status={row.status} />,
     title: {
-      render: ({ rowData }) => `نام کاربر: ${rowData.invitedByName || "—"}`,
+      render: ({ rowData }) => `دعوت کننده: ${rowData.invitedByName || "—"}`,
     },
     subtitle: {
       label: "شماره تماس",
@@ -228,7 +227,7 @@ const MyInvitations = ({ onClose, onCloseAll }: MyInvitationsProps) => {
   return (
     <ChildLayerPanel
       title="دعوت‌های من"
-      subtitle={`${e2p(String(pendingCount))} دعوت به میزکار دارید.`}
+      subtitle={`${String(pendingCount)} دعوت به میزکار دارید.`}
       onDismiss={onCloseAll}
       backLabel="بازگشت به مدیریت میزکارها"
       onBack={onClose}

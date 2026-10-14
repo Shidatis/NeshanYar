@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { getNestedValue } from "st/utils/utils";
 import { useListContainer } from "st/components/ListContainer/context/ListContainerContext";
-import { useBreakpoint } from "../hook/tableHook";
 import { MobileList } from "../MobileTable/MobileList";
 import {
   TableGrid,
@@ -14,6 +13,24 @@ import { EditableTableProvider, useEditableTable } from "./EditableContext";
 import EditableTableDesktopBody from "./EditableTableDesktopBody";
 import { EditableTableResponsiveProps } from "./types";
 import TablePagination from "../TableRelated/TablePagination";
+import { TableSkeleton } from "../TableSkeleton";
+
+const MOBILE_QUERY = "(max-width: 767.98px)";
+
+function subscribeMobile(onChange: () => void) {
+  const mql = window.matchMedia(MOBILE_QUERY);
+  mql.addEventListener("change", onChange);
+  return () => mql.removeEventListener("change", onChange);
+}
+
+/** xs/sm on the client; undefined during SSR and hydration so both renders match. */
+function useIsMobileViewport(): boolean | undefined {
+  return useSyncExternalStore<boolean | undefined>(
+    subscribeMobile,
+    () => window.matchMedia(MOBILE_QUERY).matches,
+    () => undefined,
+  );
+}
 
 function EditableTableContent<T extends Record<string, any>>({
   rows,
@@ -28,12 +45,13 @@ function EditableTableContent<T extends Record<string, any>>({
   hasEmptyLogo = true,
   errorMessage,
   totalItemsKey,
+  isMobile: isMobileProp,
 }: EditableTableResponsiveProps<T> & {
   rows: T[];
   rowKey: keyof T;
 }) {
-  const breakpoint = useBreakpoint();
-  const isMobile = ["xs", "sm"].includes(breakpoint);
+  const isMobileViewport = useIsMobileViewport();
+  const isMobile = isMobileProp ?? isMobileViewport;
   const { cancelEdit, editingKey } = useEditableTable<T>();
 
   const {
@@ -58,6 +76,15 @@ function EditableTableContent<T extends Record<string, any>>({
 
   if (hasPagination && !totalItemsKey) {
     throw new Error("EditableTableResponsive: missing totalItemsKey");
+  }
+
+  if (isMobile === undefined) {
+    return (
+      <TableSkeleton
+        columns={Math.min(columns.length, 6)}
+        className={className}
+      />
+    );
   }
 
   return (

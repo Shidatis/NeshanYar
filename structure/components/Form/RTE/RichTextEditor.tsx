@@ -24,6 +24,7 @@ import {
 } from "st/constants/RTE";
 import Button from "st/components/Button";
 import { useTheme } from "st/hooks/useTheme";
+import { isDarkTheme } from "st/constants/theme";
 
 export interface EditorStyles {
     container?: React.CSSProperties;
@@ -357,7 +358,7 @@ function RichTextEditor<T extends FieldValues>({
             theme:
                 resolvedStyles.theme ??
                 resolvedCustomConfig.theme ??
-                (appTheme === "dark" ? "dark" : DEFAULT_RTE_CONFIG.theme),
+                (isDarkTheme(appTheme) ? "dark" : DEFAULT_RTE_CONFIG.theme),
             toolbarButtonSize:
                 resolvedStyles.buttonSize ??
                 merged.toolbarButtonSize ??

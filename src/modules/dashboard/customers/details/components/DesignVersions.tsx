@@ -1,16 +1,27 @@
 "use client";
 
-import DesignFollowUpsModal, {
-  type DesignFollowUp,
-} from "@/modules/dashboard/customers/details/components/DesignFollowUpsModal";
+import AddFollowUpModal, {
+  toCreateSalesOpActionBody,
+  type AddFollowUpForm,
+  type AddFollowUpPayload,
+} from "@/components/modals/AddFollowUpModal/AddFollowUpModal";
+import { getFollowUpType } from "@/components/modals/AddFollowUpModal/followUp.constants";
 import DesignPreviewModal from "@/modules/dashboard/customers/details/components/DesignPreviewModal";
 import UploadDesignModal from "@/modules/dashboard/customers/details/components/UploadDesignModal";
-import { useSalesOpportunityDesignsByCustomer } from "@/modules/dashboard/opportunity/useSalesOpportunities";
+import {
+  useCreateSalesOpAction,
+  useDeleteSalesOpDesign,
+  useSalesOpportunityDesignsByCustomer,
+} from "@/modules/dashboard/opportunity/useSalesOpportunities";
 import type { SalesOpDesign } from "@/modules/dashboard/opportunity/opportunity.types";
-import { IconImport } from "icons";
+import { IconImport, IconTrashBin } from "icons";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Button from "st/components/Button";
+import { ConfirmationModal, ConfirmationModalRef } from "st/components/Modal";
+import { SendApi } from "st/constants/api";
+import { useModalRef } from "st/hooks/ModalRef";
+import { useUserStore } from "st/store/user";
 import { toJalali } from "st/utils/utils";
 
 export type DesignVersion = {
@@ -19,6 +30,7 @@ export type DesignVersion = {
   designedAt: string;
   fileName: string;
   imageSrc: string;
+  opportunityId?: string;
 };
 
 const isRemoteOrBlobSrc = (src: string) =>
@@ -37,20 +49,25 @@ const mapSalesOpDesignToDesignVersion = (
     designedAt: design.designDate || design.createdAt || "",
     fileName,
     imageSrc: svgUrl,
+    opportunityId: design.salesOpportunityId,
   };
 };
 
 const DesignVersionCard = ({
   item,
+  canManage,
   onOpenPreview,
-  onOpenFollowUps,
+  onAddFollowUp,
+  onDelete,
 }: {
   item: DesignVersion;
+  canManage: boolean;
   onOpenPreview: (item: DesignVersion) => void;
-  onOpenFollowUps: (item: DesignVersion) => void;
+  onAddFollowUp: (item: DesignVersion) => void;
+  onDelete: (item: DesignVersion) => void;
 }) => (
-  <article className="border-border-subtle bg-surface-defaultWhite gap-8x p-16x rounded-12r flex min-w-0 flex-col border">
-    <div className="rounded-8r relative aspect-240/200 h-[200px] w-full overflow-hidden">
+  <article className="border-border-subtle bg-surface-defaultWhite gap-12x p-16x rounded-16r flex min-w-0 flex-col border">
+    <div className="rounded-12r relative h-[200px] w-full overflow-hidden">
       {!item.imageSrc ? (
         <div className="bg-surface-neutral absolute inset-0" aria-hidden />
       ) : isRemoteOrBlobSrc(item.imageSrc) ? (
@@ -69,28 +86,26 @@ const DesignVersionCard = ({
           sizes="(max-width: 768px) 100vw, 360px"
         />
       )}
-      <div className="absolute inset-0 bg-black/20" aria-hidden />
     </div>
 
-    <div className="border-border-subtle pb-12x pt-8x border-b border-dashed">
-      <h6 className="heading-6 text-font-default text-start">{item.title}</h6>
+    <div className="border-border-subtle pb-12x border-b border-dashed">
+      <h6 className="body-base text-font-default truncate" title={item.title}>
+        {item.title}
+      </h6>
     </div>
 
-    <div className="body-base flex w-full min-w-0 flex-col">
-      <div className="gap-8x py-8x flex w-full items-start justify-between">
-        <p className="heading-6 text-font-neutral min-w-0 flex-1 text-start">
-          تاریخ ثبت
-        </p>
-        <p className="text-font-default shrink-0 whitespace-nowrap">
+    <div className="body-base gap-12x flex w-full min-w-0 flex-col">
+      <div className="gap-8x flex w-full items-center justify-between">
+        <p className="text-font-neutral shrink-0">تاریخ طراحی</p>
+        <p className="text-font-default whitespace-nowrap">
           {item.designedAt ? toJalali(item.designedAt) : "—"}
         </p>
       </div>
-      <div className="gap-8x py-8x flex w-full min-w-0 items-start justify-between">
-        <p className="heading-6 text-font-neutral shrink-0 text-start">
-          نام فایل
-        </p>
+      <div className="gap-8x flex w-full min-w-0 items-center justify-between">
+        <p className="text-font-neutral shrink-0">نام فایل</p>
         <p
-          className="text-font-default min-w-0 flex-1 truncate text-end"
+          className="text-font-default min-w-0 truncate text-end"
+          dir="ltr"
           title={item.fileName}
         >
           {item.fileName}
@@ -98,7 +113,7 @@ const DesignVersionCard = ({
       </div>
     </div>
 
-    <div className="gap-8x flex w-full items-start">
+    <div className="gap-8x flex w-full items-center">
       <Button
         color="ghost"
         className="flex-1"
@@ -109,13 +124,24 @@ const DesignVersionCard = ({
       </Button>
       <Button
         variant="outlined"
-        color="primary"
-        className="flex-1"
-        onPress={() => onOpenFollowUps(item)}
-      >
-        پیگیری‌ها
-      </Button>
+        color="error"
+        iconOnly
+        icon={<IconTrashBin />}
+        aria-label="حذف طرح"
+        isDisabled={!canManage}
+        onPress={() => onDelete(item)}
+      />
     </div>
+
+    <Button
+      variant="outlined"
+      color="primary"
+      className="w-full"
+      isDisabled={!canManage}
+      onPress={() => onAddFollowUp(item)}
+    >
+      افزودن پیگیری
+    </Button>
   </article>
 );
 
@@ -142,19 +168,74 @@ const DesignVersions = ({
 
   const designs = customerId ? mappedCustomerDesigns : (designsProp ?? []);
 
+  const followUpRef = useModalRef();
+  const deleteRef = useRef<ConfirmationModalRef>(null);
+
   const [isUploadOpen, setIsUploadOpen] = useState(false);
-  const [followUpsByDesign, setFollowUpsByDesign] = useState<
-    Record<string, DesignFollowUp[]>
-  >({});
-  const [activeDesign, setActiveDesign] = useState<DesignVersion | null>(null);
   const [previewDesign, setPreviewDesign] = useState<DesignVersion | null>(
     null,
   );
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [followUpOpportunityId, setFollowUpOpportunityId] = useState(
+    opportunityId ?? "",
+  );
+  const [pendingDelete, setPendingDelete] = useState<DesignVersion | null>(
+    null,
+  );
+
+  const getOpportunityId = (item: DesignVersion) =>
+    item.opportunityId ?? opportunityId;
+
+  const { mutate: createAction, isPending: isCreatingAction } =
+    useCreateSalesOpAction(followUpOpportunityId, {
+      onSuccess: () => followUpRef.current?.close(),
+    });
+
+  const { mutate: deleteDesign, isPending: isDeleting } =
+    useDeleteSalesOpDesign({
+      onSuccess: () => {
+        setPendingDelete(null);
+        deleteRef.current?.close();
+      },
+    });
 
   const openPreview = (item: DesignVersion) => {
     setPreviewDesign(item);
     setIsPreviewOpen(true);
+  };
+
+  const openAddFollowUp = (item: DesignVersion) => {
+    const targetOpportunityId = getOpportunityId(item);
+    if (!targetOpportunityId) return;
+    setFollowUpOpportunityId(targetOpportunityId);
+    const payload: AddFollowUpPayload = {
+      values: {
+        followUpType: getFollowUpType("designs") ?? null,
+        related: { id: item.id, label: item.title },
+      },
+    };
+    followUpRef.current?.open(payload);
+  };
+
+  const handleAddFollowUp = (values: AddFollowUpForm) => {
+    const responsibleUserId = useUserStore.getState().user?.id;
+    const body =
+      responsibleUserId && toCreateSalesOpActionBody(values, responsibleUserId);
+    if (body) createAction(body);
+  };
+
+  const askDelete = (item: DesignVersion) => {
+    setPendingDelete(item);
+    deleteRef.current?.open();
+  };
+
+  const confirmDelete = () => {
+    const targetOpportunityId = pendingDelete && getOpportunityId(pendingDelete);
+    if (!pendingDelete || !targetOpportunityId) return;
+    deleteDesign(
+      undefined,
+      SendApi.editDesignSalesOp(targetOpportunityId, pendingDelete.id),
+    );
   };
 
   // برای حالت مشتری: نمایش loading state
@@ -193,13 +274,15 @@ const DesignVersions = ({
           </p>
         </div>
       ) : (
-        <div className="gap-16x grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid">
+        <div className="gap-16x grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {designs.map((item) => (
             <DesignVersionCard
               key={item.id}
               item={item}
+              canManage={Boolean(getOpportunityId(item))}
               onOpenPreview={openPreview}
-              onOpenFollowUps={setActiveDesign}
+              onAddFollowUp={openAddFollowUp}
+              onDelete={askDelete}
             />
           ))}
         </div>
@@ -221,22 +304,20 @@ const DesignVersions = ({
         fileName={previewDesign?.fileName ?? "design.svg"}
       />
 
-      <DesignFollowUpsModal
-        isOpen={activeDesign != null}
-        onOpenChange={(open) => {
-          if (!open) setActiveDesign(null);
-        }}
-        designTitle={activeDesign?.title ?? ""}
-        followUps={
-          activeDesign ? (followUpsByDesign[activeDesign.id] ?? []) : []
-        }
-        onChangeFollowUps={(next) => {
-          if (!activeDesign) return;
-          setFollowUpsByDesign((prev) => ({
-            ...prev,
-            [activeDesign.id]: next,
-          }));
-        }}
+      <AddFollowUpModal
+        ref={followUpRef}
+        opportunityId={followUpOpportunityId}
+        isPending={isCreatingAction}
+        onSubmit={handleAddFollowUp}
+      />
+
+      <ConfirmationModal
+        ref={deleteRef}
+        title={`شما در حال حذف طرح ( ${pendingDelete?.title ?? ""} ) هستید.`}
+        description="در صورت تایید، این نسخه طراحی به طور کامل حذف شده و قابل بازگشت نیست."
+        confirmButtonText="تایید حذف"
+        isSubmiting={isDeleting}
+        handleSubmit={confirmDelete}
       />
     </div>
   );

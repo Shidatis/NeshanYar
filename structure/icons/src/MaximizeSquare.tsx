@@ -6,7 +6,7 @@ export default function SvgIcon(props: SvgIcon) {
     <BaseIcon viewBox="0 0 24 24" {...props}>
       <path
         d="m12 12 5-5m0 3.75V7h-3.75M12 12l-5 5m0-3.75V17h3.75"
-        stroke="#6F6F6F"
+        stroke="var(--color-font-neutral)"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"

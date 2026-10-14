@@ -1,32 +1,30 @@
 "use client";
+import dynamic from "next/dynamic";
 
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
-import { AddSaleChanceFormContent } from "@/modules/dashboard/customers/details/components/AddSaleChanceFormContent";
 import { IconAdd } from "icons";
-import { useState } from "react";
 import Button from "st/components/Button";
-import { ResponsiveModal } from "st/components/Modal";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useMediaQuery } from "st/hooks/useMediaQuery";
+import { useUserProgress } from "st/store/user";
+
+const AddSaleChanceModal = dynamic(() => import("@/components/modals/AddSaleChanceModal"), {
+  ssr: false,
+});
 
 type Props = {
   customerId?: string;
   customerName?: string;
-  isFirstOpportunity?: boolean;
 };
 
-const AddSaleChance = ({ customerId, customerName, isFirstOpportunity = false }: Props) => {
+const AddSaleChance = ({ customerId, customerName }: Props) => {
   const isMobile = useMediaQuery("(max-width: 480px)");
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const formRef = useModalRef();
   const tutorialRef = useModalRef();
+  const { hasSalesOpportunity } = useUserProgress();
 
-  const handleOpen = () => {
-    if (isFirstOpportunity) {
-      tutorialRef.current.open();
-      return;
-    }
-    setIsFormOpen(true);
-  };
+  const handleOpen = () =>
+    (hasSalesOpportunity ? formRef : tutorialRef).current.open();
 
   return (
     <>
@@ -45,18 +43,11 @@ const AddSaleChance = ({ customerId, customerName, isFirstOpportunity = false }:
         customerName={customerName}
       />
 
-      <ResponsiveModal
-        isOpen={isFormOpen}
-        onOpenChange={setIsFormOpen}
-        modalClassName="max-w-xl!"
-        desktopModalClassName="w-[550px]"
-      >
-        <AddSaleChanceFormContent
-          onCancel={() => setIsFormOpen(false)}
-          customerId={customerId}
-          customerName={customerName}
-        />
-      </ResponsiveModal>
+      <AddSaleChanceModal
+        ref={formRef}
+        customerId={customerId}
+        customerName={customerName}
+      />
     </>
   );
 };

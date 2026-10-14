@@ -7,7 +7,6 @@ import Button from "st/components/Button";
 import { ResponsiveModal } from "st/components/Modal";
 import ProgressLine from "st/components/Progress/ProgressLine";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
-import { e2p } from "st/utils/parser";
 
 type Step = {
   title: string;
@@ -133,9 +132,7 @@ const SalesOpportunitiesTourModal = ({ ref, onFinish }: Props) => {
         <div className="gap-8x flex flex-col">
           <div className="flex items-center justify-between">
             <span className="body-xs text-font-neutral">پیشرفت یادگیری</span>
-            <span className="body-xs text-font-brand">
-              {e2p(String(progress))}٪
-            </span>
+            <span className="body-xs text-font-brand">{String(progress)}٪</span>
           </div>
           {/* ProgressLine is LTR; remaining part first so the fill starts on the right (RTL) */}
           <div

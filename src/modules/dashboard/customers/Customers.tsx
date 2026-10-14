@@ -1,7 +1,8 @@
 "use client";
+import dynamic from "next/dynamic";
 
 import AddCustomerModal from "@/components/modals/AddCustomerModal";
-import ImportCustomersModal from "@/components/modals/ImportCustomersModal";
+import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
 import {
   IconAdd,
   IconChatLine,
@@ -11,17 +12,32 @@ import {
 } from "icons";
 import Button from "st/components/Button";
 import { useModalRef } from "st/hooks/ModalRef";
+import { useUserProgress } from "st/store/user";
 import CustomerKpis from "./CustomerKpis";
 import CustomerFilters from "./CustomerFilters";
 import CustomerTable from "./CustomerTable";
 
+const ImportCustomersModal = dynamic(() => import("@/components/modals/ImportCustomersModal"), {
+  ssr: false,
+});
+const ExportCustomersModal = dynamic(() => import("@/components/modals/ExportCustomersModal"), {
+  ssr: false,
+});
+
 const Customers = () => {
   const customerRef = useModalRef();
+  const customerTutorialRef = useModalRef();
   const importRef = useModalRef();
+  const exportRef = useModalRef();
+  const { hasCustomer } = useUserProgress();
+
+  const openAddCustomer = () =>
+    (hasCustomer ? customerRef : customerTutorialRef).current.open();
+
   return (
     <>
       <div className="gap-8x p-16x  bg-surface-defaultWhite sticky top-0 z-10 flex shadow sm:hidden">
-        <Button onPress={() => customerRef.current.open()} className="w-full">
+        <Button onPress={openAddCustomer} className="w-full">
           افزودن مشتری جدید
         </Button>
         <Button variant="outlined" color="primary" className="w-full">
@@ -52,6 +68,7 @@ const Customers = () => {
               iconLeft={<IconExport className="shrink-0" />}
               color="ghost"
               className="max-sm:border-border-subtle max-sm:order-first"
+              onPress={() => exportRef.current.open()}
             >
               دانلود لیست مشتریان
             </Button>
@@ -64,7 +81,7 @@ const Customers = () => {
             </Button>
             <Button
               iconLeft={<IconAdd className="shrink-0" />}
-              onPress={() => customerRef.current.open()}
+              onPress={openAddCustomer}
               className="hidden sm:block"
             >
               افزودن مشتری جدید
@@ -76,7 +93,9 @@ const Customers = () => {
         <CustomerTable />
       </div>
       <AddCustomerModal ref={customerRef} />
+      <AddCustomerTutorialModal ref={customerTutorialRef} />
       <ImportCustomersModal ref={importRef} />
+      <ExportCustomersModal ref={exportRef} />
     </>
   );
 };

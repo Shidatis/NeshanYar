@@ -59,13 +59,19 @@ export const SendApi = {
   designSalesOp: (id: string) => `/sales-opportunities/${id}/designs`,
   editDesignSalesOp: (id: string, designId: string) =>
     `/sales-opportunities/${id}/designs/${designId}`,
+  salesOpActions: (id: string) => `/sales-opportunities/${id}/actions`,
+  salesOpAction: (id: string, actionId: string) =>
+    `/sales-opportunities/${id}/actions/${actionId}`,
+
+  // Checklists
+  checklist: (module: string) => `/checklists/${module}`,
 //pricing
 calculatePrice: "/price-quote/calculate",
 } as const;
 
 type GetApiItem<TKey extends string = string> = {
-  url: string | ((id: number | string) => string);
-  key: readonly TKey[] | ((id: number | string) => readonly TKey[]);
+  url: string | ((...ids: (number | string)[]) => string);
+  key: readonly TKey[] | ((...ids: (number | string)[]) => readonly TKey[]);
 };
 
 export const GetApi = {
@@ -146,11 +152,30 @@ export const GetApi = {
     url: (id: string) => `/sales-opportunities/${id}/designs`,
     key: (id: string) => [`/sales-opportunities/${id}/designs`],
   },
+  salesOpActions: {
+    url: (id: string) => `/sales-opportunities/${id}/actions`,
+    key: (id: string) => [`/sales-opportunities/${id}/actions`] as const,
+  },
+  salesOpActionRelatedOptions: {
+    url: (id: string) => `/sales-opportunities/${id}/actions/related-options`,
+    key: (id: string) =>
+      [`/sales-opportunities/${id}/actions/related-options`] as const,
+  },
+  salesOpAction: {
+    url: (id: string, actionId: string) =>
+      `/sales-opportunities/${id}/actions/${actionId}`,
+    key: (id: string, actionId: string) =>
+      [`/sales-opportunities/${id}/actions`, actionId] as const,
+  },
   salesOpDesignsByCustomer: {
     url: (customerId: string) =>
       `/sales-opportunities/designs-by-customer?customerId=${customerId}`,
     key: (customerId: string) =>
       [`/sales-opportunities/designs-by-customer`, customerId] as const,
+  },
+  checklist: {
+    url: (module: string) => `/checklists/${module}`,
+    key: (module: string) => ["/checklists", module] as const
   },
   //price-quote
   options: {

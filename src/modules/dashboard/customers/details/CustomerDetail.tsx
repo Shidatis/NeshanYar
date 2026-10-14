@@ -1,8 +1,9 @@
 "use client";
 
 import { IconTrashBin } from "icons";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import BoardDemo from "@/modules/dashboard/components/BoardDemo";
+import SalesOpActionsList from "@/modules/dashboard/opportunity/details/followUps/SalesOpActionsList";
 import BackButton from "st/components/BackButton";
 import Button from "st/components/Button";
 import { ConfirmationModal } from "st/components/Modal";
@@ -21,6 +22,7 @@ import { CustomerDetailResponse, isCustomerDetail } from "./customer";
 const CustomerDetail = () => {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const deleteCustomerRef = useModalRef();
 
   const { data } = useApiQuery<CustomerDetailResponse>({
@@ -40,9 +42,6 @@ const CustomerDetail = () => {
   const customerName = customer?.fullName || "—";
   const heading =
     customer?.type === "legal" ? `شرکت ${customerName}` : customerName;
-  // const isFirstOpportunity =
-  //   (customer?.finance?.salesOpportunityCount ?? 0) === 0;
-
   const { mutate: deleteCustomer, isPending: isDeleting } = useApiMutation({
     url: SendApi.customerEd(""),
     method: "DELETE",
@@ -73,11 +72,7 @@ const CustomerDetail = () => {
         >
           حذف مشتری
         </Button>
-        <AddSaleChance
-          customerId={id}
-          customerName={customer?.fullName}
-          isFirstOpportunity={false}
-        />
+        <AddSaleChance customerId={id} customerName={customer?.fullName} />
       </div>
       <div className="px-16x gap-32x mb-16x mt-8x flex flex-col  sm:mb-0">
         <BackButton
@@ -102,17 +97,17 @@ const CustomerDetail = () => {
             >
               حذف مشتری
             </Button>
-            <AddSaleChance
-              customerId={id}
-              customerName={customer?.fullName}
-              // isFirstOpportunity={isFirstOpportunity}
-            />
+            <AddSaleChance customerId={id} customerName={customer?.fullName} />
             <BackButton fallbackHref={AllTab.customers.link} />
           </div>
         </div>
       </div>
       <RUnderlineTabs
         ariaLabel="بخش‌های مشتری"
+        defaultValue={searchParams.get("tab") ?? undefined}
+        onSelectChange={(key) =>
+          router.replace(`?tab=${String(key)}`, { scroll: false })
+        }
         tabPanelClassName="p-16x"
         className="mt-8x"
         items={[
@@ -138,6 +133,11 @@ const CustomerDetail = () => {
             render: <DesignVersions customerId={id} />,
           },
           { id: "loans", label: "وام‌ها" },
+          {
+            id: "followups",
+            label: "پیگیری‌های مشتری",
+            render: id ? <SalesOpActionsList customerId={id} /> : null,
+          },
           { id: "fiscal", label: "مالی" },
         ]}
       />

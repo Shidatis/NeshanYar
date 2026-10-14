@@ -4,7 +4,7 @@ export type ITab = Record<
   string,
   {
     label: string;
-    link?: string | ((id: string | number) => string);
+    link?: string | ((...ids: (string | number)[]) => string);
     isReferLink?: boolean;
     /**
      * Wang: `{ permission: "AdminUsers" }` (was `permKey`)
@@ -43,6 +43,11 @@ export const AllTab = {
     label: "جزئیات فرصت فروش",
     link: (id: string | number) => `/dashboard/opportunity/${id}`,
   },
+  opportunityActionDetail: {
+    label: "جزئیات اقدام",
+    link: (id: string | number, actionId: string | number) =>
+      `/dashboard/opportunity/${id}/actions/${actionId}`,
+  },
   pricing: {
     label: "قیمت‌گذاری",
     link: "/dashboard/pricing",
@@ -54,6 +59,10 @@ export const AllTab = {
   performaInvoicesForm: {
     label: "فرم پیش‌فاکتور",
     link: "/dashboard/performa-invoices/form",
+  },
+  performaInvoiceDetail: {
+    label: "مشاهده پیش‌فاکتور",
+    link: (id: string | number) => `/dashboard/performa-invoices/${id}`,
   },
 } satisfies ITab;
 

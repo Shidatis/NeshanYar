@@ -1,5 +1,7 @@
 "use client";
+import dynamic from "next/dynamic";
 import DashboardCard from "@/components/DashboardCard";
+import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
 import React from "react";
@@ -8,7 +10,12 @@ import Badge, { type IBadgeColor } from "st/components/Badge";
 import Button from "st/components/Button";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useSidebarStore } from "st/store/sidebar";
+import { useUserProgress } from "st/store/user";
 import { cn } from "st/utils/utils";
+
+const AddSaleChanceModal = dynamic(() => import("@/components/modals/AddSaleChanceModal"), {
+  ssr: false,
+});
 
 type ITodayWorkState = "first" | "completed" | "empty" | "hasData";
 
@@ -115,8 +122,16 @@ const TaskCard = ({ item }: { item: ITaskItem }) => (
 
 const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
   const isCollapsed = useSidebarStore((state) => state.collapsed);
-  const createCustomerTutorialRef = useModalRef();
-  const createSaleChanceTutorialRef = useModalRef();
+  const customerRef = useModalRef();
+  const customerTutorialRef = useModalRef();
+  const saleChanceRef = useModalRef();
+  const saleChanceTutorialRef = useModalRef();
+  const { hasCustomer, hasSalesOpportunity } = useUserProgress();
+
+  const openAddCustomer = () =>
+    (hasCustomer ? customerRef : customerTutorialRef).current.open();
+  const openAddSaleChance = () =>
+    (hasSalesOpportunity ? saleChanceRef : saleChanceTutorialRef).current.open();
   const isHasData = state === "hasData";
   const primaryLabel =
     state === "first"
@@ -131,11 +146,7 @@ const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
     <div className="gap-8x flex shrink-0 items-center">
       <Button
         className="px-16x"
-        onPress={
-          state === "first"
-            ? () => createCustomerTutorialRef.current.open()
-            : undefined
-        }
+        onPress={state === "first" ? openAddCustomer : undefined}
       >
         {primaryLabel}
       </Button>
@@ -143,7 +154,7 @@ const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
         <Button
           color="ghost"
           className="px-16x"
-          onPress={() => createSaleChanceTutorialRef.current.open()}
+          onPress={openAddSaleChance}
           variant="outlined"
         >
           فرصت فروش
@@ -230,8 +241,10 @@ const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
         )}
       </DashboardCard>
 
-      <AddCustomerTutorialModal ref={createCustomerTutorialRef} />
-      <AddSaleChanceTutorialModal ref={createSaleChanceTutorialRef} />
+      <AddCustomerModal ref={customerRef} />
+      <AddCustomerTutorialModal ref={customerTutorialRef} />
+      <AddSaleChanceModal ref={saleChanceRef} />
+      <AddSaleChanceTutorialModal ref={saleChanceTutorialRef} />
     </div>
   );
 };

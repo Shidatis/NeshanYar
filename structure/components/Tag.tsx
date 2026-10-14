@@ -6,7 +6,7 @@ import { TagProps } from "st/types/elementTypes";
 import { cn } from "st/utils/utils";
 
 const tagStyle = tv({
-  base: "p-8x inline-flex items-center justify-center gap-4x rounded-8r body-base leading-none w-fit cursor-pointer select-none outline-none transition-all duration-100 focus-visible:ring-2 focus-visible:ring-border-brand pressed:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 appearance-none [-webkit-tap-highlight-color:transparent]",
+  base: "p-8x inline-flex items-center justify-center gap-4x rounded-8r body-base leading-none w-fit cursor-pointer select-none outline-none transition-all duration-100 focus-ring pressed:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 appearance-none [-webkit-tap-highlight-color:transparent]",
   variants: {
     selected: {
       true: "",

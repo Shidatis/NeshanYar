@@ -1,0 +1,56 @@
+"use client";
+
+import { IconBell } from "icons";
+import { useEffect, useRef, useState } from "react";
+import Button from "st/components/Button";
+import { useUnreadNotificationsCount } from "./useNotifications";
+
+const formatCount = (count: number) =>
+  count > 99 ? `${"99"}+` : String(count);
+
+/** Header bell with live unread badge; rings when unread appears or increases. */
+const NotificationBell = ({ onPress }: { onPress: () => void }) => {
+  const unreadCount = useUnreadNotificationsCount();
+  const previousCount = useRef(0);
+  const [ringKey, setRingKey] = useState(0);
+
+  useEffect(() => {
+    if (unreadCount > previousCount.current) {
+      setRingKey((key) => key + 1);
+    }
+    previousCount.current = unreadCount;
+  }, [unreadCount]);
+
+  const label =
+    unreadCount > 0 ? `اعلانات، ${unreadCount} خوانده نشده` : "اعلانات";
+
+  return (
+    <span className="relative inline-flex">
+      <Button
+        iconLeft={
+          <span
+            key={ringKey}
+            className={ringKey > 0 ? "bell-ring inline-flex" : "inline-flex"}
+          >
+            <IconBell />
+          </span>
+        }
+        color="ghost"
+        aria-label={label}
+        shape="rounded"
+        onPress={onPress}
+      />
+      {unreadCount > 0 && (
+        <span
+          key={`badge-${ringKey}`}
+          aria-hidden="true"
+          className="badge-pop bg-surface-errorSubtle text-font-warning ring-surface-defaultWhite body-xs pointer-events-none absolute -start-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 leading-none font-bold ring-2"
+        >
+          {formatCount(unreadCount)}
+        </span>
+      )}
+    </span>
+  );
+};
+
+export default NotificationBell;

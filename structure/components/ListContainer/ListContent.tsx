@@ -55,6 +55,13 @@ export function ListContent<T>({
 
   return (
     <div className={cn("gap-24x flex w-full flex-col", className)}>
+      <p className="sr-only" role="status" aria-live="polite">
+        {isLoading || isError
+          ? ""
+          : items.length > 0
+            ? `${(totalItems || items.length).toLocaleString("fa-IR")} مورد نمایش داده شد.`
+            : "موردی برای نمایش وجود ندارد."}
+      </p>
       {isLoading && (
         <div className="py-48x flex min-h-48 items-center justify-center">
           <Spinner size={64} />

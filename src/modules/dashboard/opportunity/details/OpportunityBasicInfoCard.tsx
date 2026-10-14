@@ -29,7 +29,7 @@ import { GetApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useUserStore } from "st/store/user";
-import { e2p, formatNumber } from "st/utils/parser";
+import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
 
 type OpportunityBasicInfo = {
@@ -237,9 +237,7 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
       field: "phone",
       label: "شماره تماس",
       render: ({ value }) => (
-        <span dir="ltr">
-          {value && value !== "—" ? e2p(String(value)) : "—"}
-        </span>
+        <span dir="ltr">{value && value !== "—" ? String(value) : "—"}</span>
       ),
       renderField: () => (
         <RField

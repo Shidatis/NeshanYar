@@ -1,11 +1,9 @@
 "use client";
+import dynamic from "next/dynamic";
 
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
-import ImportSaleChancesModal from "@/components/modals/ImportSaleChancesModal";
-import SalesOpportunitiesTourModal from "@/components/modals/SalesOpportunitiesTourModal";
 import BoardDemo from "@/modules/dashboard/components/BoardDemo";
 import SetupChecklist from "@/modules/dashboard/components/SetupChecklist";
-import { AddSaleChanceFormContent } from "@/modules/dashboard/customers/details/components/AddSaleChanceFormContent";
 import LostOpportunities from "@/modules/dashboard/customers/details/components/LostOpportunities";
 import OpportunityEmptyState from "@/modules/dashboard/opportunity/OpportunityEmptyState";
 import OpportunityFilters from "@/modules/dashboard/opportunity/OpportunityFilters";
@@ -24,38 +22,46 @@ import { useSalesOpportunities } from "@/modules/dashboard/opportunity/useSalesO
 import { IconAdd, IconImport, IconTarget } from "icons";
 import { useMemo, useState } from "react";
 import Button from "st/components/Button";
-import { ResponsiveModal } from "st/components/Modal";
 import { useModalRef } from "st/hooks/ModalRef";
+import { useUserProgress } from "st/store/user";
 import { formatCompactPrice } from "st/utils/unitDisplay";
 import { cn } from "st/utils/utils";
 
+const AddSaleChanceModal = dynamic(() => import("@/components/modals/AddSaleChanceModal"), {
+  ssr: false,
+});
+const ImportSaleChancesModal = dynamic(() => import("@/components/modals/ImportSaleChancesModal"), {
+  ssr: false,
+});
+const SalesOpportunitiesTourModal = dynamic(() => import("@/components/modals/SalesOpportunitiesTourModal"), {
+  ssr: false,
+});
+
 const EMPTY_COLUMNS: SalesOpColumn[] = [];
 
-const CHECKLIST_ITEMS = [
-  { id: "signup", label: "ورود و ثبت‌نام به پلتفرم" },
-  { id: "first-opportunity", label: "ثبت اولین فرصت فروش" },
-  { id: "excel-upload", label: "بارگذاری فرصت‌های فروش از اکسل" },
-  { id: "pipeline-tour", label: "مشاهده تور آشنایی با پایپ‌لاین" },
-] as const;
+const PIPELINE_TOUR_KEY = "pipeline_tour";
 
 const formatPipelineValue = (valueToman?: number | null) =>
   valueToman != null ? formatCompactPrice(valueToman) : undefined;
 
 const Opportunities = () => {
-  const [isFormOpen, setIsFormOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<SalesOpFilterParam>("all");
+  const formRef = useModalRef();
   const tutorialRef = useModalRef();
   const importRef = useModalRef();
   const tourRef = useModalRef();
   const [view, setView] = useState<"board" | "lost">("board");
   const isLostView = view === "lost";
+  const { hasSalesOpportunity } = useUserProgress();
   const {
-    open: isChecklistOpen,
+    checklist,
+    isOpen: isChecklistOpen,
+    isDismissed: isChecklistDismissed,
     openChecklist,
     closeChecklist,
-    toggleItem,
-    isCompleted,
+    markDone,
+    isUserCompletable,
   } = useOpportunityChecklist();
 
   const { list, isLoading, isFetching, dataUpdatedAt } = useSalesOpportunities({
@@ -70,14 +76,12 @@ const Opportunities = () => {
   const boardItems = useMemo(() => toBoardItems(columns), [columns]);
   const boardColumns = useMemo(() => toBoardColumns(columns), [columns]);
 
-  const checklistItems = useMemo(
-    () =>
-      CHECKLIST_ITEMS.map((item) => ({
-        ...item,
-        completed: isCompleted(item.id),
-      })),
-    [isCompleted],
-  );
+  const checklistItems = (checklist?.items ?? []).map((item) => ({
+    id: item.key,
+    label: item.title,
+    completed: item.done,
+    actionable: isUserCompletable(item.key),
+  }));
 
   const hasActiveFilter = Boolean(search) || filter !== "all";
   const totalOpportunityCount =
@@ -88,29 +92,21 @@ const Opportunities = () => {
     totalOpportunityCount === 0 &&
     boardItems.length === 0;
 
-  const openAddOpportunity = () => {
-    if (isPipelineEmpty) {
-      tutorialRef.current.open();
-      return;
-    }
-    setIsFormOpen(true);
-  };
+  const openAddOpportunity = () =>
+    (hasSalesOpportunity ? formRef : tutorialRef).current.open();
 
   const handleChecklistItem = (id: string) => {
-    if (id === "pipeline-tour") {
-      tourRef.current.open();
-      return;
-    }
-    toggleItem(id);
+    if (id === PIPELINE_TOUR_KEY) tourRef.current.open();
   };
 
   const renderChecklist = (className: string) =>
     isChecklistOpen && (
       <SetupChecklist
         className={className}
+        title={checklist?.title}
         items={checklistItems}
         onClose={closeChecklist}
-        onToggleItem={handleChecklistItem}
+        onItemPress={handleChecklistItem}
       />
     );
 
@@ -130,7 +126,7 @@ const Opportunities = () => {
             افزودن فرصت فروش
           </Button>
         </div>
-        {!isChecklistOpen && (
+        {isChecklistDismissed && (
           <Button
             color="ghost"
             className="border-border-subtle hidden w-full border sm:block"
@@ -142,7 +138,7 @@ const Opportunities = () => {
       </div>
 
       <div className="gap-16x p-16x grid max-w-full min-w-0">
-        {!isChecklistOpen && (
+        {isChecklistDismissed && (
           <Button
             color="ghost"
             className="border-border-subtle  w-full border sm:hidden"
@@ -165,7 +161,7 @@ const Opportunities = () => {
 
           {/* دسکتاپ: فقط اکسل + افزودن (و چک‌لیست جدا) در هدر */}
           <div className="gap-8x sm:gap-16x hidden   flex-wrap  items-center sm:flex">
-            {!isChecklistOpen && (
+            {isChecklistDismissed && (
               <Button
                 color="ghost"
                 onPress={openChecklist}
@@ -257,18 +253,11 @@ const Opportunities = () => {
       <SalesOpportunitiesTourModal
         ref={tourRef}
         onFinish={() => {
-          if (!isCompleted("pipeline-tour")) toggleItem("pipeline-tour");
+          markDone(PIPELINE_TOUR_KEY);
         }}
       />
 
-      <ResponsiveModal
-        isOpen={isFormOpen}
-        onOpenChange={setIsFormOpen}
-        modalClassName="max-w-xl!"
-        desktopModalClassName="w-[550px]"
-      >
-        <AddSaleChanceFormContent onCancel={() => setIsFormOpen(false)} />
-      </ResponsiveModal>
+      <AddSaleChanceModal ref={formRef} />
     </>
   );
 };
