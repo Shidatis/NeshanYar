@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import "./globals.css";
 import { iransans, shabnam } from "st/constants/fonts";
@@ -8,6 +8,18 @@ import Providers from "st/provider/Providers";
 
 export const metadata: Metadata = {
   title: "نشان یار",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+  },
+};
+
+/** Browser UI colour: light surface / dark page background (theme-dark.css). */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#1F1F1F" },
+  ],
 };
 
 export default async function RootLayout({
