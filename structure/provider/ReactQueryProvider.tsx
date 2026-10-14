@@ -17,6 +17,23 @@ const ReactQueryDevtools = isReactQueryDevtoolsEnabled
     )
   : null;
 
+/**
+ * st/lib/api wraps a failed fetch() (no HTTP response: offline, DNS, CORS, timeout)
+ * in an Error whose cause is the fetch TypeError and which has no status.
+ * Any error carrying a status came from the backend and is never retried.
+ */
+const isNetworkError = (error: unknown) => {
+  const err = error as { status?: unknown; cause?: unknown } | null;
+  return (
+    !!err &&
+    err.status === undefined &&
+    (err.cause instanceof TypeError || error instanceof TypeError)
+  );
+};
+
+const retryNetworkErrorOnce = (failureCount: number, error: unknown) =>
+  failureCount < 1 && isNetworkError(error);
+
 const ReactQueryProvider = ({ children }: PropsWithChildren) => {
   const [queryClient] = useState(
     () =>
@@ -25,7 +42,7 @@ const ReactQueryProvider = ({ children }: PropsWithChildren) => {
           queries: {
             staleTime: 5 * 60 * 1000,
             gcTime: 1000 * 60 * 5,
-            retry: 0,
+            retry: retryNetworkErrorOnce,
             refetchOnWindowFocus: false,
           },
         },
