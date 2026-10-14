@@ -21,6 +21,16 @@ const NotificationBell = ({ onPress }: { onPress: () => void }) => {
     previousCount.current = unreadCount;
   }, [unreadCount]);
 
+  // Installed-app icon badge (PWA); unsupported browsers just skip it.
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("setAppBadge" in navigator)) return;
+    const result =
+      unreadCount > 0
+        ? navigator.setAppBadge(unreadCount)
+        : navigator.clearAppBadge();
+    result.catch(() => {});
+  }, [unreadCount]);
+
   const label =
     unreadCount > 0 ? `اعلانات، ${unreadCount} خوانده نشده` : "اعلانات";
 

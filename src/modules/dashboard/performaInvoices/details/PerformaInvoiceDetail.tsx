@@ -1,5 +1,6 @@
 "use client";
 
+import PhoneLink from "@/components/PhoneLink";
 import { IconAdd, IconArrowLeft, IconPlain, IconTarget, IconUser } from "icons";
 import { useParams, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
@@ -234,7 +235,7 @@ const PerformaInvoiceDetail = () => {
           {invoice.customerFullName}
         </span>
         <span className="body-base text-font-neutral">
-          {invoice.customerPhone}
+          <PhoneLink phone={invoice.customerPhone} />
         </span>
       </div>
     </InfoCard>
