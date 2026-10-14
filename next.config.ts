@@ -1,4 +1,12 @@
+import bundleAnalyzer from "@next/bundle-analyzer";
 import type { NextConfig } from "next";
+
+/** On only for `npm run analyze` or ANALYZE=true (webpack builds only). */
+const withBundleAnalyzer = bundleAnalyzer({
+  enabled:
+    process.env.ANALYZE === "true" ||
+    process.env.npm_lifecycle_event === "analyze",
+});
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -13,4 +21,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withBundleAnalyzer(nextConfig);
