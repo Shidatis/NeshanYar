@@ -1,8 +1,9 @@
 "use client";
 
 import { IconTrashBin } from "icons";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import BoardDemo from "@/modules/dashboard/components/BoardDemo";
+import SalesOpActionsList from "@/modules/dashboard/opportunity/details/followUps/SalesOpActionsList";
 import BackButton from "st/components/BackButton";
 import Button from "st/components/Button";
 import { ConfirmationModal } from "st/components/Modal";
@@ -21,6 +22,7 @@ import { CustomerDetailResponse, isCustomerDetail } from "./customer";
 const CustomerDetail = () => {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const deleteCustomerRef = useModalRef();
 
   const { data } = useApiQuery<CustomerDetailResponse>({
@@ -102,6 +104,10 @@ const CustomerDetail = () => {
       </div>
       <RUnderlineTabs
         ariaLabel="بخش‌های مشتری"
+        defaultValue={searchParams.get("tab") ?? undefined}
+        onSelectChange={(key) =>
+          router.replace(`?tab=${String(key)}`, { scroll: false })
+        }
         tabPanelClassName="p-16x"
         className="mt-8x"
         items={[
@@ -127,6 +133,11 @@ const CustomerDetail = () => {
             render: <DesignVersions customerId={id} />,
           },
           { id: "loans", label: "وام‌ها" },
+          {
+            id: "followups",
+            label: "پیگیری‌های مشتری",
+            render: id ? <SalesOpActionsList customerId={id} /> : null,
+          },
           { id: "fiscal", label: "مالی" },
         ]}
       />

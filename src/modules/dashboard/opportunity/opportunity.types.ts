@@ -175,7 +175,9 @@ export type SalesOpActionType =
   | "designs"
   | "proformas"
   | "satisfaction"
-  | "conversations";
+  | "conversations"
+  | "loan"
+  | "customer_negotiation";
 
 export type SalesOpAction = {
   id: string;

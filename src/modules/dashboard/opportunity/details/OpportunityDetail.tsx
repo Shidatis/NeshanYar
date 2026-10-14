@@ -12,7 +12,7 @@ import { useSalesOpportunityDetail } from "../useSalesOpportunities";
 import CustomerJourney from "./CustomerJourney";
 import OpportunityBasicInfoCard from "./OpportunityBasicInfoCard";
 import OpportunityDescriptionCard from "./OpportunityDescriptionCard";
-import OpportunityFollowUps from "./followUps/OpportunityFollowUps";
+import SalesOpActionsList from "./followUps/SalesOpActionsList";
 import type { SalesOpDesign } from "../opportunity.types";
 
 const listHref =
@@ -159,7 +159,7 @@ const OpportunityDetail = () => {
               id: "followups",
               label: "پیگیری‌های مشتری",
               render: (
-                <OpportunityFollowUps
+                <SalesOpActionsList
                   opportunityId={opportunity.id}
                   designs={designOptions}
                 />

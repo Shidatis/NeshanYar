@@ -17,6 +17,8 @@ export const FOLLOW_UP_TYPES: FollowUpTypeOption[] = [
   { id: "proformas", label: "پیش‌فاکتورها", color: "neutral" },
   { id: "satisfaction", label: "رضایت", color: "accent" },
   { id: "conversations", label: "مکالمات ثبت‌شده", color: "info" },
+  { id: "loan", label: "وام", color: "warning" },
+  { id: "customer_negotiation", label: "مذاکره با مشتری", color: "secondary" },
 ];
 
 export const getFollowUpType = (id?: FollowUpTypeId | null) =>
