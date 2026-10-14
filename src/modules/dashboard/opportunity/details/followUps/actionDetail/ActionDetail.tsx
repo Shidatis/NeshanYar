@@ -180,7 +180,7 @@ const ActionDetail = () => {
           >
             <span className="xl:hidden">مشاهده</span>
           </Button>
-          <span className="text-font-brand hidden min-w-0 truncate xl:inline">
+          <span className="text-font-brand hidden min-w-0 truncate xl:inline" title={rowData.description || undefined}>
             {rowData.description || "-"}
           </span>
         </div>

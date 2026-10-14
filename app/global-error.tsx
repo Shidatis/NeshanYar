@@ -16,7 +16,7 @@ export default function GlobalError({
 
   return (
     <html lang="fa" dir="rtl">
-      <body className="bg-surface-defaultWhite text-font-default p-24x gap-16x flex min-h-screen flex-col items-center justify-center text-center">
+      <body className="bg-surface-defaultWhite text-font-default p-24x gap-16x flex min-h-dvh flex-col items-center justify-center text-center">
         <h1 className="heading-b5">مشکلی پیش آمد</h1>
         <p className="body-base text-font-neutral">
           لطفاً دوباره تلاش کنید. اگر مشکل ادامه داشت، صفحه را دوباره بارگذاری

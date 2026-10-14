@@ -7,7 +7,10 @@ import { THEME_KEY, parseTheme } from "st/constants/theme";
 import Providers from "st/provider/Providers";
 
 export const metadata: Metadata = {
-  title: "نشان یار",
+  title: {
+    default: "نشان یار",
+    template: "%s | نشان یار",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -16,6 +19,7 @@ export const metadata: Metadata = {
 
 /** Browser UI colour: light surface / dark page background (theme-dark.css). */
 export const viewport: Viewport = {
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
     { media: "(prefers-color-scheme: dark)", color: "#1F1F1F" },

@@ -119,6 +119,7 @@ const WorkspaceManagement = ({ onClose }: WorkspaceManagementProps) => {
                     "heading-b6 min-w-0 truncate",
                     workspace.isActive && "text-font-brand",
                   )}
+                  title={workspace.name}
                 >
                   {workspace.name}
                 </p>

@@ -11,10 +11,18 @@ import DashboardSearch from "./DashboardSearch";
 import HamburgerMenu from "./HamburgerMenu";
 import { useUserStore } from "st/store/user";
 import { toJalali } from "st/utils/utils";
+import { getRoleLabel } from "@/modules/dashboard/workspace/workspace.types";
 
 const NotificationsPanel = dynamic(() => import("@/modules/dashboard/notifications/NotificationsPanel"), {
   ssr: false,
 });
+
+const getGreeting = (hour: number) => {
+  if (hour >= 5 && hour < 11) return "صبح بخیر";
+  if (hour >= 11 && hour < 16) return "ظهر بخیر";
+  if (hour >= 16 && hour < 20) return "عصر بخیر";
+  return "شب بخیر";
+};
 
 const SCROLL_SHADOW_THRESHOLD = 8;
 const SCROLLED_CLASS = "is-scrolled";
@@ -25,7 +33,9 @@ const DashboardHeader = () => {
   const notificationsRef = useModalRef();
   const imageSrc = "/images/Avatar.png";
   const firstName = user?.fullName?.split(" ")?.[0];
-  const role = "مدیر کارگاه";
+  const workspaceRole = user?.activeWorkspace?.role;
+  const role = workspaceRole ? getRoleLabel(workspaceRole) : null;
+  const [greeting] = useState(() => getGreeting(new Date().getHours()));
   const description = "این خلاصه وضعیت کسب‌وکار شماست.";
   const [today] = useState(() => toJalali(Date.now(), true, true).date);
 
@@ -61,12 +71,12 @@ const DashboardHeader = () => {
       >
         <div className="gap-8x flex min-w-0 items-center md:col-start-1 md:row-start-1 xl:shrink-0">
           <div className="relative hidden size-12 shrink-0 rounded-full md:block">
-            <Image src={imageSrc} alt="profile" className="object-cover" fill />
+            <Image src={imageSrc} alt="profile" className="object-cover" fill sizes="48px" />
           </div>
           <div className="gap-4x flex min-w-0 flex-col">
             <h6 className="heading-b6 truncate">
-              صبح بخیر، {firstName}{" "}
-              <span className="body-xs font-normal">( {role} )</span>
+              {greeting}، {firstName}{" "}
+              {role ? <span className="body-xs font-normal">( {role} )</span> : null}
             </h6>
             <p className="body-base text-font-neutral hidden truncate md:block">
               {description}
