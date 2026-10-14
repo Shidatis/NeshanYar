@@ -21,7 +21,8 @@ const MainInfo = () => {
                 label="عنوان پیش‌فاکتور"
                 Component={TextInput}
                 placeholder="مثال: پیش‌فاکتور شرکت آریا"
-                validate={validators.required}
+                size="sm"
+                // validate={validators.required}
             />
                 <ComboboxData
                     url={GetApi.options.url}
@@ -38,6 +39,7 @@ const MainInfo = () => {
                         placeholder="انتخاب نوع تابلو"
                         canSearch
                         validate={validators.required}
+                        size="sm"
                     />
                 </ComboboxData>
             </div>
