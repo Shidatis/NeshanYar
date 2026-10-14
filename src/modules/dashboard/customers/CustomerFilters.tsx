@@ -64,7 +64,7 @@ const CustomerFilters = () => {
           />
         </div>
       </div>
-      <div className="gap-12x sm:flex">
+      <div className="gap-12x flex flex-wrap">
         {TABS.map((it) => (
           <Tag
             key={it.id}
