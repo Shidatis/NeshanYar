@@ -90,7 +90,6 @@ for (const layer of ["layer1", "layer2"] as const) {
 }
 
 // غیرفعال‌کردن پانچ لبه در دسته‌های غیرمجاز
-if (rule?.canEdgePunch === false) {
   setValue("modules.edge.enablePunch", false, {
     shouldValidate: false,
     shouldDirty: false,
@@ -100,7 +99,6 @@ if (rule?.canEdgePunch === false) {
     shouldValidate: false,
     shouldDirty: false,
   });
-}
   }, [category, getFieldState, setValue]);
 
   return null;
