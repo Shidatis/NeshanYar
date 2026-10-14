@@ -19,6 +19,7 @@ export { default as IconChatLine } from './src/ChatLine';
 export { default as IconCheck } from './src/Check';
 export { default as IconCheckSquare } from './src/CheckSquare';
 export { default as IconClose } from './src/Close';
+export { default as IconContrast } from './src/Contrast';
 export { default as IconCopy } from './src/Copy';
 export { default as IconDangerTriangle } from './src/DangerTriangle';
 export { default as IconDatabase } from './src/Database';

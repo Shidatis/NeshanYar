@@ -3,7 +3,7 @@
    active brand's palette at runtime. Raw palette scales stay untouched because
    solid fills (bg-primary-500 + text-font-inverse) must look the same in both themes. */
 
-html[data-theme="dark"] {
+html:is([data-theme="dark"], [data-theme="dim"]) {
   color-scheme: dark;
 
   --shadow-rgb: 0 0 0;
@@ -120,16 +120,29 @@ html[data-theme="dark"] {
   --color-action-disabled: var(--color-surface-strong);
 }
 
+/* Dim theme: same tokens as dark, only the knobs differ (lighter, cool-tinted, softer shadows) */
+html[data-theme="dim"] {
+  --dark-lightness: 20%;
+  --dark-contrast: 1.15;
+  --dark-hue: 215;
+  --dark-saturation: 12%;
+
+  --shadow-strength: 1.8;
+  --overlay-backdrop: rgb(0 0 0 / 0.5);
+  --overlay-edge: rgb(255 255 255 / 0.08);
+  --overlay-shadow: 0 24px 64px rgb(0 0 0 / 0.45);
+}
+
 /* Modal/sheet panels share the page colour, so elevation comes from the edge + deep shadow */
-html[data-theme="dark"] .modal-panel,
-html[data-theme="dark"] .sheet,
-html[data-theme="dark"] .sheet-down,
-html[data-theme="dark"] .sheet-left {
+html:is([data-theme="dark"], [data-theme="dim"]) .modal-panel,
+html:is([data-theme="dark"], [data-theme="dim"]) .sheet,
+html:is([data-theme="dark"], [data-theme="dim"]) .sheet-down,
+html:is([data-theme="dark"], [data-theme="dim"]) .sheet-left {
   box-shadow: 0 0 0 1px var(--overlay-edge), var(--overlay-shadow);
 }
 
 /* react-multi-date-picker: datepicker.css reads these variables */
-html[data-theme="dark"] .custom-calendar {
+html:is([data-theme="dark"], [data-theme="dim"]) .custom-calendar {
   --dp-surface: var(--color-surface-default);
   --dp-shadow: rgb(0 0 0 / 0.5);
   --dp-heading: var(--color-font-default);

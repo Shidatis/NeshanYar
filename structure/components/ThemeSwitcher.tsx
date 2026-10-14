@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { IconMoon, IconSun } from "icons";
+import { useEffect, type ReactNode } from "react";
+import { IconContrast, IconMoon, IconSun } from "icons";
 import Button from "st/components/Button";
 import { applyTheme, useTheme } from "st/hooks/useTheme";
 import { THEME_KEY, THEME_LABELS, THEMES, type ThemeId } from "st/constants/theme";
@@ -11,9 +11,15 @@ type ThemeSwitcherProps = {
   className?: string;
 };
 
+const THEME_ICONS: Record<ThemeId, ReactNode> = {
+  light: <IconSun />,
+  dim: <IconContrast />,
+  dark: <IconMoon />,
+};
+
 const ThemeSwitcher = ({ initialTheme, className }: ThemeSwitcherProps) => {
   const theme = useTheme(initialTheme);
-  const next: ThemeId = theme === "dark" ? "light" : "dark";
+  const next: ThemeId = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
 
   useEffect(() => {
     const saved = localStorage.getItem(THEME_KEY);
@@ -29,10 +35,10 @@ const ThemeSwitcher = ({ initialTheme, className }: ThemeSwitcherProps) => {
 
   return (
     <Button
-      iconLeft={theme === "dark" ? <IconSun /> : <IconMoon />}
+      iconLeft={THEME_ICONS[theme]}
       color="ghost"
       shape="rounded"
-      aria-label={`تغییر به تم ${THEME_LABELS[next]}`}
+      aria-label={`تم ${THEME_LABELS[theme]}؛ تغییر به ${THEME_LABELS[next]}`}
       onPress={() => applyTheme(next)}
       className={className}
     />
