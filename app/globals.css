@@ -439,6 +439,39 @@ a:focus-visible {
   outline: 2px solid var(--color-border-brand);
   outline-offset: 2px;
 }
+
+/* Notifications bell: ring when unread count appears/increases, badge pop */
+@keyframes bell-ring {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(14deg); }
+  30% { transform: rotate(-12deg); }
+  45% { transform: rotate(9deg); }
+  60% { transform: rotate(-6deg); }
+  75% { transform: rotate(3deg); }
+}
+
+@keyframes badge-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.bell-ring {
+  transform-origin: 50% 10%;
+  animation: bell-ring 900ms ease-in-out;
+}
+
+.badge-pop {
+  animation: badge-pop 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bell-ring,
+  .badge-pop {
+    animation: none;
+  }
+}
+
 @utility heading-1 {
   font-size: var(--fs-32px);
   font-weight: var(--regular-weight);

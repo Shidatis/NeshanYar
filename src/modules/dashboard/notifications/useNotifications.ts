@@ -51,6 +51,22 @@ export function useNotifications(
   };
 }
 
+
+export function useUnreadNotificationsCount() {
+  const query = useApiQuery<NotificationListResponse>({
+    url: GetApi.notifications.url,
+    queryKey: GetApi.notifications.key,
+    params: { read: "all" },
+    hasToast: false,
+    queryOptions: {
+      staleTime: 0,
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: true,
+    },
+  });
+  return query.data?.data.unreadCount ?? 0;
+}
+
 export function useMarkAllNotificationsRead() {
   return useApiMutation<unknown, undefined>({
     url: SendApi.notificationsReadAll,
