@@ -59,6 +59,9 @@ export const SendApi = {
   designSalesOp: (id: string) => `/sales-opportunities/${id}/designs`,
   editDesignSalesOp: (id: string, designId: string) =>
     `/sales-opportunities/${id}/designs/${designId}`,
+  salesOpActions: (id: string) => `/sales-opportunities/${id}/actions`,
+  salesOpAction: (id: string, actionId: string) =>
+    `/sales-opportunities/${id}/actions/${actionId}`,
 
   // Checklists
   checklist: (module: string) => `/checklists/${module}`,
@@ -146,6 +149,21 @@ export const GetApi = {
   salesOpDetailDesign: {
     url: (id: string) => `/sales-opportunities/${id}/designs`,
     key: (id: string) => [`/sales-opportunities/${id}/designs`],
+  },
+  salesOpActions: {
+    url: (id: string) => `/sales-opportunities/${id}/actions`,
+    key: (id: string) => [`/sales-opportunities/${id}/actions`] as const,
+  },
+  salesOpActionRelatedOptions: {
+    url: (id: string) => `/sales-opportunities/${id}/actions/related-options`,
+    key: (id: string) =>
+      [`/sales-opportunities/${id}/actions/related-options`] as const,
+  },
+  salesOpAction: {
+    url: (id: string, actionId: string) =>
+      `/sales-opportunities/${id}/actions/${actionId}`,
+    key: (id: string, actionId: string) =>
+      [`/sales-opportunities/${id}/actions`, actionId] as const,
   },
   salesOpDesignsByCustomer: {
     url: (customerId: string) =>

@@ -95,6 +95,7 @@ export type SalesOpDesign = {
   designDate: string | null;
   svgUrl: string | null;
   createdAt: string;
+  salesOpportunityId?: string;
 };
 
 export type SalesOpDetail = {
@@ -170,7 +171,95 @@ export const unwrapSalesOpLostList = (
   response?: SalesOpLostListResponse,
 ): SalesOpLostItem[] => response?.data?.items ?? [];
 
-// Types برای API /sales-opportunities/designs-by-customer
+export type SalesOpActionType =
+  | "designs"
+  | "proformas"
+  | "satisfaction"
+  | "conversations";
+
+export type SalesOpAction = {
+  id: string;
+  title: string;
+  type: SalesOpActionType;
+  relatedId?: string | null;
+  relatedTitle?: string | null;
+  dueAt: string;
+  note?: string | null;
+  responsibleUserId?: string | null;
+  responsibleName?: string | null;
+  createdAt?: string;
+};
+
+export type SalesOpActionsResponse =
+  | SalesOpAction[]
+  | { data?: SalesOpAction[] | { items?: SalesOpAction[] } };
+
+export const unwrapSalesOpActions = (
+  response?: SalesOpActionsResponse,
+): SalesOpAction[] => {
+  if (!response) return [];
+  if (Array.isArray(response)) return response;
+  const data = response.data;
+  if (Array.isArray(data)) return data;
+  return data?.items ?? [];
+};
+
+export type SalesOpActionResponse = SalesOpAction | { data?: SalesOpAction };
+
+export const unwrapSalesOpAction = (
+  response?: SalesOpActionResponse,
+): SalesOpAction | undefined => {
+  if (!response) return undefined;
+  return "id" in response ? response : response.data;
+};
+
+export type SalesOpActionRelatedType = Extract<
+  SalesOpActionType,
+  "designs" | "proformas"
+>;
+
+export const isSalesOpActionRelatedType = (
+  type?: SalesOpActionType | null,
+): type is SalesOpActionRelatedType =>
+  type === "designs" || type === "proformas";
+
+export type SalesOpActionRelatedOption = {
+  id: string;
+  title?: string | null;
+  label?: string | null;
+  name?: string | null;
+  code?: string | null;
+};
+
+export type SalesOpActionRelatedOptionsResponse =
+  | SalesOpActionRelatedOption[]
+  | {
+      data?:
+        | SalesOpActionRelatedOption[]
+        | { items?: SalesOpActionRelatedOption[] };
+    };
+
+export const unwrapSalesOpActionRelatedOptions = (
+  response?: SalesOpActionRelatedOptionsResponse,
+): { id: string; label: string }[] => {
+  if (!response) return [];
+  const data = Array.isArray(response) ? response : response.data;
+  const items = Array.isArray(data) ? data : (data?.items ?? []);
+  return items.map((item) => ({
+    id: item.id,
+    label: item.title || item.label || item.name || item.code || item.id,
+  }));
+};
+
+export type CreateSalesOpActionBody = {
+  title: string;
+  type: SalesOpActionType;
+  relatedId?: string;
+  dueAt: string;
+  note?: string;
+  responsibleUserId: string;
+};
+
 export type SalesOpDesignsByCustomerOpportunity = {
   id: string;
   title: string;
@@ -201,7 +290,12 @@ export const unwrapSalesOpDesignsByCustomer = (
   const allDesigns: SalesOpDesign[] = [];
   response.data.items.forEach((customerItem) => {
     customerItem.opportunities.forEach((opportunity) => {
-      allDesigns.push(...opportunity.designs);
+      allDesigns.push(
+        ...opportunity.designs.map((design) => ({
+          ...design,
+          salesOpportunityId: opportunity.id,
+        })),
+      );
     });
   });
   

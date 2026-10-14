@@ -9,6 +9,15 @@ import {
   unwrapSalesOpDetail,
   unwrapSalesOpList,
   unwrapSalesOpDesignsByCustomer,
+  unwrapSalesOpAction,
+  unwrapSalesOpActionRelatedOptions,
+  unwrapSalesOpActions,
+  type CreateSalesOpActionBody,
+  type SalesOpActionRelatedOptionsResponse,
+  type SalesOpActionRelatedType,
+  type SalesOpActionResponse,
+  type SalesOpActionType,
+  type SalesOpActionsResponse,
   type SalesOpStage,
   type SalesOpDetailResponse,
   type SalesOpFilterParam,
@@ -188,6 +197,96 @@ export function useDesignSalesOp(
         ]
       : SALES_OP_MUTATION_INVALIDATE_KEYS,
     successMessage: "نسخه طراحی با موفقیت بارگذاری شد",
+    onSuccess: options?.onSuccess,
+  });
+}
+
+type SalesOpActionsParams = {
+  type?: SalesOpActionType;
+  search?: string;
+};
+
+export function useSalesOpActions(
+  id?: string,
+  { type, search }: SalesOpActionsParams = {},
+) {
+  const query = useApiQuery<SalesOpActionsResponse>({
+    url: id ? GetApi.salesOpActions.url(id) : "",
+    queryKey: id ? GetApi.salesOpActions.key(id) : ["sales-op-actions"],
+    params: { type, search: search?.trim() || undefined },
+    queryOptions: { placeholderData: keepPreviousData, enabled: Boolean(id) },
+  });
+
+  return { ...query, actions: unwrapSalesOpActions(query.data) };
+}
+
+export function useCreateSalesOpAction(
+  id?: string,
+  options?: { onSuccess?: () => void },
+) {
+  return useApiMutation<unknown, CreateSalesOpActionBody>({
+    url: id ? SendApi.salesOpActions(id) : "",
+    method: "POST",
+    invalidateQueries: id ? [GetApi.salesOpActions.key(id)] : [],
+    successMessage: "اقدام با موفقیت ثبت شد",
+    onSuccess: options?.onSuccess,
+  });
+}
+
+export function useSalesOpActionRelatedOptions(
+  id?: string,
+  type?: SalesOpActionRelatedType,
+) {
+  const query = useApiQuery<SalesOpActionRelatedOptionsResponse>({
+    url: id ? GetApi.salesOpActionRelatedOptions.url(id) : "",
+    queryKey: id
+      ? GetApi.salesOpActionRelatedOptions.key(id)
+      : ["sales-op-action-related-options"],
+    params: { type },
+    queryOptions: { enabled: Boolean(id && type) },
+  });
+
+  return {
+    ...query,
+    options: unwrapSalesOpActionRelatedOptions(query.data),
+  };
+}
+
+export function useSalesOpAction(id?: string, actionId?: string) {
+  const query = useApiQuery<SalesOpActionResponse>({
+    url: id && actionId ? GetApi.salesOpAction.url(id, actionId) : "",
+    queryKey:
+      id && actionId
+        ? GetApi.salesOpAction.key(id, actionId)
+        : ["sales-op-action"],
+    queryOptions: { enabled: Boolean(id && actionId) },
+  });
+
+  return { ...query, action: unwrapSalesOpAction(query.data) };
+}
+
+export function useDeleteSalesOpAction(
+  id?: string,
+  options?: { onSuccess?: () => void },
+) {
+  return useApiMutation<unknown, undefined>({
+    url: "",
+    method: "DELETE",
+    invalidateQueries: id ? [GetApi.salesOpActions.key(id)] : [],
+    successMessage: "اقدام حذف شد",
+    onSuccess: options?.onSuccess,
+  });
+}
+
+export function useDeleteSalesOpDesign(options?: { onSuccess?: () => void }) {
+  return useApiMutation<unknown, undefined>({
+    url: "",
+    method: "DELETE",
+    invalidateQueries: [
+      GetApi.salesOp.key,
+      ["/sales-opportunities/designs-by-customer"],
+    ],
+    successMessage: "نسخه طراحی حذف شد",
     onSuccess: options?.onSuccess,
   });
 }

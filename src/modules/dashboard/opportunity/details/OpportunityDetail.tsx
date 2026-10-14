@@ -2,7 +2,7 @@
 
 import DesignVersions from "@/modules/dashboard/customers/details/components/DesignVersions";
 import { IconRulerPen, IconWalletMoney } from "icons";
-import { useParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import BackButton from "st/components/BackButton";
 import Button from "st/components/Button";
@@ -12,6 +12,7 @@ import { useSalesOpportunityDetail } from "../useSalesOpportunities";
 import CustomerJourney from "./CustomerJourney";
 import OpportunityBasicInfoCard from "./OpportunityBasicInfoCard";
 import OpportunityDescriptionCard from "./OpportunityDescriptionCard";
+import OpportunityFollowUps from "./followUps/OpportunityFollowUps";
 import type { SalesOpDesign } from "../opportunity.types";
 
 const listHref =
@@ -38,12 +39,19 @@ function mapDesigns(designs?: SalesOpDesign[] | null) {
 
 const OpportunityDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { detail: opportunity, isLoading, isError } =
     useSalesOpportunityDetail(id);
 
   const designs = useMemo(
     () => mapDesigns(opportunity?.designs),
     [opportunity?.designs],
+  );
+
+  const designOptions = useMemo(
+    () => designs.map((d) => ({ id: d.id, label: d.title })),
+    [designs],
   );
 
   if (isLoading && !opportunity) {
@@ -125,6 +133,10 @@ const OpportunityDetail = () => {
 
         <RUnderlineTabs
           ariaLabel="بخش‌های فرصت فروش"
+          defaultValue={searchParams.get("tab") ?? undefined}
+          onSelectChange={(key) =>
+            router.replace(`?tab=${String(key)}`, { scroll: false })
+          }
           tabPanelClassName="pt-16x"
           items={[
             {
@@ -143,7 +155,16 @@ const OpportunityDetail = () => {
               label: "نسخه‌های طراحی",
               render: <DesignVersions designs={designs} opportunityId={opportunity.id} />,
             },
-            { id: "followups", label: "پیگیری‌های مشتری" },
+            {
+              id: "followups",
+              label: "پیگیری‌های مشتری",
+              render: (
+                <OpportunityFollowUps
+                  opportunityId={opportunity.id}
+                  designs={designOptions}
+                />
+              ),
+            },
           ]}
         />
       </div>
