@@ -28,8 +28,16 @@ import { getEdgeDefaults } from
   "@/modules/dashboard/pricing/form/modules/edge/Edge.default";
 
 import { buildPricingPayload } from "./Pricing.payload";
+import { useState } from "react";
+import type {
+  PricingResult,
+  PricingResultResponse,
+} from "./result/PricingResult.types"; 
+import PricingResultModal from "./result/PricingResultModal";
 
 const PricingForm = () => {
+  const [pricingResult, setPricingResult] = useState<PricingResult | null>(null);
+  const [showPricingResult, setShowPricingResult] = useState(false);
   const methods = useForm<PricingFormValues>({
     defaultValues: {
       fileAddress: null,
@@ -126,6 +134,14 @@ const PricingForm = () => {
   const { mutate: createPricing, isPending } = useApiMutation({
     url: SendApi.calculatePrice,
     method: "POST",
+    onSuccess: (response) => {
+      const pricingResult = (
+        response as PricingResultResponse
+      ).data;
+
+      setPricingResult(pricingResult);
+      setShowPricingResult(true);
+    },
   });
 
   const onSubmit = (values: PricingFormValues) => {
@@ -140,15 +156,17 @@ const PricingForm = () => {
     );
 
     console.log("Pricing Payload:", payload);
-
+    
     createPricing(payload);
   };
-
+  
+  console.log("Pricing:", pricingResult);
   // -----------------------------------------
   // Render
   // -----------------------------------------
 
   return (
+    <>
     <RForm
       methods={methods}
       onSubmit={onSubmit}
@@ -168,6 +186,12 @@ const PricingForm = () => {
 
       <OrderDetails config={currentConfig} isPending={isPending} />
     </RForm>
+    <PricingResultModal
+      isOpen={showPricingResult}
+      onClose={() => setShowPricingResult(false)}
+      result={pricingResult}
+    />
+    </>
   );
 };
 
