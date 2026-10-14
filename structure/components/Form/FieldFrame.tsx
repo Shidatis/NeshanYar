@@ -18,7 +18,7 @@ const InputStyle = tv({
       success:
         "border-success-500 text-font-success hover:border-success-700",
       withValue:
-        "border-border-strong focus-within:border-border-brandSubtle text-font-brand focus-within:text-font-brand  ",
+        "border-border-strong focus-within:border-border-brandSubtle text-font-brand focus-within:text-font-brand focus-within:z-[9999]",
     },
     size: {
       sm: "h-11",
@@ -91,7 +91,7 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
       >
         {label && (
           <Label
-            className="field-frame-label heading-6 text-font-default w-fit select-none"
+            className="field-frame-label heading-b6 text-font-default w-fit select-none"
             {...labelProps}
             onClick={onLabelClick}
           >

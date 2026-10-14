@@ -162,7 +162,7 @@ const FileInput: React.FC<FileInputProps> = ({
           acceptedFileTypes={acceptedFileTypes}
           isDropZoneDisabled={isAtMaxCount}
         >
-          {({ isUploading }) => (
+          {({ isUploading,selectedFile }) => (
             <>
               {customTrigger ? (
                 <div className="relative w-fit">
@@ -188,7 +188,7 @@ const FileInput: React.FC<FileInputProps> = ({
                         dividerAxis === "vertical" ? "border-b-0" : "",
                       )}
                     >
-                      {placeholder ?? "انتخاب فایل"}
+                      {selectedFile?.name || placeholder || "انتخاب فایل"}
                     </span>
                   </Pressable>
                   <Pressable

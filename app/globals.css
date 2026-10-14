@@ -882,7 +882,7 @@ a:focus-visible {
     }
 
     .field-frame-description {
-      color: var(--color-font-neutralDark) !important;
+      color: var(--color-font-brand) !important;
     }
   }
 }

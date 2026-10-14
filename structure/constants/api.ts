@@ -65,6 +65,8 @@ export const SendApi = {
 
   // Checklists
   checklist: (module: string) => `/checklists/${module}`,
+//pricing
+calculatePrice: "/price-quote/calculate",
 } as const;
 
 type GetApiItem<TKey extends string = string> = {
@@ -173,6 +175,16 @@ export const GetApi = {
   },
   checklist: {
     url: (module: string) => `/checklists/${module}`,
-    key: (module: string) => ["/checklists", module] as const,
+    key: (module: string) => ["/checklists", module] as const
+  },
+  //price-quote
+  options: {
+    url: "/price-quote/options",
+    key: ["/price-quote/options"],
+  },
+  //materials
+  materialOptions: {
+    url: "/materials/options",
+    key: ["/materials/options"],
   },
 } as const satisfies Record<string, GetApiItem>;
