@@ -2,6 +2,7 @@
 export type EdgeOptionsDto = {
     brandNames: string[];
     edgeColors: string[];
+    edgeColors2: string[];
     edgeThicknesses: number[];
     edgeSizes: number[];
     implementationModels: unknown[];

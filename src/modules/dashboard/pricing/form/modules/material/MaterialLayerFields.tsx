@@ -443,8 +443,8 @@ const MaterialLayerFields = ({
           items={toItems(brandNames)}
           validate={validators.required}
           portal
-          isDisabled={!materialName}
-        />
+          isDisabled={!materialName || brandNames.length === 0}
+          />
 
         {/* رنگ متریال */}
         {showColor && (
@@ -457,6 +457,7 @@ const MaterialLayerFields = ({
             items={toItems(materialColors)}
             validate={validators.required}
             portal
+            isDisabled={!materialName || materialColors.length === 0}
           />
         )}
 
@@ -470,7 +471,7 @@ const MaterialLayerFields = ({
             Component={ComboboxById}
             items={toItems(materialThicknesses)}
             isDisabled={
-              !materialName || !brandName
+              !materialName || !brandName || materialThicknesses.length === 0
             }
             validate={validators.required}
             portal
