@@ -74,7 +74,7 @@ const CustomerJourney = ({
         <Button
           color="ghost"
           size="sm"
-          iconRight={<IconQuestionSquare />}
+          iconRight={<IconQuestionSquare className="text-font-neutral" />}
           isDisabled
         >
           راهنمایی مسیر مشتری

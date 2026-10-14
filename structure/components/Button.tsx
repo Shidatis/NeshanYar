@@ -6,7 +6,7 @@ import { IButtonProps } from "st/types/elementTypes";
 import { tv } from "tailwind-variants";
 
 const buttonVariants = tv({
-  base: "text-white body-base border border-transparent leading-none px-12x inline-flex flex-row items-center justify-center cursor-pointer relative overflow-hidden transition-[box-shadow,opacity,transform] ease-in-out duration-300 hover:shadow-sm appearance-none [-webkit-tap-highlight-color:transparent] whitespace-nowrap ",
+  base: "text-white body-base border border-transparent leading-none px-12x inline-flex flex-row items-center justify-center cursor-pointer relative overflow-hidden transition-[box-shadow,opacity,transform] ease-in-out duration-300 hover:shadow-sm appearance-none [-webkit-tap-highlight-color:transparent] whitespace-nowrap focus-ring ",
   variants: {
     variant: {
       default: "border-transparent pressed:shadow-focus ",

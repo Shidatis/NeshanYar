@@ -14,7 +14,7 @@ export function ColorArea(props: ColorAreaProps) {
       {...props}
       className={cn(
         props.className,
-        "aspect-square w-full max-w-56 rounded-lg bg-neutral-300 dark:bg-neutral-800 forced-colors:bg-[GrayText]",
+        "aspect-square w-full max-w-56 rounded-lg bg-surface-strong forced-colors:bg-[GrayText]",
       )}
       style={({ defaultStyle, isDisabled }) => ({
         ...defaultStyle,

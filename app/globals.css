@@ -426,6 +426,19 @@
 }
 
 /* regular heading */
+/* Shared keyboard focus ring (react-aria sets data-focus-visible; native elements use :focus-visible) */
+@utility focus-ring {
+  &[data-focus-visible],
+  &:focus-visible {
+    outline: 2px solid var(--color-border-brand);
+    outline-offset: 2px;
+  }
+}
+
+a:focus-visible {
+  outline: 2px solid var(--color-border-brand);
+  outline-offset: 2px;
+}
 @utility heading-1 {
   font-size: var(--fs-32px);
   font-weight: var(--regular-weight);
