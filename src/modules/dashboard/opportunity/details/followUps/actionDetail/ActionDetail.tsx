@@ -1,5 +1,6 @@
 "use client";
 
+import PhoneLink from "@/components/PhoneLink";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { getFollowUpType } from "@/components/modals/AddFollowUpModal/followUp.constants";
 import {
@@ -322,7 +323,7 @@ const ActionDetail = () => {
           {opportunity?.customerName || "—"}
         </span>
         <span className="body-base text-font-neutral">
-          {customerPhone ? customerPhone : "—"}
+          <PhoneLink phone={customerPhone} />
         </span>
       </div>
     </InfoCard>

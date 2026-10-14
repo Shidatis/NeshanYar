@@ -1,4 +1,5 @@
 "use client";
+import { useOpenOnNewParam } from "@/modules/dashboard/useOpenOnNewParam";
 import dynamic from "next/dynamic";
 
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
@@ -94,6 +95,7 @@ const Opportunities = () => {
 
   const openAddOpportunity = () =>
     (hasSalesOpportunity ? formRef : tutorialRef).current.open();
+  useOpenOnNewParam(openAddOpportunity, [formRef, tutorialRef]);
 
   const handleChecklistItem = (id: string) => {
     if (id === PIPELINE_TOUR_KEY) tourRef.current.open();

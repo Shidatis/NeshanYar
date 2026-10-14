@@ -1,3 +1,4 @@
+import PhoneLink from "@/components/PhoneLink";
 import TableMenuAction from "@/components/TableMenuAction";
 import { IconTrashBin } from "icons";
 import { useRouter } from "next/navigation";
@@ -91,7 +92,8 @@ const PerformaInvoicesTable = () => {
   const mobile: MobileCardConfig<any> = {
     badge: (row) => row.status,
     title: { field: "customer" },
-    subtitle: { label: "شماره تماس", field: "phone" },
+    subtitle: { label: "شماره تماس", field: "phone",
+      render: ({ rowData }) => <PhoneLink phone={rowData.phone} /> },
     summary: [
       { label: "کد پیش‌فاکتور", field: "code" },
       { label: "فرصت فروش", field: "saleOp" },

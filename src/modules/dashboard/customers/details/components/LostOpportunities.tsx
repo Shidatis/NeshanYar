@@ -1,5 +1,6 @@
 "use client";
 
+import PhoneLink from "@/components/PhoneLink";
 import TableMenuAction from "@/components/TableMenuAction";
 import type { SalesOpLostItem } from "@/modules/dashboard/opportunity/opportunity.types";
 import {
@@ -70,7 +71,7 @@ const mobileBase: Omit<MobileCardConfig<SalesOpLostItem>, "footer"> = {
     {
       label: "شماره تماس",
       field: "customerPhone",
-      render: ({ rowData }) => rowData.customerPhone || "—",
+      render: ({ rowData }) => <PhoneLink phone={rowData.customerPhone} />,
     },
     {
       label: "مسئول",
@@ -184,7 +185,7 @@ const LostOpportunities = ({ onBack, customerId }: Props) => {
       field: "customerPhone",
       title: "شماره تماس",
       responsive: { hideBelow: "lg" },
-      render: ({ rowData }) => rowData.customerPhone || "—",
+      render: ({ rowData }) => <PhoneLink phone={rowData.customerPhone} />,
     },
     {
       field: "ownerName",

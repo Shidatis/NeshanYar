@@ -1,4 +1,5 @@
 "use client";
+import { useOpenOnNewParam } from "@/modules/dashboard/useOpenOnNewParam";
 import dynamic from "next/dynamic";
 
 import AddCustomerModal from "@/components/modals/AddCustomerModal";
@@ -33,6 +34,7 @@ const Customers = () => {
 
   const openAddCustomer = () =>
     (hasCustomer ? customerRef : customerTutorialRef).current.open();
+  useOpenOnNewParam(openAddCustomer, [customerRef, customerTutorialRef]);
 
   return (
     <>

@@ -1,3 +1,4 @@
+import PhoneLink from "@/components/PhoneLink";
 import TableMenuAction from "@/components/TableMenuAction";
 import { IconTrashBin } from "icons";
 import { useRouter } from "next/navigation";
@@ -59,7 +60,7 @@ const CustomerIdentityCell = ({ row }: { row: CustomerRow }) => (
       {row.fullName || "—"}
     </span>
     <span className="body-xs text-font-neutral truncate">
-      {row.primaryPhone || "—"}
+      <PhoneLink phone={row.primaryPhone} />
     </span>
   </div>
 );
@@ -186,6 +187,7 @@ const CustomerTable = () => {
     },
     subtitle: {
       field: "primaryPhone",
+      render: ({ rowData }) => <PhoneLink phone={rowData.primaryPhone} />,
       label: "شماره تماس",
     },
     summary: [
