@@ -13,8 +13,9 @@ import type { PricingConfigData } from "@/modules/dashboard/pricing/form/Pricing
 
 type Props = {
   config: PricingConfigData | null;
+  isPending: boolean;
 };
-const OrderDetails = ({ config }: Props) => {
+const OrderDetails = ({ config, isPending }: Props) => {
   const { control, reset } =
     useFormContext<PricingFormValues>();
 
@@ -87,6 +88,7 @@ const OrderDetails = ({ config }: Props) => {
         <Button
           type="submit"
           className="md:w-full"
+          isPending={isPending}
         >
           افزودن به پیش‌فاکتور
         </Button>

@@ -208,6 +208,7 @@ const MaterialModule = ({
           }
           validate={validators.required}
           portal
+          size="sm"
         />
       )}
 

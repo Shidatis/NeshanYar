@@ -98,6 +98,7 @@ const BuildDetailsContent = ({
           )}
           validate={validators.required}
           portal
+          size="sm"
         />
 
         {/* ماژول متریال */}

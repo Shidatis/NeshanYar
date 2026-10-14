@@ -123,7 +123,7 @@ const PricingForm = () => {
   // محاسبه قیمت
   // -----------------------------------------
 
-  const { mutate: createPricing } = useApiMutation({
+  const { mutate: createPricing, isPending } = useApiMutation({
     url: SendApi.calculatePrice,
     method: "POST",
   });
@@ -166,7 +166,7 @@ const PricingForm = () => {
         <DesignAndDescription />
       </div>
 
-      <OrderDetails config={currentConfig} />
+      <OrderDetails config={currentConfig} isPending={isPending} />
     </RForm>
   );
 };

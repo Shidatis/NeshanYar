@@ -420,7 +420,7 @@ const MaterialLayerFields = ({
 
   return (
     <div className="flex flex-col gap-24x">
-      <div className="grid grid-cols-1 gap-16x md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-16x md:grid-cols-2 ">
 
         {/* جنس متریال */}
         <RField
@@ -430,6 +430,7 @@ const MaterialLayerFields = ({
           items={toItems(materialNames)}
           isDisabled={Boolean(fixedMaterialName)}
           validate={validators.required}
+          size="sm"
           portal
         />
 
@@ -442,6 +443,7 @@ const MaterialLayerFields = ({
           Component={ComboboxById}
           items={toItems(brandNames)}
           validate={validators.required}
+          size="sm"
           portal
           isDisabled={!materialName || brandNames.length === 0}
           />
@@ -456,6 +458,7 @@ const MaterialLayerFields = ({
             Component={ComboboxById}
             items={toItems(materialColors)}
             validate={validators.required}
+            size="sm"
             portal
             isDisabled={!materialName || materialColors.length === 0}
           />
@@ -474,6 +477,7 @@ const MaterialLayerFields = ({
               !materialName || !brandName || materialThicknesses.length === 0
             }
             validate={validators.required}
+            size="sm"
             portal
           />
         )}
@@ -503,6 +507,7 @@ const MaterialLayerFields = ({
               Component={ComboboxById}
               items={punchItems}
               validate={validators.required}
+              size="sm"
               portal
             />
           )}

@@ -155,6 +155,7 @@ const EdgeModule = ({
           items={toItems(options.edgeColors)}
           validate={validators.required}
           portal
+          size="sm"
         />
         {/* برند لبه */}
         <RField
@@ -164,6 +165,7 @@ const EdgeModule = ({
           items={toItems(options.brandNames)}
           validate={validators.required}
           portal
+          size="sm"
         />
         {/* رنگ دوم فقط در صورت نیاز */}
         {requiresSecondColor && options.edgeColors2.length > 0 && (
@@ -175,6 +177,7 @@ const EdgeModule = ({
           validate={validators.required}
           isDisabled={options.edgeColors2.length === 0}
           portal
+          size="sm"
           />
         )}
         {/* ضخامت لبه */}
@@ -186,6 +189,7 @@ const EdgeModule = ({
           items={toItems(options.edgeThicknesses)}
           validate={validators.required}
           portal
+          size="sm"
           />
         )}
         {/* سایز لبه */}
@@ -196,6 +200,7 @@ const EdgeModule = ({
           items={toItems(options.edgeSizes)}
           validate={validators.required}
           portal
+          size="sm"
         />
       </div>
       {/* فعال‌سازی پانچ لبه */}
