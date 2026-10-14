@@ -45,7 +45,7 @@ const PerformaInvoiceForm = () => {
     defaultValues: { customer: null, saleOp: null, items: [] },
   });
   const workspaceName = useUserStore(
-    (state) => state.user.activeWorkspace.name,
+    (state) => state.user?.activeWorkspace?.name ?? "",
   );
   const addCustomerRef = useModalRef();
   const addSaleOpRef = useModalRef();
