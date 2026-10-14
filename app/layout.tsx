@@ -19,6 +19,7 @@ export const metadata: Metadata = {
 
 /** Browser UI colour: light surface / dark page background (theme-dark.css). */
 export const viewport: Viewport = {
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
     { media: "(prefers-color-scheme: dark)", color: "#1F1F1F" },
