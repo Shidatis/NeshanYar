@@ -7,7 +7,7 @@ import { useFormContext, useWatch } from "react-hook-form";
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
 import { getMaterialCategoryRule } from "./MaterialRules";
-
+import { getEdgeDefaults } from "@/modules/dashboard/pricing/form/modules/edge/Edge.default";
 const emptyMaterial = {
   materialName: null,
   brandName: null,
@@ -99,6 +99,12 @@ for (const layer of ["layer1", "layer2"] as const) {
     shouldValidate: false,
     shouldDirty: false,
   });
+  
+  setValue("modules.edge", getEdgeDefaults(), {
+    shouldDirty: true,
+    shouldValidate: false,
+  });
+
   }, [category, getFieldState, setValue]);
 
   return null;
