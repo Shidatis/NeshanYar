@@ -123,7 +123,7 @@ const MyInvitations = ({ onClose, onCloseAll }: MyInvitationsProps) => {
       title: "دعوت کننده",
       hasFullSize: true,
       render: ({ value }) => (
-        <span className="text-font-brand truncate">{value || "—"}</span>
+        <span className="text-font-brand truncate" title={value || undefined}>{value || "—"}</span>
       ),
     },
     {

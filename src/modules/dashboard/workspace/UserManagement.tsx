@@ -144,7 +144,7 @@ const UserManagement = ({
       title: "نام کاربر",
       hasFullSize: true,
       render: ({ rowData }) => (
-        <span className="text-font-brand truncate">{rowData.name || "—"}</span>
+        <span className="text-font-brand truncate" title={rowData.name || undefined}>{rowData.name || "—"}</span>
       ),
     },
     {

@@ -59,7 +59,7 @@ const UserTags = ({ chips }: { chips: UserChip[] }) => (
           textValue={chip.label}
           className="bg-surface-brandSubtle border-border-brandSubtle text-font-brand gap-6x py-6x ps-12x pe-8x body-base focus-visible:ring-border-brand rounded-8r flex max-w-full cursor-default items-center border outline-none focus-visible:ring-2"
         >
-          <span className="truncate">{chip.label}</span>
+          <span className="truncate" title={chip.label}>{chip.label}</span>
           <AriaButton
             slot="remove"
             aria-label={`حذف ${chip.label}`}
