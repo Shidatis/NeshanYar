@@ -1,6 +1,11 @@
 import PerformaInvoices from "@/modules/dashboard/performaInvoices/list/PerformaInvoices";
 import { ListContainer } from "st/components/ListContainer";
 import { GetApi } from "st/constants/api";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "پیش‌فاکتورها",
+};
 
 const page = () => {
   return (

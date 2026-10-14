@@ -35,7 +35,7 @@ const toman = (value: number) => `${formatNumber(value)} تومان`;
 const SummaryChip = ({ label, value }: { label: string; value: string }) => (
   <div className="bg-surface-default rounded-8r p-12x gap-4x flex min-w-0 flex-1 flex-col">
     <span className="body-base text-font-neutral">{label}</span>
-    <span className="body-base text-font-default truncate">{value}</span>
+    <span className="body-base text-font-default truncate" title={value}>{value}</span>
   </div>
 );
 

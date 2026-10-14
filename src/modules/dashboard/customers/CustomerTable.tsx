@@ -56,7 +56,7 @@ const ProjectOpportunityCell = ({ row }: { row: CustomerRow }) => {
 
 const CustomerIdentityCell = ({ row }: { row: CustomerRow }) => (
   <div className="flex min-w-0 flex-col text-start">
-    <span className="body-base text-font-brand truncate">
+    <span className="body-base text-font-brand truncate" title={row.fullName || undefined}>
       {row.fullName || "—"}
     </span>
     <span className="body-xs text-font-neutral truncate">
@@ -73,7 +73,7 @@ const LastInteractionCell = ({ row }: { row: CustomerRow }) => {
     <div className="flex min-w-0 flex-col text-start">
       <span className="body-base text-font-brand">{date}</span>
       {note ? (
-        <span className="body-xs text-font-neutral truncate">{note}</span>
+        <span className="body-xs text-font-neutral truncate" title={note}>{note}</span>
       ) : null}
     </div>
   );
