@@ -116,7 +116,7 @@ const WorkspaceUserForm = ({
     }
 
     if (isEdit) {
-      if (!workspaceId || !member) return;
+      if (!workspaceId || !member?.userId) return;
       update.mutate(
         { role },
         SendApi.updateWorkspaceMember(workspaceId, member.userId),
