@@ -10,6 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",
+    launch_handler: { client_mode: "navigate-existing" },
     theme_color: "#0C9E9E",
     background_color: "#FFFFFF",
     // PLACEHOLDER icons (public/icons/icon.svg): replace with the real logo.
