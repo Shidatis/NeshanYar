@@ -52,82 +52,82 @@ const MaterialLayerFields = ({
   // -----------------------------------------
 
   const layerPath =
-    `modules.material.${layer}` as const;
-
+  `modules.material.${layer}` as const;
+  
   const fieldName =
-    `${layerPath}.material` as const;
-
+  `${layerPath}.material` as const;
+  
   const materialNamePath =
-    `${fieldName}.materialName` as const;
-
+  `${fieldName}.materialName` as const;
+  
   const enablePunchPath =
-    `${layerPath}.enablePunch` as const;
-
+  `${layerPath}.enablePunch` as const;
+  
   const punchIdPath =
-    `${layerPath}.punchId` as const;
-
+  `${layerPath}.punchId` as const;
+  
   const isLayer2 = layer === "layer2";
-
+  
   const layerLabel = isLayer2
-    ? "لایه دوم"
-    : "لایه اول";
-
+  ? "لایه دوم"
+  : "لایه اول";
+  
   // -----------------------------------------
   // قوانین دسته
   // -----------------------------------------
-
+  
   const rule = getMaterialCategoryRule(category);
-
+  
   const showThickness =
-    (layer === "layer1" &&
-      rule?.showLayer1Thickness === true) ||
+  (layer === "layer1" &&
+    rule?.showLayer1Thickness === true) ||
     (layer === "layer2" &&
       rule?.showLayer2Thickness === true);
-
-  // -----------------------------------------
-  // مقادیر انتخاب‌شده
-  // -----------------------------------------
-
-  const selection = useWatch({
-    control,
-    name: fieldName,
-  });
-
-  const materialName =
-    selection?.materialName ?? null;
-
-  const brandName =
-    selection?.brandName ?? null;
-
-  const enablePunch = useWatch({
-    control,
-    name: enablePunchPath,
-  });
-
-  const isPunchEnabled = enablePunch === true;
-
-  // -----------------------------------------
-  // فیلتر پانچ بر اساس جنس متریال
-  // -----------------------------------------
-
-  const availablePunches = useMemo(() => {
-    if (!materialName) return [];
-
-    return punches.filter(
-      (punch) =>
-        punch.materialName === materialName
-    );
-  }, [punches, materialName]);
-
-  // امکان پانچ بر اساس دسته و جنس
-  const canMaterialPunch =
-    rule != null &&
-    rule.canMaterialPunch !== false &&
-    availablePunches.length > 0;
-
-    const punchItems = useMemo(
-    () =>
-      availablePunches.map((punch) => ({
+      
+      // -----------------------------------------
+      // مقادیر انتخاب‌شده
+      // -----------------------------------------
+      
+      const selection = useWatch({
+        control,
+        name: fieldName,
+      });
+      
+      const materialName =
+      selection?.materialName ?? null;
+      
+      const brandName =
+      selection?.brandName ?? null;
+      
+      const enablePunch = useWatch({
+        control,
+        name: enablePunchPath,
+      });
+      
+      const isPunchEnabled = enablePunch === true;
+      
+      // -----------------------------------------
+      // فیلتر پانچ بر اساس جنس متریال
+      // -----------------------------------------
+      
+      const availablePunches = useMemo(() => {
+        if (!materialName) return [];
+        
+        return punches.filter(
+          (punch) =>
+            punch.materialName === materialName
+        );
+      }, [punches, materialName]);
+      
+      // امکان پانچ بر اساس دسته و جنس
+      const canMaterialPunch =
+      rule != null &&
+      rule.canMaterialPunch !== false &&
+      availablePunches.length > 0;
+      
+      const punchItems = useMemo(
+        () =>
+          availablePunches.map((punch) => ({
         id: String(punch.id),
         label: punch.punchModel,
       })),
@@ -137,10 +137,10 @@ const MaterialLayerFields = ({
   // -----------------------------------------
   // اعمال جنس ثابت
   // -----------------------------------------
-
+  
   useEffect(() => {
     if (!fixedMaterialName) return;
-
+    
     if (
       getValues(materialNamePath) !==
       fixedMaterialName
@@ -160,29 +160,31 @@ const MaterialLayerFields = ({
     getValues,
     setValue,
   ]);
-
+  
   // -----------------------------------------
   // پاک‌سازی فیلدهای غیرمجاز
   // -----------------------------------------
-
+  const showColor =
+    !!materialName &&
+    materialName !== "پلکسی" &&
+    materialName !== "آهن";
+  
   useEffect(() => {
     const colorPath =
-      `${fieldName}.materialColor` as const;
-
+    `${fieldName}.materialColor` as const;
+    
     const thicknessPath =
-      `${fieldName}.materialThickness` as const;
-
+    `${fieldName}.materialThickness` as const;
+    
     // رنگ پلکسی در Payload ثابت است
-    if (
-      materialName === "پلکسی" &&
-      getValues(colorPath) != null
-    ) {
+    // پاک‌سازی رنگ برای متریال‌هایی که رنگ ندارند
+    if (!showColor && getValues(colorPath) != null) {
       setValue(colorPath, null, {
         shouldDirty: false,
         shouldValidate: false,
       });
     }
-
+    
     // پاک‌سازی ضخامت غیرمجاز
     if (
       !showThickness &&
@@ -199,6 +201,7 @@ const MaterialLayerFields = ({
     fieldName,
     getValues,
     setValue,
+    showColor,
   ]);
 
   // -----------------------------------------
@@ -229,9 +232,6 @@ const MaterialLayerFields = ({
   // دریافت رنگ‌ها
   // -----------------------------------------
 
-  const showColor =
-    !!materialName &&
-    materialName !== "پلکسی";
 
   const colorsQuery = useMaterialOptions(
     {

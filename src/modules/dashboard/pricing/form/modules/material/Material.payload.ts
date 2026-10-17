@@ -34,8 +34,6 @@ export type MaterialPayload = {
   woodThickness?: number | null;
 };
 
-const PLEXI_COLOR = "قرمز";
-const PLEXI_THICKNESS = 2.8;
 
 // -----------------------------------------
 // تبدیل مقدار Combobox به عدد
@@ -76,6 +74,7 @@ const buildLayerPayload = (
     material.materialName;
 
   const isPlexi = materialName === "پلکسی";
+  const isIron = materialName === "آهن";
 
   // بررسی امکان انتخاب ضخامت
   const canHaveThickness =
@@ -105,12 +104,12 @@ const buildLayerPayload = (
 
       brandName: material.brandName,
 
-      materialColor: isPlexi
-        ? PLEXI_COLOR
+      materialColor: isPlexi || isIron
+        ? null
         : material.materialColor,
 
       materialThickness: isPlexi
-        ? PLEXI_THICKNESS
+        ? null
         : canHaveThickness
           ? toNumber(material.materialThickness)
           : null,

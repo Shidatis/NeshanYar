@@ -65,6 +65,9 @@ const BuildDetailsContent = ({
 
   const materialRule = getMaterialCategoryRule(category);
 
+  console.log(currentConfig);
+
+
   return (
     <FormAccordion
       title="جزئیات ساخت"
@@ -77,8 +80,8 @@ const BuildDetailsContent = ({
         {currentConfig.edge && (
           <EdgeModule
             category={category}
-            options={currentConfig.edge}
-            punches={currentConfig.edgePunches}
+            // brandNames={currentConfig.edge.brandNames ?? []}
+            punches={currentConfig.edgePunches ?? []}
             requiresSecondColor={
               currentConfig.edgeRequiresSecondColor
             }
