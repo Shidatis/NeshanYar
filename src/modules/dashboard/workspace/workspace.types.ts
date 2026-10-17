@@ -1,23 +1,18 @@
 import type { IBadgeColor } from "st/components/Badge";
 import type { ComboOption } from "st/components/Form/Combobox/Combobox";
-import { WORKSPACE_ROLES, type WorkspaceRole } from "st/store/user";
+import {
+  WORKSPACE_ROLES,
+  type ActiveWorkspace,
+  type WorkspaceRole,
+} from "st/store/user";
 
-// ------------------------------------------------------------------
-// API shapes
-// ------------------------------------------------------------------
-
-export type WorkspaceListItem = {
-  id: string;
-  name: string;
-  role: WorkspaceRole;
+export type WorkspaceListItem = ActiveWorkspace & {
   isDefault: boolean;
   isActive: boolean;
-  isOwner: boolean;
 };
 
 export type InvitationStatus = "pending" | "accepted" | "rejected";
 
-/** Invitation sent TO the current user (returned by GET /workspaces). */
 export type WorkspaceInvitation = {
   id: string;
   workspaceId: string;
@@ -37,7 +32,6 @@ export type WorkspacesListPayload = {
 export type WorkspacesListResponse =
   WorkspacesListPayload | { data: WorkspacesListPayload };
 
-/** Raw member as returned by GET /workspaces/:id/members (shape tolerant). */
 export type WorkspaceMember = {
   id: string;
   userId?: string;
@@ -112,10 +106,6 @@ export const INVITATION_STATUS_META: Record<
 export const getRoleLabel = (role?: string | null) =>
   (role && WORKSPACE_ROLE_LABELS[role as WorkspaceRole]) || role || "—";
 
-// ------------------------------------------------------------------
-// Normalizers
-// ------------------------------------------------------------------
-
 export function unwrapWorkspacesList(
   response: WorkspacesListResponse | undefined,
 ): WorkspacesListPayload {
@@ -136,7 +126,6 @@ export function unwrapWorkspacesList(
   };
 }
 
-/** Accepts `T[]`, `{ data: T[] }`, `{ [key]: T[] }` or `{ data: { [key]: T[] } }`. */
 export function unwrapArray<T>(response: unknown, keys: string[] = []): T[] {
   if (!response) return [];
   if (Array.isArray(response)) return response as T[];
@@ -150,7 +139,6 @@ export function unwrapArray<T>(response: unknown, keys: string[] = []): T[] {
   return [];
 }
 
-/** Extracts an id from a create response (`{ id }`, `{ data: { id } }`, `{ data: { workspace: { id } } }`). */
 export function extractId(response: unknown): string | null {
   if (!response || typeof response !== "object") return null;
   const record = response as Record<string, any>;

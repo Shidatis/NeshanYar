@@ -20,6 +20,9 @@ export interface ActiveWorkspace {
   id: string;
   name: string;
   role: WorkspaceRole;
+  isOwner: boolean;
+  followUpHours: number;
+  actionReminderMinutes: number;
 }
 
 export interface UserProgress {

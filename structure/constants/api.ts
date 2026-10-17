@@ -156,6 +156,10 @@ export const GetApi = {
     url: (id: string) => `/sales-opportunities/${id}/actions`,
     key: (id: string) => [`/sales-opportunities/${id}/actions`] as const,
   },
+  customerActions: {
+    url: (id: string) => `/customers/${id}/actions`,
+    key: (id: string) => [`/customers/${id}/actions`] as const,
+  },
   salesOpActionRelatedOptions: {
     url: (id: string) => `/sales-opportunities/${id}/actions/related-options`,
     key: (id: string) =>

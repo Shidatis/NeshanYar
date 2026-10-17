@@ -183,12 +183,16 @@ export type SalesOpAction = {
   id: string;
   title: string;
   type: SalesOpActionType;
+  typeLabel?: string | null;
   relatedId?: string | null;
   relatedTitle?: string | null;
   dueAt: string;
+  reminderMinutes: number;
   note?: string | null;
   responsibleUserId?: string | null;
   responsibleName?: string | null;
+  salesOpportunityId?: string | null;
+  salesOpportunityTitle?: string | null;
   createdAt?: string;
 };
 
@@ -260,6 +264,7 @@ export type CreateSalesOpActionBody = {
   dueAt: string;
   note?: string;
   responsibleUserId: string;
+  reminderMinutes?: number;
 };
 
 export type SalesOpDesignsByCustomerOpportunity = {

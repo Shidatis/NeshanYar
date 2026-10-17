@@ -12,13 +12,13 @@ import TextInput from "st/components/Form/TextInput";
 import { ResponsiveModal } from "st/components/Modal";
 import { validators } from "st/constants/validators";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
+import { useUserStore } from "st/store/user";
 import ModalFooter from "../ModalFooter";
 import ModalHeader from "../ModalHeader";
 import {
-  DEFAULT_REMINDER,
   FOLLOW_UP_TYPES,
-  REMINDER_OPTIONS,
   RELATED_FIELD,
+  getReminderOptions,
   type FollowUpTypeOption,
 } from "./followUp.constants";
 import {
@@ -55,6 +55,9 @@ export const toCreateSalesOpActionBody = (
       ? { relatedId: String(values.related.id) }
       : {}),
     ...(values.note ? { note: values.note } : {}),
+    ...(values.reminder?.id != null
+      ? { reminderMinutes: Number(values.reminder.id) }
+      : {}),
   };
 };
 
@@ -68,13 +71,13 @@ type Props = {
 
 const NOTE_MAX = 1000;
 
-const getDefaults = (): AddFollowUpForm => ({
+const getDefaults = (reminder: ComboOption | null): AddFollowUpForm => ({
   title: "",
   followUpType: null,
   followUpDate: "",
   related: null,
   note: "",
-  reminder: DEFAULT_REMINDER,
+  reminder,
 });
 
 /** مدال ثبت اقدام (پیگیری) */
@@ -84,11 +87,20 @@ const AddFollowUpModal = ({
   isPending,
   onSubmit,
 }: Props) => {
-  const methods = useForm<AddFollowUpForm>({ defaultValues: getDefaults() });
+  const workspaceReminderMinutes = useUserStore(
+    (s) => s.user?.activeWorkspace?.actionReminderMinutes,
+  );
+  const reminderOptions = getReminderOptions(workspaceReminderMinutes);
+  const defaultReminder = reminderOptions.find((o) => o.isDefault) ?? null;
+
+  const methods = useForm<AddFollowUpForm>({
+    defaultValues: getDefaults(defaultReminder),
+  });
 
   const { isOpen, close } = useModalController<AddFollowUpPayload>({
     ref,
-    onOpen: (data) => methods.reset({ ...getDefaults(), ...data?.values }),
+    onOpen: (data) =>
+      methods.reset({ ...getDefaults(defaultReminder), ...data?.values }),
   });
 
   const setIsOpen = (open: boolean) => {
@@ -193,7 +205,7 @@ const AddFollowUpModal = ({
             name="reminder"
             label="چند دقیقه قبل از سررسید اقدام یادآوری فرستاده شود؟"
             Component={Combobox}
-            items={REMINDER_OPTIONS}
+            items={reminderOptions}
             hasClear={false}
             className="sm:col-span-2"
             portal
