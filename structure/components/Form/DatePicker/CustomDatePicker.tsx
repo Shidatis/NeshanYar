@@ -5,7 +5,11 @@ import React, {
   useState,
   Fragment,
 } from "react";
-import { Calendar, DateObject } from "react-multi-date-picker";
+import {
+  Calendar,
+  DateObject,
+  type HeaderItem,
+} from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
 import gregorian from "react-date-object/calendars/gregorian";
@@ -20,8 +24,20 @@ import { Input } from "react-aria-components";
 import FieldFrame from "../FieldFrame";
 import "./datepicker.css";
 import { DefaultFieldProps } from "st/types/elementTypes";
-import { IconCalendar } from "icons";
+import { IconAltArrowLeft, IconAltArrowRight, IconCalendar } from "icons";
 import { cn } from "st/utils/utils";
+import Button from "st/components/Button";
+import TimePanel from "./TimePanel";
+import {
+  addSavedTime,
+  buildIso,
+  formatTimeFa,
+  parseDateTime,
+  roundedNow,
+  timeToKey,
+  toYmd,
+  type TimeParts,
+} from "./datePickerTime";
 
 type SingleDate = string;
 type RangeDate = [string] | [string, string];
@@ -38,12 +54,15 @@ type SingleProps = {
   isRange?: false;
   value?: SingleDate;
   onChange: (value?: SingleDate) => void;
+  /** Adds the time panel; value becomes a full ISO datetime. */
+  withTime?: boolean;
 };
 
 type RangeProps = {
   isRange: true;
   value?: RangeDate;
   onChange: (value?: RangeDate) => void;
+  withTime?: never;
 };
 
 type ICustomDatePickerProps = DefaultFieldProps &
@@ -54,6 +73,7 @@ type ICustomDatePickerProps = DefaultFieldProps &
 const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
   const triggerRef = useRef<HTMLDivElement>(null);
   const isRange = props.isRange === true;
+  const withTime = !isRange && props.withTime === true;
   const usePortal = props.portal ?? true;
   const disabled = props.state === "disabled" || props.isDisabled === true;
 
@@ -64,10 +84,51 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
     triggerRef,
   );
 
+  // Time panel (withTime): the picked value wins; draftTime is used until a value exists.
+  const [saveTime, setSaveTime] = useState(false);
+  // withTime is a two-step popup: pick a day, then the time.
+  const [step, setStep] = useState<"date" | "time">("date");
+  const [draftTime, setDraftTime] = useState<TimeParts>(() => {
+    const now = roundedNow();
+    return { hour: now.getHours(), minute: now.getMinutes() };
+  });
+  const parsed = withTime
+    ? parseDateTime(props.value as SingleDate | undefined)
+    : undefined;
+  const time = parsed?.time ?? draftTime;
+  const pickedDateLabel = parsed
+    ? (stringToDateObjectSingle(parsed.ymd)?.format("D MMMM YYYY") ?? "")
+    : "";
+
   const displayValue = useMemo(
-    () => formatDisplayValue(props.value, isRange),
-    [props.value, isRange],
+    () =>
+      withTime
+        ? formatDateTimeValue(props.value as SingleDate | undefined)
+        : formatDisplayValue(props.value, isRange),
+    [props.value, isRange, withTime],
   );
+
+  /** «ذخیره زمان»: the confirmed time is saved when the picker closes. */
+  const closeAndSave = () => {
+    if (withTime && saveTime && parsed?.time) {
+      addSavedTime(timeToKey(parsed.time));
+    }
+    overlayState.close();
+  };
+
+  const handleTimeChange = (next: TimeParts) => {
+    setDraftTime(next);
+    // A new time needs a fresh "save time" press, so the toggle resets.
+    setSaveTime(false);
+    (props.onChange as SingleProps["onChange"])(
+      buildIso(parsed?.ymd ?? toYmd(new Date()), next),
+    );
+  };
+
+  const handleSaveTimeChange = (value: boolean) => {
+    setSaveTime(value);
+    if (value && parsed?.time) addSavedTime(timeToKey(parsed.time));
+  };
 
   const handleSelectToday = () => {
     const today = new DateObject({ calendar: persian, locale: persian_fa });
@@ -86,6 +147,9 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
       }
 
       props.onChange(newValue);
+    } else if (withTime) {
+      props.onChange(buildIso(todayGregorian, time));
+      setStep("time");
     } else {
       props.onChange(todayGregorian);
       overlayState.close();
@@ -93,26 +157,18 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
   };
 
   const footer = (
-    <div className="mt-2x p-2x flex justify-between">
-      <div className="gap-2x flex">
-        <DateButton
-          className="bg-primary-500 text-white"
-          onClick={() => overlayState.close()}
-        >
-          انتخاب
-        </DateButton>
-        <DateButton
-          className="text-primary-500"
-          onClick={() => {
-            props.onChange(undefined);
-            overlayState.close();
-          }}
-        >
-          انصراف
-        </DateButton>
-      </div>
+    <div className="mt-8x pt-12x border-border-subtle flex items-center justify-between border-t">
       <DateButton className="text-primary-500" onClick={handleSelectToday}>
         امروز
+      </DateButton>
+      <DateButton
+        className="text-font-neutral"
+        onClick={() => {
+          props.onChange(undefined);
+          overlayState.close();
+        }}
+      >
+        پاک کردن
       </DateButton>
     </div>
   );
@@ -121,8 +177,81 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
     calendar: persian,
     locale: persian_fa,
     format: "YYYY/MM/DD",
-    className: "custom-calendar body-base p-4x",
+    className: "custom-calendar body-base",
     disabled: props.isDisabled,
+    shadow: false,
+    showOtherDays: true,
+    weekDays: WEEK_DAYS,
+    headerOrder: HEADER_ORDER,
+    monthYearSeparator: "/",
+    renderButton: renderNavButton,
+  };
+
+  const calendarCard = (
+    <div className="rounded-12r bg-surface-default p-12x">
+      {isRange ? (
+        <Calendar
+          range
+          value={
+            props.value
+              ? stringToDateObjectRange(props.value)
+              : undefined
+          }
+          onChange={(dates) => {
+            if (!dates || dates.length === 0) {
+              props.onChange(undefined);
+              return;
+            }
+
+            const converted = dates.map((d) =>
+              faToEnDigits(d.convert(gregorian).format("YYYY-MM-DD")),
+            );
+
+            if (converted.length === 1) {
+              props.onChange([converted[0]]);
+            } else if (converted.length === 2) {
+              props.onChange([converted[0], converted[1]]);
+            }
+          }}
+          {...calendarShared}
+        >
+          {footer}
+        </Calendar>
+      ) : (
+        <Calendar
+          value={
+            withTime
+              ? stringToDateObjectSingle(parsed?.ymd)
+              : props.value
+                ? stringToDateObjectSingle(props.value)
+                : undefined
+          }
+          onChange={(date) => {
+            if (!date) {
+              props.onChange(undefined);
+              return;
+            }
+            const ymd = dateObjectToGregorianString(date as DateObject);
+            props.onChange(withTime ? buildIso(ymd, time) : ymd);
+            if (withTime) setStep("time");
+            else overlayState.close();
+          }}
+          {...calendarShared}
+        >
+          {footer}
+        </Calendar>
+      )}
+    </div>
+  );
+
+  const togglePicker = () => {
+    if (disabled) return;
+    if (overlayState.isOpen) {
+      closeAndSave();
+    } else {
+      setStep("date");
+      overlayState.open();
+    }
   };
 
   return (
@@ -141,7 +270,7 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
         }
         state={props.state ?? (props.isDisabled ? "disabled" : "default")}
         size={props.size}
-        groupOnClick={() => !disabled && overlayState.toggle()}
+        groupOnClick={togglePicker}
         description={props.description}
         errorMessage={props.errorMessage}
         hasSub={props.hasSub}
@@ -149,7 +278,7 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
         hasClear={props.hasClear}
         clearValue={props.clearValue}
         groupClassName={props.groupClassName}
-        onLabelClick={() => !disabled && overlayState.toggle()}
+        onLabelClick={togglePicker}
         hasStar={props.hasStar}
         ref={triggerRef}
       >
@@ -160,51 +289,51 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
         <DatePickerPopup
           {...triggerOverlayProps}
           state={overlayState}
+          onDismiss={closeAndSave}
           triggerRef={triggerRef}
           portal={usePortal}
         >
-          {isRange ? (
-            <Calendar
-              range
-              value={
-                props.value ? stringToDateObjectRange(props.value) : undefined
-              }
-              onChange={(dates) => {
-                if (!dates || dates.length === 0) {
-                  props.onChange(undefined);
-                  return;
-                }
-
-                const converted = dates.map((d) =>
-                  faToEnDigits(d.convert(gregorian).format("YYYY-MM-DD")),
-                );
-
-                if (converted.length === 1) {
-                  props.onChange([converted[0]]);
-                } else if (converted.length === 2) {
-                  props.onChange([converted[0], converted[1]]);
-                }
-              }}
-              {...calendarShared}
-            >
-              {footer}
-            </Calendar>
+          {withTime ? (
+            // Both steps share one grid cell, so the popup keeps the calendar's size.
+            <div className="grid">
+              <div
+                className={cn(STEP_CLASS, step !== "date" && HIDDEN_STEP_CLASS)}
+                aria-hidden={step !== "date"}
+              >
+                {calendarCard}
+              </div>
+              <div
+                className={cn(
+                  STEP_CLASS,
+                  // w-0 + min-w-full: fills the calendar width without widening it (chips wrap)
+                  "rounded-12r bg-surface-default p-12x gap-12x flex w-0 min-w-full flex-col",
+                  step !== "time" && HIDDEN_STEP_CLASS,
+                )}
+                aria-hidden={step !== "time"}
+              >
+                <button
+                  type="button"
+                  onClick={() => setStep("date")}
+                  aria-label={`بازگشت به تقویم (${pickedDateLabel})`}
+                  className="gap-4x rounded-8r px-4x py-4x body-base text-font-default hover:bg-surface-subtle flex w-fit cursor-pointer items-center font-medium transition-colors"
+                >
+                  <IconAltArrowRight width={20} height={20} />
+                  <span>{pickedDateLabel}</span>
+                </button>
+                <TimePanel
+                  className="bg-transparent! p-0!"
+                  time={time}
+                  onTimeChange={handleTimeChange}
+                  saveTime={saveTime}
+                  onSaveTimeChange={handleSaveTimeChange}
+                />
+                <Button size="md" className="mt-auto w-full" onPress={closeAndSave}>
+                  تأیید
+                </Button>
+              </div>
+            </div>
           ) : (
-            <Calendar
-              value={
-                props.value ? stringToDateObjectSingle(props.value) : undefined
-              }
-              onChange={(date) => {
-                if (!date) {
-                  props.onChange(undefined);
-                  return;
-                }
-                props.onChange(dateObjectToGregorianString(date as DateObject));
-              }}
-              {...calendarShared}
-            >
-              {footer}
-            </Calendar>
+            calendarCard
           )}
         </DatePickerPopup>
       )}
@@ -218,12 +347,14 @@ type OverlayTriggerState = ReturnType<typeof useOverlayTriggerState>;
 
 function DatePickerPopup({
   state,
+  onDismiss,
   triggerRef,
   portal,
   children,
   ...overlayTriggerProps
 }: {
   state: OverlayTriggerState;
+  onDismiss: VoidFunction;
   triggerRef: React.RefObject<HTMLDivElement | null>;
   portal: boolean;
   children: React.ReactNode;
@@ -234,7 +365,7 @@ function DatePickerPopup({
   const { overlayProps } = useOverlay(
     {
       isOpen: state.isOpen,
-      onClose: state.close,
+      onClose: onDismiss,
       isDismissable: true,
       shouldCloseOnBlur: false,
     },
@@ -273,7 +404,7 @@ function DatePickerPopup({
         style={{ ...positionProps.style }}
         onWheel={(e) => e.stopPropagation()}
         className={cn(
-          "custom-datepicker-popover rounded-8r bg-surface-default z-[9999] origin-top border border-transparent shadow transition-opacity duration-150 ease-out",
+          "custom-datepicker-popover rounded-12r bg-surface-default z-[9999] select-none origin-top border border-transparent shadow transition-opacity duration-150 ease-out",
           state.isOpen && isReady
             ? "opacity-100"
             : "pointer-events-none opacity-0",
@@ -339,6 +470,45 @@ const formatDisplayValue = (
   return "";
 };
 
+/** «۱۴۰۵/۰۷/۲۵ - ۸:۳۰ ق.ظ» (date only when the value has no time). */
+const formatDateTimeValue = (value?: SingleDate): string => {
+  const parsed = parseDateTime(value);
+  if (!parsed) return "";
+  const date = stringToDateObjectSingle(parsed.ymd)?.format("YYYY/MM/DD") ?? "";
+  return parsed.time ? `${date} - ${formatTimeFa(parsed.time)}` : date;
+};
+
+// Title on the right, both month buttons grouped on the left (RTL).
+const HEADER_ORDER: HeaderItem[] = ["MONTH_YEAR", "LEFT_BUTTON", "RIGHT_BUTTON"];
+
+const STEP_CLASS =
+  "col-start-1 row-start-1 transition-[opacity,visibility] duration-150 motion-reduce:transition-none";
+const HIDDEN_STEP_CLASS = "pointer-events-none invisible opacity-0";
+
+/** Single-letter weekdays, Saturday first (persian calendar order). */
+const WEEK_DAYS = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
+
+/** rmdp calls this with "left" (previous month) / "right" (next month). */
+const renderNavButton = (
+  direction: "left" | "right",
+  handleClick: (e: React.MouseEvent) => void,
+  isDisabled: boolean,
+) => (
+  <button
+    type="button"
+    onClick={handleClick}
+    disabled={isDisabled}
+    aria-label={direction === "left" ? "ماه قبل" : "ماه بعد"}
+    className="rounded-8r bg-primary-500 text-font-inverse hover:bg-primary-600 flex size-9 shrink-0 cursor-pointer items-center justify-center transition-colors disabled:cursor-default disabled:opacity-40"
+  >
+    {direction === "left" ? (
+      <IconAltArrowRight width={20} height={20} />
+    ) : (
+      <IconAltArrowLeft width={20} height={20} />
+    )}
+  </button>
+);
+
 const DateButton = ({
   children,
   className,
@@ -348,13 +518,14 @@ const DateButton = ({
   className?: string;
   onClick?: VoidFunction;
 }) => (
-  <span
+  <button
+    type="button"
     className={cn(
-      "body-base cursor-pointer rounded-sm px-2 py-1 select-none",
+      "body-base rounded-8r px-8x py-4x hover:bg-surface-subtle cursor-pointer transition-colors select-none",
       className,
     )}
     onClick={onClick}
   >
     {children}
-  </span>
+  </button>
 );

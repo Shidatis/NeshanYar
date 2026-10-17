@@ -41,9 +41,6 @@ export type AddFollowUpPayload = {
   values: Partial<AddFollowUpForm>;
 };
 
-/** Noon UTC keeps the picked calendar day stable in Iran's timezone. */
-const toDueAt = (date: string) => `${date.slice(0, 10)}T12:00:00.000Z`;
-
 export const toCreateSalesOpActionBody = (
   values: AddFollowUpForm,
   responsibleUserId: string,
@@ -52,7 +49,7 @@ export const toCreateSalesOpActionBody = (
   return {
     title: values.title,
     type: values.followUpType.id,
-    dueAt: toDueAt(values.followUpDate),
+    dueAt: values.followUpDate,
     responsibleUserId,
     ...(values.related?.id != null
       ? { relatedId: String(values.related.id) }
@@ -71,18 +68,10 @@ type Props = {
 
 const NOTE_MAX = 1000;
 
-const todayGregorian = () => {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-};
-
 const getDefaults = (): AddFollowUpForm => ({
   title: "",
   followUpType: null,
-  followUpDate: todayGregorian(),
+  followUpDate: "",
   related: null,
   note: "",
   reminder: DEFAULT_REMINDER,
@@ -173,6 +162,7 @@ const AddFollowUpModal = ({
             name="followUpDate"
             label="تاریخ پیگیری"
             Component={CustomDatePicker}
+            withTime
             placeholder="تاریخ را انتخاب کنید"
             validate={validators.required}
           />
