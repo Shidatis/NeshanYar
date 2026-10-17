@@ -17,7 +17,6 @@ import { useEdgeOptions } from "./useEdgeOptions";
 
 type EdgeModuleProps = {
   category: string;
-  brandNames: string[];
   punches: EdgePunchDto[];
   requiresSecondColor: boolean;
 };
@@ -30,7 +29,6 @@ const toItems = (values: (string | number)[]) =>
 
 const EdgeModule = ({
   category,
-  brandNames,
   punches,
   requiresSecondColor,
 }: EdgeModuleProps) => {
@@ -58,10 +56,10 @@ const EdgeModule = ({
   // مقادیر انتخاب‌شده
   // -----------------------------------------
 
-  // const brandName = useWatch({
-  //   control,
-  //   name: "modules.edge.brandName",
-  // });
+  const brandName = useWatch({
+    control,
+    name: "modules.edge.brandName",
+  });
 
   const edgeColor = useWatch({
     control,
@@ -102,7 +100,7 @@ const EdgeModule = ({
     isFetching: isEdgeOptionsFetching,
   } = useEdgeOptions({
     category,
-    // brandName: brandNames[0],
+    brandName,
     edgeColor,
     edgeColor2: requiresSecondColor
       ? secondEdgeColor
@@ -118,7 +116,7 @@ const EdgeModule = ({
 
   const options = edgeOptionsResponse?.data;
 
-  // const brandNames = options?.brandNames ?? [];
+  const brandNames = options?.brandNames ?? [];
   const edgeColors = options?.edgeColors ?? [];
   const edgeColors2 = options?.edgeColors2 ?? [];
   const edgeThicknesses =

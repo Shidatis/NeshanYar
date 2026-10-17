@@ -80,7 +80,7 @@ const BuildDetailsContent = ({
         {currentConfig.edge && (
           <EdgeModule
             category={category}
-            brandNames={currentConfig.edge.brandNames ?? []}
+            // brandNames={currentConfig.edge.brandNames ?? []}
             punches={currentConfig.edgePunches ?? []}
             requiresSecondColor={
               currentConfig.edgeRequiresSecondColor

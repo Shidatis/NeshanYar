@@ -65,6 +65,7 @@ export const materialCategoryRules: Record<
     },
     showEdgeThickness: true,
     canMaterialPunch: true,
+    showLayer1Thickness: true,
   },
 
   // آهن ساده
@@ -74,6 +75,7 @@ export const materialCategoryRules: Record<
       layer1: "آهن",
     },
     showEdgeThickness: true,
+    showLayer1Thickness: true,
     canMaterialPunch: true,
   },
 
