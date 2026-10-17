@@ -36,6 +36,7 @@ export const getMaterialDefaults = (
         materialName:
           rule?.fixedMaterialNames.layer1 ?? null,
       },
+      khash: null,
     },
 
     layer2: {
@@ -45,6 +46,7 @@ export const getMaterialDefaults = (
         materialName:
           rule?.fixedMaterialNames.layer2 ?? null,
       },
+      khash: null,
     },
 
     woodThickness: null,

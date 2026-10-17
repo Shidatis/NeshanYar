@@ -98,6 +98,8 @@ const buildLayerPayload = (
     throw new Error(`نوع پانچ ${layer} انتخاب نشده است.`);
   }
 
+  const khash = values.khash ? 1 : 0;
+
   return {
     material: {
       materialName,
@@ -119,7 +121,7 @@ const buildLayerPayload = (
     enablePunch,
 
     punchId,
-    khash:0
+    khash:khash,
   };
 };
 

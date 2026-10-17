@@ -46,6 +46,7 @@ export const useEdgeOptions = (
 
     queryOptions: {
       enabled: enabled && !!category,
+      placeholderData: (previousData) => previousData,
     },
   });
 };
