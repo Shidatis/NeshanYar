@@ -185,6 +185,7 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
           label="نام فرصت فروش"
           Component={TextInput}
           validate={validators.required}
+          size="sm"
         />
       ),
     },
@@ -216,6 +217,7 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
               methods.setValue("customerType", value?.type);
               methods.setValue("phone", value?.primaryPhone);
             }}
+            size="sm"
           />
         </ComboboxData>
       ),
@@ -230,6 +232,7 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
           Component={ComboboxById}
           items={PERSON_TYPE_ITEMS}
           hasClear={false}
+          size="sm"
         />
       ),
     },
@@ -247,6 +250,7 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
           number
           hasSeparator={false}
           maxLength={11}
+          size="sm"
         />
       ),
     },
@@ -267,6 +271,7 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
           hasSeparator
           Left={<p className="body-base text-font-neutral">تومان</p>}
           validate={validators.required}
+          size="sm"
         />
       ),
     },
@@ -287,6 +292,7 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
               canSearch
               portal
               validate={validators.required}
+              size="sm"
             />
           </ComboboxData>
         ) : (
