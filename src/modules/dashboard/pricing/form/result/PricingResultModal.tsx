@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 
-import { Modal } from "st/components/Modal";
+import ResponsiveModal from "st/components/Modal/ResponsiveModal";
 import { IconClose } from "icons";
 
 import type {
@@ -53,7 +53,7 @@ const PricingResultModal = ({
   ][];
 
   return (
-    <Modal isOpen={isOpen}>
+    <ResponsiveModal isOpen={isOpen} onOpenChange={onClose}>
       <div className="flex flex-col gap-16x p-16x">
 
         {/* عنوان مودال */}
@@ -190,7 +190,7 @@ const PricingResultModal = ({
         </div>
 
       </div>
-    </Modal>
+    </ResponsiveModal>
   );
 };
 
