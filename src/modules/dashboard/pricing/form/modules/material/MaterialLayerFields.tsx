@@ -239,6 +239,7 @@ const MaterialLayerFields = ({
       layer,
       layerMode,
       materialName: materialName ?? undefined,
+      brandName: brandName ?? undefined,
     },
     showColor
   );
@@ -254,6 +255,7 @@ const MaterialLayerFields = ({
       layerMode,
       materialName: materialName ?? undefined,
       brandName: brandName ?? undefined,
+      materialColor: selection?.materialColor ?? undefined,
     },
     showThickness &&
       !!materialName &&
