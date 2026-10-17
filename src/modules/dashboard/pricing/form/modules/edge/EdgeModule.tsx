@@ -256,6 +256,7 @@ const EdgeModule = ({
     clearErrors,
   ]);
 
+
   // -----------------------------------------
   // مدیریت پانچ لبه
   // -----------------------------------------
@@ -363,7 +364,7 @@ const EdgeModule = ({
         />
 
         {/* رنگ اول لبه */}
-        <RField
+        {!category.includes("Iron") && <RField
           name="modules.edge.edgeColor"
           label={
             requiresSecondColor
@@ -375,7 +376,7 @@ const EdgeModule = ({
           validate={validators.required}
           portal
           size="sm"
-        />
+        />}
 
         {/* رنگ دوم لبه */}
         {requiresSecondColor && (
