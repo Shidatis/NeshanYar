@@ -14,6 +14,7 @@ export const SendApi = {
   createCustomer: "/customers",
   customerEd: (id: string) => `/customers/${id}`,
   customersImport: "/customers/import",
+  customersExport: "/customers/export",
 
   // Notifications
   notificationsReadAll: "/notifications/read",

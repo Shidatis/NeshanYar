@@ -4,6 +4,17 @@ import { useState } from "react";
 import { api } from "st/lib/api";
 import { useToast } from "st/hooks/useToast";
 
+export function saveBlob(blob: Blob, fileName: string) {
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+}
+
 /** GET a file (blob) through the api helper and save it in the browser. */
 export function useDownloadFile(url: string, fileNameBase: string) {
   const { showToast } = useToast();
@@ -17,14 +28,7 @@ export function useDownloadFile(url: string, fileNameBase: string) {
         responseType: "blob",
       });
       const extension = blob.type.includes("csv") ? "csv" : "xlsx";
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = `${fileNameBase}.${extension}`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      saveBlob(blob, `${fileNameBase}.${extension}`);
     } catch (err: any) {
       showToast({
         type: "error",
