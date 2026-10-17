@@ -1,6 +1,5 @@
 "use client";
 
-import UploadDesignModal from "@/modules/dashboard/customers/details/components/UploadDesignModal";
 import DesignVersions from "@/modules/dashboard/customers/details/components/DesignVersions";
 import { IconRulerPen, IconWalletMoney } from "icons";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -9,11 +8,11 @@ import BackButton from "st/components/BackButton";
 import Button from "st/components/Button";
 import RUnderlineTabs from "st/components/Tab/RUnderlineTabs";
 import { AllTab } from "st/constants/tabular";
-import { useModalRef } from "st/hooks/ModalRef";
 import { useSalesOpportunityDetail } from "../useSalesOpportunities";
 import CustomerJourney from "./CustomerJourney";
 import OpportunityBasicInfoCard from "./OpportunityBasicInfoCard";
 import OpportunityDescriptionCard from "./OpportunityDescriptionCard";
+import OpportunityProformas from "./OpportunityProformas";
 import SalesOpActionsList from "./followUps/SalesOpActionsList";
 import type { SalesOpDesign } from "../opportunity.types";
 
@@ -46,7 +45,6 @@ const OpportunityDetail = () => {
   const { detail: opportunity, isLoading, isError } =
     useSalesOpportunityDetail(id);
   const tab = searchParams.get("tab") ?? "basic";
-  const uploadRef = useModalRef();
 
   const designs = useMemo(
     () => mapDesigns(opportunity?.designs),
@@ -80,7 +78,6 @@ const OpportunityDetail = () => {
   const changeTab = (key: string | number) =>
     router.replace(`?tab=${String(key)}`, { scroll: false });
 
-  const openUpload = () => uploadRef.current?.open();
 
   const headerActions = (
     <>
@@ -102,7 +99,6 @@ const OpportunityDetail = () => {
       <Button
         className="w-full sm:w-auto"
         iconLeft={<IconRulerPen />}
-        onPress={openUpload}
       >
         طراحی جدید
       </Button>
@@ -115,7 +111,7 @@ const OpportunityDetail = () => {
         <Button color="secondary" className="w-full">
           افزودن پیش‌فاکتور
         </Button>
-        <Button className="w-full" onPress={openUpload}>طراحی جدید</Button>
+        <Button className="w-full">طراحی جدید</Button>
       </div>
 
       <div className="px-16x pt-16x gap-32x mb-16x flex flex-col">
@@ -160,7 +156,11 @@ const OpportunityDetail = () => {
                 </div>
               ),
             },
-            { id: "proformas", label: "پیش‌فاکتورها" },
+            {
+              id: "proformas",
+              label: "پیش‌فاکتورها",
+              render: <OpportunityProformas opportunity={opportunity} />,
+            },
             {
               id: "designs",
               label: "نسخه‌های طراحی",
@@ -180,7 +180,6 @@ const OpportunityDetail = () => {
         />
       </div>
 
-      <UploadDesignModal ref={uploadRef} opportunityId={opportunity.id} />
     </>
   );
 };

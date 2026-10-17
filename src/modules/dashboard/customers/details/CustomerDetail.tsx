@@ -24,6 +24,7 @@ const CustomerDetail = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const deleteCustomerRef = useModalRef();
+  const tab = searchParams.get("tab") ?? "profile";
 
   const { data } = useApiQuery<CustomerDetailResponse>({
     url: id ? GetApi.customer.url(id) : "",
@@ -45,7 +46,12 @@ const CustomerDetail = () => {
   const { mutate: deleteCustomer, isPending: isDeleting } = useApiMutation({
     url: SendApi.customerEd(""),
     method: "DELETE",
-    invalidateQueries: [GetApi.customers.key, GetApi.customersSummary.key],
+    invalidateQueries: [
+      GetApi.customers.key,
+      GetApi.customersSummary.key,
+      GetApi.salesOp.key,
+      GetApi.salesOpSummary.key,
+    ],
     onSuccess: () => {
       deleteCustomerRef.current.close();
       router.push(AllTab.customers.link);
@@ -104,7 +110,7 @@ const CustomerDetail = () => {
       </div>
       <RUnderlineTabs
         ariaLabel="بخش‌های مشتری"
-        defaultValue={searchParams.get("tab") ?? undefined}
+        value={tab}
         onSelectChange={(key) =>
           router.replace(`?tab=${String(key)}`, { scroll: false })
         }

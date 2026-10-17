@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import {
   unwrapSalesOpList,
@@ -49,9 +50,24 @@ const toSalesOpOptions = (response?: SalesOpListResponse): ComboOption[] =>
     })),
   );
 
+const prefillFromUrl = (params: URLSearchParams): PerformaInvoiceFormValues => {
+  const customerId = params.get("customerId");
+  const opportunityId = params.get("opportunityId");
+  return {
+    customer: customerId
+      ? { id: customerId, label: params.get("customerName") ?? "" }
+      : null,
+    saleOp: opportunityId
+      ? { id: opportunityId, label: params.get("opportunityTitle") ?? "" }
+      : null,
+    items: [],
+  };
+};
+
 const PerformaInvoiceForm = () => {
+  const searchParams = useSearchParams();
   const methods = useForm<PerformaInvoiceFormValues>({
-    defaultValues: { customer: null, saleOp: null, items: [] },
+    defaultValues: prefillFromUrl(searchParams),
   });
   const workspaceName = useUserStore(
     (state) => state.user?.activeWorkspace?.name ?? "",

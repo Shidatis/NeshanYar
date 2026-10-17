@@ -14,7 +14,7 @@ import {
   useSalesOpportunityDesignsByCustomer,
 } from "@/modules/dashboard/opportunity/useSalesOpportunities";
 import type { SalesOpDesign } from "@/modules/dashboard/opportunity/opportunity.types";
-import { IconImport, IconTrashBin } from "icons";
+import { IconAdd, IconImport, IconTrashBin } from "icons";
 import Image from "next/image";
 import { useMemo, useRef, useState } from "react";
 import Button from "st/components/Button";
@@ -252,7 +252,7 @@ const DesignVersions = ({
 
   return (
     <div className="gap-16x flex min-w-0 flex-col">
-      {!customerId && (
+      {!customerId && designs.length > 0 && (
         <div className="flex w-full items-center justify-end">
           <Button
             color="secondary"
@@ -265,13 +265,33 @@ const DesignVersions = ({
       )}
 
       {designs.length === 0 ? (
-        <div className="border-border-subtle rounded-12r gap-8x p-32x flex flex-col items-center justify-center border text-center">
-          <h6 className="heading-b6 text-font-default">طرحی ثبت نشده</h6>
-          <p className="body-base text-font-neutral">
-            {customerId
-              ? "برای این مشتری هیچ طراحی‌ای ثبت نشده است"
-              : "با بارگذاری فایل SVG، نسخه‌های ثبت‌شده طرح اینجا دیده می‌شوند."}
-          </p>
+        <div className="flex justify-center">
+          <div className="bg-surface-default rounded-16r p-24x gap-24x flex flex-col items-center text-center">
+            <div className="gap-8x flex flex-col items-center">
+              <h6 className="heading-b6 text-font-default">
+                هنوز نسخه‌ای از طراحی ثبت نشده است
+              </h6>
+              <p className="body-base text-font-neutral">
+                {customerId
+                  ? "برای این مشتری هیچ طراحی‌ای ثبت نشده است"
+                  : "نسخه‌های مختلف طراحی را ثبت کنید تا بتوانید تغییرات را بررسی کنید، دلایل اصلاحات را ببینید و مسیر نهایی شدن طرح را دنبال کنید."}
+              </p>
+            </div>
+            {!customerId && (
+              <div className="gap-8x flex flex-col-reverse sm:flex-row">
+                <Button iconLeft={<IconAdd className="shrink-0" />}>
+                  طراحی جدید
+                </Button>
+                <Button
+                  color="secondary"
+                  iconLeft={<IconImport className="shrink-0" />}
+                  onPress={() => uploadRef.current?.open()}
+                >
+                  بارگذاری فایل svg
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
       ) : (
         <div className="gap-16x grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

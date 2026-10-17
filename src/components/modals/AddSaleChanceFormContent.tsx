@@ -75,6 +75,8 @@ export function AddSaleChanceFormContent({
       GetApi.salesOp.key,
       GetApi.salesOpSummary.key,
       SALES_OP_CHECKLIST_KEY,
+      GetApi.customers.key,
+      GetApi.customersSummary.key,
       ...(customerId ? [GetApi.customer.key(customerId)] : []),
     ],
     successMessage: "فرصت فروش با موفقیت ثبت شد",
