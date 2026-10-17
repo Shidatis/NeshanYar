@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { useKeenSlider } from "keen-slider/react";
 import "keen-slider/keen-slider.min.css";
 import { cn } from "st/utils/utils";
+import { resizeObserverPlugin } from "./resizeObserverPlugin";
 
 interface ITextSliderProps {
   items: (string | React.ReactNode)[];
@@ -35,7 +36,7 @@ const TextSlider: React.FC<ITextSliderProps> = ({
     // },
 
     // renderMode: "precision",
-  });
+  }, [resizeObserverPlugin]);
 
   useEffect(() => {
     if (!instanceRef.current) return;
