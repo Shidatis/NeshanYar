@@ -128,15 +128,6 @@ const Opportunities = () => {
             افزودن فرصت فروش
           </Button>
         </div>
-        {isChecklistDismissed && (
-          <Button
-            color="ghost"
-            className="border-border-subtle hidden w-full border sm:block"
-            onPress={openChecklist}
-          >
-            مشاهده چک‌لیست
-          </Button>
-        )}
       </div>
 
       <div className="gap-16x p-16x grid max-w-full min-w-0">

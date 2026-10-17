@@ -24,10 +24,15 @@ import { useUserStore } from "st/store/user";
 import BackButton from "st/components/BackButton";
 import { AllTab } from "st/constants/tabular";
 
-const AddSaleChanceModal = dynamic(() => import("@/components/modals/AddSaleChanceModal"), {
-  ssr: false,
-});
-const CustomDatePicker = dynamic(() => import("st/components/Form/DatePicker/CustomDatePicker"));
+const AddSaleChanceModal = dynamic(
+  () => import("@/components/modals/AddSaleChanceModal"),
+  {
+    ssr: false,
+  },
+);
+const CustomDatePicker = dynamic(
+  () => import("st/components/Form/DatePicker/CustomDatePicker"),
+);
 
 type PerformaInvoiceFormValues = {
   customer: ComboOption | null;
@@ -98,6 +103,7 @@ const PerformaInvoiceForm = () => {
               onAction: () => addCustomerRef.current.open(),
             }}
             onChange={() => methods.setValue("saleOp", null)}
+            size="sm"
           />
         </ComboboxData>
         <ComboboxData
@@ -126,14 +132,21 @@ const PerformaInvoiceForm = () => {
               icon: <IconAdd />,
               onAction: () => addSaleOpRef.current.open(),
             }}
+            size="sm"
           />
         </ComboboxData>
         <RField
           name="date"
           Component={CustomDatePicker}
           label="تاریخ اعتبار پیش‌فاکتور"
+          size="sm"
         />
-        <RField name="paymentTerm" label="شرایط پرداخت" Component={Combobox} />
+        <RField
+          name="paymentTerm"
+          label="شرایط پرداخت"
+          Component={Combobox}
+          size="sm"
+        />
         <div className="gap-12x flex flex-col sm:col-span-2  ">
           <h6 className="heading-6">اقلام پیش‌فاکتور</h6>
           <PerformaInvoiceItemsTable
@@ -164,6 +177,7 @@ const PerformaInvoiceForm = () => {
             label="تخفیف"
             placeholder="در صورت نیاز می‌توانید از این بخش درصد تخفیف برای فاکتور اعمال کنید."
             Component={TextInput}
+            size="sm"
           />
         </div>
         <RField

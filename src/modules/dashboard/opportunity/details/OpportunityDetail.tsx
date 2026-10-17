@@ -1,5 +1,6 @@
 "use client";
 
+import UploadDesignModal from "@/modules/dashboard/customers/details/components/UploadDesignModal";
 import DesignVersions from "@/modules/dashboard/customers/details/components/DesignVersions";
 import { IconRulerPen, IconWalletMoney } from "icons";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -8,6 +9,7 @@ import BackButton from "st/components/BackButton";
 import Button from "st/components/Button";
 import RUnderlineTabs from "st/components/Tab/RUnderlineTabs";
 import { AllTab } from "st/constants/tabular";
+import { useModalRef } from "st/hooks/ModalRef";
 import { useSalesOpportunityDetail } from "../useSalesOpportunities";
 import CustomerJourney from "./CustomerJourney";
 import OpportunityBasicInfoCard from "./OpportunityBasicInfoCard";
@@ -43,6 +45,8 @@ const OpportunityDetail = () => {
   const searchParams = useSearchParams();
   const { detail: opportunity, isLoading, isError } =
     useSalesOpportunityDetail(id);
+  const tab = searchParams.get("tab") ?? "basic";
+  const uploadRef = useModalRef();
 
   const designs = useMemo(
     () => mapDesigns(opportunity?.designs),
@@ -73,6 +77,11 @@ const OpportunityDetail = () => {
 
   const customerLabel = opportunity.customerName?.trim() || "—";
 
+  const changeTab = (key: string | number) =>
+    router.replace(`?tab=${String(key)}`, { scroll: false });
+
+  const openUpload = () => uploadRef.current?.open();
+
   const headerActions = (
     <>
       <Button variant="outlined" className="w-full sm:w-auto">
@@ -90,7 +99,11 @@ const OpportunityDetail = () => {
       <Button color="secondary" className="w-full sm:w-auto">
         قیمت‌گذاری
       </Button>
-      <Button className="w-full sm:w-auto" iconLeft={<IconRulerPen />}>
+      <Button
+        className="w-full sm:w-auto"
+        iconLeft={<IconRulerPen />}
+        onPress={openUpload}
+      >
         طراحی جدید
       </Button>
     </>
@@ -102,7 +115,7 @@ const OpportunityDetail = () => {
         <Button color="secondary" className="w-full">
           افزودن پیش‌فاکتور
         </Button>
-        <Button className="w-full">طراحی جدید</Button>
+        <Button className="w-full" onPress={openUpload}>طراحی جدید</Button>
       </div>
 
       <div className="px-16x pt-16x gap-32x mb-16x flex flex-col">
@@ -133,10 +146,8 @@ const OpportunityDetail = () => {
 
         <RUnderlineTabs
           ariaLabel="بخش‌های فرصت فروش"
-          defaultValue={searchParams.get("tab") ?? undefined}
-          onSelectChange={(key) =>
-            router.replace(`?tab=${String(key)}`, { scroll: false })
-          }
+          value={tab}
+          onSelectChange={changeTab}
           tabPanelClassName="pt-16x"
           items={[
             {
@@ -168,6 +179,8 @@ const OpportunityDetail = () => {
           ]}
         />
       </div>
+
+      <UploadDesignModal ref={uploadRef} opportunityId={opportunity.id} />
     </>
   );
 };

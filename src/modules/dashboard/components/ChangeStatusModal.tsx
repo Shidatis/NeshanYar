@@ -34,7 +34,8 @@ const ChangeStatusModal = ({
     if (!isOpen) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelected(current ? toOption(current) : null);
-  }, [isOpen, currentColumnId, current]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, currentColumnId]);
 
   const submit = () => {
     if (!selected) return;

@@ -171,7 +171,7 @@ const DesignVersions = ({
   const followUpRef = useModalRef();
   const deleteRef = useRef<ConfirmationModalRef>(null);
 
-  const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const uploadRef = useModalRef();
   const [previewDesign, setPreviewDesign] = useState<DesignVersion | null>(
     null,
   );
@@ -257,7 +257,7 @@ const DesignVersions = ({
           <Button
             color="secondary"
             iconLeft={<IconImport />}
-            onPress={() => setIsUploadOpen(true)}
+            onPress={() => uploadRef.current?.open()}
           >
             بارگذاری فایل svg
           </Button>
@@ -289,11 +289,7 @@ const DesignVersions = ({
       )}
 
       {!customerId && (
-        <UploadDesignModal
-          isOpen={isUploadOpen}
-          onOpenChange={setIsUploadOpen}
-          opportunityId={opportunityId}
-        />
+        <UploadDesignModal ref={uploadRef} opportunityId={opportunityId} />
       )}
 
       <DesignPreviewModal
