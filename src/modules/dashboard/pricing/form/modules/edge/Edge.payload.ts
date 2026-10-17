@@ -102,7 +102,7 @@ import type {
       // ضخامت فقط برای فلزات
       edgeThickness: canHaveThickness
         ? toNumber(edge.edgeThickness)
-        : 2.8,
+        : null,
   
       edgeSize: toNumber(edge.edgeSize),
   

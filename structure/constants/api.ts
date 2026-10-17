@@ -187,4 +187,9 @@ export const GetApi = {
     url: "/materials/options",
     key: ["/materials/options"],
   },
+  //edge
+  edgeOptions: {
+    url: "/edge-cost/options",
+    key: ["/edge-cost/options"],
+  },
 } as const satisfies Record<string, GetApiItem>;
