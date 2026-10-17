@@ -1,13 +1,16 @@
 "use client";
 import dynamic from "next/dynamic";
+import { useKeenSlider } from "keen-slider/react";
+import "keen-slider/keen-slider.min.css";
 import DashboardCard from "@/components/DashboardCard";
 import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
-import React from "react";
+import React, { useState } from "react";
 import { IconInfoCircle } from "icons";
 import Badge, { type IBadgeColor } from "st/components/Badge";
 import Button from "st/components/Button";
+import { resizeObserverPlugin } from "st/components/Slider/resizeObserverPlugin";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useSidebarStore } from "st/store/sidebar";
 import { useUserProgress } from "st/store/user";
@@ -74,6 +77,20 @@ const TASK_ITEMS: ITaskItem[] = [
     date: "تاریخ اجرا: امروز ٬ ساعت: ۱۰:۳۰ صبح",
     secondaryAction: "مشاهده فرصت فروش",
   },
+  {
+    badge: "اولویت بالا",
+    badgeColor: "error",
+    title: "ارسال فایل نهایی تابلو پارس‌نور",
+    date: "تاریخ اجرا: امروز ٬ ساعت: ۱۰:۳۰ صبح",
+    secondaryAction: "مشاهده پروژه",
+  },
+  {
+    badge: "اولویت بالا",
+    badgeColor: "error",
+    title: "تماس با شرکت آریا درباره پیش‌فاکتور",
+    date: "تاریخ اجرا: امروز ٬ ساعت: ۱۰:۳۰ صبح",
+    secondaryAction: "مشاهده فرصت فروش",
+  },
 ];
 
 interface ITodayWorkProps {
@@ -120,6 +137,67 @@ const TaskCard = ({ item }: { item: ITaskItem }) => (
   </div>
 );
 
+const TASKS_PER_PAGE = 4;
+
+const toPages = <T,>(items: T[]) =>
+  Array.from({ length: Math.ceil(items.length / TASKS_PER_PAGE) }, (_, i) =>
+    items.slice(i * TASKS_PER_PAGE, (i + 1) * TASKS_PER_PAGE),
+  );
+
+const TaskPagesSlider = ({
+  items,
+  gridClassName,
+}: {
+  items: ITaskItem[];
+  gridClassName: string;
+}) => {
+  const pages = toPages(items);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [sliderRef, instanceRef] = useKeenSlider<HTMLDivElement>(
+    {
+      rtl: true,
+      slides: { perView: 1, spacing: 16 },
+      slideChanged: (slider) => setCurrentPage(slider.track.details.rel),
+    },
+    [resizeObserverPlugin],
+  );
+
+  return (
+    <div className="gap-16x flex w-full flex-col items-center">
+      <div ref={sliderRef} className="keen-slider w-full">
+        {pages.map((page) => (
+          <div
+            key={page[0].title}
+            className={cn("keen-slider__slide", gridClassName)}
+          >
+            {page.map((item) => (
+              <TaskCard key={item.title} item={item} />
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div className="gap-8x flex items-center">
+        {pages.map((page, index) => (
+          <button
+            key={page[0].title}
+            type="button"
+            aria-label={`صفحه ${index + 1}`}
+            aria-current={index === currentPage}
+            onClick={() => instanceRef.current?.moveToIdx(index)}
+            className={cn(
+              "h-2 cursor-pointer rounded-full transition-all duration-300",
+              index === currentPage
+                ? "bg-primary-500 w-6"
+                : "bg-surface-brandMuted w-2",
+            )}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
   const isCollapsed = useSidebarStore((state) => state.collapsed);
   const customerRef = useModalRef();
@@ -127,6 +205,7 @@ const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
   const saleChanceRef = useModalRef();
   const saleChanceTutorialRef = useModalRef();
   const { hasCustomer, hasSalesOpportunity } = useUserProgress();
+  const [showAllTasks, setShowAllTasks] = useState(false);
 
   const openAddCustomer = () =>
     (hasCustomer ? customerRef : customerTutorialRef).current.open();
@@ -164,32 +243,49 @@ const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
   );
 
   if (isHasData) {
+    const hasMoreTasks = TASK_ITEMS.length > TASKS_PER_PAGE;
+    const mobileTasks = showAllTasks
+      ? TASK_ITEMS
+      : TASK_ITEMS.slice(0, TASKS_PER_PAGE);
+    const gridClassName = cn(
+      "gap-16x grid w-full",
+      isCollapsed && "grid-cols-2 lg:grid-cols-4",
+      "items-start lg:grid-cols-2 2xl:grid-cols-4",
+    );
+
     return (
       <div className="gap-24x p-24x col-span-2 flex flex-col md:p-0 lg:col-span-6">
         {/* Mobile: title outside, cards stacked (no outer card) */}
         <h5 className="heading-b5 text-font-default md:hidden">کارهای امروز</h5>
         <div className="gap-12x flex w-full flex-col md:hidden">
-          {TASK_ITEMS.map((item) => (
+          {mobileTasks.map((item) => (
             <TaskCard key={item.title} item={item} />
           ))}
         </div>
+        {hasMoreTasks && !showAllTasks && (
+          <Button
+            color="ghost"
+            className="w-full md:hidden"
+            onPress={() => setShowAllTasks(true)}
+          >
+            مشاهده همه
+          </Button>
+        )}
 
         {/* Tablet/Desktop: gray card with title + row */}
         <DashboardCard className="gap-16x rounded-16r bg-surface-default p-24x hidden flex-col md:flex">
           <h5 className="heading-b5 text-font-default w-full text-start">
             کارهای امروز
           </h5>
-          <div
-            className={cn(
-              "gap-16x grid w-full",
-              isCollapsed && "grid-cols-2 lg:grid-cols-4",
-              "items-start lg:grid-cols-2 2xl:grid-cols-4",
-            )}
-          >
-            {TASK_ITEMS.map((item) => (
-              <TaskCard key={item.title} item={item} />
-            ))}
-          </div>
+          {hasMoreTasks ? (
+            <TaskPagesSlider items={TASK_ITEMS} gridClassName={gridClassName} />
+          ) : (
+            <div className={gridClassName}>
+              {TASK_ITEMS.map((item) => (
+                <TaskCard key={item.title} item={item} />
+              ))}
+            </div>
+          )}
         </DashboardCard>
       </div>
     );

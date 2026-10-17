@@ -128,6 +128,7 @@ const useRowFields = (index: number) => {
                 placeholder="انتخاب کنید"
                 aria-label="نوع محصول"
                 hasClear={false}
+                size="sm"
               />
             )}
           />
@@ -145,6 +146,7 @@ const useRowFields = (index: number) => {
                 placeholder="انتخاب کنید"
                 aria-label="نام محصول"
                 hasClear={false}
+                size="sm"
               />
             )}
           />
@@ -162,6 +164,7 @@ const useRowFields = (index: number) => {
                 // className="w-[112px]"
                 label=""
                 placeholder="تعداد"
+                size="sm"
               />
             )}
           />

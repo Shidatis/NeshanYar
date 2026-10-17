@@ -12,6 +12,7 @@ import { useSalesOpportunityDetail } from "../useSalesOpportunities";
 import CustomerJourney from "./CustomerJourney";
 import OpportunityBasicInfoCard from "./OpportunityBasicInfoCard";
 import OpportunityDescriptionCard from "./OpportunityDescriptionCard";
+import OpportunityProformas from "./OpportunityProformas";
 import SalesOpActionsList from "./followUps/SalesOpActionsList";
 import type { SalesOpDesign } from "../opportunity.types";
 
@@ -43,6 +44,7 @@ const OpportunityDetail = () => {
   const searchParams = useSearchParams();
   const { detail: opportunity, isLoading, isError } =
     useSalesOpportunityDetail(id);
+  const tab = searchParams.get("tab") ?? "basic";
 
   const designs = useMemo(
     () => mapDesigns(opportunity?.designs),
@@ -73,6 +75,10 @@ const OpportunityDetail = () => {
 
   const customerLabel = opportunity.customerName?.trim() || "—";
 
+  const changeTab = (key: string | number) =>
+    router.replace(`?tab=${String(key)}`, { scroll: false });
+
+
   const headerActions = (
     <>
       <Button variant="outlined" className="w-full sm:w-auto">
@@ -90,7 +96,10 @@ const OpportunityDetail = () => {
       <Button color="secondary" className="w-full sm:w-auto">
         قیمت‌گذاری
       </Button>
-      <Button className="w-full sm:w-auto" iconLeft={<IconRulerPen />}>
+      <Button
+        className="w-full sm:w-auto"
+        iconLeft={<IconRulerPen />}
+      >
         طراحی جدید
       </Button>
     </>
@@ -133,10 +142,8 @@ const OpportunityDetail = () => {
 
         <RUnderlineTabs
           ariaLabel="بخش‌های فرصت فروش"
-          defaultValue={searchParams.get("tab") ?? undefined}
-          onSelectChange={(key) =>
-            router.replace(`?tab=${String(key)}`, { scroll: false })
-          }
+          value={tab}
+          onSelectChange={changeTab}
           tabPanelClassName="pt-16x"
           items={[
             {
@@ -149,7 +156,11 @@ const OpportunityDetail = () => {
                 </div>
               ),
             },
-            { id: "proformas", label: "پیش‌فاکتورها" },
+            {
+              id: "proformas",
+              label: "پیش‌فاکتورها",
+              render: <OpportunityProformas opportunity={opportunity} />,
+            },
             {
               id: "designs",
               label: "نسخه‌های طراحی",
@@ -168,6 +179,7 @@ const OpportunityDetail = () => {
           ]}
         />
       </div>
+
     </>
   );
 };

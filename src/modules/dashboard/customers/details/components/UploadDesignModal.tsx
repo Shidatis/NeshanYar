@@ -2,7 +2,6 @@
 import dynamic from "next/dynamic";
 
 import { IconClose } from "icons";
-import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import Button from "st/components/Button";
 import FileInput from "st/components/Form/FileUpload/FileInput";
@@ -11,6 +10,7 @@ import RForm from "st/components/Form/RForm";
 import TextInput from "st/components/Form/TextInput";
 import { ResponsiveModal } from "st/components/Modal";
 import { validators } from "st/constants/validators";
+import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
 import {
   useDesignSalesOp,
   type DesignSalesOpBody,
@@ -27,8 +27,7 @@ type UploadDesignForm = {
 };
 
 type Props = {
-  isOpen: boolean;
-  onOpenChange: (open: boolean) => void;
+  ref: ModalRefType;
   opportunityId?: string;
   /** When there is no opportunityId, keep local list in sync after upload. */
   onLocalAdd?: (payload: DesignSalesOpBody & { fileName: string }) => void;
@@ -46,8 +45,7 @@ const fileNameFromUrl = (url: string) =>
   url.split("/").pop()?.split("?")[0] || "design.svg";
 
 const UploadDesignModal = ({
-  isOpen,
-  onOpenChange,
+  ref,
   opportunityId,
   onLocalAdd,
 }: Props) => {
@@ -63,7 +61,15 @@ const UploadDesignModal = ({
 
   const svgUrl = useWatch({ control: methods.control, name: "svgUrl" });
 
-  const close = () => onOpenChange(false);
+  // Fresh form on every open, so a cancelled upload never leaks into the next one.
+  const { isOpen, close } = useModalController({
+    ref,
+    onOpen: () => methods.reset(getDefaults()),
+  });
+
+  const setIsOpen = (open: boolean) => {
+    if (!open) close();
+  };
 
   const { mutate, isPending } = useDesignSalesOp(opportunityId, {
     onSuccess: () => {
@@ -71,12 +77,6 @@ const UploadDesignModal = ({
       close();
     },
   });
-
-  useEffect(() => {
-    if (!isOpen) {
-      methods.reset(getDefaults());
-    }
-  }, [isOpen, methods]);
 
   const handleSubmit = (values: UploadDesignForm) => {
     const title = values.title?.trim();
@@ -106,7 +106,7 @@ const UploadDesignModal = ({
   return (
     <ResponsiveModal
       isOpen={isOpen}
-      onOpenChange={onOpenChange}
+      onOpenChange={setIsOpen}
       desktopModalClassName="w-[520px] max-w-[92vw]"
       modalName="upload-design"
     >

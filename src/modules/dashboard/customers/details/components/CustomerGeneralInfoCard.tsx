@@ -91,7 +91,9 @@ const toInfo = (customer?: CustomerDetail): CustomerGeneralInfo => {
     accountManager: managerRole
       ? `${managerName} (${managerRole})`
       : managerName,
-    lastInteraction: [interactionDate, interactionNote].filter(Boolean).join(" - "),
+    lastInteraction: [interactionDate, interactionNote]
+      .filter(Boolean)
+      .join(" - "),
   };
 };
 
@@ -146,6 +148,7 @@ const CustomerGeneralInfoCard = ({
           label="نام مشتری"
           Component={TextInput}
           validate={validators.required}
+          size="sm"
         />
       ),
     },
@@ -161,6 +164,7 @@ const CustomerGeneralInfoCard = ({
           Component={ComboboxById}
           items={PERSON_TYPE_ITEMS}
           hasClear={false}
+          size="sm"
         />
       ),
     },
@@ -179,6 +183,7 @@ const CustomerGeneralInfoCard = ({
             validators.required,
             validators.mobileNumber,
           ])}
+          size="sm"
         />
       ),
     },
@@ -202,6 +207,7 @@ const CustomerGeneralInfoCard = ({
             Component={Combobox}
             canSearch
             portal
+            size="sm"
           />
         </ComboboxData>
       ),
@@ -221,6 +227,7 @@ const CustomerGeneralInfoCard = ({
             Component={Combobox}
             canSearch
             portal
+            size="sm"
           />
         </ComboboxData>
       ),
@@ -233,6 +240,7 @@ const CustomerGeneralInfoCard = ({
           name="address"
           label="آدرس دفتر مرکزی / کارخانه"
           Component={TextAreaInput}
+          size="sm"
         />
       ),
     },
@@ -240,14 +248,19 @@ const CustomerGeneralInfoCard = ({
       field: "email",
       label: "پست الکترونیک رسمی",
       renderField: () => (
-        <RField name="email" label="پست الکترونیک رسمی" Component={TextInput} />
+        <RField
+          name="email"
+          label="پست الکترونیک رسمی"
+          Component={TextInput}
+          size="sm"
+        />
       ),
     },
     {
       field: "ceo",
       label: "مدیرعامل",
       renderField: () => (
-        <RField name="ceo" label="مدیرعامل" Component={TextInput} />
+        <RField name="ceo" label="مدیرعامل" Component={TextInput} size="sm" />
       ),
     },
     {
@@ -258,6 +271,7 @@ const CustomerGeneralInfoCard = ({
           name="accountManager"
           label="مسئول پرونده مشتری"
           Component={TextInput}
+          size="sm"
         />
       ),
     },
@@ -353,7 +367,11 @@ const CustomerGeneralInfoCard = ({
             <Button type="button" color="ghost" onPress={cancelEdit}>
               لغو ویرایش
             </Button>
-            <Button type="submit" isPending={isPending} isDisabled={!customer?.id}>
+            <Button
+              type="submit"
+              isPending={isPending}
+              isDisabled={!customer?.id}
+            >
               ذخیره تغییرات
             </Button>
           </div>

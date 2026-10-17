@@ -14,6 +14,7 @@ export const SendApi = {
   createCustomer: "/customers",
   customerEd: (id: string) => `/customers/${id}`,
   customersImport: "/customers/import",
+  customersExport: "/customers/export",
 
   // Notifications
   notificationsReadAll: "/notifications/read",
@@ -155,6 +156,10 @@ export const GetApi = {
   salesOpActions: {
     url: (id: string) => `/sales-opportunities/${id}/actions`,
     key: (id: string) => [`/sales-opportunities/${id}/actions`] as const,
+  },
+  customerActions: {
+    url: (id: string) => `/customers/${id}/actions`,
+    key: (id: string) => [`/customers/${id}/actions`] as const,
   },
   salesOpActionRelatedOptions: {
     url: (id: string) => `/sales-opportunities/${id}/actions/related-options`,

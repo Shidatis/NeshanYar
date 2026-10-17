@@ -12,13 +12,13 @@ import TextInput from "st/components/Form/TextInput";
 import { ResponsiveModal } from "st/components/Modal";
 import { validators } from "st/constants/validators";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
+import { useUserStore } from "st/store/user";
 import ModalFooter from "../ModalFooter";
 import ModalHeader from "../ModalHeader";
 import {
-  DEFAULT_REMINDER,
   FOLLOW_UP_TYPES,
-  REMINDER_OPTIONS,
   RELATED_FIELD,
+  getReminderOptions,
   type FollowUpTypeOption,
 } from "./followUp.constants";
 import {
@@ -41,9 +41,6 @@ export type AddFollowUpPayload = {
   values: Partial<AddFollowUpForm>;
 };
 
-/** Noon UTC keeps the picked calendar day stable in Iran's timezone. */
-const toDueAt = (date: string) => `${date.slice(0, 10)}T12:00:00.000Z`;
-
 export const toCreateSalesOpActionBody = (
   values: AddFollowUpForm,
   responsibleUserId: string,
@@ -52,12 +49,15 @@ export const toCreateSalesOpActionBody = (
   return {
     title: values.title,
     type: values.followUpType.id,
-    dueAt: toDueAt(values.followUpDate),
+    dueAt: values.followUpDate,
     responsibleUserId,
     ...(values.related?.id != null
       ? { relatedId: String(values.related.id) }
       : {}),
     ...(values.note ? { note: values.note } : {}),
+    ...(values.reminder?.id != null
+      ? { reminderMinutes: Number(values.reminder.id) }
+      : {}),
   };
 };
 
@@ -71,21 +71,13 @@ type Props = {
 
 const NOTE_MAX = 1000;
 
-const todayGregorian = () => {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-};
-
-const getDefaults = (): AddFollowUpForm => ({
+const getDefaults = (reminder: ComboOption | null): AddFollowUpForm => ({
   title: "",
   followUpType: null,
-  followUpDate: todayGregorian(),
+  followUpDate: "",
   related: null,
   note: "",
-  reminder: DEFAULT_REMINDER,
+  reminder,
 });
 
 /** مدال ثبت اقدام (پیگیری) */
@@ -95,11 +87,20 @@ const AddFollowUpModal = ({
   isPending,
   onSubmit,
 }: Props) => {
-  const methods = useForm<AddFollowUpForm>({ defaultValues: getDefaults() });
+  const workspaceReminderMinutes = useUserStore(
+    (s) => s.user?.activeWorkspace?.actionReminderMinutes,
+  );
+  const reminderOptions = getReminderOptions(workspaceReminderMinutes);
+  const defaultReminder = reminderOptions.find((o) => o.isDefault) ?? null;
+
+  const methods = useForm<AddFollowUpForm>({
+    defaultValues: getDefaults(defaultReminder),
+  });
 
   const { isOpen, close } = useModalController<AddFollowUpPayload>({
     ref,
-    onOpen: (data) => methods.reset({ ...getDefaults(), ...data?.values }),
+    onOpen: (data) =>
+      methods.reset({ ...getDefaults(defaultReminder), ...data?.values }),
   });
 
   const setIsOpen = (open: boolean) => {
@@ -173,6 +174,7 @@ const AddFollowUpModal = ({
             name="followUpDate"
             label="تاریخ پیگیری"
             Component={CustomDatePicker}
+            withTime
             placeholder="تاریخ را انتخاب کنید"
             validate={validators.required}
           />
@@ -203,7 +205,7 @@ const AddFollowUpModal = ({
             name="reminder"
             label="چند دقیقه قبل از سررسید اقدام یادآوری فرستاده شود؟"
             Component={Combobox}
-            items={REMINDER_OPTIONS}
+            items={reminderOptions}
             hasClear={false}
             className="sm:col-span-2"
             portal

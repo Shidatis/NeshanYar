@@ -89,7 +89,12 @@ const CustomerTable = () => {
   const { mutate: deleteCustomer, isPending: isDeleting } = useApiMutation({
     url: SendApi.customerEd(""),
     method: "DELETE",
-    invalidateQueries: [GetApi.customers.key, GetApi.customersSummary.key],
+    invalidateQueries: [
+      GetApi.customers.key,
+      GetApi.customersSummary.key,
+      GetApi.salesOp.key,
+      GetApi.salesOpSummary.key,
+    ],
     onSuccess: () => {
       setCustomerToDelete(null);
       deleteCustomerRef.current.close();

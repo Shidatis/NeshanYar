@@ -38,13 +38,36 @@ export const RELATED_FIELD: Record<
   },
 };
 
-export const REMINDER_OPTIONS: ComboOption[] = [
+const REMINDER_OPTIONS: ComboOption[] = [
   { id: 15, label: `15 دقیقه` },
   { id: 30, label: `30 دقیقه` },
-  { id: 60, label: `60 دقیقه ( پیش‌فرض )`, isDefault: true },
+  { id: 60, label: `60 دقیقه` },
   { id: 120, label: `120 دقیقه` },
   { id: 1440, label: "یک روز" },
 ];
 
-export const DEFAULT_REMINDER =
-  REMINDER_OPTIONS.find((o) => o.isDefault) ?? null;
+const FALLBACK_REMINDER_MINUTES = 60;
+
+export const getReminderOptions = (
+  defaultMinutes: number = FALLBACK_REMINDER_MINUTES,
+): ComboOption[] => {
+  const options = REMINDER_OPTIONS.some((o) => o.id === defaultMinutes)
+    ? REMINDER_OPTIONS
+    : [
+        ...REMINDER_OPTIONS,
+        {
+          id: defaultMinutes,
+          label: `${defaultMinutes} دقیقه`,
+        },
+      ].sort((a, b) => Number(a.id) - Number(b.id));
+
+  return options.map((o) =>
+    o.id === defaultMinutes
+      ? {
+          ...o,
+          label: `${o.label} ( پیش‌فرض )`,
+          isDefault: true,
+        }
+      : o,
+  );
+};

@@ -1,40 +1,53 @@
 "use client";
 
 import { IconInfoCircle } from "icons";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import Button from "st/components/Button";
 import Checkbox from "st/components/Form/Checkbox";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
+import { useListContainer } from "st/components/ListContainer";
 import { ResponsiveModal } from "st/components/Modal";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import {
   CUSTOMER_EXPORT_AUDIENCES,
   CUSTOMER_EXPORT_COLUMNS,
   CUSTOMER_EXPORT_FORMATS,
+  isCustomerExportAudience,
+  type CustomerExportAudience,
   type CustomerExportColumn,
   type CustomerExportValues,
   useExportCustomers,
 } from "@/modules/dashboard/customers/useCustomerExport";
 import ModalHeader from "./ModalHeader";
 
-const defaultValues = (): CustomerExportValues => ({
-  audience: CUSTOMER_EXPORT_AUDIENCES[0].id as string,
-  format: CUSTOMER_EXPORT_FORMATS[0].id as string,
+const defaultValues = (
+  audience: CustomerExportAudience,
+): CustomerExportValues => ({
+  audience,
+  format: CUSTOMER_EXPORT_FORMATS[0].id,
   columns: Object.fromEntries(
     CUSTOMER_EXPORT_COLUMNS.map((c) => [c.id, false]),
   ) as Record<CustomerExportColumn, boolean>,
 });
 
 const ExportCustomersModal = ({ ref }: { ref: ModalRefType }) => {
+  // Default the audience to the customer list's active tab.
+  const { filters } = useListContainer();
+  const activeAudience = isCustomerExportAudience(filters.tab)
+    ? filters.tab
+    : "all";
+
   const methods = useForm<CustomerExportValues>({
-    defaultValues: defaultValues(),
+    defaultValues: defaultValues(activeAudience),
   });
   const { isOpen, setIsOpen } = useModalController({
     ref,
-    onOpen: () => methods.reset(defaultValues()),
+    onOpen: () => methods.reset(defaultValues(activeAudience)),
   });
+  const columns = useWatch({ control: methods.control, name: "columns" });
+  const hasColumns = Object.values(columns ?? {}).some(Boolean);
   const { download, isDownloading } = useExportCustomers({
     onSuccess: () => setIsOpen(false),
   });
@@ -111,6 +124,7 @@ const ExportCustomersModal = ({ ref }: { ref: ModalRefType }) => {
             size="lg"
             className="w-full"
             isPending={isDownloading}
+            isDisabled={!hasColumns}
           >
             دانلود لیست
           </Button>

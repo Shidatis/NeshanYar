@@ -11,13 +11,10 @@ import {
   unwrapSalesOpDesignsByCustomer,
   unwrapSalesOpAction,
   unwrapSalesOpActionRelatedOptions,
-  unwrapSalesOpActions,
   type CreateSalesOpActionBody,
   type SalesOpActionRelatedOptionsResponse,
   type SalesOpActionRelatedType,
   type SalesOpActionResponse,
-  type SalesOpActionType,
-  type SalesOpActionsResponse,
   type SalesOpStage,
   type SalesOpDetailResponse,
   type SalesOpFilterParam,
@@ -201,35 +198,35 @@ export function useDesignSalesOp(
   });
 }
 
-type SalesOpActionsParams = {
-  type?: SalesOpActionType;
-  search?: string;
-};
+const isCustomerActionsKey = (queryKey: readonly unknown[]) =>
+  typeof queryKey[0] === "string" &&
+  /^\/customers\/[^/]+\/actions$/.test(queryKey[0]);
 
-export function useSalesOpActions(
-  id?: string,
-  { type, search }: SalesOpActionsParams = {},
-) {
-  const query = useApiQuery<SalesOpActionsResponse>({
-    url: id ? GetApi.salesOpActions.url(id) : "",
-    queryKey: id ? GetApi.salesOpActions.key(id) : ["sales-op-actions"],
-    params: { type, search: search?.trim() || undefined },
-    queryOptions: { placeholderData: keepPreviousData, enabled: Boolean(id) },
-  });
+function useInvalidateCustomerActions() {
+  const queryClient = useQueryClient();
 
-  return { ...query, actions: unwrapSalesOpActions(query.data) };
+  return () => {
+    queryClient.invalidateQueries({
+      predicate: ({ queryKey }) => isCustomerActionsKey(queryKey),
+    });
+  };
 }
 
 export function useCreateSalesOpAction(
   id?: string,
   options?: { onSuccess?: () => void },
 ) {
+  const invalidateCustomerActions = useInvalidateCustomerActions();
+
   return useApiMutation<unknown, CreateSalesOpActionBody>({
     url: id ? SendApi.salesOpActions(id) : "",
     method: "POST",
     invalidateQueries: id ? [GetApi.salesOpActions.key(id)] : [],
     successMessage: "اقدام با موفقیت ثبت شد",
-    onSuccess: options?.onSuccess,
+    onSuccess: () => {
+      invalidateCustomerActions();
+      options?.onSuccess?.();
+    },
   });
 }
 
@@ -269,12 +266,17 @@ export function useDeleteSalesOpAction(
   id?: string,
   options?: { onSuccess?: () => void },
 ) {
+  const invalidateCustomerActions = useInvalidateCustomerActions();
+
   return useApiMutation<unknown, undefined>({
     url: "",
     method: "DELETE",
     invalidateQueries: id ? [GetApi.salesOpActions.key(id)] : [],
     successMessage: "اقدام حذف شد",
-    onSuccess: options?.onSuccess,
+    onSuccess: () => {
+      invalidateCustomerActions();
+      options?.onSuccess?.();
+    },
   });
 }
 

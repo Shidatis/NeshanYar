@@ -43,7 +43,8 @@ export function useBoardColumnDnD<T extends BoardItemBase>({
       }));
     },
     acceptedDragTypes: [dragType],
-    getDropOperation: () => "move",
+
+    getDropOperation: (target) => (target.type === "root" ? "move" : "cancel"),
     renderDropIndicator:
       renderDropIndicatorProp ??
       ((target) => (
@@ -52,29 +53,11 @@ export function useBoardColumnDnD<T extends BoardItemBase>({
           className="bg-border-brand drop-target:opacity-100 pointer-events-none h-0.5 opacity-0"
         />
       )),
-    async onInsert(e) {
-      const ids = await Promise.all(
-        e.items.filter(isTextDropItem).map((item) => item.getText(dragType)),
-      );
-      applyColumnMove(list, ids, columnId, onColumnChange);
-      if (e.target.dropPosition === "before") {
-        list.moveBefore(e.target.key, ids);
-      } else if (e.target.dropPosition === "after") {
-        list.moveAfter(e.target.key, ids);
-      }
-    },
     async onRootDrop(e) {
       const ids = await Promise.all(
         e.items.filter(isTextDropItem).map((item) => item.getText(dragType)),
       );
       applyColumnMove(list, ids, columnId, onColumnChange);
-    },
-    onReorder(e) {
-      if (e.target.dropPosition === "before") {
-        list.moveBefore(e.target.key, e.keys);
-      } else if (e.target.dropPosition === "after") {
-        list.moveAfter(e.target.key, e.keys);
-      }
     },
   });
 

@@ -2,7 +2,7 @@
 
 import { PERSON_TYPE_ITEMS } from "@/constants/constants";
 import { IconClose } from "icons";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import Button from "st/components/Button";
 import Combobox from "st/components/Form/Combobox/Combobox";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
@@ -30,9 +30,9 @@ export function AddCustomerFormContent({
     },
   });
 
-  const provinceId = methods.watch("province")?.id;
+  const provinceId = useWatch({ control: methods.control, name: "province" })?.id;
 
-  const { mutate } = useApiMutation({
+  const { mutate, isPending } = useApiMutation({
     url: SendApi.createCustomer,
     onSuccess: () => {
       useUserStore.getState().markProgress("hasCustomer");
@@ -171,7 +171,7 @@ export function AddCustomerFormContent({
         <Button color="ghost" className="w-full" onPress={onCancel}>
           لغو و بازگشت
         </Button>
-        <Button className="w-full" type="submit">
+        <Button className="w-full" type="submit" isPending={isPending}>
           ثبت مشتری
         </Button>
       </div>

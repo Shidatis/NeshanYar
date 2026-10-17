@@ -66,6 +66,7 @@ const OpportunityDescriptionCard = ({ opportunity, className }: Props) => {
           label="توضیح کوتاه"
           Component={TextAreaInput}
           rows={4}
+          size="sm"
         />
       ),
     },
