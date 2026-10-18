@@ -2,6 +2,7 @@ import DashboardHeader from "@/modules/dashboard/main/DashboardHeader";
 import DashboardMobileBottomNav from "@/modules/dashboard/main/DashboardMobileBottomNav";
 import DashboardMobileToolbar from "@/modules/dashboard/main/DashboardMobileToolbar";
 import DashboardSidebar from "@/modules/dashboard/main/DashboardSidebar";
+import PwaInstallPrompt from "@/modules/pwa/PwaInstallPrompt";
 import { Metadata } from "next";
 import { PropsWithChildren } from "react";
 import { DashboardMainArea } from "st/components/DashboardChildLayer";
@@ -26,6 +27,7 @@ const layout = ({ children }: PropsWithChildren) => {
           <DashboardMobileBottomNav />
         </div>
       </div>
+      <PwaInstallPrompt />
     </AuthGuard>
   );
 };
