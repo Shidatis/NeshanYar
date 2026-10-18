@@ -221,7 +221,9 @@ export function useCreateSalesOpAction(
   return useApiMutation<unknown, CreateSalesOpActionBody>({
     url: id ? SendApi.salesOpActions(id) : "",
     method: "POST",
-    invalidateQueries: id ? [GetApi.salesOpActions.key(id)] : [],
+    invalidateQueries: id
+      ? [GetApi.salesOpActions.key(id), GetApi.dashboard.key]
+      : [],
     successMessage: "اقدام با موفقیت ثبت شد",
     onSuccess: () => {
       invalidateCustomerActions();
@@ -271,7 +273,9 @@ export function useDeleteSalesOpAction(
   return useApiMutation<unknown, undefined>({
     url: "",
     method: "DELETE",
-    invalidateQueries: id ? [GetApi.salesOpActions.key(id)] : [],
+    invalidateQueries: id
+      ? [GetApi.salesOpActions.key(id), GetApi.dashboard.key]
+      : [],
     successMessage: "اقدام حذف شد",
     onSuccess: () => {
       invalidateCustomerActions();

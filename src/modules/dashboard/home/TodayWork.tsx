@@ -6,32 +6,34 @@ import DashboardCard from "@/components/DashboardCard";
 import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
+import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { IconInfoCircle } from "icons";
 import Badge, { type IBadgeColor } from "st/components/Badge";
 import Button from "st/components/Button";
 import { resizeObserverPlugin } from "st/components/Slider/resizeObserverPlugin";
+import Spinner from "st/components/Spinner";
+import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useSidebarStore } from "st/store/sidebar";
 import { useUserProgress } from "st/store/user";
-import { cn } from "st/utils/utils";
+import { cn, toJalali } from "st/utils/utils";
+import type {
+  DashboardTaskBadge,
+  DashboardTaskRelatedType,
+  DashboardTodayTask,
+} from "./dashboard.types";
+import { useDashboard } from "./useDashboard";
 
 const AddSaleChanceModal = dynamic(() => import("@/components/modals/AddSaleChanceModal"), {
   ssr: false,
 });
-
-type ITodayWorkState = "first" | "completed" | "empty" | "hasData";
 
 const EMPTY_STATE_CONTENT = {
   first: {
     title: "کارهای امروز شما اینجا نمایش داده می‌شود",
     description:
       "برای شروع، اولین مشتری یا فرصت فروش خود را ثبت کنید تا کارهای مهم و پیگیری‌های شما به‌صورت خودکار در این بخش نمایش داده شوند.",
-  },
-  completed: {
-    title: "همه کارهای امروز انجام شد",
-    description:
-      "فعلاً اقدام ضروری‌ای برای امروز ندارید. کارهای جدید به‌محض نیاز در این بخش نمایش داده می‌شوند.",
   },
   empty: {
     title: "هنوز کاری برای امروز ندارید",
@@ -40,62 +42,35 @@ const EMPTY_STATE_CONTENT = {
   },
 } as const;
 
-interface ITaskItem {
-  badge: string;
-  badgeColor: IBadgeColor;
-  title: string;
-  date: string;
-  secondaryAction: string;
-}
+const BADGE_COLORS: Record<DashboardTaskBadge, IBadgeColor> = {
+  high_priority: "error",
+  overdue: "warning",
+};
 
-const TASK_ITEMS: ITaskItem[] = [
+const RELATED_TYPES: Record<
+  DashboardTaskRelatedType,
   {
-    badge: "دارای تاخیر",
-    badgeColor: "warning",
-    title: "پیگیری تأخیر تولید تابلو سپهر",
-    date: "تاریخ اجرا: ۱۴۰۵/۰۶/۱۳",
-    secondaryAction: "مشاهده پروژه",
+    label: string;
+    title: (task: DashboardTodayTask) => string;
+    link: (task: DashboardTodayTask) => string;
+    followUpLink: (task: DashboardTodayTask) => string;
+  }
+> = {
+  sales_opportunity: {
+    label: "مشاهده فرصت فروش",
+    title: (task) => task.salesOpportunityTitle,
+    link: (task) => AllTab.opportunityDetail.link(task.salesOpportunityId),
+    followUpLink: (task) =>
+      AllTab.opportunityActionDetail.link(task.salesOpportunityId, task.id),
   },
-  {
-    badge: "دارای تاخیر",
-    badgeColor: "warning",
-    title: "پاسخ پیش‌فاکتور فروشگاه لوتوس",
-    date: "تاریخ اجرا: ۱۴۰۵/۰۶/۱۶",
-    secondaryAction: "مشاهده فرصت فروش",
-  },
-  {
-    badge: "اولویت بالا",
-    badgeColor: "error",
-    title: "ارسال فایل نهایی تابلو پارس‌نور",
-    date: "تاریخ اجرا: امروز ٬ ساعت: ۱۰:۳۰ صبح",
-    secondaryAction: "مشاهده پروژه",
-  },
-  {
-    badge: "اولویت بالا",
-    badgeColor: "error",
-    title: "تماس با شرکت آریا درباره پیش‌فاکتور",
-    date: "تاریخ اجرا: امروز ٬ ساعت: ۱۰:۳۰ صبح",
-    secondaryAction: "مشاهده فرصت فروش",
-  },
-  {
-    badge: "اولویت بالا",
-    badgeColor: "error",
-    title: "ارسال فایل نهایی تابلو پارس‌نور",
-    date: "تاریخ اجرا: امروز ٬ ساعت: ۱۰:۳۰ صبح",
-    secondaryAction: "مشاهده پروژه",
-  },
-  {
-    badge: "اولویت بالا",
-    badgeColor: "error",
-    title: "تماس با شرکت آریا درباره پیش‌فاکتور",
-    date: "تاریخ اجرا: امروز ٬ ساعت: ۱۰:۳۰ صبح",
-    secondaryAction: "مشاهده فرصت فروش",
-  },
-];
+};
 
-interface ITodayWorkProps {
-  state?: ITodayWorkState;
-}
+const formatDueAt = ({ dueAt, badge }: DashboardTodayTask) => {
+  const { date, time } = toJalali(dueAt, true, true);
+  return badge === "overdue"
+    ? `تاریخ اجرا: ${date}`
+    : `تاریخ اجرا: امروز ٬ ساعت: ${time}`;
+};
 
 const InfoIcon = () => (
   <div className="rounded-12r border-border-brand bg-surface-brandSubtle p-8x flex size-[50px] shrink-0 items-center justify-center border border-dashed">
@@ -108,34 +83,47 @@ const InfoIcon = () => (
   </div>
 );
 
-const TaskCard = ({ item }: { item: ITaskItem }) => (
-  <div className="gap-12x rounded-12r border-border-subtle bg-surface-defaultWhite p-16x group flex w-full flex-col border md:min-w-0 md:flex-1">
-    <div className="flex h-7 w-full items-center justify-start">
-      <Badge variant="filled" color={item.badgeColor} size="sm">
-        {item.badge}
-      </Badge>
-    </div>
+const TaskCard = ({ task }: { task: DashboardTodayTask }) => {
+  const router = useRouter();
+  const related = RELATED_TYPES[task.relatedType];
 
-    <div className="gap-8x text-font-brand flex w-full flex-col text-start">
-      <p className="heading-b6">{item.title}</p>
-      <p className="body-base">{item.date}</p>
-    </div>
+  return (
+    <div className="gap-12x rounded-12r border-border-subtle bg-surface-defaultWhite p-16x group flex w-full flex-col border md:min-w-0 md:flex-1">
+      <div className="flex h-7 w-full items-center justify-start">
+        <Badge variant="filled" color={BADGE_COLORS[task.badge]} size="sm">
+          {task.badgeLabel}
+        </Badge>
+      </div>
 
-    <div className="gap-8x flex w-full items-center">
-      <Button size="md" className="px-16x shrink-0">
-        پیگیری
-      </Button>
-      <Button
-        size="md"
-        variant="outlined"
-        color="primary"
-        className="px-16x slow max-w-sm flex-1 shrink-0 group-hover:scale-102"
-      >
-        {item.secondaryAction}
-      </Button>
+      <div className="gap-8x text-font-brand flex w-full flex-col text-start">
+        <p className="heading-b6">{task.title}</p>
+        <p className="body-base text-font-neutral truncate">
+          {related.title(task)}
+        </p>
+        <p className="body-base">{formatDueAt(task)}</p>
+      </div>
+
+      <div className="gap-8x flex w-full items-center">
+        <Button
+          size="md"
+          className="px-16x shrink-0"
+          onPress={() => router.push(related.followUpLink(task))}
+        >
+          پیگیری
+        </Button>
+        <Button
+          size="md"
+          variant="outlined"
+          color="primary"
+          className="px-16x slow max-w-sm flex-1 shrink-0 group-hover:scale-102"
+          onPress={() => router.push(related.link(task))}
+        >
+          {related.label}
+        </Button>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const TASKS_PER_PAGE = 4;
 
@@ -148,7 +136,7 @@ const TaskPagesSlider = ({
   items,
   gridClassName,
 }: {
-  items: ITaskItem[];
+  items: DashboardTodayTask[];
   gridClassName: string;
 }) => {
   const pages = toPages(items);
@@ -167,11 +155,11 @@ const TaskPagesSlider = ({
       <div ref={sliderRef} className="keen-slider w-full">
         {pages.map((page) => (
           <div
-            key={page[0].title}
+            key={page[0].id}
             className={cn("keen-slider__slide", gridClassName)}
           >
-            {page.map((item) => (
-              <TaskCard key={item.title} item={item} />
+            {page.map((task) => (
+              <TaskCard key={task.id} task={task} />
             ))}
           </div>
         ))}
@@ -180,7 +168,7 @@ const TaskPagesSlider = ({
       <div className="gap-8x flex items-center">
         {pages.map((page, index) => (
           <button
-            key={page[0].title}
+            key={page[0].id}
             type="button"
             aria-label={`صفحه ${index + 1}`}
             aria-current={index === currentPage}
@@ -198,7 +186,8 @@ const TaskPagesSlider = ({
   );
 };
 
-const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
+const TodayWork = () => {
+  const router = useRouter();
   const isCollapsed = useSidebarStore((state) => state.collapsed);
   const customerRef = useModalRef();
   const customerTutorialRef = useModalRef();
@@ -206,30 +195,28 @@ const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
   const saleChanceTutorialRef = useModalRef();
   const { hasCustomer, hasSalesOpportunity } = useUserProgress();
   const [showAllTasks, setShowAllTasks] = useState(false);
+  const { todayTasks, isLoading } = useDashboard();
 
   const openAddCustomer = () =>
     (hasCustomer ? customerRef : customerTutorialRef).current.open();
   const openAddSaleChance = () =>
     (hasSalesOpportunity ? saleChanceRef : saleChanceTutorialRef).current.open();
-  const isHasData = state === "hasData";
-  const primaryLabel =
-    state === "first"
-      ? "ثبت مشتری"
-      : state === "completed"
-        ? "مشاهده پیگیری‌ها"
-        : "ثبت پیگیری";
-
-  const content = isHasData ? null : EMPTY_STATE_CONTENT[state];
+  const isFirst = !hasCustomer && !hasSalesOpportunity;
+  const content = EMPTY_STATE_CONTENT[isFirst ? "first" : "empty"];
 
   const renderActions = () => (
     <div className="gap-8x flex shrink-0 items-center">
       <Button
         className="px-16x"
-        onPress={state === "first" ? openAddCustomer : undefined}
+        onPress={
+          isFirst
+            ? openAddCustomer
+            : () => router.push(AllTab.Opportunity.link)
+        }
       >
-        {primaryLabel}
+        {isFirst ? "ثبت مشتری" : "ثبت پیگیری"}
       </Button>
-      {state === "first" && (
+      {isFirst && (
         <Button
           color="ghost"
           className="px-16x"
@@ -242,11 +229,11 @@ const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
     </div>
   );
 
-  if (isHasData) {
-    const hasMoreTasks = TASK_ITEMS.length > TASKS_PER_PAGE;
+  if (todayTasks.length > 0) {
+    const hasMoreTasks = todayTasks.length > TASKS_PER_PAGE;
     const mobileTasks = showAllTasks
-      ? TASK_ITEMS
-      : TASK_ITEMS.slice(0, TASKS_PER_PAGE);
+      ? todayTasks
+      : todayTasks.slice(0, TASKS_PER_PAGE);
     const gridClassName = cn(
       "gap-16x grid w-full",
       isCollapsed && "grid-cols-2 lg:grid-cols-4",
@@ -258,8 +245,8 @@ const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
         {/* Mobile: title outside, cards stacked (no outer card) */}
         <h5 className="heading-b5 text-font-default md:hidden">کارهای امروز</h5>
         <div className="gap-12x flex w-full flex-col md:hidden">
-          {mobileTasks.map((item) => (
-            <TaskCard key={item.title} item={item} />
+          {mobileTasks.map((task) => (
+            <TaskCard key={task.id} task={task} />
           ))}
         </div>
         {hasMoreTasks && !showAllTasks && (
@@ -278,11 +265,11 @@ const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
             کارهای امروز
           </h5>
           {hasMoreTasks ? (
-            <TaskPagesSlider items={TASK_ITEMS} gridClassName={gridClassName} />
+            <TaskPagesSlider items={todayTasks} gridClassName={gridClassName} />
           ) : (
             <div className={gridClassName}>
-              {TASK_ITEMS.map((item) => (
-                <TaskCard key={item.title} item={item} />
+              {todayTasks.map((task) => (
+                <TaskCard key={task.id} task={task} />
               ))}
             </div>
           )}
@@ -306,7 +293,11 @@ const TodayWork = ({ state = "first" }: ITodayWorkProps) => {
           کارهای امروز
         </h5>
 
-        {content && (
+        {isLoading ? (
+          <div className="py-32x flex justify-center">
+            <Spinner size={32} />
+          </div>
+        ) : (
           <>
             <div className="gap-24x hidden w-full items-center lg:flex">
               <InfoIcon />

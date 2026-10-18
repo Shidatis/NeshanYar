@@ -178,6 +178,10 @@ export const GetApi = {
     key: (customerId: string) =>
       [`/sales-opportunities/designs-by-customer`, customerId] as const,
   },
+  dashboard: {
+    url: "/dashboard",
+    key: ["/dashboard"],
+  },
   checklist: {
     url: (module: string) => `/checklists/${module}`,
     key: (module: string) => ["/checklists", module] as const
