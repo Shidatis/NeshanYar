@@ -45,7 +45,11 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
     label: "فروش",
     icon: IconTarget,
     kind: "sales",
-    matchPrefixes: ["/dashboard/opportunity"],
+    matchPrefixes: [
+      "/dashboard/opportunity",
+      "/dashboard/pricing",
+      "/dashboard/performa-invoices",
+    ],
   },
   {
     id: "dashboard",
@@ -73,8 +77,12 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
 
 const SALES_MENU_ITEMS = [
   { id: "opportunities", label: "فرصت‌های فروش", href: "/dashboard/opportunity" },
-  { id: "pricing", label: "قیمت‌گذاری", isDisabled: true },
-  { id: "proformas", label: "پیش‌فاکتورها", isDisabled: true },
+  { id: "pricing", label: "قیمت‌گذاری", href: "/dashboard/pricing" },
+  {
+    id: "proformas",
+    label: "پیش‌فاکتورها",
+    href: "/dashboard/performa-invoices",
+  },
 ];
 
 const WORKSPACE_MENU_ITEMS = ACCOUNT_MENU_ITEMS.filter((item) =>
