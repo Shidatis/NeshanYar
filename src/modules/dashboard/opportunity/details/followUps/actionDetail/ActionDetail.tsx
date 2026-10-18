@@ -173,14 +173,17 @@ const ActionDetail = () => {
           <Button
             color="ghost"
             size="sm"
-            iconLeft={<IconEye />}
+            iconLeft={<IconEye width={16} height={16} className="shrink-0" />}
             aria-label="مشاهده توضیحات"
             isDisabled={!rowData.description}
             onPress={() => openHistory(rowData)}
           >
             <span className="xl:hidden">مشاهده</span>
           </Button>
-          <span className="text-font-brand hidden min-w-0 truncate xl:inline" title={rowData.description || undefined}>
+          <span
+            className="text-font-brand hidden min-w-0 truncate xl:inline"
+            title={rowData.description || undefined}
+          >
             {rowData.description || "-"}
           </span>
         </div>
@@ -271,28 +274,6 @@ const ActionDetail = () => {
           value={formatDateTime(action.createdAt)}
         />
         <InfoField label="موعد پیگیری" value={formatDateTime(action.dueAt)} />
-      </div>
-    </InfoCard>
-  );
-
-  const lastFollowUpsCard = (
-    <InfoCard
-      title="آخرین پیگیری انجام شده"
-      footer={
-        <Button className="w-full" isDisabled>
-          انجام پیگیری جدید
-        </Button>
-      }
-    >
-      <div className="gap-16x flex flex-col">
-        {extras.lastFollowUps.map((item) => (
-          <div key={item.id} className="gap-4x flex flex-col">
-            <span className="body-base text-font-default">{item.title}</span>
-            <span className="body-base text-font-neutral">
-              تاریخ انجام: {toJalali(item.date)}
-            </span>
-          </div>
-        ))}
       </div>
     </InfoCard>
   );
@@ -431,7 +412,6 @@ const ActionDetail = () => {
 
       <div className="gap-16x flex flex-col xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] xl:items-start">
         <aside className="gap-16x grid grid-cols-1 md:grid-cols-2 xl:col-start-2 xl:grid-cols-1">
-          {lastFollowUpsCard}
           {customerCard}
           {saleOpCard}
           {paymentCard}

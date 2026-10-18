@@ -6,6 +6,8 @@ import DashboardCard from "@/components/DashboardCard";
 import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
+import FollowUpModal from "@/components/modals/FollowUpModal/FollowUpModal";
+import type { FollowUpPayload } from "@/components/modals/FollowUpModal/followUpModal.types";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { IconInfoCircle } from "icons";
@@ -53,15 +55,12 @@ const RELATED_TYPES: Record<
     label: string;
     title: (task: DashboardTodayTask) => string;
     link: (task: DashboardTodayTask) => string;
-    followUpLink: (task: DashboardTodayTask) => string;
   }
 > = {
   sales_opportunity: {
     label: "مشاهده فرصت فروش",
     title: (task) => task.salesOpportunityTitle,
     link: (task) => AllTab.opportunityDetail.link(task.salesOpportunityId),
-    followUpLink: (task) =>
-      AllTab.opportunityActionDetail.link(task.salesOpportunityId, task.id),
   },
 };
 
@@ -83,7 +82,15 @@ const InfoIcon = () => (
   </div>
 );
 
-const TaskCard = ({ task }: { task: DashboardTodayTask }) => {
+type OnFollowUp = (task: DashboardTodayTask) => void;
+
+const TaskCard = ({
+  task,
+  onFollowUp,
+}: {
+  task: DashboardTodayTask;
+  onFollowUp: OnFollowUp;
+}) => {
   const router = useRouter();
   const related = RELATED_TYPES[task.relatedType];
 
@@ -107,7 +114,7 @@ const TaskCard = ({ task }: { task: DashboardTodayTask }) => {
         <Button
           size="md"
           className="px-16x shrink-0"
-          onPress={() => router.push(related.followUpLink(task))}
+          onPress={() => onFollowUp(task)}
         >
           پیگیری
         </Button>
@@ -135,9 +142,11 @@ const toPages = <T,>(items: T[]) =>
 const TaskPagesSlider = ({
   items,
   gridClassName,
+  onFollowUp,
 }: {
   items: DashboardTodayTask[];
   gridClassName: string;
+  onFollowUp: OnFollowUp;
 }) => {
   const pages = toPages(items);
   const [currentPage, setCurrentPage] = useState(0);
@@ -159,7 +168,7 @@ const TaskPagesSlider = ({
             className={cn("keen-slider__slide", gridClassName)}
           >
             {page.map((task) => (
-              <TaskCard key={task.id} task={task} />
+              <TaskCard key={task.id} task={task} onFollowUp={onFollowUp} />
             ))}
           </div>
         ))}
@@ -193,6 +202,7 @@ const TodayWork = () => {
   const customerTutorialRef = useModalRef();
   const saleChanceRef = useModalRef();
   const saleChanceTutorialRef = useModalRef();
+  const followUpRef = useModalRef();
   const { hasCustomer, hasSalesOpportunity } = useUserProgress();
   const [showAllTasks, setShowAllTasks] = useState(false);
   const { todayTasks, isLoading } = useDashboard();
@@ -201,6 +211,13 @@ const TodayWork = () => {
     (hasCustomer ? customerRef : customerTutorialRef).current.open();
   const openAddSaleChance = () =>
     (hasSalesOpportunity ? saleChanceRef : saleChanceTutorialRef).current.open();
+  const openFollowUp = (task: DashboardTodayTask) =>
+    followUpRef.current.open({
+      actionTitle: task.title,
+      opportunityId: task.salesOpportunityId,
+      opportunityTitle: task.salesOpportunityTitle,
+      dueAt: task.dueAt,
+    } satisfies FollowUpPayload);
   const isFirst = !hasCustomer && !hasSalesOpportunity;
   const content = EMPTY_STATE_CONTENT[isFirst ? "first" : "empty"];
 
@@ -246,7 +263,7 @@ const TodayWork = () => {
         <h5 className="heading-b5 text-font-default md:hidden">کارهای امروز</h5>
         <div className="gap-12x flex w-full flex-col md:hidden">
           {mobileTasks.map((task) => (
-            <TaskCard key={task.id} task={task} />
+            <TaskCard key={task.id} task={task} onFollowUp={openFollowUp} />
           ))}
         </div>
         {hasMoreTasks && !showAllTasks && (
@@ -265,15 +282,21 @@ const TodayWork = () => {
             کارهای امروز
           </h5>
           {hasMoreTasks ? (
-            <TaskPagesSlider items={todayTasks} gridClassName={gridClassName} />
+            <TaskPagesSlider
+              items={todayTasks}
+              gridClassName={gridClassName}
+              onFollowUp={openFollowUp}
+            />
           ) : (
             <div className={gridClassName}>
               {todayTasks.map((task) => (
-                <TaskCard key={task.id} task={task} />
+                <TaskCard key={task.id} task={task} onFollowUp={openFollowUp} />
               ))}
             </div>
           )}
         </DashboardCard>
+
+        <FollowUpModal ref={followUpRef} />
       </div>
     );
   }

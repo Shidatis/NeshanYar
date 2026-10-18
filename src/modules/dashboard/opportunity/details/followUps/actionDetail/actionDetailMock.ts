@@ -11,16 +11,8 @@ export type ActionHistoryRow = {
   description?: string;
 };
 
-export type ActionLastFollowUp = {
-  id: string;
-  title: string;
-  /** Gregorian `YYYY-MM-DD` */
-  date: string;
-};
-
 export type ActionDetailExtras = {
   status: { label: string; color: IBadgeColor };
-  lastFollowUps: ActionLastFollowUp[];
   history: ActionHistoryRow[];
   payment: {
     advancePercent: number;
@@ -31,10 +23,6 @@ export type ActionDetailExtras = {
 
 export const MOCK_ACTION_DETAIL_EXTRAS: ActionDetailExtras = {
   status: { label: "در انتظار پاسخ", color: "warning" },
-  lastFollowUps: [
-    { id: "1", title: "ارسال نسخه نهایی پیش‌فاکتور", date: "2026-09-21" },
-    { id: "2", title: "تماس و پیگیری بعدی", date: "2026-10-22" },
-  ],
   history: [
     {
       id: "1",
