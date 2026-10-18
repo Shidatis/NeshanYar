@@ -23,6 +23,7 @@ const CATEGORY_LABEL: Record<NotificationCategory, string> = {
   customer: "مشتریان",
   loan: "وام‌ها",
   workspace: "میزکار",
+  action: "اقدام",
 };
 
 type FilterId = "all" | "unread" | NotificationCategory;

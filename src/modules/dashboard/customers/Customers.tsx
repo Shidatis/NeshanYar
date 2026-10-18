@@ -38,7 +38,7 @@ const Customers = () => {
 
   return (
     <>
-      <div className="gap-8x p-16x  bg-surface-defaultWhite sticky top-0 z-10 flex shadow sm:hidden">
+      <div className="gap-8x p-16x  bg-surface-defaultWhite sticky top-0 z-50 flex shadow sm:hidden">
         <Button onPress={openAddCustomer} className="w-full">
           افزودن مشتری جدید
         </Button>

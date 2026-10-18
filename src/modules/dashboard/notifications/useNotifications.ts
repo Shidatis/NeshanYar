@@ -5,7 +5,7 @@ import { GetApi, SendApi } from "st/constants/api";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 
 export type NotificationCategory =
-  "project" | "sales_opportunity" | "customer" | "loan" | "workspace";
+  "project" | "sales_opportunity" | "customer" | "loan" | "workspace" | "action";
 
 export type NotificationReadFilter = "all" | "read" | "unread";
 

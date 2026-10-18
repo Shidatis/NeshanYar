@@ -131,7 +131,7 @@ const UserManagement = ({
   };
 
   const confirmRemove = () => {
-    if (!memberToRemove) return;
+    if (!memberToRemove?.userId) return;
     remove.mutate(
       undefined,
       SendApi.removeWorkspaceMember(workspace.id, memberToRemove.userId),
@@ -144,7 +144,12 @@ const UserManagement = ({
       title: "نام کاربر",
       hasFullSize: true,
       render: ({ rowData }) => (
-        <span className="text-font-brand truncate" title={rowData.name || undefined}>{rowData.name || "—"}</span>
+        <div className="gap-8x flex min-w-0 items-center">
+          <span className="text-font-brand truncate" title={rowData.name || undefined}>{rowData.name || "—"}</span>
+          {rowData.status && rowData.status !== "accepted" && (
+            <MemberBadge row={rowData} />
+          )}
+        </div>
       ),
     },
     {
@@ -168,16 +173,21 @@ const UserManagement = ({
         <TableMenuAction
           ariaLabel="member-action"
           items={[
-            {
-              id: "edit",
-              label: "ویرایش کاربر",
-              onAction: () => openEditUser(rowData),
-            },
+            ...(rowData.userId
+              ? [
+                  {
+                    id: "edit",
+                    label: "ویرایش کاربر",
+                    onAction: () => openEditUser(rowData),
+                  },
+                ]
+              : []),
             {
               id: "remove",
               label: "حذف کاربر از میزکار",
               tone: "danger",
               icon: IconTrashBin,
+              isDisabled: !rowData.userId,
               onAction: () => askRemove(rowData),
             },
           ]}
@@ -197,15 +207,21 @@ const UserManagement = ({
     },
     footer: ({ rowData }) => (
       <div className="gap-8x flex flex-col">
+        {rowData.userId && (
+          <Button
+            color="ghost"
+            variant="outlined"
+            className="w-full"
+            onPress={() => openEditUser(rowData)}
+          >
+            ویرایش کاربر
+          </Button>
+        )}
         <Button
-          color="ghost"
-          variant="outlined"
           className="w-full"
-          onPress={() => openEditUser(rowData)}
+          isDisabled={!rowData.userId}
+          onPress={() => askRemove(rowData)}
         >
-          ویرایش کاربر
-        </Button>
-        <Button className="w-full" onPress={() => askRemove(rowData)}>
           حذف کاربر از میز
         </Button>
       </div>

@@ -1,7 +1,10 @@
 "use client";
 
+import EmptyCard from "@/components/EmptyCard";
 import PhoneLink from "@/components/PhoneLink";
 import ModalHeader from "@/components/modals/ModalHeader";
+import FollowUpModal from "@/components/modals/FollowUpModal/FollowUpModal";
+import type { FollowUpPayload } from "@/components/modals/FollowUpModal/followUpModal.types";
 import { getFollowUpType } from "@/components/modals/AddFollowUpModal/followUp.constants";
 import {
   useSalesOpAction,
@@ -10,8 +13,8 @@ import {
 import {
   IconArrowLeft,
   IconBillList,
-  IconChatLine,
   IconEye,
+  IconNotebook,
   IconTarget,
   IconUser,
 } from "icons";
@@ -24,9 +27,12 @@ import { ResponsiveModal } from "st/components/Modal";
 import {
   Column,
   MobileCardConfig,
+  SortToggle,
   TableResponsiveOffline,
 } from "st/components/Table";
+import type { SortOption } from "st/components/Table/TableRelated/SortToggle";
 import { AllTab } from "st/constants/tabular";
+import { useModalRef } from "st/hooks/ModalRef";
 import { useSmartBack } from "st/hooks/useSmartBack";
 import { formatNumber } from "st/utils/parser";
 import { cn, toJalali } from "st/utils/utils";
@@ -75,6 +81,11 @@ const InfoCard = ({
   </div>
 );
 
+const SORT_LABELS: Partial<Record<SortOption, string>> = {
+  newest: "جدیدترین",
+  oldest: "قدیمی‌ترین",
+};
+
 const InfoRow = ({ label, value }: { label: string; value: ReactNode }) => (
   <div className="gap-8x flex items-center justify-between">
     <span className="body-base text-font-neutral">{label}</span>
@@ -101,6 +112,8 @@ const ActionDetail = () => {
 
   const [historyItem, setHistoryItem] = useState<ActionHistoryRow | null>(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [historySort, setHistorySort] = useState<SortOption>("newest");
+  const followUpRef = useModalRef();
 
   const openHistory = (row: ActionHistoryRow) => {
     setHistoryItem(row);
@@ -141,6 +154,19 @@ const ActionDetail = () => {
     opportunity?.journey.find((step) => step.stage === opportunity.stage)
       ?.label ?? opportunity?.stage;
   const notes = action.note ? [action.note] : [];
+  const history = extras.history.toSorted((a, b) =>
+    historySort === "newest"
+      ? b.date.localeCompare(a.date)
+      : a.date.localeCompare(b.date),
+  );
+
+  const openFollowUp = () =>
+    followUpRef.current.open({
+      actionTitle: action.title,
+      opportunityId: id,
+      opportunityTitle: opportunity?.title ?? "",
+      dueAt: action.dueAt,
+    } satisfies FollowUpPayload);
 
   const historyColumns: Column<ActionHistoryRow>[] = [
     {
@@ -173,14 +199,17 @@ const ActionDetail = () => {
           <Button
             color="ghost"
             size="sm"
-            iconLeft={<IconEye />}
+            iconLeft={<IconEye width={16} height={16} className="shrink-0" />}
             aria-label="مشاهده توضیحات"
             isDisabled={!rowData.description}
             onPress={() => openHistory(rowData)}
           >
             <span className="xl:hidden">مشاهده</span>
           </Button>
-          <span className="text-font-brand hidden min-w-0 truncate xl:inline" title={rowData.description || undefined}>
+          <span
+            className="text-font-brand hidden min-w-0 truncate xl:inline"
+            title={rowData.description || undefined}
+          >
             {rowData.description || "-"}
           </span>
         </div>
@@ -275,28 +304,6 @@ const ActionDetail = () => {
     </InfoCard>
   );
 
-  const lastFollowUpsCard = (
-    <InfoCard
-      title="آخرین پیگیری انجام شده"
-      footer={
-        <Button className="w-full" isDisabled>
-          انجام پیگیری جدید
-        </Button>
-      }
-    >
-      <div className="gap-16x flex flex-col">
-        {extras.lastFollowUps.map((item) => (
-          <div key={item.id} className="gap-4x flex flex-col">
-            <span className="body-base text-font-default">{item.title}</span>
-            <span className="body-base text-font-neutral">
-              تاریخ انجام: {toJalali(item.date)}
-            </span>
-          </div>
-        ))}
-      </div>
-    </InfoCard>
-  );
-
   const customerCard = (
     <InfoCard
       title="اطلاعات مشتری"
@@ -379,26 +386,38 @@ const ActionDetail = () => {
 
   const historySection = (
     <div className="gap-16x flex flex-col">
-      <h6 className="heading-b6 text-font-default">
-        لیست پیگیری‌های انجام شده
-      </h6>
-      <TableResponsiveOffline
-        columns={historyColumns}
-        data={extras.history}
-        rowKey="id"
-        mobile={historyMobile}
-        variant="primary"
-        emptyState={{
-          title: "هنوز پیگیری‌ای انجام نشده",
-          subtitle: "پیگیری‌های انجام‌شده برای این اقدام اینجا دیده می‌شوند.",
-        }}
-        className="min-w-0"
-      />
+      <div className="gap-8x flex items-center justify-between">
+        <h6 className="heading-b6 text-font-default">
+          لیست پیگیری‌های انجام شده
+        </h6>
+        <SortToggle
+          sort={historySort}
+          onChange={setHistorySort}
+          SortItems={["newest", "oldest"]}
+          SortLabels={SORT_LABELS}
+        />
+      </div>
+      {history.length ? (
+        <TableResponsiveOffline
+          columns={historyColumns}
+          data={history}
+          rowKey="id"
+          mobile={historyMobile}
+          variant="primary"
+          className="min-w-0"
+        />
+      ) : (
+        <EmptyCard
+          title="هنوز پیگیری‌ای انجام نشده است"
+          description="پیگیری‌های انجام‌شده برای مشتریان در این بخش نمایش داده می‌شوند تا بتوانید سوابق ارتباطات، نتایج پیگیری‌ها و روند پیشرفت هر فرصت فروش را بررسی کنید."
+          action={<Button onPress={openFollowUp}>انجام پیگیری</Button>}
+        />
+      )}
     </div>
   );
 
   const notesCard = (
-    <InfoCard title="یادداشت‌های اقدام" icon={<IconChatLine />}>
+    <InfoCard title="یادداشت‌های اقدام" icon={<IconNotebook />}>
       {notes.length ? (
         <div className="gap-8x flex flex-col">
           {notes.map((note, index) => (
@@ -414,16 +433,17 @@ const ActionDetail = () => {
           ))}
         </div>
       ) : (
-        <p className="body-base text-font-neutral">
-          یادداشتی برای این اقدام ثبت نشده است.
-        </p>
+        <EmptyCard
+          title="هنوز یادداشتی ثبت نشده است"
+          description="یادداشت‌های خود را ثبت کنید تا جزئیات مهم، نکات گفتگو و اطلاعات موردنیاز را همیشه در دسترس داشته باشید."
+        />
       )}
     </InfoCard>
   );
 
   return (
     <div className="gap-16x px-16x pt-16x mb-16x flex flex-col md:pt-0">
-      <div className="bg-surface-defaultWhite p-16x -mx-16x -mt-16x sticky top-0 z-10 shadow-sm sm:hidden">
+      <div className="bg-surface-defaultWhite p-16x -mx-16x -mt-16x sticky top-0 z-50 shadow-sm sm:hidden">
         {backButton}
       </div>
 
@@ -431,7 +451,6 @@ const ActionDetail = () => {
 
       <div className="gap-16x flex flex-col xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] xl:items-start">
         <aside className="gap-16x grid grid-cols-1 md:grid-cols-2 xl:col-start-2 xl:grid-cols-1">
-          {lastFollowUpsCard}
           {customerCard}
           {saleOpCard}
           {paymentCard}
@@ -469,6 +488,8 @@ const ActionDetail = () => {
           </div>
         </div>
       </ResponsiveModal>
+
+      <FollowUpModal ref={followUpRef} />
     </div>
   );
 };

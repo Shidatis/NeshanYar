@@ -153,4 +153,6 @@ export const DEFAULT_RTE_CONFIG = {
   editorClassName: "jodit-wysiwyg-custom",
   iframe: false,
   enter: "p",
+  sourceEditor: "area",
+  beautifyHTML: false,
 } as unknown as Partial<ConfigType>;

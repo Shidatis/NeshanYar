@@ -6,7 +6,7 @@ import Inline from "./DataStates/Inline";
 import Card from "./DataStates/Card";
 
 const emptyStateDefaultVariants = tv({
-  base: " rounded-16r p-32x flex flex-col gap-24x",
+  base: " rounded-16r p-24x flex flex-col gap-24x",
   variants: {
     appearance: {
       flat: "",

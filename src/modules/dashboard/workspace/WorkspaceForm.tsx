@@ -30,6 +30,7 @@ import {
 import { openUserManagement } from "./UserManagement";
 import {
   getRoleLabel,
+  INVITATION_STATUS_META,
   type CreateWorkspacePayload,
   type WorkspaceInvitePayload,
   type WorkspaceRef,
@@ -40,7 +41,7 @@ type FormValues = {
   name: string;
 };
 
-type UserChip = { id: string; label: string; onRemove: () => void };
+type UserChip = { id: string; label: string; onRemove?: () => void };
 
 const UserTags = ({ chips }: { chips: UserChip[] }) => (
   <TagGroup
@@ -48,7 +49,7 @@ const UserTags = ({ chips }: { chips: UserChip[] }) => (
     onRemove={(keys) =>
       chips
         .filter((chip) => keys.has(chip.id))
-        .forEach((chip) => chip.onRemove())
+        .forEach((chip) => chip.onRemove?.())
     }
   >
     <TagList className="gap-8x flex flex-wrap">
@@ -60,13 +61,15 @@ const UserTags = ({ chips }: { chips: UserChip[] }) => (
           className="bg-surface-brandSubtle border-border-brandSubtle text-font-brand gap-6x py-6x ps-12x pe-8x body-base focus-visible:ring-border-brand rounded-8r flex max-w-full cursor-default items-center border outline-none focus-visible:ring-2"
         >
           <span className="truncate" title={chip.label}>{chip.label}</span>
-          <AriaButton
-            slot="remove"
-            aria-label={`حذف ${chip.label}`}
-            className="text-font-brand hover:bg-surface-brandMuted p-2x flex shrink-0 cursor-pointer items-center justify-center rounded-full outline-none"
-          >
-            <IconClose />
-          </AriaButton>
+          {chip.onRemove && (
+            <AriaButton
+              slot="remove"
+              aria-label={`حذف ${chip.label}`}
+              className="text-font-brand hover:bg-surface-brandMuted p-2x flex shrink-0 cursor-pointer items-center justify-center rounded-full outline-none"
+            >
+              <IconClose />
+            </AriaButton>
+          )}
         </Tag>
       ))}
     </TagList>
@@ -233,8 +236,10 @@ const EditWorkspaceForm = ({
     defaultValues: { name: workspace.name },
   });
 
-  const visibleMembers = members.filter(
-    (member) => !removedIds.has(member.userId),
+  const visibleMembers = members.filter((member) =>
+    member.userId
+      ? !removedIds.has(member.userId)
+      : member.status === "pending",
   );
 
   const invalidate = () =>
@@ -311,10 +316,12 @@ const EditWorkspaceForm = ({
             validate={validators.required}
           />
           <UsersSection
-            chips={visibleMembers.map((member) => ({
-              id: member.id,
-              label: member.name || member.phone,
-              onRemove: () => removeMember(member.userId),
+            chips={visibleMembers.map(({ id, name, phone, userId }) => ({
+              id,
+              label: userId
+                ? name || phone
+                : `${name || phone} (${INVITATION_STATUS_META.pending.label})`,
+              onRemove: userId ? () => removeMember(userId) : undefined,
             }))}
             onManageUsers={() => openUserManagement(workspace)}
             onAddUser={() =>

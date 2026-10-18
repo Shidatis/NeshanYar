@@ -44,9 +44,9 @@ export function useWorkspaceMembers(workspaceId: string) {
 
   const members = useMemo(
     () =>
-      unwrapArray<WorkspaceMember>(query.data, ["members", "items"])
-        .map(normalizeMember)
-        .filter((member) => !!member.id),
+      unwrapArray<WorkspaceMember>(query.data, ["members", "items"]).map(
+        normalizeMember,
+      ),
     [query.data],
   );
 

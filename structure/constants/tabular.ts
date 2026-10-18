@@ -64,6 +64,13 @@ export const AllTab = {
     label: "مشاهده پیش‌فاکتور",
     link: (id: string | number) => `/dashboard/performa-invoices/${id}`,
   },
+  communication: {
+    label: "ارتباط",
+  },
+  smsPanel: {
+    label: "پنل پیامکی",
+    link: "/dashboard/sms-panel",
+  },
 } satisfies ITab;
 
 export type TabKey = keyof typeof AllTab extends never

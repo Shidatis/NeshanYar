@@ -1,4 +1,5 @@
 import {
+  IconCallChatRounded,
   IconHome,
   // IconInfoCircle,
   // IconSettings,
@@ -30,6 +31,11 @@ export const UserNavConfig: NavItemConfig[] = [
     key: "registerOrder",
     icon: IconTarget,
     children: ["Opportunity","pricing", "performaInvoices"],
+  },
+  {
+    key: "communication",
+    icon: IconCallChatRounded,
+    children: ["smsPanel"],
   },
   // {
   //   key: "settings",
