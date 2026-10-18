@@ -4,7 +4,8 @@ import Button from "st/components/Button";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
-import { OptionRow, ResultIconBox } from "../FollowUpModalParts";
+import { ResultIconBox } from "@/components/ResultMessage";
+import { OptionRow } from "../FollowUpModalParts";
 
 type ConversationForm = { text: string };
 

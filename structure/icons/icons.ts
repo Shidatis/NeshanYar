@@ -15,6 +15,7 @@ export { default as IconBillList } from './src/BillList';
 export { default as IconBox } from './src/Box';
 export { default as IconBusinessDeal1 } from './src/BusinessDeal1';
 export { default as IconCalendar } from './src/Calendar';
+export { default as IconCallChatRounded } from './src/CallChatRounded';
 export { default as IconChatLine } from './src/ChatLine';
 export { default as IconCheck } from './src/Check';
 export { default as IconCheckSquare } from './src/CheckSquare';

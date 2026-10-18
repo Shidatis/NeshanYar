@@ -1,5 +1,5 @@
 import { IconCheck } from "icons";
-import { ResultMessage } from "../FollowUpModalParts";
+import { ResultMessage } from "@/components/ResultMessage";
 import { SEND_CHANNEL_LABELS } from "../followUpModal.constants";
 import type { ProformaSendChannel } from "../followUpModal.types";
 

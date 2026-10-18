@@ -1,6 +1,6 @@
 import type { SalesOpStage } from "@/modules/dashboard/opportunity/opportunity.types";
 import { IconArrowLeft, IconConfetti, IconLightbulb, IconSmile } from "icons";
-import { ResultMessage } from "../FollowUpModalParts";
+import { ResultMessage } from "@/components/ResultMessage";
 import {
   CONGRATS,
   PROJECT_STAGE_LABEL,

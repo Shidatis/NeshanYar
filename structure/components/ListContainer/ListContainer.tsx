@@ -18,6 +18,7 @@ const ListContainer = ({
   params: InitParams,
   defaultFilters = {},
   needParamsForFetch,
+  enabled = true,
   children,
   hasPagination = true,
   defaultSortBy,
@@ -77,7 +78,7 @@ const ListContainer = ({
     queryKey,
     params,
     queryOptions: {
-      enabled: canFetch,
+      enabled: enabled && canFetch,
       initialData: isInitialRequest ? initialData : undefined,
       ...(isInitialRequest && initialData ? { staleTime: 60_000 } : {}),
     },

@@ -159,35 +159,3 @@ export const StepFooter = ({
     {children}
   </div>
 );
-
-export const ResultIconBox = ({ children }: { children: ReactNode }) => (
-  <div className="rounded-12r border-border-success bg-surface-successSubtle text-font-success flex size-12 shrink-0 items-center justify-center border">
-    {children}
-  </div>
-);
-
-/** Final message screen (success / congrats) with a close button */
-export const ResultMessage = ({
-  icon,
-  title,
-  children,
-  onClose,
-}: {
-  icon: ReactNode;
-  title: string;
-  children: ReactNode;
-  onClose: () => void;
-}) => (
-  <div className="gap-24x flex flex-col">
-    <div className="gap-12x flex flex-col items-center text-center">
-      <ResultIconBox>{icon}</ResultIconBox>
-      <h6 className="heading-b6 text-font-default">{title}</h6>
-      {children}
-    </div>
-    <div className="border-border-subtle pt-12x border-t border-dashed">
-      <Button color="ghost" className="w-full" onPress={onClose}>
-        بستن
-      </Button>
-    </div>
-  </div>
-);

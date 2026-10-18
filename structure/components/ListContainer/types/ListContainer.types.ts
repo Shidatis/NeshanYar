@@ -38,6 +38,7 @@ export interface IListContainerProps extends PropsWithChildren {
   params?: QueryParams;
   defaultFilters?: QueryParams;
   needParamsForFetch?: string[];
+  enabled?: boolean;
   hasPagination?: boolean;
   defaultSortBy?: string;
   /** e.g. `"f_"` → `?f_status=open` maps to filter `status` */

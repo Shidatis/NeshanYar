@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyCard from "@/components/EmptyCard";
 import PhoneLink from "@/components/PhoneLink";
 import ModalHeader from "@/components/modals/ModalHeader";
 import FollowUpModal from "@/components/modals/FollowUpModal/FollowUpModal";
@@ -13,7 +14,6 @@ import {
   IconArrowLeft,
   IconBillList,
   IconEye,
-  IconHand,
   IconNotebook,
   IconTarget,
   IconUser,
@@ -78,27 +78,6 @@ const InfoCard = ({
         {footer}
       </div>
     ) : null}
-  </div>
-);
-
-const EmptyCard = ({
-  title,
-  description,
-  action,
-}: {
-  title: string;
-  description: string;
-  action?: ReactNode;
-}) => (
-  <div className="border-border-subtle bg-surface-defaultWhite rounded-12r p-24x gap-16x flex flex-col items-center border text-center">
-    <div className="rounded-8r bg-surface-brandSubtle text-font-brand flex size-10 shrink-0 items-center justify-center">
-      <IconHand />
-    </div>
-    <div className="gap-8x flex max-w-[440px] flex-col">
-      <p className="heading-b6 text-font-default">{title}</p>
-      <p className="body-base text-font-neutral">{description}</p>
-    </div>
-    {action}
   </div>
 );
 
