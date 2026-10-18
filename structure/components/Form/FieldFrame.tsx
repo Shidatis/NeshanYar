@@ -18,7 +18,7 @@ const InputStyle = tv({
       success:
         "border-success-500 text-font-success hover:border-success-700",
       withValue:
-        "border-border-strong focus-within:border-border-brandSubtle text-font-brand focus-within:text-font-brand focus-within:z-[9999]",
+        "border-border-strong focus-within:border-border-brandSubtle text-font-brand focus-within:text-font-brand",
     },
     size: {
       sm: "h-11",

@@ -423,7 +423,7 @@ const ActionDetail = () => {
 
   return (
     <div className="gap-16x px-16x pt-16x mb-16x flex flex-col md:pt-0">
-      <div className="bg-surface-defaultWhite p-16x -mx-16x -mt-16x sticky top-0 z-10 shadow-sm sm:hidden">
+      <div className="bg-surface-defaultWhite p-16x -mx-16x -mt-16x sticky top-0 z-50 shadow-sm sm:hidden">
         {backButton}
       </div>
 

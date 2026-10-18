@@ -85,7 +85,7 @@ const PerformaInvoiceForm = () => {
         onSubmit={handleSubmit}
         className="gap-16x px-16x mt-16x grid grid-cols-1 sm:grid-cols-2 md:mt-0"
       >
-        <div className="bg-surface-defaultWhite p-16x -mx-16x -mt-16x sticky top-0 z-10 shadow-sm sm:hidden">
+        <div className="bg-surface-defaultWhite p-16x -mx-16x -mt-16x sticky top-0 z-50 shadow-sm sm:hidden">
           <Button type="submit" className="w-full">
             افزودن پیش‌فاکتور
           </Button>
