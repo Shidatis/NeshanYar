@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import RField from "st/components/Form/RField";
@@ -32,30 +31,15 @@ const EdgeModule = ({
   punches,
   requiresSecondColor,
 }: EdgeModuleProps) => {
-  const {
-    control,
-    getValues,
-    setValue,
-    clearErrors,
-  } = useFormContext<PricingFormValues>();
+  const { control, getValues, setValue, clearErrors } =
+    useFormContext<PricingFormValues>();
 
-  // -----------------------------------------
   // قوانین دسته
-  // -----------------------------------------
-
   const rule = getMaterialCategoryRule(category);
+  const canEdgePunch = rule?.canEdgePunch !== false && punches.length > 0;
+  const showEdgeThickness = rule?.showEdgeThickness === true;
 
-  const canEdgePunch =
-    rule?.canEdgePunch !== false &&
-    punches.length > 0;
-
-  const showEdgeThickness =
-    rule?.showEdgeThickness === true;
-
-  // -----------------------------------------
   // مقادیر انتخاب‌شده
-  // -----------------------------------------
-
   const brandName = useWatch({
     control,
     name: "modules.edge.brandName",
@@ -91,10 +75,78 @@ const EdgeModule = ({
     name: "modules.edge.punchId",
   });
 
-  // -----------------------------------------
-  // دریافت گزینه‌های لبه از API
-  // -----------------------------------------
+  // تغییر برند: پاک‌سازی رنگ اول، رنگ دوم و ضخامت
+  // مقدار اولیه فقط ثبت می‌شود و باعث پاک‌سازی فرم نمی‌شود.
+  const previousBrand = useRef<string | null | undefined>(undefined);
 
+  useEffect(() => {
+    const currentBrand = brandName ?? null;
+
+    if (previousBrand.current === undefined) {
+      previousBrand.current = currentBrand;
+      return;
+    }
+
+    if (previousBrand.current === currentBrand) return;
+    previousBrand.current = currentBrand;
+
+    const dependentFields = [
+      "modules.edge.edgeColor",
+      "modules.edge.secondEdgeColor",
+      "modules.edge.edgeThickness",
+      "modules.edge.edgeSize",
+    ] as const;
+
+    for (const path of dependentFields) {
+      if (getValues(path) != null) {
+        setValue(path, null, {
+          shouldDirty: true,
+          shouldValidate: false,
+        });
+      }
+    }
+
+    clearErrors([...dependentFields]);
+  }, [brandName, getValues, setValue, clearErrors]);
+
+  // تغییر رنگ اول یا دوم: فقط ضخامت لبه پاک شود.
+  // در اولین رندر، مقدارهای موجود حفظ می‌شوند.
+  const previousColors = useRef<{
+    edgeColor: string | null;
+    secondEdgeColor: string | null;
+  } | null>(null);
+
+  useEffect(() => {
+    const currentColors = {
+      edgeColor: edgeColor ?? null,
+      secondEdgeColor: requiresSecondColor ? secondEdgeColor ?? null : null,
+    };
+
+    const previous = previousColors.current;
+    previousColors.current = currentColors;
+    if (!previous) return;
+
+    if (
+      previous.edgeColor === currentColors.edgeColor &&
+      previous.secondEdgeColor === currentColors.secondEdgeColor
+    ) return;
+
+    const dependentFields = [
+      "modules.edge.edgeThickness",
+      "modules.edge.edgeSize",
+    ] as const;
+    for (const path of dependentFields) {
+      if (getValues(path) != null) {
+        setValue(path, null, {
+          shouldDirty: true,
+          shouldValidate: false,
+        });
+      }
+    }
+    clearErrors(dependentFields);
+  }, [edgeColor, secondEdgeColor, requiresSecondColor, getValues, setValue, clearErrors]);
+
+  // دریافت گزینه‌های لبه از API
   const {
     data: edgeOptionsResponse,
     isFetching: isEdgeOptionsFetching,
@@ -102,86 +154,50 @@ const EdgeModule = ({
     category,
     brandName,
     edgeColor,
-    edgeColor2: requiresSecondColor
-      ? secondEdgeColor
-      : null,
+    edgeColor2: requiresSecondColor ? secondEdgeColor : null,
     edgeThickness:
-      showEdgeThickness && edgeThickness
-        ? Number(edgeThickness)
-        : null,
-    edgeSize: edgeSize
-      ? Number(edgeSize)
-      : null,
+      showEdgeThickness && edgeThickness ? Number(edgeThickness) : null,
+    edgeSize: edgeSize ? Number(edgeSize) : null,
   });
 
   const options = edgeOptionsResponse?.data;
-
   const brandNames = options?.brandNames ?? [];
   const edgeColors = options?.edgeColors ?? [];
   const edgeColors2 = options?.edgeColors2 ?? [];
-  const edgeThicknesses =
-    options?.edgeThicknesses ?? [];
+  const edgeThicknesses = options?.edgeThicknesses ?? [];
   const edgeSizes = options?.edgeSizes ?? [];
 
-  // -----------------------------------------
   // پاک‌سازی رنگ دوم در صورت عدم نیاز
-  // -----------------------------------------
-
   useEffect(() => {
     if (requiresSecondColor) return;
 
-    const path =
-      "modules.edge.secondEdgeColor" as const;
-
+    const path = "modules.edge.secondEdgeColor" as const;
     if (getValues(path) != null) {
       setValue(path, null, {
         shouldValidate: false,
         shouldDirty: false,
       });
     }
-
     clearErrors(path);
-  }, [
-    requiresSecondColor,
-    getValues,
-    setValue,
-    clearErrors,
-  ]);
+  }, [requiresSecondColor, getValues, setValue, clearErrors]);
 
-  // -----------------------------------------
   // پاک‌سازی ضخامت در دسته‌های غیرمجاز
-  // -----------------------------------------
-
   useEffect(() => {
     if (showEdgeThickness) return;
 
-    const path =
-      "modules.edge.edgeThickness" as const;
-
+    const path = "modules.edge.edgeThickness" as const;
     if (getValues(path) != null) {
       setValue(path, null, {
         shouldDirty: false,
         shouldValidate: false,
       });
     }
-
     clearErrors(path);
-  }, [
-    showEdgeThickness,
-    getValues,
-    setValue,
-    clearErrors,
-  ]);
+  }, [showEdgeThickness, getValues, setValue, clearErrors]);
 
-  // -----------------------------------------
   // بررسی اعتبار گزینه‌های انتخاب‌شده
-  // -----------------------------------------
-
   useEffect(() => {
-    // تا دریافت پاسخ معتبر، چیزی پاک نشود
-    if (!options || isEdgeOptionsFetching) {
-      return;
-    }
+    if (!options || isEdgeOptionsFetching) return;
 
     const validateSelection = (
       field:
@@ -193,59 +209,30 @@ const EdgeModule = ({
       availableValues: (string | number)[]
     ) => {
       const path = `modules.edge.${field}` as const;
-
       const currentValue = getValues(path);
-
-      if (
-        currentValue == null ||
-        currentValue === ""
-      ) {
-        return;
-      }
+      if (currentValue == null || currentValue === "") return;
 
       const isValid = availableValues.some(
-        (value) =>
-          String(value) === String(currentValue)
+        (value) => String(value) === String(currentValue)
       );
-
       if (!isValid) {
         setValue(path, null, {
           shouldDirty: true,
           shouldValidate: false,
         });
-
         clearErrors(path);
       }
     };
 
-    validateSelection(
-      "brandName",
-      options.brandNames
-    );
-
-    validateSelection(
-      "edgeColor",
-      options.edgeColors
-    );
-
+    validateSelection("brandName", options.brandNames);
+    validateSelection("edgeColor", options.edgeColors);
     if (requiresSecondColor) {
-      validateSelection(
-        "secondEdgeColor",
-        options.edgeColors2
-      );
+      validateSelection("secondEdgeColor", options.edgeColors2);
     }
-
     if (showEdgeThickness) {
-      validateSelection(
-        "edgeThickness",
-        options.edgeThicknesses
-      );
+      validateSelection("edgeThickness", options.edgeThicknesses);
     }
-
-    validateSelection(
-      "edgeSize",
-      options.edgeSizes
-    );
+    validateSelection("edgeSize", options.edgeSizes);
   }, [
     options,
     isEdgeOptionsFetching,
@@ -256,18 +243,11 @@ const EdgeModule = ({
     clearErrors,
   ]);
 
-  // -----------------------------------------
   // مدیریت پانچ لبه
-  // -----------------------------------------
-
   useEffect(() => {
-    const enablePath =
-      "modules.edge.enablePunch" as const;
+    const enablePath = "modules.edge.enablePunch" as const;
+    const punchPath = "modules.edge.punchId" as const;
 
-    const punchPath =
-      "modules.edge.punchId" as const;
-
-    // پانچ لبه برای این دسته مجاز نیست
     if (!canEdgePunch) {
       if (getValues(enablePath)) {
         setValue(enablePath, false, {
@@ -275,19 +255,16 @@ const EdgeModule = ({
           shouldDirty: false,
         });
       }
-
       if (getValues(punchPath) != null) {
         setValue(punchPath, null, {
           shouldValidate: false,
           shouldDirty: false,
         });
       }
-
       clearErrors(punchPath);
       return;
     }
 
-    // کاربر پانچ را غیرفعال کرده
     if (!enablePunch) {
       if (getValues(punchPath) != null) {
         setValue(punchPath, null, {
@@ -295,27 +272,17 @@ const EdgeModule = ({
           shouldDirty: false,
         });
       }
-
       clearErrors(punchPath);
       return;
     }
 
-    // بررسی معتبر بودن پانچ انتخاب‌شده
     const isValid = punches.some(
-      (item) =>
-        String(item.id) === String(punchId)
+      (item) => String(item.id) === String(punchId)
     );
-
     if (isValid) return;
 
-    // انتخاب پانچ پیش‌فرض
-    const defaultPunch = punches.find(
-      (item) => item.isDefault
-    );
-
-    const nextPunchId = defaultPunch
-      ? String(defaultPunch.id)
-      : null;
+    const defaultPunch = punches.find((item) => item.isDefault);
+    const nextPunchId = defaultPunch ? String(defaultPunch.id) : null;
 
     if (punchId !== nextPunchId) {
       setValue(punchPath, nextPunchId, {
@@ -333,24 +300,14 @@ const EdgeModule = ({
     clearErrors,
   ]);
 
-  // -----------------------------------------
-  // گزینه‌های پانچ
-  // -----------------------------------------
-
   const punchItems = punches.map((item) => ({
     id: String(item.id),
-    label:
-      `${item.edgePunchTitle} - ${item.edgePunchModel}`,
+    label: `${item.edgePunchTitle} - ${item.edgePunchModel}`,
   }));
-
-  // -----------------------------------------
-  // Render
-  // -----------------------------------------
 
   return (
     <div className="flex flex-col gap-16x">
       <div className="grid grid-cols-1 gap-16x md:grid-cols-2">
-
         {/* برند لبه */}
         <RField
           name="modules.edge.brandName"
@@ -362,20 +319,18 @@ const EdgeModule = ({
           size="sm"
         />
 
-        {/* رنگ اول لبه */}
-        <RField
-          name="modules.edge.edgeColor"
-          label={
-            requiresSecondColor
-              ? "رنگ اول لبه"
-              : "رنگ لبه"
-          }
-          Component={ComboboxById}
-          items={toItems(edgeColors)}
-          validate={validators.required}
-          portal
-          size="sm"
-        />
+        {/* رنگ اول لبه: برای دسته‌های آهن نمایش داده نمی‌شود */}
+        {!category.includes("Iron") && (
+          <RField
+            name="modules.edge.edgeColor"
+            label={requiresSecondColor ? "رنگ اول لبه" : "رنگ لبه"}
+            Component={ComboboxById}
+            items={toItems(edgeColors)}
+            validate={validators.required}
+            portal
+            size="sm"
+          />
+        )}
 
         {/* رنگ دوم لبه */}
         {requiresSecondColor && (
@@ -414,19 +369,16 @@ const EdgeModule = ({
           portal
           size="sm"
         />
-
       </div>
 
       {/* فعال‌سازی پانچ لبه */}
       {canEdgePunch && (
         <div className="flex flex-col gap-8x">
-
           <RField
             name="modules.edge.enablePunch"
             label="آیا نیاز به پانچ لبه دارید؟"
             Component={Checkbox}
           />
-
           {enablePunch && (
             <RField
               name="modules.edge.punchId"
@@ -437,7 +389,6 @@ const EdgeModule = ({
               portal
             />
           )}
-
         </div>
       )}
     </div>

@@ -71,7 +71,6 @@ const MaterialLayerFields = ({
   const layerLabel = isLayer2
   ? "لایه دوم"
   : "لایه اول";
-  
   // -----------------------------------------
   // قوانین دسته
   // -----------------------------------------
@@ -98,7 +97,9 @@ const MaterialLayerFields = ({
       
       const brandName =
       selection?.brandName ?? null;
-      
+      const materialColor = 
+      selection?.materialColor ?? null;
+
       const enablePunch = useWatch({
         control,
         name: enablePunchPath,
@@ -239,6 +240,7 @@ const MaterialLayerFields = ({
       layer,
       layerMode,
       materialName: materialName ?? undefined,
+      brandName: brandName ?? undefined,
     },
     showColor
   );
@@ -254,10 +256,12 @@ const MaterialLayerFields = ({
       layerMode,
       materialName: materialName ?? undefined,
       brandName: brandName ?? undefined,
+      materialColor: materialColor ?? undefined,
     },
     showThickness &&
       !!materialName &&
-      !!brandName
+      !!brandName &&
+      (!!materialColor || materialName === "آهن")
   );
 
   // -----------------------------------------
@@ -287,18 +291,20 @@ const MaterialLayerFields = ({
   const previous = useRef<{
     materialName: string | null;
     brandName: string | null;
+    materialColor: string | null;
   } | null>(null);
 
   useEffect(() => {
     const current = {
       materialName,
       brandName,
+      materialColor,
     };
 
     const prev = previous.current;
     previous.current = current;
 
-    // اولین رندر
+    // در اولین رندر چیزی پاک نشود
     if (!prev) return;
 
     const clear = (
@@ -307,13 +313,17 @@ const MaterialLayerFields = ({
         | "materialColor"
         | "materialThickness"
     ) => {
-      setValue(`${fieldName}.${field}`, null, {
-        shouldDirty: true,
-        shouldValidate: false,
-      });
+      const path = `${fieldName}.${field}` as const;
+
+      if (getValues(path) != null) {
+        setValue(path, null, {
+          shouldDirty: true,
+          shouldValidate: false,
+        });
+      }
     };
 
-    // تغییر جنس
+    // تغییر جنس متریال
     if (prev.materialName !== materialName) {
       clear("brandName");
       clear("materialColor");
@@ -322,14 +332,23 @@ const MaterialLayerFields = ({
 
     // تغییر برند
     else if (prev.brandName !== brandName) {
+      clear("materialColor");
+      clear("materialThickness");
+    }
+
+    // تغییر رنگ
+    else if (prev.materialColor !== materialColor) {
       clear("materialThickness");
     }
   }, [
     materialName,
     brandName,
+    materialColor,
     fieldName,
+    getValues,
     setValue,
   ]);
+
 
   // -----------------------------------------
   // مدیریت پانچ هر لایه
@@ -417,6 +436,8 @@ const MaterialLayerFields = ({
   const isMetal =
     materialName === "آهن" ||
     materialName === "استیل";
+  
+  const isKhash = selection?.materialColor?.includes("خش");
 
   return (
     <div className="flex flex-col gap-24x">
@@ -483,7 +504,17 @@ const MaterialLayerFields = ({
         )}
 
       </div>
-
+      {/*حالت خش*/}
+      {isKhash && (
+        <div className="flex flex-col gap-24x">
+          <RField
+            name={`${layerPath}.khash`}
+            label={`جهت خش‌ها یکپارچه باشد`}
+            Component={Checkbox}
+            size="sm"
+          />
+        </div>
+      )}
       {/* پانچ مستقل هر لایه */}
       {canMaterialPunch && (
         <div className="flex flex-col gap-24x">

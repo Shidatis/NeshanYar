@@ -65,7 +65,6 @@ const BuildDetailsContent = ({
 
   const materialRule = getMaterialCategoryRule(category);
 
-  console.log(currentConfig);
 
 
   return (
