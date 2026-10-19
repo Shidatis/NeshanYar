@@ -30,7 +30,7 @@ const Sidebar = ({
   return (
     <aside
       className={cn(
-        "hidden h-full shrink-0 flex-col overflow-hidden border-e border-border-subtle bg-surface-defaultWhite transition-[width] duration-300 ease-in-out md:flex sticky top-0",
+        "hidden h-full shrink-0 flex-col overflow-hidden border-e border-border-subtle bg-linear-to-b from-surface-defaultWhite from-40% to-surface-brandSubtle transition-[width] duration-300 ease-in-out motion-reduce:transition-none md:flex sticky top-0",
         collapsed ? "w-20" : "w-56 lg:w-68",
         className,
       )}
@@ -47,7 +47,7 @@ const Sidebar = ({
           <h2 className="heading-b4 lg:heading-b2 shrink-0">لوگو</h2>
           <div
             className={cn(
-              "gap-2x flex flex-col overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ease-in-out",
+              "gap-2x flex flex-col overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ease-in-out motion-reduce:transition-none",
               collapsed
                 ? "max-w-0 opacity-0"
                 : "max-w-32 opacity-100 lg:max-w-48",

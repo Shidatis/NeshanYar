@@ -1,21 +1,19 @@
 "use client";
 
 import EmptyCard from "@/components/EmptyCard";
+import ListFiltersToolbar, {
+  createListFilter,
+} from "@/components/ListFiltersToolbar";
 import TableMenuAction from "@/components/TableMenuAction";
 import { IconTrashBin } from "icons";
 import type { ReactNode } from "react";
 import Button from "st/components/Button";
-import type { ComboOption } from "st/components/Form/Combobox/Combobox";
-import FilterDropDown from "st/components/Form/Combobox/components/FilterDropDown";
 import { ListContainer, useListContainer } from "st/components/ListContainer";
 import {
-  SearchBar,
-  SortToggle,
   TableResponsive,
   type Column,
   type MobileCardConfig,
 } from "st/components/Table";
-import type { SortOption } from "st/components/Table/TableRelated/SortToggle";
 import { useModalRef } from "st/hooks/ModalRef";
 import { formatNumber } from "st/utils/parser";
 import SmsCampaignDetailsModal from "./SmsCampaignDetailsModal";
@@ -29,20 +27,14 @@ import {
   type SmsCampaignsResponse,
 } from "./smsCampaign.types";
 
-const ALL_STATUSES = "all";
-
-const STATUS_FILTER_ITEMS: ComboOption[] = [
-  { id: ALL_STATUSES, label: "وضعیت: همه وضعیت‌ها" },
-  ...Object.entries(SMS_CAMPAIGN_STATUS_META).map(([id, { label }]) => ({
+const STATUS_FILTER = createListFilter(
+  "status",
+  "وضعیت: همه وضعیت‌ها",
+  Object.entries(SMS_CAMPAIGN_STATUS_META).map(([id, { label }]) => ({
     id,
     label,
   })),
-];
-
-const SORT_LABELS: Partial<Record<SortOption, string>> = {
-  newest: "جدیدترین",
-  oldest: "قدیمی‌ترین",
-};
+);
 
 const PAGE_SIZE = 10;
 /** `sortDir: "desc"` is the default, so only search/status count as filters. */
@@ -58,50 +50,6 @@ const formatCost = (cost: number) => `${formatNumber(cost)} تومان`;
 const BrandText = ({ children }: { children: string }) => (
   <span className="text-font-brand">{children}</span>
 );
-
-const CampaignsToolbar = () => {
-  const { filters, setFilters } = useListContainer();
-  const status = typeof filters.status === "string" ? filters.status : null;
-  const sort: SortOption = filters.sortDir === "asc" ? "oldest" : "newest";
-
-  return (
-    <div className="gap-8x sm:gap-16x flex flex-col md:flex-row md:items-center">
-      <SearchBar
-        search={typeof filters.search === "string" ? filters.search : undefined}
-        onSearchChange={(search) => setFilters({ search }, "add")}
-        placeholder="جستجو بر اساس عنوان کمپین ..."
-        className="md:min-w-[230px]"
-        clear
-      />
-      <FilterDropDown
-        title="وضعیت: همه وضعیت‌ها"
-        items={STATUS_FILTER_ITEMS}
-        value={status}
-        onChange={(option) =>
-          setFilters(
-            {
-              status:
-                option?.id == null || option.id === ALL_STATUSES
-                  ? undefined
-                  : String(option.id),
-            },
-            "add",
-          )
-        }
-        className="w-full md:w-auto md:min-w-[200px]"
-      />
-      <SortToggle
-        sort={sort}
-        onChange={(next) =>
-          setFilters({ sortDir: next === "oldest" ? "asc" : "desc" }, "add")
-        }
-        SortItems={["newest", "oldest"]}
-        SortLabels={SORT_LABELS}
-        className="w-full justify-center sm:w-auto"
-      />
-    </div>
-  );
-};
 
 /** Shows the empty card instead of the list when no campaign exists yet (no search/status filter). */
 const CampaignsListContent = ({ children }: { children: ReactNode }) => {
@@ -126,7 +74,10 @@ const CampaignsListContent = ({ children }: { children: ReactNode }) => {
 
   return (
     <>
-      <CampaignsToolbar />
+      <ListFiltersToolbar
+        searchPlaceholder="جستجو بر اساس عنوان کمپین ..."
+        filters={[STATUS_FILTER]}
+      />
       {children}
     </>
   );
@@ -172,7 +123,9 @@ const SmsCampaigns = () => {
     {
       field: "cost",
       title: "هزینه",
-      render: ({ rowData }) => <BrandText>{formatCost(rowData.cost)}</BrandText>,
+      render: ({ rowData }) => (
+        <BrandText>{formatCost(rowData.cost)}</BrandText>
+      ),
     },
     {
       field: "ac",
@@ -212,17 +165,25 @@ const SmsCampaigns = () => {
       />
     ),
     title: { field: "name" },
-    subtitle: { label: "زمان ایجاد", field: "createdAt", hasDateFormatter: true },
+    subtitle: {
+      label: "زمان ایجاد",
+      field: "createdAt",
+      hasDateFormatter: true,
+    },
     summary: [
       {
         label: "مخاطبان",
         field: "audience",
-        render: ({ rowData }) => <BrandText>{formatAudience(rowData)}</BrandText>,
+        render: ({ rowData }) => (
+          <BrandText>{formatAudience(rowData)}</BrandText>
+        ),
       },
       {
         label: "هزینه",
         field: "cost",
-        render: ({ rowData }) => <BrandText>{formatCost(rowData.cost)}</BrandText>,
+        render: ({ rowData }) => (
+          <BrandText>{formatCost(rowData.cost)}</BrandText>
+        ),
       },
     ],
     footer: ({ rowData }) => (
@@ -243,7 +204,7 @@ const SmsCampaigns = () => {
   };
 
   return (
-    <section className="border-border-subtle rounded-12r p-16x md:p-24x gap-24x flex flex-col md:border">
+    <section className="border-border-subtle rounded-12r p-16x md:p-24x gap-24x flex min-w-0 flex-col md:border">
       <SmsSectionHeader
         title="کمپین‌های شما"
         description="وضعیت ارسال‌ها و نتیجه هر کمپین را پیگیری کنید."
@@ -264,7 +225,7 @@ const SmsCampaigns = () => {
             mobile={mobileCard}
             filteredEmptyTitle="کمپینی با این مشخصات پیدا نشد"
             filteredEmptyDescription="عبارت جستجو یا فیلتر وضعیت را تغییر دهید."
-            className="min-w-0"
+            className="min-w-0 "
           />
         </CampaignsListContent>
       </ListContainer>

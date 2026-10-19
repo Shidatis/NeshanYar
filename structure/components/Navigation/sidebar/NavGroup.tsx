@@ -38,7 +38,10 @@ const SidebarNavGroup = ({
       onToggle={() => setOverride(!expanded)}
       triggerAriaLabel={label}
       triggerTitle={collapsed ? label : undefined}
-      rowClassName={sidebarNavItem({ collapsed })}
+      rowClassName={cn(
+        sidebarNavItem({ collapsed }),
+        expanded && "data-[selected=true]:bg-none data-[selected=true]:shadow-none",
+      )}
       triggerClassName={cn(
         "gap-8x",
         collapsed ? "justify-center" : " py-6x",
@@ -47,7 +50,7 @@ const SidebarNavGroup = ({
       listClassName="gap-4x p-8x"
       label={
         <>
-          {item.icon && <item.icon width={20} height={20} className="shrink-0 cursor-pointer" aria-hidden />}
+          {item.icon && <item.icon width={20} height={20} className="shrink-0 motion-safe:group-hover/nav:-translate-x-[2px] motion-safe:group-hover/nav:transition-transform motion-safe:group-hover/nav:duration-150 cursor-pointer" aria-hidden />}
           {!collapsed && <span className="truncate">{label}</span>}
         </>
       }

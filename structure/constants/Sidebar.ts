@@ -35,7 +35,7 @@ export const UserNavConfig: NavItemConfig[] = [
   {
     key: "communication",
     icon: IconCallChatRounded,
-    children: ["smsPanel"],
+    children: ["smsPanel", "tickets"],
   },
   // {
   //   key: "settings",
