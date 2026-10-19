@@ -108,7 +108,7 @@ html[data-brand="forest"] {
 }
 
 /* Sunset — coral / warm gray / deep rose */
-html[data-brand="sunset"] {
+html[data-brand="autumn"] {
   --color-primary-50: #FFF6F2;
   --color-primary-100: #FFE0D4;
   --color-primary-200: #FFC1A9;
