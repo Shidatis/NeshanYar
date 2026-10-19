@@ -112,7 +112,7 @@ const NavGroup = ({
               height={20}
               aria-hidden
               className={cn(
-                "shrink-0 transition-transform duration-300 ease-in-out",
+                "shrink-0 transition-transform duration-300 ease-in-out motion-reduce:transition-none",
                 expanded && "rotate-180",
               )}
             />
@@ -122,7 +122,7 @@ const NavGroup = ({
 
       <div
         className={cn(
-          "grid transition-[grid-template-rows,opacity] duration-300 ease-in-out",
+          "grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none",
           expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
           panelClassName,
         )}

@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 
-/** Brand colours: primary-500 (globals.css) and surface-defaultWhite (light theme). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "نشان‌یار",
@@ -11,7 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     launch_handler: { client_mode: "navigate-existing" },
-    theme_color: "#0C9E9E",
+    theme_color: "#FFFFFF",
     background_color: "#FFFFFF",
     // PLACEHOLDER icons (public/icons/icon.svg): replace with the real logo.
     shortcuts: [

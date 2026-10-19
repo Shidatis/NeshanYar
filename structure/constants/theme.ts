@@ -16,6 +16,12 @@ export const THEME_LABELS: Record<ThemeId, string> = {
 /** Themes built on theme-dark.css; keep in sync with the `dark` variant in globals.css */
 export const DARK_THEMES: readonly ThemeId[] = ["dim", "dark"];
 
+export const THEME_BROWSER_COLORS: Record<ThemeId, string> = {
+  light: "#FFFFFF",
+  dim: "#2D3239",
+  dark: "#1F1F1F",
+};
+
 export function isDarkTheme(theme: ThemeId): boolean {
   return DARK_THEMES.includes(theme);
 }

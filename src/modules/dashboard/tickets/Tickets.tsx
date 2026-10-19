@@ -8,7 +8,7 @@ const Tickets = () => (
     <div className="gap-16x flex flex-col md:flex-row md:items-start md:justify-between">
       <div className="gap-8x flex flex-col">
         <div className="gap-8x flex items-center">
-          <IconCallChatRounded className="text-font-brand shrink-0" />
+          <IconCallChatRounded className=" shrink-0" />
           <h5 className="heading-b5">تیکت‌ها</h5>
         </div>
         <p className="body-base">

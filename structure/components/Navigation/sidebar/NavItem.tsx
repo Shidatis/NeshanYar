@@ -34,7 +34,7 @@ const SidebarNavItem = ({
       className={cn(sidebarNavItem({ collapsed, level }))}
       title={collapsed ? label : undefined}
     >
-      {Icon && <Icon width={20} height={20} className="shrink-0" color="" aria-hidden />}
+      {Icon && <Icon width={20} height={20} className="shrink-0 motion-safe:group-hover/nav:-translate-x-[2px] motion-safe:group-hover/nav:transition-transform motion-safe:group-hover/nav:duration-150" color="" aria-hidden />}
       {!collapsed && <span className="truncate">{label}</span>}
     </NavItem>
   );

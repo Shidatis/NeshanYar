@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import {
   DEFAULT_THEME,
+  THEME_BROWSER_COLORS,
   THEME_KEY,
   parseTheme,
   type ThemeId,
@@ -12,6 +13,10 @@ export function applyTheme(theme: ThemeId) {
   document.documentElement.setAttribute("data-theme", theme);
   localStorage.setItem(THEME_KEY, theme);
   document.cookie = `${THEME_KEY}=${theme};path=/;max-age=31536000;SameSite=Lax`;
+
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", THEME_BROWSER_COLORS[theme]);
 }
 
 function subscribeToTheme(onChange: () => void) {
