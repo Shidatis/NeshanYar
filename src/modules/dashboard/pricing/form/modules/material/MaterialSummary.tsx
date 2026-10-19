@@ -69,7 +69,7 @@ const LayerSummary = ({
   return (
     <div className="flex flex-col gap-12x">
       <h6 className="heading-b6 text-font-default">
-        {title}
+        مشخصات {title}
       </h6>
 
       <SummaryRow

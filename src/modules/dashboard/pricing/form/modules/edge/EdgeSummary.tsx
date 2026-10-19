@@ -81,7 +81,7 @@ const EdgeSummary = ({ config }: Props) => {
     <div className="flex flex-col gap-16x border-t border-border-subtle pt-16x">
 
       <h6 className="heading-b6 text-font-default">
-        لبه
+        مشخصات لبه
       </h6>
 
       <div className="flex flex-col gap-12x">

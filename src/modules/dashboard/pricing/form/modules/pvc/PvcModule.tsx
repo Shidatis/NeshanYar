@@ -15,8 +15,6 @@ import type {
 } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
 import { useMaterialOptions } from "../material/useMaterialOptions";
-import { BACK_LIGHT_MARGIN_ITEMS } from "@/constants/constants";
-import Combobox from "st/components/Form/Combobox/Combobox";
 
 type Props = {
   category: string;
@@ -94,9 +92,7 @@ const PvcModule = ({ category, layerMode }: Props) => {
     isPvcEnabled && brandName
       ? thicknessQuery.data?.data?.materialThicknesses ?? []
       : [];
-  const pvcHasBackLight = useWatch({
-    name: "modules.pvc.pvcHasBackLight",
-  });
+
   // -----------------------------------------
   // پاک‌سازی PVC هنگام غیرفعال‌شدن
   // -----------------------------------------
@@ -193,7 +189,6 @@ const PvcModule = ({ category, layerMode }: Props) => {
       {/* تنظیمات PVC */}
       {isPvcEnabled && (
         <div className="grid grid-cols-1 gap-16x md:grid-cols-2">
-
           {/* برند PVC */}
           <RField
             name="modules.pvc.brandName"
@@ -216,22 +211,7 @@ const PvcModule = ({ category, layerMode }: Props) => {
             portal
             size="sm"
           />
-
         </div>
-      )}
-      <RField
-        name="modules.pvc.pvcHasBackLight"
-        label="PVC بکلایت دارد"
-        Component={Checkbox}
-      />
-      {pvcHasBackLight && (
-          <RField
-            name="modules.pvc.backLightMargin"
-            label="حاشیه بکلایت"
-            Component={Combobox}
-            items={BACK_LIGHT_MARGIN_ITEMS}
-            placeholder="انتخاب حاشیه"
-          />
       )}
     </div>
   );
