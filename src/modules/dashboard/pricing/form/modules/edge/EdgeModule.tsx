@@ -327,6 +327,7 @@ const EdgeModule = ({
             Component={ComboboxById}
             items={toItems(edgeColors)}
             validate={validators.required}
+            isDisabled={brandName === null || edgeColors.length === 0}
             portal
             size="sm"
           />
@@ -340,7 +341,7 @@ const EdgeModule = ({
             Component={ComboboxById}
             items={toItems(edgeColors2)}
             validate={validators.required}
-            isDisabled={edgeColors2.length === 0}
+            isDisabled={brandName === null || edgeColors2.length === 0}
             portal
             size="sm"
           />
@@ -356,6 +357,7 @@ const EdgeModule = ({
             validate={validators.required}
             portal
             size="sm"
+            isDisabled={brandName === null || edgeThicknesses.length === 0}
           />
         )}
 
@@ -368,6 +370,7 @@ const EdgeModule = ({
           validate={validators.required}
           portal
           size="sm"
+          isDisabled={edgeColor === null || edgeSizes.length === 0}
         />
       </div>
 

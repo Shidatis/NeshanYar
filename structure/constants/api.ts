@@ -201,4 +201,9 @@ export const GetApi = {
     url: "/edge-cost/options",
     key: ["/edge-cost/options"],
   },
+  //smd
+  smdOptions:{
+    url: "/smd-cost/options",
+    key: ["/smd-cost/options"],
+  }
 } as const satisfies Record<string, GetApiItem>;

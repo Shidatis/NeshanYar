@@ -8,6 +8,10 @@ import type { PricingFormValues } from "@/modules/dashboard/pricing/form/Pricing
 
 import { getMaterialCategoryRule } from "./MaterialRules";
 import { getEdgeDefaults } from "@/modules/dashboard/pricing/form/modules/edge/Edge.default";
+import { getPvcDefaults } from "@/modules/dashboard/pricing/form/modules/pvc/Pvc.defaults";
+import { getSmdDefaults } from "@/modules/dashboard/pricing/form/modules/smd/Smd.defaults";
+
+
 const emptyMaterial = {
   materialName: null,
   brandName: null,
@@ -16,7 +20,7 @@ const emptyMaterial = {
 };
 
 const MaterialCategoryReset = () => {
-  const { control, setValue, getFieldState } =
+  const { control, setValue, getFieldState, clearErrors } =
     useFormContext<PricingFormValues>();
 
   const boardType = useWatch({
@@ -105,7 +109,17 @@ for (const layer of ["layer1", "layer2"] as const) {
     shouldValidate: false,
   });
 
-  }, [category, getFieldState, setValue]);
+  setValue("modules.pvc", getPvcDefaults(), {
+    shouldDirty: true,
+    shouldValidate: false,
+  });
+
+  setValue("modules.smd", getSmdDefaults(), {
+    shouldDirty: true,
+    shouldValidate: false,
+  });
+  clearErrors(["modules.pvc", "modules.smd"]);
+  }, [category, getFieldState, setValue, clearErrors]);
 
   return null;
 };

@@ -10,3 +10,21 @@ export const PERSON_TYPE_ITEMS: ComboOption[] = [
     label: "حقوقی",
   },
 ];
+export const BACK_LIGHT_MARGIN_ITEMS: ComboOption[] = [
+  {
+    id: 1,
+    label: "0",
+  },
+  {
+    id: 2,
+    label: "1",
+  },
+  {
+    id: 3,
+    label: "1.5",
+  },
+  {
+    id: 4,
+    label: "2",
+  },
+];

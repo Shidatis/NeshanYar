@@ -26,6 +26,7 @@ import { getMaterialDefaults } from
 
 import { getEdgeDefaults } from
   "@/modules/dashboard/pricing/form/modules/edge/Edge.default";
+  import { getPvcDefaults } from "@/modules/dashboard/pricing/form/modules/pvc/Pvc.defaults";
 
 import { buildPricingPayload } from "./Pricing.payload";
 import { useState } from "react";
@@ -34,6 +35,8 @@ import type {
   PricingResultResponse,
 } from "./result/PricingResult.types"; 
 import PricingResultModal from "./result/PricingResultModal";
+import Requirements from "./components/Requirements";
+import { getSmdDefaults } from "./modules/smd/Smd.defaults";
 
 const PricingForm = () => {
   const [pricingResult, setPricingResult] = useState<PricingResult | null>(null);
@@ -54,6 +57,8 @@ const PricingForm = () => {
       modules: {
         material: getMaterialDefaults("Chanelium"),
         edge: getEdgeDefaults(),
+        pvc: getPvcDefaults(),
+        smd:getSmdDefaults(),
       },
     },
   });
@@ -179,7 +184,7 @@ const PricingForm = () => {
 
         <BuildDetails currentConfig={currentConfig} />
 
-        {/* <Requirements /> */}
+        <Requirements config={currentConfig} />
 
         <DesignAndDescription />
       </div>

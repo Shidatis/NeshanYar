@@ -1,0 +1,315 @@
+
+"use client";
+
+import { useEffect, useRef } from "react";
+import { useFormContext, useWatch } from "react-hook-form";
+
+import RField from "st/components/Form/RField";
+import Checkbox from "st/components/Form/Checkbox";
+import ComboboxById from "st/components/Form/Combobox/ComboboxById";
+
+import type { PricingFormValues } from "../../PricingForm.types";
+import type { SmdOptionsDto } from "./Smd.types";
+
+import { useSmdOptions } from "./useSmdOptions";
+
+type Props = {
+  side: "front" | "back";
+  options: SmdOptionsDto | null;
+  disabled?: boolean;
+};
+
+const toItems = (values: string[]) =>
+  values
+    .filter(Boolean)
+    .map((value) => ({
+      id: value,
+      label: value,
+    }));
+
+const SmdLightFields = ({
+  side,
+  options,
+  disabled = false,
+}: Props) => {
+  const {
+    control,
+    getValues,
+    setValue,
+    clearErrors,
+  } = useFormContext<PricingFormValues>();
+
+  const fieldName = `modules.smd.${side}` as const;
+
+  const enabled = useWatch({
+    control,
+    name: `${fieldName}.enabled`,
+  });
+
+  const brandName = useWatch({
+    control,
+    name: `${fieldName}.brandName`,
+  });
+
+  const qualityName = useWatch({
+    control,
+    name: `${fieldName}.qualityName`,
+  });
+
+  const isEnabled = enabled === true && !disabled;
+
+  const isSingle = qualityName === "تکرنگ";
+  const isCombined = qualityName === "ترکیبی";
+
+  const showFirstColor = isSingle || isCombined;
+  const showSecondColor = isCombined;
+
+  // دریافت گزینه‌های وابسته به برند و کیفیت
+  const costOptionsQuery = useSmdOptions(
+    {
+      brandName,
+      qualityName,
+    },
+    isEnabled && !!brandName
+  );
+
+  const filteredOptions = costOptionsQuery.data?.data;
+
+  // برند از API اولیه و کیفیت و رنگ از API وابسته
+  const brandNames = options?.brandNames ?? [];
+
+  const qualityNames = brandName
+    ? filteredOptions?.qualityNames ?? []
+    : [];
+
+  const colors = brandName && qualityName
+    ? filteredOptions?.colors ?? []
+    : [];
+
+  // مقادیر قبلی برای تشخیص تغییر واقعی
+  const previousBrand = useRef<string | null | undefined>(
+    undefined
+  );
+
+  const previousQuality = useRef<string | null | undefined>(
+    undefined
+  );
+
+  // پاک‌سازی اطلاعات هنگام غیرفعال‌شدن
+  useEffect(() => {
+    if (isEnabled) return;
+
+    const fields = [
+      `${fieldName}.brandName`,
+      `${fieldName}.qualityName`,
+      `${fieldName}.firstColor`,
+      `${fieldName}.secondColor`,
+    ] as const;
+
+    for (const path of fields) {
+      if (getValues(path) != null) {
+        setValue(path, null, {
+          shouldDirty: false,
+          shouldValidate: false,
+        });
+      }
+    }
+
+    if (disabled && getValues(`${fieldName}.enabled`)) {
+      setValue(`${fieldName}.enabled`, false, {
+        shouldDirty: false,
+        shouldValidate: false,
+      });
+    }
+
+    clearErrors([...fields]);
+  }, [
+    isEnabled,
+    disabled,
+    fieldName,
+    getValues,
+    setValue,
+    clearErrors,
+  ]);
+
+  // تغییر برند: کیفیت و هر دو رنگ پاک شوند
+  useEffect(() => {
+    const currentBrand = brandName ?? null;
+
+    if (previousBrand.current === undefined) {
+      previousBrand.current = currentBrand;
+      return;
+    }
+
+    if (previousBrand.current === currentBrand) return;
+
+    previousBrand.current = currentBrand;
+
+    const fields = [
+      `${fieldName}.qualityName`,
+      `${fieldName}.firstColor`,
+      `${fieldName}.secondColor`,
+    ] as const;
+
+    for (const path of fields) {
+      if (getValues(path) != null) {
+        setValue(path, null, {
+          shouldDirty: true,
+          shouldValidate: false,
+        });
+      }
+    }
+
+    clearErrors([...fields]);
+  }, [
+    brandName,
+    fieldName,
+    getValues,
+    setValue,
+    clearErrors,
+  ]);
+
+  // تغییر کیفیت: هر دو رنگ پاک شوند
+  useEffect(() => {
+    const currentQuality = qualityName ?? null;
+
+    if (previousQuality.current === undefined) {
+      previousQuality.current = currentQuality;
+      return;
+    }
+
+    if (previousQuality.current === currentQuality) return;
+
+    previousQuality.current = currentQuality;
+
+    const fields = [
+      `${fieldName}.firstColor`,
+      `${fieldName}.secondColor`,
+    ] as const;
+
+    for (const path of fields) {
+      if (getValues(path) != null) {
+        setValue(path, null, {
+          shouldDirty: true,
+          shouldValidate: false,
+        });
+      }
+    }
+
+    clearErrors([...fields]);
+  }, [
+    qualityName,
+    fieldName,
+    getValues,
+    setValue,
+    clearErrors,
+  ]);
+
+  // حذف رنگ‌هایی که نوع نور به آن‌ها نیاز ندارد
+  useEffect(() => {
+    if (!isEnabled) return;
+
+    const fields = [
+      ...(!showFirstColor
+        ? [`${fieldName}.firstColor` as const]
+        : []),
+      ...(!showSecondColor
+        ? [`${fieldName}.secondColor` as const]
+        : []),
+    ];
+
+    for (const path of fields) {
+      if (getValues(path) != null) {
+        setValue(path, null, {
+          shouldDirty: true,
+          shouldValidate: false,
+        });
+      }
+    }
+
+    if (fields.length > 0) {
+      clearErrors(fields);
+    }
+  }, [
+    isEnabled,
+    showFirstColor,
+    showSecondColor,
+    fieldName,
+    getValues,
+    setValue,
+    clearErrors,
+  ]);
+
+  return (
+    <div className="flex flex-col gap-16x">
+      <RField
+        name={`${fieldName}.enabled`}
+        label={
+          side === "front"
+            ? "به نور جلوی کار نیاز دارم"
+            : "بک لایت نیاز دارم"
+        }
+        Component={Checkbox}
+      />
+
+      {isEnabled && (
+        <div className="flex flex-col gap-16x">
+          <RField
+            name={`${fieldName}.brandName`}
+            label="برند SMD"
+            Component={ComboboxById}
+            items={toItems(brandNames)}
+            portal
+            size="sm"
+          />
+
+          <RField
+            name={`${fieldName}.qualityName`}
+            label={
+              side === "front"
+                ? "نور جلوی کار"
+                : "بک لایت"
+            }
+            Component={ComboboxById}
+            items={toItems(qualityNames)}
+            isDisabled={!brandName}
+            portal
+            size="sm"
+          />
+
+          {showFirstColor && (
+            <RField
+              name={`${fieldName}.firstColor`}
+              label={
+                isCombined
+                  ? "رنگ اول"
+                  : side === "front"
+                    ? "رنگ نور جلوی کار"
+                    : "رنگ بک لایت"
+              }
+              Component={ComboboxById}
+              items={toItems(colors)}
+              isDisabled={!brandName || !qualityName}
+              portal
+              size="sm"
+            />
+          )}
+
+          {showSecondColor && (
+            <RField
+              name={`${fieldName}.secondColor`}
+              label="رنگ دوم"
+              Component={ComboboxById}
+              items={toItems(colors)}
+              isDisabled={!brandName || !qualityName}
+              portal
+              size="sm"
+            />
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default SmdLightFields;

@@ -10,6 +10,7 @@ import type {
 } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
 import { getMaterialCategoryRule } from "@/modules/dashboard/pricing/form/modules/material/MaterialRules";
+import { SummaryRow } from "@/modules/dashboard/pricing/form/components/SummaryRow";
 
 type Props = {
   config: PricingConfigData | null;
@@ -41,29 +42,7 @@ const isLayerSelected = (values?: LayerValues) =>
     !!values.material?.materialThickness ||
     (values.enablePunch && !!values.punchId));
 
-const SummaryRow = ({
-  label,
-  value,
-}: {
-  label: string;
-  value: string | number | null | undefined;
-}) => {
-  if (value === null || value === undefined || value === "") {
-    return null;
-  }
 
-  return (
-    <div className="flex items-center justify-between gap-8x">
-      <span className="body-base text-font-neutral">
-        {label}
-      </span>
-
-      <span className="body-base text-font-default text-left">
-        {value}
-      </span>
-    </div>
-  );
-};
 
 const LayerSummary = ({
   title,
