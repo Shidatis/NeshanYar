@@ -66,14 +66,14 @@ const ConfirmationModal = forwardRef<
             type="button"
             color="ghost"
             onPress={close}
-            className="flex-1"
+            className="sm:flex-1"
           >
             {cancelButtonText}
           </Button>
           <Button
             color="error"
             onPress={onConfirm}
-            className="flex-1"
+            className="sm:flex-1"
             isPending={isSubmiting}
           >
             {confirmButtonText}

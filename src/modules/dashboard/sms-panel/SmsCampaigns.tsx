@@ -1,21 +1,19 @@
 "use client";
 
 import EmptyCard from "@/components/EmptyCard";
+import ListFiltersToolbar, {
+  createListFilter,
+} from "@/components/ListFiltersToolbar";
 import TableMenuAction from "@/components/TableMenuAction";
 import { IconTrashBin } from "icons";
 import type { ReactNode } from "react";
 import Button from "st/components/Button";
-import type { ComboOption } from "st/components/Form/Combobox/Combobox";
-import FilterDropDown from "st/components/Form/Combobox/components/FilterDropDown";
 import { ListContainer, useListContainer } from "st/components/ListContainer";
 import {
-  SearchBar,
-  SortToggle,
   TableResponsive,
   type Column,
   type MobileCardConfig,
 } from "st/components/Table";
-import type { SortOption } from "st/components/Table/TableRelated/SortToggle";
 import { useModalRef } from "st/hooks/ModalRef";
 import { formatNumber } from "st/utils/parser";
 import SmsCampaignDetailsModal from "./SmsCampaignDetailsModal";
@@ -29,20 +27,14 @@ import {
   type SmsCampaignsResponse,
 } from "./smsCampaign.types";
 
-const ALL_STATUSES = "all";
-
-const STATUS_FILTER_ITEMS: ComboOption[] = [
-  { id: ALL_STATUSES, label: "وضعیت: همه وضعیت‌ها" },
-  ...Object.entries(SMS_CAMPAIGN_STATUS_META).map(([id, { label }]) => ({
+const STATUS_FILTER = createListFilter(
+  "status",
+  "وضعیت: همه وضعیت‌ها",
+  Object.entries(SMS_CAMPAIGN_STATUS_META).map(([id, { label }]) => ({
     id,
     label,
   })),
-];
-
-const SORT_LABELS: Partial<Record<SortOption, string>> = {
-  newest: "جدیدترین",
-  oldest: "قدیمی‌ترین",
-};
+);
 
 const PAGE_SIZE = 10;
 /** `sortDir: "desc"` is the default, so only search/status count as filters. */
@@ -58,54 +50,6 @@ const formatCost = (cost: number) => `${formatNumber(cost)} تومان`;
 const BrandText = ({ children }: { children: string }) => (
   <span className="text-font-brand">{children}</span>
 );
-
-const CampaignsToolbar = () => {
-  const { filters, setFilters } = useListContainer();
-  const status = typeof filters.status === "string" ? filters.status : null;
-  const sort: SortOption = filters.sortDir === "asc" ? "oldest" : "newest";
-
-  return (
-    <div className="gap-8x md:gap-16x flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
-      <SearchBar
-        search={typeof filters.search === "string" ? filters.search : undefined}
-        onSearchChange={(search) => setFilters({ search }, "add")}
-        placeholder="جستجو بر اساس عنوان کمپین ..."
-        className="lg:max-w-[300px]"
-        clear
-      />
-      <div className="gap-8x md:gap-16x grid grid-cols-1 md:grid-cols-2 lg:flex lg:items-center">
-        <div className="min-w-0 lg:w-[220px]">
-          <FilterDropDown
-            title="وضعیت: همه وضعیت‌ها"
-            items={STATUS_FILTER_ITEMS}
-            value={status}
-            onChange={(option) =>
-              setFilters(
-                {
-                  status:
-                    option?.id == null || option.id === ALL_STATUSES
-                      ? undefined
-                      : String(option.id),
-                },
-                "add",
-              )
-            }
-            className="min-w-0 [&>span]:block [&>span]:min-w-0 [&>span]:truncate"
-          />
-        </div>
-        <SortToggle
-          sort={sort}
-          onChange={(next) =>
-            setFilters({ sortDir: next === "oldest" ? "asc" : "desc" }, "add")
-          }
-          SortItems={["newest", "oldest"]}
-          SortLabels={SORT_LABELS}
-          className="w-full min-w-0 justify-center max-lg:h-11 lg:w-auto"
-        />
-      </div>
-    </div>
-  );
-};
 
 /** Shows the empty card instead of the list when no campaign exists yet (no search/status filter). */
 const CampaignsListContent = ({ children }: { children: ReactNode }) => {
@@ -130,7 +74,10 @@ const CampaignsListContent = ({ children }: { children: ReactNode }) => {
 
   return (
     <>
-      <CampaignsToolbar />
+      <ListFiltersToolbar
+        searchPlaceholder="جستجو بر اساس عنوان کمپین ..."
+        filters={[STATUS_FILTER]}
+      />
       {children}
     </>
   );

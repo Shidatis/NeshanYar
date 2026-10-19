@@ -71,6 +71,14 @@ export const AllTab = {
     label: "پنل پیامکی",
     link: "/dashboard/sms-panel",
   },
+  tickets: {
+    label: "تیکت‌ها",
+    link: "/dashboard/tickets",
+  },
+  ticketDetail: {
+    label: "جزئیات تیکت",
+    link: (id: string | number) => `/dashboard/tickets/${id}`,
+  },
 } satisfies ITab;
 
 export type TabKey = keyof typeof AllTab extends never
