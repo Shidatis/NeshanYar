@@ -34,18 +34,24 @@ export const MOCK_SMS_TEMPLATES: SmsTemplate[] = [
 
 export type SmsCustomerGroup = { id: string; label: string; count: number };
 
+export const MANUAL_CUSTOMER_GROUP_ID = "manual";
+
 export const MOCK_SMS_CUSTOMER_GROUPS: SmsCustomerGroup[] = [
+  { id: "all", label: "همه مشتریان", count: 1_240 },
   {
     id: "today-follow-up",
     label: "مشتریانی که امروز موعد پیگیری دارند",
     count: 112,
   },
-  { id: "all", label: "همه مشتریان", count: 1_240 },
-  { id: "new", label: "مشتریان جدید این ماه", count: 36 },
-  { id: "no-contact", label: "مشتریان بدون تعامل در هفته اخیر", count: 58 },
+  {
+    id: "pending-proforma",
+    label: "مشتریان دارای پیش‌فاکتور در انتظار پرداخت",
+    count: 27,
+  },
+  { id: "active-projects", label: "مشتریان دارای پروژه‌های فعال", count: 43 },
+  { id: MANUAL_CUSTOMER_GROUP_ID, label: "انتخاب دستی مخاطبان", count: 0 },
 ];
 
-/** هزینه ارسال برای هر مخاطب (تومان) */
 export const MOCK_SMS_PRICE_PER_RECIPIENT = 10_000;
 
 const templateText = (id: string) =>

@@ -240,10 +240,11 @@ const FilterDropDown: React.FC<Props> = ({
               dir="rtl"
               className={({ isSelected }) =>
                 cn(
-                  "p-8x body-base border-border-subtle flex h-11 cursor-pointer items-center justify-start border-b transition-all ease-in-out last:border-b-0 ",
+                  "p-8x body-base border-border-subtle flex h-11 cursor-pointer items-center justify-start border-b last:border-b-0 ",
                   "border-b-border-light hover:bg-primary-500 hover:rounded-8r hover:text-white",
+                  "data-[focus-visible]:bg-primary-500 data-[focus-visible]:rounded-8r data-[focus-visible]:text-white",
                   isSelected
-                    ? "bg-surface-brandSubtle text-font-brand rounded-8r border-b-0"
+                    ? "bg-surface-brandSubtle text-font-brand rounded-8r border-b-transparent"
                     : "",
                 )
               }

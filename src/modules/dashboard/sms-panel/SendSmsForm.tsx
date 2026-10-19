@@ -7,16 +7,20 @@ import Button from "st/components/Button";
 import Combobox, {
   type ComboOption,
 } from "st/components/Form/Combobox/Combobox";
+import ComboboxData from "st/components/Form/ComboboxData";
 import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
+import MultiCombobox from "st/components/Form/MultiCombobox/MultiCombobox";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
+import { GetApi } from "st/constants/api";
 import { statusOptions } from "st/constants/constants";
 import { validators } from "st/constants/validators";
 import { useToast } from "st/hooks/useToast";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
 import {
+  MANUAL_CUSTOMER_GROUP_ID,
   MOCK_SMS_CUSTOMER_GROUPS,
   MOCK_SMS_TEMPLATES,
   type SmsCustomerGroup,
@@ -49,6 +53,8 @@ type SendSmsFormValues = {
   template: ComboOption | null;
   message: string;
   customerGroup: SmsCustomerGroup | null;
+  /** Only for the manual group */
+  customers: ComboOption[];
   customerStatus: ComboOption | null;
   schedule: ComboOption | null;
   scheduledAt: string;
@@ -58,14 +64,36 @@ const DEFAULT_VALUES: SendSmsFormValues = {
   template: NEW_MESSAGE_TEMPLATE,
   message: "",
   customerGroup: MOCK_SMS_CUSTOMER_GROUPS[0] ?? null,
+  customers: [],
   customerStatus:
     statusOptions.find((option) => option.id === "active") ?? null,
   schedule: SCHEDULE_OPTIONS[0] ?? null,
   scheduledAt: "",
 };
 
+/** Customer name with a muted phone (`primaryPhone`, as in the customers table) on the end side */
+const renderCustomerOption = (item: ComboOption) => (
+  <span className="gap-8x flex min-w-0 flex-1 items-center justify-between">
+    <span className="truncate">{item.label}</span>
+    {typeof item.primaryPhone === "string" && item.primaryPhone && (
+      <span dir="ltr" className="shrink-0 opacity-70">
+        {item.primaryPhone}
+      </span>
+    )}
+  </span>
+);
+
 const isScheduledOption = (option?: ComboOption | null) =>
   option?.id === "scheduled";
+
+const isManualGroup = (group?: SmsCustomerGroup | null) =>
+  group?.id === MANUAL_CUSTOMER_GROUP_ID;
+
+const getRecipientCount = ({
+  customerGroup,
+  customers,
+}: Pick<SendSmsFormValues, "customerGroup" | "customers">) =>
+  isManualGroup(customerGroup) ? customers.length : (customerGroup?.count ?? 0);
 
 const CAMPAIGN_NAME_LENGTH = 40;
 
@@ -81,7 +109,7 @@ const getCampaignName = ({ template, message }: SendSmsFormValues) => {
 const toCampaignDraft = (values: SendSmsFormValues): SmsCampaignDraft => ({
   name: getCampaignName(values),
   audience: values.customerGroup?.label ?? "",
-  audienceCount: values.customerGroup?.count ?? 0,
+  audienceCount: getRecipientCount(values),
   message: values.message.trim(),
 });
 
@@ -99,11 +127,20 @@ const SendSmsForm = ({ onSendNow, onSchedule }: Props) => {
   const methods = useForm<SendSmsFormValues>({ defaultValues: DEFAULT_VALUES });
   const { control, getValues, setValue } = methods;
 
-  const [customerGroup, customerStatus, schedule, scheduledAt] = useWatch({
-    control,
-    name: ["customerGroup", "customerStatus", "schedule", "scheduledAt"],
-  });
+  const [customerGroup, customers, customerStatus, schedule, scheduledAt] =
+    useWatch({
+      control,
+      name: [
+        "customerGroup",
+        "customers",
+        "customerStatus",
+        "schedule",
+        "scheduledAt",
+      ],
+    });
   const isScheduled = isScheduledOption(schedule);
+  const isManual = isManualGroup(customerGroup);
+  const recipientCount = getRecipientCount({ customerGroup, customers });
 
   const applyTemplate = (option: ComboOption | null) => {
     if (typeof option?.text === "string") {
@@ -127,6 +164,10 @@ const SendSmsForm = ({ onSendNow, onSchedule }: Props) => {
       textarea?.focus();
       textarea?.setSelectionRange(caret, caret);
     });
+  };
+
+  const handleCustomerGroupChange = (group: SmsCustomerGroup | null) => {
+    if (!isManualGroup(group)) setValue("customers", []);
   };
 
   const handleScheduleChange = (option: ComboOption | null) => {
@@ -165,7 +206,7 @@ const SendSmsForm = ({ onSendNow, onSchedule }: Props) => {
     {
       label: "مجموع مشتریان فیلتر شده",
       value: customerGroup
-        ? `${formatNumber(customerGroup.count)} مشتری`
+        ? `${formatNumber(recipientCount)} مشتری`
         : undefined,
     },
   ];
@@ -232,6 +273,7 @@ const SendSmsForm = ({ onSendNow, onSchedule }: Props) => {
               Component={Combobox}
               items={MOCK_SMS_CUSTOMER_GROUPS}
               hasClear={false}
+              onChange={handleCustomerGroupChange}
               portal
             />
             <RField
@@ -243,6 +285,26 @@ const SendSmsForm = ({ onSendNow, onSchedule }: Props) => {
               className="max-md:order-first"
               portal
             />
+            {isManual && (
+              <ComboboxData
+                url={GetApi.customers.url}
+                queryKey={GetApi.customers.key}
+                datakey="data.items"
+                label="fullName"
+                hasPagination
+              >
+                <RField
+                  name="customers"
+                  label="انتخاب مشتریان"
+                  Component={MultiCombobox}
+                  renderItem={renderCustomerOption}
+                  placeholder="مشتریان را انتخاب کنید"
+                  validate={validators.required}
+                  className="md:col-span-2"
+                  canSearch
+                />
+              </ComboboxData>
+            )}
             <RField
               name="schedule"
               label="زمان‌بندی ارسال"
