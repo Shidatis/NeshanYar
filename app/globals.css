@@ -428,6 +428,7 @@
 /* regular heading */
 /* Shared keyboard focus ring (react-aria sets data-focus-visible; native elements use :focus-visible) */
 @utility focus-ring {
+
   &[data-focus-visible],
   &:focus-visible {
     outline: 2px solid var(--color-border-brand);
@@ -442,18 +443,47 @@ a:focus-visible {
 
 /* Notifications bell: ring when unread count appears/increases, badge pop */
 @keyframes bell-ring {
-  0%, 100% { transform: rotate(0); }
-  15% { transform: rotate(14deg); }
-  30% { transform: rotate(-12deg); }
-  45% { transform: rotate(9deg); }
-  60% { transform: rotate(-6deg); }
-  75% { transform: rotate(3deg); }
+
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  15% {
+    transform: rotate(14deg);
+  }
+
+  30% {
+    transform: rotate(-12deg);
+  }
+
+  45% {
+    transform: rotate(9deg);
+  }
+
+  60% {
+    transform: rotate(-6deg);
+  }
+
+  75% {
+    transform: rotate(3deg);
+  }
 }
 
 @keyframes badge-pop {
-  0% { transform: scale(0.4); opacity: 0; }
-  60% { transform: scale(1.2); opacity: 1; }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+
+  60% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+  }
 }
 
 .bell-ring {
@@ -466,6 +496,7 @@ a:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .bell-ring,
   .badge-pop {
     animation: none;
@@ -786,6 +817,7 @@ a:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .dashboard-grid>*,
   .dashboard-grid>.contents>* {
     animation: none;

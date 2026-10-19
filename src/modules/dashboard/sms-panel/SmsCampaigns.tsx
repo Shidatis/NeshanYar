@@ -65,40 +65,44 @@ const CampaignsToolbar = () => {
   const sort: SortOption = filters.sortDir === "asc" ? "oldest" : "newest";
 
   return (
-    <div className="gap-8x sm:gap-16x flex flex-col md:flex-row md:items-center">
+    <div className="gap-8x md:gap-16x flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
       <SearchBar
         search={typeof filters.search === "string" ? filters.search : undefined}
         onSearchChange={(search) => setFilters({ search }, "add")}
         placeholder="جستجو بر اساس عنوان کمپین ..."
-        className="md:min-w-[230px]"
+        className="lg:max-w-[300px]"
         clear
       />
-      <FilterDropDown
-        title="وضعیت: همه وضعیت‌ها"
-        items={STATUS_FILTER_ITEMS}
-        value={status}
-        onChange={(option) =>
-          setFilters(
-            {
-              status:
-                option?.id == null || option.id === ALL_STATUSES
-                  ? undefined
-                  : String(option.id),
-            },
-            "add",
-          )
-        }
-        className="w-full md:w-auto md:min-w-[200px]"
-      />
-      <SortToggle
-        sort={sort}
-        onChange={(next) =>
-          setFilters({ sortDir: next === "oldest" ? "asc" : "desc" }, "add")
-        }
-        SortItems={["newest", "oldest"]}
-        SortLabels={SORT_LABELS}
-        className="w-full justify-center sm:w-auto"
-      />
+      <div className="gap-8x md:gap-16x grid grid-cols-1 md:grid-cols-2 lg:flex lg:items-center">
+        <div className="min-w-0 lg:w-[220px]">
+          <FilterDropDown
+            title="وضعیت: همه وضعیت‌ها"
+            items={STATUS_FILTER_ITEMS}
+            value={status}
+            onChange={(option) =>
+              setFilters(
+                {
+                  status:
+                    option?.id == null || option.id === ALL_STATUSES
+                      ? undefined
+                      : String(option.id),
+                },
+                "add",
+              )
+            }
+            className="min-w-0 [&>span]:block [&>span]:min-w-0 [&>span]:truncate"
+          />
+        </div>
+        <SortToggle
+          sort={sort}
+          onChange={(next) =>
+            setFilters({ sortDir: next === "oldest" ? "asc" : "desc" }, "add")
+          }
+          SortItems={["newest", "oldest"]}
+          SortLabels={SORT_LABELS}
+          className="w-full min-w-0 justify-center max-lg:h-11 lg:w-auto"
+        />
+      </div>
     </div>
   );
 };
@@ -172,7 +176,9 @@ const SmsCampaigns = () => {
     {
       field: "cost",
       title: "هزینه",
-      render: ({ rowData }) => <BrandText>{formatCost(rowData.cost)}</BrandText>,
+      render: ({ rowData }) => (
+        <BrandText>{formatCost(rowData.cost)}</BrandText>
+      ),
     },
     {
       field: "ac",
@@ -212,17 +218,25 @@ const SmsCampaigns = () => {
       />
     ),
     title: { field: "name" },
-    subtitle: { label: "زمان ایجاد", field: "createdAt", hasDateFormatter: true },
+    subtitle: {
+      label: "زمان ایجاد",
+      field: "createdAt",
+      hasDateFormatter: true,
+    },
     summary: [
       {
         label: "مخاطبان",
         field: "audience",
-        render: ({ rowData }) => <BrandText>{formatAudience(rowData)}</BrandText>,
+        render: ({ rowData }) => (
+          <BrandText>{formatAudience(rowData)}</BrandText>
+        ),
       },
       {
         label: "هزینه",
         field: "cost",
-        render: ({ rowData }) => <BrandText>{formatCost(rowData.cost)}</BrandText>,
+        render: ({ rowData }) => (
+          <BrandText>{formatCost(rowData.cost)}</BrandText>
+        ),
       },
     ],
     footer: ({ rowData }) => (
@@ -243,7 +257,7 @@ const SmsCampaigns = () => {
   };
 
   return (
-    <section className="border-border-subtle rounded-12r p-16x md:p-24x gap-24x flex flex-col md:border">
+    <section className="border-border-subtle rounded-12r p-16x md:p-24x gap-24x flex min-w-0 flex-col md:border">
       <SmsSectionHeader
         title="کمپین‌های شما"
         description="وضعیت ارسال‌ها و نتیجه هر کمپین را پیگیری کنید."
@@ -264,7 +278,7 @@ const SmsCampaigns = () => {
             mobile={mobileCard}
             filteredEmptyTitle="کمپینی با این مشخصات پیدا نشد"
             filteredEmptyDescription="عبارت جستجو یا فیلتر وضعیت را تغییر دهید."
-            className="min-w-0"
+            className="min-w-0 "
           />
         </CampaignsListContent>
       </ListContainer>
