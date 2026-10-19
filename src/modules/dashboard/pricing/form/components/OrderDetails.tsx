@@ -11,6 +11,7 @@ import MaterialSummary from "@/modules/dashboard/pricing/form/modules/material/M
 import EdgeSummary from "@/modules/dashboard/pricing/form/modules/edge/EdgeSummary";
 import type { PricingConfigData } from "@/modules/dashboard/pricing/form/PricingForm.types";
 import PvcSummary from "../modules/pvc/PvcSummary";
+import SmdSummary from "../modules/smd/SmdSummary";
 
 type Props = {
   config: PricingConfigData | null;
@@ -84,6 +85,7 @@ const OrderDetails = ({ config, isPending }: Props) => {
       <EdgeSummary config={config} />
       <MaterialSummary config={config} />
       <PvcSummary config={config} />
+      <SmdSummary config={config} />
       {/* دکمه‌ها */}
       <div className="flex flex-col gap-16x pt-12x border-t border-border-subtle border-dashed md:flex-row-reverse md:items-center">
 

@@ -11,10 +11,13 @@ import type {
 } from "@/modules/dashboard/pricing/form/PricingForm.types";
 import type { PricingConfigData } from "@/modules/dashboard/pricing/form/PricingForm.types";
 import PvcModule from "../modules/pvc/PvcModule";
+import PvcBackLightFields from "../modules/pvc/PvcBackLightFields";
 import SmdModule from "../modules/smd/SmdModules";
+
 type Props = {
   config: PricingConfigData | null;
 };
+
 const Requirements = ({ config }: Props) => {
   const smdAllowsFront = config?.smdAllowsFront ?? false;
   const { control } = useFormContext<PricingFormValues>();
@@ -36,7 +39,8 @@ const Requirements = ({ config }: Props) => {
     "SwedishMax",
     "Plastic",
   ];
-  const canUseSmd  = SMD_CATEGORIES.includes(category);
+  const canUseSmd = SMD_CATEGORIES.includes(category);
+
   return (
     <FormAccordion
       title="نیازمندی‌ها"
@@ -45,17 +49,16 @@ const Requirements = ({ config }: Props) => {
       defaultOpen
     >
       <div className="flex flex-col gap-16x">
-
-        {/* تنظیمات PVC */}
         <PvcModule
           category={category}
           layerMode={layerMode}
         />
 
-        {/* ماژول SMD در مرحله بعد اضافه می‌شود */}
-        {canUseSmd && <SmdModule
-          smdAllowsFront={smdAllowsFront ?? false}
-        />}
+        {canUseSmd && (
+          <SmdModule smdAllowsFront={smdAllowsFront ?? false} />
+        )}
+
+        <PvcBackLightFields />
       </div>
     </FormAccordion>
   );

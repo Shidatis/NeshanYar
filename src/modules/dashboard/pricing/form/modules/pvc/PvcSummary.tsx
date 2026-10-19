@@ -17,13 +17,6 @@ type Props = {
 const hasValue = (value: unknown) =>
   value != null && value !== "";
 
-const PVC_CATEGORIES = [
-  "Chanelium",
-  "Swedish",
-  "SwedishMax",
-  "Plastic",
-];
-
 const PvcSummary = ({ config }: Props) => {
   const { control } = useFormContext<PricingFormValues>();
 
@@ -43,9 +36,7 @@ const PvcSummary = ({ config }: Props) => {
   if (
     !config?.pvc ||
     !pvc?.needPVC ||
-    !category ||
-    !PVC_CATEGORIES.includes(category)
-  ) {
+    !category  ) {
     return null;
   }
 
@@ -62,7 +53,7 @@ const PvcSummary = ({ config }: Props) => {
   return (
     <div className="flex flex-col gap-16x border-t border-border-subtle pt-16x">
       <h6 className="heading-b6 text-font-default">
-        PVC
+        مشخصات PVC
       </h6>
 
       <div className="flex flex-col gap-12x">
