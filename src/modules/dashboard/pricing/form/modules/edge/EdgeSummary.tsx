@@ -9,38 +9,13 @@ import type {
 } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
 import { getMaterialCategoryRule } from "@/modules/dashboard/pricing/form/modules/material/MaterialRules";
+import { SummaryRow } from "@/modules/dashboard/pricing/form/components/SummaryRow";
 
 type Props = {
   config: PricingConfigData | null;
 };
-
-type SummaryRowProps = {
-  label: string;
-  value: string | number | null | undefined;
-};
-
 const hasValue = (v: unknown) => v != null && v !== "";
 
-const SummaryRow = ({
-  label,
-  value,
-}: SummaryRowProps) => {
-  if (!hasValue(value)) {
-    return null;
-  }
-
-  return (
-    <div className="flex items-center justify-between gap-8x">
-      <span className="body-base text-font-neutral">
-        {label}
-      </span>
-
-      <span className="body-base text-font-default text-left">
-        {value}
-      </span>
-    </div>
-  );
-};
 
 const EdgeSummary = ({ config }: Props) => {
   const { control } =
@@ -106,7 +81,7 @@ const EdgeSummary = ({ config }: Props) => {
     <div className="flex flex-col gap-16x border-t border-border-subtle pt-16x">
 
       <h6 className="heading-b6 text-font-default">
-        مشخصات لبه
+        لبه
       </h6>
 
       <div className="flex flex-col gap-12x">

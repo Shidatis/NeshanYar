@@ -1,9 +1,13 @@
 
 import type { MaterialSelectionValues } from "./modules/material/Material.types";
+import type { PvcFormValues } from "./modules/pvc/Pvc.types";
 import type {
   EdgeConfigFields,
   EdgeFormValues,
 } from "./modules/edge/Edge.types";
+import type {
+  SmdFormValues,
+} from "./modules/smd/Smd.types";
 
 export type BoardTypeOption = {
   id: string;
@@ -21,6 +25,7 @@ export type PricingFormValues = {
   layerMode: LayerMode | null;
 
   modules: {
+    smd: SmdFormValues;
     material: {
       layer1: {
         material: MaterialSelectionValues;
@@ -40,6 +45,7 @@ export type PricingFormValues = {
     };
 
     edge: EdgeFormValues;
+    pvc: PvcFormValues;
   };
 };
 
@@ -76,6 +82,7 @@ export type SecondLayerStateOption = {
 
 // اطلاعات دریافتی از API
 export type PricingConfigData = {
+  smdAllowsFront: boolean;
   categories: {
     value: string;
     label: string;

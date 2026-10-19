@@ -4,6 +4,8 @@ import type { PricingConfigData, PricingFormValues } from
 import { buildMaterialPayload } from
   "./modules/material/Material.payload";
 import { buildEdgePayload } from "./modules/edge/Edge.payload";
+import { buildNestingPayload, buildPvcPayload } from "./modules/pvc/Pvc.payload";
+import { buildSmdPayload } from "./modules/smd/Smd.payload";
 
 export const buildPricingPayload = (
   values: PricingFormValues,
@@ -17,5 +19,8 @@ export const buildPricingPayload = (
     description: values.description,
     ...material,
     edge: buildEdgePayload(values,config),
+    pvc: buildPvcPayload(values),
+    smd: buildSmdPayload(values, config),
+    nesting: buildNestingPayload(values),
   };
 };
