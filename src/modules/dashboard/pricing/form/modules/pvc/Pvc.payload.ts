@@ -50,7 +50,7 @@ export const buildNestingPayload = (
   values: PricingFormValues
 ): NestingPayload => {
   const pvc = values.modules.pvc;
-  console.log(pvc)
+
   return {
     margin: Number(pvc.backLightMargin?.label),
   };

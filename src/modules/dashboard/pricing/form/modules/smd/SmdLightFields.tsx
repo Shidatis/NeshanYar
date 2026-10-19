@@ -238,7 +238,7 @@ const SmdLightFields = ({
     clearErrors,
   ]);
 
-  console.log(brandName, qualityName,qualityNames);
+
   return (
     <div className="flex flex-col gap-16x">
       <RField
