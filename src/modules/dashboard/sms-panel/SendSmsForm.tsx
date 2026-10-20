@@ -198,6 +198,9 @@ const SendSmsForm = () => {
     if (!isManualGroup(group)) setValue("customers", []);
   };
 
+  // The customer picker is filtered by status, so picks may no longer match
+  const handleCustomerStatusChange = () => setValue("customers", []);
+
   const handleScheduleChange = (option: ComboOption | null) => {
     if (!isScheduledOption(option)) setValue("scheduledAt", "");
   };
@@ -306,6 +309,7 @@ const SendSmsForm = () => {
               label="وضعیت مشتری"
               Component={Combobox}
               items={customerStatuses}
+              onChange={handleCustomerStatusChange}
               className="max-md:order-first"
               portal
             />
@@ -315,6 +319,11 @@ const SendSmsForm = () => {
                 queryKey={GetApi.customers.key}
                 datakey="data.items"
                 label="fullName"
+                params={
+                  customerStatus
+                    ? { status: String(customerStatus.id) }
+                    : undefined
+                }
                 hasPagination
               >
                 <RField
