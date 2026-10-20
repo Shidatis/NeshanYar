@@ -84,7 +84,7 @@ function TabPanel({
   return (
     <RACTabPanel
       className={cn(
-        "pt-4 outline-none",
+        "outline-none",
         "entering:animate-in entering:fade-in entering:slide-in-from-bottom-1 entering:duration-300",
         className,
       )}
