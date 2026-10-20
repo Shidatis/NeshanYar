@@ -170,13 +170,11 @@ const SmdModule = ({ smdAllowsFront }: Props) => {
       {smdAllowsFront && (
         <SmdLightFields
           side="front"
-          options={options}
         />
       )}
 
       <SmdLightFields
         side="back"
-        options={options}
       />
     </div>
   );

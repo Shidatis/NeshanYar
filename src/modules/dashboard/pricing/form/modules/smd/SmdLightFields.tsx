@@ -9,13 +9,11 @@ import Checkbox from "st/components/Form/Checkbox";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 
 import type { PricingFormValues } from "../../PricingForm.types";
-import type { SmdOptionsDto } from "./Smd.types";
 
 import { useSmdOptions } from "./useSmdOptions";
 
 type Props = {
   side: "front" | "back";
-  options: SmdOptionsDto | null;
   disabled?: boolean;
 };
 
@@ -29,7 +27,6 @@ const toItems = (values: string[]) =>
 
 const SmdLightFields = ({
   side,
-  options,
   disabled = false,
 }: Props) => {
   const {
@@ -75,7 +72,7 @@ const SmdLightFields = ({
   const filteredOptions = costOptionsQuery.data?.data;
 
   // برند از API اولیه و کیفیت و رنگ از API وابسته
-  const brandNames = qualityName ? options?.brandNames ?? [] : [];
+  const brandNames = qualityName ? filteredOptions?.brandNames ?? [] : [];
 
   const qualityNames =
     filteredOptions?.qualityNames ?? []

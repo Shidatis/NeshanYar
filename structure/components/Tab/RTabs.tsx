@@ -32,6 +32,7 @@ const RTabs: React.FC<IRTabs> = ({
   variant = "outlined",
   tabListClassName,
   shape = "default",
+  tabPanelClassName,
 }) => {
   const hash = items?.find((it) => it.id === window.location.hash)?.id;
 
@@ -67,7 +68,7 @@ const RTabs: React.FC<IRTabs> = ({
           </Tab>
         ))}
       </TabList>
-      <TabPanels>
+      <TabPanels className={tabPanelClassName}>
         {items.map((tab) => (
           <TabPanel key={"children" + tab.id} id={tab.id}>
             {tab.render}
