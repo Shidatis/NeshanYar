@@ -1,15 +1,21 @@
 "use client";
 
 import { StepTransition } from "@/modules/auth/StepTransition";
+import {
+  useRecordSalesOpActionResult,
+  type RecordActionResultBody,
+} from "@/modules/dashboard/opportunity/useSalesOpportunities";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 import { ResponsiveModal } from "st/components/Modal";
 import { AllTab } from "st/constants/tabular";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
+import { useToast } from "st/hooks/useToast";
 import ModalHeader from "../ModalHeader";
 import { FollowUpSteps } from "./FollowUpModalParts";
 import { SCREEN_STEPS, SCREEN_TITLES } from "./followUpModal.constants";
-import { MOCK_FOLLOW_UP_OPPORTUNITY } from "./followUpModal.mock";
+import { useFollowUpProformas } from "./followUpProformas";
 import type {
   FollowUpCallbacks,
   FollowUpPayload,
@@ -32,26 +38,44 @@ import SendSuccessStep from "./steps/SendSuccessStep";
 
 type Props = FollowUpCallbacks & { ref: ModalRefType };
 
+const SUCCESS_MESSAGES = {
+  saved: "نتیجه پیگیری ثبت شد",
+  nextFollowUp: "پیگیری بعدی ثبت شد",
+  closed: "فرصت فروش بسته شد",
+};
+
+const getSuccessMessage = ({ nextStep, dueAt }: RecordActionResultBody) => {
+  if (nextStep === "close_opportunity") return SUCCESS_MESSAGES.closed;
+  return dueAt ? SUCCESS_MESSAGES.nextFollowUp : SUCCESS_MESSAGES.saved;
+};
+
 /** مدال پیگیری اقدام (چندمرحله‌ای) */
 const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   const router = useRouter();
   const [task, setTask] = useState<FollowUpPayload | null>(null);
-  const [opportunity, setOpportunity] = useState(MOCK_FOLLOW_UP_OPPORTUNITY);
+  const [customerPhone, setCustomerPhone] = useState<string>();
+  const [owner, setOwner] = useState<ComboOption>();
   const [history, setHistory] = useState<FollowUpScreen[]>(["detail"]);
   const [proformaId, setProformaId] = useState<string>();
   const [sendChannel, setSendChannel] = useState<ProformaSendChannel>("sms");
   const shareProforma = useShareProforma();
+  const { showToast } = useToast();
 
   const { isOpen, close } = useModalController<FollowUpPayload>({
     ref,
     onOpen: (data) => {
       setTask(data ?? null);
-      setOpportunity(MOCK_FOLLOW_UP_OPPORTUNITY);
+      setCustomerPhone(data?.customerPhone);
+      setOwner(data?.owner);
       setHistory(["detail"]);
       setProformaId(undefined);
       setSendChannel("sms");
     },
   });
+
+  const { proformas } = useFollowUpProformas(
+    isOpen ? task?.opportunityId : undefined,
+  );
 
   const setIsOpen = (open: boolean) => {
     if (!open) close();
@@ -61,9 +85,37 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   const go = (next: FollowUpScreen) => setHistory((prev) => [...prev, next]);
   const back = () => setHistory((prev) => prev.slice(0, -1));
 
-  const proforma = opportunity.proformas.find((p) => p.id === proformaId);
-  const finalProforma =
-    opportunity.proformas.find((p) => p.isFinal) ?? opportunity.proformas[0];
+  const handleRecorded = (body: RecordActionResultBody) => {
+    if (body.nextStep === "send_final_proforma") {
+      go("sendSuccess");
+      return;
+    }
+    if (body.nextStep === "convert_to_project") {
+      go("congrats");
+      return;
+    }
+    showToast({
+      type: "success",
+      content: getSuccessMessage(body),
+      hasClose: true,
+      duration: 2000,
+    });
+    close();
+  };
+
+  const recordAction = useRecordSalesOpActionResult(
+    task?.opportunityId,
+    task?.actionId,
+    { onSuccess: handleRecorded },
+  );
+  const recordResult = (body: RecordActionResultBody) =>
+    recordAction.mutate(body);
+  const isRecording = recordAction.isPending;
+
+  const proforma = proformas.find((p) => p.id === proformaId);
+  const finalProforma = proformas.find((p) => p.isFinal) ?? proformas[0];
+
+  const sendPhone = customerPhone ?? proforma?.customerPhone;
 
   const openProforma = (id: string, next: FollowUpScreen) => {
     setProformaId(id);
@@ -75,30 +127,20 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
     router.push(`${AllTab.performaInvoicesForm.link}?${params}`);
   };
 
-  /** Shares on the chosen channel, then reports it and shows the success screen. */
-  const sendProforma = async () => {
+  const sendProforma = async (channel: ProformaSendChannel) => {
     if (!proforma) return;
-    const phone = opportunity.customerPhone;
+    setSendChannel(channel);
     const isShared = await shareProforma({
-      channel: sendChannel,
+      channel,
       proforma,
-      customerName: opportunity.customerName,
-      phone,
+      customerName: proforma.customerName,
     });
     if (!isShared) return;
-    callbacks.onSendProforma?.({
+    recordResult({
+      result: "customer_answered",
+      nextStep: "send_final_proforma",
       proformaId: proforma.id,
-      channel: sendChannel,
-      phone,
     });
-    go("sendSuccess");
-  };
-
-  const finishWith = <T,>(callback: ((value: T) => void) | undefined) => {
-    return (value: T) => {
-      callback?.(value);
-      close();
-    };
   };
 
   if (!task) return null;
@@ -109,13 +151,12 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
         return (
           <DetailStep
             dueAt={task.dueAt}
-            phone={opportunity.customerPhone}
+            phone={customerPhone}
             proforma={finalProforma}
-            owner={opportunity.owner}
-            ownerOptions={opportunity.ownerOptions}
+            owner={owner}
             onSaveOwner={(owner) => {
               callbacks.onChangeOwner?.(owner);
-              setOpportunity((prev) => ({ ...prev, owner }));
+              setOwner(owner);
             }}
             onSubmit={() => go("result")}
           />
@@ -125,11 +166,14 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
           <ResultStep
             onAnswered={() => go("nextAction")}
             onNoAnswer={() => go("reschedule")}
-            onCancelled={() => {
-              callbacks.onCancelOpportunity?.();
-              close();
-            }}
-            onSaveConversation={finishWith(callbacks.onSaveConversation)}
+            onCancelled={() => recordResult({ result: "cancelled" })}
+            onSaveConversation={(note) =>
+              recordResult({ result: "customer_answered", note })
+            }
+            isSubmitting={isRecording}
+            isCancelling={
+              isRecording && recordAction.variables?.body.result === "cancelled"
+            }
           />
         );
       case "nextAction":
@@ -139,7 +183,14 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
             onAwaitCustomer={() => go("awaitCustomer")}
             onConvert={() => go("convert")}
             onCloseOpportunity={() => go("closeOpportunity")}
-            onSaveCustomResult={finishWith(callbacks.onSaveCustomResult)}
+            onSaveCustomResult={(note) =>
+              recordResult({
+                result: "customer_answered",
+                nextStep: "custom",
+                note,
+              })
+            }
+            isSubmitting={isRecording}
             onBack={back}
           />
         );
@@ -148,7 +199,8 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
           <FollowUpDateStep
             hintTitle="هنوز پاسخی دریافت نشد"
             hintDescription="زمان پیگیری بعدی را برای یادآوری مشخص کنید."
-            onSubmit={finishWith(callbacks.onReschedule)}
+            onSubmit={(dueAt) => recordResult({ result: "no_response", dueAt })}
+            isSubmitting={isRecording}
             onBack={back}
           />
         );
@@ -157,15 +209,22 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
           <FollowUpDateStep
             hintTitle="منتظر پاسخ مشتری"
             hintDescription="یک تاریخ برای پیگیری بعدی با مشتری مشخص کنید"
-            onSubmit={finishWith(callbacks.onAwaitCustomer)}
+            onSubmit={(dueAt) =>
+              recordResult({
+                result: "customer_answered",
+                nextStep: "wait_for_customer",
+                dueAt,
+              })
+            }
+            isSubmitting={isRecording}
             onBack={back}
           />
         );
       case "proformaList":
         return (
           <ProformaListStep
-            stage={opportunity.stage}
-            proformas={opportunity.proformas}
+            stage={task.stage}
+            proformas={proformas}
             onView={(id) => openProforma(id, "proformaDetail")}
             onSend={(id) => openProforma(id, "sendProforma")}
             onCreate={() =>
@@ -183,9 +242,8 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
         return proforma ? (
           <ProformaDetailStep
             proforma={proforma}
-            customerName={opportunity.customerName}
             opportunityTitle={task.opportunityTitle}
-            stage={opportunity.stage}
+            stage={task.stage}
             onEdit={() =>
               goToProformaForm(new URLSearchParams({ id: proforma.id }))
             }
@@ -195,51 +253,54 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
       case "sendProforma":
         return (
           <SendProformaStep
-            stage={opportunity.stage}
-            phone={opportunity.customerPhone}
-            channel={sendChannel}
-            onChannelChange={setSendChannel}
+            stage={task.stage}
+            phone={sendPhone}
             onChangePhone={() => go("changePhone")}
-            onSend={() => void sendProforma()}
+            onShare={() => void sendProforma("social")}
+            onSend={() => void sendProforma("sms")}
+            isSubmitting={isRecording}
             onBack={back}
           />
         );
       case "changePhone":
         return (
           <ChangePhoneStep
-            stage={opportunity.stage}
-            phone={opportunity.customerPhone}
+            stage={task.stage}
+            phone={sendPhone}
             onSave={(phone) => {
               callbacks.onChangePhone?.(phone);
-              setOpportunity((prev) => ({ ...prev, customerPhone: phone }));
+              setCustomerPhone(phone);
               back();
             }}
             onCancel={back}
           />
         );
       case "sendSuccess":
-        return (
+        return proforma ? (
           <SendSuccessStep
-            customerName={opportunity.customerName}
+            customerName={proforma.customerName}
             channel={sendChannel}
             onClose={close}
           />
-        );
+        ) : null;
       case "convert":
         return (
           <ConvertStep
-            stage={opportunity.stage}
-            onConvert={() => {
-              callbacks.onConvertToProject?.();
-              go("congrats");
-            }}
+            stage={task.stage}
+            onConvert={() =>
+              recordResult({
+                result: "customer_answered",
+                nextStep: "convert_to_project",
+              })
+            }
+            isSubmitting={isRecording}
             onBack={back}
           />
         );
       case "congrats":
         return (
           <CongratsStep
-            stage={opportunity.stage}
+            stage={task.stage}
             opportunityTitle={task.opportunityTitle}
             onClose={close}
           />
@@ -247,7 +308,14 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
       case "closeOpportunity":
         return (
           <CloseOpportunityStep
-            onSubmit={finishWith(callbacks.onCloseOpportunity)}
+            onSubmit={(note) =>
+              recordResult({
+                result: "customer_answered",
+                nextStep: "close_opportunity",
+                note,
+              })
+            }
+            isSubmitting={isRecording}
             onBack={back}
           />
         );
@@ -256,7 +324,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
 
   const title = screen === "detail" ? task.actionTitle : SCREEN_TITLES[screen];
   const description =
-    screen === "detail" ? task.opportunityTitle : opportunity.customerName;
+    screen === "detail" ? task.opportunityTitle : task.customerName;
   const steps = SCREEN_STEPS[screen];
 
   return (

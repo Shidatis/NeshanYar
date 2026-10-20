@@ -99,15 +99,25 @@ const UserManagement = ({
     return sortByCreatedAt(filtered, sort);
   }, [members, roleFilter, search, sort]);
 
-  const remove = useApiMutation({
+  const closeRemoveModal = () => {
+    setMemberToRemove(null);
+    removeRef.current?.close();
+  };
+
+  const removeMember = useApiMutation({
     url: "",
     method: "DELETE",
     successMessage: "کاربر از میزکار حذف شد",
     invalidateQueries: workspaceMembershipKeys(workspace.id),
-    onSuccess: () => {
-      setMemberToRemove(null);
-      removeRef.current?.close();
-    },
+    onSuccess: closeRemoveModal,
+  });
+
+  const cancelInvitation = useApiMutation({
+    url: "",
+    method: "DELETE",
+    successMessage: "دعوت‌نامه لغو شد",
+    invalidateQueries: workspaceMembershipKeys(workspace.id),
+    onSuccess: closeRemoveModal,
   });
 
   const openAddUser = () =>
@@ -131,11 +141,22 @@ const UserManagement = ({
   };
 
   const confirmRemove = () => {
-    if (!memberToRemove?.userId) return;
-    remove.mutate(
-      undefined,
-      SendApi.removeWorkspaceMember(workspace.id, memberToRemove.userId),
-    );
+    if (memberToRemove?.invitationId) {
+      cancelInvitation.mutate(
+        undefined,
+        SendApi.cancelWorkspaceInvitation(
+          workspace.id,
+          memberToRemove.invitationId,
+        ),
+      );
+      return;
+    }
+    if (memberToRemove?.userId) {
+      removeMember.mutate(
+        undefined,
+        SendApi.removeWorkspaceMember(workspace.id, memberToRemove.userId),
+      );
+    }
   };
 
   const columns: Column<WorkspaceMemberRow>[] = [
@@ -184,10 +205,12 @@ const UserManagement = ({
               : []),
             {
               id: "remove",
-              label: "حذف کاربر از میزکار",
+              label: rowData.invitationId
+                ? "لغو دعوت"
+                : "حذف کاربر از میزکار",
               tone: "danger",
               icon: IconTrashBin,
-              isDisabled: !rowData.userId,
+              isDisabled: !rowData.userId && !rowData.invitationId,
               onAction: () => askRemove(rowData),
             },
           ]}
@@ -219,10 +242,10 @@ const UserManagement = ({
         )}
         <Button
           className="w-full"
-          isDisabled={!rowData.userId}
+          isDisabled={!rowData.userId && !rowData.invitationId}
           onPress={() => askRemove(rowData)}
         >
-          حذف کاربر از میز
+          {rowData.invitationId ? "لغو دعوت" : "حذف کاربر از میز"}
         </Button>
       </div>
     ),
@@ -291,10 +314,20 @@ const UserManagement = ({
 
       <ConfirmationModal
         ref={removeRef}
-        title={`کاربر ( ${memberToRemove?.name || memberToRemove?.phone || ""} ) از میزکار حذف می‌شود.`}
-        description="با حذف کاربر، دسترسی او به اطلاعات این میزکار قطع می‌شود. از انجام این عملیات اطمینان حاصل کنید."
-        confirmButtonText="حذف کاربر"
-        isSubmiting={remove.isPending}
+        title={
+          memberToRemove?.invitationId
+            ? `دعوت ( ${memberToRemove.name || memberToRemove.phone || ""} ) لغو می‌شود.`
+            : `کاربر ( ${memberToRemove?.name || memberToRemove?.phone || ""} ) از میزکار حذف می‌شود.`
+        }
+        description={
+          memberToRemove?.invitationId
+            ? "با لغو دعوت، این دعوت‌نامه دیگر قابل پذیرش نخواهد بود. از انجام این عملیات اطمینان حاصل کنید."
+            : "با حذف کاربر، دسترسی او به اطلاعات این میزکار قطع می‌شود. از انجام این عملیات اطمینان حاصل کنید."
+        }
+        confirmButtonText={
+          memberToRemove?.invitationId ? "لغو دعوت" : "حذف کاربر"
+        }
+        isSubmiting={removeMember.isPending || cancelInvitation.isPending}
         handleSubmit={confirmRemove}
       />
     </ChildLayerPanel>

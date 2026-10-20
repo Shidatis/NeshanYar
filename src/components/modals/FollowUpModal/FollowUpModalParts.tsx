@@ -76,9 +76,13 @@ export const FollowUpSteps = ({ current, nextLabel }: FollowUpStepsState) => {
 export const OptionRow = ({
   label,
   onPress,
+  isPending,
+  isDisabled,
 }: {
   label: string;
   onPress: () => void;
+  isPending?: boolean;
+  isDisabled?: boolean;
 }) => (
   <Button
     variant="outlined"
@@ -87,6 +91,8 @@ export const OptionRow = ({
     iconLeft={<IconArrowLeft className="shrink-0" />}
     className="bg-surface-defaultWhite text-font-neutral w-full"
     onPress={onPress}
+    isPending={isPending}
+    isDisabled={isDisabled}
   >
     {label}
   </Button>
@@ -127,11 +133,12 @@ export const AccentBox = ({
   </div>
 );
 
-export const StageBadge = ({ stage }: { stage: SalesOpStage }) => (
-  <AccentBox icon={<IconLightbulb className="shrink-0" />}>
-    {STAGE_LABELS[stage]}
-  </AccentBox>
-);
+export const StageBadge = ({ stage }: { stage?: SalesOpStage }) =>
+  stage ? (
+    <AccentBox icon={<IconLightbulb className="shrink-0" />}>
+      {STAGE_LABELS[stage]}
+    </AccentBox>
+  ) : null;
 
 /** Footer with a back button and the screen's primary button; stacked (primary first) below md, where the modal is a sheet */
 export const StepFooter = ({

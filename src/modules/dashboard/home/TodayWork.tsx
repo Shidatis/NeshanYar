@@ -214,6 +214,7 @@ const TodayWork = () => {
   const openFollowUp = (task: DashboardTodayTask) =>
     followUpRef.current.open({
       actionTitle: task.title,
+      actionId: task.id,
       opportunityId: task.salesOpportunityId,
       opportunityTitle: task.salesOpportunityTitle,
       dueAt: task.dueAt,

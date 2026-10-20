@@ -11,8 +11,8 @@ import { HintBox, StageBadge, StepFooter } from "../FollowUpModalParts";
 type ChangePhoneForm = { phone: string };
 
 type Props = {
-  stage: SalesOpStage;
-  phone: string;
+  stage?: SalesOpStage;
+  phone?: string;
   onSave: (phone: string) => void;
   onCancel: () => void;
 };
@@ -28,7 +28,7 @@ const ChangePhoneStep = ({ stage, phone, onSave, onCancel }: Props) => {
       className="gap-24x flex flex-col"
     >
       <StageBadge stage={stage} />
-      <HintBox title="شماره تماس ذخیره شده" description={phone} />
+      {phone && <HintBox title="شماره تماس ذخیره شده" description={phone} />}
       <RField
         name="phone"
         label="شماره تماس جدید را وارد کنید"

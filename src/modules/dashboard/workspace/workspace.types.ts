@@ -63,10 +63,9 @@ export type CreateWorkspacePayload = {
 };
 
 export type WorkspaceMemberRow = {
-  /** Stable row key: invitationId for invitations, userId for members. */
   id: string;
-  /** Only for accepted members (member endpoints need it); null for invitations. */
   userId: string | null;
+  invitationId: string | null;
   name: string;
   phone: string;
   role: WorkspaceRole | null;
@@ -172,9 +171,12 @@ export function normalizeInvitationStatus(
 
 export function normalizeMember(member: WorkspaceMember): WorkspaceMemberRow {
   const userId = member.userId ?? member.user?.id ?? member.id;
+  const invitationId =
+    member.invitationId != null ? String(member.invitationId) : null;
   return {
-    id: String(member.invitationId ?? userId ?? member.phone ?? ""),
-    userId: !member.invitationId && userId ? String(userId) : null,
+    id: String(invitationId ?? userId ?? member.phone ?? ""),
+    userId: !invitationId && userId ? String(userId) : null,
+    invitationId,
     name:
       member.fullName ??
       member.name ??

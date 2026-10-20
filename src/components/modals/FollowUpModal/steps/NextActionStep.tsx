@@ -19,6 +19,7 @@ type Props = {
   onCloseOpportunity: () => void;
   onSaveCustomResult: (text: string) => void;
   onBack: () => void;
+  isSubmitting: boolean;
 };
 
 /** مرحله ۲ بعد از «مشتری پاسخ داد» */
@@ -29,6 +30,7 @@ const NextActionStep = ({
   onCloseOpportunity,
   onSaveCustomResult,
   onBack,
+  isSubmitting,
 }: Props) => {
   const methods = useForm<CustomResultForm>({ defaultValues: { text: "" } });
   const text = useWatch({ control: methods.control, name: "text" });
@@ -65,7 +67,12 @@ const NextActionStep = ({
           rows={3}
           placeholder="در صورتی که اقدام دلخواه شما در هیچ‌یک از موارد بالا نبود می‌توانید به صورت دلخواه آن را اینجا وارد کنید."
         />
-        <Button type="submit" className="w-full" isDisabled={!text.trim()}>
+        <Button
+          type="submit"
+          className="w-full"
+          isDisabled={!text.trim()}
+          isPending={isSubmitting}
+        >
           ثبت اقدام دلخواه
         </Button>
       </RForm>

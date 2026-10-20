@@ -157,12 +157,19 @@ const PerformaInvoiceForm = () => {
           label="تاریخ اعتبار پیش‌فاکتور"
           size="sm"
         />
-        <RField
-          name="paymentTerm"
-          label="شرایط پرداخت"
-          Component={Combobox}
-          size="sm"
-        />
+        <ComboboxData
+          url={GetApi.proformaPaymentTerms.url}
+          queryKey={GetApi.proformaPaymentTerms.key}
+          datakey="data.items"
+          id="key"
+        >
+          <RField
+            name="paymentTerm"
+            label="شرایط پرداخت"
+            Component={Combobox}
+            size="sm"
+          />
+        </ComboboxData>
         <div className="gap-12x flex flex-col sm:col-span-2  ">
           <h6 className="heading-6">اقلام پیش‌فاکتور</h6>
           <PerformaInvoiceItemsTable

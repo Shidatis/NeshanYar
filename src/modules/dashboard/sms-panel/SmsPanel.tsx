@@ -92,7 +92,7 @@ const SmsPanel = () => {
     <div className="gap-16x p-16x grid min-w-0">
       <div className="gap-8x flex flex-col">
         <div className="gap-8x flex items-center">
-          <IconChatLine className="text-font-brand shrink-0" color="" />
+          <IconChatLine className=" shrink-0" color="" />
           <h5 className="heading-b5">پنل پیامکی</h5>
         </div>
         <p className="body-base">

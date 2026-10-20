@@ -1,10 +1,10 @@
 import type { SalesOpStage } from "@/modules/dashboard/opportunity/opportunity.types";
 import { IconAdd } from "icons";
-import Badge from "st/components/Badge";
 import Button from "st/components/Button";
 import { formatNumber } from "st/utils/parser";
 import { cn, toJalali } from "st/utils/utils";
 import { StageBadge, StepFooter } from "../FollowUpModalParts";
+import ProformaStatusBadge from "@/modules/dashboard/performaInvoices/ProformaStatusBadge";
 import type { FollowUpProforma } from "../followUpModal.types";
 
 const MetaDot = () => (
@@ -12,7 +12,7 @@ const MetaDot = () => (
 );
 
 type Props = {
-  stage: SalesOpStage;
+  stage?: SalesOpStage;
   proformas: FollowUpProforma[];
   onView: (proformaId: string) => void;
   onSend: (proformaId: string) => void;
@@ -48,21 +48,23 @@ const ProformaListStep = ({
             <div className="gap-8x flex items-start justify-between">
               <div className="gap-8x flex min-w-0 flex-col">
                 <p className="heading-b6 text-font-default">
-                  پیش‌فاکتور #{proforma.code}
+                  پیش‌فاکتور {proforma.codeLabel}
+                </p>
+                <p className="body-base text-font-neutral truncate">
+                  {proforma.title}
                 </p>
                 <div className="gap-8x body-xs text-font-neutral flex flex-col-reverse items-start md:flex-row md:flex-wrap md:items-center">
                   <span>{formatNumber(proforma.amountToman)} تومان</span>
                   <MetaDot />
                   <span>ایجاد شده: {toJalali(proforma.createdAt)}</span>
                   <MetaDot />
-                  <span>معتبر تا {toJalali(proforma.expiresAt)}</span>
+                  <span>معتبر تا {toJalali(proforma.validUntil)}</span>
                 </div>
               </div>
-              {proforma.isFinal && (
-                <Badge color="info" variant="filled" size="sm">
-                  پیش‌فاکتور نهایی
-                </Badge>
-              )}
+              <ProformaStatusBadge
+                status={proforma.status}
+                label={proforma.statusLabel}
+              />
             </div>
             <div className="gap-8x flex flex-col-reverse md:flex-row md:justify-end">
               <Button

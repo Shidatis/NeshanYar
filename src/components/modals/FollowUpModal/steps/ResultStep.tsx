@@ -14,14 +14,17 @@ type Props = {
   onNoAnswer: () => void;
   onCancelled: () => void;
   onSaveConversation: (text: string) => void;
+  isSubmitting: boolean;
+  isCancelling: boolean;
 };
 
-/** مرحله ۱: نتیجه پیگیری */
 const ResultStep = ({
   onAnswered,
   onNoAnswer,
   onCancelled,
   onSaveConversation,
+  isSubmitting,
+  isCancelling,
 }: Props) => {
   const methods = useForm<ConversationForm>({ defaultValues: { text: "" } });
   const text = useWatch({ control: methods.control, name: "text" });
@@ -40,9 +43,22 @@ const ResultStep = ({
 
       <div className="gap-12x flex flex-col">
         <p className="heading-b6 text-font-default">نتیجه پیگیری</p>
-        <OptionRow label="مشتری پاسخ داد" onPress={onAnswered} />
-        <OptionRow label="هنوز پاسخی دریافت نشد" onPress={onNoAnswer} />
-        <OptionRow label="فعلا منتفی شد" onPress={onCancelled} />
+        <OptionRow
+          label="مشتری پاسخ داد"
+          onPress={onAnswered}
+          isDisabled={isSubmitting}
+        />
+        <OptionRow
+          label="هنوز پاسخی دریافت نشد"
+          onPress={onNoAnswer}
+          isDisabled={isSubmitting}
+        />
+        <OptionRow
+          label="فعلا منتفی شد"
+          onPress={onCancelled}
+          isPending={isCancelling}
+          isDisabled={isSubmitting && !isCancelling}
+        />
       </div>
 
       <RForm
@@ -57,7 +73,12 @@ const ResultStep = ({
           rows={4}
           placeholder="در صورت تمایل می‌توانید مکالمه خود با مشتری را وارد کنید یا نتیجه پیگیری دلخواه خود را وارد کنید."
         />
-        <Button type="submit" className="w-full" isDisabled={!text.trim()}>
+        <Button
+          type="submit"
+          className="w-full"
+          isDisabled={!text.trim() || isCancelling}
+          isPending={isSubmitting && !isCancelling}
+        >
           ثبت مکالمه
         </Button>
       </RForm>

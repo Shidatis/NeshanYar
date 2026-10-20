@@ -4,6 +4,9 @@ import Button from "st/components/Button";
 import Combobox, {
   type ComboOption,
 } from "st/components/Form/Combobox/Combobox";
+import ComboboxData from "st/components/Form/ComboboxData";
+import { GetApi } from "st/constants/api";
+import { useUserStore } from "st/store/user";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
 import type { FollowUpProforma } from "../followUpModal.types";
@@ -23,72 +26,88 @@ const InfoRow = ({ label, value }: { label: string; value: ReactNode }) => (
 
 type Props = {
   dueAt: string;
-  phone: string;
+  phone?: string;
   proforma?: FollowUpProforma;
-  owner: ComboOption;
-  ownerOptions: ComboOption[];
+  owner?: ComboOption;
   onSaveOwner: (owner: ComboOption) => void;
   onSubmit: () => void;
 };
 
-/** جزئیات اقدام + انتخاب مسئول پرونده */
+/** جزئیات اقدام + انتخاب مسئول پرونده (اعضای میزکار) */
 const DetailStep = ({
   dueAt,
   phone,
   proforma,
   owner,
-  ownerOptions,
   onSaveOwner,
   onSubmit,
 }: Props) => {
+  const workspaceId = useUserStore((s) => s.user?.activeWorkspace?.id);
   const [selectedOwner, setSelectedOwner] = useState<ComboOption | null>(null);
-  const canSaveOwner = !!selectedOwner && selectedOwner.id !== owner.id;
+  const canSaveOwner = !!selectedOwner && selectedOwner.id !== owner?.id;
 
   return (
     <div className="gap-24x flex flex-col">
       <div className="gap-16x flex flex-col">
         <InfoRow label="موعد" value={formatDueAt(dueAt)} />
-        <InfoRow label="شماره تماس مشتری" value={<PhoneLink phone={phone} />} />
+        {phone && (
+          <InfoRow
+            label="شماره تماس مشتری"
+            value={<PhoneLink phone={phone} />}
+          />
+        )}
         <InfoRow
           label="پیش‌فاکتور"
           value={
             proforma
-              ? `#${proforma.code} — ${formatNumber(proforma.amountToman)} تومان`
+              ? `${proforma.codeLabel} — ${formatNumber(proforma.amountToman)} تومان`
               : "—"
           }
         />
       </div>
 
-      <div className="bg-surface-default rounded-12r p-16x gap-12x flex flex-col">
-        <p className="body-base text-font-neutral">
-          مسئول فعلی پرونده: {owner.label}
-        </p>
-        <div className="gap-12x flex flex-col md:flex-row md:items-end">
-          <Combobox
-            label="انتخاب مسئول پرونده"
-            items={ownerOptions}
-            value={selectedOwner}
-            onChange={setSelectedOwner}
-            state={selectedOwner ? "withValue" : "default"}
-            placeholder="مسئول پرونده را انتخاب کنید"
-            className="min-w-0 md:flex-1"
-            portal
-          />
-          <Button
-            variant="outlined"
-            color="primary"
-            className="w-full shrink-0 md:w-auto"
-            isDisabled={!canSaveOwner}
-            onPress={() => {
-              if (!selectedOwner) return;
-              onSaveOwner(selectedOwner);
-              setSelectedOwner(null);
-            }}
-          >
-            ذخیره تغییرات
-          </Button>
+      {workspaceId && (
+        <div className="bg-surface-default rounded-12r p-16x gap-12x flex flex-col">
+          {owner && (
+            <p className="body-base text-font-neutral">
+              مسئول فعلی پرونده: {owner.label}
+            </p>
+          )}
+          <div className="gap-12x flex flex-col md:flex-row md:items-end">
+            <ComboboxData
+              url={GetApi.workspaceMembers.url(workspaceId)}
+              queryKey={GetApi.workspaceMembers.key(workspaceId)}
+              datakey="data"
+              id="userId"
+              label="fullName"
+            >
+              <Combobox
+                label="انتخاب مسئول پرونده"
+                value={selectedOwner}
+                onChange={setSelectedOwner}
+                state={selectedOwner ? "withValue" : "default"}
+                placeholder="مسئول پرونده را انتخاب کنید"
+                className="min-w-0 md:flex-1"
+                canSearch
+                portal
+              />
+            </ComboboxData>
+            <Button
+              variant="outlined"
+              color="primary"
+              className="w-full shrink-0 md:w-auto"
+              isDisabled={!canSaveOwner}
+              onPress={() => {
+                if (!selectedOwner) return;
+                onSaveOwner(selectedOwner);
+                setSelectedOwner(null);
+              }}
+            >
+              ذخیره تغییرات
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="border-border-subtle pt-12x gap-8x flex flex-col-reverse border-t border-dashed md:grid md:grid-cols-3">
         <Button

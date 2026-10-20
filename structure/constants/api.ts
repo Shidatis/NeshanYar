@@ -34,6 +34,9 @@ export const SendApi = {
   /** POST — body: `{ phone, role }` */
   workSpaceInvitation: (workspaceId: string) =>
     `/workspaces/${workspaceId}/invitations`,
+  /** DELETE — cancel an invitation that has not been accepted yet (managers only). */
+  cancelWorkspaceInvitation: (workspaceId: string, invitationId: string) =>
+    `/workspaces/${workspaceId}/invitations/${invitationId}`,
   /** POST — accept an invitation sent to the current user. */
   acceptWorkspaceInvitation: (invitationId: string) =>
     `/workspaces/invitations/${invitationId}/accept`,
@@ -63,6 +66,10 @@ export const SendApi = {
   salesOpActions: (id: string) => `/sales-opportunities/${id}/actions`,
   salesOpAction: (id: string, actionId: string) =>
     `/sales-opportunities/${id}/actions/${actionId}`,
+  salesOpActionResults: (id: string, actionId: string) =>
+    `/sales-opportunities/${id}/actions/${actionId}/results`,
+  /** DELETE — a proforma */
+  proforma: (id: string) => `/proformas/${id}`,
 
   // Checklists
   checklist: (module: string) => `/checklists/${module}`,
@@ -177,6 +184,15 @@ export const GetApi = {
       `/sales-opportunities/designs-by-customer?customerId=${customerId}`,
     key: (customerId: string) =>
       [`/sales-opportunities/designs-by-customer`, customerId] as const,
+  },
+  proformas: {
+    url: "/proformas",
+    key: ["/proformas"],
+  },
+  /** Static options `{ key, label, startPercent, endPercent }`; cached by the default staleTime */
+  proformaPaymentTerms: {
+    url: "/proformas/payment-terms",
+    key: ["/proformas/payment-terms"],
   },
   dashboard: {
     url: "/dashboard",

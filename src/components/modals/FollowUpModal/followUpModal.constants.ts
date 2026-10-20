@@ -40,6 +40,11 @@ export const STAGE_LABELS: Record<SalesOpStage, string> = {
   decision: "مرحله ۳: تصمیم و خرید",
 };
 
+export const toFollowUpStage = (
+  stage?: string | null,
+): SalesOpStage | undefined =>
+  stage && stage in STAGE_LABELS ? (stage as SalesOpStage) : undefined;
+
 export const PROJECT_STAGE_LABEL = "مرحله ۴: پیوند و رضایت";
 
 /** Congrats texts after converting to a project, by the stage it came from. */
@@ -78,10 +83,6 @@ export const CONGRATS: Record<
 };
 
 export const SEND_CHANNEL_LABELS: Record<ProformaSendChannel, string> = {
-  bale: "پیام‌رسان بله",
-  rubika: "پیام‌رسان روبیکا",
-  telegram: "پیام‌رسان تلگرام",
-  eitaa: "پیام‌رسان ایتا",
-  whatsapp: "پیام‌رسان واتساپ",
+  social: "اشتراک‌گذاری",
   sms: "پیامک",
 };
