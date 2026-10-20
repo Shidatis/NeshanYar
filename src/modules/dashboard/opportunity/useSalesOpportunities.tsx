@@ -104,6 +104,18 @@ export function useChangeSalesOpStage() {
   });
 }
 
+export type ChangeSalesOpOwnerBody = {
+  ownerUserId: string;
+};
+
+export function useChangeSalesOpOwner() {
+  return useApiMutation<unknown, ChangeSalesOpOwnerBody>({
+    url: SendApi.changeOwnerSalesOp(""),
+    method: "PATCH",
+    invalidateQueries: SALES_OP_MUTATION_INVALIDATE_KEYS,
+  });
+}
+
 export function useMarkLostSalesOp() {
   const refetchListOnError = useRefetchSalesOpListOnError();
 

@@ -52,6 +52,5 @@ export type FollowUpProforma = {
 
 /** Hooks for the changes that have no API yet; results are posted by the modal itself. */
 export type FollowUpCallbacks = {
-  onChangeOwner?: (owner: ComboOption) => void;
   onChangePhone?: (phone: string) => void;
 };

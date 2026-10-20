@@ -55,6 +55,7 @@ export const SendApi = {
   salesOpImport: "/sales-opportunities/import",
   editSalesOp: (id: string) => `/sales-opportunities/${id}`,
   changeStageSalesOp: (id: string) => `/sales-opportunities/${id}/stage`,
+  changeOwnerSalesOp: (id: string) => `/sales-opportunities/${id}/owner`,
   markLostSalesOp: (id: string) => `/sales-opportunities/${id}/mark-lost`,
   /** POST — restore a lost opportunity back to the active board. */
   restoreSalesOp: (id: string) => `/sales-opportunities/${id}/restore`,
