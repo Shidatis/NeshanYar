@@ -7,14 +7,16 @@ import { useFormContext, useWatch } from "react-hook-form";
 import type { PricingFormValues } from "../../PricingForm.types";
 
 import { getSmdDefaults } from "./Smd.defaults";
+import { isSmdActive } from "./Smd.rules";
 import { useSmdOptions } from "./useSmdOptions";
 import SmdLightFields from "./SmdLightFields";
 
 type Props = {
   smdAllowsFront: boolean;
+  category?: string;
 };
 
-const SmdModule = ({ smdAllowsFront }: Props) => {
+const SmdModule = ({ smdAllowsFront, category }: Props) => {
   const {
     control,
     getValues,
@@ -37,16 +39,16 @@ const SmdModule = ({ smdAllowsFront }: Props) => {
     name: "modules.smd.back.enabled",
   });
 
-  const isPvcEnabled = needPVC === true;
+  const isSmdVisible = isSmdActive(needPVC === true, category);
 
   // دریافت گزینه‌های عمومی SMD برای برند و کیفیت
-  const { data } = useSmdOptions({}, isPvcEnabled);
+  const { data } = useSmdOptions({}, isSmdVisible);
 
   const options = data?.data ?? null;
 
-  // پاک‌سازی تمام مقادیر SMD هنگام خاموش شدن PVC
+  // پاک‌سازی تمام مقادیر SMD وقتی ماژول دیگر دیده نمی‌شود
   useEffect(() => {
-    if (isPvcEnabled) return;
+    if (isSmdVisible) return;
 
     const current = getValues("modules.smd");
 
@@ -64,7 +66,7 @@ const SmdModule = ({ smdAllowsFront }: Props) => {
 
     clearErrors("modules.smd");
   }, [
-    isPvcEnabled,
+    isSmdVisible,
     getValues,
     setValue,
     clearErrors,
@@ -103,7 +105,7 @@ const SmdModule = ({ smdAllowsFront }: Props) => {
 
   // مقداردهی پیش‌فرض برند و کیفیت برای هر سمت
   useEffect(() => {
-    if (!isPvcEnabled || !options) return;
+    if (!isSmdVisible || !options) return;
 
     const sides = ["front", "back"] as const;
 
@@ -154,7 +156,7 @@ const SmdModule = ({ smdAllowsFront }: Props) => {
       }
     }
   }, [
-    isPvcEnabled,
+    isSmdVisible,
     options,
     frontEnabled,
     backEnabled,
@@ -163,10 +165,9 @@ const SmdModule = ({ smdAllowsFront }: Props) => {
     setValue,
   ]);
 
-  if (!isPvcEnabled) return null;
-
+  if (!isSmdVisible) return null;
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-16x">
+    <div className="grid grid-cols-1 gap-16x">
       {smdAllowsFront && (
         <SmdLightFields
           side="front"
@@ -175,6 +176,7 @@ const SmdModule = ({ smdAllowsFront }: Props) => {
 
       <SmdLightFields
         side="back"
+        category={category ?? ""}
       />
     </div>
   );

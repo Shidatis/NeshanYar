@@ -8,7 +8,7 @@ import type {
 import type {
   SmdFormValues,
 } from "./modules/smd/Smd.types";
-
+import type { CrystalFormValues } from "./modules/crystal/Crystal.types";
 export type BoardTypeOption = {
   id: string;
   label: string;
@@ -46,6 +46,7 @@ export type PricingFormValues = {
 
     edge: EdgeFormValues;
     pvc: PvcFormValues;
+    crystal: CrystalFormValues;
   };
 };
 

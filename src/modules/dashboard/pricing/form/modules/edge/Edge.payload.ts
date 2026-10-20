@@ -14,7 +14,7 @@ import type {
     property: {
       brandName: string | null;
       edgeColor: string | null;
-      secondEdgeColor: string | null;
+      edgeColor2: string | null;
       edgeThickness: number | null;
       edgeSize: number | null;
     },
@@ -94,7 +94,7 @@ import type {
       edgeColor: edge.edgeColor,
   
       // رنگ دوم فقط در صورت نیاز
-      secondEdgeColor:
+      edgeColor2:
         config.edgeRequiresSecondColor
           ? edge.secondEdgeColor
           : null,

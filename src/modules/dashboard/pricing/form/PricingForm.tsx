@@ -37,7 +37,7 @@ import type {
 import PricingResultModal from "./result/PricingResultModal";
 import Requirements from "./components/Requirements";
 import { getSmdDefaults } from "./modules/smd/Smd.defaults";
-
+import { getCrystalDefaults } from "./modules/crystal/Crystal.defaults";
 const PricingForm = () => {
   const [pricingResult, setPricingResult] = useState<PricingResult | null>(null);
   const [showPricingResult, setShowPricingResult] = useState(false);
@@ -59,6 +59,7 @@ const PricingForm = () => {
         edge: getEdgeDefaults(),
         pvc: getPvcDefaults(),
         smd:getSmdDefaults(),
+        crystal: getCrystalDefaults(),
       },
     },
   });
