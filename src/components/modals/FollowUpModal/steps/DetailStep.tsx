@@ -80,6 +80,9 @@ const DetailStep = ({
               datakey="data"
               id="userId"
               label="fullName"
+              params={{
+                joined: true,
+              }}
             >
               <Combobox
                 label="انتخاب مسئول پرونده"

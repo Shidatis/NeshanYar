@@ -251,6 +251,9 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
             datakey="data"
             id="userId"
             label="fullName"
+            params={{
+              joined: true,
+            }}
           >
             <RField
               name="owner"
