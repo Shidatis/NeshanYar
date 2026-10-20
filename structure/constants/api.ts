@@ -241,5 +241,10 @@ export const GetApi = {
   smdOptions:{
     url: "/smd-cost/options",
     key: ["/smd-cost/options"],
-  }
+  },
+  //crystal
+  crystalOptions: {
+    url: "/crystal-cost/options",
+    key: ["/crystal-cost/options"],
+  },
 } as const satisfies Record<string, GetApiItem>;
