@@ -14,6 +14,43 @@ import { useBreakpoint } from "../hook/tableHook";
 
 const PINNED_FOOTER_ID = "dashboard-pinned-footer";
 
+const PINNED_BAR_ROOM = 72;
+
+const getScrollParent = (el: Element): Element | null => {
+  for (let node = el.parentElement; node; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node);
+    if (
+      (overflowY === "auto" || overflowY === "scroll") &&
+      node.scrollHeight > node.clientHeight
+    ) {
+      return node;
+    }
+  }
+  return null;
+};
+
+
+const useTableInView = () => {
+  const [marker, setMarker] = useState<HTMLSpanElement | null>(null);
+  const [isInView, setIsInView] = useState(false);
+
+  useEffect(() => {
+    const table = marker?.previousElementSibling ?? marker?.parentElement;
+    if (!table) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      {
+        root: getScrollParent(table),
+        rootMargin: isInView ? "0px" : `0px 0px -${PINNED_BAR_ROOM}px 0px`,
+      },
+    );
+    observer.observe(table);
+    return () => observer.disconnect();
+  }, [marker, isInView]);
+
+  return [setMarker, isInView] as const;
+};
+
 export type PaginationPlacement = "pinned" | "inline";
 
 interface TablePaginationProps {
@@ -37,6 +74,7 @@ const TablePagination = ({
   const isMobile = breakpoint === "xs" || breakpoint === "sm";
   const [footerEl, setFooterEl] = useState<HTMLElement | null>(null);
   const [footerReady, setFooterReady] = useState(false);
+  const [setMarker, isTableInView] = useTableInView();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -138,7 +176,17 @@ const TablePagination = ({
 
   if (placement === "pinned") {
     if (!footerReady) return null;
-    if (footerEl) return createPortal(bar, footerEl);
+    if (footerEl) {
+      return (
+        <>
+          <span ref={setMarker} hidden />
+          {createPortal(
+            <div hidden={!isTableInView}>{bar}</div>,
+            footerEl,
+          )}
+        </>
+      );
+    }
   }
 
   return bar;
