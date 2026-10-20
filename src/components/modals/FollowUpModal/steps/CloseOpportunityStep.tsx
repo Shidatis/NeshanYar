@@ -11,10 +11,10 @@ type CloseOpportunityForm = { reason: string };
 type Props = {
   onSubmit: (reason: string) => void;
   onBack: () => void;
+  isSubmitting: boolean;
 };
 
-/** بستن فرصت فروش با دلیل */
-const CloseOpportunityStep = ({ onSubmit, onBack }: Props) => {
+const CloseOpportunityStep = ({ onSubmit, onBack, isSubmitting }: Props) => {
   const methods = useForm<CloseOpportunityForm>({
     defaultValues: { reason: "" },
   });
@@ -38,7 +38,7 @@ const CloseOpportunityStep = ({ onSubmit, onBack }: Props) => {
         validate={validators.required}
       />
       <StepFooter onBack={onBack}>
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" isPending={isSubmitting}>
           بستن فرصت فروش
         </Button>
       </StepFooter>

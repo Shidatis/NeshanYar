@@ -1,13 +1,20 @@
 import type { SalesOpStage } from "@/modules/dashboard/opportunity/opportunity.types";
+import type { ProformaStatus } from "@/modules/dashboard/performaInvoices/proforma.types";
 import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 
 /** Payload of `ref.current.open()`. */
 export type FollowUpPayload = {
   actionTitle: string;
+  actionId: string;
   opportunityId: string;
   opportunityTitle: string;
   /** ISO datetime */
   dueAt: string;
+  /** Only openers that have the opportunity pass these (ActionDetail); dependent rows hide otherwise. */
+  customerName?: string;
+  customerPhone?: string;
+  stage?: SalesOpStage;
+  owner?: ComboOption;
 };
 
 export type FollowUpScreen =
@@ -25,67 +32,26 @@ export type FollowUpScreen =
   | "congrats"
   | "closeOpportunity";
 
-export type ProformaSendChannel =
-  | "bale"
-  | "rubika"
-  | "telegram"
-  | "eitaa"
-  | "whatsapp"
-  | "sms";
-
-export type FollowUpProformaItem = {
-  id: string;
-  title: string;
-  quantity: number;
-  amountToman: number;
-};
+export type ProformaSendChannel = "social" | "sms";
 
 export type FollowUpProforma = {
   id: string;
   code: string;
-  version: number;
+  codeLabel: string;
+  title: string;
+  customerName: string;
+  customerPhone: string;
   amountToman: number;
-  /** ISO datetime */
-  createdAt: string;
-  /** ISO datetime */
-  expiresAt: string;
+  status: ProformaStatus;
+  statusLabel: string;
   isFinal: boolean;
-  paymentStatusLabel: string;
-  items: FollowUpProformaItem[];
-  description?: string;
-  /** Public link of the proforma; absolute, or a path resolved against the current origin. */
+  createdAt: string;
+  validUntil: string;
   shareUrl: string;
 };
 
-/** Opportunity data the modal shows that has no API yet. */
-export type FollowUpOpportunityInfo = {
-  customerName: string;
-  customerPhone: string;
-  stage: SalesOpStage;
-  owner: ComboOption;
-  ownerOptions: ComboOption[];
-  proformas: FollowUpProforma[];
-};
-
-export type FollowUpSendProformaData = {
-  proformaId: string;
-  channel: ProformaSendChannel;
-  phone: string;
-};
-
-/** Hooks for the final actions of each screen; the modal itself sends no request. */
+/** Hooks for the changes that have no API yet; results are posted by the modal itself. */
 export type FollowUpCallbacks = {
   onChangeOwner?: (owner: ComboOption) => void;
-  onSaveConversation?: (text: string) => void;
-  /** «فعلا منتفی شد» */
-  onCancelOpportunity?: () => void;
-  onSaveCustomResult?: (text: string) => void;
-  /** «هنوز پاسخی دریافت نشد» */
-  onReschedule?: (dueAt: string) => void;
-  /** «منتظر پاسخ مشتری» */
-  onAwaitCustomer?: (dueAt: string) => void;
-  onSendProforma?: (data: FollowUpSendProformaData) => void;
   onChangePhone?: (phone: string) => void;
-  onConvertToProject?: () => void;
-  onCloseOpportunity?: (reason: string) => void;
 };

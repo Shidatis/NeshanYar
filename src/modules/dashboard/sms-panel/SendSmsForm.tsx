@@ -7,22 +7,29 @@ import Button from "st/components/Button";
 import Combobox, {
   type ComboOption,
 } from "st/components/Form/Combobox/Combobox";
+import ComboboxData from "st/components/Form/ComboboxData";
 import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
+import MultiCombobox from "st/components/Form/MultiCombobox/MultiCombobox";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
-import { statusOptions } from "st/constants/constants";
+import TextInput from "st/components/Form/TextInput";
+import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
+import { useModalRef } from "st/hooks/ModalRef";
+import { useApiMutation } from "st/hooks/useApi";
 import { useToast } from "st/hooks/useToast";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
-import {
-  MOCK_SMS_CUSTOMER_GROUPS,
-  MOCK_SMS_TEMPLATES,
-  type SmsCustomerGroup,
-} from "./smsPanel.mock";
 import SmsSectionHeader from "./SmsSectionHeader";
-import type { SmsCampaignDraft, SmsSendResult } from "./smsCampaign.types";
+import SmsSendingModal from "./SmsSendingModal";
+import { MOCK_SMS_TEMPLATES } from "./smsTemplates.mock";
+import {
+  MANUAL_GROUP,
+  type CreateSmsCampaignBody,
+  type SmsAudienceBody,
+} from "./smsCampaign.types";
+import { useSmsAudiencePreview, useSmsOptions } from "./useSmsPanel";
 
 const NEW_MESSAGE_TEMPLATE: ComboOption = {
   id: "new",
@@ -39,71 +46,129 @@ const SCHEDULE_OPTIONS: ComboOption[] = [
   { id: "scheduled", label: "ارسال در زمان مشخص" },
 ];
 
-const MESSAGE_TOKENS = [
-  { label: "نام کسب و کار شما", token: "{نام کسب‌وکار}" },
-  { label: "نام مشتری", token: "{نام مشتری}" },
-  { label: "لینک", token: "{لینک}" },
-];
-
 type SendSmsFormValues = {
+  title: string;
   template: ComboOption | null;
   message: string;
-  customerGroup: SmsCustomerGroup | null;
+  customerGroup: ComboOption | null;
+  /** Only for the manual group */
+  customers: ComboOption[];
   customerStatus: ComboOption | null;
   schedule: ComboOption | null;
   scheduledAt: string;
 };
 
+/** Groups/statuses load from the API, so neither is preselected. */
 const DEFAULT_VALUES: SendSmsFormValues = {
+  title: "",
   template: NEW_MESSAGE_TEMPLATE,
   message: "",
-  customerGroup: MOCK_SMS_CUSTOMER_GROUPS[0] ?? null,
-  customerStatus:
-    statusOptions.find((option) => option.id === "active") ?? null,
+  customerGroup: null,
+  customers: [],
+  customerStatus: null,
   schedule: SCHEDULE_OPTIONS[0] ?? null,
   scheduledAt: "",
 };
 
+/** Customer name with a muted phone (`primaryPhone`, as in the customers table) on the end side */
+const renderCustomerOption = (item: ComboOption) => (
+  <span className="gap-8x flex min-w-0 flex-1 items-center justify-between">
+    <span className="truncate">{item.label}</span>
+    {typeof item.primaryPhone === "string" && item.primaryPhone && (
+      <span dir="ltr" className="shrink-0 opacity-70">
+        {item.primaryPhone}
+      </span>
+    )}
+  </span>
+);
+
 const isScheduledOption = (option?: ComboOption | null) =>
   option?.id === "scheduled";
 
-const CAMPAIGN_NAME_LENGTH = 40;
+const isManualGroup = (group?: ComboOption | null) =>
+  group?.id === MANUAL_GROUP;
 
-/** Template label, or the start of a hand-written message */
-const getCampaignName = ({ template, message }: SendSmsFormValues) => {
-  if (template && template.id !== NEW_MESSAGE_TEMPLATE.id) return template.label;
-  const text = message.trim();
-  return text.length > CAMPAIGN_NAME_LENGTH
-    ? `${text.slice(0, CAMPAIGN_NAME_LENGTH)}…`
-    : text;
+/** Audience body; `undefined` until it can be resolved (no group, or manual with nobody picked) */
+const toAudienceBody = ({
+  customerGroup,
+  customerStatus,
+  customers,
+}: Pick<SendSmsFormValues, "customerGroup" | "customerStatus" | "customers">):
+  SmsAudienceBody | undefined => {
+  if (!customerGroup) return undefined;
+  const isManual = isManualGroup(customerGroup);
+  if (isManual && !customers.length) return undefined;
+  return {
+    group: String(customerGroup.id),
+    customerStatus: customerStatus ? String(customerStatus.id) : undefined,
+    customerIds: isManual ? customers.map(({ id }) => String(id)) : undefined,
+  };
 };
 
-const toCampaignDraft = (values: SendSmsFormValues): SmsCampaignDraft => ({
-  name: getCampaignName(values),
-  audience: values.customerGroup?.label ?? "",
-  audienceCount: values.customerGroup?.count ?? 0,
-  message: values.message.trim(),
+const toCampaignBody = (
+  values: SendSmsFormValues,
+  audience: SmsAudienceBody,
+): CreateSmsCampaignBody => ({
+  ...audience,
+  title: values.title.trim(),
+  // Mock templates have no server ids, so only the body is sent
+  body: values.message.trim(),
+  scheduledAt: isScheduledOption(values.schedule)
+    ? values.scheduledAt
+    : undefined,
 });
 
-type Props = {
-  /** Starts sending; resolves when the send completes or is canceled. */
-  onSendNow: (draft: SmsCampaignDraft) => Promise<SmsSendResult>;
-  onSchedule: (draft: SmsCampaignDraft) => void;
-};
-
-/** فرم «ارسال پیامک جدید» — فعلا بدون API */
-const SendSmsForm = ({ onSendNow, onSchedule }: Props) => {
+/** فرم «ارسال پیامک جدید» */
+const SendSmsForm = () => {
   const { showToast } = useToast();
   const messageFieldRef = useRef<HTMLDivElement>(null);
+  const sendingRef = useModalRef();
+
+  const { groups, customerStatuses, tokens } = useSmsOptions();
 
   const methods = useForm<SendSmsFormValues>({ defaultValues: DEFAULT_VALUES });
   const { control, getValues, setValue } = methods;
 
-  const [customerGroup, customerStatus, schedule, scheduledAt] = useWatch({
-    control,
-    name: ["customerGroup", "customerStatus", "schedule", "scheduledAt"],
-  });
+  const [customerGroup, customers, customerStatus, schedule, scheduledAt] =
+    useWatch({
+      control,
+      name: [
+        "customerGroup",
+        "customers",
+        "customerStatus",
+        "schedule",
+        "scheduledAt",
+      ],
+    });
   const isScheduled = isScheduledOption(schedule);
+  const isManual = isManualGroup(customerGroup);
+  const audience = toAudienceBody({ customerGroup, customerStatus, customers });
+  const preview = useSmsAudiencePreview(audience);
+  // Manual group with nobody picked: no request, count 0
+  const recipientCount = audience ? preview?.recipientCount : 0;
+  const skippedWithoutPhone = preview?.skippedWithoutPhone ?? 0;
+
+  const { mutate: createCampaign, isPending: isSending } = useApiMutation<
+    unknown,
+    CreateSmsCampaignBody
+  >({
+    url: SendApi.smsCampaigns,
+    invalidateQueries: [GetApi.smsSummary.key, GetApi.smsCampaigns.key],
+    hasSuccessToast: false,
+    onSuccess: (_, body) => {
+      if (body.scheduledAt) {
+        showToast({
+          type: "success",
+          content: "ارسال پیامک با موفقیت زمان‌بندی شد",
+          hasClose: true,
+          duration: 2000,
+        });
+      }
+      methods.reset(DEFAULT_VALUES);
+    },
+    // Values are kept so the campaign can be fixed and resent
+    onError: () => sendingRef.current?.close(),
+  });
 
   const applyTemplate = (option: ComboOption | null) => {
     if (typeof option?.text === "string") {
@@ -129,27 +194,19 @@ const SendSmsForm = ({ onSendNow, onSchedule }: Props) => {
     });
   };
 
+  const handleCustomerGroupChange = (group: ComboOption | null) => {
+    if (!isManualGroup(group)) setValue("customers", []);
+  };
+
   const handleScheduleChange = (option: ComboOption | null) => {
     if (!isScheduledOption(option)) setValue("scheduledAt", "");
   };
 
-  const handleSubmit = async (values: SendSmsFormValues) => {
-    const draft = toCampaignDraft(values);
-
-    if (isScheduledOption(values.schedule)) {
-      onSchedule({ ...draft, scheduledAt: values.scheduledAt });
-      showToast({
-        type: "success",
-        content: "ارسال پیامک با موفقیت زمان‌بندی شد",
-        hasClose: true,
-        duration: 2000,
-      });
-      methods.reset(DEFAULT_VALUES);
-      return;
-    }
-
-    // Keep the values after a cancel so the campaign can be adjusted and resent.
-    if ((await onSendNow(draft)) === "completed") methods.reset(DEFAULT_VALUES);
+  const handleSubmit = (values: SendSmsFormValues) => {
+    const audienceBody = toAudienceBody(values);
+    if (!audienceBody) return;
+    if (!isScheduledOption(values.schedule)) sendingRef.current?.open();
+    createCampaign(toCampaignBody(values, audienceBody));
   };
 
   const summary = [
@@ -164,9 +221,10 @@ const SendSmsForm = ({ onSendNow, onSchedule }: Props) => {
     },
     {
       label: "مجموع مشتریان فیلتر شده",
-      value: customerGroup
-        ? `${formatNumber(customerGroup.count)} مشتری`
-        : undefined,
+      value:
+        customerGroup && recipientCount !== undefined
+          ? `${formatNumber(recipientCount)} مشتری`
+          : undefined,
     },
   ];
 
@@ -183,6 +241,13 @@ const SendSmsForm = ({ onSendNow, onSchedule }: Props) => {
 
       <div className="gap-16x lg:gap-24x grid grid-cols-1 lg:grid-cols-2 lg:items-start">
         <div className="bg-surface-default rounded-8r p-16x gap-16x flex flex-col">
+          <RField
+            name="title"
+            label="عنوان ارسال"
+            Component={TextInput}
+            placeholder="عنوان ارسال را وارد کنید"
+            validate={validators.required}
+          />
           <RField
             name="template"
             label="قالب پیامک"
@@ -203,7 +268,7 @@ const SendSmsForm = ({ onSendNow, onSchedule }: Props) => {
             />
           </div>
           <div className="gap-12x md:gap-8x flex flex-wrap">
-            {MESSAGE_TOKENS.map(({ label, token }) => (
+            {tokens.map(({ label, token }) => (
               <Button
                 key={token}
                 variant="outlined"
@@ -230,19 +295,40 @@ const SendSmsForm = ({ onSendNow, onSchedule }: Props) => {
                 </>
               }
               Component={Combobox}
-              items={MOCK_SMS_CUSTOMER_GROUPS}
+              items={groups}
               hasClear={false}
+              onChange={handleCustomerGroupChange}
+              validate={validators.required}
               portal
             />
             <RField
               name="customerStatus"
               label="وضعیت مشتری"
               Component={Combobox}
-              items={statusOptions}
-              hasClear={false}
+              items={customerStatuses}
               className="max-md:order-first"
               portal
             />
+            {isManual && (
+              <ComboboxData
+                url={GetApi.customers.url}
+                queryKey={GetApi.customers.key}
+                datakey="data.items"
+                label="fullName"
+                hasPagination
+              >
+                <RField
+                  name="customers"
+                  label="انتخاب مشتریان"
+                  Component={MultiCombobox}
+                  renderItem={renderCustomerOption}
+                  placeholder="مشتریان را انتخاب کنید"
+                  validate={validators.required}
+                  className="md:col-span-2"
+                  canSearch
+                />
+              </ComboboxData>
+            )}
             <RField
               name="schedule"
               label="زمان‌بندی ارسال"
@@ -266,23 +352,35 @@ const SendSmsForm = ({ onSendNow, onSchedule }: Props) => {
             )}
           </div>
 
-          <dl className="bg-surface-brandSubtle rounded-8r p-12x gap-12x flex flex-col">
-            {summary.map(({ label, value }) => (
-              <div
-                key={label}
-                className="gap-4x sm:gap-16x flex flex-col sm:flex-row sm:items-center sm:justify-between"
-              >
-                <dt className="body-base text-font-default">{label}</dt>
-                <dd className="body-base text-font-brand">{value ?? "—"}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="bg-surface-brandSubtle rounded-8r p-12x gap-12x flex flex-col">
+            <dl className="gap-12x flex flex-col">
+              {summary.map(({ label, value }) => (
+                <div
+                  key={label}
+                  className="gap-4x sm:gap-16x flex flex-col sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <dt className="body-base text-font-default">{label}</dt>
+                  <dd className="body-base text-font-brand">{value ?? "—"}</dd>
+                </div>
+              ))}
+            </dl>
+            {skippedWithoutPhone > 0 && (
+              <p className="caption-md text-font-neutral">
+                {`${formatNumber(skippedWithoutPhone)} مشتری بدون شماره موبایل معتبر ارسال نمی‌شوند`}
+              </p>
+            )}
+          </div>
 
-          <Button type="submit" className="w-full md:w-auto md:self-start">
+          <Button
+            type="submit"
+            isPending={isSending}
+            className="w-full md:w-auto md:self-start"
+          >
             تایید و ارسال پیامک
           </Button>
         </div>
       </div>
+      <SmsSendingModal ref={sendingRef} isSending={isSending} />
     </RForm>
   );
 };

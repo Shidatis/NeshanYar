@@ -2,39 +2,37 @@
 
 import { ResultMessage } from "@/components/ResultMessage";
 import { StepTransition } from "@/modules/auth/StepTransition";
-import { IconCheck, IconDangerTriangle } from "icons";
-import { useState } from "react";
+import { IconCheck } from "icons";
 import Button from "st/components/Button";
 import { ResponsiveModal } from "st/components/Modal";
 import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
-import type { SmsCampaign } from "./smsCampaign.types";
-
-export type SmsSendingPayload = { campaignId: string };
 
 type Props = {
   ref: ModalRefType;
-  campaigns: SmsCampaign[];
-  onCancel: (campaignId: string) => void;
+  /** The create request is in flight */
+  isSending: boolean;
 };
 
-/** مدال ارسال کمپین؛ صفحه از وضعیت کمپین می‌آید: در حال ارسال ← موفق / لغو شده */
-const SmsSendingModal = ({ ref, campaigns, onCancel }: Props) => {
-  const [campaignId, setCampaignId] = useState<string>();
-  const { isOpen, close } = useModalController<SmsSendingPayload>({
-    ref,
-    onOpen: (data) => setCampaignId(data?.campaignId),
-  });
+/**
+ * Send-now campaign: «در حال ارسال» while the request runs, then success.
+ * The server send can't be aborted, so closing only hides the modal.
+ */
+const SmsSendingModal = ({ ref, isSending }: Props) => {
+  const { isOpen, close } = useModalController({ ref });
 
   const setIsOpen = (open: boolean) => {
     if (!open) close();
   };
 
-  const status = campaigns.find((campaign) => campaign.id === campaignId)?.status;
-
-  const renderScreen = () => {
-    switch (status) {
-      case "sending":
-        return (
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onOpenChange={setIsOpen}
+      desktopModalClassName="w-[480px] max-w-[92vw]"
+      modalName="sms-sending"
+    >
+      <StepTransition stepKey={isSending ? "sending" : "sent"}>
+        {isSending ? (
           <div className="gap-24x flex flex-col">
             <div className="gap-12x flex flex-col items-center text-center">
               <div
@@ -46,27 +44,17 @@ const SmsSendingModal = ({ ref, campaigns, onCancel }: Props) => {
                 در حال ارسال پیامک‌ها هستیم
               </h6>
               <p className="body-base text-font-default">
-                کمپین شما تأیید شده و فرآیند ارسال پیامک به مخاطبان انتخاب‌شده در
-                حال انجام است. تا پایان ارسال می‌توانید این عملیات را لغو کنید.
+                کمپین شما تأیید شده و فرآیند ارسال پیامک به مخاطبان انتخاب‌شده
+                در حال انجام است.
               </p>
             </div>
-            <div className="border-border-subtle pt-12x gap-12x flex flex-col border-t border-dashed sm:flex-row">
+            <div className="border-border-subtle pt-12x border-t border-dashed">
               <Button color="ghost" className="w-full" onPress={close}>
                 بستن
               </Button>
-              <Button
-                color="error"
-                variant="outlined"
-                className="w-full"
-                onPress={() => campaignId && onCancel(campaignId)}
-              >
-                لغو عملیات
-              </Button>
             </div>
           </div>
-        );
-      case "completed":
-        return (
+        ) : (
           <ResultMessage
             icon={<IconCheck width={24} height={24} />}
             title="کمپین با موفقیت اجرا شد"
@@ -77,34 +65,8 @@ const SmsSendingModal = ({ ref, campaigns, onCancel }: Props) => {
               کمپین و وضعیت آن، به لیست کمپین‌ها مراجعه کنید.
             </p>
           </ResultMessage>
-        );
-      case "canceled":
-        return (
-          <ResultMessage
-            tone="error"
-            icon={<IconDangerTriangle width={24} height={24} />}
-            title="کمپین لغو شد"
-            onClose={close}
-          >
-            <p className="body-base text-font-default">
-              اجرای این کمپین لغو شده و پیامکی برای مخاطبان ارسال نشده است. برای
-              اجرای مجدد، می‌توانید کمپین را بررسی و دوباره تنظیم کنید.
-            </p>
-          </ResultMessage>
-        );
-      default:
-        return null;
-    }
-  };
-
-  return (
-    <ResponsiveModal
-      isOpen={isOpen}
-      onOpenChange={setIsOpen}
-      desktopModalClassName="w-[480px] max-w-[92vw]"
-      modalName="sms-sending"
-    >
-      <StepTransition stepKey={status ?? "none"}>{renderScreen()}</StepTransition>
+        )}
+      </StepTransition>
     </ResponsiveModal>
   );
 };

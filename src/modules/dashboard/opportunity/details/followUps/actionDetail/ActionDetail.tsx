@@ -4,6 +4,7 @@ import EmptyCard from "@/components/EmptyCard";
 import PhoneLink from "@/components/PhoneLink";
 import ModalHeader from "@/components/modals/ModalHeader";
 import FollowUpModal from "@/components/modals/FollowUpModal/FollowUpModal";
+import { toFollowUpStage } from "@/components/modals/FollowUpModal/followUpModal.constants";
 import type { FollowUpPayload } from "@/components/modals/FollowUpModal/followUpModal.types";
 import { getFollowUpType } from "@/components/modals/AddFollowUpModal/followUp.constants";
 import {
@@ -163,8 +164,15 @@ const ActionDetail = () => {
   const openFollowUp = () =>
     followUpRef.current.open({
       actionTitle: action.title,
+      actionId,
       opportunityId: id,
       opportunityTitle: opportunity?.title ?? "",
+      customerName: opportunity?.customerName || undefined,
+      customerPhone: opportunity?.customerPhone || undefined,
+      stage: toFollowUpStage(opportunity?.stage),
+      owner: opportunity?.ownerUserId
+        ? { id: opportunity.ownerUserId, label: opportunity.ownerName }
+        : undefined,
       dueAt: action.dueAt,
     } satisfies FollowUpPayload);
 

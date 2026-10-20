@@ -1,15 +1,20 @@
+"use client";
+
 import KpiCard from "@/components/KpiCard";
-import { MOCK_SMS_PANEL_STATS } from "./smsPanel.mock";
+import { useSmsSummary } from "./useSmsPanel";
+
+const tomanUnit = (value?: number | null) =>
+  value == null ? undefined : "تومان";
 
 const SmsPanelStats = () => {
-  const { credit, sentThisMonth, costThisMonth } = MOCK_SMS_PANEL_STATS;
+  const summary = useSmsSummary();
 
   return (
     <div className="gap-16x grid grid-cols-1 md:grid-cols-3">
       <KpiCard
         title="اعتبار قابل استفاده"
-        value={credit}
-        valueText="تومان"
+        value={summary?.creditToman}
+        valueText={tomanUnit(summary?.creditToman)}
         description="افزایش اعتبار"
         // descriptionClassName="body-base font-bold"
         color="white"
@@ -17,7 +22,7 @@ const SmsPanelStats = () => {
       />
       <KpiCard
         title="ارسال این ماه"
-        value={sentThisMonth}
+        value={summary?.sentThisMonth}
         description="پیامک ارسال شده"
         descriptionClassName="text-font-neutral"
         color="white"
@@ -25,7 +30,7 @@ const SmsPanelStats = () => {
       />
       <KpiCard
         title="هزینه این ماه"
-        value={costThisMonth}
+        value={summary?.costThisMonthToman}
         description="تومان از اعتبار شما این ماه استفاده شده است"
         descriptionClassName="text-font-neutral"
         color="white"

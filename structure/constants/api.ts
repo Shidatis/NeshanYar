@@ -34,6 +34,9 @@ export const SendApi = {
   /** POST — body: `{ phone, role }` */
   workSpaceInvitation: (workspaceId: string) =>
     `/workspaces/${workspaceId}/invitations`,
+  /** DELETE — cancel an invitation that has not been accepted yet (managers only). */
+  cancelWorkspaceInvitation: (workspaceId: string, invitationId: string) =>
+    `/workspaces/${workspaceId}/invitations/${invitationId}`,
   /** POST — accept an invitation sent to the current user. */
   acceptWorkspaceInvitation: (invitationId: string) =>
     `/workspaces/invitations/${invitationId}/accept`,
@@ -63,6 +66,14 @@ export const SendApi = {
   salesOpActions: (id: string) => `/sales-opportunities/${id}/actions`,
   salesOpAction: (id: string, actionId: string) =>
     `/sales-opportunities/${id}/actions/${actionId}`,
+  salesOpActionResults: (id: string, actionId: string) =>
+    `/sales-opportunities/${id}/actions/${actionId}/results`,
+  /** DELETE — a proforma */
+  proforma: (id: string) => `/proformas/${id}`,
+  smsCampaigns: "/sms-marketing/campaigns",
+  smsCampaignPreview: "/sms-marketing/campaigns/preview",
+  /** DELETE: cancel a scheduled campaign */
+  smsCampaign: (id: string) => `/sms-marketing/campaigns/${id}`,
 
   // Checklists
   checklist: (module: string) => `/checklists/${module}`,
@@ -177,6 +188,31 @@ export const GetApi = {
       `/sales-opportunities/designs-by-customer?customerId=${customerId}`,
     key: (customerId: string) =>
       [`/sales-opportunities/designs-by-customer`, customerId] as const,
+  },
+  proformas: {
+    url: "/proformas",
+    key: ["/proformas"],
+  },
+  /** Static options `{ key, label, startPercent, endPercent }`; cached by the default staleTime */
+  proformaPaymentTerms: {
+    url: "/proformas/payment-terms",
+    key: ["/proformas/payment-terms"],
+  },
+  smsOptions: {
+    url: "/sms-marketing/options",
+    key: ["/sms-marketing/options"],
+  },
+  smsSummary: {
+    url: "/sms-marketing/summary",
+    key: ["/sms-marketing/summary"],
+  },
+  smsCampaigns: {
+    url: "/sms-marketing/campaigns",
+    key: ["/sms-marketing/campaigns"],
+  },
+  smsCampaign: {
+    url: (id: string) => `/sms-marketing/campaigns/${id}`,
+    key: (id: string) => ["/sms-marketing/campaigns", id],
   },
   dashboard: {
     url: "/dashboard",

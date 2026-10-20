@@ -9,7 +9,6 @@ type ShareProformaInput = {
   channel: ProformaSendChannel;
   proforma: FollowUpProforma;
   customerName: string;
-  phone: string;
 };
 
 /** Persian share message of a proforma (the link is added per channel). */
@@ -19,32 +18,43 @@ export const buildProformaShareText = (
 ) =>
   `${customerName} عزیز، پیش‌فاکتور شماره ${proforma.code} به مبلغ ${formatNumber(proforma.amountToman)} تومان برای شما ارسال شد. مشاهده پیش‌فاکتور:`;
 
-/** 09xxxxxxxxx (Persian digits allowed) -> 989xxxxxxxxx for wa.me */
-const toInternationalPhone = (phone: string) => {
-  const digits = phone
-    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .replace(/\D/g, "");
-  if (digits.startsWith("98")) return digits;
-  return `98${digits.startsWith("0") ? digits.slice(1) : digits}`;
-};
-
-const openInNewTab = (url: string) => {
-  window.open(url, "_blank", "noopener,noreferrer");
-};
-
 const isAbortError = (error: unknown) =>
   error instanceof DOMException && error.name === "AbortError";
 
+const isMobileDevice = () =>
+  /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+const copyText = async (value: string) => {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(value);
+      return;
+    } catch {
+      // Fall back for browsers that expose Clipboard API but deny access.
+    }
+  }
+
+  const textarea = document.createElement("textarea");
+  textarea.value = value;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  const copied = document.execCommand("copy");
+  textarea.remove();
+  if (!copied) throw new Error("Copy failed");
+};
+
 /**
- * Shares a proforma link on the chosen channel; resolves `false` when nothing was shared
- * (native share cancelled or copy failed). Call it directly from the click handler:
- * `window.open` and `navigator.share` run before the first `await`, so popups are not blocked.
+ * Opens the native share sheet on mobile and copies the message and link on desktop.
+ * Resolves `false` when the share was cancelled or copying failed.
  */
 export const useShareProforma = () => {
   const { showToast } = useToast();
 
   const shareOrCopy = async (title: string, text: string, url: string) => {
-    if ("share" in navigator) {
+    if (isMobileDevice() && "share" in navigator) {
       try {
         await navigator.share({ title, text, url });
         return true;
@@ -53,9 +63,10 @@ export const useShareProforma = () => {
       }
     }
     try {
-      await navigator.clipboard.writeText(`${text}\n${url}`);
+      await copyText(`${text}\n${url}`);
       showToast({
-        content: "لینک پیش‌فاکتور کپی شد، در پیام‌رسان برای مشتری ارسال کنید",
+        content:
+          "لینک پیش‌فاکتور کپی شد؛ آن را در شبکه اجتماعی دلخواه برای مشتری ارسال کنید",
         type: "success",
       });
       return true;
@@ -69,28 +80,14 @@ export const useShareProforma = () => {
     channel,
     proforma,
     customerName,
-    phone,
   }: ShareProformaInput): Promise<boolean> => {
     const url = new URL(proforma.shareUrl, window.location.origin).toString();
     const text = buildProformaShareText(customerName, proforma);
 
     switch (channel) {
-      case "whatsapp":
-        openInNewTab(
-          `https://wa.me/${toInternationalPhone(phone)}?text=${encodeURIComponent(`${text}\n${url}`)}`,
-        );
-        return true;
-      case "telegram":
-        openInNewTab(
-          `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`,
-        );
-        return true;
       case "sms":
-        // Sent by the backend later (onSendProforma); nothing to open on the client.
         return true;
-      case "bale":
-      case "eitaa":
-      case "rubika":
+      case "social":
         return shareOrCopy(`پیش‌فاکتور #${proforma.code}`, text, url);
     }
   };

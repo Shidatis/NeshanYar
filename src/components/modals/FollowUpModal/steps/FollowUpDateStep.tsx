@@ -13,6 +13,7 @@ type Props = {
   hintDescription: string;
   onSubmit: (dueAt: string) => void;
   onBack: () => void;
+  isSubmitting: boolean;
 };
 
 /** تعیین تاریخ پیگیری بعدی («هنوز پاسخی دریافت نشد» و «منتظر پاسخ مشتری») */
@@ -21,6 +22,7 @@ const FollowUpDateStep = ({
   hintDescription,
   onSubmit,
   onBack,
+  isSubmitting,
 }: Props) => {
   const methods = useForm<FollowUpDateForm>({ defaultValues: { dueAt: "" } });
 
@@ -40,7 +42,7 @@ const FollowUpDateStep = ({
         validate={validators.required}
       />
       <StepFooter onBack={onBack}>
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" isPending={isSubmitting}>
           ثبت پیگیری مجدد
         </Button>
       </StepFooter>

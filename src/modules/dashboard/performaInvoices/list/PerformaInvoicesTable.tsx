@@ -1,80 +1,141 @@
+"use client";
+
 import PhoneLink from "@/components/PhoneLink";
 import TableMenuAction from "@/components/TableMenuAction";
 import { IconTrashBin } from "icons";
 import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
 import { ActionMenuItem } from "st/components/ActionMenu";
 import Button from "st/components/Button";
-import {
-  Column,
-  MobileCardConfig,
-  TableResponsive,
-} from "st/components/Table";
+import { ConfirmationModal, ConfirmationModalRef } from "st/components/Modal";
+import { Column, MobileCardConfig, TableResponsive } from "st/components/Table";
+import { GetApi, SendApi } from "st/constants/api";
 import { AllTab } from "st/constants/tabular";
+import { useApiMutation } from "st/hooks/useApi";
+import { formatNumber } from "st/utils/parser";
+import ProformaStatusBadge from "../ProformaStatusBadge";
+import type { ProformaListItem } from "../proforma.types";
+
+const toman = (value: number) => `${formatNumber(value)} تومان`;
+
+const BrandText = ({ children }: { children: string }) => (
+  <span className="text-font-brand">{children}</span>
+);
+
+const CustomerCell = ({ row }: { row: ProformaListItem }) => (
+  <div className="flex min-w-0 flex-col text-start">
+    <span
+      className="body-base text-font-default truncate"
+      title={row.customer.fullName}
+    >
+      {row.customer.fullName}
+    </span>
+    <span className="body-xs text-font-neutral truncate">
+      <PhoneLink phone={row.customer.primaryPhone} />
+    </span>
+  </div>
+);
 
 const PerformaInvoicesTable = () => {
   const router = useRouter();
+  const deleteRef = useRef<ConfirmationModalRef>(null);
+  const [proformaToDelete, setProformaToDelete] =
+    useState<ProformaListItem | null>(null);
 
-  const detailLink = (id: string | number) => {
-    const link = AllTab.performaInvoiceDetail.link;
-    return typeof link === "function"
-      ? link(id)
-      : `/dashboard/performa-invoices/${id}`;
+  const { mutate: deleteProforma, isPending: isDeleting } = useApiMutation({
+    url: SendApi.proforma(""),
+    method: "DELETE",
+    invalidateQueries: [GetApi.proformas.key],
+    onSuccess: () => {
+      setProformaToDelete(null);
+      deleteRef.current?.close();
+    },
+    successMessage: "حذف با موفقیت انجام گرفت",
+  });
+
+  const editLink = (id: string) =>
+    `${AllTab.performaInvoicesForm.link}?id=${encodeURIComponent(id)}`;
+
+  const handleDelete = (row: ProformaListItem) => {
+    setProformaToDelete(row);
+    deleteRef.current?.open();
   };
 
-  const editLink = (id: string | number) =>
-    `${AllTab.performaInvoicesForm.link}?id=${encodeURIComponent(String(id))}`;
-
-  const rowActions = (row: { id?: string | number; code?: string }) => {
-    const id = row.id ?? row.code ?? "";
-    const actions: ActionMenuItem[] = [
-      {
-        id: "view",
-        label: "مشاهده پیش‌فاکتور",
-        onAction: () => id && router.push(detailLink(id)),
-      },
-      {
-        id: "edit",
-        label: "ویرایش پیش‌فاکتور",
-        onAction: () => id && router.push(editLink(id)),
-      },
-      {
-        id: "send",
-        label: "ارسال برای مشتری",
-      },
-      {
-        id: "delete",
-        label: "حذف پیش‌فاکتور",
-        tone: "danger",
-        icon: IconTrashBin,
-      },
-    ];
-    return actions;
+  const handleConfirmDelete = () => {
+    if (!proformaToDelete) return;
+    deleteProforma(undefined, SendApi.proforma(proformaToDelete.id));
   };
 
-  const columns: Column<any>[] = [
+  const rowActions = (row: ProformaListItem): ActionMenuItem[] => [
     {
-      field: "code",
+      id: "view",
+      label: "مشاهده پیش‌فاکتور",
+      onAction: () => router.push(AllTab.performaInvoiceDetail.link(row.id)),
+    },
+    {
+      id: "edit",
+      label: "ویرایش پیش‌فاکتور",
+      onAction: () => router.push(editLink(row.id)),
+    },
+    {
+      id: "send",
+      label: "ارسال برای مشتری",
+    },
+    {
+      id: "delete",
+      label: "حذف پیش‌فاکتور",
+      tone: "danger",
+      icon: IconTrashBin,
+      onAction: () => handleDelete(row),
+    },
+  ];
+
+  const columns: Column<ProformaListItem>[] = [
+    {
+      field: "codeLabel",
       title: "کد پیش‌فاکتور",
+      render: ({ rowData }) => <BrandText>{rowData.codeLabel}</BrandText>,
     },
     {
       field: "customer",
       title: "مشتری",
+      hasFullSize: true,
+      render: ({ rowData }) => <CustomerCell row={rowData} />,
     },
     {
-      field: "saleOp",
-      title: "فرصت فروش",
+      field: "title",
+      title: "عنوان",
+      hasFullSize: true,
+      render: ({ rowData }) => (
+        <span className="truncate" title={rowData.title}>
+          {rowData.title}
+        </span>
+      ),
     },
     {
-      field: "amount",
+      field: "finalToman",
       title: "مبلغ نهایی",
+      render: ({ rowData }) => toman(rowData.finalToman),
     },
     {
       field: "status",
       title: "وضعیت",
+      render: ({ rowData }) => (
+        <ProformaStatusBadge
+          status={rowData.status}
+          label={rowData.statusLabel}
+        />
+      ),
     },
     {
-      field: "credit",
+      field: "validUntil",
       title: "اعتبار پیش‌فاکتور",
+      hasDateFormatter: true,
+    },
+    {
+      field: "createdAt",
+      title: "تاریخ ایجاد",
+      hasDateFormatter: true,
     },
     {
       field: "ac",
@@ -89,17 +150,46 @@ const PerformaInvoicesTable = () => {
     },
   ];
 
-  const mobile: MobileCardConfig<any> = {
-    badge: (row) => row.status,
-    title: { field: "customer" },
-    subtitle: { label: "شماره تماس", field: "phone",
-      render: ({ rowData }) => <PhoneLink phone={rowData.phone} /> },
+  const mobile: MobileCardConfig<ProformaListItem> = {
+    badge: (row) => (
+      <ProformaStatusBadge
+        status={row.status}
+        label={row.statusLabel}
+        variant="outlined"
+        size="md"
+        className="w-full justify-center"
+      />
+    ),
+    title: {
+      field: "customer",
+      render: ({ rowData }) => rowData.customer.fullName,
+    },
+    subtitle: {
+      label: "شماره تماس",
+      field: "customer",
+      render: ({ rowData }) => (
+        <PhoneLink phone={rowData.customer.primaryPhone} />
+      ),
+    },
     summary: [
-      { label: "کد پیش‌فاکتور", field: "code" },
-      { label: "فرصت فروش", field: "saleOp" },
+      {
+        label: "کد پیش‌فاکتور",
+        field: "codeLabel",
+        render: ({ rowData }) => <BrandText>{rowData.codeLabel}</BrandText>,
+      },
+      { label: "عنوان", field: "title" },
       { type: "divider" },
-      { label: "مبلغ نهایی", field: "amount", hasSeparator: true },
-      { label: "اعتبار پیش‌فاکتور", field: "credit", hasDateFormatter: true },
+      {
+        label: "مبلغ نهایی",
+        field: "finalToman",
+        render: ({ rowData }) => toman(rowData.finalToman),
+      },
+      {
+        label: "اعتبار پیش‌فاکتور",
+        field: "validUntil",
+        hasDateFormatter: true,
+      },
+      { label: "تاریخ ایجاد", field: "createdAt", hasDateFormatter: true },
     ],
     footer: ({ rowData }) => (
       <div className="gap-4x flex flex-col">
@@ -119,7 +209,15 @@ const PerformaInvoicesTable = () => {
 
   return (
     <div className="px-16x">
-      <TableResponsive columns={columns} mobile={mobile} />
+      <TableResponsive columns={columns} rowKey="id" mobile={mobile} />
+      <ConfirmationModal
+        ref={deleteRef}
+        title={`شما در حال حذف پیش‌فاکتور ( ${proformaToDelete?.codeLabel ?? ""} ) هستید.`}
+        description="در صورت تایید، این پیش‌فاکتور به طور کامل حذف شده و قابل بازگشت نیست. از انجام این عملیات اطمینان حاصل فرمایید."
+        confirmButtonText="تایید حذف"
+        isSubmiting={isDeleting}
+        handleSubmit={handleConfirmDelete}
+      />
     </div>
   );
 };

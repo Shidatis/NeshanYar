@@ -12,6 +12,7 @@ import Option from "./Option";
 import { ComboOption } from "./MultiCombobox";
 import Spinner from "st/components/Spinner";
 import { cn } from "st/utils/utils";
+import { LoadMoreTrigger } from "st/components/Table";
 
 export default function ListBoxPopup({
   state,
@@ -26,6 +27,10 @@ export default function ListBoxPopup({
   canSearch,
   selectedKey,
   portal,
+  hasPagination,
+  onScrollFetch,
+  needFetchMore,
+  renderItem,
 }) {
   const ref = useRef(null);
   const inputRef = useRef(null);
@@ -36,7 +41,7 @@ export default function ListBoxPopup({
     selectedKeys: selectedKey ?? new Set(),
     children: (item: ComboOption) => (
       <Item key={String(item.id)} textValue={item.label}>
-        {item.label}
+        {renderItem ? renderItem(item) : item.label}
       </Item>
     ),
   });
@@ -250,6 +255,11 @@ export default function ListBoxPopup({
               <div className="text-font-erroDark body-base flex h-8 items-center justify-center">
                 خطایی رخ داده است
               </div>
+            )}
+            {hasPagination && needFetchMore && (
+              <LoadMoreTrigger
+                onVisible={() => !isLoading && !isError && onScrollFetch()}
+              />
             )}
           </>
         )}

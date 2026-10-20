@@ -9,7 +9,10 @@ export const metadata: Metadata = {
 
 const page = () => {
   return (
-    <ListContainer url={GetApi.customers.url} queryKey={GetApi.customers.key}>
+    <ListContainer
+      url={GetApi.proformas.url}
+      queryKey={GetApi.proformas.key}
+    >
       <div className="gap-16x flex flex-col">
         <PerformaInvoices />
       </div>

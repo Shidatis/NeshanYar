@@ -1,28 +1,31 @@
 import Badge from "st/components/Badge";
 import {
-  SMS_CAMPAIGN_STATUS_META,
-  type SmsCampaignStatus,
+  SMS_CAMPAIGN_STATUS_COLORS,
+  type SmsCampaign,
 } from "./smsCampaign.types";
 
-type Props = {
-  status: SmsCampaignStatus;
+type Props = Pick<SmsCampaign, "status" | "statusLabel"> & {
   variant?: "outlined" | "filled";
   size?: "sm" | "md";
   className?: string;
 };
 
+/** Backend `statusLabel`, coloured by `status` */
 const SmsCampaignStatusBadge = ({
   status,
+  statusLabel,
   variant = "filled",
   size = "sm",
   className,
-}: Props) => {
-  const { label, color } = SMS_CAMPAIGN_STATUS_META[status];
-  return (
-    <Badge variant={variant} size={size} color={color} className={className}>
-      {label}
-    </Badge>
-  );
-};
+}: Props) => (
+  <Badge
+    variant={variant}
+    size={size}
+    color={SMS_CAMPAIGN_STATUS_COLORS[status]}
+    className={className}
+  >
+    {statusLabel}
+  </Badge>
+);
 
 export default SmsCampaignStatusBadge;

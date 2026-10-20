@@ -111,41 +111,6 @@ const toEditForm = (opportunity: SalesOpDetail): OpportunityEditForm => ({
     : null,
 });
 
-const mapMembersToOptions = (pageData: unknown): ComboOption[] => {
-  const root = pageData as Record<string, unknown> | unknown[] | null;
-  let list: unknown[] = [];
-  if (Array.isArray(root)) {
-    list = root;
-  } else if (root && typeof root === "object") {
-    const data = (root as { data?: unknown }).data;
-    if (Array.isArray(data)) {
-      list = data;
-    } else if (data && typeof data === "object") {
-      const nested = data as { members?: unknown[]; items?: unknown[] };
-      list = nested.members ?? nested.items ?? [];
-    } else {
-      const direct = root as { members?: unknown[]; items?: unknown[] };
-      list = direct.members ?? direct.items ?? [];
-    }
-  }
-
-  return list
-    .map((raw) => {
-      const m = raw as {
-        id?: string;
-        userId?: string;
-        fullName?: string;
-        name?: string;
-        user?: { id?: string; fullName?: string; name?: string } | null;
-      };
-      const userId = m.userId ?? m.user?.id ?? m.id ?? "";
-      const name =
-        m.fullName ?? m.name ?? m.user?.fullName ?? m.user?.name ?? "";
-      return { id: String(userId), label: name || String(userId) };
-    })
-    .filter((item) => item.id);
-};
-
 type Props = {
   opportunity: SalesOpDetail;
 };
@@ -283,7 +248,9 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
           <ComboboxData
             url={GetApi.workspaceMembers.url(workspaceId)}
             queryKey={GetApi.workspaceMembers.key(workspaceId)}
-            transformData={mapMembersToOptions}
+            datakey="data"
+            id="userId"
+            label="fullName"
           >
             <RField
               name="owner"

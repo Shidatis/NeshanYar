@@ -2,6 +2,10 @@
 
 import LoginStep1 from "@/modules/auth/login/LoginStep1";
 import LoginStepOtp from "@/modules/auth/login/LoginStepOtp";
+import {
+  saveLoginType,
+  useLoginType,
+} from "@/modules/auth/login/loginTypeStorage";
 import type { ILoginStep, ILoginType } from "@/modules/auth/login/types";
 import { StepTransition } from "@/modules/auth/StepTransition";
 import Link from "next/link";
@@ -15,12 +19,12 @@ import { applyAuthResponse, type AuthApiResponse } from "st/store/user";
 
 const LoginPage = () => {
   const methods = useForm();
-  const [loginType, setLoginType] = useState<ILoginType>("otp");
+  const loginType = useLoginType();
   const [step, setStep] = useState<ILoginStep>("step1");
 
   const handleLoginTypeChange = useCallback(
     (key: ILoginType) => {
-      setLoginType(key);
+      saveLoginType(key);
       setStep("step1");
       methods.setValue("otpCode", "");
     },

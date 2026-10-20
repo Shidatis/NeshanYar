@@ -3,13 +3,13 @@ import Button from "st/components/Button";
 import { HintBox, StageBadge, StepFooter } from "../FollowUpModalParts";
 
 type Props = {
-  stage: SalesOpStage;
+  stage?: SalesOpStage;
   onConvert: () => void;
   onBack: () => void;
+  isSubmitting: boolean;
 };
 
-/** تأیید تبدیل فرصت به پروژه */
-const ConvertStep = ({ stage, onConvert, onBack }: Props) => (
+const ConvertStep = ({ stage, onConvert, onBack, isSubmitting }: Props) => (
   <div className="gap-24x flex flex-col">
     <StageBadge stage={stage} />
     <HintBox
@@ -17,7 +17,7 @@ const ConvertStep = ({ stage, onConvert, onBack }: Props) => (
       description="اطلاعات مشتری و فرصت حفظ می‌شود و پروژه از همین پرونده ایجاد خواهد شد."
     />
     <StepFooter onBack={onBack}>
-      <Button className="w-full" onPress={onConvert}>
+      <Button className="w-full" onPress={onConvert} isPending={isSubmitting}>
         تبدیل به پروژه
       </Button>
     </StepFooter>

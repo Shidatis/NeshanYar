@@ -5,24 +5,25 @@ import ListFiltersToolbar, {
   createListFilter,
 } from "@/components/ListFiltersToolbar";
 import TableMenuAction from "@/components/TableMenuAction";
-import { IconTrashBin } from "icons";
-import type { ReactNode } from "react";
+import { IconForbiddenCircle } from "icons";
+import { useRef, useState, type ReactNode } from "react";
 import Button from "st/components/Button";
 import { ListContainer, useListContainer } from "st/components/ListContainer";
+import { ConfirmationModal, ConfirmationModalRef } from "st/components/Modal";
 import {
   TableResponsive,
   type Column,
   type MobileCardConfig,
 } from "st/components/Table";
+import { GetApi, SendApi } from "st/constants/api";
 import { useModalRef } from "st/hooks/ModalRef";
-import { formatNumber } from "st/utils/parser";
+import { useApiMutation } from "st/hooks/useApi";
 import SmsCampaignDetailsModal from "./SmsCampaignDetailsModal";
 import SmsCampaignStatusBadge from "./SmsCampaignStatusBadge";
 import SmsSectionHeader from "./SmsSectionHeader";
-import { MOCK_SMS_CAMPAIGNS } from "./smsPanel.mock";
 import {
-  formatAudience,
-  SMS_CAMPAIGN_STATUS_META,
+  formatCost,
+  SMS_CAMPAIGN_STATUS_LABELS,
   type SmsCampaign,
   type SmsCampaignsResponse,
 } from "./smsCampaign.types";
@@ -30,7 +31,7 @@ import {
 const STATUS_FILTER = createListFilter(
   "status",
   "وضعیت: همه وضعیت‌ها",
-  Object.entries(SMS_CAMPAIGN_STATUS_META).map(([id, { label }]) => ({
+  Object.entries(SMS_CAMPAIGN_STATUS_LABELS).map(([id, label]) => ({
     id,
     label,
   })),
@@ -40,16 +41,14 @@ const PAGE_SIZE = 10;
 /** `sortDir: "desc"` is the default, so only search/status count as filters. */
 const DEFAULT_FILTERS = { sortDir: "desc" };
 
-/** No campaigns API yet: the list shows mock rows and fires no request. */
-const MOCK_CAMPAIGNS_RESPONSE: SmsCampaignsResponse = {
-  data: { items: MOCK_SMS_CAMPAIGNS, total: MOCK_SMS_CAMPAIGNS.length },
-};
-
-const formatCost = (cost: number) => `${formatNumber(cost)} تومان`;
+const CANCEL_LABEL = "لغو ارسال";
 
 const BrandText = ({ children }: { children: string }) => (
   <span className="text-font-brand">{children}</span>
 );
+
+/** Only a scheduled campaign can be canceled (DELETE). */
+const canCancel = (campaign: SmsCampaign) => campaign.status === "scheduled";
 
 /** Shows the empty card instead of the list when no campaign exists yet (no search/status filter). */
 const CampaignsListContent = ({ children }: { children: ReactNode }) => {
@@ -86,26 +85,51 @@ const CampaignsListContent = ({ children }: { children: ReactNode }) => {
 /** لیست «کمپین‌های شما»؛ جستجو، فیلتر وضعیت، مرتب‌سازی و صفحه‌بندی سمت سرور */
 const SmsCampaigns = () => {
   const detailsRef = useModalRef();
+  const cancelRef = useRef<ConfirmationModalRef>(null);
+  const [campaignToCancel, setCampaignToCancel] = useState<SmsCampaign | null>(
+    null,
+  );
+
+  const { mutate: cancelCampaign, isPending: isCanceling } = useApiMutation({
+    url: SendApi.smsCampaign(""),
+    method: "DELETE",
+    invalidateQueries: [GetApi.smsCampaigns.key, GetApi.smsSummary.key],
+    onSuccess: () => {
+      setCampaignToCancel(null);
+      cancelRef.current?.close();
+    },
+    successMessage: "ارسال کمپین لغو شد",
+  });
 
   const openDetails = (campaign: SmsCampaign) =>
     detailsRef.current?.open(campaign);
 
+  const openCancel = (campaign: SmsCampaign) => {
+    setCampaignToCancel(campaign);
+    cancelRef.current?.open();
+  };
+
+  const handleConfirmCancel = () => {
+    if (!campaignToCancel) return;
+    cancelCampaign(undefined, SendApi.smsCampaign(campaignToCancel.id));
+  };
+
   const columns: Column<SmsCampaign>[] = [
     {
-      field: "name",
+      field: "title",
       title: "نام کمپین",
       hasFullSize: true,
       render: ({ rowData }) => (
-        <span className="text-font-brand truncate" title={rowData.name}>
-          {rowData.name}
+        <span className="text-font-brand truncate" title={rowData.title}>
+          {rowData.title}
         </span>
       ),
     },
     {
-      field: "audience",
+      field: "audienceLabel",
       title: "مخاطبان",
       hasFullSize: true,
-      render: ({ rowData }) => <BrandText>{formatAudience(rowData)}</BrandText>,
+      render: ({ rowData }) => <BrandText>{rowData.audienceLabel}</BrandText>,
     },
     {
       field: "createdAt",
@@ -117,14 +141,17 @@ const SmsCampaigns = () => {
       field: "status",
       title: "وضعیت",
       render: ({ rowData }) => (
-        <SmsCampaignStatusBadge status={rowData.status} />
+        <SmsCampaignStatusBadge
+          status={rowData.status}
+          statusLabel={rowData.statusLabel}
+        />
       ),
     },
     {
-      field: "cost",
+      field: "costToman",
       title: "هزینه",
       render: ({ rowData }) => (
-        <BrandText>{formatCost(rowData.cost)}</BrandText>
+        <BrandText>{formatCost(rowData.costToman)}</BrandText>
       ),
     },
     {
@@ -142,12 +169,12 @@ const SmsCampaigns = () => {
               onAction: () => openDetails(rowData),
             },
             {
-              // No delete endpoint on the backend yet.
-              id: "delete",
-              label: "حذف کمپین از لیست",
+              id: "cancel",
+              label: CANCEL_LABEL,
               tone: "danger",
-              icon: IconTrashBin,
-              isDisabled: true,
+              icon: IconForbiddenCircle,
+              isDisabled: !canCancel(rowData),
+              onAction: () => openCancel(rowData),
             },
           ]}
         />
@@ -159,12 +186,13 @@ const SmsCampaigns = () => {
     badge: (row) => (
       <SmsCampaignStatusBadge
         status={row.status}
+        statusLabel={row.statusLabel}
         variant="outlined"
         size="md"
         className="w-full justify-center"
       />
     ),
-    title: { field: "name" },
+    title: { field: "title" },
     subtitle: {
       label: "زمان ایجاد",
       field: "createdAt",
@@ -173,16 +201,14 @@ const SmsCampaigns = () => {
     summary: [
       {
         label: "مخاطبان",
-        field: "audience",
-        render: ({ rowData }) => (
-          <BrandText>{formatAudience(rowData)}</BrandText>
-        ),
+        field: "audienceLabel",
+        render: ({ rowData }) => <BrandText>{rowData.audienceLabel}</BrandText>,
       },
       {
         label: "هزینه",
-        field: "cost",
+        field: "costToman",
         render: ({ rowData }) => (
-          <BrandText>{formatCost(rowData.cost)}</BrandText>
+          <BrandText>{formatCost(rowData.costToman)}</BrandText>
         ),
       },
     ],
@@ -196,8 +222,14 @@ const SmsCampaigns = () => {
         >
           مشاهده جزئیات کمپین
         </Button>
-        <Button color="error" variant="outlined" className="w-full" isDisabled>
-          حذف کمپین از لیست
+        <Button
+          color="error"
+          variant="outlined"
+          className="w-full"
+          isDisabled={!canCancel(rowData)}
+          onPress={() => openCancel(rowData)}
+        >
+          {CANCEL_LABEL}
         </Button>
       </div>
     ),
@@ -211,12 +243,10 @@ const SmsCampaigns = () => {
       />
 
       <ListContainer
-        url=""
-        queryKey={["sms-campaigns"]}
-        initialData={MOCK_CAMPAIGNS_RESPONSE}
+        url={GetApi.smsCampaigns.url}
+        queryKey={GetApi.smsCampaigns.key}
         defaultPageSize={PAGE_SIZE}
         defaultFilters={DEFAULT_FILTERS}
-        enabled={false}
       >
         <CampaignsListContent>
           <TableResponsive
@@ -231,6 +261,14 @@ const SmsCampaigns = () => {
       </ListContainer>
 
       <SmsCampaignDetailsModal ref={detailsRef} />
+      <ConfirmationModal
+        ref={cancelRef}
+        title={`شما در حال لغو ارسال کمپین ( ${campaignToCancel?.title ?? ""} ) هستید.`}
+        description="در صورت تایید، ارسال زمان‌بندی شده این کمپین لغو می‌شود و پیامکی برای مخاطبان ارسال نخواهد شد."
+        confirmButtonText="تایید لغو"
+        isSubmiting={isCanceling}
+        handleSubmit={handleConfirmCancel}
+      />
     </section>
   );
 };

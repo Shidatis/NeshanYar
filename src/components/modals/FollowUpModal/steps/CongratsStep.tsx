@@ -8,40 +8,46 @@ import {
 } from "../followUpModal.constants";
 
 type Props = {
-  stage: SalesOpStage;
+  stage?: SalesOpStage;
   opportunityTitle: string;
   onClose: () => void;
 };
 
 /** پیام تبریک تبدیل به پروژه (متن بر اساس مرحله قبلی) */
 const CongratsStep = ({ stage, opportunityTitle, onClose }: Props) => {
-  const content = CONGRATS[stage];
+  const content = stage ? CONGRATS[stage] : undefined;
+  // Unknown stage: only the stage-neutral title (decision's), no stage-specific lines
+  const title = (content ?? CONGRATS.decision).title(opportunityTitle);
 
   return (
     <ResultMessage
       icon={<IconConfetti width={28} height={28} />}
-      title={content.title(opportunityTitle)}
+      title={title}
       onClose={onClose}
     >
-      <div className="body-base text-font-default">
-        {content.lines.map((line) => (
-          <p key={line}>{line}</p>
-        ))}
-      </div>
-      {content.highlight && (
+      {content && (
+        <div className="body-base text-font-default">
+          {content.lines.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
+      )}
+      {content?.highlight && (
         <p className="heading-b6 text-font-default">{content.highlight}</p>
       )}
-      <div className="gap-12x text-font-accent body-base mt-12x flex flex-wrap items-center justify-center">
-        <span className="gap-4x flex items-center line-through">
-          <IconLightbulb className="shrink-0" />
-          {STAGE_LABELS[stage]}
-        </span>
-        <IconArrowLeft className="shrink-0" />
-        <span className="gap-4x flex items-center">
-          <IconSmile className="shrink-0" />
-          {PROJECT_STAGE_LABEL}
-        </span>
-      </div>
+      {stage && (
+        <div className="gap-12x text-font-accent body-base mt-12x flex flex-wrap items-center justify-center">
+          <span className="gap-4x flex items-center line-through">
+            <IconLightbulb className="shrink-0" />
+            {STAGE_LABELS[stage]}
+          </span>
+          <IconArrowLeft className="shrink-0" />
+          <span className="gap-4x flex items-center">
+            <IconSmile className="shrink-0" />
+            {PROJECT_STAGE_LABEL}
+          </span>
+        </div>
+      )}
     </ResultMessage>
   );
 };

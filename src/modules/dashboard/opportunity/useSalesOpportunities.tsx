@@ -284,6 +284,66 @@ export function useDeleteSalesOpAction(
   });
 }
 
+export type SalesOpActionResult =
+  "customer_answered" | "no_response" | "cancelled";
+
+export type SalesOpActionNextStep =
+  | "send_final_proforma"
+  | "wait_for_customer"
+  | "convert_to_project"
+  | "close_opportunity"
+  | "custom";
+
+export type RecordActionResultBody = {
+  result: SalesOpActionResult;
+  nextStep?: SalesOpActionNextStep;
+  note?: string;
+  dueAt?: string;
+  proformaId?: string;
+};
+
+const OPPORTUNITY_CHANGING_STEPS: readonly SalesOpActionNextStep[] = [
+  "convert_to_project",
+  "close_opportunity",
+];
+
+export function useRecordSalesOpActionResult(
+  id?: string,
+  actionId?: string,
+  options?: { onSuccess?: (body: RecordActionResultBody) => void },
+) {
+  const queryClient = useQueryClient();
+  const invalidateCustomerActions = useInvalidateCustomerActions();
+
+  return useApiMutation<unknown, RecordActionResultBody>({
+    url: id && actionId ? SendApi.salesOpActionResults(id, actionId) : "",
+    method: "POST",
+    invalidateQueries:
+      id && actionId
+        ? [
+            GetApi.salesOpActions.key(id),
+            GetApi.salesOpAction.key(id, actionId),
+            GetApi.dashboard.key,
+          ]
+        : [],
+    hasSuccessToast: false,
+    onSuccess: (_, body) => {
+      invalidateCustomerActions();
+      if (
+        id &&
+        body.nextStep &&
+        OPPORTUNITY_CHANGING_STEPS.includes(body.nextStep)
+      ) {
+        [
+          ...SALES_OP_MUTATION_INVALIDATE_KEYS,
+          GetApi.salesOpDetail.key(id),
+        ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
+      }
+      options?.onSuccess?.(body);
+    },
+  });
+}
+
 export function useDeleteSalesOpDesign(options?: { onSuccess?: () => void }) {
   return useApiMutation<unknown, undefined>({
     url: "",
