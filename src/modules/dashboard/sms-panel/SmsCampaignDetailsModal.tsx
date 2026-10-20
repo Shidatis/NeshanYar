@@ -4,20 +4,34 @@ import ModalHeader from "@/components/modals/ModalHeader";
 import { useState } from "react";
 import Button from "st/components/Button";
 import { ResponsiveModal } from "st/components/Modal";
+import { GetApi } from "st/constants/api";
 import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
+import { useApiQuery } from "st/hooks/useApi";
 import { toJalali } from "st/utils/utils";
 import SmsCampaignStatusBadge from "./SmsCampaignStatusBadge";
-import { formatAudience, type SmsCampaign } from "./smsCampaign.types";
+import {
+  type SmsCampaign,
+  type SmsCampaignDetailResponse,
+} from "./smsCampaign.types";
 
 const formatDateTime = (iso: string | null) => (iso ? toJalali(iso, true) : "—");
 
-/** مدال جزئیات کمپین (payload: کمپین) */
+/** مدال جزئیات کمپین (payload: ردیف لیست؛ جزئیات هنگام باز شدن دریافت می‌شود) */
 const SmsCampaignDetailsModal = ({ ref }: { ref: ModalRefType }) => {
-  const [campaign, setCampaign] = useState<SmsCampaign>();
+  const [row, setRow] = useState<SmsCampaign>();
   const { isOpen, close } = useModalController<SmsCampaign>({
     ref,
-    onOpen: setCampaign,
+    onOpen: setRow,
   });
+
+  const id = row?.id ?? "";
+  const { data } = useApiQuery<SmsCampaignDetailResponse>({
+    url: GetApi.smsCampaign.url(id),
+    queryKey: GetApi.smsCampaign.key(id),
+    queryOptions: { enabled: isOpen && Boolean(id) },
+  });
+  // The row shows right away; the fetched detail replaces it (recipients aren't shown yet)
+  const campaign = data?.data ?? row;
 
   const setIsOpen = (open: boolean) => {
     if (!open) close();
@@ -39,22 +53,28 @@ const SmsCampaignDetailsModal = ({ ref }: { ref: ModalRefType }) => {
         {campaign && (
           <>
             <div className="bg-surface-default rounded-12r p-16x gap-12x flex flex-col">
-              <p className="heading-b6 text-font-default">{campaign.name}</p>
+              <p className="heading-b6 text-font-default">{campaign.title}</p>
               <div className="gap-8x flex flex-wrap items-center justify-between">
                 <span className="body-base text-font-default">
-                  {formatAudience(campaign)}
+                  {campaign.audienceLabel}
                 </span>
-                <SmsCampaignStatusBadge status={campaign.status} />
+                <SmsCampaignStatusBadge
+                  status={campaign.status}
+                  statusLabel={campaign.statusLabel}
+                />
               </div>
               <div className="gap-8x caption-md text-font-neutral flex flex-wrap justify-between">
                 <span>تاریخ ایجاد کمپین: {formatDateTime(campaign.createdAt)}</span>
-                <span>تاریخ ارسال: {formatDateTime(campaign.sentAt)}</span>
+                <span>
+                  تاریخ ارسال:{" "}
+                  {formatDateTime(campaign.sentAt ?? campaign.scheduledAt)}
+                </span>
               </div>
             </div>
             <div className="border-border-subtle rounded-12r p-16x gap-12x flex flex-col border">
               <p className="heading-b6 text-font-default">متن پیامک</p>
               <p className="bg-surface-default rounded-8r p-12x body-base text-font-neutral whitespace-pre-line">
-                {campaign.message}
+                {campaign.body}
               </p>
             </div>
           </>

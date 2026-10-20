@@ -70,6 +70,10 @@ export const SendApi = {
     `/sales-opportunities/${id}/actions/${actionId}/results`,
   /** DELETE — a proforma */
   proforma: (id: string) => `/proformas/${id}`,
+  smsCampaigns: "/sms-marketing/campaigns",
+  smsCampaignPreview: "/sms-marketing/campaigns/preview",
+  /** DELETE: cancel a scheduled campaign */
+  smsCampaign: (id: string) => `/sms-marketing/campaigns/${id}`,
 
   // Checklists
   checklist: (module: string) => `/checklists/${module}`,
@@ -193,6 +197,22 @@ export const GetApi = {
   proformaPaymentTerms: {
     url: "/proformas/payment-terms",
     key: ["/proformas/payment-terms"],
+  },
+  smsOptions: {
+    url: "/sms-marketing/options",
+    key: ["/sms-marketing/options"],
+  },
+  smsSummary: {
+    url: "/sms-marketing/summary",
+    key: ["/sms-marketing/summary"],
+  },
+  smsCampaigns: {
+    url: "/sms-marketing/campaigns",
+    key: ["/sms-marketing/campaigns"],
+  },
+  smsCampaign: {
+    url: (id: string) => `/sms-marketing/campaigns/${id}`,
+    key: (id: string) => ["/sms-marketing/campaigns", id],
   },
   dashboard: {
     url: "/dashboard",
