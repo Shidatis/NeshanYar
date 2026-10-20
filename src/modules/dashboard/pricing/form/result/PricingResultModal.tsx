@@ -70,7 +70,7 @@ const PricingResultModal = ({
 
         {/* اطلاعات تابلو */}
         <div className="flex items-center justify-between gap-16x">
-          <div className="flex flex-col gap-4x">
+          <div className="flex flex-col gap-4x border-b border-border-subtle pb-8x">
             <span className="body-base text-font-neutral">
               نوع تابلو
             </span>
@@ -79,7 +79,7 @@ const PricingResultModal = ({
             </span>
           </div>
 
-          <div className="flex flex-col gap-4x">
+          <div className="flex flex-col gap-4x border-b border-border-subtle pb-8x">
             <span className="body-base text-font-neutral">
               مدل اجرا
             </span>
@@ -109,7 +109,7 @@ const PricingResultModal = ({
           {moduleEntries.map(([key, value]) => (
             <div
               key={key}
-              className="flex items-center justify-between gap-12x"
+              className="flex items-center justify-between gap-12x border-b border-border-subtle pb-8x last:border-b-0 last:pb-0"
             >
               <span className="body-base text-font-neutral">
                 {moduleLabels[key]}

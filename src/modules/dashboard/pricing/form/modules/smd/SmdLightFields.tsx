@@ -15,6 +15,7 @@ import { useSmdOptions } from "./useSmdOptions";
 type Props = {
   side: "front" | "back";
   disabled?: boolean;
+  category?: string;
 };
 
 const toItems = (values: string[]) =>
@@ -27,6 +28,7 @@ const toItems = (values: string[]) =>
 
 const SmdLightFields = ({
   side,
+  category,
   disabled = false,
 }: Props) => {
   const {
@@ -234,8 +236,11 @@ const SmdLightFields = ({
     setValue,
     clearErrors,
   ]);
-
-
+  
+  let backLightLabel = "بک لایت نیاز دارم";
+  if (!["Plastic", "SwedishMax", "Swedish", "Chanelium"].includes(category)) {
+    backLightLabel = "به نور پشت نیاز دارم";
+  }
   return (
     <div className="flex flex-col gap-16x">
       <RField
@@ -243,13 +248,13 @@ const SmdLightFields = ({
         label={
           side === "front"
             ? "به نور جلوی کار نیاز دارم"
-            : "بک لایت نیاز دارم"
+            : backLightLabel
         }
         Component={Checkbox}
       />
 
       {isEnabled && (
-        <div className="flex flex-col gap-16x">
+        <div className="grid md:grid-cols-2 gap-16x">
 
           <RField
             name={`${fieldName}.qualityName`}
