@@ -10,6 +10,7 @@ import type {
     brandName: string | null;
     qualityName: string | null;
     color: string | null;
+    color2: string | null;
   };
   
   export type SmdPayload = {
@@ -28,15 +29,20 @@ import type {
         brandName: null,
         qualityName: null,
         color: null,
+        color2: null,
       };
     }
-  
+
     return {
       brandName: light.brandName,
       qualityName: light.qualityName,
       color:
-        light.qualityName === "تکرنگ"
+        light.qualityName === "تکرنگ" || light.qualityName === "ترکیبی"
           ? light.firstColor
+          : null,
+      color2:
+        light.qualityName === "ترکیبی"
+          ? light.secondColor
           : null,
     };
   };

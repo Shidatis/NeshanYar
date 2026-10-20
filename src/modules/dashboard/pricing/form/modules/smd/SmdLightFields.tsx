@@ -67,20 +67,18 @@ const SmdLightFields = ({
   // دریافت گزینه‌های وابسته به برند و کیفیت
   const costOptionsQuery = useSmdOptions(
     {
-      brandName,
       qualityName,
+      brandName,
     },
-    isEnabled && !!brandName
+    isEnabled && !!qualityName
   );
-
   const filteredOptions = costOptionsQuery.data?.data;
 
   // برند از API اولیه و کیفیت و رنگ از API وابسته
-  const brandNames = options?.brandNames ?? [];
+  const brandNames = qualityName ? options?.brandNames ?? [] : [];
 
-  const qualityNames = brandName
-    ? filteredOptions?.qualityNames ?? []
-    : [];
+  const qualityNames =
+    filteredOptions?.qualityNames ?? []
 
   const colors = brandName && qualityName
     ? filteredOptions?.colors ?? []
@@ -146,7 +144,6 @@ const SmdLightFields = ({
     previousBrand.current = currentBrand;
 
     const fields = [
-      `${fieldName}.qualityName`,
       `${fieldName}.firstColor`,
       `${fieldName}.secondColor`,
     ] as const;
@@ -183,6 +180,7 @@ const SmdLightFields = ({
     previousQuality.current = currentQuality;
 
     const fields = [
+      `${fieldName}.brandName`,
       `${fieldName}.firstColor`,
       `${fieldName}.secondColor`,
     ] as const;
@@ -208,7 +206,7 @@ const SmdLightFields = ({
   // حذف رنگ‌هایی که نوع نور به آن‌ها نیاز ندارد
   useEffect(() => {
     if (!isEnabled) return;
-
+  
     const fields = [
       ...(!showFirstColor
         ? [`${fieldName}.firstColor` as const]
@@ -217,7 +215,7 @@ const SmdLightFields = ({
         ? [`${fieldName}.secondColor` as const]
         : []),
     ];
-
+  
     for (const path of fields) {
       if (getValues(path) != null) {
         setValue(path, null, {
@@ -226,7 +224,7 @@ const SmdLightFields = ({
         });
       }
     }
-
+  
     if (fields.length > 0) {
       clearErrors(fields);
     }
@@ -239,6 +237,7 @@ const SmdLightFields = ({
     setValue,
     clearErrors,
   ]);
+
 
   return (
     <div className="flex flex-col gap-16x">
@@ -254,25 +253,25 @@ const SmdLightFields = ({
 
       {isEnabled && (
         <div className="flex flex-col gap-16x">
-          <RField
-            name={`${fieldName}.brandName`}
-            label="برند SMD"
-            Component={ComboboxById}
-            items={toItems(brandNames)}
-            portal
-            size="sm"
-          />
 
           <RField
             name={`${fieldName}.qualityName`}
             label={
               side === "front"
-                ? "نور جلوی کار"
-                : "بک لایت"
+              ? "نور جلوی کار"
+              : "بک لایت"
             }
             Component={ComboboxById}
             items={toItems(qualityNames)}
-            isDisabled={!brandName}
+            portal
+            size="sm"
+          />
+          <RField
+            name={`${fieldName}.brandName`}
+            label="برند SMD"
+            Component={ComboboxById}
+            items={toItems(brandNames)}
+            isDisabled={!qualityName}
             portal
             size="sm"
           />

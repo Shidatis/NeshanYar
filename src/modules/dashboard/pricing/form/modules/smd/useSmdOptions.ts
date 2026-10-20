@@ -4,8 +4,8 @@ import type { SmdOptionsResponse } from "./Smd.types";
 import { GetApi } from "st/constants/api";
 
 type SmdOptionsParams = {
-  brandName?: string | null;
   qualityName?: string | null;
+  brandName?: string | null;
 };
 
 export const useSmdOptions = (
@@ -17,8 +17,8 @@ export const useSmdOptions = (
   return useApiQuery<SmdOptionsResponse>({
     queryKey: [
       GetApi.smdOptions.key,
-      brandName ?? null,
       qualityName ?? null,
+      brandName ?? null,
     ],
     url: GetApi.smdOptions.url,
     params: 
