@@ -6,6 +6,7 @@ import { buildMaterialPayload } from
 import { buildEdgePayload } from "./modules/edge/Edge.payload";
 import { buildNestingPayload, buildPvcPayload } from "./modules/pvc/Pvc.payload";
 import { buildSmdPayload } from "./modules/smd/Smd.payload";
+import { buildCrystalPayload } from "./modules/crystal/Crystal.payload";
 
 export const buildPricingPayload = (
   values: PricingFormValues,
@@ -22,5 +23,6 @@ export const buildPricingPayload = (
     pvc: buildPvcPayload(values),
     smd: buildSmdPayload(values, config),
     nesting: buildNestingPayload(values),
+    crystal: buildCrystalPayload(values),
   };
 };

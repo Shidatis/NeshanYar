@@ -13,6 +13,7 @@ import type { PricingConfigData } from "@/modules/dashboard/pricing/form/Pricing
 import PvcModule from "../modules/pvc/PvcModule";
 import PvcBackLightFields from "../modules/pvc/PvcBackLightFields";
 import SmdModule from "../modules/smd/SmdModules";
+import CrystalModule from "../modules/crystal/CrystalModule";
 
 type Props = {
   config: PricingConfigData | null;
@@ -33,13 +34,9 @@ const Requirements = ({ config }: Props) => {
   });
 
   const category = boardType?.id ?? "";
-  const SMD_CATEGORIES = [
-    "Chanelium",
-    "Swedish",
-    "SwedishMax",
-    "Plastic",
-  ];
-  const canUseSmd = SMD_CATEGORIES.includes(category);
+  const cantShowRequirements = category === "Cut" ;
+
+  if (cantShowRequirements) return null;
 
   return (
     <FormAccordion
@@ -54,11 +51,9 @@ const Requirements = ({ config }: Props) => {
           layerMode={layerMode}
         />
 
-        {canUseSmd && (
-          <SmdModule smdAllowsFront={smdAllowsFront ?? false} />
-        )}
-
+          <SmdModule smdAllowsFront={smdAllowsFront ?? false} category={category} />
         <PvcBackLightFields />
+        {category !== "SimpleIron" && category !== "SimpleSteel" && <CrystalModule />}
       </div>
     </FormAccordion>
   );

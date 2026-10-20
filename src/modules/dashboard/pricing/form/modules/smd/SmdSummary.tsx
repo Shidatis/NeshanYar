@@ -9,17 +9,11 @@ import type {
 } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
 import { SummaryRow } from "@/modules/dashboard/pricing/form/components/SummaryRow";
+import { isSmdActive } from "./Smd.rules";
 
 type Props = {
   config: PricingConfigData | null;
 };
-
-const SMD_CATEGORIES = [
-  "Chanelium",
-  "Swedish",
-  "SwedishMax",
-  "Plastic",
-];
 
 const hasValue = (value: unknown) =>
   value != null && value !== "";
@@ -44,12 +38,10 @@ const SmdSummary = ({ config }: Props) => {
 
   const category = boardType?.id;
 
-  // بررسی دسته‌بندی و فعال‌بودن PVC
   if (
     !config ||
     !category ||
-    !SMD_CATEGORIES.includes(category) ||
-    !needPVC ||
+    !isSmdActive(needPVC === true, category) ||
     !smd
   ) {
     return null;
