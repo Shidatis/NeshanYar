@@ -17,7 +17,7 @@ interface IComboboxDataProps {
     hasPagination?: boolean;
   }>;
   fetchFirst?: boolean;
-  params?: Record<string, string | number>;
+  params?: Record<string, string | number | boolean>;
   queryKey: readonly unknown[];
   datakey?: string;
   id?: string;
