@@ -42,6 +42,7 @@ const WorkspaceManagement = ({ onClose }: WorkspaceManagementProps) => {
     url: "",
     method: "POST",
     successMessage: "میزکار با موفقیت انتخاب شد",
+    successVariant: "info",
     onSuccess: () => {
       setSelectingId(null);
       void syncActiveWorkspace();

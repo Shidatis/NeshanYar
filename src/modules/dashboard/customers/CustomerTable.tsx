@@ -99,7 +99,7 @@ const CustomerTable = () => {
       setCustomerToDelete(null);
       deleteCustomerRef.current.close();
     },
-    successMessage: "حدف با موفقیت انجام گرفت",
+    successMessage: "حذف با موفقیت انجام گرفت",
   });
 
   const handleViewProfile = (rowData: CustomerRow) => {

@@ -128,6 +128,7 @@ const CustomerGeneralInfoCard = ({
   const { mutate: updateCustomer, isPending } = useApiMutation({
     url: customer?.id ? SendApi.customerEd(customer.id) : "",
     method: "PATCH",
+    successMessage: "اطلاعات مشتری به‌روزرسانی شد",
     invalidateQueries: customer?.id
       ? [
           GetApi.customers.key,

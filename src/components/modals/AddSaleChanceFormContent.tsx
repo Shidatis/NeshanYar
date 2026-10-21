@@ -128,6 +128,7 @@ export function AddSaleChanceFormContent({
           className="hidden md:block"
           onPress={onCancel}
           iconLeft={<IconClose />}
+          aria-label="بستن"
           // iconOnly
         />
       </div>

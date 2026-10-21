@@ -7,7 +7,7 @@ import { cn } from "st/utils/utils";
 const formAccordionStyle = tv({
     slots: {
         base: "rounded-12r p-24x border border-border-subtle bg-surface-default flex flex-col w-full h-fit select-none transition-all duration-300 text-font-default",
-        header: "flex cursor-pointer justify-between items-center select-none gap-12x transition-all duration-500 ease-in-out",
+        header: "flex cursor-pointer justify-between items-center select-none gap-12x transition-all duration-500 ease-in-out focus-ring",
         titleWrapper: "flex flex-row items-center gap-8x body-base rounded-6r",
         title: "heading-b6 select-none",
         icon: "cursor-pointer transition-transform duration-300 ease-in-out",

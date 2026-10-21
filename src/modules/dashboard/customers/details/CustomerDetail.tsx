@@ -56,7 +56,7 @@ const CustomerDetail = () => {
       deleteCustomerRef.current.close();
       router.push(AllTab.customers.link);
     },
-    successMessage: "حدف با موفقیت انجام گرفت",
+    successMessage: "حذف با موفقیت انجام گرفت",
   });
 
   const openDeleteModal = () => deleteCustomerRef.current.open();

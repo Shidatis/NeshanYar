@@ -3,10 +3,8 @@ import dynamic from "next/dynamic";
 import { useKeenSlider } from "keen-slider/react";
 import "keen-slider/keen-slider.min.css";
 import DashboardCard from "@/components/DashboardCard";
-import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
-import FollowUpModal from "@/components/modals/FollowUpModal/FollowUpModal";
 import type { FollowUpPayload } from "@/components/modals/FollowUpModal/followUpModal.types";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
@@ -26,6 +24,13 @@ import type {
   DashboardTodayTask,
 } from "./dashboard.types";
 import { useDashboard } from "./useDashboard";
+
+const AddCustomerModal = dynamic(() => import("@/components/modals/AddCustomerModal"), {
+  ssr: false,
+});
+const FollowUpModal = dynamic(() => import("@/components/modals/FollowUpModal/FollowUpModal"), {
+  ssr: false,
+});
 
 const AddSaleChanceModal = dynamic(() => import("@/components/modals/AddSaleChanceModal"), {
   ssr: false,

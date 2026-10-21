@@ -34,6 +34,7 @@ export function AddCustomerFormContent({
 
   const { mutate, isPending } = useApiMutation({
     url: SendApi.createCustomer,
+    successMessage: "مشتری جدید ثبت شد",
     onSuccess: () => {
       useUserStore.getState().markProgress("hasCustomer");
       methods.reset();
@@ -68,6 +69,7 @@ export function AddCustomerFormContent({
         </div>
         <Button
           iconLeft={<IconClose />}
+          aria-label="بستن"
           color="ghost"
           shape="rounded"
           onPress={onCancel}

@@ -1,7 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
 import DashboardCard from "@/components/DashboardCard";
-import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
 import { IconAdd, IconPlay, IconWalletMoney } from "icons";
@@ -9,6 +8,10 @@ import Button from "st/components/Button";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useUserProgress } from "st/store/user";
 import { cn } from "st/utils/utils";
+
+const AddCustomerModal = dynamic(() => import("@/components/modals/AddCustomerModal"), {
+  ssr: false,
+});
 
 const AddSaleChanceModal = dynamic(() => import("@/components/modals/AddSaleChanceModal"), {
   ssr: false,

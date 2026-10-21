@@ -51,7 +51,7 @@ const ResendCode: React.FC<IResendCodeProps> = ({ handleResend }) => {
     >
       {active ? (
         <>
-          <span className="text-font-neutral flex-1 text-right">
+          <span className="text-font-neutral flex-1 text-start">
             ارسال مجدد کد یکبار مصرف
           </span>
           <span
@@ -65,7 +65,7 @@ const ResendCode: React.FC<IResendCodeProps> = ({ handleResend }) => {
         <button
           type="button"
           onClick={handleResendInner}
-          className="body-base text-font-brand w-full cursor-pointer text-right underline-offset-4 hover:underline"
+          className="body-base text-font-brand w-full cursor-pointer text-start underline-offset-4 hover:underline"
           title="ارسال مجدد کد یکبار مصرف"
         >
           ارسال مجدد کد یکبار مصرف

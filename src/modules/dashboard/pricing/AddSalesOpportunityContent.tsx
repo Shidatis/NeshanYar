@@ -259,6 +259,7 @@ const AddOpportunityForm = ({
     CreateSalesOpportunityBody
   >({
     url: SendApi.salesOp,
+    successMessage: "فرصت فروش ثبت شد",
     invalidateQueries: [GetApi.salesOp.key],
     onSuccess: (res, body) => {
       const id = res?.data?.id ?? res?.id;

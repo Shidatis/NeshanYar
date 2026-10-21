@@ -1,13 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import AddFollowUpModal, {
   toCreateSalesOpActionBody,
   type AddFollowUpForm,
   type AddFollowUpPayload,
 } from "@/components/modals/AddFollowUpModal/AddFollowUpModal";
 import { getFollowUpType } from "@/components/modals/AddFollowUpModal/followUp.constants";
-import DesignPreviewModal from "@/modules/dashboard/customers/details/components/DesignPreviewModal";
-import UploadDesignModal from "@/modules/dashboard/customers/details/components/UploadDesignModal";
 import {
   useCreateSalesOpAction,
   useDeleteSalesOpDesign,
@@ -23,6 +22,13 @@ import { SendApi } from "st/constants/api";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useUserStore } from "st/store/user";
 import { toJalali } from "st/utils/utils";
+
+const UploadDesignModal = dynamic(() => import("@/modules/dashboard/customers/details/components/UploadDesignModal"), {
+  ssr: false,
+});
+const DesignPreviewModal = dynamic(() => import("@/modules/dashboard/customers/details/components/DesignPreviewModal"), {
+  ssr: false,
+});
 
 export type DesignVersion = {
   id: string;
@@ -73,6 +79,8 @@ const DesignVersionCard = ({
       ) : isRemoteOrBlobSrc(item.imageSrc) ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          loading="lazy"
+          decoding="async"
           src={item.imageSrc}
           alt={item.title}
           className="absolute inset-0 h-full w-full object-cover"

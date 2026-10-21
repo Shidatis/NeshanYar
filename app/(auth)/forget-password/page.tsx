@@ -19,11 +19,15 @@ const ForgetPasswordPage = () => {
 
   const { mutate: requestOtp, isPending: isRequestingOtp } = useApiMutation({
     url: SendApi.forgetPasswordOtp,
+    successMessage: "کد تایید ارسال شد",
+    successVariant: "info",
     onSuccess: () => setStep("otp"),
   });
 
   const { mutate: verifyOtp, isPending: isVerifyingOtp } = useApiMutation({
     url: SendApi.verifyPasswordOtp,
+    successMessage: "کد تایید شد؛ رمز عبور جدید را وارد کنید",
+    successVariant: "info",
     onSuccess: () => setStep("password"),
   });
 

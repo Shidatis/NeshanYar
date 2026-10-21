@@ -22,11 +22,15 @@ const SignUpPage = () => {
 
   const { mutate: SendingOtp, isPending: isSendingOtp } = useApiMutation({
     url: SendApi.registerOtp,
+    successMessage: "کد تایید ارسال شد",
+    successVariant: "info",
     onSuccess: () => setStep("otp"),
   });
   const { mutate: registerVerify, isPending: isRegistering } =
     useApiMutation<AuthApiResponse>({
       url: SendApi.registerVerify,
+      successMessage: "ثبت‌نام انجام شد، خوش آمدید",
+      successVariant: "info",
       onSuccess: (data) => {
         applyAuthResponse(data);
       },

@@ -37,7 +37,7 @@ const tagStyles = tv({
       blue: "",
     },
     allowsRemoving: {
-      true: "pr-1",
+      true: "ps-1",
     },
     isSelected: {
       true: "bg-blue-600 text-white border-transparent forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-color-adjust-none",

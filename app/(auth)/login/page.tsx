@@ -33,12 +33,16 @@ const LoginPage = () => {
 
   const { mutate: loginOtp, isPending: isSendingOtp } = useApiMutation({
     url: SendApi.loginOtp,
+    successMessage: "کد تایید ارسال شد",
+    successVariant: "info",
     onSuccess: () => setStep("otp-2"),
   });
 
   const { mutate: loginVerify, isPending: isVerifyingOtp } =
     useApiMutation<AuthApiResponse>({
       url: SendApi.loginVerify,
+      successMessage: "خوش آمدید",
+      successVariant: "info",
       onSuccess: (data) => {
         applyAuthResponse(data);
       },
@@ -47,6 +51,8 @@ const LoginPage = () => {
   const { mutate: loginPassword, isPending: isLoggingInPassword } =
     useApiMutation<AuthApiResponse>({
       url: SendApi.loginPassword,
+      successMessage: "خوش آمدید",
+      successVariant: "info",
       onSuccess: (data) => {
         applyAuthResponse(data);
       },
