@@ -11,7 +11,7 @@ import { useModalRef } from "st/hooks/ModalRef";
 import PricingForm from "@/modules/dashboard/pricing/form/PricingForm";
 import SalesOpportunitySelectionModal, { SelectedSalesOpportunity } from "./SalesOpportunitySelectionModal";
 
-type PricingSource = "opportunity" | "customer" | "preInvoice";
+type PricingSource = "opportunity" | "customer" | "performa";
 type PricingSourceConfig = {
   url: (id: string) => string;
   key: (id: string) => readonly unknown[];
@@ -19,14 +19,14 @@ type PricingSourceConfig = {
 
 const isPricingSource = (value: string | null): value is PricingSource => {
   return (
-    value === "opportunity" || value === "customer" || value === "preInvoice"
+    value === "opportunity" || value === "customer" || value === "performa"
   );
 };
 
 const pricingSourceConfig = {
   customer: {
-    url: (id: string) => `/api/customers/${id}`,
-    key: (id: string) => ["/customers", id],
+    url: (id: string) => GetApi.customer.url(id),
+    key: (id: string) => GetApi.customer.key(id),
   },
 
   opportunity: {
@@ -34,9 +34,9 @@ const pricingSourceConfig = {
     key: (id: string) => [...GetApi.salesOpDetail.key(id)],
   },
 
-  preInvoice: {
-    url: (id: string) => `/api/pre-invoices/${id}`,
-    key: (id: string) => ["/pre-invoices", id],
+  performa: {
+    url: (id: string) => GetApi.proforma.url(id),
+    key: (id: string) => GetApi.proforma.key(id),
   },
 } satisfies Record<PricingSource, PricingSourceConfig>;
 

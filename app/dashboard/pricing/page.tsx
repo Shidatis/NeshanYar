@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 const Pricing = () => {
     return (
-            <PricingPage />
+      <PricingPage />
     );
 }
 
