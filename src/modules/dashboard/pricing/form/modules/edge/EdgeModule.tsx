@@ -370,7 +370,7 @@ const EdgeModule = ({
           validate={validators.required}
           portal
           size="sm"
-          isDisabled={(category !== "SimpleIron" && edgeColor === null) || edgeSizes.length === 0 || edgeThickness === null}
+          isDisabled={(category !== "SimpleIron" && edgeColor === null) || edgeSizes.length === 0 || ((category.includes("Iron") || category.includes("Steel")) && edgeThickness === null)}
         />
       </div>
 
