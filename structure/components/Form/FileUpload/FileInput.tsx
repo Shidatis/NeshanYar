@@ -196,7 +196,7 @@ const FileInput: React.FC<FileInputProps> = ({
                   >
                     <span
                       className={cn(
-                        "border-border-strong pr-8x text-font-neutral hover:text-font-default hover:border-border-default flex shrink-0 items-center justify-center border-r text-center",
+                        "border-border-strong pr-8x text-font-neutral hover:text-font-default hover:border-border-default flex shrink-0 transition-colors items-center justify-center border-r text-center",
                         buttonTextClassName,
                         dividerAxis === "vertical" ? "pr-8x border-r" : "",
                         isUploading || isAtMaxCount

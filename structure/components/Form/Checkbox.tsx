@@ -6,7 +6,7 @@ import { DefaultFieldProps } from "st/types/elementTypes";
 import { tv } from "tailwind-variants";
 
 export const checkBoxStyle = tv({
-  base: "checkbox border rounded-6r animate-in duration-150 shrink-0",
+  base: "checkbox border rounded-6r animate-in transition-colors duration-150 shrink-0",
   variants: {
     state: {
       default:
@@ -117,15 +117,18 @@ const Checkbox: React.FC<ICheckbox> = ({
         <div>
           {hasTopSpace && <div className="body-base mb-4x">&nbsp;</div>}
           <CheckboxButton className="relative flex h-full items-center gap-8x outline-none">
-            {({ isSelected: selected }) => (
+            {({ isSelected: selected, isFocusVisible }) => (
               <>
                 <div
-                  className={checkBoxStyle({
-                    state: realState,
-                    size: realSize,
-                    value: selected,
-                    admin,
-                  })}
+                  className={cn(
+                    checkBoxStyle({
+                      state: realState,
+                      size: realSize,
+                      value: selected,
+                      admin,
+                    }),
+                    isFocusVisible && "shadow-focus",
+                  )}
                 />
                 <div className="flex flex-col gap-2x">
                   <span

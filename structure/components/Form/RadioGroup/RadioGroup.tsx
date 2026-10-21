@@ -12,7 +12,7 @@ import { DefaultFieldProps } from "st/types/elementTypes";
 import { tv } from "tailwind-variants";
 
 const optionIndicatorStyle = tv({
-  base: "checkbox shrink-0 border rounded-8r hover:border-border-strong animate-in duration-150",
+  base: "checkbox shrink-0 border rounded-8r hover:border-border-strong animate-in transition-colors duration-150",
   variants: {
     state: {
       default: "border-border-subtle cursor-pointer",
@@ -88,7 +88,7 @@ function RadioOption(
         className,
       )}
     >
-      {composeRenderProps(label, (node, { isSelected, isDisabled }) => {
+      {composeRenderProps(label, (node, { isSelected, isDisabled, isFocusVisible }) => {
         const indicatorState = isDisabled
           ? "disabled"
           : isSelected
@@ -106,11 +106,14 @@ function RadioOption(
         return (
           <>
             <div
-              className={optionIndicatorStyle({
-                state: indicatorState,
-                size: indicatorSize,
-                selected: isSelected,
-              })}
+              className={cn(
+                optionIndicatorStyle({
+                  state: indicatorState,
+                  size: indicatorSize,
+                  selected: isSelected,
+                }),
+                isFocusVisible && "shadow-focus",
+              )}
             />
             <span
               className={cn(

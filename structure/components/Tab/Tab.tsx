@@ -11,7 +11,7 @@ import type { ITabProps } from "st/types/elementTypes";
 import { tv } from "tailwind-variants";
 
 const tabVariants = tv({
-  base: "body-base outline-none cursor-pointer transition-colors ease-in-out duration-300 flex items-center justify-center p-8x data-[disabled=true]:opacity-40 data-[disabled=true]:cursor-not-allowed data-[disabled=true]:pointer-events-none",
+  base: "body-base outline-none cursor-pointer transition-colors ease-in-out duration-300 flex items-center justify-center p-8x focus-ring data-[disabled=true]:opacity-40 data-[disabled=true]:cursor-not-allowed data-[disabled=true]:pointer-events-none",
   variants: {
     variant: {
       underlined:
@@ -21,7 +21,7 @@ const tabVariants = tv({
       outlined:
         "border border-transparent text-font-default hover:border-border-brandSubtle hover:bg-surface-brandSubtle data-[selected=true]:border-borrder-brand data-[selected=true]:bg-surface-brandMuted",
       segmented:
-        "border border-transparent text-font-default transition-[background-color,border-color,color,box-shadow] duration-300 data-[selected=true]:border-border-brand data-[selected=true]:bg-surface-brandMuted data-[selected=true]:shadow-sm",
+        "border border-transparent text-font-default transition-[background-color,border-color,color,box-shadow] duration-300 hover:bg-surface-brandSubtle data-[selected=true]:border-border-brand data-[selected=true]:bg-surface-brandMuted data-[selected=true]:shadow-sm",
       underlineBar:
         "rounded-none border-b border-border-subtle body-base text-neutral-400 px-8x pt-8x pb-12x whitespace-nowrap transition-colors duration-300 hover:text-font-default data-[selected=true]:text-primary-600 dark:data-[selected=true]:text-font-brand",
     },
