@@ -47,7 +47,7 @@ const NotificationBell = ({ onPress }: { onPress: () => void }) => {
         color="ghost"
         aria-label={label}
         shape="rounded"
-        className="overflow-visible"
+        className="border-border-subtle bg-surface-defaultWhite hover:bg-surface-subtle pressed:bg-surface-muted overflow-visible"
         onPress={onPress}
       />
       {unreadCount > 0 && (
