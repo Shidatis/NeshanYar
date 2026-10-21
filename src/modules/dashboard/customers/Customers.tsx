@@ -27,12 +27,16 @@ const ImportCustomersModal = dynamic(() => import("@/components/modals/ImportCus
 const ExportCustomersModal = dynamic(() => import("@/components/modals/ExportCustomersModal"), {
   ssr: false,
 });
+const BulkSmsModal = dynamic(() => import("./BulkSmsModal"), {
+  ssr: false,
+});
 
 const Customers = () => {
   const customerRef = useModalRef();
   const customerTutorialRef = useModalRef();
   const importRef = useModalRef();
   const exportRef = useModalRef();
+  const bulkSmsRef = useModalRef();
   const { hasCustomer } = useUserProgress();
 
   const openAddCustomer = () =>
@@ -45,7 +49,12 @@ const Customers = () => {
         <Button onPress={openAddCustomer} className="w-full">
           افزودن مشتری جدید
         </Button>
-        <Button variant="outlined" color="primary" className="w-full">
+        <Button
+          variant="outlined"
+          color="primary"
+          className="w-full"
+          onPress={() => bulkSmsRef.current.open()}
+        >
           ارسال پیامک گروهی
         </Button>
       </div>
@@ -81,6 +90,7 @@ const Customers = () => {
               iconLeft={<IconChatLine className="shrink-0" color="" />}
               variant="outlined"
               className="hidden sm:block"
+              onPress={() => bulkSmsRef.current.open()}
             >
               ارسال پیامک گروهی
             </Button>
@@ -101,6 +111,7 @@ const Customers = () => {
       <AddCustomerTutorialModal ref={customerTutorialRef} />
       <ImportCustomersModal ref={importRef} />
       <ExportCustomersModal ref={exportRef} />
+      <BulkSmsModal ref={bulkSmsRef} />
     </>
   );
 };

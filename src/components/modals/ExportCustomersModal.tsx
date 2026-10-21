@@ -33,7 +33,6 @@ const defaultValues = (
 });
 
 const ExportCustomersModal = ({ ref }: { ref: ModalRefType }) => {
-  // Default the audience to the customer list's active tab.
   const { filters } = useListContainer();
   const activeAudience = isCustomerExportAudience(filters.tab)
     ? filters.tab
@@ -48,6 +47,15 @@ const ExportCustomersModal = ({ ref }: { ref: ModalRefType }) => {
   });
   const columns = useWatch({ control: methods.control, name: "columns" });
   const hasColumns = Object.values(columns ?? {}).some(Boolean);
+  const allColumns = CUSTOMER_EXPORT_COLUMNS.every((c) => columns?.[c.id]);
+  const toggleAllColumns = (checked: boolean) =>
+    methods.setValue(
+      "columns",
+      Object.fromEntries(
+        CUSTOMER_EXPORT_COLUMNS.map((c) => [c.id, checked]),
+      ) as Record<CustomerExportColumn, boolean>,
+      { shouldDirty: true },
+    );
   const { download, isDownloading } = useExportCustomers({
     onSuccess: () => setIsOpen(false),
   });
@@ -89,6 +97,11 @@ const ExportCustomersModal = ({ ref }: { ref: ModalRefType }) => {
 
         <fieldset className="gap-16x flex flex-col">
           <legend className="body-Mbase mb-16x">ستون‌های خروجی</legend>
+          <Checkbox
+            label="همه"
+            value={allColumns}
+            onChange={toggleAllColumns}
+          />
           <div className="gap-x-24x gap-y-16x flex flex-wrap">
             {CUSTOMER_EXPORT_COLUMNS.map((column) => (
               <RField
