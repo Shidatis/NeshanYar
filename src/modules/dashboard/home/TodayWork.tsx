@@ -122,7 +122,7 @@ const TaskCard = ({
           size="md"
           variant="outlined"
           color="primary"
-          className="px-16x slow max-w-sm flex-1 shrink-0 group-hover:scale-102"
+          className="px-16x max-w-sm flex-1 shrink-0 transition-none"
           onPress={() => router.push(related.link(task))}
         >
           {related.label}
@@ -217,6 +217,7 @@ const TodayWork = () => {
       actionId: task.id,
       opportunityId: task.salesOpportunityId,
       opportunityTitle: task.salesOpportunityTitle,
+      customerPhone: task.customerPhone,
       dueAt: task.dueAt,
     } satisfies FollowUpPayload);
   const isFirst = !hasCustomer && !hasSalesOpportunity;
