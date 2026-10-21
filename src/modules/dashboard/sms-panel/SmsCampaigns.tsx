@@ -103,6 +103,7 @@ const SmsCampaigns = () => {
       cancelRef.current?.close();
     },
     successMessage: "ارسال کمپین لغو شد",
+    successVariant: "info",
   });
 
   const openDetails = (campaign: SmsCampaign) =>

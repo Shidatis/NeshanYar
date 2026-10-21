@@ -13,6 +13,7 @@ import type {
 import type { UseQueryOptions } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useToast } from "./useToast";
+import type { ToastVariant } from "st/components/Toast";
 
 // ------------------- GET (Query) -------------------
 type UseApiQueryOptions<TData, TError = Error> = {
@@ -101,6 +102,7 @@ type UseApiMutationOptions<TData, TVariables = unknown> = {
   params?: QueryParams;
   hasToast?: boolean;
   successMessage?: string;
+  successVariant?: ToastVariant;
   hasSuccessToast?: boolean;
   hasErrorToast?: boolean;
   responseType?: "json" | "blob";
@@ -117,6 +119,7 @@ export const useApiMutation = <TData = unknown, TVariables = unknown>({
   hasErrorToast = true,
   hasSuccessToast = true,
   successMessage,
+  successVariant = "success",
   responseType = "json",
 }: UseApiMutationOptions<TData, TVariables>) => {
   const queryClient = useQueryClient();
@@ -139,7 +142,7 @@ export const useApiMutation = <TData = unknown, TVariables = unknown>({
 
         if (hasSuccessToast)
           showToast({
-            type: "success",
+            type: successVariant,
             content: successMessage ?? "عملیات با موفقیت انجام شد",
             hasClose: true,
             hasCopy: false,

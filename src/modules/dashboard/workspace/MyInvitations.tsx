@@ -97,6 +97,7 @@ const MyInvitations = ({ onClose, onCloseAll }: MyInvitationsProps) => {
     url: "",
     method: "POST",
     successMessage: "دعوت رد شد",
+    successVariant: "info",
     onSuccess: () => {
       setPendingId(null);
       void refetch();

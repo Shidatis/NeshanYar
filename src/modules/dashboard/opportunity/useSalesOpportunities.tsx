@@ -111,6 +111,7 @@ export type ChangeSalesOpOwnerBody = {
 export function useChangeSalesOpOwner() {
   return useApiMutation<unknown, ChangeSalesOpOwnerBody>({
     url: SendApi.changeOwnerSalesOp(""),
+    successMessage: "مسئول پرونده تغییر کرد",
     method: "PATCH",
     invalidateQueries: SALES_OP_MUTATION_INVALIDATE_KEYS,
   });

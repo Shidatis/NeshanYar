@@ -139,6 +139,8 @@ const PricingForm = () => {
 
   const { mutate: createPricing, isPending } = useApiMutation({
     url: SendApi.calculatePrice,
+    successMessage: "قیمت محاسبه شد",
+    successVariant: "info",
     method: "POST",
     onSuccess: (response) => {
       const pricingResult = (
