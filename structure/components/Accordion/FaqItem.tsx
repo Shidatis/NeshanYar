@@ -140,7 +140,7 @@ export default function FaqItem({
       >
         <div className={styles.content()}>
           <div className="bg-border-subtle h-px w-full" />
-          <div className="p-8x text-right">{children}</div>
+          <div className="p-8x text-start">{children}</div>
         </div>
       </div>
     </div>

@@ -75,7 +75,13 @@ function renderImage(content: ReactNode): ReactNode {
   if (typeof content === "string") {
     return (
       <div className="rounded-6r relative h-[100px] w-full overflow-hidden">
-        <Image src={content} alt="" fill className="object-cover" />
+        <Image
+          src={content}
+          alt=""
+          fill
+          sizes="(max-width: 640px) 100vw, 50vw"
+          className="object-cover"
+        />
       </div>
     );
   }

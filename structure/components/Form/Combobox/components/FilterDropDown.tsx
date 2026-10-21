@@ -213,7 +213,7 @@ const FilterDropDown: React.FC<Props> = ({
         offset={8}
         style={{ width: triggerWidth }}
         className={cn(
-          "rounded-8r bg-surface-default text-font-neutral overflow-hidden text-right shadow-sm outline-none",
+          "rounded-8r bg-surface-default text-font-neutral overflow-hidden text-start shadow-sm outline-none",
           "entering:animate-in entering:fade-in entering:slide-in-from-top-2",
           "exiting:animate-out exiting:fade-out exiting:slide-out-to-top-2",
         )}

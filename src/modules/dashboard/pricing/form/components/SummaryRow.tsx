@@ -20,7 +20,7 @@ export const SummaryRow = ({
           {label}
         </span>
   
-        <span className="body-base text-font-default text-left">
+        <span className="body-base text-font-default text-end">
           {value}
         </span>
       </div>

@@ -4,10 +4,10 @@ export const dashboardNavItem = tv({
   base: "body-base flex w-full cursor-pointer items-center text-start outline-none transition-colors duration-300 ease-in-out",
   variants: {
     variant: {
-      root: "p-12x border-r-2 border-transparent data-[selected=true]:border-r-2",
+      root: "p-12x border-s-2 border-transparent data-[selected=true]:border-s-2",
       rootFull:
         "p-12x rounded-8r border border-transparent hover:border-border-brand hover:bg-surface-brandSubtle hover:text-font-brand data-[selected=true]:border-border-brand data-[selected=true]:bg-surface-brandSubtle data-[selected=true]:text-font-brand",
-      sub: "p-8x pr-16x text-font-default!",
+      sub: "p-8x ps-16x text-font-default!",
     },
     tone: {
       default:

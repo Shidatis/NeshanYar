@@ -73,6 +73,8 @@ const DesignVersionCard = ({
       ) : isRemoteOrBlobSrc(item.imageSrc) ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          loading="lazy"
+          decoding="async"
           src={item.imageSrc}
           alt={item.title}
           className="absolute inset-0 h-full w-full object-cover"

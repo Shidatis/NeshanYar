@@ -68,7 +68,7 @@ function TableGridGroupHeaderRow<T>({
           key={`group-${index}`}
           style={{ flex: span.colSpan }}
           className={cn(
-            "body-base p-8x border-border-strong border-l text-right first:rounded-tr-8r last:rounded-tl-8r last:border-none",
+            "body-base p-8x border-border-strong border-e text-start first:rounded-ss-8r last:rounded-se-8r last:border-none",
             span.group?.headerClassName,
           )}
         >
@@ -108,7 +108,7 @@ export function TableGridHeader<T>({
           >
             <div
               className={cn(
-                "p-8x border-border-strong border-l",
+                "p-8x border-border-strong border-e",
                 index === columns.length - 1 ? "border-none" : "",
                 col.headerInnerClassName,
               )}
@@ -213,7 +213,7 @@ export function TableGridCell<T>({
     >
       <div
         className={cn(
-          "border-border-strong group-hover:border-border-default p-8x! border-l transition-[border-color]",
+          "border-border-strong group-hover:border-border-default p-8x! border-e transition-[border-color]",
           columnIndex === totalColumns - 1 ? "border-none" : "",
           column.cellInnerClassName,
         )}

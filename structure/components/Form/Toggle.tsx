@@ -216,8 +216,8 @@ const Toggle = ({
             className={cn(
               "caption-sm absolute inset-x-0 inset-y-0 flex items-center whitespace-nowrap select-none transition-all ease-in-out duration-700",
               isSelected
-                ? "pr-12x justify-start"
-                : "pl-12x justify-end",
+                ? "ps-12x justify-start"
+                : "pe-12x justify-end",
               variant === "fill"
                 ? cn(
                     "text-surface-defaultWhite group-hover:text-font-default",

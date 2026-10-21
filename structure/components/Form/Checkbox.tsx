@@ -10,7 +10,7 @@ export const checkBoxStyle = tv({
   variants: {
     state: {
       default:
-        "border-border-subtle hover:border-border-strong! cursor-pointer hover:text-font-brand! bg-white",
+        "border-border-subtle hover:border-border-strong! cursor-pointer hover:text-font-brand! bg-surface-defaultWhite",
       disabled: "opacity-50 cursor-no-drop pointer-events-none hover:border-border-subtle!",
       withValue: "border-border-brand! cursor-pointer",
     },

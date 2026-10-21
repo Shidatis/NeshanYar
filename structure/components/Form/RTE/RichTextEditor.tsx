@@ -413,7 +413,7 @@ function RichTextEditor<T extends FieldValues>({
 
                 {error && (
                     <p
-                        className="body-xs mt-6x text-right text-font-error"
+                        className="body-xs mt-6x text-start text-font-error"
                         style={{ color: resolvedStyles.errorColor }}
                     >
                         {error.message}
