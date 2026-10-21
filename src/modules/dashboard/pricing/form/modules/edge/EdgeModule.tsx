@@ -357,7 +357,7 @@ const EdgeModule = ({
             validate={validators.required}
             portal
             size="sm"
-            isDisabled={brandName === null || edgeThicknesses.length === 0}
+            isDisabled={brandName === null || edgeThicknesses.length === 0 || (category !== "SimpleIron" && edgeColor === null)}
           />
         )}
 
@@ -370,7 +370,7 @@ const EdgeModule = ({
           validate={validators.required}
           portal
           size="sm"
-          isDisabled={edgeColor === null || edgeSizes.length === 0}
+          isDisabled={(category !== "SimpleIron" && edgeColor === null) || edgeSizes.length === 0 || edgeThickness === null}
         />
       </div>
 
