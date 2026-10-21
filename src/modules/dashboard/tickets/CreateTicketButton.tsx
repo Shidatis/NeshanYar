@@ -1,9 +1,13 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { IconAdd } from "icons";
 import Button from "st/components/Button";
 import { useModalRef } from "st/hooks/ModalRef";
-import CreateTicketModal from "./CreateTicketModal";
+
+const CreateTicketModal = dynamic(() => import("./CreateTicketModal"), {
+  ssr: false,
+});
 
 const CreateTicketButton = () => {
   const createRef = useModalRef();

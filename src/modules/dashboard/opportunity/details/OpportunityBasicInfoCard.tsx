@@ -1,6 +1,6 @@
 "use client";
 
-import AddCustomerModal from "@/components/modals/AddCustomerModal";
+import dynamic from "next/dynamic";
 import { PERSON_TYPE_ITEMS } from "@/constants/constants";
 import DetailCard, {
   type DetailField,
@@ -31,6 +31,10 @@ import { useModalRef } from "st/hooks/ModalRef";
 import { useUserStore } from "st/store/user";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
+
+const AddCustomerModal = dynamic(() => import("@/components/modals/AddCustomerModal"), {
+  ssr: false,
+});
 
 type OpportunityBasicInfo = {
   title: string;

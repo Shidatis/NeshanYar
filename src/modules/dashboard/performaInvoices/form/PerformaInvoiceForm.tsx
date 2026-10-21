@@ -1,7 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
-import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import {
   unwrapSalesOpList,
   type SalesOpListResponse,
@@ -34,6 +33,10 @@ import { formatNumber, normalizeDigits } from "st/utils/parser";
 import { useUserStore } from "st/store/user";
 import BackButton from "st/components/BackButton";
 import { AllTab } from "st/constants/tabular";
+
+const AddCustomerModal = dynamic(() => import("@/components/modals/AddCustomerModal"), {
+  ssr: false,
+});
 
 const AddSaleChanceModal = dynamic(
   () => import("@/components/modals/AddSaleChanceModal"),

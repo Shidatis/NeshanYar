@@ -2,7 +2,6 @@
 import { useOpenOnNewParam } from "@/modules/dashboard/useOpenOnNewParam";
 import dynamic from "next/dynamic";
 
-import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
 import {
   IconAdd,
@@ -17,6 +16,10 @@ import { useUserProgress } from "st/store/user";
 import CustomerKpis from "./CustomerKpis";
 import CustomerFilters from "./CustomerFilters";
 import CustomerTable from "./CustomerTable";
+
+const AddCustomerModal = dynamic(() => import("@/components/modals/AddCustomerModal"), {
+  ssr: false,
+});
 
 const ImportCustomersModal = dynamic(() => import("@/components/modals/ImportCustomersModal"), {
   ssr: false,

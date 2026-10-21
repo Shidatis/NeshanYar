@@ -68,6 +68,7 @@ export function AddCustomerFormContent({
         </div>
         <Button
           iconLeft={<IconClose />}
+          aria-label="بستن"
           color="ghost"
           shape="rounded"
           onPress={onCancel}

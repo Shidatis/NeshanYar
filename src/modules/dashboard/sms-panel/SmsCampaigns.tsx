@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import EmptyCard from "@/components/EmptyCard";
 import ListFiltersToolbar, {
   createListFilter,
@@ -18,7 +19,6 @@ import {
 import { GetApi, SendApi } from "st/constants/api";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
-import SmsCampaignDetailsModal from "./SmsCampaignDetailsModal";
 import SmsCampaignStatusBadge from "./SmsCampaignStatusBadge";
 import SmsSectionHeader from "./SmsSectionHeader";
 import {
@@ -27,6 +27,10 @@ import {
   type SmsCampaign,
   type SmsCampaignsResponse,
 } from "./smsCampaign.types";
+
+const SmsCampaignDetailsModal = dynamic(() => import("./SmsCampaignDetailsModal"), {
+  ssr: false,
+});
 
 const STATUS_FILTER = createListFilter(
   "status",

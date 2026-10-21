@@ -1,9 +1,9 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import EmptyCard from "@/components/EmptyCard";
 import PhoneLink from "@/components/PhoneLink";
 import ModalHeader from "@/components/modals/ModalHeader";
-import FollowUpModal from "@/components/modals/FollowUpModal/FollowUpModal";
 import { toFollowUpStage } from "@/components/modals/FollowUpModal/followUpModal.constants";
 import type { FollowUpPayload } from "@/components/modals/FollowUpModal/followUpModal.types";
 import { getFollowUpType } from "@/components/modals/AddFollowUpModal/followUp.constants";
@@ -41,6 +41,10 @@ import {
   MOCK_ACTION_DETAIL_EXTRAS,
   type ActionHistoryRow,
 } from "./actionDetailMock";
+
+const FollowUpModal = dynamic(() => import("@/components/modals/FollowUpModal/FollowUpModal"), {
+  ssr: false,
+});
 
 const formatDateTime = (iso?: string | null) => {
   if (!iso) return "—";
