@@ -1,13 +1,14 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import {
   unwrapSalesOpList,
   type SalesOpListResponse,
 } from "@/modules/dashboard/opportunity/opportunity.types";
 import { IconAdd, IconUser } from "icons";
-import { useForm, useWatch } from "react-hook-form";
+import { useEffect, useRef } from "react";
+import { useForm, useFormState, useWatch } from "react-hook-form";
 import Button from "st/components/Button";
 import Combobox, {
   type ComboOption,
@@ -18,9 +19,18 @@ import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
-import { GetApi } from "st/constants/api";
+import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
-import PerformaInvoiceItemsTable from "./PerformaInvoiceItemsTable";
+import { useApiMutation, useApiQuery } from "st/hooks/useApi";
+import {
+  unwrapProformaDetail,
+  type ProformaDetail,
+  type ProformaDetailResponse,
+} from "../proforma.types";
+import PerformaInvoiceItemsTable, {
+  type PerformaInvoiceItem,
+} from "./PerformaInvoiceItemsTable";
+import { formatNumber, normalizeDigits } from "st/utils/parser";
 import { useUserStore } from "st/store/user";
 import BackButton from "st/components/BackButton";
 import { AllTab } from "st/constants/tabular";
@@ -38,7 +48,82 @@ const CustomDatePicker = dynamic(
 type PerformaInvoiceFormValues = {
   customer: ComboOption | null;
   saleOp: ComboOption | null;
-  items: unknown[];
+  items: PerformaInvoiceItem[];
+  discount?: string;
+  date?: string;
+  paymentTerm?: ComboOption | null;
+  description?: string;
+};
+
+type CreateProformaItemBody = {
+  id?: string;
+  kind: "supply" | "service" | "product";
+  title: string;
+  quantity: number;
+  supplyId?: string;
+  serviceId?: string;
+  priceCalculationId?: string;
+};
+
+type CreateProformaBody = {
+  customerId: string;
+  salesOpportunityId: string;
+  title: string;
+  validUntil?: string;
+  paymentTerm?: string;
+  discountPercent: number;
+  description?: string;
+  items: CreateProformaItemBody[];
+};
+
+const toman = (value: number) => `${formatNumber(value)} تومان`;
+
+const percentOf = (value?: string) =>
+  Math.min(100, Number(normalizeDigits(String(value ?? ""))) || 0);
+
+const toItemBody = (item: PerformaInvoiceItem): CreateProformaItemBody | null => {
+  if (!item.product) return null;
+  const base = {
+    ...(item.itemId ? { id: item.itemId } : {}),
+    title: item.product.label,
+    quantity: Number(item.count) || 1,
+  };
+  if (item.priceCalculationId)
+    return { ...base, kind: "product", priceCalculationId: item.priceCalculationId };
+  if (item.productType?.id === "supplies" || item.supplyId)
+    return {
+      ...base,
+      kind: "supply",
+      supplyId: item.supplyId ?? String(item.product.id),
+    };
+  if (item.productType?.id === "services" || item.serviceId)
+    return {
+      ...base,
+      kind: "service",
+      serviceId: item.serviceId ?? String(item.product.id),
+    };
+  return null;
+};
+
+const toCreateBody = (
+  values: PerformaInvoiceFormValues,
+  titleOverride?: string,
+): CreateProformaBody => {
+  const description = values.description?.trim();
+  return {
+    customerId: String(values.customer?.id ?? ""),
+    salesOpportunityId: String(values.saleOp?.id ?? ""),
+    title: titleOverride ?? values.saleOp?.label ?? "",
+    ...(values.date ? { validUntil: values.date.slice(0, 10) } : {}),
+    ...(values.paymentTerm?.id != null
+      ? { paymentTerm: String(values.paymentTerm.id) }
+      : {}),
+    discountPercent: percentOf(values.discount),
+    ...(description ? { description } : {}),
+    items: values.items
+      .map(toItemBody)
+      .filter((item): item is CreateProformaItemBody => item !== null),
+  };
 };
 
 const toSalesOpOptions = (response?: SalesOpListResponse): ComboOption[] =>
@@ -49,6 +134,44 @@ const toSalesOpOptions = (response?: SalesOpListResponse): ComboOption[] =>
       label: item.title,
     })),
   );
+
+const toFormValues = (d: ProformaDetail): PerformaInvoiceFormValues => ({
+  customer: { id: d.customer.id, label: d.customer.fullName },
+  saleOp: d.opportunity
+    ? { id: d.opportunity.id, label: d.opportunity.title }
+    : null,
+  date: d.validUntil?.slice(0, 10),
+  paymentTerm: d.paymentTerm
+    ? { id: d.paymentTerm.key, label: d.paymentTerm.label }
+    : null,
+  discount: d.discountPercent != null ? String(d.discountPercent) : "",
+  description: typeof d.description === "string" ? d.description : "",
+  items: (d.items ?? []).map((item) => {
+    const supplyId = item.supplyId ?? undefined;
+    const serviceId = item.serviceId ?? undefined;
+    return {
+      itemId: item.id,
+      productType: supplyId
+        ? { id: "supplies", label: "ملزومات" }
+        : serviceId
+          ? { id: "services", label: "خدمات" }
+          : null,
+      product: {
+        id: supplyId ?? serviceId ?? item.id,
+        label: item.title,
+        feeToman: item.unitPriceToman,
+        ...(typeof item.minimumQuantity === "number"
+          ? { minimumQuantity: item.minimumQuantity }
+          : {}),
+      },
+      count: item.quantity,
+      unitPrice: item.unitPriceToman,
+      priceCalculationId: item.priceCalculationId ?? undefined,
+      supplyId,
+      serviceId,
+    };
+  }),
+});
 
 const prefillFromUrl = (params: URLSearchParams): PerformaInvoiceFormValues => {
   const customerId = params.get("customerId");
@@ -65,6 +188,7 @@ const prefillFromUrl = (params: URLSearchParams): PerformaInvoiceFormValues => {
 };
 
 const PerformaInvoiceForm = () => {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const methods = useForm<PerformaInvoiceFormValues>({
     defaultValues: prefillFromUrl(searchParams),
@@ -76,7 +200,103 @@ const PerformaInvoiceForm = () => {
   const addSaleOpRef = useModalRef();
   const customer = useWatch({ control: methods.control, name: "customer" });
   const customerId = customer?.id != null ? String(customer.id) : "";
-  const handleSubmit = () => {};
+  const items = useWatch({ control: methods.control, name: "items" }) ?? [];
+  const discountValue = useWatch({
+    control: methods.control,
+    name: "discount",
+  });
+  const itemsTotal = items.reduce(
+    (sum, item) =>
+      sum + (Number(item?.count) || 0) * (Number(item?.unitPrice) || 0),
+    0,
+  );
+  const discountPercent = percentOf(discountValue);
+  const discountAmount = Math.round((itemsTotal * discountPercent) / 100);
+  const finalAmount = Math.max(0, itemsTotal - discountAmount);
+
+  const proformaId = searchParams.get("id") ?? "";
+  const isEdit = Boolean(proformaId);
+
+  const { data: detailData, isLoading: isDetailLoading } =
+    useApiQuery<ProformaDetailResponse>({
+      url: proformaId ? GetApi.proforma.url(proformaId) : "",
+      queryKey: proformaId ? GetApi.proforma.key(proformaId) : ["/proformas"],
+      queryOptions: { enabled: isEdit },
+      hasToast: false,
+    });
+  const detail = unwrapProformaDetail(detailData);
+
+  const resetForIdRef = useRef<string>("");
+  useEffect(() => {
+    if (!detail || resetForIdRef.current === detail.id) return;
+    resetForIdRef.current = detail.id;
+    methods.reset(toFormValues(detail));
+  }, [detail, methods]);
+
+  const detailHref = (id: string) => {
+    const link = AllTab.performaInvoiceDetail.link;
+    return typeof link === "function"
+      ? link(id)
+      : `/dashboard/performa-invoices/${id}`;
+  };
+
+  const { mutate: createProforma, isPending: isCreating } = useApiMutation<
+    unknown,
+    CreateProformaBody
+  >({
+    url: SendApi.proformas,
+    invalidateQueries: [GetApi.proformas.key],
+    successMessage: "پیش‌فاکتور با موفقیت ثبت شد",
+    onSuccess: () => router.push(AllTab.performaInvoices.link),
+  });
+
+  const { mutate: editProforma, isPending: isEditing } = useApiMutation<
+    unknown,
+    CreateProformaBody
+  >({
+    url: SendApi.editProforma(proformaId),
+    method: "PATCH",
+    invalidateQueries: [GetApi.proformas.key],
+    successMessage: "پیش‌فاکتور با موفقیت ویرایش شد",
+    onSuccess: () => router.push(detailHref(proformaId)),
+  });
+
+  const isPending = isCreating || isEditing;
+
+  const { errors } = useFormState({ control: methods.control });
+  const itemsError =
+    errors.items && !Array.isArray(errors.items)
+      ? (errors.items as { message?: string }).message
+      : undefined;
+
+  useEffect(() => {
+    if (items.some((item) => toItemBody(item) !== null))
+      methods.clearErrors("items");
+  }, [items, methods]);
+
+  const handleSubmit = (values: PerformaInvoiceFormValues) => {
+    if (isPending) return;
+    if (!values.items.some((item) => toItemBody(item) !== null)) {
+      methods.setError("items", {
+        type: "manual",
+        message: "حداقل یک قلم کامل (نوع و نام محصول) به پیش‌فاکتور اضافه کنید",
+      });
+      return;
+    }
+    if (isEdit) {
+      editProforma(toCreateBody(values, detail?.title));
+      return;
+    }
+    createProforma(toCreateBody(values));
+  };
+
+  if (isEdit && isDetailLoading && !detail) {
+    return (
+      <div className="p-16x">
+        <p className="body-base text-font-neutral">در حال بارگذاری...</p>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -86,13 +306,15 @@ const PerformaInvoiceForm = () => {
         className="gap-16x px-16x mt-16x grid grid-cols-1 sm:grid-cols-2 md:mt-0"
       >
         <div className="bg-surface-defaultWhite p-16x -mx-16x -mt-16x sticky top-0 z-50 shadow-sm sm:hidden">
-          <Button type="submit" className="w-full">
-            افزودن پیش‌فاکتور
+          <Button type="submit" className="w-full" isPending={isPending}>
+            {isEdit ? "ویرایش پیش‌فاکتور" : "افزودن پیش‌فاکتور"}
           </Button>
         </div>
         <div className="flex justify-between sm:col-span-2 ">
           <div className="gap-2x flex flex-col">
-            <h6 className="heading-b6">ایجاد پیش‌فاکتور</h6>
+            <h6 className="heading-b6">
+              {isEdit ? "ویرایش پیش‌فاکتور" : "ایجاد پیش‌فاکتور"}
+            </h6>
             <span className="body-base text-font-neutral">{workspaceName}</span>
           </div>
           <BackButton fallbackHref={AllTab.performaInvoices.link} />
@@ -179,20 +401,23 @@ const PerformaInvoiceForm = () => {
               </Button>
             }
           />
+          {itemsError ? (
+            <p className="body-base text-font-error">{itemsError}</p>
+          ) : null}
         </div>
         <div className="gap-16x flex flex-col sm:col-span-2">
           <div className="border-border-subtle bg-surface-default rounded-8r border">
             <div className="p-8x flex justify-between">
               <span className="text-font-neutral heading-6">جمع اقلام</span>
-              <span className="body-base">0 تومان</span>
+              <span className="body-base">{toman(itemsTotal)}</span>
             </div>
             <div className="p-8x flex justify-between">
               <span className="text-font-neutral heading-6">تخفیف</span>
-              <span className="body-base">0 تومان</span>
+              <span className="body-base">{toman(discountAmount)}</span>
             </div>
             <div className="p-8x border-border-default flex justify-between border-t border-dashed">
               <span className="text-font-neutral heading-b6">مبلغ نهایی</span>
-              <span className="body-base">0 تومان</span>
+              <span className="body-base">{toman(finalAmount)}</span>
             </div>
           </div>
           <RField
@@ -211,7 +436,9 @@ const PerformaInvoiceForm = () => {
           className="mb-8x sm:col-span-2 sm:mb-0"
         />
         <div className="col-span-2 hidden justify-end sm:flex ">
-          <Button type="submit">افزودن پیش‌فاکتور</Button>
+          <Button type="submit" isPending={isPending}>
+            {isEdit ? "ویرایش پیش‌فاکتور" : "افزودن پیش‌فاکتور"}
+          </Button>
         </div>
       </RForm>
       <AddCustomerModal ref={addCustomerRef} />

@@ -37,7 +37,7 @@ const ProformaDetailStep = ({
       <div className="border-border-subtle pb-12x md:pb-16x gap-8x flex items-start justify-between border-b border-dashed">
         <div className="gap-4x flex flex-col">
           <p className="heading-b6 text-font-default">
-            پیش‌فاکتور {proforma.codeLabel}
+            پیش‌فاکتور <span dir="ltr">{proforma.codeLabel}</span>
           </p>
           <p className="body-xs text-font-brand">{proforma.title}</p>
         </div>

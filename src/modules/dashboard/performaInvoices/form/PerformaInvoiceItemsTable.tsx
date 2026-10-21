@@ -30,16 +30,22 @@ import {
   type EditRowFormProps,
   type ShellColumn,
 } from "st/components/Table/EditableTable";
+import ComboboxData from "st/components/Form/ComboboxData";
 import EmptyStateDefault from "st/components/Table/EmptyStateDefault";
+import { GetApi } from "st/constants/api";
 import { formatNumber } from "st/utils/parser";
 import { cn } from "st/utils/utils";
 
 export type PerformaInvoiceItem = {
   key?: string;
+  itemId?: string;
   productType: ComboOption | null;
   product: ComboOption | null;
   count: number;
   unitPrice: number;
+  priceCalculationId?: string;
+  supplyId?: string;
+  serviceId?: string;
 };
 
 type ItemsForm = { items: PerformaInvoiceItem[] };
@@ -49,8 +55,13 @@ const PRODUCT_TYPES: ComboOption[] = [
   { id: "services", label: "خدمات" },
 ];
 
-// TODO: no products endpoint exists yet; product name options stay empty until one is added.
-const PRODUCT_OPTIONS: ComboOption[] = [];
+const feeOf = (option: ComboOption | null | undefined) =>
+  typeof option?.feeToman === "number" ? option.feeToman : 0;
+
+const minQuantityOf = (option: ComboOption | null | undefined) =>
+  typeof option?.minimumQuantity === "number" && option.minimumQuantity > 1
+    ? option.minimumQuantity
+    : 1;
 
 const createItem = (): PerformaInvoiceItem => ({
   productType: null,
@@ -107,11 +118,19 @@ const LocalList = ({
 };
 
 const useRowFields = (index: number) => {
-  const { control } = useFormContext<ItemsForm>();
+  const { control, setValue } = useFormContext<ItemsForm>();
   const row = useWatch({ control, name: `items.${index}` });
   const remove = useContext(RemoveContext);
   const count = row?.count ?? 0;
   const unitPrice = row?.unitPrice ?? 0;
+  const typeId = row?.productType?.id;
+  const catalog =
+    typeId === "supplies"
+      ? GetApi.supplies
+      : typeId === "services"
+        ? GetApi.services
+        : null;
+  const minQuantity = minQuantityOf(row?.product);
 
   const field = (id: string): ReactNode => {
     switch (id) {
@@ -124,7 +143,12 @@ const useRowFields = (index: number) => {
               <Combobox
                 items={PRODUCT_TYPES}
                 value={f.value}
-                onChange={f.onChange}
+                onChange={(value) => {
+                  f.onChange(value);
+                  setValue(`items.${index}.product`, null);
+                  setValue(`items.${index}.unitPrice`, 0);
+                  setValue(`items.${index}.count`, 1);
+                }}
                 placeholder="انتخاب کنید"
                 aria-label="نوع محصول"
                 hasClear={false}
@@ -138,17 +162,42 @@ const useRowFields = (index: number) => {
           <Controller
             control={control}
             name={`items.${index}.product`}
-            render={({ field: f }) => (
-              <Combobox
-                items={PRODUCT_OPTIONS}
-                value={f.value}
-                onChange={f.onChange}
-                placeholder="انتخاب کنید"
-                aria-label="نام محصول"
-                hasClear={false}
-                size="sm"
-              />
-            )}
+            render={({ field: f }) => {
+              const combobox = (
+                <Combobox
+                  value={f.value}
+                  onChange={(value) => {
+                    f.onChange(value);
+                    setValue(`items.${index}.unitPrice`, feeOf(value));
+                    const min = minQuantityOf(value);
+                    if ((row?.count ?? 1) < min)
+                      setValue(`items.${index}.count`, min);
+                  }}
+                  placeholder={
+                    typeId ? "انتخاب کنید" : "ابتدا نوع محصول را انتخاب کنید"
+                  }
+                  aria-label="نام محصول"
+                  hasClear={false}
+                  size="sm"
+                  isDisabled={!typeId}
+                  canSearch
+                />
+              );
+
+              if (!catalog) return combobox;
+
+              return (
+                <ComboboxData
+                  url={catalog.url}
+                  queryKey={catalog.key}
+                  datakey="data.items"
+                  id="id"
+                  label="name"
+                >
+                  {combobox}
+                </ComboboxData>
+              );
+            }}
           />
         );
       case "count":
@@ -159,8 +208,8 @@ const useRowFields = (index: number) => {
             render={({ field: f }) => (
               <StepperInput
                 value={f.value}
-                onChange={(v) => f.onChange(v ?? 1)}
-                min={1}
+                onChange={(v) => f.onChange(v ?? minQuantity)}
+                min={minQuantity}
                 // className="w-[112px]"
                 label=""
                 placeholder="تعداد"

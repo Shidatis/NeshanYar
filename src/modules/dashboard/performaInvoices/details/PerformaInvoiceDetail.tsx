@@ -4,26 +4,23 @@ import PhoneLink from "@/components/PhoneLink";
 import { IconAdd, IconArrowLeft, IconPlain, IconTarget, IconUser } from "icons";
 import { useParams, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import Badge from "st/components/Badge";
+import ProformaStatusBadge from "../ProformaStatusBadge";
 import Button from "st/components/Button";
 import {
   Column,
   MobileComponentType,
   TableResponsiveOffline,
 } from "st/components/Table";
+import { GetApi, SendApi } from "st/constants/api";
 import { AllTab } from "st/constants/tabular";
-import { useSmartBack } from "st/hooks/useSmartBack";
+import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
 import { cn } from "st/utils/utils";
 import {
-  getMockPerformaInvoice,
-  type PerformaInvoiceItemRow,
-} from "./mockData";
-
-const listHref =
-  typeof AllTab.performaInvoices.link === "string"
-    ? AllTab.performaInvoices.link
-    : "/dashboard/performa-invoices";
+  unwrapProformaDetail,
+  type ProformaDetailResponse,
+} from "../proforma.types";
+import { toDetailData, type PerformaInvoiceItemRow } from "./detailData";
 
 const formHref =
   typeof AllTab.performaInvoicesForm.link === "string"
@@ -35,7 +32,9 @@ const toman = (value: number) => `${formatNumber(value)} تومان`;
 const SummaryChip = ({ label, value }: { label: string; value: string }) => (
   <div className="bg-surface-default rounded-8r p-12x gap-4x flex min-w-0 flex-1 flex-col">
     <span className="body-base text-font-neutral">{label}</span>
-    <span className="body-base text-font-default truncate" title={value}>{value}</span>
+    <span className="body-base text-font-default truncate" title={value}>
+      {value}
+    </span>
   </div>
 );
 
@@ -112,8 +111,54 @@ const PerformaItemMobileCard = ({
 const PerformaInvoiceDetail = () => {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const goBack = useSmartBack(listHref);
-  const invoice = getMockPerformaInvoice(id || "PF-1048");
+
+  const { data, isLoading, isError } = useApiQuery<ProformaDetailResponse>({
+    url: id ? GetApi.proforma.url(id) : "",
+    queryKey: id ? GetApi.proforma.key(id) : ["/proformas"],
+    queryOptions: { enabled: Boolean(id) },
+  });
+  const detail = unwrapProformaDetail(data);
+
+  const { mutate: sendProforma, isPending: isSending } = useApiMutation({
+    url: id ? SendApi.sendProforma(id) : "",
+    invalidateQueries: [GetApi.proformas.key],
+    successMessage: "پیش‌فاکتور برای مشتری ارسال شد",
+  });
+
+  const handleSend = () => {
+    if (!id || isSending) return;
+    sendProforma(undefined);
+  };
+
+  const goBack = () => {
+    router.push(AllTab.performaInvoices.link);
+  };
+
+  if (isLoading && !detail) {
+    return (
+      <div className="p-16x">
+        <p className="body-base text-font-neutral">در حال بارگذاری...</p>
+      </div>
+    );
+  }
+
+  if (isError || !detail) {
+    return (
+      <div className="p-16x gap-16x flex flex-col">
+        <p className="body-base">پیش‌فاکتور یافت نشد.</p>
+        <Button
+          color="ghost"
+          className="bg-surface-default w-full sm:w-auto"
+          iconLeft={<IconArrowLeft />}
+          onPress={goBack}
+        >
+          بازگشت به لیست پیش‌فاکتورها
+        </Button>
+      </div>
+    );
+  }
+
+  const invoice = toDetailData(detail);
 
   const editHref = `${formHref}?id=${encodeURIComponent(invoice.id)}`;
   const goToEdit = () => router.push(editHref);
@@ -193,15 +238,18 @@ const PerformaInvoiceDetail = () => {
           variant="outlined"
           className="w-full"
           iconLeft={<IconPlain />}
+          onPress={handleSend}
+          isPending={isSending}
         >
           ارسال پیش‌فاکتور برای مشتری
         </Button>
       }
     >
       <div className="gap-12x flex flex-col">
-        <Badge color="success" variant="filled" size="sm" shape="rounded">
-          {invoice.approvalLabel}
-        </Badge>
+        <ProformaStatusBadge
+          status={invoice.status}
+          label={invoice.statusLabel}
+        />
         <p className="body-base text-font-neutral">{invoice.sendHint}</p>
       </div>
     </InfoCard>

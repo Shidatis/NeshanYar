@@ -163,7 +163,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
                 url: SendApi.changeOwnerSalesOp(task.opportunityId),
               }).then(
                 () => setOwner(nextOwner),
-                () => {}, 
+                () => {},
               );
             }}
             onSubmit={() => go("result")}
@@ -240,6 +240,12 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
                 new URLSearchParams({
                   opportunityId: task.opportunityId,
                   opportunityTitle: task.opportunityTitle,
+                  ...(task.customerId
+                    ? {
+                        customerId: task.customerId,
+                        customerName: task.customerName ?? "",
+                      }
+                    : {}),
                 }),
               )
             }

@@ -48,7 +48,7 @@ const ProformaListStep = ({
             <div className="gap-8x flex items-start justify-between">
               <div className="gap-8x flex min-w-0 flex-col">
                 <p className="heading-b6 text-font-default">
-                  پیش‌فاکتور {proforma.codeLabel}
+                  پیش‌فاکتور <span dir="ltr">{proforma.codeLabel}</span>
                 </p>
                 <p className="body-base text-font-neutral truncate">
                   {proforma.title}
