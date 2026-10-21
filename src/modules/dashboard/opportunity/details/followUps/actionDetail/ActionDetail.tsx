@@ -167,6 +167,7 @@ const ActionDetail = () => {
       actionId,
       opportunityId: id,
       opportunityTitle: opportunity?.title ?? "",
+      customerId: opportunity?.customerId || undefined,
       customerName: opportunity?.customerName || undefined,
       customerPhone: opportunity?.customerPhone || undefined,
       stage: toFollowUpStage(opportunity?.stage),

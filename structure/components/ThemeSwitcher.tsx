@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { IconContrast, IconMoon, IconSun } from "icons";
 import Button from "st/components/Button";
 import { applyTheme, useTheme } from "st/hooks/useTheme";
+import { cn } from "st/utils/utils";
 import { THEME_KEY, THEME_LABELS, THEMES, type ThemeId } from "st/constants/theme";
 
 type ThemeSwitcherProps = {
@@ -40,7 +41,10 @@ const ThemeSwitcher = ({ initialTheme, className }: ThemeSwitcherProps) => {
       shape="rounded"
       aria-label={`تم ${THEME_LABELS[theme]}؛ تغییر به ${THEME_LABELS[next]}`}
       onPress={() => applyTheme(next)}
-      className={className}
+      className={cn(
+        "border-border-subtle bg-surface-defaultWhite hover:bg-surface-subtle pressed:bg-surface-muted",
+        className,
+      )}
     />
   );
 };

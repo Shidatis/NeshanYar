@@ -53,6 +53,17 @@ const PerformaInvoicesTable = () => {
     successMessage: "حذف با موفقیت انجام گرفت",
   });
 
+  const { mutate: sendProforma, isPending: isSending } = useApiMutation({
+    url: SendApi.sendProforma(""),
+    invalidateQueries: [GetApi.proformas.key],
+    successMessage: "پیش‌فاکتور برای مشتری ارسال شد",
+  });
+
+  const handleSend = (row: ProformaListItem) => {
+    if (isSending) return;
+    sendProforma(undefined, SendApi.sendProforma(row.id));
+  };
+
   const editLink = (id: string) =>
     `${AllTab.performaInvoicesForm.link}?id=${encodeURIComponent(id)}`;
 
@@ -80,6 +91,7 @@ const PerformaInvoicesTable = () => {
     {
       id: "send",
       label: "ارسال برای مشتری",
+      onAction: () => handleSend(row),
     },
     {
       id: "delete",

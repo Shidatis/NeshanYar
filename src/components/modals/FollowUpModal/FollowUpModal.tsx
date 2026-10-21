@@ -2,6 +2,7 @@
 
 import { StepTransition } from "@/modules/auth/StepTransition";
 import {
+  useChangeSalesOpOwner,
   useRecordSalesOpActionResult,
   type RecordActionResultBody,
 } from "@/modules/dashboard/opportunity/useSalesOpportunities";
@@ -9,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 import { ResponsiveModal } from "st/components/Modal";
+import { SendApi } from "st/constants/api";
 import { AllTab } from "st/constants/tabular";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useToast } from "st/hooks/useToast";
@@ -59,6 +61,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   const [proformaId, setProformaId] = useState<string>();
   const [sendChannel, setSendChannel] = useState<ProformaSendChannel>("sms");
   const shareProforma = useShareProforma();
+  const { mutateAsync: changeOwner } = useChangeSalesOpOwner();
   const { showToast } = useToast();
 
   const { isOpen, close } = useModalController<FollowUpPayload>({
@@ -154,9 +157,14 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
             phone={customerPhone}
             proforma={finalProforma}
             owner={owner}
-            onSaveOwner={(owner) => {
-              callbacks.onChangeOwner?.(owner);
-              setOwner(owner);
+            onSaveOwner={(nextOwner) => {
+              changeOwner({
+                body: { ownerUserId: String(nextOwner.id) },
+                url: SendApi.changeOwnerSalesOp(task.opportunityId),
+              }).then(
+                () => setOwner(nextOwner),
+                () => {},
+              );
             }}
             onSubmit={() => go("result")}
           />
@@ -232,6 +240,12 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
                 new URLSearchParams({
                   opportunityId: task.opportunityId,
                   opportunityTitle: task.opportunityTitle,
+                  ...(task.customerId
+                    ? {
+                        customerId: task.customerId,
+                        customerName: task.customerName ?? "",
+                      }
+                    : {}),
                 }),
               )
             }

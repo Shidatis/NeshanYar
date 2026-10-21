@@ -32,6 +32,65 @@ export type ProformaListPayload = {
 
 export type ProformaListResponse = { data: ProformaListPayload };
 
+export type ProformaDetailItem = {
+  id: string;
+  kind: string;
+  kindLabel?: string;
+  title: string;
+  spec?: string;
+  categoryLabel?: string;
+  quantity: number;
+  minimumQuantity?: number;
+  unitPriceToman: number;
+  lineTotalToman: number;
+  priceCalculationId?: string | null;
+  supplyId?: string | null;
+  serviceId?: string | null;
+};
+
+export type ProformaDetail = {
+  id: string;
+  code: string;
+  codeLabel: string;
+  title: string;
+  status: ProformaStatus | string;
+  statusLabel: string;
+  nextAction?: { title: string; description: string } | null;
+  customer: { id: string; fullName: string; primaryPhone: string };
+  owner?: { id: string; fullName: string } | null;
+  opportunity?: {
+    id: string;
+    title: string;
+    stage?: string;
+    stageLabel?: string;
+    approximateValueToman?: number;
+  } | null;
+  validUntil?: string | null;
+  paymentTerm?: {
+    key: string;
+    label: string;
+    startPercent: number;
+    endPercent: number;
+  } | null;
+  discountPercent?: number;
+  description?: string | null;
+  subtotalToman: number;
+  discountToman: number;
+  finalToman: number;
+  items: ProformaDetailItem[];
+  createdAt: string;
+  updatedAt?: string;
+};
+
+export type ProformaDetailResponse = { data: ProformaDetail };
+
+export const unwrapProformaDetail = (
+  res?: ProformaDetailResponse | ProformaDetail | null,
+): ProformaDetail | undefined => {
+  if (!res) return undefined;
+  return "data" in res ? res.data : res;
+};
+
 export const PROFORMA_STATUS_COLORS: Record<ProformaStatus, IBadgeColor> = {
   approved: "success",
   awaiting_response: "warning",

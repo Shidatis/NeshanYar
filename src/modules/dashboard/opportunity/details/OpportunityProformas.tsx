@@ -3,7 +3,10 @@
 import { IconAdd } from "icons";
 import { useRouter } from "next/navigation";
 import Button from "st/components/Button";
+import { ListContainer } from "st/components/ListContainer";
+import { GetApi } from "st/constants/api";
 import { AllTab } from "st/constants/tabular";
+import PerformaInvoicesTable from "@/modules/dashboard/performaInvoices/list/PerformaInvoicesTable";
 import type { SalesOpDetail } from "../opportunity.types";
 
 type Props = {
@@ -29,22 +32,24 @@ const OpportunityProformas = ({ opportunity }: Props) => {
   };
 
   return (
-    <div className="flex justify-center">
-      <div className="bg-surface-default rounded-16r p-24x gap-24x flex flex-col items-center text-center">
-        <div className="gap-8x flex flex-col items-center">
-          <h6 className="heading-b6 text-font-default">
-            هنوز پیش‌فاکتوری ثبت نشده است
-          </h6>
-          <p className="body-base text-font-neutral">
-            پیش‌فاکتورهای مرتبط با این فرصت فروش پس از ثبت، در این بخش نمایش
-            داده می‌شوند.
-          </p>
+    <ListContainer
+      url={GetApi.proformas.url}
+      queryKey={[...GetApi.proformas.key, "opportunity", opportunity.id]}
+      params={{ salesOpportunityId: opportunity.id }}
+    >
+      <div className="gap-16x flex flex-col">
+        <div className="flex justify-end">
+          <Button
+            iconLeft={<IconAdd className="shrink-0" />}
+            onPress={openForm}
+            className="w-full sm:w-auto"
+          >
+            افزودن پیش‌فاکتور جدید
+          </Button>
         </div>
-        <Button iconLeft={<IconAdd className="shrink-0" />} onPress={openForm}>
-          افزودن پیش‌فاکتور جدید
-        </Button>
+        <PerformaInvoicesTable />
       </div>
-    </div>
+    </ListContainer>
   );
 };
 

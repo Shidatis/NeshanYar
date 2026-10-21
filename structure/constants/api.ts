@@ -55,6 +55,7 @@ export const SendApi = {
   salesOpImport: "/sales-opportunities/import",
   editSalesOp: (id: string) => `/sales-opportunities/${id}`,
   changeStageSalesOp: (id: string) => `/sales-opportunities/${id}/stage`,
+  changeOwnerSalesOp: (id: string) => `/sales-opportunities/${id}/owner`,
   markLostSalesOp: (id: string) => `/sales-opportunities/${id}/mark-lost`,
   /** POST — restore a lost opportunity back to the active board. */
   restoreSalesOp: (id: string) => `/sales-opportunities/${id}/restore`,
@@ -68,6 +69,11 @@ export const SendApi = {
     `/sales-opportunities/${id}/actions/${actionId}`,
   salesOpActionResults: (id: string, actionId: string) =>
     `/sales-opportunities/${id}/actions/${actionId}/results`,
+  /** POST — create a proforma */
+  proformas: "/proformas",
+  editProforma: (id: string) => `/proformas/${id}`,
+  /** POST — send a proforma to the customer (empty body) */
+  sendProforma: (id: string) => `/proformas/${id}/send`,
   /** DELETE — a proforma */
   proforma: (id: string) => `/proformas/${id}`,
   smsCampaigns: "/sms-marketing/campaigns",
@@ -192,6 +198,18 @@ export const GetApi = {
   proformas: {
     url: "/proformas",
     key: ["/proformas"],
+  },
+  proforma: {
+    url: (id: string) => `/proformas/${id}`,
+    key: (id: string) => ["/proformas", id] as const,
+  },
+  supplies: {
+    url: "/supplies",
+    key: ["/supplies"],
+  },
+  services: {
+    url: "/services",
+    key: ["/services"],
   },
   /** Static options `{ key, label, startPercent, endPercent }`; cached by the default staleTime */
   proformaPaymentTerms: {

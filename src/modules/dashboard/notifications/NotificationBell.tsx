@@ -8,7 +8,6 @@ import { useUnreadNotificationsCount } from "./useNotifications";
 const formatCount = (count: number) =>
   count > 99 ? `${"99"}+` : String(count);
 
-/** Header bell with live unread badge; rings when unread appears or increases. */
 const NotificationBell = ({ onPress }: { onPress: () => void }) => {
   const unreadCount = useUnreadNotificationsCount();
   const previousCount = useRef(0);
@@ -40,7 +39,7 @@ const NotificationBell = ({ onPress }: { onPress: () => void }) => {
         iconLeft={
           <span
             key={ringKey}
-            className={ringKey > 0 ? "bell-ring inline-flex" : "inline-flex"}
+            className={ringKey > 0 ? "bell-hop inline-flex" : "inline-flex"}
           >
             <IconBell />
           </span>
@@ -48,6 +47,7 @@ const NotificationBell = ({ onPress }: { onPress: () => void }) => {
         color="ghost"
         aria-label={label}
         shape="rounded"
+        className="border-border-subtle bg-surface-defaultWhite hover:bg-surface-subtle pressed:bg-surface-muted overflow-visible"
         onPress={onPress}
       />
       {unreadCount > 0 && (

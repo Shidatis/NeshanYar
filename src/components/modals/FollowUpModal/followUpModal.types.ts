@@ -2,15 +2,13 @@ import type { SalesOpStage } from "@/modules/dashboard/opportunity/opportunity.t
 import type { ProformaStatus } from "@/modules/dashboard/performaInvoices/proforma.types";
 import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 
-/** Payload of `ref.current.open()`. */
 export type FollowUpPayload = {
   actionTitle: string;
   actionId: string;
   opportunityId: string;
   opportunityTitle: string;
-  /** ISO datetime */
   dueAt: string;
-  /** Only openers that have the opportunity pass these (ActionDetail); dependent rows hide otherwise. */
+  customerId?: string;
   customerName?: string;
   customerPhone?: string;
   stage?: SalesOpStage;
@@ -52,6 +50,5 @@ export type FollowUpProforma = {
 
 /** Hooks for the changes that have no API yet; results are posted by the modal itself. */
 export type FollowUpCallbacks = {
-  onChangeOwner?: (owner: ComboOption) => void;
   onChangePhone?: (phone: string) => void;
 };

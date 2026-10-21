@@ -59,9 +59,15 @@ const DetailStep = ({
         <InfoRow
           label="پیش‌فاکتور"
           value={
-            proforma
-              ? `${proforma.codeLabel} — ${formatNumber(proforma.amountToman)} تومان`
-              : "—"
+            proforma ? (
+              <span className="gap-8x inline-flex items-center">
+                <span dir="ltr">{proforma.codeLabel}</span>
+                <span>—</span>
+                <span>{formatNumber(proforma.amountToman)} تومان</span>
+              </span>
+            ) : (
+              "—"
+            )
           }
         />
       </div>
