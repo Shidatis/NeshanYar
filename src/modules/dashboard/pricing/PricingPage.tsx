@@ -76,7 +76,12 @@ const PricingPage = () => {
     ? (selectedSalesOpportunity.customer?.fullName ?? "---")
     : isDirectEntry
       ? "---"
-      : (sourceData?.data?.customer?.fullName ?? "---");
+      : (sourceData?.data?.customer?.fullName ??
+        sourceData?.data?.customerName ??
+        "---");
+
+        const hasOpportunity =
+    !!selectedSalesOpportunity || (source === "opportunity" && hasSource);
 
   if (hasInvalidParams) {
     return (
@@ -144,9 +149,9 @@ const PricingPage = () => {
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-16x p-16x rounded-10r bg-surface-brandSubtle">
                 <div className="flex flex-col gap-4x">
                   <h5 className="heading-b5 text-font-default">
-                  {selectedSalesOpportunity ? `فرصت فروش: ${opportunityName}` : `${opportunityName}`}
+                  {hasOpportunity ? `فرصت فروش: ${opportunityName}` : `${opportunityName}`}
                   </h5>
-                  {selectedSalesOpportunity && <p className="body-base text-font-neutral">
+                  {hasOpportunity && <p className="body-base text-font-neutral">
                     {`مشتری: ${customerName}`}
                   </p>}
                 </div>

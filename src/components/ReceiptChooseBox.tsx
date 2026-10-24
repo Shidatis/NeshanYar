@@ -8,7 +8,10 @@ interface IReceiptChooseBoxProps {
   amount: number;
   createdAt: string;
   validUntil: string;
-  link: string;
+  onView?: () => void;
+  onFollowUp?: () => void;
+  onSend?: () => void;
+  isSending?: boolean;
 }
 
 const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
@@ -16,7 +19,10 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
   amount,
   createdAt,
   validUntil,
-  link,
+  onView,
+  onFollowUp,
+  onSend,
+  isSending,
 }) => {
   const title = "پیش‌فاکتور #" + propTitle;
   const amountTitle = formatPrice(amount);
@@ -30,7 +36,7 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
   ];
 
   return (
-    <div className="border-border-subtle hover:border-border-brandSubtle fast rounded-8r gap-24x p-12x flex flex-col border bg-surface-defaultWhite ease-in md:flex-row md:items-center">
+    <div className="border-border-subtle hover:border-border-brandSubtle fast rounded-8r gap-24x p-12x bg-surface-defaultWhite flex flex-col border ease-in  ">
       <div className="gap-8x flex min-w-0 flex-col">
         <h6 className="heading-b6">{title}</h6>
 
@@ -52,17 +58,40 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
         </div>
       </div>
 
-      <div className="gap-8x flex w-full md:w-auto md:justify-end">
-        <Button
-          color="ghost"
-          className="order-2 flex-1 md:order-1 md:flex-none"
-        >
-          مشاهده
-        </Button>
-        <Button className="order-1 flex-[1.6] md:order-2 md:flex-none">
-          <span className="md:hidden">ارسال پیش‌فاکتور</span>
-          <span className="hidden md:inline">ارسال فاکتور</span>
-        </Button>
+      <div className="@container">
+        <div className="gap-8x flex items-center justify-between">
+          {onView && (
+            <Button
+              size="md"
+              color="ghost"
+              className=" shrink-0"
+              onPress={onView}
+            >
+              مشاهده
+            </Button>
+          )}
+          <div className="gap-8x  ms-auto flex items-center">
+            {onFollowUp && (
+              <Button
+                size="md"
+                variant="outlined"
+                className=" shrink-0"
+                onPress={onFollowUp}
+              >
+                پیگیری
+              </Button>
+            )}
+            <Button
+              size="md"
+              className=" shrink-0"
+              onPress={onSend}
+              isPending={isSending}
+            >
+              <span className="md:hidden">ارسال پیش‌فاکتور</span>
+              <span className="hidden md:inline">ارسال فاکتور</span>
+            </Button>
+          </div>
+        </div>
       </div>
     </div>
   );

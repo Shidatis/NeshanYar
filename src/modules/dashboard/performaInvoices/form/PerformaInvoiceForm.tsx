@@ -6,8 +6,8 @@ import {
   type SalesOpListResponse,
 } from "@/modules/dashboard/opportunity/opportunity.types";
 import { IconAdd, IconUser } from "icons";
-import { useEffect, useRef } from "react";
-import { useForm, useFormState, useWatch } from "react-hook-form";
+import { useEffect, useRef, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import Button from "st/components/Button";
 import Combobox, {
   type ComboOption,
@@ -19,7 +19,6 @@ import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
 import { GetApi, SendApi } from "st/constants/api";
-import { validators } from "st/constants/validators";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import {
   unwrapProformaDetail,
@@ -49,8 +48,8 @@ const CustomDatePicker = dynamic(
 );
 
 type PerformaInvoiceFormValues = {
-  customer: ComboOption | null;
-  saleOp: ComboOption | null;
+  customer?: ComboOption | null;
+  saleOp?: ComboOption | null;
   items: PerformaInvoiceItem[];
   discount?: string;
   date?: string;
@@ -69,14 +68,14 @@ type CreateProformaItemBody = {
 };
 
 type CreateProformaBody = {
-  customerId: string;
-  salesOpportunityId: string;
-  title: string;
+  customerId?: string;
+  salesOpportunityId?: string;
+  title?: string;
   validUntil?: string;
   paymentTerm?: string;
-  discountPercent: number;
+  discountPercent?: number;
   description?: string;
-  items: CreateProformaItemBody[];
+  items?: CreateProformaItemBody[];
 };
 
 const toman = (value: number) => `${formatNumber(value)} تومان`;
@@ -113,19 +112,27 @@ const toCreateBody = (
   titleOverride?: string,
 ): CreateProformaBody => {
   const description = values.description?.trim();
+  const title = titleOverride ?? values.saleOp?.label;
+  const items = values.items
+    .map(toItemBody)
+    .filter((item): item is CreateProformaItemBody => item !== null);
   return {
-    customerId: String(values.customer?.id ?? ""),
-    salesOpportunityId: String(values.saleOp?.id ?? ""),
-    title: titleOverride ?? values.saleOp?.label ?? "",
+    ...(values.customer?.id != null
+      ? { customerId: String(values.customer.id) }
+      : {}),
+    ...(values.saleOp?.id != null
+      ? { salesOpportunityId: String(values.saleOp.id) }
+      : {}),
+    ...(title ? { title } : {}),
     ...(values.date ? { validUntil: values.date.slice(0, 10) } : {}),
     ...(values.paymentTerm?.id != null
       ? { paymentTerm: String(values.paymentTerm.id) }
       : {}),
-    discountPercent: percentOf(values.discount),
+    ...(values.discount?.trim()
+      ? { discountPercent: percentOf(values.discount) }
+      : {}),
     ...(description ? { description } : {}),
-    items: values.items
-      .map(toItemBody)
-      .filter((item): item is CreateProformaItemBody => item !== null),
+    ...(items.length ? { items } : {}),
   };
 };
 
@@ -139,26 +146,32 @@ const toSalesOpOptions = (response?: SalesOpListResponse): ComboOption[] =>
   );
 
 const toFormValues = (d: ProformaDetail): PerformaInvoiceFormValues => ({
-  customer: { id: d.customer.id, label: d.customer.fullName },
-  saleOp: d.opportunity
-    ? { id: d.opportunity.id, label: d.opportunity.title }
-    : null,
-  date: d.validUntil?.slice(0, 10),
-  paymentTerm: d.paymentTerm
-    ? { id: d.paymentTerm.key, label: d.paymentTerm.label }
-    : null,
-  discount: d.discountPercent != null ? String(d.discountPercent) : "",
-  description: typeof d.description === "string" ? d.description : "",
+  ...(d.customer
+    ? { customer: { id: d.customer.id, label: d.customer.fullName } }
+    : {}),
+  ...(d.opportunity
+    ? { saleOp: { id: d.opportunity.id, label: d.opportunity.title } }
+    : {}),
+  ...(d.validUntil ? { date: d.validUntil.slice(0, 10) } : {}),
+  ...(d.paymentTerm
+    ? { paymentTerm: { id: d.paymentTerm.key, label: d.paymentTerm.label } }
+    : {}),
+  ...(d.discountPercent != null
+    ? { discount: String(d.discountPercent) }
+    : {}),
+  ...(typeof d.description === "string"
+    ? { description: d.description }
+    : {}),
   items: (d.items ?? []).map((item) => {
     const supplyId = item.supplyId ?? undefined;
     const serviceId = item.serviceId ?? undefined;
     return {
       itemId: item.id,
-      productType: supplyId
-        ? { id: "supplies", label: "ملزومات" }
+      ...(supplyId
+        ? { productType: { id: "supplies", label: "ملزومات" } }
         : serviceId
-          ? { id: "services", label: "خدمات" }
-          : null,
+          ? { productType: { id: "services", label: "خدمات" } }
+          : {}),
       product: {
         id: supplyId ?? serviceId ?? item.id,
         label: item.title,
@@ -176,16 +189,39 @@ const toFormValues = (d: ProformaDetail): PerformaInvoiceFormValues => ({
   }),
 });
 
+const todayDate = () => {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+};
+
+const FirstOptionCombobox = (props: React.ComponentProps<typeof Combobox>) => {
+  const { items, value, onChange } = props;
+  const pickedRef = useRef(false);
+  useEffect(() => {
+    if (pickedRef.current || value || !items?.length) return;
+    pickedRef.current = true;
+    onChange?.(items[0]);
+  }, [items, value, onChange]);
+  return <Combobox {...props} />;
+};
+
 const prefillFromUrl = (params: URLSearchParams): PerformaInvoiceFormValues => {
   const customerId = params.get("customerId");
   const opportunityId = params.get("opportunityId");
   return {
-    customer: customerId
-      ? { id: customerId, label: params.get("customerName") ?? "" }
-      : null,
-    saleOp: opportunityId
-      ? { id: opportunityId, label: params.get("opportunityTitle") ?? "" }
-      : null,
+    ...(customerId
+      ? { customer: { id: customerId, label: params.get("customerName") ?? "" } }
+      : {}),
+    ...(opportunityId
+      ? {
+          saleOp: {
+            id: opportunityId,
+            label: params.get("opportunityTitle") ?? "",
+          },
+        }
+      : {}),
+    date: todayDate(),
     items: [],
   };
 };
@@ -243,54 +279,78 @@ const PerformaInvoiceForm = () => {
       : `/dashboard/performa-invoices/${id}`;
   };
 
-  const { mutate: createProforma, isPending: isCreating } = useApiMutation<
-    unknown,
-    CreateProformaBody
-  >({
+  const createMutation = useApiMutation<unknown, CreateProformaBody>({
     url: SendApi.proformas,
     invalidateQueries: [GetApi.proformas.key],
     successMessage: "پیش‌فاکتور با موفقیت ثبت شد",
-    onSuccess: () => router.push(AllTab.performaInvoices.link),
   });
 
-  const { mutate: editProforma, isPending: isEditing } = useApiMutation<
-    unknown,
-    CreateProformaBody
-  >({
+  const editMutation = useApiMutation<unknown, CreateProformaBody>({
     url: SendApi.editProforma(proformaId),
     method: "PATCH",
     invalidateQueries: [GetApi.proformas.key],
     successMessage: "پیش‌فاکتور با موفقیت ویرایش شد",
-    onSuccess: () => router.push(detailHref(proformaId)),
   });
 
-  const isPending = isCreating || isEditing;
+  const isPending = createMutation.isPending || editMutation.isPending;
 
-  const { errors } = useFormState({ control: methods.control });
-  const itemsError =
-    errors.items && !Array.isArray(errors.items)
-      ? (errors.items as { message?: string }).message
-      : undefined;
+  const savedIdOf = (res: unknown) => {
+    const r = res as { id?: string; data?: { id?: string } } | null;
+    return r?.data?.id ?? r?.id ?? "";
+  };
 
-  useEffect(() => {
-    if (items.some((item) => toItemBody(item) !== null))
-      methods.clearErrors("items");
-  }, [items, methods]);
-
-  const handleSubmit = (values: PerformaInvoiceFormValues) => {
-    if (isPending) return;
-    if (!values.items.some((item) => toItemBody(item) !== null)) {
-      methods.setError("items", {
-        type: "manual",
-        message: "حداقل یک قلم کامل (نوع و نام محصول) به پیش‌فاکتور اضافه کنید",
-      });
-      return;
-    }
+  const saveProforma = async (values: PerformaInvoiceFormValues) => {
     if (isEdit) {
-      editProforma(toCreateBody(values, detail?.title));
-      return;
+      await editMutation.mutateAsync({
+        url: SendApi.editProforma(proformaId),
+        body: toCreateBody(values, detail?.title),
+      });
+      return proformaId;
     }
-    createProforma(toCreateBody(values));
+    const res = await createMutation.mutateAsync({
+      url: SendApi.proformas,
+      body: toCreateBody(values),
+    });
+    return savedIdOf(res);
+  };
+
+  const handleSubmit = async (values: PerformaInvoiceFormValues) => {
+    if (isPending) return;
+    try {
+      const savedId = await saveProforma(values);
+      router.push(
+        isEdit && savedId ? detailHref(savedId) : AllTab.performaInvoices.link,
+      );
+    } catch {
+      /* toast from useApiMutation */
+    }
+  };
+
+const [isSavingForPricing, setIsSavingForPricing] = useState(false);
+
+  const goToPricing = async () => {
+    if (isPending || isSavingForPricing) return;
+    const isValid = await methods.trigger();
+    if (!isValid) return;
+    const values = methods.getValues();
+    setIsSavingForPricing(true);
+    try {
+      const savedId = await saveProforma(values);
+      if (!savedId) return;
+      const pricingHref = `/dashboard/pricing?source=performa&id=${encodeURIComponent(savedId)}`;
+      if (isEdit) {
+        router.push(pricingHref);
+        return;
+      }
+      router.replace(
+        `${AllTab.performaInvoicesForm.link}?id=${encodeURIComponent(savedId)}`,
+      );
+      setTimeout(() => router.push(pricingHref), 150);
+    } catch {
+      /* toast from useApiMutation */
+    } finally {
+      setIsSavingForPricing(false);
+    }
   };
 
   if (isEdit && isDetailLoading && !detail) {
@@ -334,7 +394,6 @@ const PerformaInvoiceForm = () => {
             Component={Combobox}
             label="انتخاب مشتری"
             placeholder="مشتری را انتخاب کنید"
-            validate={validators.required}
             canSearch
             emptyAction={{
               title: "مشتری پیدا نشد!",
@@ -363,7 +422,6 @@ const PerformaInvoiceForm = () => {
                 ? "فرصت فروش را انتخاب کنید"
                 : "ابتدا مشتری را انتخاب کنید"
             }
-            validate={validators.required}
             isDisabled={!customerId}
             canSearch
             emptyAction={{
@@ -387,11 +445,13 @@ const PerformaInvoiceForm = () => {
           queryKey={GetApi.proformaPaymentTerms.key}
           datakey="data.items"
           id="key"
+          fetchFirst
         >
           <RField
             name="paymentTerm"
             label="شرایط پرداخت"
-            Component={Combobox}
+            // Create mode defaults to the first term; edit keeps the loaded one
+            Component={isEdit ? Combobox : FirstOptionCombobox}
             size="sm"
           />
         </ComboboxData>
@@ -399,14 +459,16 @@ const PerformaInvoiceForm = () => {
           <h6 className="heading-6">اقلام پیش‌فاکتور</h6>
           <PerformaInvoiceItemsTable
             pricingButton={
-              <Button color="secondary" className="w-full sm:w-auto">
+              <Button
+                color="secondary"
+                className="w-full sm:w-auto"
+                onPress={goToPricing}
+                isPending={isSavingForPricing}
+              >
                 قیمت‌گذاری محصول
               </Button>
             }
           />
-          {itemsError ? (
-            <p className="body-base text-font-error">{itemsError}</p>
-          ) : null}
         </div>
         <div className="gap-16x flex flex-col sm:col-span-2">
           <div className="border-border-subtle bg-surface-default rounded-8r border">

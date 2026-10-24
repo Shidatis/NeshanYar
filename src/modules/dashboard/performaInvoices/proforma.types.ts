@@ -10,7 +10,7 @@ export type ProformaListItem = {
   code: string;
   codeLabel: string;
   title: string;
-  customer: { id: string; fullName: string; primaryPhone: string };
+  customer?: { id: string; fullName: string; primaryPhone: string } | null;
   finalToman: number;
   status: ProformaStatus;
   statusLabel: string;
@@ -56,7 +56,7 @@ export type ProformaDetail = {
   status: ProformaStatus | string;
   statusLabel: string;
   nextAction?: { title: string; description: string } | null;
-  customer: { id: string; fullName: string; primaryPhone: string };
+  customer?: { id: string; fullName: string; primaryPhone: string } | null;
   owner?: { id: string; fullName: string } | null;
   opportunity?: {
     id: string;

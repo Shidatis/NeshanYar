@@ -12,7 +12,7 @@ import { useSalesOpportunityDetail } from "../useSalesOpportunities";
 import CustomerJourney from "./CustomerJourney";
 import OpportunityBasicInfoCard from "./OpportunityBasicInfoCard";
 import OpportunityDescriptionCard from "./OpportunityDescriptionCard";
-import OpportunityProformas from "./OpportunityProformas";
+import OpportunityProformas, { newProformaHref } from "./OpportunityProformas";
 import SalesOpActionsList from "./followUps/SalesOpActionsList";
 import type { SalesOpDesign } from "../opportunity.types";
 
@@ -78,6 +78,13 @@ const OpportunityDetail = () => {
   const changeTab = (key: string | number) =>
     router.replace(`?tab=${String(key)}`, { scroll: false });
 
+  const openProformaForm = () => router.push(newProformaHref(opportunity));
+
+  const openPricing = () =>
+    router.push(
+      `${AllTab.pricing.link}?${new URLSearchParams({ source: "opportunity", id: opportunity.id })}`,
+    );
+
 
   const headerActions = (
     <>
@@ -90,10 +97,15 @@ const OpportunityDetail = () => {
         color="ghost"
         className="w-full sm:w-auto"
         iconLeft={<IconWalletMoney />}
+        onPress={openProformaForm}
       >
         افزودن پیش‌فاکتور
       </Button>
-      <Button color="secondary" className="w-full sm:w-auto">
+      <Button
+        color="secondary"
+        className="w-full sm:w-auto"
+        onPress={openPricing}
+      >
         قیمت‌گذاری
       </Button>
       <Button
@@ -108,7 +120,11 @@ const OpportunityDetail = () => {
   return (
     <>
       <div className="gap-8x p-16x sticky top-0 z-50 flex bg-surface-defaultWhite shadow sm:hidden">
-        <Button color="secondary" className="w-full">
+        <Button
+          color="secondary"
+          className="w-full"
+          onPress={openProformaForm}
+        >
           افزودن پیش‌فاکتور
         </Button>
         <Button className="w-full">طراحی جدید</Button>

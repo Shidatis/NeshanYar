@@ -48,11 +48,11 @@ export const toDetailData = (d: ProformaDetail): PerformaInvoiceDetailData => ({
   sendHint: d.nextAction
     ? `${d.nextAction.title}. ${d.nextAction.description}`
     : "",
-  customerName: d.customer.fullName,
-  customerFullName: d.customer.fullName,
-  customerPhone: d.customer.primaryPhone,
-  customerId: d.customer.id,
-  saleOpTitle: d.opportunity?.title ?? "",
+  customerName: d.customer?.fullName ?? "---",
+  customerFullName: d.customer?.fullName ?? "---",
+  customerPhone: d.customer?.primaryPhone ?? "",
+  customerId: d.customer?.id,
+  saleOpTitle: d.opportunity?.title ?? "---",
   saleOpStage: d.opportunity?.stageLabel ?? "",
   saleOpValue: d.opportunity?.approximateValueToman ?? 0,
   saleOpId: d.opportunity?.id,
