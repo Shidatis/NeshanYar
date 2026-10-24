@@ -380,7 +380,15 @@ const PerformaInvoiceDetail = () => {
           >
             افزودن ملزومات - خدمات
           </Button>
-          <Button color="secondary" className="w-full sm:w-auto">
+          <Button
+            color="secondary"
+            className="w-full sm:w-auto"
+            onPress={() =>
+              router.push(
+                `/dashboard/pricing?source=performa&id=${encodeURIComponent(invoice.id)}`,
+              )
+            }
+          >
             قیمت‌گذاری محصول
           </Button>
         </div>

@@ -39,10 +39,10 @@ import { cn } from "st/utils/utils";
 export type PerformaInvoiceItem = {
   key?: string;
   itemId?: string;
-  productType: ComboOption | null;
-  product: ComboOption | null;
+  productType?: ComboOption | null;
+  product?: ComboOption | null;
   count: number;
-  unitPrice: number;
+  unitPrice?: number;
   priceCalculationId?: string;
   supplyId?: string;
   serviceId?: string;
@@ -63,12 +63,7 @@ const minQuantityOf = (option: ComboOption | null | undefined) =>
     ? option.minimumQuantity
     : 1;
 
-const createItem = (): PerformaInvoiceItem => ({
-  productType: null,
-  product: null,
-  count: 1,
-  unitPrice: 0,
-});
+const createItem = (): PerformaInvoiceItem => ({ count: 1 });
 
 const toman = (value: number) => `${formatNumber(value)} تومان`;
 
@@ -146,7 +141,7 @@ const useRowFields = (index: number) => {
                 onChange={(value) => {
                   f.onChange(value);
                   setValue(`items.${index}.product`, null);
-                  setValue(`items.${index}.unitPrice`, 0);
+                  setValue(`items.${index}.unitPrice`, undefined);
                   setValue(`items.${index}.count`, 1);
                 }}
                 placeholder="انتخاب کنید"

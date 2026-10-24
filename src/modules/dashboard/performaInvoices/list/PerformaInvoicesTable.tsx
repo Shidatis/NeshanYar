@@ -26,12 +26,12 @@ const CustomerCell = ({ row }: { row: ProformaListItem }) => (
   <div className="flex min-w-0 flex-col text-start">
     <span
       className="body-base text-font-default truncate"
-      title={row.customer.fullName}
+      title={row?.customer?.fullName}
     >
-      {row.customer.fullName}
+      {row?.customer?.fullName}
     </span>
     <span className="body-xs text-font-neutral truncate">
-      <PhoneLink phone={row.customer.primaryPhone} />
+      <PhoneLink phone={row?.customer?.primaryPhone} />
     </span>
   </div>
 );
@@ -117,12 +117,12 @@ const PerformaInvoicesTable = () => {
     {
       field: "title",
       title: "عنوان",
-      hasFullSize: true,
-      render: ({ rowData }) => (
-        <span className="truncate" title={rowData.title}>
-          {rowData.title}
-        </span>
-      ),
+      // hasFullSize: true,
+      // render: ({ rowData }) => (
+      //   <span className="truncate" title={rowData.title}>
+      //     {rowData?.title}
+      //   </span>
+      // ),
     },
     {
       field: "finalToman",
@@ -174,13 +174,13 @@ const PerformaInvoicesTable = () => {
     ),
     title: {
       field: "customer",
-      render: ({ rowData }) => rowData.customer.fullName,
+      render: ({ rowData }) => rowData.customer?.fullName ?? "---",
     },
     subtitle: {
       label: "شماره تماس",
       field: "customer",
       render: ({ rowData }) => (
-        <PhoneLink phone={rowData.customer.primaryPhone} />
+        <PhoneLink phone={rowData.customer?.primaryPhone} />
       ),
     },
     summary: [
