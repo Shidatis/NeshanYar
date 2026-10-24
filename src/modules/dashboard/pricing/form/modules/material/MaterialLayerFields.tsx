@@ -495,7 +495,7 @@ const MaterialLayerFields = ({
             Component={ComboboxById}
             items={toItems(materialThicknesses)}
             isDisabled={
-              !materialName || !brandName || materialThicknesses.length === 0
+              !materialName || !brandName || materialThicknesses.length === 0 || !materialColor
             }
             validate={validators.required}
             size="sm"

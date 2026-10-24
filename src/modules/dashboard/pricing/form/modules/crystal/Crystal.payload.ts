@@ -2,7 +2,6 @@
 import type { PricingFormValues } from "../../PricingForm.types";
 
 export type CrystalPayload = {
-  model: string;
   color: string;
 };
 
@@ -27,12 +26,11 @@ export const buildCrystalPayload = (
     return null;
   }
 
-  if (!crystal.model || !crystal.color) {
+  if (!crystal.color) {
     return null;
   }
 
   return {
-    model: crystal.model,
     color: crystal.color,
   };
 };

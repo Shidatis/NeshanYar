@@ -51,9 +51,18 @@ const Requirements = ({ config }: Props) => {
           layerMode={layerMode}
         />
 
-          <SmdModule smdAllowsFront={smdAllowsFront ?? false} category={category} />
-        <PvcBackLightFields />
-        {category !== "SimpleIron" && category !== "SimpleSteel" && <CrystalModule />}
+        <SmdModule
+          smdAllowsFront={smdAllowsFront ?? false}
+          category={category}
+        />
+
+        <PvcBackLightFields
+          category={category}
+          layerMode={layerMode}
+        />
+
+        {category !== "SimpleIron" &&
+          category !== "SimpleSteel" && <CrystalModule />}
       </div>
     </FormAccordion>
   );

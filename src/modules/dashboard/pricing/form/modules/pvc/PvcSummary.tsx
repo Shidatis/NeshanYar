@@ -32,21 +32,25 @@ const PvcSummary = ({ config }: Props) => {
 
   const category = boardType?.id;
 
-  // دسته‌های مجاز و فعال بودن PVC
-  if (
-    !config?.pvc ||
-    !pvc?.needPVC ||
-    !category  ) {
+  if (!category || !pvc) {
     return null;
   }
 
-  // بررسی اینکه مقداری انتخاب شده باشد
-  const hasPvcSelection = [
-    pvc.brandName,
-    pvc.thickness,
-  ].some(hasValue);
+  const showMainPvc =
+    !!config?.pvc &&
+    pvc.needPVC === true &&
+    [pvc.brandName, pvc.thickness].some(hasValue);
 
-  if (!hasPvcSelection) {
+  const backlight = pvc.backlight;
+  const showBacklight =
+    backlight?.enabled === true &&
+    [
+      backlight.brandName,
+      backlight.thickness,
+      backlight.margin,
+    ].some(hasValue);
+
+  if (!showMainPvc && !showBacklight) {
     return null;
   }
 
@@ -56,20 +60,55 @@ const PvcSummary = ({ config }: Props) => {
         مشخصات PVC
       </h6>
 
-      <div className="flex flex-col gap-12x">
-        <SummaryRow
-          label="برند PVC"
-          value={pvc.brandName}
-        />
+      <div className="flex flex-col gap-16x">
+        {showMainPvc && (
+          <div className="flex flex-col gap-12x">
+            <SummaryRow
+              label="برند PVC"
+              value={pvc.brandName}
+            />
 
-        <SummaryRow
-          label="ضخامت PVC"
-          value={
-            hasValue(pvc.thickness)
-              ? `${pvc.thickness} میلی‌متر`
-              : null
-          }
-        />
+            <SummaryRow
+              label="ضخامت PVC"
+              value={
+                hasValue(pvc.thickness)
+                  ? `${pvc.thickness} میلی‌متر`
+                  : null
+              }
+            />
+          </div>
+        )}
+
+        {showBacklight && backlight && (
+          <div className="flex flex-col gap-12x">
+            <h6 className="body-base font-semibold text-font-default">
+              PVC بکلایت
+            </h6>
+
+            <SummaryRow
+              label="برند PVC"
+              value={backlight.brandName}
+            />
+
+            <SummaryRow
+              label="ضخامت PVC"
+              value={
+                hasValue(backlight.thickness)
+                  ? `${backlight.thickness} میلی‌متر`
+                  : null
+              }
+            />
+
+            <SummaryRow
+              label="حاشیه بکلایت"
+              value={
+                hasValue(backlight.margin)
+                  ? backlight.margin
+                  : null
+              }
+            />
+          </div>
+        )}
       </div>
     </div>
   );

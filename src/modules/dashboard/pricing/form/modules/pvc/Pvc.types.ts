@@ -3,9 +3,11 @@ export type PvcFormValues = {
     needPVC: boolean;
     brandName: string | null;
     thickness: string | null;
-    backLightMargin: {
-        id: number;
-        label: string;
+    backlight: {
+      enabled: boolean;
+      brandName: string | null;
+      thickness: string | null;
+      margin: string | null;
     } | null;
   };
   

@@ -1,57 +1,88 @@
 
 import type { PricingFormValues } from "../../PricingForm.types";
 
+type PvcMaterialPayload = {
+  materialName: string | null;
+  brandName: string | null;
+  materialColor: string | null;
+  materialThickness: number | null;
+};
+
 export type PvcPayload = {
   enabled: boolean;
-  material: {
-    materialName: string;
-    brandName: string | null;
-    materialColor: string | null;
-    materialThickness: number | null;
-  };
+  material: PvcMaterialPayload;
   khash: number;
+  backlight: {
+    enabled: boolean;
+    material: PvcMaterialPayload;
+  };
+  nesting: {
+    margin: number | null;
+  };
 };
-export type NestingPayload = {
-  margin: number | null;
+
+const toNumber = (
+  value: string | null
+): number | null => {
+  if (value == null || value.trim() === "") {
+    return null;
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number) ? number : null;
 };
+
+const buildMaterial = (
+  brandName: string | null,
+  thickness: string | null,
+  enabled: boolean
+): PvcMaterialPayload => {
+  return {
+    materialName: "PVC",
+    brandName: enabled ? brandName : null,
+    materialColor: null,
+    materialThickness: enabled
+      ? toNumber(thickness)
+      : null,
+    
+  };
+};
+
 export const buildPvcPayload = (
   values: PricingFormValues
 ): PvcPayload => {
   const pvc = values.modules.pvc;
+  const hasCategory = !!values.boardType?.id;
 
+  // PVC اصلی
   const enabled =
-    pvc.needPVC &&
-    !!values.boardType?.id;
+    hasCategory && pvc.needPVC === true;
 
-  const thickness =
-    enabled &&
-    pvc.thickness != null &&
-    pvc.thickness !== ""
-      ? Number(pvc.thickness)
-      : null;
+  // بک‌لایت PVC مستقل از PVC اصلی و نورهای SMD
+  const backlight = pvc.backlight;
+  const backlightEnabled =
+    hasCategory && backlight?.enabled === true;
 
   return {
     enabled,
 
-    material: {
-      materialName: "PVC",
-      brandName: enabled ? pvc.brandName : null,
-      materialColor: null,
-      materialThickness:
-        thickness !== null && Number.isFinite(thickness)
-          ? thickness
-          : null,
-    },
+    material: buildMaterial(
+      pvc.brandName,
+      pvc.thickness,
+      enabled
+    ),
 
     khash: 0,
-  };
-};
-export const buildNestingPayload = (
-  values: PricingFormValues
-): NestingPayload => {
-  const pvc = values.modules.pvc;
 
-  return {
-    margin: Number(pvc.backLightMargin?.label),
+    backlight: {
+      enabled: backlightEnabled,
+      material: buildMaterial(
+        backlight?.brandName ?? null,
+        backlight?.thickness ?? null,
+        backlightEnabled
+      ),
+    },
+    nesting:{margin: pvc.backlight?.margin ? Number(pvc.backlight.margin) : null,}
   };
 };

@@ -16,7 +16,10 @@ type Props = {
   category?: string;
 };
 
-const SmdModule = ({ smdAllowsFront, category }: Props) => {
+const SmdModule = ({
+  smdAllowsFront,
+  category,
+}: Props) => {
   const {
     control,
     getValues,
@@ -166,12 +169,11 @@ const SmdModule = ({ smdAllowsFront, category }: Props) => {
   ]);
 
   if (!isSmdVisible) return null;
+
   return (
     <div className="grid grid-cols-1 gap-16x">
       {smdAllowsFront && (
-        <SmdLightFields
-          side="front"
-        />
+        <SmdLightFields side="front" />
       )}
 
       <SmdLightFields
