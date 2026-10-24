@@ -568,15 +568,73 @@ html {
   animation: page-enter 250ms cubic-bezier(0.2, 0, 0, 1);
 }
 
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  60% {
+    opacity: 1;
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.hero-rise {
+  animation: hero-rise var(--hero-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
+}
+
+.hero-fade {
+  animation: hero-fade 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-hover {
+  pointer-events: auto;
+}
+
+.hero-lift {
+  transition:
+    transform 350ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 350ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .hero-lift {
+    will-change: transform;
+  }
+
+  .hero-hover:hover>.hero-lift {
+    transform: translateY(-4px) scale(1.02);
+    border-color: var(--color-border-brand);
+    box-shadow: 0 12px 24px -10px rgb(var(--shadow-rgb, 0 0 0) / calc(0.12 * var(--shadow-strength, 1)));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .bell-hop,
   .badge-pop,
   .page-enter,
+  .hero-rise,
+  .hero-fade,
   ::view-transition-group(.toast),
   ::view-transition-old(.toast),
   ::view-transition-new(.toast) {
     animation: none;
+  }
+
+  .hero-lift,
+  .hero-hover:hover>.hero-lift {
+    transition: none;
+    transform: none;
   }
 }
 
