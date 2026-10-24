@@ -223,6 +223,8 @@ const TodayWork = () => {
       opportunityId: task.salesOpportunityId,
       opportunityTitle: task.salesOpportunityTitle,
       customerPhone: task.customerPhone,
+      customerId: task.customerId,
+      customerName: task.customerName,
       dueAt: task.dueAt,
     } satisfies FollowUpPayload);
   const isFirst = !hasCustomer && !hasSalesOpportunity;

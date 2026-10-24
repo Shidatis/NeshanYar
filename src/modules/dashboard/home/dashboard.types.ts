@@ -12,6 +12,8 @@ export type DashboardTodayTask = {
   salesOpportunityId: string;
   salesOpportunityTitle: string;
   customerPhone: string;
+  customerId?: string;
+  customerName?: string;
 };
 
 export type DashboardData = {
