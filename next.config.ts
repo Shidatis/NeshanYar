@@ -10,6 +10,9 @@ const withBundleAnalyzer = bundleAnalyzer({
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  experimental: {
+    optimizePackageImports: ["react-aria-components", "react-aria", "react-stately"],
+  },
   images: {
     remotePatterns: [
       // {
