@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -35,10 +34,6 @@ const PvcModule = ({ category, layerMode }: Props) => {
     clearErrors,
   } = useFormContext<PricingFormValues>();
 
-  // -----------------------------------------
-  // مقادیر فرم
-  // -----------------------------------------
-
   const wantsPvc = useWatch({
     control,
     name: "modules.pvc.needPVC",
@@ -49,18 +44,10 @@ const PvcModule = ({ category, layerMode }: Props) => {
     name: "modules.pvc.brandName",
   });
 
-  // -----------------------------------------
-  // قوانین نمایش PVC
-  // -----------------------------------------
-
   const canUsePvc = !!category;
 
   const isPvcEnabled =
     canUsePvc && wantsPvc === true;
-
-  // -----------------------------------------
-  // دریافت برندهای PVC
-  // -----------------------------------------
 
   const brandsQuery = useMaterialOptions(
     {
@@ -70,13 +57,6 @@ const PvcModule = ({ category, layerMode }: Props) => {
     },
     isPvcEnabled
   );
-
-  const brandNames =
-    brandsQuery.data?.data?.brandNames ?? [];
-
-  // -----------------------------------------
-  // دریافت ضخامت بر اساس برند
-  // -----------------------------------------
 
   const thicknessQuery = useMaterialOptions(
     {
@@ -88,54 +68,44 @@ const PvcModule = ({ category, layerMode }: Props) => {
     isPvcEnabled && !!brandName
   );
 
+  const brandNames =
+    brandsQuery.data?.data?.brandNames ?? [];
+
   const materialThicknesses =
     isPvcEnabled && brandName
       ? thicknessQuery.data?.data?.materialThicknesses ?? []
       : [];
 
-  // -----------------------------------------
-  // پاک‌سازی PVC هنگام غیرفعال‌شدن
-  // -----------------------------------------
-
   useEffect(() => {
     if (isPvcEnabled) return;
 
-    if (getValues("modules.pvc.brandName") != null) {
-      setValue("modules.pvc.brandName", null, {
-        shouldDirty: false,
-        shouldValidate: false,
-      });
+    const fields = [
+      "modules.pvc.brandName",
+      "modules.pvc.thickness",
+    ] as const;
+
+    for (const path of fields) {
+      if (getValues(path) != null) {
+        setValue(path, null, {
+          shouldDirty: false,
+          shouldValidate: false,
+        });
+      }
     }
 
-    if (getValues("modules.pvc.thickness") != null) {
-      setValue("modules.pvc.thickness", null, {
-        shouldDirty: false,
-        shouldValidate: false,
-      });
-    }
+    clearErrors([...fields]);
+  }, [isPvcEnabled, getValues, setValue, clearErrors]);
 
-    if (!canUsePvc && getValues("modules.pvc.needPVC")) {
+  useEffect(() => {
+    if (canUsePvc) return;
+
+    if (getValues("modules.pvc.needPVC")) {
       setValue("modules.pvc.needPVC", false, {
         shouldDirty: false,
         shouldValidate: false,
       });
     }
-
-    clearErrors([
-      "modules.pvc.brandName",
-      "modules.pvc.thickness",
-    ]);
-  }, [
-    isPvcEnabled,
-    canUsePvc,
-    getValues,
-    setValue,
-    clearErrors,
-  ]);
-
-  // -----------------------------------------
-  // پاک‌سازی ضخامت هنگام تغییر برند
-  // -----------------------------------------
+  }, [canUsePvc, getValues, setValue]);
 
   const previousBrand = useRef<
     string | null | undefined
@@ -163,33 +133,20 @@ const PvcModule = ({ category, layerMode }: Props) => {
     }
 
     clearErrors("modules.pvc.thickness");
-  }, [
-    brandName,
-    getValues,
-    setValue,
-    clearErrors,
-  ]);
-
-  // -----------------------------------------
-  // Render
-  // -----------------------------------------
+  }, [brandName, getValues, setValue, clearErrors]);
 
   if (!canUsePvc) return null;
 
   return (
     <div className="flex flex-col gap-16x">
-
-      {/* فعال‌سازی PVC */}
       <RField
         name="modules.pvc.needPVC"
         label="به PVC نیاز دارم"
         Component={Checkbox}
       />
 
-      {/* تنظیمات PVC */}
       {isPvcEnabled && (
         <div className="grid grid-cols-1 gap-16x md:grid-cols-2">
-          {/* برند PVC */}
           <RField
             name="modules.pvc.brandName"
             label="برند PVC"
@@ -200,7 +157,6 @@ const PvcModule = ({ category, layerMode }: Props) => {
             size="sm"
           />
 
-          {/* ضخامت PVC */}
           <RField
             name="modules.pvc.thickness"
             label="ضخامت PVC"

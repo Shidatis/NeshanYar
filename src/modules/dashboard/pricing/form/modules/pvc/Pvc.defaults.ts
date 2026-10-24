@@ -5,8 +5,10 @@ export const getPvcDefaults = (): PvcFormValues => ({
   needPVC: false,
   brandName: null,
   thickness: null,
-  backLightMargin:{
-    id: 1,
-    label: "0",
+  backlight: {
+    enabled: false,
+    brandName: null,
+    thickness: null,
+    margin: null,
   },
 });

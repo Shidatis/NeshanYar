@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import RField from "st/components/Form/RField";
@@ -43,11 +43,6 @@ const CrystalModule = () => {
     name: "modules.crystal.enabled",
   });
 
-  const model = useWatch({
-    control,
-    name: "modules.crystal.model",
-  });
-
   const category = boardType?.id ?? "";
 
   const canUseCrystal =
@@ -57,25 +52,16 @@ const CrystalModule = () => {
   const isCrystalEnabled =
     canUseCrystal && enabled === true;
 
-  // گزینه‌های اولیه و رنگ‌های وابسته به مدل
+  // گزینه‌های اولیه
   const optionsQuery = useCrystalOptions(
-    { model },
+    {},
     isCrystalEnabled
   );
 
   const options = optionsQuery.data?.data;
+  const colors = options?.colors ?? [];
 
-  const models = options?.models ?? [];
 
-  const colors = useMemo(
-    () => (model ? options?.colors ?? [] : []),
-    [model, options?.colors],
-  );
-
-  // تشخیص تغییر مدل
-  const previousModel = useRef<string | null | undefined>(
-    undefined
-  );
 
   // غیرفعال‌شدن کریستال یا تغییر به دسته غیرمجاز
   useEffect(() => {
@@ -85,7 +71,6 @@ const CrystalModule = () => {
 
     if (
       current?.enabled ||
-      current?.model != null ||
       current?.color != null
     ) {
       setValue("modules.crystal", getCrystalDefaults(), {
@@ -102,74 +87,14 @@ const CrystalModule = () => {
     clearErrors,
   ]);
 
-  // تغییر مدل باعث پاک‌شدن رنگ می‌شود
-  useEffect(() => {
-    const currentModel = model ?? null;
-
-    if (previousModel.current === undefined) {
-      previousModel.current = currentModel;
-      return;
-    }
-
-    if (previousModel.current === currentModel) return;
-
-    previousModel.current = currentModel;
-
-    if (getValues("modules.crystal.color") != null) {
-      setValue("modules.crystal.color", null, {
-        shouldDirty: true,
-        shouldValidate: false,
-      });
-    }
-
-    clearErrors("modules.crystal.color");
-  }, [
-    model,
-    getValues,
-    setValue,
-    clearErrors,
-  ]);
 
   // اعمال مدل پیش‌فرض API هنگام فعال‌سازی
   useEffect(() => {
     if (!isCrystalEnabled || !options) return;
 
     if (
-      !getValues("modules.crystal.model") &&
-      options.defaultModel
-    ) {
-      setValue(
-        "modules.crystal.model",
-        options.defaultModel,
-        {
-          shouldDirty: false,
-          shouldValidate: false,
-        }
-      );
-    }
-  }, [
-    isCrystalEnabled,
-    options,
-    getValues,
-    setValue,
-  ]);
-
-  // رنگ پیش‌فرض فقط در صورت معتبر بودن
-  useEffect(() => {
-    if (
-      !isCrystalEnabled ||
-      !model ||
-      !options?.defaultColor
-    ) {
-      return;
-    }
-
-    const currentColor =
-      getValues("modules.crystal.color");
-
-    if (
-      !currentColor &&
-      colors.includes(options.defaultColor)
+      !getValues("modules.crystal.color") &&
+      options.defaultColor
     ) {
       setValue(
         "modules.crystal.color",
@@ -182,13 +107,12 @@ const CrystalModule = () => {
     }
   }, [
     isCrystalEnabled,
-    model,
     options,
-    colors,
     getValues,
     setValue,
   ]);
 
+ 
   if (!canUseCrystal) return null;
 
   return (
@@ -200,26 +124,16 @@ const CrystalModule = () => {
       />
 
       {isCrystalEnabled && (
-        <div className="grid grid-cols-1 gap-16x md:grid-cols-2">
-          <RField
-            name="modules.crystal.model"
-            label="مدل کریستال"
-            Component={ComboboxById}
-            items={toItems(models)}
-            portal
-            size="sm"
-          />
-
+        
           <RField
             name="modules.crystal.color"
             label="رنگ کریستال"
             Component={ComboboxById}
             items={toItems(colors)}
-            isDisabled={!model}
+            isDisabled={colors.length === 0}
             portal
             size="sm"
           />
-        </div>
       )}
     </div>
   );

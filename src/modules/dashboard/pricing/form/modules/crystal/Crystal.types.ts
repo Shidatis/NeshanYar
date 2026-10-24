@@ -1,15 +1,12 @@
 
 export type CrystalFormValues = {
     enabled: boolean;
-    model: string | null;
     color: string | null;
 };
 
 export type CrystalOptionsDto = {
-    models: string[];
-    colors: string[];
+    models: string[];    colors: string[];
 
-    defaultModel: string | null;
     defaultColor: string | null;
 };
 
@@ -19,7 +16,6 @@ export type CrystalOptionsResponse = {
 };
 
 export type CrystalPayload = {
-    model: string;
     color: string;
 };
   
