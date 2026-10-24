@@ -15,6 +15,8 @@ export type PvcPayload = {
   backlight: {
     enabled: boolean;
     material: PvcMaterialPayload;
+  };
+  nesting: {
     margin: number | null;
   };
 };
@@ -80,7 +82,7 @@ export const buildPvcPayload = (
         backlight?.thickness ?? null,
         backlightEnabled
       ),
-      margin: pvc.backlight?.margin ? Number(pvc.backlight.margin) : null,
     },
+    nesting:{margin: pvc.backlight?.margin ? Number(pvc.backlight.margin) : null,}
   };
 };
