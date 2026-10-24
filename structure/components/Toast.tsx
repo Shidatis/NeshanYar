@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type CSSProperties } from "react";
+import { flushSync } from "react-dom";
 import {
   UNSTABLE_ToastRegion as ToastRegion,
   I18nProvider,
@@ -32,9 +33,9 @@ export interface MyToastContent {
   mode?: ToastMode;
 }
 
-/** Light card tinted toward the start edge by type; short drop-in on enter. */
+/** Light card tinted toward the start edge by type. Enter/exit/reflow animate via the queue's view transition (globals.css). */
 const TOAST_BASE =
-  "relative flex w-[min(92vw,400px)] items-center overflow-hidden rounded-xl border bg-surface-defaultWhite bg-linear-to-l to-surface-defaultWhite to-60% py-12x ps-12x pe-8x text-font-default shadow-md outline-none animate-in fade-in slide-in-from-top-2 zoom-in-95 duration-200 ease-out motion-reduce:animate-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary-500 forced-colors:outline [view-transition-name:var(--toast-vt)]";
+  "relative flex w-[min(92vw,400px)] items-center overflow-hidden rounded-xl border bg-surface-defaultWhite bg-linear-to-l to-surface-defaultWhite to-60% py-12x ps-12x pe-8x text-font-default shadow-md outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary-500 forced-colors:outline [view-transition-class:toast]";
 
 const VARIANT_STYLES: Record<
   ToastVariant,
@@ -74,9 +75,12 @@ const toastActionButtonClass =
   "flex size-8 shrink-0 cursor-pointer appearance-none items-center justify-center rounded-8r border-none bg-transparent p-0 text-font-neutral outline-none transition-colors hover:bg-black/5 hover:text-font-default pressed:bg-black/10 dark:hover:bg-white/10 dark:pressed:bg-white/15 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-primary-500 [-webkit-tap-highlight-color:transparent]";
 
 export const queue = new ToastQueue<MyToastContent>({
+  // Wrap state updates in a CSS view transition (react-aria's recommended setup)
   wrapUpdate(fn) {
     if (typeof document !== "undefined" && "startViewTransition" in document) {
-      document.startViewTransition(fn);
+      document.startViewTransition(() => {
+        flushSync(fn);
+      });
     } else {
       fn();
     }
@@ -170,15 +174,10 @@ export function MyToastRegion() {
 
 export function ToastComponent(props: ToastProps<MyToastContent>) {
   const variant = props.toast?.content?.variant ?? "info";
-  const toastKey = props.toast?.key ?? "toast";
   return (
     <Toast
       {...props}
-      style={
-        {
-          "--toast-vt": `toast-${toastKey}`,
-        } as CSSProperties
-      }
+      style={{ viewTransitionName: props.toast.key } as CSSProperties}
       className={cn(
         TOAST_BASE,
         VARIANT_STYLES[variant].surface,

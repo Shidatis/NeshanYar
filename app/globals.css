@@ -525,6 +525,38 @@ a:focus-visible {
   animation-play-state: paused;
 }
 
+
+html {
+  view-transition-name: none;
+}
+
+::view-transition-group(.toast) {
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+::view-transition-new(.toast):only-child {
+  animation: toast-in 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+::view-transition-old(.toast):only-child {
+  animation: toast-out 150ms ease-in forwards;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+}
+
 @keyframes page-enter {
   from {
     opacity: 0;
@@ -540,7 +572,10 @@ a:focus-visible {
 
   .bell-hop,
   .badge-pop,
-  .page-enter {
+  .page-enter,
+  ::view-transition-group(.toast),
+  ::view-transition-old(.toast),
+  ::view-transition-new(.toast) {
     animation: none;
   }
 }
