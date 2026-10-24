@@ -24,14 +24,8 @@ function FloatingCard({
   className?: string;
 }) {
   return (
-    <div
-      className={[
-        "bg-surface-defaultWhite gap-12x p-16x flex items-center rounded-2xl border border-white shadow-md",
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
+    <div className={className}>
+      <div className="hero-lift bg-surface-defaultWhite gap-12x p-16x flex items-center rounded-2xl border border-white shadow-md">
       <div className="bg-surface-brandMuted p-8x rounded-8r shrink-0">
         {icon}
       </div>
@@ -41,6 +35,7 @@ function FloatingCard({
           <span className="text-font-default">{primary}</span>
           <span className="text-font-neutral">{secondary}</span>
         </div>
+      </div>
       </div>
     </div>
   );
@@ -103,7 +98,7 @@ function HeroVisual() {
     <>
       <div
         aria-hidden
-        className="pointer-events-none absolute top-0 left-0 size-[450px] -translate-1/4"
+        className="hero-fade pointer-events-none absolute top-0 left-0 size-[450px] -translate-1/4"
       >
         <div className="bg-primary-50 absolute top-1/2 left-1/2 size-[520px] -translate-1/2 rounded-full" />
         <div className="bg-surface-brandMuted  absolute inset-0 rounded-full" />
@@ -112,21 +107,23 @@ function HeroVisual() {
       {/* In-flow box so this circle anchors to the column, not the hero section */}
       <div aria-hidden className="pointer-events-none relative size-full">
         {/* Ring between a 379px and a concentric 296px circle; the centre is transparent */}
-        <div className="bg-surface-brandSubtle absolute top-[70%] left-3/4 size-[379px] -translate-1/2 rounded-full [mask-image:radial-gradient(circle_at_center,transparent_148px,black_148px)]" />
+        <div className="hero-fade bg-surface-brandSubtle absolute top-[70%] left-3/4 size-[379px] -translate-1/2 rounded-full [mask-image:radial-gradient(circle_at_center,transparent_148px,black_148px)]" />
 
-        <div className="border-border-brandSubtle absolute top-[52%] left-[52%] aspect-[16/10] w-[78%] -translate-1/2 -rotate-15 overflow-hidden rounded-2xl border shadow-xl lg:w-[76%]">
-          {/* eslint-disable-next-line @next/next/no-img-element -- hero needs full-res original, no optimizer */}
-          <img
-            src="/images/public/hero/dashboard.png"
-            alt=""
-            decoding="async"
-            fetchPriority="high"
-            className="size-full max-w-none object-cover object-top"
-          />
+        <div className="hero-rise hero-hover absolute top-[52%] left-[52%] aspect-[16/10] w-[78%] -translate-1/2 -rotate-15 [--hero-duration:900ms] hover:z-2 lg:w-[76%]">
+          <div className="hero-lift border-border-brandSubtle size-full overflow-hidden rounded-2xl border shadow-xl">
+            {/* eslint-disable-next-line @next/next/no-img-element -- hero needs full-res original, no optimizer */}
+            <img
+              src="/images/public/hero/dashboard.png"
+              alt=""
+              decoding="async"
+              fetchPriority="high"
+              className="size-full max-w-none object-cover object-top"
+            />
+          </div>
         </div>
 
         <FloatingCard
-          className="absolute top-[23%] left-[72%] w-max -translate-1/2 scale-60 rotate-14 sm:left-[78%] sm:scale-65 lg:top-[25%] lg:left-[68%] lg:scale-85 xl:top-[22%] xl:left-[75%] xl:scale-100"
+          className="hero-rise hero-hover absolute top-[23%] left-[72%] w-max -translate-1/2 scale-60 rotate-14 [--hero-delay:200ms] sm:left-[78%] sm:scale-65 lg:top-[25%] lg:left-[68%] lg:scale-85 xl:top-[22%] xl:left-[75%] xl:scale-100"
           title="پیام جدید"
           primary="مشتری جدید ثبت شد"
           secondary="۱۰:۳۲"
@@ -134,7 +131,7 @@ function HeroVisual() {
         />
 
         <FloatingCard
-          className="absolute top-[82%] left-[27%] w-max -translate-1/2 scale-60 rotate-14 sm:left-[20%] sm:scale-65 lg:top-[76%] lg:left-[30%] lg:scale-85 xl:top-[79%] xl:left-[22%] xl:scale-100"
+          className="hero-rise hero-hover absolute top-[82%] left-[27%] w-max -translate-1/2 scale-60 rotate-14 [--hero-delay:350ms] sm:left-[20%] sm:scale-65 lg:top-[76%] lg:left-[30%] lg:scale-85 xl:top-[79%] xl:left-[22%] xl:scale-100"
           title="مشتری جدید"
           primary="شرکت آریا"
           secondary="۰۹۱۲۳۴۵۶۷۸۹"
