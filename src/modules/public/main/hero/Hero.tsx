@@ -112,13 +112,13 @@ function HeroCopy() {
         ویژه تابلوسازان؛ از کارگاه تا رشد کسب‌وکار
       </span>
 
-      <p className="heading-b1 text-primary-500">تابلویار</p>
+      <p className="heading-b1 font-kahroba! font-black! text-primary-500">تابلویار</p>
 
       <div className="gap-8x flex flex-col items-start">
-        <p className="heading-b3 text-font-default">کارگاهت را مدیریت کن؛</p>
+        <p className="heading-b3 font-kahroba! font-bold! text-font-default">کارگاهت را مدیریت کن؛</p>
         <div className="gap-4x pb-8x relative flex flex-col items-start">
-          <p className="heading-b3 text-font-default">هیچ فرصتی را</p>
-          <p className="heading-b3 text-primary-700">از دست نده.</p>
+          <p className="heading-b3 font-kahroba! font-medium! text-font-default">هیچ فرصتی را</p>
+          <p className="heading-b3 font-kahroba! font-medium! text-primary-700">از دست نده.</p>
           <Image
             src="/images/public/hero/underline.svg"
             alt=""

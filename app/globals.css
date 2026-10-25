@@ -351,6 +351,7 @@
 
   --fontfamily-shabnam: var(--font-shabnam), sans-serif;
   --fontfamily-iransans: var(--font-iransans), sans-serif;
+  --font-kahroba: var(--font-kahroba-vf), sans-serif;
 
   /* spacing */
   --spacing-2x: 0.125rem;

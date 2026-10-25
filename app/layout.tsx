@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import "./globals.css";
-import { iransans, shabnam } from "st/constants/fonts";
+import { iransans, kahroba, shabnam } from "st/constants/fonts";
 import { BRAND_KEY, parseBrand } from "st/constants/brand";
 import {
   THEME_BROWSER_COLORS,
@@ -37,7 +37,7 @@ export default async function RootLayout({
   return (
     <html
       lang="fa"
-      className={`bg-surface-defaultWhite h-full antialiased ${iransans.variable} ${shabnam.variable}`}
+      className={`bg-surface-defaultWhite h-full antialiased ${iransans.variable} ${shabnam.variable} ${kahroba.variable}`}
       dir="rtl"
       data-brand={brand}
       data-theme={theme}
