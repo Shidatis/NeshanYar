@@ -66,7 +66,7 @@ function HeroVisual() {
           className="pointer-events-none relative [grid-area:1/1]"
         >
           <div className="hero-rise hero-hover absolute top-[52%] left-[52%] aspect-[16/10] w-[78%] -translate-1/2 -rotate-15 [--hero-duration:900ms] hover:z-2 lg:w-[76%]">
-            <div className="hero-lift border-border-brandSubtle relative size-full overflow-hidden rounded-2xl border shadow-xl">
+            <div className="hero-lift hero-tilt border-border-brandSubtle relative size-full overflow-hidden rounded-2xl border shadow-xl">
               <Image
                 src="/images/public/hero/dashboard.png"
                 alt=""
@@ -107,8 +107,8 @@ function HeroCopy() {
   const { push } = useRouter();
 
   return (
-    <div className="gap-32x py-32x px-24x sm:max-lg:py-16x lg:px-64x flex w-full flex-col items-start justify-center text-right">
-      <span className="bg-secondary-500 body-md text-font-inverse px-24x py-8x rounded-full">
+    <div className="gap-32x py-32x px-24x sm:max-lg:py-16x lg:px-64x xl:ps-[200px] flex w-full flex-col items-start justify-center text-right">
+      <span className="hero-wipe body-md text-font-inverse px-24x py-8x rounded-full">
         ویژه تابلوسازان؛ از کارگاه تا رشد کسب‌وکار
       </span>
 
@@ -164,7 +164,7 @@ function HeroCopy() {
             <span
               key={src}
               className={[
-                "relative size-8 overflow-hidden rounded-full shadow-xs transition-transform duration-200 ease-out hover:z-10 hover:scale-125 motion-reduce:transition-none motion-reduce:hover:scale-100",
+                "relative size-8 overflow-hidden rounded-full shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] hover:z-10 hover:scale-130 motion-reduce:transition-none motion-reduce:hover:scale-100",
                 index === 0 ? "-me-16x z-[2]" : "z-[1]",
               ].join(" ")}
             >
@@ -177,7 +177,7 @@ function HeroCopy() {
               />
             </span>
           ))}
-          <span className="body-xs text-font-default -ms-16x relative z-0 flex size-9 items-center justify-center rounded-full bg-neutral-100 shadow-xs transition-transform duration-200 ease-out hover:z-10 hover:scale-125 motion-reduce:transition-none motion-reduce:hover:scale-100">
+          <span className="body-xs text-font-default -ms-16x relative z-0 flex size-9 items-center justify-center rounded-full bg-neutral-100 shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] hover:z-10 hover:scale-125 motion-reduce:transition-none motion-reduce:hover:scale-100">
             س
           </span>
         </div>

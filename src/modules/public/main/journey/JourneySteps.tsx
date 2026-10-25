@@ -54,11 +54,56 @@ const STEPS: Step[] = [
 
 function StepItem({ label, icon: Icon }: Step) {
   return (
-    <div className="gap-8x flex flex-col items-center">
-      <span className="bg-secondary-500 flex size-[52px] items-center justify-center rounded-full text-white">
-        <Icon width={24} height={24} className="text-font-inverse" color="" />
+    <div
+      className="
+        group gap-8x flex cursor-pointer flex-col
+        items-center
+      "
+    >
+      <span
+        className="
+          bg-secondary-500 relative
+          isolate flex size-[52px] items-center
+          justify-center rounded-full text-white
+          transition-all duration-300
+          ease-[cubic-bezier(0.22,1,0.36,1)]
+          group-hover:-translate-y-1.5
+          group-hover:scale-105
+          group-hover:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.25)]
+          before:absolute before:inset-0 before:-z-10
+          before:scale-100 before:rounded-full
+          before:bg-current before:opacity-0
+          before:transition-all before:duration-500
+          group-hover:before:scale-[1.5]
+          group-hover:before:opacity-[0.08]
+          motion-reduce:transition-none
+        "
+      >
+        <Icon
+          width={24}
+          height={24}
+          className="
+            text-font-inverse
+            transition-transform duration-300
+            ease-[cubic-bezier(0.22,1,0.36,1)]
+            group-hover:scale-110
+            group-hover:-rotate-15
+            motion-reduce:transition-none
+          "
+        />
       </span>
-      <span className="heading-b5 text-font-default text-center whitespace-nowrap">
+
+      <span
+        className="
+          heading-b5 text-font-default text-center
+          whitespace-nowrap
+          transition-all duration-300
+          ease-out
+          group-hover:-translate-y-0.5
+          group-hover:opacity-100
+          motion-reduce:transition-none
+        "
+      >
         {label}
       </span>
     </div>
