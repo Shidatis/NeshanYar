@@ -11,6 +11,8 @@ import { getEdgeDefaults } from "@/modules/dashboard/pricing/form/modules/edge/E
 import { getPvcDefaults } from "@/modules/dashboard/pricing/form/modules/pvc/Pvc.defaults";
 import { getSmdDefaults } from "@/modules/dashboard/pricing/form/modules/smd/Smd.defaults";
 import { getCrystalDefaults } from "../crystal/Crystal.defaults";
+import { getPaintDefaults } from "../paint/Paint.default";
+import { getMetalBaseDefaults } from "../metalBase/MetalBase.defaults";
 
 
 const emptyMaterial = {
@@ -123,7 +125,15 @@ for (const layer of ["layer1", "layer2"] as const) {
     shouldDirty: true,
     shouldValidate: false,
   });
-  clearErrors(["modules.pvc", "modules.smd","modules.crystal","modules.edge","modules.material"]);
+  setValue("modules.paint", getPaintDefaults(), {
+    shouldDirty: true,
+    shouldValidate: false,
+  });
+  setValue("modules.metalBase", getMetalBaseDefaults(), {
+    shouldDirty: true,
+    shouldValidate: false,
+  });
+  clearErrors(["modules.pvc", "modules.smd","modules.crystal","modules.edge","modules.material","modules.paint","modules.metalBase"]);
   }, [category, getFieldState, setValue, clearErrors]);
 
   return null;

@@ -14,6 +14,12 @@ import PvcModule from "../modules/pvc/PvcModule";
 import PvcBackLightFields from "../modules/pvc/PvcBackLightFields";
 import SmdModule from "../modules/smd/SmdModules";
 import CrystalModule from "../modules/crystal/CrystalModule";
+import Checkbox from "st/components/Form/Checkbox";
+import { useState } from "react";
+import ComboboxData from "st/components/Form/ComboboxData";
+import { GetApi } from "st/constants/api";
+import PaintModule from "../modules/paint/PaintModule";
+import MetalBaseModule from "../modules/metalBase/MetalBaseModule";
 
 type Props = {
   config: PricingConfigData | null;
@@ -22,7 +28,7 @@ type Props = {
 const Requirements = ({ config }: Props) => {
   const smdAllowsFront = config?.smdAllowsFront ?? false;
   const { control } = useFormContext<PricingFormValues>();
-
+  const [canColor,setCanColor] = useState(false);
   const boardType = useWatch({
     control,
     name: "boardType",
@@ -63,6 +69,8 @@ const Requirements = ({ config }: Props) => {
 
         {category !== "SimpleIron" &&
           category !== "SimpleSteel" && <CrystalModule />}
+        <PaintModule />
+        <MetalBaseModule />
       </div>
     </FormAccordion>
   );

@@ -357,7 +357,7 @@ const EdgeModule = ({
             validate={validators.required}
             portal
             size="sm"
-            isDisabled={brandName === null || edgeThicknesses.length === 0 || (category !== "SimpleIron" && edgeColor === null)}
+            isDisabled={brandName === null || edgeThicknesses.length === 0 || (!category.includes("Iron") && edgeColor === null)}
           />
         )}
 
@@ -370,7 +370,7 @@ const EdgeModule = ({
           validate={validators.required}
           portal
           size="sm"
-          isDisabled={(category !== "SimpleIron" && edgeColor === null) || edgeSizes.length === 0 || ((category.includes("Iron") || category.includes("Steel")) && edgeThickness === null)}
+          isDisabled={(!category.includes("Iron") && edgeColor === null) || edgeSizes.length === 0 || ((category.includes("Iron") || category.includes("Steel")) && edgeThickness === null)}
         />
       </div>
 

@@ -7,6 +7,8 @@ import { buildEdgePayload } from "./modules/edge/Edge.payload";
 import { buildPvcPayload } from "./modules/pvc/Pvc.payload";
 import { buildSmdPayload } from "./modules/smd/Smd.payload";
 import { buildCrystalPayload } from "./modules/crystal/Crystal.payload";
+import { buildPaintPayload } from "./modules/paint/Paint.payload";
+import { buildMetalBasePayload } from "./modules/metalBase/MetalBase.payload";
 
 export const buildPricingPayload = (
   values: PricingFormValues,
@@ -23,5 +25,7 @@ export const buildPricingPayload = (
     pvc: buildPvcPayload(values),
     smd: buildSmdPayload(values, config),
     crystal: buildCrystalPayload(values),
+    paint: buildPaintPayload(values),
+    metals: buildMetalBasePayload(values),
   };
 };

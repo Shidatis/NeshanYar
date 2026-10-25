@@ -9,6 +9,8 @@ import type {
   SmdFormValues,
 } from "./modules/smd/Smd.types";
 import type { CrystalFormValues } from "./modules/crystal/Crystal.types";
+import type { PaintFormValues } from "./modules/paint/Paint.types";
+import { MetalBaseFormValues } from "./modules/metalBase/MetalBase.types";
 export type BoardTypeOption = {
   id: string;
   label: string;
@@ -47,6 +49,8 @@ export type PricingFormValues = {
     edge: EdgeFormValues;
     pvc: PvcFormValues;
     crystal: CrystalFormValues;
+    paint: PaintFormValues;
+    metalBase: MetalBaseFormValues;
   };
 };
 
