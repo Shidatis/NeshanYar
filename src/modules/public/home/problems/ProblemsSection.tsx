@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { IconArrowLeft, IconExpressionlessCircle } from "icons";
 import Button from "st/components/Button";
+import { CARD_SURFACE, CARD_SURFACE_OVERLAY } from "../cardSurface";
 import type { SvgIcon } from "st/icons/icon.types";
 
 const PROBLEM_IMAGES = {
@@ -48,11 +49,10 @@ const CARDS: ProblemCardData[] = [
 
 function ProblemCard({ number, tag, title, description }: ProblemCardData) {
   return (
-    <article className="group rounded-16r border-border-subtle from-surface-brandSubtle to-surface-defaultWhite p-24x lg:max-xl:p-16x gap-8x hover:border-border-default relative flex min-h-[250px] flex-col justify-center overflow-hidden border bg-linear-to-b transition-[border-color,box-shadow] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] hover:shadow-lg motion-reduce:transition-none">
-      <span
-        aria-hidden
-        className="from-surface-default to-surface-brandSubtle pointer-events-none absolute inset-0 bg-linear-to-b opacity-0 transition-opacity duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:opacity-100 motion-reduce:transition-none"
-      />
+    <article
+      className={`${CARD_SURFACE} p-24x lg:max-xl:p-16x gap-8x flex min-h-[250px] flex-col justify-center`}
+    >
+      <span aria-hidden className={CARD_SURFACE_OVERLAY} />
       <span className="body-base lg:max-xl:body-xs text-font-accent relative">
         {number} / {tag}
       </span>

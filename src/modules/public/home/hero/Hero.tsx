@@ -10,6 +10,15 @@ const AVATARS = [
   "/images/public/hero/avatar-2.png",
 ] as const;
 
+/** Hides the image only while it is still downloading (JS-only), then fades it in */
+function markPending(img: HTMLImageElement | null) {
+  if (img && !img.complete) img.dataset.pending = "";
+}
+
+function revealImage(event: React.SyntheticEvent<HTMLImageElement>) {
+  delete event.currentTarget.dataset.pending;
+}
+
 function FloatingCard({
   title,
   primary,
@@ -119,13 +128,9 @@ function HeroCopy() {
         <div className="gap-4x pb-8x relative flex flex-col items-start">
           <p className="heading-b3 font-kahroba! font-medium! text-font-default">هیچ فرصتی را</p>
           <p className="heading-b3 font-kahroba! font-medium! text-primary-700">از دست نده.</p>
-          <Image
-            src="/images/public/hero/underline.svg"
-            alt=""
-            width={142}
-            height={6}
-            className="absolute bottom-0 left-0 w-[min(100%,142px)]"
+          <span
             aria-hidden
+            className="bg-primary-700 absolute bottom-0 left-0 h-[6px] w-[min(100%,142px)] [clip-path:polygon(2%_0,100%_50%,2%_100%,0_75%,0_25%)]"
           />
         </div>
       </div>
@@ -164,7 +169,7 @@ function HeroCopy() {
             <span
               key={src}
               className={[
-                "relative size-8 overflow-hidden rounded-full shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] hover:z-10 hover:scale-130 motion-reduce:transition-none motion-reduce:hover:scale-100",
+                "relative size-8 overflow-hidden rounded-full bg-neutral-100 shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] hover:z-10 hover:scale-130 motion-reduce:transition-none motion-reduce:hover:scale-100",
                 index === 0 ? "-me-16x z-[2]" : "z-[1]",
               ].join(" ")}
             >
@@ -173,7 +178,9 @@ function HeroCopy() {
                 alt=""
                 width={32}
                 height={32}
-                className="size-full object-cover"
+                ref={markPending}
+                onLoad={revealImage}
+                className="size-full object-cover transition-opacity duration-300 data-pending:opacity-0 motion-reduce:transition-none"
               />
             </span>
           ))}
