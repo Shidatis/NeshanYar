@@ -203,7 +203,7 @@ const Navbar = () => {
                 onFocus={() => setHoveredPath(item.path)}
                 onBlur={() => setHoveredPath(null)}
               >
-                <span className="relative z-10">{item.label}</span>
+                <span className="nav-underline relative z-10">{item.label}</span>
               </Link>
             );
           })}
