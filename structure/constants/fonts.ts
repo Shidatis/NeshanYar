@@ -21,3 +21,13 @@ export const iransans = localFont({
   variable: "--font-iransans",
   display: "swap",
 });
+
+export const kahroba = localFont({
+  src: [
+    { path: "../fonts/kahroba/Kahroba-FD-M-LC.woff2", weight: "500" },
+    { path: "../fonts/kahroba/Kahroba-FD-B-LC.woff2", weight: "700" },
+    { path: "../fonts/kahroba/Kahroba-FD-BL-LC.woff2", weight: "900" },
+  ],
+  variable: "--font-kahroba-vf",
+  display: "swap",
+});

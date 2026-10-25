@@ -1,3 +1,4 @@
+'use client'
 import { IconCallChatRounded } from "icons";
 import CreateTicketButton from "./CreateTicketButton";
 import TicketsList from "./TicketsList";
