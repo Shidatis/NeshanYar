@@ -26,117 +26,78 @@ function FloatingCard({
   return (
     <div className={className}>
       <div className="hero-lift bg-surface-defaultWhite gap-12x p-16x flex items-center rounded-2xl border border-white shadow-md">
-      <div className="bg-surface-brandMuted p-8x rounded-8r shrink-0">
-        {icon}
-      </div>
-      <div className="gap-2x flex min-w-0 flex-col text-right">
-        <p className="heading-b6 text-font-brand whitespace-nowrap">{title}</p>
-        <div className="body-xs gap-16x flex items-center whitespace-nowrap">
-          <span className="text-font-default">{primary}</span>
-          <span className="text-font-neutral">{secondary}</span>
+        <div className="bg-surface-brandMuted p-8x rounded-8r shrink-0">
+          {icon}
         </div>
-      </div>
+        <div className="gap-2x flex min-w-0 flex-col text-right">
+          <p className="heading-b6 text-font-brand whitespace-nowrap">
+            {title}
+          </p>
+          <div className="body-xs gap-16x flex items-center whitespace-nowrap">
+            <span className="text-font-default">{primary}</span>
+            <span className="text-font-neutral">{secondary}</span>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
-// function HeroVisual() {
-//   return (
-//     <div className="relative w-full">
-//       <div className="relative mx-auto aspect-[640/712] w-full max-w-[min(100%,640px)]">
-//         <div className="pointer-events-none absolute inset-0" aria-hidden>
-//           {/* outer soft ring — primary-50 */}
-//           <div className="border-primary-50 absolute top-[-6%] left-[-8%] aspect-square w-[72%] rounded-full border-[clamp(28px,10%,56px)]" />
-//           {/* mid ring — primary-100 fill + primary-500 stroke */}
-//           <div className="border-primary-100 absolute top-[2%] left-0 aspect-square w-[58%] rounded-full border-[clamp(24px,10%,48px)] shadow-[0_0_0_2px_var(--color-primary-500)]" />
-//           {/* inner soft ring — primary-50 */}
-//           <div className="border-primary-50 absolute top-[36%] left-[38%] aspect-square w-[48%] rounded-full border-[clamp(20px,10%,40px)]" />
-//         </div>
-
-//         {/*
-//           Use original 4K asset with unoptimized — Next Image optimizer
-//           was serving a soft downscale; CSS crops top into 16:9.
-//         */}
-//         <div className="absolute top-[26%] left-[12%] z-[1] w-[76%]">
-//           <div className="border-border-brandSubtle rounded-16r relative aspect-[16/9] w-full [transform:rotate(-15deg)] overflow-hidden border shadow-xl will-change-transform [backface-visibility:hidden]">
-//             {/* eslint-disable-next-line @next/next/no-img-element -- hero needs full-res original, no optimizer */}
-//             <img
-//               src="/images/public/hero/dashboard.png"
-//               alt="نمای داشبورد تابلویار"
-//               width={3894}
-//               height={4096}
-//               decoding="async"
-//               fetchPriority="high"
-//               className="pointer-events-none absolute inset-0 size-full max-w-none object-cover object-top"
-//             />
-//           </div>
-//         </div>
-
-//         <FloatingCard
-//           className="absolute top-[20%] right-[10%] z-10 w-[min(100%,200px)] rotate-15"
-//           title="پیام جدید"
-//           primary="مشتری جدید ثبت شد"
-//           secondary="۱۰:۳۲"
-//           icon={<IconBell width={24} height={24} className="text-font-brand" />}
-//         />
-
-//         <FloatingCard
-//           className="absolute bottom-[18%] left-[8%] z-10 w-[min(100%,190px)] rotate-15"
-//           title="مشتری جدید"
-//           primary="شرکت آریا"
-//           secondary="۰۹۱۲۳۴۵۶۷۸۹"
-//           icon={<IconUser width={24} height={24} className="text-font-brand" />}
-//         />
-//       </div>
-//     </div>
-//   );
-// }
-
 function HeroVisual() {
   return (
     <>
-      <div
-        aria-hidden
-        className="hero-fade pointer-events-none absolute top-0 left-0 size-[450px] -translate-1/4"
-      >
-        <div className="bg-primary-50 absolute top-1/2 left-1/2 size-[520px] -translate-1/2 rounded-full" />
-        <div className="bg-surface-brandMuted  absolute inset-0 rounded-full" />
-        <div className="border-border-brand bg-surface-defaultWhite absolute top-1/2 left-1/2 size-[380px] -translate-1/2 rounded-full border" />
-      </div>
-      {/* In-flow box so this circle anchors to the column, not the hero section */}
-      <div aria-hidden className="pointer-events-none relative size-full">
-        {/* Ring between a 379px and a concentric 296px circle; the centre is transparent */}
-        <div className="hero-fade bg-surface-brandSubtle absolute top-[70%] left-3/4 size-[379px] -translate-1/2 rounded-full [mask-image:radial-gradient(circle_at_center,transparent_148px,black_148px)]" />
-
-        <div className="hero-rise hero-hover absolute top-[52%] left-[52%] aspect-[16/10] w-[78%] -translate-1/2 -rotate-15 [--hero-duration:900ms] hover:z-2 lg:w-[76%]">
-          <div className="hero-lift border-border-brandSubtle size-full overflow-hidden rounded-2xl border shadow-xl">
-            {/* eslint-disable-next-line @next/next/no-img-element -- hero needs full-res original, no optimizer */}
-            <img
-              src="/images/public/hero/dashboard.png"
-              alt=""
-              decoding="async"
-              fetchPriority="high"
-              className="size-full max-w-none object-cover object-top"
-            />
-          </div>
+      <div className="grid size-full">
+        <div
+          aria-hidden
+          className="pointer-events-none relative [grid-area:1/1]"
+        >
+          <div className="hero-fade bg-surface-brandSubtle  absolute top-[70%] left-3/4 size-[379px] -translate-1/2 rounded-full [mask-image:radial-gradient(circle_at_center,transparent_148px,black_148px)]" />
         </div>
+        <div
+          aria-hidden
+          className="hero-fade pointer-events-none absolute top-0 left-0 size-[450px] -translate-1/4"
+        >
+          <div className="bg-primary-50 absolute top-1/2 left-1/2 size-[520px] -translate-1/2 rounded-full" />
+          <div className="bg-surface-brandMuted  absolute inset-0 rounded-full" />
+          <div className="border-border-brand bg-surface-defaultWhite absolute top-1/2 left-1/2 size-[380px] -translate-1/2 rounded-full border" />
+        </div>
+        <div
+          aria-hidden
+          className="pointer-events-none relative [grid-area:1/1]"
+        >
+          <div className="hero-rise hero-hover absolute top-[52%] left-[52%] aspect-[16/10] w-[78%] -translate-1/2 -rotate-15 [--hero-duration:900ms] hover:z-2 lg:w-[76%]">
+            <div className="hero-lift border-border-brandSubtle relative size-full overflow-hidden rounded-2xl border shadow-xl">
+              <Image
+                src="/images/public/hero/dashboard.png"
+                alt=""
+                fill
+                preload
+                sizes="(min-width: 1024px) 40vw, (min-width: 640px) 400px, 80vw"
+                className="object-cover object-top"
+              />
+            </div>
+          </div>
 
-        <FloatingCard
-          className="hero-rise hero-hover absolute top-[23%] left-[72%] w-max -translate-1/2 scale-60 rotate-14 [--hero-delay:200ms] sm:left-[78%] sm:scale-65 lg:top-[25%] lg:left-[68%] lg:scale-85 xl:top-[22%] xl:left-[75%] xl:scale-100"
-          title="پیام جدید"
-          primary="مشتری جدید ثبت شد"
-          secondary="۱۰:۳۲"
-          icon={<IconBell width={24} height={24} className="text-font-brand" />}
-        />
+          <FloatingCard
+            className="hero-rise hero-hover absolute top-[23%] left-[72%] w-max -translate-1/2 scale-60 rotate-14 [--hero-delay:200ms] sm:left-[78%] sm:scale-65 lg:top-[25%] lg:left-[68%] lg:scale-85 xl:top-[22%] xl:left-[75%] xl:scale-100"
+            title="پیام جدید"
+            primary="مشتری جدید ثبت شد"
+            secondary="۱۰:۳۲"
+            icon={
+              <IconBell width={24} height={24} className="text-font-brand" />
+            }
+          />
 
-        <FloatingCard
-          className="hero-rise hero-hover absolute top-[82%] left-[27%] w-max -translate-1/2 scale-60 rotate-14 [--hero-delay:350ms] sm:left-[20%] sm:scale-65 lg:top-[76%] lg:left-[30%] lg:scale-85 xl:top-[79%] xl:left-[22%] xl:scale-100"
-          title="مشتری جدید"
-          primary="شرکت آریا"
-          secondary="۰۹۱۲۳۴۵۶۷۸۹"
-          icon={<IconUser width={24} height={24} className="text-font-brand" />}
-        />
+          <FloatingCard
+            className="hero-rise hero-hover absolute top-[82%] left-[27%] w-max -translate-1/2 scale-60 rotate-14 [--hero-delay:350ms] sm:left-[20%] sm:scale-65 lg:top-[76%] lg:left-[30%] lg:scale-85 xl:top-[79%] xl:left-[22%] xl:scale-100"
+            title="مشتری جدید"
+            primary="شرکت آریا"
+            secondary="۰۹۱۲۳۴۵۶۷۸۹"
+            icon={
+              <IconUser width={24} height={24} className="text-font-brand" />
+            }
+          />
+        </div>
       </div>
     </>
   );
@@ -203,7 +164,7 @@ function HeroCopy() {
             <span
               key={src}
               className={[
-                "relative size-8 overflow-hidden rounded-full shadow-xs",
+                "relative size-8 overflow-hidden rounded-full shadow-xs transition-transform duration-200 ease-out hover:z-10 hover:scale-125 motion-reduce:transition-none motion-reduce:hover:scale-100",
                 index === 0 ? "-me-16x z-[2]" : "z-[1]",
               ].join(" ")}
             >
@@ -216,7 +177,7 @@ function HeroCopy() {
               />
             </span>
           ))}
-          <span className="body-xs text-font-default -ms-16x relative z-0 flex size-9 items-center justify-center rounded-full bg-neutral-100 shadow-xs">
+          <span className="body-xs text-font-default -ms-16x relative z-0 flex size-9 items-center justify-center rounded-full bg-neutral-100 shadow-xs transition-transform duration-200 ease-out hover:z-10 hover:scale-125 motion-reduce:transition-none motion-reduce:hover:scale-100">
             س
           </span>
         </div>
