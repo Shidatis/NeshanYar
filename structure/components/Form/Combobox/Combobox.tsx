@@ -43,6 +43,9 @@ interface IComboBoxProps extends DefaultFieldProps {
   needFetchMore?: boolean;
   portal?: boolean;
   emptyAction?: ComboEmptyAction;
+  onPreview?: (value: ComboOption | null) => void;
+  labelClassName?: string;
+  colorOnly?: boolean;
 }
 
 export default function Combobox({
@@ -71,6 +74,9 @@ export default function Combobox({
   needFetchMore,
   portal,
   emptyAction,
+  onPreview,
+  labelClassName,
+  colorOnly,
 }: IComboBoxProps) {
   const [search, setSearch] = React.useState("");
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -138,6 +144,7 @@ export default function Combobox({
             placeholder={placeholder}
             readOnly
             value={value?.label ?? ""}
+            className={labelClassName}
           />
         </div>
       </FieldFrame>
@@ -167,6 +174,7 @@ export default function Combobox({
           emptyAction?.onAction(search);
           if (emptyAction?.closeOnAction !== false) ComboState.close();
         }}
+        onPreview={onPreview}
       />
     </div>
   );

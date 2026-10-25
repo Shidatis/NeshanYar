@@ -1,0 +1,118 @@
+
+"use client";
+
+import React, { useMemo } from "react";
+import Combobox, { type ComboOption } from "./Combobox"
+import { FONT_SIZES } from "@/constants/constants";
+
+const MIN_FONT_SIZE = 2;
+const MAX_FONT_SIZE = 1000;
+
+export interface FontSizeComboboxProps {
+  value?: number | null;
+  onChange: (value: number) => void;
+  onPreview?: (value: number | null) => void;
+  label?: string;
+  placeholder?: string;
+  isDisabled?: boolean;
+  className?: string;
+}
+
+// Convert Persian and Arabic digits to English
+const normalizeDigits = (value: string) =>
+  value
+    .replace(/[۰-۹]/g, (digit) =>
+      String(digit.charCodeAt(0) - 1776)
+    )
+    .replace(/[٠-٩]/g, (digit) =>
+      String(digit.charCodeAt(0) - 1632)
+    )
+    .replace(/[٫,]/g, ".");
+
+// Validate custom font size
+const parseFontSize = (
+  input: string
+): ComboOption | null => {
+  const normalized = normalizeDigits(input.trim());
+
+  if (!/^\d+(\.\d+)?$/.test(normalized)) {
+    return null;
+  }
+
+  const size = Number(normalized);
+
+  if (
+    !Number.isFinite(size) ||
+    size < MIN_FONT_SIZE ||
+    size > MAX_FONT_SIZE
+  ) {
+    return null;
+  }
+
+  return {
+    id: size,
+    label: String(size),
+  };
+};
+
+export default function FontSizeCombobox({
+  value,
+  onChange,
+  onPreview,
+  label = "اندازه فونت",
+  placeholder = "اندازه فونت",
+  isDisabled = false,
+  className,
+}: FontSizeComboboxProps) {
+  const items = useMemo<ComboOption[]>(
+    () =>
+      FONT_SIZES.map((size) => ({
+        id: size,
+        label: String(size),
+      })),
+    []
+  );
+
+  const selectedValue = useMemo<ComboOption | null>(
+    () =>
+      value != null
+        ? {
+            id: value,
+            label: String(value),
+          }
+        : null,
+    [value]
+  );
+
+  const handleChange = (option: ComboOption | null) => {
+    if (!option) return;
+
+    const size = Number(option.id);
+
+    if (Number.isFinite(size)) {
+      onChange(size);
+    }
+  };
+
+  const handlePreview = (option: ComboOption | null) => {
+    onPreview?.(option ? Number(option.id) : null);
+  };
+
+  return (
+    <Combobox
+      items={items}
+      value={selectedValue}
+      onChange={handleChange}
+      onPreview={handlePreview}
+      label={label}
+      placeholder={placeholder}
+      isDisabled={isDisabled}
+      className={className}
+      allowCustomValue
+      parseCustomValue={parseFontSize}
+      canSearch={false}
+      Left={<span className="text-font-neutral">pt</span>}
+      hasClear={false}
+    />
+  );
+}
