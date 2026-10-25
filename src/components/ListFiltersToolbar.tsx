@@ -34,6 +34,7 @@ const SORT_LABELS: Partial<Record<SortOption, string>> = {
 type Props = {
   searchPlaceholder: string;
   filters: ListFilterConfig[];
+  sortFilterKey?: "sort" | "sortDir";
 };
 
 /**
@@ -44,9 +45,17 @@ type Props = {
 const ListFiltersToolbar = ({
   searchPlaceholder,
   filters: filterConfigs,
+  sortFilterKey = "sortDir",
 }: Props) => {
   const { filters, setFilters } = useListContainer();
-  const sort: SortOption = filters.sortDir === "asc" ? "oldest" : "newest";
+  const sort: SortOption =
+    sortFilterKey === "sort"
+      ? filters.sort === "oldest"
+        ? "oldest"
+        : "newest"
+      : filters.sortDir === "asc"
+        ? "oldest"
+        : "newest";
 
   return (
     <div className="gap-8x md:gap-16x flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
@@ -85,7 +94,17 @@ const ListFiltersToolbar = ({
         <SortToggle
           sort={sort}
           onChange={(next) =>
-            setFilters({ sortDir: next === "oldest" ? "asc" : "desc" }, "add")
+            setFilters(
+              {
+                [sortFilterKey]:
+                  sortFilterKey === "sort"
+                    ? next
+                    : next === "oldest"
+                      ? "asc"
+                      : "desc",
+              },
+              "add",
+            )
           }
           SortItems={["newest", "oldest"]}
           SortLabels={SORT_LABELS}
