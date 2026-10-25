@@ -8,8 +8,10 @@ import TableMenuAction from "@/components/TableMenuAction";
 import { IconForbiddenCircle } from "icons";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
+import { useRef, useState } from "react";
 import Button from "st/components/Button";
-import { ListContainer, useListContainer } from "st/components/ListContainer";
+import { useListContainer } from "st/components/ListContainer";
+import { ConfirmationModal, ConfirmationModalRef } from "st/components/Modal";
 import {
   TableResponsive,
   type Column,
@@ -17,7 +19,6 @@ import {
 } from "st/components/Table";
 import { AllTab } from "st/constants/tabular";
 import TicketStatusBadge from "./TicketStatusBadge";
-import { MOCK_TICKETS } from "./tickets.mock";
 import {
   formatTicketUpdatedAt,
   TICKET_CATEGORY_LABEL,
@@ -26,6 +27,7 @@ import {
   type Ticket,
   type TicketsResponse,
 } from "./ticket.types";
+import { useCloseTicket } from "./useTickets";
 
 const toOptions = (meta: Record<string, string | { label: string }>) =>
   Object.entries(meta).map(([id, value]) => ({
@@ -53,15 +55,6 @@ const TICKET_FILTERS = [
 
 const FILTER_KEYS = ["search", ...TICKET_FILTERS.map(({ key }) => key)];
 
-const PAGE_SIZE = 10;
-/** `sortDir: "desc"` is the default, so only search and the dropdowns count as filters. */
-const DEFAULT_FILTERS = { sortDir: "desc" };
-
-/** No tickets API yet: the list shows mock rows and fires no request. */
-const MOCK_TICKETS_RESPONSE: TicketsResponse = {
-  data: { items: MOCK_TICKETS, total: MOCK_TICKETS.length },
-};
-
 const BrandText = ({ children }: { children: string }) => (
   <span className="text-font-brand">{children}</span>
 );
@@ -71,7 +64,6 @@ const PriorityText = ({ ticket }: { ticket: Ticket }) => {
   return <span className={className}>{label}</span>;
 };
 
-/** Shows the empty card instead of the list when no ticket exists yet (no search/filter). */
 const TicketsListContent = ({ children }: { children: ReactNode }) => {
   const { data, isLoading, isError, filters } = useListContainer();
   const hasSearchOrFilter = FILTER_KEYS.some((key) =>
@@ -97,6 +89,7 @@ const TicketsListContent = ({ children }: { children: ReactNode }) => {
       <ListFiltersToolbar
         searchPlaceholder="جستجو بر اساس شماره تیکت، کلمه کلیدی ..."
         filters={TICKET_FILTERS}
+        sortFilterKey="sort"
       />
       {children}
     </>
@@ -106,10 +99,29 @@ const TicketsListContent = ({ children }: { children: ReactNode }) => {
 /** لیست تیکت‌ها؛ جستجو، فیلترها، مرتب‌سازی و صفحه‌بندی سمت سرور */
 const TicketsList = () => {
   const router = useRouter();
+  const closeTicketModalRef = useRef<ConfirmationModalRef>(null);
+  const [ticketToClose, setTicketToClose] = useState<Ticket | null>(null);
+
   const openDetails = (ticket: Ticket) =>
     router.push(AllTab.ticketDetail.link(ticket.id));
 
-  // No close endpoint yet, so «بستن تیکت» stays disabled.
+  const { mutate: closeTicket, isPending: isClosing } = useCloseTicket("", {
+    onSuccess: () => {
+      setTicketToClose(null);
+      closeTicketModalRef.current?.close();
+    },
+  });
+
+  const handleOpenCloseModal = (ticket: Ticket) => {
+    setTicketToClose(ticket);
+    closeTicketModalRef.current?.open();
+  };
+
+  const handleConfirmClose = () => {
+    if (!ticketToClose?.id) return;
+    closeTicket(undefined, `/tickets/${ticketToClose.id}/close`);
+  };
+
   const columns: Column<Ticket>[] = [
     {
       field: "code",
@@ -146,10 +158,10 @@ const TicketsList = () => {
       render: ({ rowData }) => <TicketStatusBadge status={rowData.status} />,
     },
     {
-      field: "updatedAt",
+      field: "lastActivityAt",
       title: "آخرین بروزرسانی",
       render: ({ rowData }) => (
-        <BrandText>{formatTicketUpdatedAt(rowData.updatedAt)}</BrandText>
+        <BrandText>{formatTicketUpdatedAt(rowData.lastActivityAt)}</BrandText>
       ),
     },
     {
@@ -174,7 +186,7 @@ const TicketsList = () => {
                     label: "بستن تیکت",
                     tone: "danger" as const,
                     icon: IconForbiddenCircle,
-                    isDisabled: true,
+                    onAction: () => handleOpenCloseModal(rowData),
                   },
                 ]),
           ]}
@@ -195,8 +207,8 @@ const TicketsList = () => {
     title: { field: "subject" },
     subtitle: {
       label: "آخرین بروزرسانی",
-      field: "updatedAt",
-      render: ({ rowData }) => formatTicketUpdatedAt(rowData.updatedAt),
+      field: "lastActivityAt",
+      render: ({ rowData }) => formatTicketUpdatedAt(rowData.lastActivityAt),
     },
     summary: [
       {
@@ -229,7 +241,11 @@ const TicketsList = () => {
           مشاهده جزئیات تیکت
         </Button>
         {rowData.status !== "closed" && (
-          <Button color="error" className="w-full" isDisabled>
+          <Button
+            color="error"
+            className="w-full"
+            onPress={() => handleOpenCloseModal(rowData)}
+          >
             بستن تیکت
           </Button>
         )}
@@ -238,14 +254,7 @@ const TicketsList = () => {
   };
 
   return (
-    <ListContainer
-      url=""
-      queryKey={["tickets"]}
-      initialData={MOCK_TICKETS_RESPONSE}
-      defaultPageSize={PAGE_SIZE}
-      defaultFilters={DEFAULT_FILTERS}
-      enabled={false}
-    >
+    <>
       <TicketsListContent>
         <TableResponsive
           columns={columns}
@@ -256,7 +265,15 @@ const TicketsList = () => {
           className="min-w-0"
         />
       </TicketsListContent>
-    </ListContainer>
+      <ConfirmationModal
+        ref={closeTicketModalRef}
+        title={`بستن تیکت "${ticketToClose?.subject || ""}"`}
+        description="با بستن این تیکت، امکان ارسال پیام جدید وجود نخواهد داشت. آیا از بستن این تیکت اطمینان دارید؟"
+        confirmButtonText="بستن تیکت"
+        isSubmiting={isClosing}
+        handleSubmit={handleConfirmClose}
+      />
+    </>
   );
 };
 

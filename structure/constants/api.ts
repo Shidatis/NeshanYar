@@ -83,8 +83,13 @@ export const SendApi = {
 
   // Checklists
   checklist: (module: string) => `/checklists/${module}`,
-//pricing
-calculatePrice: "/price-quote/calculate",
+  // Tickets
+  createTicket: "/tickets",
+  sendTicketMessage: (id: string) => `/tickets/${id}/messages`,
+  closeTicket: (id: string) => `/tickets/${id}/close`,
+
+  //pricing
+  calculatePrice: "/price-quote/calculate",
 } as const;
 
 type GetApiItem<TKey extends string = string> = {
@@ -238,7 +243,7 @@ export const GetApi = {
   },
   checklist: {
     url: (module: string) => `/checklists/${module}`,
-    key: (module: string) => ["/checklists", module] as const
+    key: (module: string) => ["/checklists", module] as const,
   },
   //price-quote
   options: {
@@ -256,7 +261,7 @@ export const GetApi = {
     key: ["/edge-cost/options"],
   },
   //smd
-  smdOptions:{
+  smdOptions: {
     url: "/smd-cost/options",
     key: ["/smd-cost/options"],
   },
@@ -264,5 +269,18 @@ export const GetApi = {
   crystalOptions: {
     url: "/crystal-cost/options",
     key: ["/crystal-cost/options"],
+  },
+  //tickets
+  tickets: {
+    url: "/tickets",
+    key: ["/tickets"],
+  },
+  ticketOptions: {
+    url: "/tickets/options",
+    key: ["/tickets/options"],
+  },
+  ticketDetail: {
+    url: (id: string) => `/tickets/${id}`,
+    key: (id: string) => ["/tickets", id] as const,
   },
 } as const satisfies Record<string, GetApiItem>;

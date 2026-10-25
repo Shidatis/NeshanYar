@@ -1,6 +1,7 @@
 "use client";
 
 import ModalHeader from "@/components/modals/ModalHeader";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import Button from "st/components/Button";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
@@ -9,12 +10,15 @@ import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
 import { ResponsiveModal } from "st/components/Modal";
+import { GetApi, SendApi } from "st/constants/api";
+import { AllTab } from "st/constants/tabular";
 import { validators } from "st/constants/validators";
+import { useApiMutation } from "st/hooks/useApi";
 import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
-import { useToast } from "st/hooks/useToast";
 import {
   TICKET_CATEGORY_LABEL,
   TICKET_PRIORITY_META,
+  type Ticket,
   type TicketCategory,
   type TicketPriority,
 } from "./ticket.types";
@@ -31,36 +35,53 @@ type CreateTicketValues = {
   subject: string;
   category: TicketCategory | null;
   priority: TicketPriority | null;
-  message: string;
+  body: string;
 };
 
 const DEFAULT_VALUES: CreateTicketValues = {
   subject: "",
   category: null,
   priority: null,
-  message: "",
+  body: "",
 };
 
-/** مدال «ثبت تیکت جدید» — فعلا بدون API */
 const CreateTicketModal = ({ ref }: { ref: ModalRefType }) => {
-  const { showToast } = useToast();
+  const router = useRouter();
   const methods = useForm<CreateTicketValues>({
     defaultValues: DEFAULT_VALUES,
   });
+
+  const { mutate: createTicket, isPending } = useApiMutation<
+    { data: Ticket },
+    CreateTicketValues
+  >({
+    url: SendApi.createTicket,
+    method: "POST",
+    successMessage: "تیکت با موفقیت ایجاد شد",
+    invalidateQueries: [GetApi.tickets.key],
+    onSuccess: (response) => {
+      setIsOpen(false);
+      methods.reset(DEFAULT_VALUES);
+      if (response?.data?.id) {
+        router.push(AllTab.ticketDetail.link(response.data.id));
+      }
+    },
+  });
+
   const { isOpen, setIsOpen } = useModalController({
     ref,
     onOpen: () => methods.reset(DEFAULT_VALUES),
   });
 
-  const handleSubmit = () => {
-    showToast({
-      type: "success",
-      content: "تیکت شما با موفقیت ثبت شد",
-      hasClose: true,
-      duration: 2000,
+  const handleSubmit = (values: CreateTicketValues) => {
+    if (!values.category || !values.priority) return;
+    
+    createTicket({
+      subject: values.subject,
+      category: values.category,
+      priority: values.priority,
+      body: values.body,
     });
-    setIsOpen(false);
-    methods.reset(DEFAULT_VALUES);
   };
 
   return (
@@ -109,7 +130,7 @@ const CreateTicketModal = ({ ref }: { ref: ModalRefType }) => {
           />
         </div>
         <RField
-          name="message"
+          name="body"
           label="متن پیام"
           Component={TextAreaInput}
           rows={5}
@@ -124,11 +145,12 @@ const CreateTicketModal = ({ ref }: { ref: ModalRefType }) => {
             size="lg"
             className="w-full"
             onPress={() => setIsOpen(false)}
+            isDisabled={isPending}
           >
             لغو و بازگشت
           </Button>
-          <Button type="submit" size="lg" className="w-full">
-            ارسال تیکت
+          <Button type="submit" size="lg" className="w-full" isDisabled={isPending}>
+            {isPending ? "در حال ارسال..." : "ارسال تیکت"}
           </Button>
         </div>
       </RForm>
