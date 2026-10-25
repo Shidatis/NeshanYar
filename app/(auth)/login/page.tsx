@@ -125,7 +125,7 @@ const LoginPage = () => {
     >
       <div className="gap-4x flex flex-col text-center">
         <h5 className="heading-5">ورود به پلتفرم</h5>
-        <p className="body-base">به نشانیار خوش آمدید.</p>
+        <p className="body-base">به تابلویار خوش آمدید.</p>
       </div>
       <RSegmentedTabs
         ariaLabel="نوع ورود"

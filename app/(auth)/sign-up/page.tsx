@@ -18,8 +18,6 @@ const SignUpPage = () => {
   });
   const [step, setStep] = useState<ISignUpStep>("step1");
 
-  
-
   const { mutate: SendingOtp, isPending: isSendingOtp } = useApiMutation({
     url: SendApi.registerOtp,
     successMessage: "کد تایید ارسال شد",
@@ -80,7 +78,7 @@ const SignUpPage = () => {
     >
       <div className="gap-4x flex flex-col text-center">
         <h5 className="heading-5">ثبت‌نام</h5>
-        <p className="body-base">به نشانیار خوش آمدید.</p>
+        <p className="body-base">به تابلویار خوش آمدید.</p>
       </div>
       <StepTransition stepKey={step}>
         <SignUpForm

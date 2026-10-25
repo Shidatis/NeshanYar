@@ -3,6 +3,7 @@ import ForceLightTheme, {
   FORCE_LIGHT_SCRIPT,
 } from "@/modules/public/ForceLightTheme";
 import React from "react";
+import Footer from "@/modules/public/main/footer/Footer";
 
 const PublicLayout = ({
   children,
@@ -15,6 +16,7 @@ const PublicLayout = ({
       <ForceLightTheme />
       <Navbar />
       {children}
+      <Footer />
     </div>
   );
 };

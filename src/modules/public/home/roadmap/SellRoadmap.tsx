@@ -34,8 +34,8 @@ const SellRoadmap = () => {
             <h5 className="heading-b5">تمام مسیر فروش و اجرای سفارش، یک‌جا</h5>
             <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
           </div>
-          <p className="body-base max-w-sm">
-            نشانیار کمک می‌کند ارتباط بین مشتری، فرصت فروش و پروژه را حفظ کنی و
+          <p className="body-base max-w-md">
+            تابلویار کمک می‌کند ارتباط بین مشتری، فرصت فروش و پروژه را حفظ کنی و
             برای هر مرحله، دید روشن‌تری داشته باشی.
           </p>
         </div>
