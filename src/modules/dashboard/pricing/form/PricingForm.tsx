@@ -38,6 +38,8 @@ import PricingResultModal from "./result/PricingResultModal";
 import Requirements from "./components/Requirements";
 import { getSmdDefaults } from "./modules/smd/Smd.defaults";
 import { getCrystalDefaults } from "./modules/crystal/Crystal.defaults";
+import { getPaintDefaults } from "./modules/paint/Paint.default";
+import { getMetalBaseDefaults } from "./modules/metalBase/MetalBase.defaults";
 const PricingForm = () => {
   const [pricingResult, setPricingResult] = useState<PricingResult | null>(null);
   const [showPricingResult, setShowPricingResult] = useState(false);
@@ -60,6 +62,8 @@ const PricingForm = () => {
         pvc: getPvcDefaults(),
         smd:getSmdDefaults(),
         crystal: getCrystalDefaults(),
+        paint: getPaintDefaults(),
+        metalBase: getMetalBaseDefaults(),
       },
     },
   });

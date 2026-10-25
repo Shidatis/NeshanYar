@@ -270,6 +270,16 @@ export const GetApi = {
     url: "/crystal-cost/options",
     key: ["/crystal-cost/options"],
   },
+  //paint
+  paintColorOptions:{
+    url: "/paint-cost/options",
+    key: ["/paint-cost/options"],
+  },
+  //metalBase
+  metalBaseOptions: {
+    url: "/metals-cost/options",
+    key: ["/metals-cost/options"],
+  },
   //tickets
   tickets: {
     url: "/tickets",
