@@ -9,8 +9,21 @@ import {
   type ThemeId,
 } from "st/constants/theme";
 
-export function applyTheme(theme: ThemeId) {
+function setThemeWithoutTransitions(theme: ThemeId) {
+  const style = document.createElement("style");
+  style.textContent = "*,*::before,*::after{transition:none!important}";
+  document.head.appendChild(style);
   document.documentElement.setAttribute("data-theme", theme);
+  void getComputedStyle(document.body).color; // force the new styles to apply
+  return () => style.remove();
+}
+
+function switchTheme(theme: ThemeId) {
+  requestAnimationFrame(setThemeWithoutTransitions(theme));
+}
+
+export function applyTheme(theme: ThemeId) {
+  switchTheme(theme);
   localStorage.setItem(THEME_KEY, theme);
   document.cookie = `${THEME_KEY}=${theme};path=/;max-age=31536000;SameSite=Lax`;
 

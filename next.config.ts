@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["react-aria-components", "react-aria", "react-stately"],
   },
   images: {
+    qualities: [75, 90],
     remotePatterns: [
       // {
       //   protocol: "https",

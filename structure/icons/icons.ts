@@ -28,6 +28,7 @@ export { default as IconDatabase } from './src/Database';
 export { default as IconDownload } from './src/Download';
 export { default as IconEitta } from './src/Eitta';
 export { default as IconExport } from './src/Export';
+export { default as IconExpressionlessCircle } from './src/ExpressionlessCircle';
 export { default as IconEye } from './src/Eye';
 export { default as IconEyeClosed } from './src/EyeClosed';
 export { default as IconForbiddenCircle } from './src/ForbiddenCircle';
