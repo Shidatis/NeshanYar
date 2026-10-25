@@ -24,6 +24,7 @@
     "@tanstack/react-query-devtools": "^5.103.1",
     "axios": "^1.15.0",
     "clsx": "^2.1.1",
+    "fontkit": "^2.0.4",
     "jodit": "4.6.2",
     "jodit-react": "5.2.19",
     "js-cookie": "^3.0.5",

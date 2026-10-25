@@ -71,6 +71,7 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
       clearValue,
       descriptionClassName,
       fieldFrameClassName,
+      labelClassName,
     },
     ref,
   ) => {
@@ -91,7 +92,7 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
       >
         {label && (
           <Label
-            className="field-frame-label heading-b6 text-font-default w-fit select-none"
+            className={cn("field-frame-label heading-b6 text-font-default w-fit select-none", labelClassName)}
             {...labelProps}
             onClick={onLabelClick}
           >

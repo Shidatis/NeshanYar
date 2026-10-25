@@ -62,7 +62,6 @@ export { default as IconPhone } from './src/Phone';
 export { default as IconPlain } from './src/Plain';
 export { default as IconPlay } from './src/Play';
 export { default as IconPolygon } from './src/Polygon';
-export { default as IconQuestionCircle } from './src/QuestionCircle';
 export { default as IconQuestionSquare } from './src/QuestionSquare';
 export { default as IconRectangle } from './src/Rectangle';
 export { default as IconRefresh } from './src/Refresh';

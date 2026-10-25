@@ -10,7 +10,7 @@ const MAX_FONT_SIZE = 1000;
 
 export interface FontSizeComboboxProps {
   value?: number | null;
-  onChange: (value: number) => void;
+  onChange: (value: number | null) => void;
   onPreview?: (value: number | null) => void;
   label?: string;
   placeholder?: string;
@@ -85,10 +85,13 @@ export default function FontSizeCombobox({
   );
 
   const handleChange = (option: ComboOption | null) => {
-    if (!option) return;
-
+    if (!option) {
+      onChange(null);
+      return;
+    }
+  
     const size = Number(option.id);
-
+  
     if (Number.isFinite(size)) {
       onChange(size);
     }

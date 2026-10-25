@@ -7,7 +7,7 @@ import { SKETCH_FONTS } from "@/modules/dashboard/sketch/constants/SketchFonts";
 
 export interface FontFamilyComboboxProps {
   value?: string | null;
-  onChange: (value: string) => void;
+  onChange: (value: string | null) => void;
   onPreview?: (value: string | null) => void;
   label?: string;
   placeholder?: string;
@@ -33,10 +33,7 @@ export default function FontFamilyCombobox({
   );
 
   const handleChange = (option: ComboOption | null) => {
-    console.log("CHANGE:", option?.id);
-    if (!option) return;
-
-    onChange(String(option.id));
+    onChange(option ? String(option.id) : null);
   };
 
   const handlePreview = (option: ComboOption | null) => {
@@ -57,7 +54,6 @@ export default function FontFamilyCombobox({
       isDisabled={isDisabled}
       className={className}
       canSearch
-      hasClear={false}
     />
   );
 }

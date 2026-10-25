@@ -92,7 +92,7 @@ const SketchAppearanceSettings = () => {
       />
 
       {/* رنگ حاشیه */}
-      <Combobox
+      {selectedItem?.stroke?.width > 0 && <Combobox
         label="رنگ حاشیه"
         labelClassName="text-font-neutral"
         items={colorOptions}
@@ -105,7 +105,6 @@ const SketchAppearanceSettings = () => {
           ) ?? null
         }
         onChange={(option) => {
-          console.log("onChange called",option);
           if (!option) {
             const width = Math.max(selectedItem?.stroke?.width ?? 0,1);
             updateStroke(
@@ -120,7 +119,7 @@ const SketchAppearanceSettings = () => {
             width: Math.max(selectedItem?.stroke?.width ?? 0,1),
           });
         }}
-      />
+      />}
       {/* عرض حاشیه*/}
       <Combobox
         label="ضخامت حاشیه"

@@ -26,20 +26,29 @@ const SketchLayerSettings = ({item}:Props) => {
             text,
         }));
     };
-    const updateTextFontFamily =(fontFamily:string) =>{
-        if(!item) return;
-        updateItem(item.id,(current)=>({
-            ...current,
-            fontFamily,
-        }));
-    };
-    const updateTextFontSize =(fontSize:number) =>{
-        if(!item) return;
-        updateItem(item.id,(current)=>({
-            ...current,
-            fontSize,
-        }));
-    };
+    const updateTextFontFamily = (
+        fontFamily: string | undefined
+      ) => {
+        if (!item || item.type !== "text") return;
+      
+        updateItem(item.id, (current) =>
+          current.type === "text"
+            ? { ...current, fontFamily }
+            : current
+        );
+      };
+      
+      const updateTextFontSize = (
+        fontSize: number | undefined
+      ) => {
+        if (!item || item.type !== "text") return;
+      
+        updateItem(item.id, (current) =>
+          current.type === "text"
+            ? { ...current, fontSize }
+            : current
+        );
+      };
     let elementType = "";
     let elementIcon = undefined;
     switch (item.type){
@@ -118,57 +127,30 @@ const SketchLayerSettings = ({item}:Props) => {
                         <FontFamilyCombobox
                             label="فونت"
                             placeholder="انتخاب فونت"
-                            value={item.fontFamily ?? undefined}
+                            value={item.fontFamily ?? null}
                             onChange={(fontFamily) => {
-                                if (
-                                    fontFamily === null ||
-                                    !String(fontFamily).trim()
-                                ) {
-                                    setTextPreview(null);
-                                    return;
-                                }
-                                updateTextFontFamily(fontFamily);
+                                updateTextFontFamily(fontFamily ?? undefined);
                                 setTextPreview(null);
                             }}
-                            onPreview={
-                                (fontFamily) => {
-                                    setTextPreview(
-                                        fontFamily !== null
-                                            ?
-                                            {
-                                                itemId: item.id,
-                                                fontFamily,
-                                            }
-                                            :
-                                            null
-                                    );
-                                
+                            onPreview={(fontFamily) => {
+                                setTextPreview(
+                                fontFamily !== null
+                                    ? { itemId: item.id, fontFamily }
+                                    : null
+                                );
                             }}
                         />
                         <FontSizeCombobox
-                            value={item.fontSize ?? 14}
+                            value={item.fontSize ?? null}
                             onPreview={(fontSize) => {
                                 setTextPreview(
-                                    fontSize !== null
-                                        ?
-                                        {
-                                            itemId: item.id,
-                                            fontSize,
-                                        }
-                                        :
-                                        null
+                                fontSize !== null
+                                    ? { itemId: item.id, fontSize }
+                                    : null
                                 );
                             }}
                             onChange={(fontSize) => {
-                                if (
-                                    fontSize === null ||
-                                    !Number.isFinite(fontSize) ||
-                                    fontSize <= 0
-                                ) {
-                                setTextPreview(null);
-                                return;
-                                }
-                                updateTextFontSize(fontSize);
+                                updateTextFontSize(fontSize ?? undefined);
                                 setTextPreview(null);
                             }}
                         />
