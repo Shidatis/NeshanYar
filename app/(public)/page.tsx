@@ -1,6 +1,10 @@
-import Hero from "@/modules/public/main/hero/Hero";
-import JourneySteps from "@/modules/public/main/journey/JourneySteps";
-import ProblemsSection from "@/modules/public/main/problems/ProblemsSection";
+import Hero from "@/modules/public/home/hero/Hero";
+import JourneySteps from "@/modules/public/home/journey/JourneySteps";
+import PlatformAdvantage from "@/modules/public/home/platform-advantage/PlatformAdvantage";
+import Pricing from "@/modules/public/home/pricing/Pricing";
+import ProblemsSection from "@/modules/public/home/problems/ProblemsSection";
+import SellRoadmap from "@/modules/public/home/roadmap/SellRoadmap";
+import WorkingMethod from "@/modules/public/home/working-method/WorkingMethod";
 
 export default function Page() {
   return (
@@ -8,6 +12,10 @@ export default function Page() {
       <Hero />
       <JourneySteps />
       <ProblemsSection />
+      <SellRoadmap />
+      <PlatformAdvantage />
+      <WorkingMethod />
+      <Pricing />
     </main>
   );
 }

@@ -15,7 +15,7 @@ const SmsPanel = () => {
         </div>
         <p className="body-base">
           ارسال هدفمند پیامک به مشتریان و پیگیری نتیجه، در همان مسیر کاری
-          نشانیار.
+          تابلویار.
         </p>
       </div>
       <SmsPanelStats />
