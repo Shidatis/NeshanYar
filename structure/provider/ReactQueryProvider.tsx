@@ -1,21 +1,21 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import dynamic from "next/dynamic";
+// import dynamic from "next/dynamic";
 import { PropsWithChildren, useState } from "react";
 
-const isReactQueryDevtoolsEnabled =
-  process.env.NEXT_PUBLIC_REACT_QUERY_DEVTOOLS === "true";
+// const isReactQueryDevtoolsEnabled =
+//   process.env.NEXT_PUBLIC_REACT_QUERY_DEVTOOLS === "true";
 
-const ReactQueryDevtools = isReactQueryDevtoolsEnabled
-  ? dynamic(
-      () =>
-        import("@tanstack/react-query-devtools").then(
-          (mod) => mod.ReactQueryDevtools,
-        ),
-      { ssr: false },
-    )
-  : null;
+// const ReactQueryDevtools = isReactQueryDevtoolsEnabled
+//   ? dynamic(
+//       () =>
+//         import("@tanstack/react-query-devtools").then(
+//           (mod) => mod.ReactQueryDevtools,
+//         ),
+//       { ssr: false },
+//     )
+//   : null;
 
 /**
  * st/lib/api wraps a failed fetch() (no HTTP response: offline, DNS, CORS, timeout)
@@ -52,9 +52,9 @@ const ReactQueryProvider = ({ children }: PropsWithChildren) => {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      {ReactQueryDevtools ? (
+      {/* {ReactQueryDevtools ? (
         <ReactQueryDevtools initialIsOpen={false} buttonPosition="top-right" />
-      ) : null}
+      ) : null} */}
     </QueryClientProvider>
   );
 };
