@@ -1,7 +1,6 @@
 import React from "react";
 import { IconQuestionCircle } from "icons";
 import Button from "st/components/Button";
-import { cn } from "tailwind-variants";
 import PlanCard from "./PlanCard";
 
 const PLAN_DESCRIPTION = "برای آشنایی با امکانات و شروع کار";
@@ -48,39 +47,36 @@ const PricingHelpCard = () => (
 
 const Pricing = () => {
   return (
-    <section
-      className={cn(
-        "py-40x px-16x md:px-24x lg:px-32x xl:px-96x",
-        "gap-40x xl:gap-96x flex flex-col items-center justify-center lg:flex-row lg:items-stretch",
-      )}
-    >
-      <div className="gap-40x flex max-w-sm  flex-col md:shrink-0">
-        <h6 className="text-font-brand heading-b6">تعرفه‌ها و اشتراک</h6>
-        <div className="gap-24x flex flex-col">
-          <div className="gap-8x flex flex-col">
-            <h5 className="heading-b5">
-              پلن متناسب با نیاز کسب‌وکارت انتخاب کن
-            </h5>
-            <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
+    <section id="pricing" className="py-40x scroll-mt-24">
+      <div className="home-section-x gap-40x xl:gap-96x flex flex-col items-center justify-center lg:flex-row lg:items-stretch">
+        <div className="gap-40x flex max-w-sm flex-col md:shrink-0">
+          <h6 className="text-font-brand heading-b6">تعرفه‌ها و اشتراک</h6>
+          <div className="gap-24x flex flex-col">
+            <div className="gap-8x flex flex-col">
+              <h5 className="heading-b5">
+                پلن متناسب با نیاز کسب‌وکارت انتخاب کن
+              </h5>
+              <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
+            </div>
+            <p className="body-base">
+              امکانات و محدودیت‌های هر اشتراک را مقایسه کن و متناسب با شیوه کار
+              و نیازهای کارگاهت تصمیم بگیر.
+            </p>
           </div>
-          <p className="body-base">
-            امکانات و محدودیت‌های هر اشتراک را مقایسه کن و متناسب با شیوه کار و
-            نیازهای کارگاهت تصمیم بگیر.
-          </p>
+          <PricingHelpCard />
         </div>
-        <PricingHelpCard />
-      </div>
-      <div className="gap-16x flex flex-col items-center justify-center sm:flex-row sm:items-stretch   ">
-        {PLANS.map((plan) => (
-          <PlanCard
-            key={plan.title}
-            title={plan.title}
-            description={PLAN_DESCRIPTION}
-            price={plan.price}
-            periodLabel="ماهانه"
-            features={PLAN_FEATURES}
-          />
-        ))}
+        <div className="gap-16x flex flex-col items-center justify-center sm:flex-row sm:items-stretch">
+          {PLANS.map((plan) => (
+            <PlanCard
+              key={plan.title}
+              title={plan.title}
+              description={PLAN_DESCRIPTION}
+              price={plan.price}
+              periodLabel="ماهانه"
+              features={PLAN_FEATURES}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -13,6 +13,16 @@ import { validators } from "st/constants/validators";
 import type { PricingFormValues } from "../../PricingForm.types";
 
 import { useMetalBaseOptions } from "./useMetalBaseOptions";
+const METAL_BASE_CATEGORIES = [
+  "SimpleIron",
+  "RingIron",
+  "VacuumIronRing",
+  "SimpleSteel",
+  "RingSteel",
+  "VacuumSteelRing",
+];
+
+
 
 const MetalBaseModule = () => {
   const {
@@ -34,7 +44,8 @@ const MetalBaseModule = () => {
 
   const category = boardType?.id ?? "";
 
-  const canUseMetalBase = !!category;
+  const canUseMetalBase =
+  METAL_BASE_CATEGORIES.includes(category);
 
   const isMetalBaseEnabled =
     canUseMetalBase && enabled === true;
@@ -52,7 +63,12 @@ const MetalBaseModule = () => {
       label: item.baseType,
     })
   );
-
+  const baseHeightItems = (options?.baseHeights ?? []).map(
+    (item) => ({
+      id: String(item.height),
+      label: String(item.height),
+    })
+  );
   // پاک‌سازی هنگام غیرفعال‌شدن
   useEffect(() => {
     if (isMetalBaseEnabled) return;
@@ -123,7 +139,7 @@ const MetalBaseModule = () => {
     <div className="flex flex-col gap-16x">
       <RField
         name="modules.metalBase.enabled"
-        label={category.includes("Iron") ? "پایه آهن؟" : "پایه استیل ؟"}
+        label={category.includes("Iron") ? "پایه آهن؟" : "پایه استیل؟"}
         Component={Checkbox}
       />
 
@@ -133,6 +149,18 @@ const MetalBaseModule = () => {
           label="نوع پایه فلزی"
           Component={ComboboxById}
           items={baseItems}
+          validate={validators.required}
+          portal
+          size="sm"
+        />
+      )}
+
+      {isMetalBaseEnabled && (
+        <RField
+          name="modules.metalBase.baseHeight"
+          label="ارتفاع پایه"
+          Component={ComboboxById}
+          items={baseHeightItems}
           validate={validators.required}
           portal
           size="sm"

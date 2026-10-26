@@ -4,7 +4,6 @@ import { IconWalletMoney } from "icons";
 import DetailCard, {
   DetailField,
 } from "@/modules/dashboard/components/DetailCard";
-import Button from "st/components/Button";
 import { formatNumber } from "st/utils/parser";
 import { CustomerFinance } from "../customer";
 

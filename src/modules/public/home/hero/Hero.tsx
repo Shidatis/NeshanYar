@@ -6,11 +6,10 @@ import { IconArrowLeft, IconBell, IconUser } from "icons";
 import Button from "st/components/Button";
 
 const AVATARS = [
-  "/images/public/hero/avatar-1.png",
-  "/images/public/hero/avatar-2.png",
+  "/images/public/hero/avatar-1.webp",
+  "/images/public/hero/avatar-2.webp",
 ] as const;
 
-/** Hides the image only while it is still downloading (JS-only), then fades it in */
 function markPending(img: HTMLImageElement | null) {
   if (img && !img.complete) img.dataset.pending = "";
 }
@@ -77,10 +76,11 @@ function HeroVisual() {
           <div className="hero-rise hero-hover absolute top-[52%] left-[52%] aspect-[16/10] w-[78%] -translate-1/2 -rotate-15 [--hero-duration:900ms] hover:z-2 lg:w-[76%]">
             <div className="hero-lift hero-tilt border-border-brandSubtle relative size-full overflow-hidden rounded-2xl border shadow-xl">
               <Image
-                src="/images/public/hero/dashboard.png"
+                src="/images/public/hero/dashboard.webp"
                 alt=""
                 fill
                 preload
+                fetchPriority="high"
                 sizes="(min-width: 1024px) 40vw, (min-width: 640px) 400px, 80vw"
                 className="object-cover object-top"
               />
@@ -116,7 +116,7 @@ function HeroCopy() {
   const { push } = useRouter();
 
   return (
-    <div className="gap-32x py-32x px-24x sm:max-lg:py-16x lg:px-64x flex w-full flex-col items-start justify-center text-right xl:ps-[200px]">
+    <div className="home-section-x gap-32x py-32x sm:max-lg:py-16x flex flex-col items-start justify-center text-right xl:ps-[200px]">
       <span className="hero-wipe body-md text-font-inverse px-24x py-8x rounded-full">
         ویژه تابلوسازان؛ از کارگاه تا رشد کسب‌وکار
       </span>
@@ -164,7 +164,7 @@ function HeroCopy() {
           shape="rounded"
           size="lg"
           className="motion fast w-full ease-in-out hover:scale-106 sm:w-auto "
-          iconLeft={<IconArrowLeft width={24} height={24} />}
+          iconLeft={<IconArrowLeft />}
           onPress={() => push("/features")}
         >
           مشاهده امکانات تابلویار
@@ -206,7 +206,7 @@ function HeroCopy() {
 
 const Hero = () => {
   return (
-    <section className="from-surface-defaultWhite via-primary-50 to-surface-defaultWhite relative flex min-h-[calc(100svh-var(--navbar-height))] flex-col justify-center overflow-hidden bg-linear-to-b via-50% sm:max-lg:min-h-0">
+    <section className="home-screen from-surface-defaultWhite via-primary-50 to-surface-defaultWhite relative flex flex-col justify-center overflow-hidden bg-linear-to-b via-50% sm:max-lg:min-h-0">
       <div className="lg:gap-24x flex min-h-0 flex-1 flex-col-reverse lg:flex-row lg:items-center">
         <div className="z-1 w-full flex-1">
           <HeroCopy />

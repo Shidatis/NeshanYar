@@ -15,7 +15,6 @@
 }
 
 @theme {
-
   /* =========================
      Breakpoints
   ========================= */
@@ -52,43 +51,43 @@
   /* =========================
    Primary Colors
 ========================= */
-  --color-primary-50: #F3FAFA;
-  --color-primary-100: #CEECEC;
-  --color-primary-200: #9ED8D8;
-  --color-primary-300: #6DC5C5;
-  --color-primary-400: #3DB1B1;
-  --color-primary-500: #0C9E9E;
-  --color-primary-600: #0A7E7E;
-  --color-primary-700: #075F5F;
-  --color-primary-800: #053F3F;
+  --color-primary-50: #f3fafa;
+  --color-primary-100: #ceecec;
+  --color-primary-200: #9ed8d8;
+  --color-primary-300: #6dc5c5;
+  --color-primary-400: #3db1b1;
+  --color-primary-500: #0c9e9e;
+  --color-primary-600: #0a7e7e;
+  --color-primary-700: #075f5f;
+  --color-primary-800: #053f3f;
   --color-primary-900: #022020;
 
   /* =========================
    Secondary Colors
 ========================= */
-  --color-secondary-50: #F3F4F5;
-  --color-secondary-100: #D0D4DA;
-  --color-secondary-200: #A1A9B5;
-  --color-secondary-300: #717E8F;
-  --color-secondary-400: #42536A;
+  --color-secondary-50: #f3f4f5;
+  --color-secondary-100: #d0d4da;
+  --color-secondary-200: #a1a9b5;
+  --color-secondary-300: #717e8f;
+  --color-secondary-400: #42536a;
   --color-secondary-500: #132845;
-  --color-secondary-600: #0F2037;
-  --color-secondary-700: #0B1829;
-  --color-secondary-800: #08181C;
-  --color-secondary-900: #04080E;
+  --color-secondary-600: #0f2037;
+  --color-secondary-700: #0b1829;
+  --color-secondary-800: #08181c;
+  --color-secondary-900: #04080e;
 
   /* =========================
    Accent Colors
 ========================= */
-  --color-accent-50: #FAF3F6;
-  --color-accent-100: #ECCEDD;
-  --color-accent-200: #D89EBB;
-  --color-accent-300: #C56D99;
-  --color-accent-400: #B13D77;
-  --color-accent-500: #9E0C55;
-  --color-accent-600: #7E0A44;
-  --color-accent-700: #5F0733;
-  --color-accent-800: #3F0522;
+  --color-accent-50: #faf3f6;
+  --color-accent-100: #eccedd;
+  --color-accent-200: #d89ebb;
+  --color-accent-300: #c56d99;
+  --color-accent-400: #b13d77;
+  --color-accent-500: #9e0c55;
+  --color-accent-600: #7e0a44;
+  --color-accent-700: #5f0733;
+  --color-accent-800: #3f0522;
   --color-accent-900: #200211;
 
   /* =========================
@@ -150,17 +149,17 @@
   /* =========================
    Extended category Colors
 ========================= */
-  --color-teal: #0A7E7E;
-  --color-ruby: #7E0A0A;
-  --color-violet: #9E0C9E;
-  --color-lime: #9E9E0C;
-  --color-fern: #0C9E55;
-  --color-blue: #0C559E;
+  --color-teal: #0a7e7e;
+  --color-ruby: #7e0a0a;
+  --color-violet: #9e0c9e;
+  --color-lime: #9e9e0c;
+  --color-fern: #0c9e55;
+  --color-blue: #0c559e;
   /* =========================
   Surface Colors
 ========================= */
   --color-surface-default: var(--color-neutral-50);
-  --color-surface-defaultWhite: #FFFFFF;
+  --color-surface-defaultWhite: #ffffff;
   --color-surface-subtle: var(--color-neutral-100);
   --color-surface-muted: var(--color-neutral-200);
   --color-surface-strong: var(--color-neutral-300);
@@ -230,7 +229,6 @@
   --color-content-success: var(--color-success-600);
   --color-content-warning: var(--color-warning-600);
   --color-content-info: var(--color-info-500);
-
 
   /* =========================
   Admin Colors
@@ -306,9 +304,6 @@
   --color-action-sHover: var(--color-success-600);
   --color-action-sActive: var(--color-success-700);
 
-
-
-
   /* weights */
   --light-weight: 300;
   --regular-weight: 400;
@@ -348,7 +343,6 @@
   --lh-54x: 3.375rem;
   --lh-58x: 3.625rem;
 
-
   --fontfamily-shabnam: var(--font-shabnam), sans-serif;
   --fontfamily-iransans: var(--font-iransans), sans-serif;
   --font-kahroba: var(--font-kahroba-vf), sans-serif;
@@ -387,19 +381,35 @@
   --radius-32r: 2rem;
 
   /* shadows — --shadow-rgb / --shadow-strength are only set by the dark theme; light keeps the fallbacks */
-  --shadow: 0 1px 3px 0 rgb(var(--shadow-rgb, 0 0 0) / calc(0.1 * var(--shadow-strength, 1))), 0 1px 2px -1px rgb(var(--shadow-rgb, 0 0 0) / calc(0.1 * var(--shadow-strength, 1)));
-  --shadow-xs: 0 1px 3px rgb(var(--shadow-rgb, 178 178 178) / calc(0.25 * var(--shadow-strength, 1)));
-  --shadow-sm: 0 2px 6px rgb(var(--shadow-rgb, 178 178 178) / calc(0.3 * var(--shadow-strength, 1)));
-  --shadow-md: 0 4px 12px rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
-  --shadow-lg: 0 8px 24px rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
-  --shadow-xl: 0 16px 48px rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
-  --show-modal: 0 0 48px rgb(var(--shadow-rgb, 77 77 77) / calc(0.2 * var(--shadow-strength, 1)));
-  --shadow-cDefault: 0 4px 32px rgb(var(--shadow-rgb, 128 128 128) / calc(0.2 * var(--shadow-strength, 1)));
-  --shadow-cHover: 2 4px 32px rgb(var(--shadow-rgb, 102 102 102) / calc(0.15 * var(--shadow-strength, 1)));
-  --shadow-bDefault1: 0 2px 4px 16px rgb(var(--shadow-rgb, 204 204 204) / calc(0.2 * var(--shadow-strength, 1)));
-  --shadow-bDefault2: 0 0 16px -1px rgb(var(--shadow-rgb, 191 191 191) / calc(0.2 * var(--shadow-strength, 1)));
-  --shadow-bHover1: 0 0 32px rgb(var(--shadow-rgb, 178 178 178) / calc(0.2 * var(--shadow-strength, 1)));
-  --shadow-bHover2: 6px 6px 16px -1px rgb(var(--shadow-rgb, 153 153 153) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow:
+    0 1px 3px 0
+      rgb(var(--shadow-rgb, 0 0 0) / calc(0.1 * var(--shadow-strength, 1))),
+    0 1px 2px -1px
+      rgb(var(--shadow-rgb, 0 0 0) / calc(0.1 * var(--shadow-strength, 1)));
+  --shadow-xs: 0 1px 3px
+    rgb(var(--shadow-rgb, 178 178 178) / calc(0.25 * var(--shadow-strength, 1)));
+  --shadow-sm: 0 2px 6px
+    rgb(var(--shadow-rgb, 178 178 178) / calc(0.3 * var(--shadow-strength, 1)));
+  --shadow-md: 0 4px 12px
+    rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
+  --shadow-lg: 0 8px 24px
+    rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
+  --shadow-xl: 0 16px 48px
+    rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
+  --show-modal: 0 0 48px
+    rgb(var(--shadow-rgb, 77 77 77) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-cDefault: 0 4px 32px
+    rgb(var(--shadow-rgb, 128 128 128) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-cHover: 2 4px 32px
+    rgb(var(--shadow-rgb, 102 102 102) / calc(0.15 * var(--shadow-strength, 1)));
+  --shadow-bDefault1: 0 2px 4px 16px
+    rgb(var(--shadow-rgb, 204 204 204) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-bDefault2: 0 0 16px -1px
+    rgb(var(--shadow-rgb, 191 191 191) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-bHover1: 0 0 32px
+    rgb(var(--shadow-rgb, 178 178 178) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-bHover2: 6px 6px 16px -1px
+    rgb(var(--shadow-rgb, 153 153 153) / calc(0.2 * var(--shadow-strength, 1)));
   --shadow-bFocus: 0 0 2px 2px #000000;
   --shadow-focus-primary: 0 0 2px 2px var(--primary-100);
   --shadow-focus-secondary: 0 0 2px 2px var(--secondary-100);
@@ -429,7 +439,6 @@
 /* regular heading */
 /* Shared keyboard focus ring (react-aria sets data-focus-visible; native elements use :focus-visible) */
 @utility focus-ring {
-
   &[data-focus-visible],
   &:focus-visible {
     outline: 2px solid var(--color-border-brand);
@@ -443,7 +452,6 @@ a:focus-visible {
 }
 
 @keyframes bell-hop {
-
   0%,
   72%,
   100% {
@@ -526,7 +534,6 @@ a:focus-visible {
   animation-play-state: paused;
 }
 
-
 html {
   view-transition-name: none;
 }
@@ -569,7 +576,6 @@ html {
   animation: page-enter 250ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-
 @keyframes hero-rise {
   from {
     opacity: 0;
@@ -589,7 +595,8 @@ html {
 }
 
 .hero-rise {
-  animation: hero-rise var(--hero-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
+  animation: hero-rise var(--hero-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1)
+    var(--hero-delay, 0ms) backwards;
 }
 
 .hero-fade {
@@ -634,7 +641,9 @@ html {
   mask-repeat: no-repeat;
   -webkit-mask-position: 0% 0;
   mask-position: 0% 0;
-  transition: -webkit-mask-position 700ms cubic-bezier(0.4, 0, 0.2, 1), mask-position 700ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    -webkit-mask-position 700ms cubic-bezier(0.4, 0, 0.2, 1),
+    mask-position 700ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .hero-wipe::after {
@@ -666,13 +675,14 @@ html {
     will-change: transform;
   }
 
-  .hero-hover:hover>.hero-lift {
+  .hero-hover:hover > .hero-lift {
     transform: translateY(-4px) scale(1.02);
     border-color: var(--color-border-brand);
-    box-shadow: 0 12px 24px -10px rgb(var(--shadow-rgb, 0 0 0) / calc(0.12 * var(--shadow-strength, 1)));
+    box-shadow: 0 12px 24px -10px
+      rgb(var(--shadow-rgb, 0 0 0) / calc(0.12 * var(--shadow-strength, 1)));
   }
 
-  .hero-hover:hover>.hero-lift.hero-tilt {
+  .hero-hover:hover > .hero-lift.hero-tilt {
     rotate: 3deg;
   }
 
@@ -689,19 +699,22 @@ html {
     opacity: 1;
   }
 
-  :hover>.nav-underline::after {
+  :hover > .nav-underline::after {
     transform: scaleX(1);
   }
 }
 
 .quote-lift {
-  transition: translate 350ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 350ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    translate 350ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 350ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .quote-part {
   display: inline-block;
   transform-origin: right center;
-  transition: translate 300ms cubic-bezier(0.4, 0, 0.2, 1) var(--quote-delay, 0ms),
+  transition:
+    translate 300ms cubic-bezier(0.4, 0, 0.2, 1) var(--quote-delay, 0ms),
     scale 300ms cubic-bezier(0.4, 0, 0.2, 1) var(--quote-delay, 0ms);
 }
 
@@ -725,7 +738,10 @@ html {
 @media (hover: hover) {
   .quote-box:hover .quote-lift {
     translate: 0 -4px;
-    box-shadow: 0 20px 56px rgb(var(--shadow-rgb, 178 178 178) / calc(0.55 * var(--shadow-strength, 1)));
+    box-shadow: 0 20px 56px
+      rgb(
+        var(--shadow-rgb, 178 178 178) / calc(0.55 * var(--shadow-strength, 1))
+      );
   }
 
   .quote-box:hover .quote-part {
@@ -755,7 +771,6 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .bell-hop,
   .badge-pop,
   .page-enter,
@@ -768,7 +783,7 @@ html {
   }
 
   .hero-lift,
-  .hero-hover:hover>.hero-lift {
+  .hero-hover:hover > .hero-lift {
     transition: none;
     transform: none;
     rotate: none;
@@ -1085,20 +1100,21 @@ html {
 }
 
 .table-shimmer {
-  background-image: linear-gradient(90deg,
-      var(--color-surface-subtle) 25%,
-      var(--color-surface-brandSubtle) 42%,
-      var(--color-surface-default) 50%,
-      var(--color-surface-brandSubtle) 58%,
-      var(--color-surface-subtle) 75%);
+  background-image: linear-gradient(
+    90deg,
+    var(--color-surface-subtle) 25%,
+    var(--color-surface-brandSubtle) 42%,
+    var(--color-surface-default) 50%,
+    var(--color-surface-brandSubtle) 58%,
+    var(--color-surface-subtle) 75%
+  );
   background-size: 220% 100%;
   animation: table-shimmer 1.35s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .dashboard-grid>*,
-  .dashboard-grid>.contents>* {
+  .dashboard-grid > *,
+  .dashboard-grid > .contents > * {
     animation: none;
   }
 
@@ -1107,28 +1123,28 @@ html {
   }
 }
 
-.dashboard-grid>*,
-.dashboard-grid>.contents>* {
+.dashboard-grid > *,
+.dashboard-grid > .contents > * {
   animation: dashboard-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.dashboard-grid>*:nth-child(2) {
+.dashboard-grid > *:nth-child(2) {
   animation-delay: 70ms;
 }
 
-.dashboard-grid>*:nth-child(3) {
+.dashboard-grid > *:nth-child(3) {
   animation-delay: 140ms;
 }
 
-.dashboard-grid>*:nth-child(4) {
+.dashboard-grid > *:nth-child(4) {
   animation-delay: 210ms;
 }
 
-.dashboard-grid>*:nth-child(5) {
+.dashboard-grid > *:nth-child(5) {
   animation-delay: 280ms;
 }
 
-.dashboard-grid>*:nth-child(6) {
+.dashboard-grid > *:nth-child(6) {
   animation-delay: 350ms;
 }
 
@@ -1507,7 +1523,11 @@ h3 {
 
 :root {
   --scrollbar-size: 10px;
-  --scrollbar-thumb: color-mix(in srgb, var(--color-font-neutral) 55%, transparent);
+  --scrollbar-thumb: color-mix(
+    in srgb,
+    var(--color-font-neutral) 55%,
+    transparent
+  );
   --scrollbar-thumb-hover: var(--color-primary-500);
   --scrollbar-thumb-active: var(--color-primary-600);
   --scrollbar-fade-out: 600ms;
@@ -1548,7 +1568,12 @@ h3 {
     @supports not selector(::-webkit-scrollbar) {
       * {
         scrollbar-width: thin;
-        scrollbar-color: color-mix(in srgb, var(--scrollbar-thumb) calc(var(--scrollbar-alpha) * 100%), transparent) transparent;
+        scrollbar-color: color-mix(
+            in srgb,
+            var(--scrollbar-thumb) calc(var(--scrollbar-alpha) * 100%),
+            transparent
+          )
+          transparent;
       }
     }
 
@@ -1568,7 +1593,11 @@ h3 {
 
     ::-webkit-scrollbar-thumb {
       --scrollbar-alpha: inherit;
-      background-color: color-mix(in srgb, var(--scrollbar-thumb) calc(var(--scrollbar-alpha) * 100%), transparent);
+      background-color: color-mix(
+        in srgb,
+        var(--scrollbar-thumb) calc(var(--scrollbar-alpha) * 100%),
+        transparent
+      );
       background-clip: padding-box;
       border: 2px solid transparent;
       border-radius: 999px;
@@ -1608,6 +1637,14 @@ h3 {
 
 @utility content-container {
   @apply px-16x md:px-64x mx-auto w-full max-w-[1800px];
+}
+
+@utility home-section-x {
+  @apply px-16x md:px-24x lg:px-32x xl:px-96x mx-auto w-full max-w-[1800px];
+}
+
+@utility home-screen {
+  min-height: calc(100svh - var(--navbar-height));
 }
 
 /* ==============

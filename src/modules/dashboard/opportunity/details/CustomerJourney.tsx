@@ -37,7 +37,7 @@ type CustomerJourneyProps = {
 
 function buildSteps(
   journey: SalesOpJourneyStep[] | null | undefined,
-  _activeStageId?: string,
+  // _activeStageId?: string,
 ): JourneyViewStep[] {
   if (journey && journey.length > 0) {
     return journey.map((step) => ({
@@ -54,10 +54,13 @@ function buildSteps(
 
 const CustomerJourney = ({
   journey,
-  activeStageId,
+  // activeStageId,
   className,
 }: CustomerJourneyProps) => {
-  const steps = buildSteps(journey, activeStageId);
+  const steps = buildSteps(
+    journey,
+    // activeStageId
+  );
 
   return (
     <section
