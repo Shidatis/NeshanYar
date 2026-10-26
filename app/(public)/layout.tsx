@@ -4,6 +4,7 @@ import ForceLightTheme, {
 } from "@/modules/public/ForceLightTheme";
 import React from "react";
 import Footer from "@/modules/public/main/footer/Footer";
+import BackToTop from "@/modules/public/BackToTop";
 
 const PublicLayout = ({
   children,
@@ -17,6 +18,7 @@ const PublicLayout = ({
       <Navbar />
       {children}
       <Footer />
+      <BackToTop />
     </div>
   );
 };

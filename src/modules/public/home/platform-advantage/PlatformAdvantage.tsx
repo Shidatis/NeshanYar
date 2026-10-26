@@ -33,36 +33,37 @@ const PlatformAdvantage = () => {
     <section
       className={cn(
         "bg-[linear-gradient(111.86deg,color-mix(in_srgb,var(--color-surface-defaultWhite)_30%,transparent)_83.78%,color-mix(in_srgb,var(--color-surface-brandMuted)_30%,transparent)_100%),linear-gradient(114.47deg,var(--color-surface-brandMuted)_0%,var(--color-surface-defaultWhite)_19.72%)]",
-        "px-16x py-40x md:px-24x lg:px-32x xl:px-96x lg:py-64x",
-        "gap-40x flex flex-col justify-between md:flex-row md:items-center",
+        "py-40x lg:py-64x",
       )}
     >
-      <div className="gap-40x flex flex-col xl:ps-[100px]">
-        <h6 className="heading-b6 text-font-brand">
-          مزایای استفاده از تابلویار
-        </h6>
-        <div className="gap-24x flex flex-col">
-          <div className="gap-8x flex flex-col">
-            <h5 className="heading-b5">
-              به‌جای مدیریت پراکنده، با دید روشن‌تری کار کن
-            </h5>
-            <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
+      <div className="home-section-x gap-40x flex flex-col justify-between md:flex-row md:items-center">
+        <div className="gap-40x flex flex-col xl:ps-[100px]">
+          <h6 className="heading-b6 text-font-brand">
+            مزایای استفاده از تابلویار
+          </h6>
+          <div className="gap-24x flex flex-col">
+            <div className="gap-8x flex flex-col">
+              <h5 className="heading-b5">
+                به‌جای مدیریت پراکنده، با دید روشن‌تری کار کن
+              </h5>
+              <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
+            </div>
+            <p className="body-base max-w-sm">
+              تابلویار فرایندهای روزمره فروش و مدیریت مشتری را منظم‌تر می‌کند تا
+              بدانـی چه چیزی در جریان است و چه کاری باید انجام شود.
+            </p>
           </div>
-          <p className="body-base max-w-sm">
-            تابلویار فرایندهای روزمره فروش و مدیریت مشتری را منظم‌تر می‌کند تا
-            بدانـی چه چیزی در جریان است و چه کاری باید انجام شود.
-          </p>
         </div>
-      </div>
-      <div className="gap-16x grid grid-cols-2">
-        {items.map((item, index) => (
-          <AdvantageCard
-            key={index}
-            title={item.title}
-            description={item.description}
-            icon={item.icon}
-          />
-        ))}
+        <div className="gap-16x grid grid-cols-2">
+          {items.map((item, index) => (
+            <AdvantageCard
+              key={index}
+              title={item.title}
+              description={item.description}
+              icon={item.icon}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

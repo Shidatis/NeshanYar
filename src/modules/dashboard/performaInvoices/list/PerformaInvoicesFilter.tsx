@@ -56,7 +56,7 @@ const PerformaInvoicesFilter = () => {
               "add",
             )
           }
-          className="w-full sm:w-auto sm:max-w-[200px]"
+          className="w-full sm:w-auto sm:max-w-[200px] min-w-[200px]"
         />
         <SortToggle
           sort={SORT_OPTIONS[sort]}
