@@ -3,6 +3,14 @@ import type { PricingFormValues } from "../../PricingForm.types";
 
 export type MetalBasePayload = {
   baseType: string;
+  baseHeight: number;
+};
+
+export type DoughyPayload = {
+  enabled: boolean;
+  brandName: string | null;
+  thickness: string | null;
+  margin: string | null;
 };
 
 export const buildMetalBasePayload = (
@@ -22,5 +30,20 @@ export const buildMetalBasePayload = (
 
   return {
     baseType: metalBase.baseType,
+    baseHeight: Number(metalBase.baseHeight),
+  };
+};
+
+
+export const buildDoughyPayload = (
+  values: PricingFormValues
+): DoughyPayload => {
+  const metalBase = values.modules.metalBase;
+
+  return {
+    enabled: metalBase.doughy.enabled,
+    brandName: metalBase.doughy.brandName,
+    thickness: metalBase.doughy.thickness,
+    margin: metalBase.doughy.margin,
   };
 };

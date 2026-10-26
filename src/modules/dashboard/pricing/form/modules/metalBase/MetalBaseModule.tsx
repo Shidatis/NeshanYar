@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import RField from "st/components/Form/RField";
@@ -11,8 +11,22 @@ import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import { validators } from "st/constants/validators";
 
 import type { PricingFormValues } from "../../PricingForm.types";
-
 import { useMetalBaseOptions } from "./useMetalBaseOptions";
+
+const METAL_BASE_CATEGORIES = [
+  "SimpleIron",
+  "RingIron",
+  "VacuumIronRing",
+  "SimpleSteel",
+  "RingSteel",
+  "VacuumSteelRing",
+];
+
+const toItems = (values: (string | number)[]) =>
+  values.map((value) => ({
+    id: String(value),
+    label: String(value),
+  }));
 
 const MetalBaseModule = () => {
   const {
@@ -32,17 +46,38 @@ const MetalBaseModule = () => {
     name: "modules.metalBase.enabled",
   });
 
+  const doughyEnabled = useWatch({
+    control,
+    name: "modules.metalBase.doughy.enabled",
+  });
+
+  const doughyBrandName = useWatch({
+    control,
+    name: "modules.metalBase.doughy.brandName",
+  });
+
   const category = boardType?.id ?? "";
 
-  const canUseMetalBase = !!category;
+  const canUseMetalBase =
+    METAL_BASE_CATEGORIES.includes(category);
 
   const isMetalBaseEnabled =
     canUseMetalBase && enabled === true;
 
-  // دریافت گزینه‌های پایه فلزات
-  const { data } = useMetalBaseOptions(
-    category
-  );
+  const isDoughyEnabled =
+    canUseMetalBase && doughyEnabled === true;
+
+  // -----------------------------------------
+  // دریافت گزینه‌ها از API
+  // -----------------------------------------
+
+  const { data } = useMetalBaseOptions({
+    category,
+    doughyBrandName: isDoughyEnabled
+      ? doughyBrandName
+      : null,
+    enabled: isDoughyEnabled || isMetalBaseEnabled,
+  });
 
   const options = data?.data;
 
@@ -53,34 +88,169 @@ const MetalBaseModule = () => {
     })
   );
 
-  // پاک‌سازی هنگام غیرفعال‌شدن
+  const baseHeightItems = (
+    options?.baseHeights ?? []
+  ).map((item) => ({
+    id: String(item.height),
+    label: String(item.height),
+  }));
+
+  const doughyBrandItems = toItems(
+    options?.doughyBrandNames ?? []
+  );
+
+  const doughyThicknessItems = toItems(
+    isDoughyEnabled && doughyBrandName
+      ? options?.doughyMaterialThicknesses ?? []
+      : []
+  );
+
+  const doughyMarginItems = (
+    options?.doughyMargins ?? []
+  ).map((item) => ({
+    id: String(item.margin),
+    label: String(item.margin),
+  }));
+
+  // -----------------------------------------
+  // پاک‌سازی پایه هنگام غیرفعال‌شدن
+  // -----------------------------------------
+
   useEffect(() => {
     if (isMetalBaseEnabled) return;
 
-    if (getValues("modules.metalBase.baseType") != null) {
-      setValue("modules.metalBase.baseType", null, {
-        shouldDirty: false,
-        shouldValidate: false,
-      });
+    const fields = [
+      "modules.metalBase.baseType",
+      "modules.metalBase.baseHeight",
+    ] as const;
+
+    for (const path of fields) {
+      if (getValues(path) != null) {
+        setValue(path, null, {
+          shouldDirty: false,
+          shouldValidate: false,
+        });
+      }
     }
 
-    if (!canUseMetalBase && getValues("modules.metalBase.enabled")) {
+    clearErrors([...fields]);
+  }, [
+    isMetalBaseEnabled,
+    getValues,
+    setValue,
+    clearErrors,
+  ]);
+
+  // -----------------------------------------
+  // پاک‌سازی دوغی هنگام غیرفعال‌شدن
+  // -----------------------------------------
+
+  useEffect(() => {
+    if (isDoughyEnabled) return;
+
+    const fields = [
+      "modules.metalBase.doughy.brandName",
+      "modules.metalBase.doughy.thickness",
+      "modules.metalBase.doughy.margin",
+    ] as const;
+
+    for (const path of fields) {
+      if (getValues(path) != null) {
+        setValue(path, null, {
+          shouldDirty: false,
+          shouldValidate: false,
+        });
+      }
+    }
+
+    clearErrors([...fields]);
+  }, [
+    isDoughyEnabled,
+    getValues,
+    setValue,
+    clearErrors,
+  ]);
+
+  // -----------------------------------------
+  // تغییر به دسته غیرمجاز
+  // -----------------------------------------
+
+  useEffect(() => {
+    if (canUseMetalBase) return;
+
+    if (getValues("modules.metalBase.enabled")) {
       setValue("modules.metalBase.enabled", false, {
         shouldDirty: false,
         shouldValidate: false,
       });
     }
 
+    if (getValues("modules.metalBase.doughy.enabled")) {
+      setValue(
+        "modules.metalBase.doughy.enabled",
+        false,
+        {
+          shouldDirty: false,
+          shouldValidate: false,
+        }
+      );
+    }
+
     clearErrors("modules.metalBase");
   }, [
-    isMetalBaseEnabled,
     canUseMetalBase,
     getValues,
     setValue,
     clearErrors,
   ]);
 
-  // اعمال نوع پایه پیش‌فرض از API
+  // -----------------------------------------
+  // تغییر برند دوغی => پاک‌شدن ضخامت
+  // -----------------------------------------
+
+  const previousDoughyBrand = useRef<
+    string | null | undefined
+  >(undefined);
+
+  useEffect(() => {
+    const currentBrand = doughyBrandName ?? null;
+
+    if (previousDoughyBrand.current === undefined) {
+      previousDoughyBrand.current = currentBrand;
+      return;
+    }
+
+    if (previousDoughyBrand.current === currentBrand) {
+      return;
+    }
+
+    previousDoughyBrand.current = currentBrand;
+
+    if (
+      getValues("modules.metalBase.doughy.thickness") != null
+    ) {
+      setValue(
+        "modules.metalBase.doughy.thickness",
+        null,
+        {
+          shouldDirty: true,
+          shouldValidate: false,
+        }
+      );
+    }
+
+    clearErrors("modules.metalBase.doughy.thickness");
+  }, [
+    doughyBrandName,
+    getValues,
+    setValue,
+    clearErrors,
+  ]);
+
+  // -----------------------------------------
+  // مقداردهی پیش‌فرض نوع و ارتفاع پایه
+  // -----------------------------------------
+
   useEffect(() => {
     if (!isMetalBaseEnabled || !options) return;
 
@@ -88,27 +258,53 @@ const MetalBaseModule = () => {
       "modules.metalBase.baseType"
     );
 
-    if (currentBaseType != null) return;
+    if (currentBaseType == null) {
+      const defaultBaseType =
+        options.defaultBaseType ??
+        options.bases.find(
+          (item) => item.isDefault
+        )?.baseType ??
+        null;
 
-    const defaultBaseType =
-      options.defaultBaseType ??
-      options.bases.find((item) => item.isDefault)?.baseType ??
-      null;
+      if (
+        defaultBaseType &&
+        options.bases.some(
+          (item) => item.baseType === defaultBaseType
+        )
+      ) {
+        setValue(
+          "modules.metalBase.baseType",
+          defaultBaseType,
+          {
+            shouldDirty: false,
+            shouldValidate: false,
+          }
+        );
+      }
+    }
 
-    if (
-      defaultBaseType &&
-      options.bases.some(
-        (item) => item.baseType === defaultBaseType
-      )
-    ) {
-      setValue(
-        "modules.metalBase.baseType",
-        defaultBaseType,
-        {
-          shouldDirty: false,
-          shouldValidate: false,
-        }
-      );
+    const currentBaseHeight = getValues(
+      "modules.metalBase.baseHeight"
+    );
+
+    if (currentBaseHeight == null) {
+      const defaultBaseHeight =
+        options.defaultBaseHeight ??
+        options.baseHeights.find(
+          (item) => item.isDefault
+        )?.height ??
+        null;
+
+      if (defaultBaseHeight != null) {
+        setValue(
+          "modules.metalBase.baseHeight",
+          String(defaultBaseHeight),
+          {
+            shouldDirty: false,
+            shouldValidate: false,
+          }
+        );
+      }
     }
   }, [
     isMetalBaseEnabled,
@@ -117,26 +313,146 @@ const MetalBaseModule = () => {
     setValue,
   ]);
 
+  // -----------------------------------------
+  // مقدار پیش‌فرض حاشیه دوغی
+  // -----------------------------------------
+
+  useEffect(() => {
+    if (!isDoughyEnabled || !options) return;
+
+    const currentMargin = getValues(
+      "modules.metalBase.doughy.margin"
+    );
+
+    if (currentMargin != null) return;
+
+    const defaultMargin =
+      options.defaultDoughyMargin ??
+      options.doughyMargins.find(
+        (item) => item.isDefault
+      )?.margin ??
+      null;
+
+    if (
+      defaultMargin != null &&
+      options.doughyMargins.some(
+        (item) => item.margin === defaultMargin
+      )
+    ) {
+      setValue(
+        "modules.metalBase.doughy.margin",
+        String(defaultMargin),
+        {
+          shouldDirty: false,
+          shouldValidate: false,
+        }
+      );
+    }
+  }, [
+    isDoughyEnabled,
+    options,
+    getValues,
+    setValue,
+  ]);
+
+  // -----------------------------------------
+  // Render
+  // -----------------------------------------
+
   if (!canUseMetalBase) return null;
-  console.log(category.includes("Iron"));
+
   return (
     <div className="flex flex-col gap-16x">
+      {/* پایه فلزی */}
       <RField
         name="modules.metalBase.enabled"
-        label={category.includes("Iron") ? "پایه آهن؟" : "پایه استیل ؟"}
+        label={
+          category.includes("Iron")
+            ? "پایه آهن؟"
+            : "پایه استیل؟"
+        }
         Component={Checkbox}
       />
 
       {isMetalBaseEnabled && (
-        <RField
-          name="modules.metalBase.baseType"
-          label="نوع پایه فلزی"
-          Component={ComboboxById}
-          items={baseItems}
-          validate={validators.required}
-          portal
-          size="sm"
-        />
+        <div className="grid grid-cols-1 gap-16x md:grid-cols-2">
+          <RField
+            name="modules.metalBase.baseType"
+            label="نوع پایه فلزی"
+            Component={ComboboxById}
+            items={baseItems}
+            isDisabled={
+              baseItems.length === 0
+            }
+            validate={validators.required}
+            portal
+            size="sm"
+          />
+
+          <RField
+            name="modules.metalBase.baseHeight"
+            label="ارتفاع پایه"
+            Component={ComboboxById}
+            items={baseHeightItems}
+            isDisabled={
+              baseHeightItems.length === 0
+            }
+            validate={validators.required}
+            portal
+            size="sm"
+          />
+        </div>
+      )}
+
+      {/* دوغی */}
+      <RField
+        name="modules.metalBase.doughy.enabled"
+        label="به دوغی نیاز دارم"
+        Component={Checkbox}
+      />
+
+      {isDoughyEnabled && (
+        <div className="grid grid-cols-1 gap-16x md:grid-cols-2">
+          <RField
+            name="modules.metalBase.doughy.brandName"
+            label="برند دوغی"
+            Component={ComboboxById}
+            items={doughyBrandItems}
+            isDisabled={
+              doughyBrandItems.length === 0
+            }
+            validate={validators.required}
+            portal
+            size="sm"
+          />
+
+          <RField
+            name="modules.metalBase.doughy.thickness"
+            label="ضخامت دوغی"
+            Component={ComboboxById}
+            items={doughyThicknessItems}
+            isDisabled={
+              !doughyBrandName ||
+              doughyThicknessItems.length === 0
+            }
+            validate={validators.required}
+            portal
+            size="sm"
+          />
+
+          <RField
+            name="modules.metalBase.doughy.margin"
+            label="حاشیه دوغی"
+            Component={ComboboxById}
+            items={doughyMarginItems}
+            validate={validators.required}
+            isDisabled={
+              doughyMarginItems.length === 0
+            }
+            portal
+            size="sm"
+          />
+        </div>
       )}
     </div>
   );
