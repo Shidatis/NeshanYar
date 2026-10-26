@@ -13,7 +13,7 @@ import type { PricingConfigData } from "@/modules/dashboard/pricing/form/Pricing
 import PvcSummary from "../modules/pvc/PvcSummary";
 import SmdSummary from "../modules/smd/SmdSummary";
 import CrystalSummary from "../modules/crystal/CrystalSummary";
-import MetalBaseSummary from "../modules/metalBase/MetalBaseSUmmary";
+import MetalBaseSummary from "../modules/metalBase/MetalBaseSummary";
 import PaintSummary from "../modules/paint/PaintSummary";
 
 type Props = {
