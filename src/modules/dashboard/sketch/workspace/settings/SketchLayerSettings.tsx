@@ -1,10 +1,11 @@
 "use client";
 import { SketchItem } from "@/modules/dashboard/sketch/store/Sketch.types";
 import { useSketchStore } from "@/modules/dashboard/sketch/store/Sketch.store";
-import { IconEllipse, IconEllipsePill, IconPolygon, IconRectangle, IconStar, IconText, IconTriangle } from "icons";
+import { IconEllipse, IconEllipsePill, IconLinkRoundAngle, IconPolygon, IconRectangle, IconStar, IconText, IconTriangle, IconUpload } from "icons";
 import TextInput from "st/components/Form/TextInput";
 import FontSizeCombobox from "st/components/Form/Combobox/FontSizeCombobox";
 import FontFamilyCombobox from "st/components/Form/Combobox/components/FontFamilyCombobox";
+import Button from "st/components/Button";
 
 type Props = {
   item?: SketchItem;
@@ -85,9 +86,9 @@ const SketchLayerSettings = ({item}:Props) => {
                 elementIcon = <IconText width={24} height={24}/>
     }
 
-    console.log("item type",item?.type)
+
     return (
-        <div>
+        <div className="border-y border-border-subtle">
             <div className="py-12x px-16x flex flex-row items-center gap-8x bg-surface-default">
                 <div className="bg-surface-defaultWhite rounded-8r border border-border-subtle px-12x w-fit h-[44px] flex items-center justify-center text-font-default">
                     {elementIcon}
@@ -154,9 +155,15 @@ const SketchLayerSettings = ({item}:Props) => {
                                 setTextPreview(null);
                             }}
                         />
-                    </div>
+                        <Button variant="outlined" size="lg" iconLeft={<IconUpload />} className="col-span-2">بارگذاری فونت دلخواه</Button>
+                        <div className="flex flex-col gap-8x col-span-2">
+                            <Button size="lg" iconLeft={<IconLinkRoundAngle width={24} height={24} viewBox="0 0 24 24"/>}>تبدیل به منحنی</Button>
+                            <p className="caption-sm text-font-neutral">
+                                بعد از تبدیل، فونت و ویرایش متن در دسترس نیست.
+                            </p>
+                        </div>
+                    </div>   
                 }
-                
             </div>
         </div>
     );

@@ -37,7 +37,7 @@ export default function FontFamilyCombobox({
   };
 
   const handlePreview = (option: ComboOption | null) => {
-    console.log("PREVIEW:", option?.id);
+
     onPreview?.(
       option ? String(option.id) : null
     );

@@ -243,12 +243,12 @@ const Opportunities = () => {
 
       <AddSaleChanceTutorialModal ref={tutorialRef} />
       <ImportSaleChancesModal ref={importRef} />
-      <SalesOpportunitiesTourModal
+      {/* <SalesOpportunitiesTourModal
         ref={tourRef}
         onFinish={() => {
           markDone(PIPELINE_TOUR_KEY);
         }}
-      />
+      /> */}
 
       <AddSaleChanceModal ref={formRef} />
     </>

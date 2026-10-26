@@ -1,14 +1,12 @@
-
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef } from "react";
 import { useOverlayTriggerState } from "react-stately";
-import { useOverlayTrigger, type Key } from "react-aria";
+import { useOverlayTrigger, Key } from "react-aria";
 import { Input, ColorSwatch } from "react-aria-components";
-
 import ListBoxPopup from "./ListBoxPopup";
 import FieldFrame from "../FieldFrame";
-import type { DefaultFieldProps } from "st/types/elementTypes";
+import { DefaultFieldProps } from "st/types/elementTypes";
 import { cn } from "st/utils/utils";
 import { IconAltArrowDown } from "icons";
 
@@ -38,24 +36,19 @@ interface IComboBoxProps extends DefaultFieldProps {
   onOpen?: () => void;
   isLoading?: boolean;
   isError?: boolean;
-  starColor?:
-    | "primary"
-    | "accent"
-    | "error"
-    | "warning"
-    | "info"
-    | "success";
+  starColor?: "primary" | "accent" | "error" | "warning" | "info" | "success";
   hasPagination?: boolean;
   onScrollFetch?: VoidFunction;
   onSearch?: (search: string) => void;
   needFetchMore?: boolean;
   portal?: boolean;
   emptyAction?: ComboEmptyAction;
-  onPreview?: (item: ComboOption | null) => void;
+  onPreview?: (option: ComboOption | null) => void;
   allowCustomValue?: boolean;
-  parseCustomValue?: (value: string) => ComboOption | null;
+  parseCustomValue?: (input: string) => ComboOption | null;
   colorOnly?: boolean;
   labelClassName?: string;
+  Left?: React.ReactNode;
 }
 
 export default function Combobox({
@@ -66,7 +59,6 @@ export default function Combobox({
   isDisabled,
   label,
   Right,
-  Left,
   state = isDisabled ? "disabled" : "default",
   size,
   description,
@@ -84,6 +76,7 @@ export default function Combobox({
   onSearch,
   needFetchMore,
   portal,
+  Left,
   emptyAction,
   onPreview,
   allowCustomValue = false,
@@ -91,37 +84,19 @@ export default function Combobox({
   colorOnly = false,
   labelClassName,
 }: IComboBoxProps) {
-  const [search, setSearch] = useState("");
-  const [draft, setDraft] = useState(value?.label ?? "");
+  const [search, setSearch] = React.useState("");
+  const [draft, setDraft] = React.useState(value?.label ?? "");
 
-  const triggerRef = useRef<HTMLDivElement>(null);
-  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const disabled = state === "disabled" || isDisabled;
-
-  // Keep custom input synchronized, including after Clear.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDraft(value?.label ?? "");
-    }, 0);
-
+  // Sync typed value with external changes, including Clear and Reset.
+  React.useEffect(() => {
+    const timer = setTimeout(() => setDraft(value?.label ?? ""), 0);
     return () => clearTimeout(timer);
   }, [value?.id, value?.label]);
+  const triggerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    return () => {
-      if (searchTimerRef.current !== null) {
-        clearTimeout(searchTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleChangeSearch = (text: string) => {
-    if (hasPagination) {
-      onSearch?.(text);
-    }
-
-    setSearch(text);
+  const handleChangeSearch = (search: string) => {
+    if (hasPagination) onSearch?.(search);
+    setSearch(search);
   };
 
   const ComboState = useOverlayTriggerState({
@@ -129,69 +104,48 @@ export default function Combobox({
       if (!isOpen) {
         onPreview?.(null);
         setDraft(value?.label ?? "");
-
-        if (searchTimerRef.current !== null) {
-          clearTimeout(searchTimerRef.current);
-        }
-
-        searchTimerRef.current = setTimeout(() => {
-          handleChangeSearch("");
-          searchTimerRef.current = null;
-        }, 150);
-      } else {
-        if (searchTimerRef.current !== null) {
-          clearTimeout(searchTimerRef.current);
-          searchTimerRef.current = null;
-        }
-
-        onOpen?.();
+        setTimeout(() => handleChangeSearch(""), 150);
       }
+      if (isOpen) onOpen?.();
     },
   });
 
   const { overlayProps } = useOverlayTrigger(
     { type: "listbox" },
     ComboState,
-    triggerRef
+    triggerRef,
   );
+
+  const filtered = hasPagination
+  ? items
+  : items.filter((i) => i.label.toLowerCase().includes(search.toLowerCase()));
+  
+  const disabled = state === "disabled" || isDisabled;
 
   const commitDraft = () => {
     const option = parseCustomValue?.(draft.trim()) ?? null;
-
     if (!option) {
       setDraft(value?.label ?? "");
       onPreview?.(null);
       return;
     }
-
+    onPreview?.(null);
     onChange(option);
     setDraft(option.label);
-    onPreview?.(null);
     ComboState.close();
   };
 
   const handleDraftChange = (text: string) => {
     setDraft(text);
-
-    const option = parseCustomValue?.(text) ?? null;
-    onPreview?.(option);
+    onPreview?.(parseCustomValue?.(text) ?? null);
   };
 
-  const handleClear = () => {
+  const clearValue = () => {
     onPreview?.(null);
     setDraft("");
     onChange(null);
-
-    if (ComboState.isOpen) {
-      ComboState.close();
-    }
+    if (ComboState.isOpen) ComboState.close();
   };
-
-  const filtered = hasPagination
-    ? items
-    : items.filter((item) =>
-        item.label.toLowerCase().includes(search.toLowerCase())
-      );
 
   return (
     <div className={cn("w-full", className)}>
@@ -200,92 +154,69 @@ export default function Combobox({
         labelClassName={labelClassName}
         Right={Right}
         Left={
-          <div className="flex items-center gap-2x">
+          <>
             {Left}
-
-            {!disabled && (
-              <button
-                type="button"
-                tabIndex={-1}
-                className={cn(
-                  "animate-in cursor-pointer duration-150",
-                  ComboState.isOpen ? "rotate-180" : ""
-                )}
-                aria-label="باز کردن لیست"
-              >
-                <IconAltArrowDown />
-              </button>
+            {!isDisabled && <button
+            type="button"
+            tabIndex={-1}
+            className={cn(
+              "animate-in cursor-pointer duration-150",
+              ComboState.isOpen ? "rotate-180" : "",
             )}
-          </div>
+            aria-label="combobox chervon"
+          >
+            <IconAltArrowDown />
+          </button>}
+          </>
         }
         state={state}
         size={size}
-        groupOnClick={() => {
-          if (!disabled) {
-            ComboState.toggle();
-          }
-        }}
+        groupOnClick={() => !disabled && ComboState.toggle()}
         description={description}
         errorMessage={errorMessage}
         ref={triggerRef}
         hasSub={hasSub}
         hasStar={hasStar}
-        onLabelClick={(event) => {
-          event.preventDefault();
-
-          if (!disabled) {
-            ComboState.toggle();
-          }
+        // starColor={starColor}
+        onLabelClick={(e) => {
+          e.preventDefault();
+          if (!disabled) ComboState.toggle();
         }}
-        clearValue={handleClear}
-        hasClear={!disabled && hasClear && value?.id != null}
+        clearValue={clearValue}
+        hasClear={hasClear && value?.id != null}
       >
         <div className="gap-2x flex h-full w-full items-center select-none">
-          {colorOnly && value?.color && (
+          {colorOnly && typeof value?.color === "string" && (
             <ColorSwatch
-              color={value.color as string}
+              color={value.color}
               className="h-24x w-full shrink-0 rounded-4r border border-border-subtle"
             />
           )}
-
           {!colorOnly && (
             <Input
               placeholder={placeholder}
               readOnly={!allowCustomValue}
               inputMode={allowCustomValue ? "decimal" : undefined}
-              value={
-                allowCustomValue
-                  ? draft
-                  : value?.label ?? ""
-              }
+              value={allowCustomValue ? draft : (value?.label ?? "")}
               onChange={(event) => {
-                if (allowCustomValue) {
-                  handleDraftChange(event.target.value);
-                }
+                if (allowCustomValue) handleDraftChange(event.target.value);
               }}
               onFocus={() => {
-                if (allowCustomValue && !disabled) {
-                  ComboState.open();
-                }
+                if (allowCustomValue && !disabled) ComboState.open();
               }}
               onClick={(event) => {
-                if (allowCustomValue) {
-                  event.stopPropagation();
-                }
+                if (allowCustomValue) event.stopPropagation();
               }}
               onKeyDown={(event) => {
                 if (!allowCustomValue) return;
-
                 if (event.key === "Enter") {
                   event.preventDefault();
                   event.stopPropagation();
                   commitDraft();
                 }
-
                 if (event.key === "Escape") {
                   event.preventDefault();
                   event.stopPropagation();
-
                   setDraft(value?.label ?? "");
                   onPreview?.(null);
                   ComboState.close();
@@ -320,10 +251,7 @@ export default function Combobox({
         emptyAction={emptyAction}
         onEmptyAction={() => {
           emptyAction?.onAction(search);
-
-          if (emptyAction?.closeOnAction !== false) {
-            ComboState.close();
-          }
+          if (emptyAction?.closeOnAction !== false) ComboState.close();
         }}
         onPreview={onPreview}
         colorOnly={colorOnly}

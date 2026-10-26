@@ -35,9 +35,9 @@ const SketchSettings = () => {
     return (
         <aside
             dir="rtl"
-            className="flex flex-col h-full min-h-0 w-[328px]  bg-surface-defaultWhite border-l border-border-subtle"
+            className="flex h-full min-h-0 w-[328px] shrink-0 flex-col overflow-hidden bg-surface-defaultWhite border-l border-border-subtle"
         >
-            <div className="flex flex-row items-center justify-between p-16x gap-16x bg-surface-inverse border-b">
+            <div className="flex shrink-0 flex-row items-center justify-between gap-16x border-b bg-surface-inverse p-16x">
                 <h6 className="heading-b6 text-font-inverse">تنظیمات</h6>
                 <Button 
                     color="ghost" 
@@ -48,13 +48,15 @@ const SketchSettings = () => {
                     onPress={resetSelectedItem}
                     />
             </div>
-            <RTabs
-                items={tabs}
-                defaultValue={"design"}
-                ariaLabel="تنظیمات"
-                variant="filled"
-                tabListClassName="grid grid-cols-2 p-8x gap-8x border border-border-subtle"
-            />
+            <div className="overflow-y-auto scrollbar-none">
+                <RTabs
+                    items={tabs}
+                    defaultValue={"design"}
+                    ariaLabel="تنظیمات"
+                    variant="filled"
+                    tabListClassName="grid grid-cols-2 p-8x gap-8x border border-border-subtle"
+                />
+            </div>
         </aside>
     );
 }

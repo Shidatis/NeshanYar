@@ -24,7 +24,7 @@ export type SketchTool =
 export type Stroke = {
   color: string;
   width: number;
-  type: "miter" | "round" | "bevel";
+  type: "mitre" | "round" | "bevel";
   position: "inside" | "outside" | "center";
 }
 

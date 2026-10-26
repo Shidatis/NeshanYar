@@ -22,8 +22,8 @@ export const createSketchText = (
     stroke: {
       color: "#111",
       width: 0.1,
-      type: "miter",
-      position: "center",
+      type: "mitre",
+      position: "outside",
     },
   };
 };

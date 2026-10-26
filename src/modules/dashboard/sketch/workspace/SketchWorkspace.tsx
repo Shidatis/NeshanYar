@@ -7,7 +7,7 @@ const SketchWorkspace = () => {
   return (
     <section
       dir="rtl"
-      className="flex min-h-screen min-w-0 flex-1 overflow-hidden"
+      className="flex h-full min-h-0 min-w-0 flex-1 overflow-hidden"
     >
       {/* پنل تنظیمات - سمت راست */}
       {/* <aside className="flex w-[290px] shrink-0 flex-col"> */}

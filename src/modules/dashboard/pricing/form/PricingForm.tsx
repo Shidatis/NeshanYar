@@ -161,18 +161,15 @@ const PricingForm = () => {
       console.error("تنظیمات قیمت‌گذاری دریافت نشده است.");
       return;
     }
-    // console.log("Values:", values);
     const payload = buildPricingPayload(
       values,
       currentConfig
     );
 
-    // console.log("Pricing Payload:", payload);
     
     createPricing(payload);
   };
   
-  // console.log("Pricing:", pricingResult);
   // -----------------------------------------
   // Render
   // -----------------------------------------

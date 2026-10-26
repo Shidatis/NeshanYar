@@ -118,7 +118,7 @@ const MetalBaseModule = () => {
   ]);
 
   if (!canUseMetalBase) return null;
-  console.log(category.includes("Iron"));
+
   return (
     <div className="flex flex-col gap-16x">
       <RField

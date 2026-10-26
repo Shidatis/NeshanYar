@@ -7,6 +7,8 @@ import Combobox, {
 } from "st/components/Form/Combobox/Combobox";
 import type {Stroke} from "@/modules/dashboard/sketch/store/Sketch.types";
 import { useSketchStore } from "@/modules/dashboard/sketch/store/Sketch.store";
+import Button from "st/components/Button";
+import { IconLinkRoundAngle, IconPills2, IconPulse } from "icons";
 
 const colorOptions: ComboOption[] = COLORS.map((hex) => ({
   id: hex,
@@ -30,7 +32,7 @@ const SketchAppearanceSettings = () => {
       stroke:{
         color:"none",
         width:0,
-        type: "miter",
+        type: "mitre",
         position : "center",
         ...current.stroke,
         ...changes,
@@ -53,7 +55,7 @@ const SketchAppearanceSettings = () => {
         stroke: {
           color,
           width: current.stroke?.width ?? 1,
-          type: current.stroke?.type ?? "miter",
+          type: current.stroke?.type ?? "mitre",
           position: current.stroke?.position ?? "center",
         },
       };
@@ -65,7 +67,10 @@ const SketchAppearanceSettings = () => {
   }))
 
   return (
-    <div className="flex flex-col gap-16x p-16x">
+    <div className="flex flex-col gap-16x p-16x ">
+      <h6 className="heading-6 text-font-default">
+        رنگ و ظاهر
+      </h6>
       <div className="grid grid-cols-2 gap-16x">
         {/* رنگ داخلی */}
       <Combobox
@@ -83,13 +88,13 @@ const SketchAppearanceSettings = () => {
         }
         onChange={(option) => {
           if (!option) {
-            updateAppearance("fill", "none");
+            updateAppearance("fill", "#fff");
             return;
           }
-
+          
           updateAppearance("fill", String(option.id));
         }}
-      />
+        />
 
       {/* رنگ حاشیه */}
       {selectedItem?.stroke?.width > 0 && <Combobox
@@ -110,20 +115,21 @@ const SketchAppearanceSettings = () => {
             updateStroke(
               {
                  color: width > 0 ? "#111" : "none",
-             });
-            return;
-          }
-
-          updateStroke({
-            color:String(option.id),
-            width: Math.max(selectedItem?.stroke?.width ?? 0,1),
-          });
-        }}
-      />}
+                });
+                return;
+              }
+              
+              updateStroke({
+                color:String(option.id),
+                width: Math.max(selectedItem?.stroke?.width ?? 0,1),
+              });
+            }}
+            />}
       {/* عرض حاشیه*/}
       <Combobox
         label="ضخامت حاشیه"
         items={strokeSizeOptions}
+        labelClassName="text-font-neutral"
         // hasClear={true}
         
         // isDisabled={!selectedItem}
@@ -146,10 +152,11 @@ const SketchAppearanceSettings = () => {
           }
           updateStroke({ width,color });
         }}
-      />
+        />
       {/* موقعیت حاشیه*/}
      { selectedItem?.stroke?.width > 0 && <Combobox
         label="موقعیت حاشیه"
+        labelClassName="text-font-neutral"
         items={STROKE_POSITIONS}
         // hasClear={false}
         // isDisabled={!selectedItem}
@@ -161,40 +168,56 @@ const SketchAppearanceSettings = () => {
         }
         onChange={(option) => {
           if (!option) {
-            updateStroke({ position: "center" });
+            updateStroke({ position: "outside" });
             return;
           }
 
           const position = option.id;
-
+          
           updateStroke({ position: String(position) as Stroke["position"] });
         }}
-      />}
-      {/* مدل حاشیه*/}
-      {(selectedItem?.type !== "circle" && selectedItem?.type !== "ellipse" && selectedItem?.stroke?.width > 0) && <Combobox
-        label="مدل گوشه حاشیه"
-        items={STROKE_TYPES}
-        // hasClear={false}
-        // isDisabled={!selectedItem}
-        value={
-          STROKE_TYPES.find(
-            (option) =>
-              option.id === (selectedItem?.stroke?.type)
-          ) ?? null
-        }
-        onChange={(option) => {
-          if (!option) {
-            updateStroke({ type: "miter" });
-            return;
-          }
+        />}
+        <div className="flex flex-col gap-8x col-span-2">
+          {/* مدل حاشیه*/}
+          {(selectedItem?.type !== "circle" && selectedItem?.type !== "ellipse" && selectedItem?.stroke?.width > 0) && <Combobox
+            label="گوشه حاشیه"
+            labelClassName="text-font-neutral"
+            items={STROKE_TYPES}
+            // hasClear={false}
+            // isDisabled={!selectedItem}
+            value={
+              STROKE_TYPES.find(
+                (option) =>
+                  option.id === (selectedItem?.stroke?.type)
+              ) ?? null
+            }
+            onChange={(option) => {
+              if (!option) {
+                updateStroke({ type: "mitre" });
+                return;
+              }
 
-          const type = option.id;
+              const type = option.id;
 
-          updateStroke({ type: String(type) as Stroke["type"] });
-        }}
-      />}
+              updateStroke({ type: String(type) as Stroke["type"] });
+            }}
+          />}
+          <Button variant="outlined" size="lg" iconLeft={<IconPulse />}>تبدیل حاشیه به شکل</Button>
+        </div>
       </div>
-
+      
+      <div className="flex flex-col gap-8x">
+        <Button size="lg" iconLeft={<IconLinkRoundAngle width={24} height={24} viewBox="0 0 24 24"/>}>جوش دادن</Button>
+        <p className="caption-sm text-font-neutral">
+        شکل‌های انتخاب‌شده را به یک منحنی و شکل واحد تبدیل می‌کند.
+        </p>
+      </div>
+      <div className="flex flex-col gap-8x">
+        <Button size="lg" iconLeft={<IconPills2/>}>جدا کردن اجزا</Button>
+        <p className="caption-sm text-font-neutral">
+        قبل از جدا کردن حروف، قسمت‌های بدنهٔ حروفی که روی هم افتاده‌اند به هم متصل می‌شوند؛ اما نقطه‌ها جدا باقی می‌مانند.
+        </p>
+      </div>
     </div>
   );
 };

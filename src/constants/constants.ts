@@ -57,9 +57,9 @@ export const COLORS = [
   "#98a2aa",
   "#efeff1",
   "#e3ded8",
-
+  "#fff",
   "#151714",
-
+  "#111",
   "#b2000c",
   "#207f33",
   "#3d56a0",
