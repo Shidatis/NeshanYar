@@ -47,7 +47,7 @@ const PricingHelpCard = () => (
 
 const Pricing = () => {
   return (
-    <section className="py-40x">
+    <section id="pricing" className="py-40x scroll-mt-24">
       <div className="home-section-x gap-40x xl:gap-96x flex flex-col items-center justify-center lg:flex-row lg:items-stretch">
         <div className="gap-40x flex max-w-sm flex-col md:shrink-0">
           <h6 className="text-font-brand heading-b6">تعرفه‌ها و اشتراک</h6>
