@@ -12,7 +12,7 @@ const PublicLayout = ({
   children: React.ReactNode;
 }>) => {
   return (
-    <div className="flex min-h-svh flex-col [--navbar-height:76px] lg:[--navbar-height:104px]">
+    <div className="flex min-h-svh flex-col [--navbar-height:74px] lg:[--navbar-height:104px] lg:[--navbar-height-scrolled:72px]">
       <script dangerouslySetInnerHTML={{ __html: FORCE_LIGHT_SCRIPT }} />
       <ForceLightTheme />
       <Navbar />

@@ -95,7 +95,7 @@ const Navbar = () => {
       >
         <span
           aria-hidden
-          className="bg-surface-defaultWhite border-border-subtle -top-24x lg:group-data-scrolled/nav:bg-surface-defaultWhite/90 lg:group-data-scrolled/nav:-translate-y-36x absolute inset-x-0 bottom-0 -z-10 border-b transition-[translate,background-color] duration-300 ease-out  motion-reduce:transition-none"
+          className="bg-surface-defaultWhite border-border-subtle -top-24x lg:group-data-scrolled/nav:bg-surface-defaultWhite/90 lg:group-data-scrolled/nav:-translate-y-32x absolute inset-x-0 bottom-0 -z-10 border-b transition-[translate,background-color] duration-300 ease-out  motion-reduce:transition-none"
         >
           {/* Fade-in shadow (opacity instead of animating box-shadow) */}
           <span className="absolute inset-0 opacity-0 shadow-sm transition-opacity duration-300 ease-out motion-reduce:transition-none lg:group-data-scrolled/nav:opacity-100" />
@@ -109,13 +109,13 @@ const Navbar = () => {
         </div>
 
         {/* Desktop */}
-        <div className="content-container pt-32x pb-16x gap-24x pointer-events-auto hidden items-center justify-between transition-transform duration-300 ease-out motion-reduce:transition-none lg:flex lg:group-data-scrolled/nav:-translate-y-[26px]">
-          <span className="heading-b4 text-font-default origin-right transition-transform duration-300 ease-out motion-reduce:transition-none lg:group-data-scrolled/nav:scale-85">
+        <div className="content-container pt-32x pb-16x gap-24x pointer-events-auto hidden items-center justify-between transition-transform duration-300 ease-out motion-reduce:transition-none lg:flex lg:group-data-scrolled/nav:-translate-y-24x">
+          <span className="heading-b4 text-font-default">
             تابلویار
           </span>
           <div
             ref={navRef}
-            className="bg-surface-default p-8x gap-8x relative flex max-w-[550px] flex-1 items-center justify-between rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none lg:group-data-scrolled/nav:scale-92"
+            className="bg-surface-default p-8x gap-8x relative flex max-w-[550px] flex-1 items-center justify-between rounded-full"
             onPointerLeave={() => setHoveredPath(null)}
           >
             <span
@@ -175,7 +175,7 @@ const Navbar = () => {
               );
             })}
           </div>
-          <div className="gap-8x flex origin-left items-center justify-end transition-transform duration-300 ease-out motion-reduce:transition-none lg:group-data-scrolled/nav:scale-92">
+          <div className="gap-8x flex items-center justify-end">
             <Link href="/dashboard">
               <Button variant="outlined" shape="rounded">
                 ورود به پلتفرم

@@ -1644,7 +1644,13 @@ h3 {
 }
 
 @utility home-screen {
-  min-height: calc(100svh - var(--navbar-height));
+  @variant lg {
+    min-height: calc(100svh - var(--navbar-height-scrolled, var(--navbar-height)));
+
+    &:first-child {
+      min-height: calc(100svh - var(--navbar-height));
+    }
+  }
 }
 
 /* ==============

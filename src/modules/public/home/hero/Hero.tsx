@@ -138,7 +138,7 @@ function HeroCopy() {
           </p>
           <span
             aria-hidden
-            className="bg-primary-700 absolute bottom-0 left-0 h-[6px] w-[min(100%,142px)] [clip-path:polygon(2%_0,100%_50%,2%_100%,0_75%,0_25%)]"
+            className="bg-accent-500 absolute bottom-0 left-0 h-[6px] w-[min(100%,142px)] [clip-path:polygon(2%_0,100%_50%,2%_100%,0_75%,0_25%)]"
           />
         </div>
       </div>
