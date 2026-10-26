@@ -6,6 +6,13 @@ export type MetalBasePayload = {
   baseHeight: number;
 };
 
+export type DoughyPayload = {
+  enabled: boolean;
+  brandName: string | null;
+  thickness: string | null;
+  margin: string | null;
+};
+
 export const buildMetalBasePayload = (
   values: PricingFormValues
 ): MetalBasePayload | null => {
@@ -24,5 +31,19 @@ export const buildMetalBasePayload = (
   return {
     baseType: metalBase.baseType,
     baseHeight: Number(metalBase.baseHeight),
+  };
+};
+
+
+export const buildDoughyPayload = (
+  values: PricingFormValues
+): DoughyPayload => {
+  const metalBase = values.modules.metalBase;
+
+  return {
+    enabled: metalBase.doughy.enabled,
+    brandName: metalBase.doughy.brandName,
+    thickness: metalBase.doughy.thickness,
+    margin: metalBase.doughy.margin,
   };
 };

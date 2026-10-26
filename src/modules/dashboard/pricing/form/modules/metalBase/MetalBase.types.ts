@@ -20,11 +20,21 @@ export type DoughyMarginOption = {
   isDefault: boolean;
 };
 
+
 export type MetalBaseOptionsDto = {
-  bases: MetalBaseOption[];
+  bases: {
+    baseType: string;
+    unitPrice: number;
+    isDefault: boolean;
+  }[];
+
   defaultBaseType: string | null;
 
-  baseHeights: MetalBaseHeightOption[];
+  baseHeights: {
+    height: number;
+    isDefault: boolean;
+  }[];
+
   defaultBaseHeight: number | null;
 
   hasAssembly: boolean;
@@ -33,11 +43,17 @@ export type MetalBaseOptionsDto = {
   doughyUnitPrice: number;
   doughyLaborUnitPrice: number;
 
-  doughySheets: DoughySheetOption[];
+  doughyBrandNames: string[];
+  doughyMaterialThicknesses: number[];
 
-  doughyMargins: DoughyMarginOption[];
+  doughyMargins: {
+    margin: number;
+    isDefault: boolean;
+  }[];
+
   defaultDoughyMargin: number | null;
 };
+
 
 export type MetalBaseOptionsResponse = {
   data: MetalBaseOptionsDto;
@@ -48,4 +64,10 @@ export type MetalBaseFormValues = {
   enabled: boolean;
   baseType: string | null;
   baseHeight: string | null;
+  doughy:{
+    enabled: boolean;
+    brandName: string | null;
+    thickness: string | null;
+    margin: string | null;
+  }
 };
