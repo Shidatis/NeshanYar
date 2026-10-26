@@ -6,7 +6,7 @@
   },
   "next": {
     "modifyConfig": false,
-    "mirror": false
+    "mirror": true
   },
   "disks": []
 }

@@ -10,69 +10,9 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { IconHamburgerMenu } from "icons";
 import Button from "st/components/Button";
-import { tv } from "tailwind-variants";
-
-const navItemLink = tv({
-  base: [
-    "body-base px-16x py-8x rounded-32r relative z-10 inline-flex items-center justify-center border border-transparent",
-    "transform-gpu transition-[color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-    "hover:text-font-brand hover:-translate-y-px",
-    "motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-    "active:scale-[0.98] active:duration-150 motion-reduce:active:scale-100",
-  ],
-  variants: {
-    isActive: {
-      true: "text-font-brand",
-      false: "text-font-default",
-    },
-    isDisabled: {
-      true: "text-neutral-300 pointer-events-none cursor-not-allowed",
-      false: "",
-    },
-  },
-  compoundVariants: [
-    {
-      isDisabled: true,
-      className: ["hover:text-neutral-300 hover:translate-y-0"],
-    },
-  ],
-});
-
-export const SidebarItems: {
-  label: string;
-  path: string;
-  disabled?: boolean;
-}[] = [
-  {
-    label: "خانه",
-    path: "/",
-  },
-  {
-    label: "امکانات تابلویار",
-    path: "/features",
-  },
-  {
-    label: "راه‌کار‌های ما",
-    path: "/solutions",
-  },
-  {
-    label: "درباره ما",
-    path: "/about",
-  },
-  {
-    label: "تماس با ما",
-    path: "/contact",
-  },
-];
-
-function isNavItemActive(pathname: string, path: string) {
-  if (path === "/") {
-    return pathname === "/";
-  }
-  return pathname === path || pathname.startsWith(`${path}/`);
-}
+import HambugerMenu from "./HambugerMenu";
+import { isNavItemActive, navItemLink, SidebarItems } from "./navItems";
 
 const Navbar = () => {
   const pathname = usePathname();
@@ -155,36 +95,27 @@ const Navbar = () => {
       >
         <span
           aria-hidden
-          className="bg-surface-defaultWhite border-border-subtle -top-24x group-data-scrolled/nav:bg-surface-defaultWhite/90 group-data-scrolled/nav:-translate-y-[20px] lg:group-data-scrolled/nav:-translate-y-36x absolute inset-x-0 bottom-0 -z-10 border-b transition-[translate,background-color] duration-300  ease-out motion-reduce:transition-none"
+          className="bg-surface-defaultWhite border-border-subtle -top-24x lg:group-data-scrolled/nav:bg-surface-defaultWhite/90 lg:group-data-scrolled/nav:-translate-y-36x absolute inset-x-0 bottom-0 -z-10 border-b transition-[translate,background-color] duration-300 ease-out  motion-reduce:transition-none"
         >
           {/* Fade-in shadow (opacity instead of animating box-shadow) */}
-          <span className="absolute inset-0 opacity-0 shadow-sm transition-opacity duration-300 ease-out group-data-scrolled/nav:opacity-100 motion-reduce:transition-none" />
+          <span className="absolute inset-0 opacity-0 shadow-sm transition-opacity duration-300 ease-out motion-reduce:transition-none lg:group-data-scrolled/nav:opacity-100" />
         </span>
         {/* Mobile */}
-        <div className="content-container py-16x gap-24x group-data-scrolled/nav:-translate-y-[10px] pointer-events-auto flex items-center justify-end transition-transform duration-300 ease-out motion-reduce:transition-none lg:hidden">
-          <Button
-            variant="outlined"
-            color="ghost"
-            shape="rounded"
-            size="md"
-            iconOnly
-            iconLeft={<IconHamburgerMenu width={24} height={24} />}
-            className="bg-surface-default p-8x size-[42px] border-0!"
-            aria-label="منو"
-          />
-          <span className="heading-b4 text-font-default flex-1 origin-right text-right transition-transform duration-300 ease-out group-data-scrolled/nav:scale-85 motion-reduce:transition-none">
+        <div className="content-container py-16x gap-24x pointer-events-auto flex items-center justify-between  transition-transform duration-300 ease-out motion-reduce:transition-none lg:hidden">
+          <span className="heading-b4 text-font-default flex-1 origin-right text-right transition-transform duration-300 ease-out motion-reduce:transition-none">
             تابلویار
           </span>
+          <HambugerMenu />
         </div>
 
         {/* Desktop */}
-        <div className="content-container pt-32x pb-16x gap-24x group-data-scrolled/nav:-translate-y-[26px] pointer-events-auto hidden items-center justify-between transition-transform duration-300 ease-out motion-reduce:transition-none lg:flex">
-          <span className="heading-b4 text-font-default origin-right transition-transform duration-300 ease-out group-data-scrolled/nav:scale-85 motion-reduce:transition-none">
+        <div className="content-container pt-32x pb-16x gap-24x pointer-events-auto hidden items-center justify-between transition-transform duration-300 ease-out motion-reduce:transition-none lg:flex lg:group-data-scrolled/nav:-translate-y-[26px]">
+          <span className="heading-b4 text-font-default origin-right transition-transform duration-300 ease-out motion-reduce:transition-none lg:group-data-scrolled/nav:scale-85">
             تابلویار
           </span>
           <div
             ref={navRef}
-            className="bg-surface-default p-8x gap-8x relative flex max-w-[550px] flex-1 items-center justify-between rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none group-data-scrolled/nav:scale-92"
+            className="bg-surface-default p-8x gap-8x relative flex max-w-[550px] flex-1 items-center justify-between rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none lg:group-data-scrolled/nav:scale-92"
             onPointerLeave={() => setHoveredPath(null)}
           >
             <span
@@ -244,13 +175,15 @@ const Navbar = () => {
               );
             })}
           </div>
-          <div className="gap-8x flex origin-left items-center justify-end transition-transform duration-300 ease-out motion-reduce:transition-none group-data-scrolled/nav:scale-92">
+          <div className="gap-8x flex origin-left items-center justify-end transition-transform duration-300 ease-out motion-reduce:transition-none lg:group-data-scrolled/nav:scale-92">
             <Link href="/dashboard">
               <Button variant="outlined" shape="rounded">
                 ورود به پلتفرم
               </Button>
             </Link>
-            <Button shape="rounded">خرید اشتراک</Button>
+            <Link href="/#pricing">
+              <Button shape="rounded">خرید اشتراک</Button>
+            </Link>
           </div>
         </div>
       </div>
