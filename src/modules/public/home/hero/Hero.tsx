@@ -116,7 +116,7 @@ function HeroCopy() {
   const { push } = useRouter();
 
   return (
-    <div className="gap-32x py-32x px-24x sm:max-lg:py-16x lg:px-64x flex w-full flex-col items-start justify-center text-right xl:ps-[200px]">
+    <div className="home-section-x gap-32x py-32x sm:max-lg:py-16x flex flex-col items-start justify-center text-right xl:ps-[200px]">
       <span className="hero-wipe body-md text-font-inverse px-24x py-8x rounded-full">
         ویژه تابلوسازان؛ از کارگاه تا رشد کسب‌وکار
       </span>
@@ -206,7 +206,7 @@ function HeroCopy() {
 
 const Hero = () => {
   return (
-    <section className="from-surface-defaultWhite via-primary-50 to-surface-defaultWhite relative flex min-h-[calc(100svh-var(--navbar-height))] flex-col justify-center overflow-hidden bg-linear-to-b via-50% sm:max-lg:min-h-0">
+    <section className="home-screen from-surface-defaultWhite via-primary-50 to-surface-defaultWhite relative flex flex-col justify-center overflow-hidden bg-linear-to-b via-50% sm:max-lg:min-h-0">
       <div className="lg:gap-24x flex min-h-0 flex-1 flex-col-reverse lg:flex-row lg:items-center">
         <div className="z-1 w-full flex-1">
           <HeroCopy />

@@ -138,7 +138,7 @@ function StepPair({ start, end }: { start: Step; end: Step }) {
 const JourneySteps = () => {
   return (
     <section className="bg-surface-brandSubtle w-full">
-      <div className="content-container py-24x">
+      <div className="home-section-x py-24x">
         <div className="gap-16x flex flex-col md:hidden">
           <StepPair start={STEPS[0]} end={STEPS[1]} />
           <StepPair start={STEPS[2]} end={STEPS[3]} />

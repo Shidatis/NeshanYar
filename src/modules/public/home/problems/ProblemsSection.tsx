@@ -2,7 +2,6 @@ import Image from "next/image";
 import { IconArrowLeft, IconExpressionlessCircle } from "icons";
 import Button from "st/components/Button";
 import { CARD_SURFACE, CARD_SURFACE_OVERLAY } from "../cardSurface";
-import type { SvgIcon } from "st/icons/icon.types";
 
 const PROBLEM_IMAGES = {
   first: "/images/public/problem/problem-section2.webp",
@@ -66,14 +65,14 @@ function ProblemCard({ number, tag, title, description }: ProblemCardData) {
 
 function ProblemImage({ src }: { src: string }) {
   return (
-    <div className="rounded-16r bg-surface-default relative min-h-[250px] shrink overflow-hidden">
+    <div className="rounded-16r bg-surface-default group relative min-h-[250px] shrink overflow-hidden">
       <Image
         src={src}
         alt=""
         fill
         quality={90}
         sizes="(min-width: 768px) 600px, (min-width: 652px) 92vw, 600px"
-        className="object-cover"
+        className="object-cover transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
       />
     </div>
   );
@@ -83,8 +82,8 @@ const ProblemsSection = () => {
   const [card1, card2, card3, card4] = CARDS;
 
   return (
-    <section className="bg-surface-defaultWhite px-16x py-40x md:px-24x lg:px-32x xl:px-96x lg:py-64x flex min-h-[calc(100svh-var(--navbar-height))] w-full flex-col justify-center bg-[linear-gradient(135deg,var(--color-surface-brandMuted),transparent_35%),linear-gradient(315deg,var(--color-surface-brandMuted),transparent_35%)] sm:max-lg:min-h-0">
-      <div className="gap-40x lg:gap-24x xl:gap-40x flex flex-col lg:flex-row lg:items-start">
+    <section className="home-screen bg-surface-defaultWhite py-40x lg:py-64x flex flex-col justify-center bg-[linear-gradient(135deg,var(--color-surface-brandMuted),transparent_35%),linear-gradient(315deg,var(--color-surface-brandMuted),transparent_35%)] sm:max-lg:min-h-0">
+      <div className="home-section-x gap-40x lg:gap-24x xl:gap-40x flex flex-col lg:flex-row lg:items-start">
         <div className="gap-24x flex flex-col md:max-lg:flex-row md:max-lg:items-start lg:w-[260px] lg:shrink-0 xl:w-[320px]">
           <div className="gap-16x flex flex-col text-right md:max-lg:flex-1">
             <span className="heading-b6 text-font-brand">آشناست، نه؟</span>
@@ -105,7 +104,6 @@ const ProblemsSection = () => {
             </p>
           </div>
 
-          {/* Still outer wrapper catches hover; the inner box lifts (no edge jitter) */}
           <div className="quote-box w-full md:max-lg:max-w-[340px]">
             <div className="quote-lift rounded-12r from-primary-500 to-primary-900 px-16x py-32x gap-16x flex h-[250px] w-full flex-col justify-center bg-linear-to-br shadow-xl">
               <IconExpressionlessCircle className="quote-wink text-white" />
@@ -127,7 +125,6 @@ const ProblemsSection = () => {
           </div>
         </div>
 
-        {/* DOM order = mobile order; fills the 3-col grid right-to-left as in the design */}
         <div className="gap-16x lg:gap-12x xl:gap-16x grid flex-1 grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,160px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,210px)_minmax(0,1fr)]">
           <ProblemCard {...card1} />
           <ProblemImage src={PROBLEM_IMAGES.first} />
