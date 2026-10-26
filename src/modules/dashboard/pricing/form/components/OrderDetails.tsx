@@ -13,6 +13,8 @@ import type { PricingConfigData } from "@/modules/dashboard/pricing/form/Pricing
 import PvcSummary from "../modules/pvc/PvcSummary";
 import SmdSummary from "../modules/smd/SmdSummary";
 import CrystalSummary from "../modules/crystal/CrystalSummary";
+import MetalBaseSummary from "../modules/metalBase/MetalBaseSUmmary";
+import PaintSummary from "../modules/paint/PaintSummary";
 
 type Props = {
   config: PricingConfigData | null;
@@ -88,6 +90,8 @@ const OrderDetails = ({ config, isPending }: Props) => {
       <PvcSummary config={config} />
       <SmdSummary config={config} />
       <CrystalSummary />
+      <PaintSummary />
+      <MetalBaseSummary />
       {/* دکمه‌ها */}
       <div className="flex flex-col gap-16x pt-12x border-t border-border-subtle border-dashed md:flex-row-reverse md:items-center">
 

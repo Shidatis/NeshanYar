@@ -3,6 +3,7 @@ import type { PricingFormValues } from "../../PricingForm.types";
 
 export type MetalBasePayload = {
   baseType: string;
+  baseHeight: number;
 };
 
 export const buildMetalBasePayload = (
@@ -22,5 +23,6 @@ export const buildMetalBasePayload = (
 
   return {
     baseType: metalBase.baseType,
+    baseHeight: Number(metalBase.baseHeight),
   };
 };
