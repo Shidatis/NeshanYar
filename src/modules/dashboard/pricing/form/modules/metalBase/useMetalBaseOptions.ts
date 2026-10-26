@@ -1,12 +1,36 @@
-import { useApiQuery } from "st/hooks/useApi";
 
-import type { MetalBaseOptionsResponse } from "./MetalBase.types";
+import { useApiQuery } from "st/hooks/useApi";
 import { GetApi } from "st/constants/api";
 
-export const useMetalBaseOptions = (category: string) => {
+import type { MetalBaseOptionsResponse } from "./MetalBase.types";
+
+type MetalBaseOptionsParams = {
+  category: string;
+  doughyBrandName?: string | null;
+  enabled: boolean;
+};
+
+export const useMetalBaseOptions = ({
+  category,
+  doughyBrandName,
+  enabled,
+}: MetalBaseOptionsParams) => {
   return useApiQuery<MetalBaseOptionsResponse>({
     url: GetApi.metalBaseOptions.url,
-    queryKey: GetApi.metalBaseOptions.key,
-    params: {category:category},
+
+    queryKey: [
+      ...GetApi.metalBaseOptions.key,
+      category,
+      doughyBrandName ?? null,
+    ],
+
+    params: {
+      category,
+      doughyBrandName: doughyBrandName ?? undefined,
+    },
+
+    queryOptions: {
+      enabled: enabled,
+    },
   });
 };
