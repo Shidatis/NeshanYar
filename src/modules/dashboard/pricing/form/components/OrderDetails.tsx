@@ -93,7 +93,7 @@ const OrderDetails = ({ config, isPending }: Props) => {
       <PaintSummary />
       <MetalBaseSummary />
       {/* دکمه‌ها */}
-      <div className="flex flex-col gap-16x pt-12x border-t border-border-subtle border-dashed md:flex-row-reverse md:items-center">
+      <div className="flex flex-col gap-16x pt-12x border-t border-border-subtle border-dashed md:flex-row-reverse md:items-center sticky bottom-0">
 
         <Button
           type="submit"

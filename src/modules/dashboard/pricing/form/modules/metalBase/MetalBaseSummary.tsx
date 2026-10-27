@@ -46,14 +46,18 @@ const MetalBaseSummary = () => {
   const showDoughy =
     metalBase.doughy?.enabled === true;
 
-  if (!showBase && !showDoughy) {
+  const showDoubleEdgeRing =
+    (category === "RingIron" || category === "RingSteel") &&
+    metalBase.doubleEdgeRing?.enabled === true;
+
+  if (!showBase && !showDoughy && !showDoubleEdgeRing) {
     return null;
   }
 
   return (
     <div className="flex flex-col gap-16x border-t border-border-subtle pt-16x">
       <h6 className="heading-b6 text-font-default">
-        مشخصات پایه فلزی و دوغی
+        مشخصات فلز
       </h6>
 
       <div className="flex flex-col gap-16x">
@@ -105,6 +109,19 @@ const MetalBaseSummary = () => {
           </div>
         )}
 
+        {/* رینگی دو لبه */}
+        {showDoubleEdgeRing && (
+          <div className="flex flex-col gap-12x">
+            <h6 className="body-base font-semibold text-font-default">
+              رینگی دو لبه
+            </h6>
+
+            <SummaryRow
+              label="سایز رینگی دو لبه"
+              value={metalBase.doubleEdgeRing.edgeSize}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

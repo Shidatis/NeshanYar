@@ -382,34 +382,20 @@
 
   /* shadows — --shadow-rgb / --shadow-strength are only set by the dark theme; light keeps the fallbacks */
   --shadow:
-    0 1px 3px 0
-      rgb(var(--shadow-rgb, 0 0 0) / calc(0.1 * var(--shadow-strength, 1))),
-    0 1px 2px -1px
-      rgb(var(--shadow-rgb, 0 0 0) / calc(0.1 * var(--shadow-strength, 1)));
-  --shadow-xs: 0 1px 3px
-    rgb(var(--shadow-rgb, 178 178 178) / calc(0.25 * var(--shadow-strength, 1)));
-  --shadow-sm: 0 2px 6px
-    rgb(var(--shadow-rgb, 178 178 178) / calc(0.3 * var(--shadow-strength, 1)));
-  --shadow-md: 0 4px 12px
-    rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
-  --shadow-lg: 0 8px 24px
-    rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
-  --shadow-xl: 0 16px 48px
-    rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
-  --show-modal: 0 0 48px
-    rgb(var(--shadow-rgb, 77 77 77) / calc(0.2 * var(--shadow-strength, 1)));
-  --shadow-cDefault: 0 4px 32px
-    rgb(var(--shadow-rgb, 128 128 128) / calc(0.2 * var(--shadow-strength, 1)));
-  --shadow-cHover: 2 4px 32px
-    rgb(var(--shadow-rgb, 102 102 102) / calc(0.15 * var(--shadow-strength, 1)));
-  --shadow-bDefault1: 0 2px 4px 16px
-    rgb(var(--shadow-rgb, 204 204 204) / calc(0.2 * var(--shadow-strength, 1)));
-  --shadow-bDefault2: 0 0 16px -1px
-    rgb(var(--shadow-rgb, 191 191 191) / calc(0.2 * var(--shadow-strength, 1)));
-  --shadow-bHover1: 0 0 32px
-    rgb(var(--shadow-rgb, 178 178 178) / calc(0.2 * var(--shadow-strength, 1)));
-  --shadow-bHover2: 6px 6px 16px -1px
-    rgb(var(--shadow-rgb, 153 153 153) / calc(0.2 * var(--shadow-strength, 1)));
+    0 1px 3px 0 rgb(var(--shadow-rgb, 0 0 0) / calc(0.1 * var(--shadow-strength, 1))),
+    0 1px 2px -1px rgb(var(--shadow-rgb, 0 0 0) / calc(0.1 * var(--shadow-strength, 1)));
+  --shadow-xs: 0 1px 3px rgb(var(--shadow-rgb, 178 178 178) / calc(0.25 * var(--shadow-strength, 1)));
+  --shadow-sm: 0 2px 6px rgb(var(--shadow-rgb, 178 178 178) / calc(0.3 * var(--shadow-strength, 1)));
+  --shadow-md: 0 4px 12px rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
+  --shadow-lg: 0 8px 24px rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
+  --shadow-xl: 0 16px 48px rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
+  --show-modal: 0 0 48px rgb(var(--shadow-rgb, 77 77 77) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-cDefault: 0 4px 32px rgb(var(--shadow-rgb, 128 128 128) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-cHover: 2 4px 32px rgb(var(--shadow-rgb, 102 102 102) / calc(0.15 * var(--shadow-strength, 1)));
+  --shadow-bDefault1: 0 2px 4px 16px rgb(var(--shadow-rgb, 204 204 204) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-bDefault2: 0 0 16px -1px rgb(var(--shadow-rgb, 191 191 191) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-bHover1: 0 0 32px rgb(var(--shadow-rgb, 178 178 178) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-bHover2: 6px 6px 16px -1px rgb(var(--shadow-rgb, 153 153 153) / calc(0.2 * var(--shadow-strength, 1)));
   --shadow-bFocus: 0 0 2px 2px #000000;
   --shadow-focus-primary: 0 0 2px 2px var(--primary-100);
   --shadow-focus-secondary: 0 0 2px 2px var(--secondary-100);
@@ -439,6 +425,7 @@
 /* regular heading */
 /* Shared keyboard focus ring (react-aria sets data-focus-visible; native elements use :focus-visible) */
 @utility focus-ring {
+
   &[data-focus-visible],
   &:focus-visible {
     outline: 2px solid var(--color-border-brand);
@@ -452,6 +439,7 @@ a:focus-visible {
 }
 
 @keyframes bell-hop {
+
   0%,
   72%,
   100% {
@@ -595,12 +583,44 @@ html {
 }
 
 .hero-rise {
-  animation: hero-rise var(--hero-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1)
-    var(--hero-delay, 0ms) backwards;
+  animation: hero-rise var(--hero-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
 }
 
 .hero-fade {
   animation: hero-fade 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Features hero entrance: movement only (never hidden/clipped, so LCP isn't delayed) */
+@keyframes hero-slide-up {
+  from {
+    transform: translateY(90px);
+  }
+}
+
+@keyframes hero-slide-in {
+  from {
+    transform: translateX(48px);
+  }
+}
+
+@keyframes hero-zoom-settle {
+  from {
+    transform: scale(1.04);
+  }
+}
+
+.hero-slide-up,
+.hero-slide-in,
+.hero-zoom-settle {
+  animation: hero-slide-up var(--hero-duration, 900ms) cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
+}
+
+.hero-slide-in {
+  animation-name: hero-slide-in;
+}
+
+.hero-zoom-settle {
+  animation-name: hero-zoom-settle;
 }
 
 .hero-hover {
@@ -675,14 +695,13 @@ html {
     will-change: transform;
   }
 
-  .hero-hover:hover > .hero-lift {
+  .hero-hover:hover>.hero-lift {
     transform: translateY(-4px) scale(1.02);
     border-color: var(--color-border-brand);
-    box-shadow: 0 12px 24px -10px
-      rgb(var(--shadow-rgb, 0 0 0) / calc(0.12 * var(--shadow-strength, 1)));
+    box-shadow: 0 12px 24px -10px rgb(var(--shadow-rgb, 0 0 0) / calc(0.12 * var(--shadow-strength, 1)));
   }
 
-  .hero-hover:hover > .hero-lift.hero-tilt {
+  .hero-hover:hover>.hero-lift.hero-tilt {
     rotate: 3deg;
   }
 
@@ -699,7 +718,7 @@ html {
     opacity: 1;
   }
 
-  :hover > .nav-underline::after {
+  :hover>.nav-underline::after {
     transform: scaleX(1);
   }
 }
@@ -738,10 +757,7 @@ html {
 @media (hover: hover) {
   .quote-box:hover .quote-lift {
     translate: 0 -4px;
-    box-shadow: 0 20px 56px
-      rgb(
-        var(--shadow-rgb, 178 178 178) / calc(0.55 * var(--shadow-strength, 1))
-      );
+    box-shadow: 0 20px 56px rgb(var(--shadow-rgb, 178 178 178) / calc(0.55 * var(--shadow-strength, 1)));
   }
 
   .quote-box:hover .quote-part {
@@ -755,6 +771,7 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .quote-lift,
   .quote-part {
     transition: none;
@@ -771,10 +788,14 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .bell-hop,
   .badge-pop,
   .page-enter,
   .hero-rise,
+  .hero-slide-up,
+  .hero-slide-in,
+  .hero-zoom-settle,
   .hero-fade,
   ::view-transition-group(.toast),
   ::view-transition-old(.toast),
@@ -783,7 +804,7 @@ html {
   }
 
   .hero-lift,
-  .hero-hover:hover > .hero-lift {
+  .hero-hover:hover>.hero-lift {
     transition: none;
     transform: none;
     rotate: none;
@@ -1100,21 +1121,20 @@ html {
 }
 
 .table-shimmer {
-  background-image: linear-gradient(
-    90deg,
-    var(--color-surface-subtle) 25%,
-    var(--color-surface-brandSubtle) 42%,
-    var(--color-surface-default) 50%,
-    var(--color-surface-brandSubtle) 58%,
-    var(--color-surface-subtle) 75%
-  );
+  background-image: linear-gradient(90deg,
+      var(--color-surface-subtle) 25%,
+      var(--color-surface-brandSubtle) 42%,
+      var(--color-surface-default) 50%,
+      var(--color-surface-brandSubtle) 58%,
+      var(--color-surface-subtle) 75%);
   background-size: 220% 100%;
   animation: table-shimmer 1.35s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dashboard-grid > *,
-  .dashboard-grid > .contents > * {
+
+  .dashboard-grid>*,
+  .dashboard-grid>.contents>* {
     animation: none;
   }
 
@@ -1123,28 +1143,28 @@ html {
   }
 }
 
-.dashboard-grid > *,
-.dashboard-grid > .contents > * {
+.dashboard-grid>*,
+.dashboard-grid>.contents>* {
   animation: dashboard-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.dashboard-grid > *:nth-child(2) {
+.dashboard-grid>*:nth-child(2) {
   animation-delay: 70ms;
 }
 
-.dashboard-grid > *:nth-child(3) {
+.dashboard-grid>*:nth-child(3) {
   animation-delay: 140ms;
 }
 
-.dashboard-grid > *:nth-child(4) {
+.dashboard-grid>*:nth-child(4) {
   animation-delay: 210ms;
 }
 
-.dashboard-grid > *:nth-child(5) {
+.dashboard-grid>*:nth-child(5) {
   animation-delay: 280ms;
 }
 
-.dashboard-grid > *:nth-child(6) {
+.dashboard-grid>*:nth-child(6) {
   animation-delay: 350ms;
 }
 
@@ -1523,11 +1543,9 @@ h3 {
 
 :root {
   --scrollbar-size: 10px;
-  --scrollbar-thumb: color-mix(
-    in srgb,
-    var(--color-font-neutral) 55%,
-    transparent
-  );
+  --scrollbar-thumb: color-mix(in srgb,
+      var(--color-font-neutral) 55%,
+      transparent);
   --scrollbar-thumb-hover: var(--color-primary-500);
   --scrollbar-thumb-active: var(--color-primary-600);
   --scrollbar-fade-out: 600ms;
@@ -1568,12 +1586,9 @@ h3 {
     @supports not selector(::-webkit-scrollbar) {
       * {
         scrollbar-width: thin;
-        scrollbar-color: color-mix(
-            in srgb,
+        scrollbar-color: color-mix(in srgb,
             var(--scrollbar-thumb) calc(var(--scrollbar-alpha) * 100%),
-            transparent
-          )
-          transparent;
+            transparent) transparent;
       }
     }
 
@@ -1593,11 +1608,9 @@ h3 {
 
     ::-webkit-scrollbar-thumb {
       --scrollbar-alpha: inherit;
-      background-color: color-mix(
-        in srgb,
-        var(--scrollbar-thumb) calc(var(--scrollbar-alpha) * 100%),
-        transparent
-      );
+      background-color: color-mix(in srgb,
+          var(--scrollbar-thumb) calc(var(--scrollbar-alpha) * 100%),
+          transparent);
       background-clip: padding-box;
       border: 2px solid transparent;
       border-radius: 999px;
@@ -1644,7 +1657,13 @@ h3 {
 }
 
 @utility home-screen {
-  min-height: calc(100svh - var(--navbar-height));
+  @variant lg {
+    min-height: calc(100svh - var(--navbar-height-scrolled, var(--navbar-height)));
+
+    &:first-child {
+      min-height: calc(100svh - var(--navbar-height));
+    }
+  }
 }
 
 /* ==============
