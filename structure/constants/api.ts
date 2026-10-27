@@ -280,6 +280,11 @@ export const GetApi = {
     url: "/metals-cost/options",
     key: ["/metals-cost/options"],
   },
+  //wood
+  woodOptions: {
+    url: "/wood-cost/options",
+    key: ["/wood-cost/options"],
+  },
   //tickets
   tickets: {
     url: "/tickets",
