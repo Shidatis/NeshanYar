@@ -1,6 +1,12 @@
 "use client";
 
-import type { ComponentType, ReactElement } from "react";
+import {
+  cloneElement,
+  useCallback,
+  useState,
+  type ComponentType,
+  type ReactElement,
+} from "react";
 import type { Key, MenuTriggerProps } from "react-aria-components";
 import { Menu, MenuItem, MenuTrigger, Popover } from "react-aria-components";
 import type { SvgIcon } from "st/icons/icon.types";
@@ -17,17 +23,27 @@ export type ActionMenuItem = {
   onAction?: () => void;
 };
 
+type Placement =
+  | "bottom"
+  | "bottom start"
+  | "bottom end"
+  | "top"
+  | "top start"
+  | "top end";
+
 export type ActionMenuProps = {
   trigger: ReactElement;
   items: ActionMenuItem[];
   ariaLabel: string;
-  placement?:
-    "bottom" | "bottom start" | "bottom end" | "top" | "top start" | "top end";
+  placement?: Placement;
   offset?: number;
   onAction?: (key: Key) => void;
   triggerProps?: Omit<MenuTriggerProps, "children">;
   className?: string;
 };
+
+const ITEM_HEIGHT = 48;
+const MENU_PADDING = 16;
 
 const itemToneClass: Record<ActionMenuTone, string> = {
   default:
@@ -35,6 +51,16 @@ const itemToneClass: Record<ActionMenuTone, string> = {
   danger:
     "text-font-error data-[focused]:bg-surface-errorSubtle data-[hovered]:bg-surface-errorSubtle",
 };
+
+function flipPlacement(placement: Placement): Placement {
+  if (placement.startsWith("bottom")) {
+    return placement.replace("bottom", "top") as Placement;
+  }
+  if (placement.startsWith("top")) {
+    return placement.replace("top", "bottom") as Placement;
+  }
+  return placement;
+}
 
 const ActionMenu = ({
   trigger,
@@ -46,17 +72,53 @@ const ActionMenu = ({
   triggerProps,
   className,
 }: ActionMenuProps) => {
+  const [triggerNode, setTriggerNode] = useState<HTMLElement | null>(null);
+  const [resolvedPlacement, setResolvedPlacement] =
+    useState<Placement>(placement);
+
+  const setTriggerRef = useCallback((node: HTMLElement | null) => {
+    setTriggerNode(node);
+  }, []);
+
   const handleAction = (key: Key) => {
     items.find((item) => item.id === String(key))?.onAction?.();
     onAction?.(key);
   };
 
+  const resolvePlacement = (): Placement => {
+    if (!triggerNode) return placement;
+
+    const rect = triggerNode.getBoundingClientRect();
+    const menuHeight = items.length * ITEM_HEIGHT + MENU_PADDING;
+    const spaceBelow = window.innerHeight - rect.bottom - offset;
+    const spaceAbove = rect.top - offset;
+
+    if (spaceBelow < menuHeight && spaceAbove > spaceBelow) {
+      return flipPlacement(placement);
+    }
+
+    return placement;
+  };
+
+  const triggerWithRef = cloneElement(trigger, {
+    ref: setTriggerRef,
+  } as Partial<typeof trigger.props>);
+
   return (
-    <MenuTrigger {...triggerProps}>
-      {trigger}
+    <MenuTrigger
+      {...triggerProps}
+      onOpenChange={(isOpen) => {
+        if (isOpen) setResolvedPlacement(resolvePlacement());
+        else setResolvedPlacement(placement);
+        triggerProps?.onOpenChange?.(isOpen);
+      }}
+    >
+      {triggerWithRef}
       <Popover
-        placement={placement}
+        placement={resolvedPlacement}
         offset={offset}
+        shouldFlip
+        containerPadding={8}
         dir="rtl"
         className="entering:animate-in entering:fade-in entering:zoom-in-95 entering:duration-200 exiting:animate-out exiting:fade-out exiting:zoom-out-95 exiting:duration-150 z-50 overflow-visible bg-transparent p-0 shadow-none outline-none"
       >
@@ -64,7 +126,7 @@ const ActionMenu = ({
           aria-label={ariaLabel}
           onAction={handleAction}
           className={cn(
-            "border-border-subtle bg-surface-defaultWhite py-8x rounded-12r flex w-max flex-col overflow-hidden border shadow-md outline-none",
+            "border-border-subtle bg-surface-defaultWhite py-8x max-h-[inherit] rounded-12r flex w-max flex-col overflow-y-auto border shadow-md outline-none",
             className,
           )}
         >

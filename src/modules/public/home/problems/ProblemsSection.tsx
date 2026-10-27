@@ -1,7 +1,11 @@
 import Image from "next/image";
 import { IconArrowLeft, IconExpressionlessCircle } from "icons";
 import Button from "st/components/Button";
-import { CARD_SURFACE, CARD_SURFACE_OVERLAY } from "../cardSurface";
+import {
+  CARD_SURFACE,
+  CARD_SURFACE_OVERLAY,
+  IMAGE_HOVER_ZOOM,
+} from "../cardSurface";
 
 const PROBLEM_IMAGES = {
   first: "/images/public/home/problem/problem-section2.webp",
@@ -72,7 +76,7 @@ function ProblemImage({ src }: { src: string }) {
         fill
         quality={90}
         sizes="(min-width: 768px) 600px, (min-width: 652px) 92vw, 600px"
-        className="object-cover transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
+        className={`object-cover ${IMAGE_HOVER_ZOOM}`}
       />
     </div>
   );
