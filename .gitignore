@@ -44,3 +44,5 @@ next-env.d.ts
 # local test files
 /app/lab
 /app/(lab)
+
+*.zip
