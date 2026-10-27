@@ -75,7 +75,7 @@ const BlogSection = () => {
             <BlogCard
               key={article.title}
               {...article}
-              imageSrc="/images/public/blog/component-design.png"
+              imageSrc="/images/public/home/blog/component-design.png"
             />
           ))}
         </div>

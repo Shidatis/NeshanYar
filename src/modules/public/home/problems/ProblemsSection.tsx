@@ -4,8 +4,8 @@ import Button from "st/components/Button";
 import { CARD_SURFACE, CARD_SURFACE_OVERLAY } from "../cardSurface";
 
 const PROBLEM_IMAGES = {
-  first: "/images/public/problem/problem-section2.webp",
-  second: "/images/public/problem/problem-section1.webp",
+  first: "/images/public/home/problem/problem-section2.webp",
+  second: "/images/public/home/problem/problem-section1.webp",
 } as const;
 
 type ProblemCardData = {
