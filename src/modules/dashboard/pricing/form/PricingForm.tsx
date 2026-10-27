@@ -40,6 +40,7 @@ import { getSmdDefaults } from "./modules/smd/Smd.defaults";
 import { getCrystalDefaults } from "./modules/crystal/Crystal.defaults";
 import { getPaintDefaults } from "./modules/paint/Paint.default";
 import { getMetalBaseDefaults } from "./modules/metalBase/MetalBase.defaults";
+import { getWoodDefaults } from "./modules/wood/Wood.defaults";
 const PricingForm = () => {
   const [pricingResult, setPricingResult] = useState<PricingResult | null>(null);
   const [showPricingResult, setShowPricingResult] = useState(false);
@@ -64,6 +65,7 @@ const PricingForm = () => {
         crystal: getCrystalDefaults(),
         paint: getPaintDefaults(),
         metalBase: getMetalBaseDefaults(),
+        wood: getWoodDefaults(),
       },
     },
   });

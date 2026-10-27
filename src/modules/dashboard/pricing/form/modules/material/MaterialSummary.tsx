@@ -11,6 +11,7 @@ import type {
 
 import { getMaterialCategoryRule } from "@/modules/dashboard/pricing/form/modules/material/MaterialRules";
 import { SummaryRow } from "@/modules/dashboard/pricing/form/components/SummaryRow";
+import WoodSummary from "../wood/WoodSummary";
 
 type Props = {
   config: PricingConfigData | null;
@@ -133,7 +134,6 @@ const MaterialSummary = ({ config }: Props) => {
 
   const category = boardType?.id;
   const rule = getMaterialCategoryRule(category);
-
   const effectiveLayerMode =
     rule?.fixedLayerMode ?? layerMode;
 
@@ -153,10 +153,9 @@ const MaterialSummary = ({ config }: Props) => {
     effectiveLayerMode === "Double" &&
     isLayerSelected(material.layer2);
   const hasWood =
-    rule?.showWoodThickness === true &&
-    !!material.woodThickness;
+    rule?.showWoodThickness === true
 
-  if (!layer1Selected && !layer2Selected && !hasWood) {
+    if (!layer1Selected && !layer2Selected && !hasWood) {
     return null;
   }
 
@@ -178,15 +177,18 @@ const MaterialSummary = ({ config }: Props) => {
       )}
 
       {effectiveLayerMode === "Double" && (
-        <LayerSummary
-          title="لایه دوم"
-          values={material.layer2}
-          punches={layer2Punches}
-          canPunch={canMaterialPunch}
-          showThickness={
-            rule?.showLayer2Thickness === true
-          }
-        />
+        <>
+          <LayerSummary
+            title="لایه دوم"
+            values={material.layer2}
+            punches={layer2Punches}
+            canPunch={canMaterialPunch}
+            showThickness={
+              rule?.showLayer2Thickness === true
+            }
+          />
+          {hasWood && <WoodSummary />}
+        </>
       )}
 
       {rule?.showWoodThickness && (

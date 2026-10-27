@@ -4,10 +4,6 @@
 import { useEffect } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
-import RField from "st/components/Form/RField";
-import ComboboxById from "st/components/Form/Combobox/ComboboxById";
-import { validators } from "st/constants/validators";
-
 import type {
   LayerModeOption,
   PricingFormValues,
@@ -16,12 +12,11 @@ import type {
 
 import MaterialLayerFields from "./MaterialLayerFields";
 import { getMaterialCategoryRule } from "./MaterialRules";
-import { useMaterialOptions } from "./useMaterialOptions";
+import WoodModule from "../wood/WoodModule";
 
 type Props = {
   category: string;
   layerModes: LayerModeOption[];
-
   punches: {
     layer1: PunchOption[];
     layer2: PunchOption[];
@@ -41,21 +36,9 @@ const MaterialModule = ({
     name: "layerMode",
   });
 
-  // -----------------------------------------
-  // قوانین دسته انتخاب‌شده
-  // -----------------------------------------
-
   const rule = getMaterialCategoryRule(category);
 
   const fixedLayerMode = rule?.fixedLayerMode;
-
-  const showWoodThickness = Boolean(
-    rule?.showWoodThickness
-  );
-
-  // -----------------------------------------
-  // اعمال حالت اجباری لایه‌ها
-  // -----------------------------------------
 
   useEffect(() => {
     if (!fixedLayerMode) return;
@@ -75,10 +58,6 @@ const MaterialModule = ({
   const selectedLayerMode =
     fixedLayerMode ??
     (isValidLayerMode ? layerMode : null);
-
-  // -----------------------------------------
-  // پاک‌سازی لایه دوم در حالت Single
-  // -----------------------------------------
 
   useEffect(() => {
     if (selectedLayerMode !== "Single") return;
@@ -110,7 +89,6 @@ const MaterialModule = ({
       );
     }
 
-    // پاک‌سازی پانچ لایه دوم
     if (
       getValues("modules.material.layer2.enablePunch")
     ) {
@@ -137,34 +115,13 @@ const MaterialModule = ({
       );
     }
   }, [selectedLayerMode, getValues, setValue]);
-
-  // -----------------------------------------
-  // دریافت ضخامت چوب از API متریال
-  // -----------------------------------------
-
-  const woodThicknessQuery = useMaterialOptions(
-    {
-      category,
-      layer: "layer1",
-      layerMode: selectedLayerMode,
-    },
-    showWoodThickness && !!selectedLayerMode
-  );
-
-  const woodThicknesses = showWoodThickness
-    ? woodThicknessQuery.data?.data?.woodThicknesses ?? []
-    : [];
-
-  // -----------------------------------------
-  // Render
-  // -----------------------------------------
-
+  const canUseWood = [
+    "VacuumIronRing",
+    "VacuumSteelRing",
+  ].includes(category);
   return (
     <div className="flex flex-col gap-24x">
-
       <div className="grid grid-cols-1 gap-24x">
-
-        {/* لایه اول */}
         {selectedLayerMode && (
           <MaterialLayerFields
             category={category}
@@ -177,7 +134,6 @@ const MaterialModule = ({
           />
         )}
 
-        {/* لایه دوم */}
         {selectedLayerMode === "Double" && (
           <MaterialLayerFields
             category={category}
@@ -189,29 +145,12 @@ const MaterialModule = ({
             punches={punches.layer2}
           />
         )}
-
       </div>
 
-      {/* ضخامت چوب فقط برای دسته‌های وکیوم */}
-      {showWoodThickness && selectedLayerMode && (
-        <RField
-          name="modules.material.woodThickness"
-          label="ضخامت چوب"
-          Component={ComboboxById}
-          items={woodThicknesses.map((value) => ({
-            id: String(value),
-            label: String(value),
-          }))}
-          isDisabled={
-            woodThicknessQuery.isLoading ||
-            woodThicknesses.length === 0
-          }
-          validate={validators.required}
-          portal
-          size="sm"
-        />
+      {/* چوب فقط برای دسته‌های مجاز */}
+      {canUseWood && selectedLayerMode && (
+        <WoodModule />
       )}
-
     </div>
   );
 };
