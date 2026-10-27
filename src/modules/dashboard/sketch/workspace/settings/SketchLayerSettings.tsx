@@ -6,6 +6,7 @@ import TextInput from "st/components/Form/TextInput";
 import FontSizeCombobox from "st/components/Form/Combobox/FontSizeCombobox";
 import FontFamilyCombobox from "st/components/Form/Combobox/components/FontFamilyCombobox";
 import Button from "st/components/Button";
+import { getSketchElementMeta } from "../../utils/SketchElementMeta";
 
 type Props = {
   item?: SketchItem;
@@ -50,52 +51,18 @@ const SketchLayerSettings = ({item}:Props) => {
             : current
         );
       };
-    let elementType = "";
-    let elementIcon = undefined;
-    switch (item.type){
-        case "circle":
-            elementType = "دایره";
-            elementIcon = <IconEllipse width={24} height={24} />
-            break;
-        case "ellipse":
-            elementType = "بیضی";
-            elementIcon = <IconEllipsePill width={24} height={24}/>
-            break;
-        case "polygon":
-            elementType= "5ضلعی";
-            elementIcon = <IconPolygon width={24} height={24}/>
-            break;
-        case "rectangle":
-            elementType = "مستطیل";
-            elementIcon = <IconRectangle width={24} height={24}/>
-            break;
-        case "star":
-            elementType = "ستاره";
-            elementIcon = <IconStar width={24} height={24}/>
-            break;
-        case "text":
-            elementType = "متن";
-            elementIcon = <IconText width={24} height={24}/>
-            break;
-            case "triangle":
-                elementType = "مثلث";
-                elementIcon = <IconTriangle width={24} height={24}/>
-                break;
-            default:
-                elementType = "متن";
-                elementIcon = <IconText width={24} height={24}/>
-    }
+    const {label, icon} = getSketchElementMeta(item.type);
 
 
     return (
         <div className="border-y border-border-subtle">
             <div className="py-12x px-16x flex flex-row items-center gap-8x bg-surface-default">
                 <div className="bg-surface-defaultWhite rounded-8r border border-border-subtle px-12x w-fit h-[44px] flex items-center justify-center text-font-default">
-                    {elementIcon}
+                    {icon}
                 </div>
                 <div className="flex flex-col">
                     <h6 className="heading-6">
-                        ویژگی‌های {elementType}
+                        ویژگی‌های {label}
                     </h6>
                     {item.type === "text" && 
                         <p className="body-base text-font-neutral">

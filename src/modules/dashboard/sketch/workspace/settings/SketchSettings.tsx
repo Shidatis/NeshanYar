@@ -37,16 +37,16 @@ const SketchSettings = () => {
             dir="rtl"
             className="flex h-full min-h-0 w-[328px] shrink-0 flex-col overflow-hidden bg-surface-defaultWhite border-l border-border-subtle"
         >
-            <div className="flex shrink-0 flex-row items-center justify-between gap-16x border-b bg-surface-inverse p-16x">
+            <div className="flex items-center justify-between gap-16x bg-surface-inverse p-16x border-b">
                 <h6 className="heading-b6 text-font-inverse">تنظیمات</h6>
                 <Button 
                     color="ghost" 
                     iconOnly 
                     icon={<IconRefresh width={20} height={20}/>} 
-                    className="shrink-0"
+                    size="sm"
                     isDisabled={selectedIds.length !== 1}
                     onPress={resetSelectedItem}
-                    />
+                />
             </div>
             <div className="overflow-y-auto scrollbar-none">
                 <RTabs

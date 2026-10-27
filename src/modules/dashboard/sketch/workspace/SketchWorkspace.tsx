@@ -20,9 +20,7 @@ const SketchWorkspace = () => {
       </div>
 
       {/* پنل لایه‌ها - سمت چپ */}
-      <aside className="flex w-[280px] shrink-0 flex-col">
         <SketchLayers />
-      </aside>
     </section>
   );
 };

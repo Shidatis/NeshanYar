@@ -71,7 +71,7 @@ export const COLORS = [
 ];
 export const STROKE_TYPES:ComboOption[]=[
   {
-    id:"mitre",
+    id:"miter",
     label:"تیز",
   },
   {

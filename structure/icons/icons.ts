@@ -83,6 +83,7 @@ export { default as IconTagPrice } from './src/TagPrice';
 export { default as IconTarget } from './src/Target';
 export { default as IconTelegram } from './src/Telegram';
 export { default as IconText } from './src/Text';
+export { default as IconThumbnail } from './src/Thumbnail';
 export { default as IconTrashBin } from './src/TrashBin';
 export { default as IconTriangle } from './src/Triangle';
 export { default as IconUndoLeft } from './src/UndoLeft';

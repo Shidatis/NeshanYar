@@ -32,7 +32,7 @@ const SketchAppearanceSettings = () => {
       stroke:{
         color:"none",
         width:0,
-        type: "mitre",
+        type: "miter",
         position : "center",
         ...current.stroke,
         ...changes,
@@ -55,7 +55,7 @@ const SketchAppearanceSettings = () => {
         stroke: {
           color,
           width: current.stroke?.width ?? 1,
-          type: current.stroke?.type ?? "mitre",
+          type: current.stroke?.type ?? "miter",
           position: current.stroke?.position ?? "center",
         },
       };
@@ -193,7 +193,7 @@ const SketchAppearanceSettings = () => {
             }
             onChange={(option) => {
               if (!option) {
-                updateStroke({ type: "mitre" });
+                updateStroke({ type: "miter" });
                 return;
               }
 

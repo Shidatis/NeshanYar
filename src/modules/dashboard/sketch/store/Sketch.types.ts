@@ -1,3 +1,10 @@
+
+export type SketchItemId = string;
+
+// =========================
+// Item Types
+// =========================
+
 export type SketchItemType =
   | "text"
   | "rectangle"
@@ -8,10 +15,24 @@ export type SketchItemType =
   | "star"
   | "path";
 
+export type SketchShapeType = Exclude<
+  SketchItemType,
+  "text"
+>;
+
+// =========================
+// Tools & Commands
+// =========================
+
+// ابزارهایی که می‌توانند فعال باقی بمانند
 export type SketchTool =
   | "select"
   | "hand"
   | "ruler"
+  | SketchItemType;
+
+// عملیات لحظه‌ای
+export type SketchCommand =
   | "import"
   | "open"
   | "export"
@@ -19,36 +40,102 @@ export type SketchTool =
   | "redo"
   | "delete"
   | "copy"
-  | SketchItemType;
+  | "duplicate";
+
+// =========================
+// Appearance
+// =========================
+
+export type StrokeJoin =
+  | "miter"
+  | "round"
+  | "bevel";
+
+export type StrokePosition =
+  | "inside"
+  | "outside"
+  | "center";
 
 export type Stroke = {
   color: string;
   width: number;
-  type: "mitre" | "round" | "bevel";
-  position: "inside" | "outside" | "center";
-}
+  type: StrokeJoin;
+  position: StrokePosition;
+};
 
-type SketchBaseItem = {
-  id: string;
+// =========================
+// Base Item
+// =========================
+
+export type SketchBaseItem = {
+  id: SketchItemId;
   name?: string;
 
+  // Geometry / Bounds
   x?: number;
   y?: number;
   width?: number;
   height?: number;
 
-  // تنظیمات ظاهری مشترک
+  // Appearance
   fill?: string;
   stroke?: Stroke;
+  visible?: boolean;
 };
 
+// =========================
+// Text Item
+// =========================
+
+export type SketchTextItem = SketchBaseItem & {
+  type: "text";
+
+  text?: string;
+  fontSize?: number;
+  fontFamily?: string;
+};
+
+// =========================
+// Shape Item
+// =========================
+
+export type SketchShapeItem = SketchBaseItem & {
+  type: SketchShapeType;
+};
+
+// =========================
+// Item Union
+// =========================
+
 export type SketchItem =
-  | (SketchBaseItem & {
-      type: "text";
-      text?: string;
-      fontSize?: number;
-      fontFamily?: string;
-    })
-  | (SketchBaseItem & {
-      type: Exclude<SketchItemType, "text">;
-    });
+  | SketchTextItem
+  | SketchShapeItem;
+
+// =========================
+// Selection
+// =========================
+
+export type SketchSelection = {
+  selectedIds: SketchItemId[];
+};
+
+// =========================
+// Document Changes
+// =========================
+
+// برای اعمال تغییرات چندشیئی به صورت اتمیک
+export type SketchDocumentChange = {
+  add?: SketchItem[];
+  update?: SketchItem[];
+  remove?: SketchItemId[];
+};
+
+// =========================
+// Text Preview
+// =========================
+
+export type SketchTextPreview = {
+  itemId: SketchItemId;
+  fontSize?: number;
+  fontFamily?: string;
+};

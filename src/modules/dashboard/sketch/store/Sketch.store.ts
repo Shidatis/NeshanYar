@@ -3,15 +3,9 @@ import { create } from "zustand";
 
 import type {
   SketchItem,
+  SketchTextPreview,
   SketchTool,
 } from "./Sketch.types";
-
-// پیش‌نمایش موقت تنظیمات متن
-export type SketchTextPreview = {
-  itemId: string;
-  fontSize?: number;
-  fontFamily?: string;
-};
 
 type SketchStore = {
   // اطلاعات سند
@@ -48,6 +42,13 @@ type SketchStore = {
 
   // بازنشانی
   resetSelectedItem: () => void;
+
+  reorderItems: (
+    activeId:string,
+    targetId:string,
+    position: "before" | "after"
+  ) => void;
+  setItemVisibility: (id: string, visible: boolean) => void;
 };
 
 export const useSketchStore = create<SketchStore>(
@@ -61,6 +62,53 @@ export const useSketchStore = create<SketchStore>(
     selectedIds: [],
     activeTool: "select",
     textPreview: null,
+    
+reorderItems: (activeId, targetId, position) =>
+  set((state) => {
+    if (activeId === targetId) return state;
+
+    // Convert storage order to visible layer order.
+    const layers = [...state.items].reverse();
+
+    const activeIndex = layers.findIndex(
+      (item) => item.id === activeId
+    );
+
+    const targetExists = layers.some(
+      (item) => item.id === targetId
+    );
+
+    if (activeIndex === -1 || !targetExists) {
+      return state;
+    }
+
+    const [activeItem] = layers.splice(activeIndex, 1);
+
+    const targetIndex = layers.findIndex(
+      (item) => item.id === targetId
+    );
+
+    const insertIndex =
+      position === "before"
+        ? targetIndex
+        : targetIndex + 1;
+
+    layers.splice(insertIndex, 0, activeItem);
+
+    // Convert visible order back to storage order.
+    const nextItems = layers.reverse();
+
+    const unchanged = nextItems.every(
+      (item, index) => item === state.items[index]
+    );
+
+    if (unchanged) return state;
+
+    return {
+      items: nextItems,
+    };
+  }),
+
 
     // =========================
     // Document Actions
@@ -202,5 +250,19 @@ export const useSketchStore = create<SketchStore>(
           textPreview: null,
         };
       }),
+      setItemVisibility: (id, visible) =>
+        set((state) => ({
+          items: state.items.map((item) =>
+            item.id === id ? { ...item, visible } : item
+          ),
+      
+          selectedIds: visible
+            ? state.selectedIds
+            : state.selectedIds.filter(
+                (selectedId) => selectedId !== id
+              ),
+      
+          textPreview: null,
+        })),
   })
 );
