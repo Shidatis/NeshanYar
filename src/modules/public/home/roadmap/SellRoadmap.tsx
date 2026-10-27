@@ -8,19 +8,19 @@ const items = [
     title: "مشتریان و سوابق تعاملات",
     description:
       "اطلاعات تماس، یادداشت‌ها، تاریخچه ارتباطات و فرصت‌های مرتبط با هر مشتری را یک‌جا مشاهده کن.",
-    imageurl: "/images/public/sale-roadmap/profile-info.webp",
+    imageurl: "/images/public/home/sale-roadmap/profile-info.webp",
   },
   {
     title: "فرصت‌های فروش و پیگیری‌ها",
     description:
       "مراحل فروش، وضعیت مذاکره و اقدام بعدی هر فرصت را بررسی کن و هیچ مشتری را بدون برنامه رها نکن.",
-    imageurl: "/images/public/sale-roadmap/sales-opp.webp",
+    imageurl: "/images/public/home/sale-roadmap/sales-opp.webp",
   },
   {
     title: "پروژه‌ها و پیش‌فاکتورها",
     description:
       "پروژه‌های تبدیل‌شده از فرصت‌های فروش و پیش‌فاکتورهای مرتبط را در مسیر کاری خود دنبال کن.",
-    imageurl: "/images/public/sale-roadmap/project-performa.webp",
+    imageurl: "/images/public/home/sale-roadmap/project-performa.webp",
   },
 ];
 

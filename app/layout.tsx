@@ -12,8 +12,8 @@ import Providers from "st/provider/Providers";
 
 export const metadata: Metadata = {
   title: {
-    default: "نشان یار",
-    template: "%s | نشان یار",
+    default: "تابلو‌یار",
+    template: "%s | تابلویار",
   },
   appleWebApp: {
     capable: true,
@@ -39,6 +39,7 @@ export default async function RootLayout({
       lang="fa"
       className={`bg-surface-defaultWhite h-full antialiased ${iransans.variable} ${shabnam.variable} ${kahroba.variable}`}
       dir="rtl"
+      data-scroll-behavior="smooth"
       data-brand={brand}
       data-theme={theme}
       suppressHydrationWarning

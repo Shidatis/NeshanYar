@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { CARD_SURFACE, CARD_SURFACE_OVERLAY } from "../cardSurface";
 
 type AdvantageCardProps = {
-  /** e.g. <IconLink width={32} height={32} /> from "icons"; colored via currentColor */
   icon: ReactNode;
   title: string;
   description: string;

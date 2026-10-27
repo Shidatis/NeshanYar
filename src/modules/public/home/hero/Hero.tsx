@@ -6,8 +6,8 @@ import { IconArrowLeft, IconBell, IconUser } from "icons";
 import Button from "st/components/Button";
 
 const AVATARS = [
-  "/images/public/hero/avatar-1.webp",
-  "/images/public/hero/avatar-2.webp",
+  "/images/public/home/hero/avatar-1.webp",
+  "/images/public/home/hero/avatar-2.webp",
 ] as const;
 
 function markPending(img: HTMLImageElement | null) {
@@ -76,7 +76,7 @@ function HeroVisual() {
           <div className="hero-rise hero-hover absolute top-[52%] left-[52%] aspect-[16/10] w-[78%] -translate-1/2 -rotate-15 [--hero-duration:900ms] hover:z-2 lg:w-[76%]">
             <div className="hero-lift hero-tilt border-border-brandSubtle relative size-full overflow-hidden rounded-2xl border shadow-xl">
               <Image
-                src="/images/public/hero/dashboard.webp"
+                src="/images/public/home/hero/dashboard.webp"
                 alt=""
                 fill
                 preload
@@ -138,7 +138,7 @@ function HeroCopy() {
           </p>
           <span
             aria-hidden
-            className="bg-primary-700 absolute bottom-0 left-0 h-[6px] w-[min(100%,142px)] [clip-path:polygon(2%_0,100%_50%,2%_100%,0_75%,0_25%)]"
+            className="bg-accent-500 absolute bottom-0 left-0 h-[6px] w-[min(100%,142px)] [clip-path:polygon(2%_0,100%_50%,2%_100%,0_75%,0_25%)]"
           />
         </div>
       </div>
