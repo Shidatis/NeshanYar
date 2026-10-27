@@ -43,7 +43,7 @@ const BlogCard = ({
             className="rounded-8r relative z-10 flex size-[42px] cursor-pointer items-center justify-center bg-neutral-50 transition-colors hover:bg-white"
           >
             <Image
-              src="/images/public/blog/bookmark.svg"
+              src="/images/public/home/blog/bookmark.svg"
               alt=""
               width={24}
               height={24}
@@ -54,7 +54,7 @@ const BlogCard = ({
         <div className="body-base text-font-neutral flex items-center justify-between font-light">
           <span className="gap-8x flex items-center">
             <Image
-              src="/images/public/blog/clock.svg"
+              src="/images/public/home/blog/clock.svg"
               alt=""
               width={20}
               height={20}
@@ -86,7 +86,7 @@ const BlogCard = ({
           className="shrink-0"
           iconLeft={
             <Image
-              src="/images/public/blog/arrow-left.svg"
+              src="/images/public/home/blog/arrow-left.svg"
               alt=""
               width={24}
               height={24}

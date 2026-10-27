@@ -12,8 +12,8 @@ import Providers from "st/provider/Providers";
 
 export const metadata: Metadata = {
   title: {
-    default: "نشان یار",
-    template: "%s | نشان یار",
+    default: "تابلو‌یار",
+    template: "%s | تابلویار",
   },
   appleWebApp: {
     capable: true,

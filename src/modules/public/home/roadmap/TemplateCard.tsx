@@ -14,7 +14,7 @@ const TemplateCard = ({ imageurl, title, description }: props) => {
       className={`${CARD_SURFACE} gap-32x p-16x flex flex-col md:min-w-0 md:flex-1`}
     >
       <span aria-hidden className={CARD_SURFACE_OVERLAY} />
-      <div className="rounded-6r group-hover:border-border-strong medium relative aspect-[300/200] w-full overflow-hidden border border-transparent">
+      <div className="rounded-6r group-hover:border-border-subtle medium relative aspect-[300/200] w-full overflow-hidden border border-transparent">
         <Image
           src={imageurl}
           alt={title}
