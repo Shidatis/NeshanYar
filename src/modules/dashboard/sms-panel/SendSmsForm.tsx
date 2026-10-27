@@ -28,6 +28,7 @@ import {
   MANUAL_GROUP,
   type CreateSmsCampaignBody,
   type SmsAudienceBody,
+  type SmsToken,
 } from "./smsCampaign.types";
 import { useSmsAudiencePreview, useSmsOptions } from "./useSmsPanel";
 
@@ -105,14 +106,26 @@ const toAudienceBody = ({
   };
 };
 
+const isLinkToken = ({ token, label }: SmsToken) =>
+  /link/i.test(token) || label.trim() === "لینک";
+
+const toDisplayToken = ({ label }: SmsToken) => `{${label.trim()}}`;
+
+const toApiMessage = (message: string, tokens: SmsToken[]) =>
+  tokens.reduce(
+    (text, item) => text.split(toDisplayToken(item)).join(item.token),
+    message,
+  );
+
 const toCampaignBody = (
   values: SendSmsFormValues,
   audience: SmsAudienceBody,
+  tokens: SmsToken[],
 ): CreateSmsCampaignBody => ({
   ...audience,
   title: values.title.trim(),
   // Mock templates have no server ids, so only the body is sent
-  body: values.message.trim(),
+  body: toApiMessage(values.message.trim(), tokens),
   scheduledAt: isScheduledOption(values.schedule)
     ? values.scheduledAt
     : undefined,
@@ -125,6 +138,7 @@ const SendSmsForm = () => {
   const sendingRef = useModalRef();
 
   const { groups, customerStatuses, tokens } = useSmsOptions();
+  const tokenChips = tokens.filter((item) => !isLinkToken(item));
 
   const methods = useForm<SendSmsFormValues>({ defaultValues: DEFAULT_VALUES });
   const { control, getValues, setValue } = methods;
@@ -209,7 +223,7 @@ const SendSmsForm = () => {
     const audienceBody = toAudienceBody(values);
     if (!audienceBody) return;
     if (!isScheduledOption(values.schedule)) sendingRef.current?.open();
-    createCampaign(toCampaignBody(values, audienceBody));
+    createCampaign(toCampaignBody(values, audienceBody, tokens));
   };
 
   const summary = [
@@ -271,17 +285,16 @@ const SendSmsForm = () => {
             />
           </div>
           <div className="gap-12x md:gap-8x flex flex-wrap">
-            {tokens.map(({ label, token }) => (
+            {tokenChips.map((item) => (
               <Button
-                key={token}
+                key={item.token}
                 variant="outlined"
                 size="md"
                 iconLeft={<IconAdd className="shrink-0" />}
-                // Mobile: the longest chip wraps to its own row (per design).
                 className="max-md:first:order-last"
-                onPress={() => insertToken(token)}
+                onPress={() => insertToken(toDisplayToken(item))}
               >
-                {label}
+                {item.label}
               </Button>
             ))}
           </div>
