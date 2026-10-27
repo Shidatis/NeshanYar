@@ -8,7 +8,7 @@ import { buildPvcPayload } from "./modules/pvc/Pvc.payload";
 import { buildSmdPayload } from "./modules/smd/Smd.payload";
 import { buildCrystalPayload } from "./modules/crystal/Crystal.payload";
 import { buildPaintPayload } from "./modules/paint/Paint.payload";
-import { buildDoughyPayload, buildMetalBasePayload } from "./modules/metalBase/MetalBase.payload";
+import { buildDoubleEdgeRingPayload, buildDoughyPayload, buildMetalBasePayload } from "./modules/metalBase/MetalBase.payload";
 
 export const buildPricingPayload = (
   values: PricingFormValues,
@@ -28,5 +28,6 @@ export const buildPricingPayload = (
     paint: buildPaintPayload(values),
     metals: buildMetalBasePayload(values),
     doughy: buildDoughyPayload(values),
+    doubleEdgeRing: buildDoubleEdgeRingPayload(values),
   };
 };

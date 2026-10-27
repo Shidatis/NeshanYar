@@ -12,4 +12,8 @@ export const getMetalBaseDefaults = (): MetalBaseFormValues => ({
     thickness: null,
     margin: null,
   },
+  doubleEdgeRing: {
+    enabled: false,
+    edgeSize: null,
+  },
 });
