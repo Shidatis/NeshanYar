@@ -1666,6 +1666,27 @@ h3 {
   }
 }
 
+
+@media (width >=64rem) {
+
+  html:has(main[data-snap-page]) {
+    scroll-snap-type: y proximity;
+  }
+
+  main[data-snap-page] [data-snap] {
+    scroll-snap-align: start;
+    scroll-margin-top: var(--navbar-height-scrolled);
+  }
+
+  main[data-snap-page] [data-snap="first"] {
+    scroll-margin-top: var(--navbar-height);
+  }
+
+  main[data-snap-page]~footer {
+    scroll-snap-align: end;
+  }
+}
+
 /* ==============
    Animation Classes
    ==============
