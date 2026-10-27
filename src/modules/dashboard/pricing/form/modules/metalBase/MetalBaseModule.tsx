@@ -55,6 +55,10 @@ const MetalBaseModule = () => {
     control,
     name: "modules.metalBase.doughy.brandName",
   });
+  const doubleEdgeRingEnabled = useWatch({
+    control,
+    name: "modules.metalBase.doubleEdgeRing.enabled",
+  });
 
   const category = boardType?.id ?? "";
 
@@ -66,58 +70,71 @@ const MetalBaseModule = () => {
 
   const isDoughyEnabled =
     canUseMetalBase && doughyEnabled === true;
-
-  // -----------------------------------------
-  // دریافت گزینه‌ها از API
-  // -----------------------------------------
-
-  const { data } = useMetalBaseOptions({
-    category,
-    doughyBrandName: isDoughyEnabled
+    // -----------------------------------------
+    // دریافت گزینه‌ها از API
+    // -----------------------------------------
+    
+    const { data } = useMetalBaseOptions({
+      category,
+      doughyBrandName: isDoughyEnabled
       ? doughyBrandName
       : null,
-    enabled: isDoughyEnabled || isMetalBaseEnabled,
-  });
-
-  const options = data?.data;
-
-  const baseItems = (options?.bases ?? []).map(
-    (item) => ({
-      id: item.baseType,
+      enabled: isDoughyEnabled || isMetalBaseEnabled,
+    });
+    
+    const options = data?.data;
+    const baseItems = (options?.bases ?? []).map(
+      (item) => ({
+        id: item.baseType,
       label: item.baseType,
     })
   );
-
+  
   const baseHeightItems = (
     options?.baseHeights ?? []
   ).map((item) => ({
     id: String(item.height),
     label: String(item.height),
   }));
-
+  
   const doughyBrandItems = toItems(
     options?.doughyBrandNames ?? []
   );
-
+  
   const doughyThicknessItems = toItems(
     isDoughyEnabled && doughyBrandName
-      ? options?.doughyMaterialThicknesses ?? []
-      : []
+    ? options?.doughyMaterialThicknesses ?? []
+    : []
   );
-
+  
   const doughyMarginItems = (
     options?.doughyMargins ?? []
   ).map((item) => ({
     id: String(item.margin),
     label: String(item.margin),
   }));
+  const canUseDoubleEdgeRing =
+    (category === "RingIron" || category === "RingSteel") &&
+    options?.hasDoubleEdgeRing === true;
 
+  const isDoubleEdgeRingEnabled =
+  canUseDoubleEdgeRing &&
+  doubleEdgeRingEnabled === true;
+
+  const secondEdgeSizeItems = (
+    options?.secondEdgeSizes ?? []
+    ).map((item) => ({
+      id: String(item.edgeSize),
+      label: String(item.edgeSize),
+    })
+  );
   // -----------------------------------------
   // پاک‌سازی پایه هنگام غیرفعال‌شدن
   // -----------------------------------------
 
   useEffect(() => {
     if (isMetalBaseEnabled) return;
+    
 
     const fields = [
       "modules.metalBase.baseType",
@@ -144,10 +161,10 @@ const MetalBaseModule = () => {
   // -----------------------------------------
   // پاک‌سازی دوغی هنگام غیرفعال‌شدن
   // -----------------------------------------
-
+  
   useEffect(() => {
     if (isDoughyEnabled) return;
-
+    
     const fields = [
       "modules.metalBase.doughy.brandName",
       "modules.metalBase.doughy.thickness",
@@ -162,7 +179,7 @@ const MetalBaseModule = () => {
         });
       }
     }
-
+    
     clearErrors([...fields]);
   }, [
     isDoughyEnabled,
@@ -170,21 +187,21 @@ const MetalBaseModule = () => {
     setValue,
     clearErrors,
   ]);
-
+  
   // -----------------------------------------
   // تغییر به دسته غیرمجاز
   // -----------------------------------------
-
+  
   useEffect(() => {
     if (canUseMetalBase) return;
-
+    
     if (getValues("modules.metalBase.enabled")) {
       setValue("modules.metalBase.enabled", false, {
         shouldDirty: false,
         shouldValidate: false,
       });
     }
-
+    
     if (getValues("modules.metalBase.doughy.enabled")) {
       setValue(
         "modules.metalBase.doughy.enabled",
@@ -207,25 +224,25 @@ const MetalBaseModule = () => {
   // -----------------------------------------
   // تغییر برند دوغی => پاک‌شدن ضخامت
   // -----------------------------------------
-
+  
   const previousDoughyBrand = useRef<
     string | null | undefined
-  >(undefined);
+    >(undefined);
 
-  useEffect(() => {
+    useEffect(() => {
     const currentBrand = doughyBrandName ?? null;
-
+    
     if (previousDoughyBrand.current === undefined) {
       previousDoughyBrand.current = currentBrand;
       return;
     }
-
+    
     if (previousDoughyBrand.current === currentBrand) {
       return;
     }
-
+    
     previousDoughyBrand.current = currentBrand;
-
+    
     if (
       getValues("modules.metalBase.doughy.thickness") != null
     ) {
@@ -238,7 +255,7 @@ const MetalBaseModule = () => {
         }
       );
     }
-
+    
     clearErrors("modules.metalBase.doughy.thickness");
   }, [
     doughyBrandName,
@@ -246,22 +263,55 @@ const MetalBaseModule = () => {
     setValue,
     clearErrors,
   ]);
-
+  
+  // -----------------------------------------
+  // پاک‌سازی دوغی هنگام غیرفعال‌شدن
+  // -----------------------------------------
+  useEffect(() => {
+    if (isDoubleEdgeRingEnabled) return;
+  
+    const enabledPath =
+      "modules.metalBase.doubleEdgeRing.enabled" as const;
+  
+    const sizePath =
+      "modules.metalBase.doubleEdgeRing.edgeSize" as const;
+  
+    if (getValues(enabledPath)) {
+      setValue(enabledPath, false, {
+        shouldDirty: false,
+        shouldValidate: false,
+      });
+    }
+  
+    if (getValues(sizePath) != null) {
+      setValue(sizePath, null, {
+        shouldDirty: false,
+        shouldValidate: false,
+      });
+    }
+  
+    clearErrors([enabledPath, sizePath]);
+  }, [
+    isDoubleEdgeRingEnabled,
+    getValues,
+    setValue,
+    clearErrors,
+  ]);
   // -----------------------------------------
   // مقداردهی پیش‌فرض نوع و ارتفاع پایه
   // -----------------------------------------
-
+  
   useEffect(() => {
     if (!isMetalBaseEnabled || !options) return;
-
+    
     const currentBaseType = getValues(
       "modules.metalBase.baseType"
     );
-
+    
     if (currentBaseType == null) {
       const defaultBaseType =
-        options.defaultBaseType ??
-        options.bases.find(
+      options.defaultBaseType ??
+      options.bases.find(
           (item) => item.isDefault
         )?.baseType ??
         null;
@@ -354,6 +404,41 @@ const MetalBaseModule = () => {
     getValues,
     setValue,
   ]);
+  // -----------------------------------------
+  // مقدار پیش‌فرض سایز رینگی دو لبه
+  // -----------------------------------------
+  useEffect(() => {
+    if (!isDoubleEdgeRingEnabled || !options) return;
+  
+    const path =
+      "modules.metalBase.doubleEdgeRing.edgeSize" as const;
+  
+    if (getValues(path) != null) return;
+  
+    const defaultSize =
+      options.defaultSecondEdgeSize ??
+      options.secondEdgeSizes.find(
+        (item) => item.isDefault
+      )?.edgeSize ??
+      null;
+  
+    if (
+      defaultSize != null &&
+      options.secondEdgeSizes.some(
+        (item) => item.edgeSize === defaultSize
+      )
+    ) {
+      setValue(path, String(defaultSize), {
+        shouldDirty: false,
+        shouldValidate: false,
+      });
+    }
+  }, [
+    isDoubleEdgeRingEnabled,
+    options,
+    getValues,
+    setValue,
+  ]);
 
   // -----------------------------------------
   // Render
@@ -401,6 +486,29 @@ const MetalBaseModule = () => {
             portal
             size="sm"
           />
+        </div>
+      )}
+
+      {/* رینگی دو لبه */}
+      {canUseDoubleEdgeRing && (
+        <div className="flex flex-col gap-16x">
+          <RField
+            name="modules.metalBase.doubleEdgeRing.enabled"
+            label="رینگی دو لبه باشد؟"
+            Component={Checkbox}
+          />
+
+          {isDoubleEdgeRingEnabled && (
+            <RField
+              name="modules.metalBase.doubleEdgeRing.edgeSize"
+              label="اندازه لبه دوم رینگی"
+              Component={ComboboxById}
+              items={secondEdgeSizeItems}
+              validate={validators.required}
+              portal
+              size="sm"
+            />
+          )}
         </div>
       )}
 

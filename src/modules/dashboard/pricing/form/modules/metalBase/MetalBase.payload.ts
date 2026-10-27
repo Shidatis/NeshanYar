@@ -13,6 +13,11 @@ export type DoughyPayload = {
   margin: string | null;
 };
 
+export type DoubleEdgeRingPayload = {
+  enabled: boolean;
+  edgeSize: string | null;
+};
+
 export const buildMetalBasePayload = (
   values: PricingFormValues
 ): MetalBasePayload | null => {
@@ -45,5 +50,16 @@ export const buildDoughyPayload = (
     brandName: metalBase.doughy.brandName,
     thickness: metalBase.doughy.thickness,
     margin: metalBase.doughy.margin,
+  };
+};
+
+export const buildDoubleEdgeRingPayload = (
+  values: PricingFormValues
+): DoubleEdgeRingPayload => {
+  const metalBase = values.modules.metalBase;
+
+  return {
+    enabled: metalBase.doubleEdgeRing.enabled,
+    edgeSize: metalBase.doubleEdgeRing.edgeSize,
   };
 };

@@ -27,6 +27,16 @@ export type MetalBaseOptionsDto = {
     unitPrice: number;
     isDefault: boolean;
   }[];
+  hasDoubleEdgeRing: boolean;
+
+  secondEdgeSizes: {
+    edgeSize: number;
+    isDefault: boolean;
+  }[];
+
+  defaultSecondEdgeSize: number | null;
+
+  doubleEdgeLaborUnitPrice: number;
 
   defaultBaseType: string | null;
 
@@ -69,5 +79,9 @@ export type MetalBaseFormValues = {
     brandName: string | null;
     thickness: string | null;
     margin: string | null;
-  }
+  },
+  doubleEdgeRing: {
+    enabled: boolean;
+    edgeSize: string | null;
+  };
 };
