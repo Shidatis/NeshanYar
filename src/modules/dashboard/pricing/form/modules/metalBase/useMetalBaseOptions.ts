@@ -8,12 +8,16 @@ type MetalBaseOptionsParams = {
   category: string;
   doughyBrandName?: string | null;
   enabled: boolean;
+  metalPlasticBrandName?: string | null;
+  metalPlasticEdgeColor?: string | null;
 };
 
 export const useMetalBaseOptions = ({
   category,
   doughyBrandName,
   enabled,
+  metalPlasticBrandName,
+  metalPlasticEdgeColor,
 }: MetalBaseOptionsParams) => {
   return useApiQuery<MetalBaseOptionsResponse>({
     url: GetApi.metalBaseOptions.url,
@@ -22,11 +26,15 @@ export const useMetalBaseOptions = ({
       ...GetApi.metalBaseOptions.key,
       category,
       doughyBrandName ?? null,
+      metalPlasticBrandName ?? null,
+      metalPlasticEdgeColor ?? null,
     ],
 
     params: {
       category,
       doughyBrandName: doughyBrandName ?? undefined,
+      metalPlasticBrandName: metalPlasticBrandName ?? undefined,
+      metalPlasticEdgeColor: metalPlasticEdgeColor ?? undefined,
     },
 
     queryOptions: {

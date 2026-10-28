@@ -25,7 +25,13 @@ type Props = {
 const Requirements = ({ config }: Props) => {
   const smdAllowsFront = config?.smdAllowsFront ?? false;
   const { control,setValue } = useFormContext<PricingFormValues>();
-
+  
+  const boardType = useWatch({
+    control,
+    name: "boardType",
+  });
+  const category = boardType?.id ?? "";
+  
   const needPVC = useWatch({
     control,
     name: "modules.pvc.needPVC",
@@ -41,40 +47,37 @@ const Requirements = ({ config }: Props) => {
   
   // فعال‌شدن PVC اصلی، دوغی را غیرفعال می‌کند.
   useEffect(() => {
-    if (needPVC === true && previousNeedPVC.current !== true) {
-      setValue("modules.metalBase.doughy.enabled", false, {
-        shouldDirty: true,
-      });
-    }
-
-    previousNeedPVC.current = needPVC;
-  }, [needPVC, setValue]);
-
-  // فعال‌شدن دوغی، PVC اصلی را غیرفعال می‌کند.
-  useEffect(() => {
-    if (
-      doughyEnabled === true &&
-      previousDoughyEnabled.current !== true
-    ) {
-      setValue("modules.pvc.needPVC", false, {
-        shouldDirty: true,
-      });
-    }
-
+    if(category === "SimpleIron" || category === "SimpleSteel") {
+      if (needPVC === true && previousNeedPVC.current !== true) {
+        setValue("modules.metalBase.doughy.enabled", false, {
+          shouldDirty: true,
+        });
+      }
+      }
+      
+      previousNeedPVC.current = needPVC;
+    }, [needPVC, setValue, category]);
+    
+    // فعال‌شدن دوغی، PVC اصلی را غیرفعال می‌کند.
+    useEffect(() => {
+      if(category === "SimpleIron" || category === "SimpleSteel") {
+        if (
+          doughyEnabled === true &&
+          previousDoughyEnabled.current !== true
+        ) {
+          setValue("modules.pvc.needPVC", false, {
+            shouldDirty: true,
+          });
+        }
+      }
     previousDoughyEnabled.current = doughyEnabled;
-  }, [doughyEnabled, setValue]);
-
-  const boardType = useWatch({
-    control,
-    name: "boardType",
-  });
+    }, [doughyEnabled, setValue, category]);
 
   const layerMode = useWatch({
     control,
     name: "layerMode",
   });
 
-  const category = boardType?.id ?? "";
   const cantShowRequirements = category === "Cut" ;
 
   if (cantShowRequirements) return null;
