@@ -18,6 +18,13 @@ export type DoubleEdgeRingPayload = {
   edgeSize: string | null;
 };
 
+export type MetalPlasticPayload = {
+  enabled: boolean;
+  brandName: string | null;
+  edgeColor: string | null;
+  plasticEdgeSize: string | null;
+};
+
 export const buildMetalBasePayload = (
   values: PricingFormValues
 ): MetalBasePayload | null => {
@@ -61,5 +68,18 @@ export const buildDoubleEdgeRingPayload = (
   return {
     enabled: metalBase.doubleEdgeRing.enabled,
     edgeSize: metalBase.doubleEdgeRing.edgeSize,
+  };
+};
+
+export const buildMetalPlasticPayload = (
+  values: PricingFormValues
+): MetalPlasticPayload => {
+  const metalBase = values.modules.metalBase;
+
+  return {
+    enabled: metalBase.metalPlastic.enabled,
+    brandName: metalBase.metalPlastic.brandName,
+    edgeColor: metalBase.metalPlastic.edgeColor,
+    plasticEdgeSize: metalBase.metalPlastic.edgeSize,
   };
 };
