@@ -96,10 +96,7 @@ const ProblemsSection = () => {
                 وقتی همه‌چیز توی ذهنت باشه، یک پیگیری کافیه تا فرصت فروش از دست
                 برود.
               </h2>
-              <span
-                aria-hidden
-                className="bg-primary-500 h-1 w-14 rounded-full"
-              />
+              <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
             </div>
             <p className="body-base ">
               شماره‌ها در دفتر، قیمت‌ها در پیام‌ها و وضعیت سفارش‌ها در ذهن
