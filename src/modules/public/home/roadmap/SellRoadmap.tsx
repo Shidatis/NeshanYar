@@ -2,6 +2,7 @@ import { IconArrowLeft } from "icons";
 import React from "react";
 import Button from "st/components/Button";
 import TemplateCard from "./TemplateCard";
+import SectionTitle from "@/components/SectionTitle";
 
 const items = [
   {
@@ -31,12 +32,9 @@ const SellRoadmap = () => {
         <h6 className="heading-b6 text-font-brand">همه‌چیز سر جای خودش</h6>
         <div className="gap-16x flex w-full flex-col md:flex-row md:items-end">
           <div className="gap-24x flex grow flex-col">
-            <div className="gap-8x flex flex-col">
-              <h5 className="heading-b5">
+            <SectionTitle as="h5">
                 تمام مسیر فروش و اجرای سفارش، یک‌جا
-              </h5>
-              <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
-            </div>
+              </SectionTitle>
             <p className="body-base max-w-md">
               تابلویار کمک می‌کند ارتباط بین مشتری، فرصت فروش و پروژه را حفظ کنی
               و برای هر مرحله، دید روشن‌تری داشته باشی.

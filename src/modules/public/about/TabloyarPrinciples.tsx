@@ -2,6 +2,7 @@ import { IconGolf, IconTarget } from "icons";
 import Image from "next/image";
 import { IMAGE_HOVER_ZOOM } from "../home/cardSurface";
 import PrincipleCard from "./PrincipleCard";
+import SectionTitle from "@/components/SectionTitle";
 
 /** Full-width from sm to lg (everything is one column below sm); one tile in its row's 3-column grid from lg */
 const WIDE = "sm:col-span-2 lg:col-span-1";
@@ -35,12 +36,9 @@ const TabloyarPrinciples = () => {
       <div className="gap-40x home-section-x flex flex-col">
         <div className="gap-24x flex flex-col">
           <h6 className="heading-b6 text-font-brand">ارزش‌های تابلویار</h6>
-          <div className="gap-8x flex flex-col">
-            <h5 className="heading-b5">
+          <SectionTitle as="h5">
               اصولی که تابلویار بر پایه آن‌ها ساخته می‌شود
-            </h5>
-            <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
-          </div>
+            </SectionTitle>
           <p className="body-base">
             ما می‌خواهیم تابلویار در عمل مفید باشد؛ نه اینکه به یک ابزار پیچیده
             دیگر در میان کارهای روزمره تبدیل شود.

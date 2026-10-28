@@ -12,6 +12,7 @@ import Image from "next/image";
 import Button from "st/components/Button";
 import { IMAGE_HOVER_ZOOM } from "../home/cardSurface";
 import FeatureCard from "./FeatureCard";
+import SectionTitle from "@/components/SectionTitle";
 
 /** Full-width on mobile/tablet; one tile in its row's 4-column grid from lg */
 const WIDE = "col-span-2 lg:col-span-1";
@@ -40,12 +41,9 @@ const FeaturesOverview = () => {
       <div className="gap-8x flex basis-1/4 flex-col justify-between">
         <div className="gap-24x flex flex-col ">
           <h6 className="heading-b6 text-font-brand">معرفی کلی امکانات</h6>
-          <div className="gap-8x flex flex-col">
-            <h5 className="heading-b5">
+          <SectionTitle as="h5">
               برای هر مرحله از ارتباط با مشتری، یک راه مشخص داشته باش
-            </h5>
-            <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
-          </div>
+            </SectionTitle>
           <p className="body-base">
             به‌جای مدیریت جداگانه مشتریان، پیگیری‌ها و سفارش‌ها، فرایند کاری
             خودت را در تابلویار به هم متصل کن.

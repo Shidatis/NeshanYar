@@ -1,5 +1,6 @@
 import { IconCheck } from "icons";
 import Button from "st/components/Button";
+import SectionTitle from "@/components/SectionTitle";
 
 const items = [
   {
@@ -30,12 +31,9 @@ const OurAudience = () => {
       <div className="gap-40x flex basis-1/2 flex-col justify-between ">
         <div className="gap-24x flex flex-col">
           <h6 className="heading-b6 text-font-brand">مخاطبان ما</h6>
-          <div className="gap-8x flex flex-col">
-            <h5 className="heading-b5">
+          <SectionTitle as="h5">
               برای تابلوسازهایی که می‌خواهند منظم‌تر رشد کنند
-            </h5>
-            <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
-          </div>
+            </SectionTitle>
           <p className="body-base">
             نشانیار برای کسب‌وکارهای تابلوسازی طراحی شده است؛ از کارگاه‌های کوچک
             و تیم‌های فروش تا مجموعه‌هایی که هم‌زمان چندین مشتری، فرصت فروش و
