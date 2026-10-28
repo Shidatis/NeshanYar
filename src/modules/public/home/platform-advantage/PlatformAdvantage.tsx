@@ -1,6 +1,6 @@
 import { IconCallChatRounded, IconChart, IconEye, IconLinkCircle } from "icons";
 import { cn } from "tailwind-variants";
-import AdvantageCard from "./AdvantageCard";
+import InfoCard from "@/components/InfoCard";
 import SectionTitle from "@/components/SectionTitle";
 
 const items = [
@@ -54,7 +54,7 @@ const PlatformAdvantage = () => {
         </div>
         <div className="gap-16x grid grid-cols-2">
           {items.map((item, index) => (
-            <AdvantageCard
+            <InfoCard
               key={index}
               title={item.title}
               description={item.description}

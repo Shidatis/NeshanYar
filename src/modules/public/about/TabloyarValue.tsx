@@ -6,7 +6,7 @@ import {
   IconTarget,
   IconUsersGroupRounded,
 } from "icons";
-import ValueCard from "./ValueCard";
+import InfoCard from "@/components/InfoCard";
 import SectionTitle from "@/components/SectionTitle";
 
 const VALUES = [
@@ -62,7 +62,7 @@ const TabloyarValue = () => {
         </div>
         <div className="gap-16x grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
           {VALUES.map((value) => (
-            <ValueCard key={value.title} {...value} />
+            <InfoCard key={value.title} {...value} />
           ))}
         </div>
       </div>

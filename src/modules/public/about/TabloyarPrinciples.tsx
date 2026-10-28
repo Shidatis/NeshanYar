@@ -1,7 +1,7 @@
 import { IconGolf, IconTarget } from "icons";
 import Image from "next/image";
 import { IMAGE_HOVER_ZOOM } from "../home/cardSurface";
-import PrincipleCard from "./PrincipleCard";
+import InfoCard from "@/components/InfoCard";
 import SectionTitle from "@/components/SectionTitle";
 
 /** Full-width from sm to lg (everything is one column below sm); one tile in its row's 3-column grid from lg */
@@ -51,12 +51,12 @@ const TabloyarPrinciples = () => {
               src="/images/public/about/about-value-1.webp"
               className="order-last sm:order-none"
             />
-            <PrincipleCard
+            <InfoCard
               icon={<IconGolf width={32} height={32} />}
               title="تمرکز بر نیاز واقعی تابلوسازها"
               description="تابلویار با تمرکز بر فرایندهای فروش و مدیریت مشتری در صنعت تابلوسازی طراحی می‌شود؛ با توجه به نیازها و چالش‌هایی که در فعالیت روزمره این کسب‌وکارها وجود دارد."
             />
-            <PrincipleCard
+            <InfoCard
               className={WIDE}
               icon={<IconGolf width={32} height={32} />}
               title="سادگی در استفاده"
@@ -64,13 +64,13 @@ const TabloyarPrinciples = () => {
             />
           </div>
           <div className="gap-16x grid grid-cols-1 sm:grid-cols-[6fr_5fr] lg:grid-cols-[6fr_6fr_5fr]">
-            <PrincipleCard
+            <InfoCard
               className={WIDE}
               icon={<IconGolf width={32} height={32} />}
               title="شفافیت در فرایندها"
               description="اطلاعات زمانی ارزشمند هستند که به درک بهتر وضعیت و انتخاب اقدام بعدی کمک کنند. ما تلاش می‌کنیم مسیر کارها روشن و قابل‌پیگیری باشد."
             />
-            <PrincipleCard
+            <InfoCard
               icon={<IconTarget width={32} height={32} />}
               title="رشد تدریجی و پایدار"
               description="هدف ما فقط سامان‌دهی کارهای امروز نیست؛ بلکه فراهم کردن بستری برای مدیریت بهتر، یادگیری از روندها و آماده شدن برای فرصت‌های فرداست."

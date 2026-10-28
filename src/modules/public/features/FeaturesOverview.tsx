@@ -11,7 +11,7 @@ import {
 import Image from "next/image";
 import Button from "st/components/Button";
 import { IMAGE_HOVER_ZOOM } from "../home/cardSurface";
-import FeatureCard from "./FeatureCard";
+import InfoCard from "@/components/InfoCard";
 import SectionTitle from "@/components/SectionTitle";
 
 /** Full-width on mobile/tablet; one tile in its row's 4-column grid from lg */
@@ -72,19 +72,19 @@ const FeaturesOverview = () => {
       {/* Each row is its own grid so image tiles can be narrower (5fr) than cards (6fr) */}
       <div className="gap-16x flex basis-3/4 flex-col">
         <div className="gap-16x grid grid-cols-[6fr_5fr] lg:grid-cols-[6fr_6fr_5fr_6fr]">
-          <FeatureCard
+          <InfoCard
             className={WIDE}
             icon={<IconUsersGroupTwoRounded width={32} height={32} />}
             title="مدیریت مشتریان"
             description="اطلاعات تماس، سوابق ارتباطات و فرصت‌های مرتبط با هر مشتری را در یک پرونده نگه دار."
           />
-          <FeatureCard
+          <InfoCard
             icon={<IconTarget width={32} height={32} />}
             title="مدیریت فرصت‌های فروش"
             description="وضعیت مذاکره، احتمال پیشرفت فرصت و اقدام بعدی برای هر مشتری بالقوه را مشخص کن."
           />
           <FeatureImage src="/images/public/features/feature-1.webp" />
-          <FeatureCard
+          <InfoCard
             className={WIDE}
             icon={<IconClockCircle width={32} height={32} />}
             title="پیگیری‌ها و کارهای امروز"
@@ -92,19 +92,19 @@ const FeaturesOverview = () => {
           />
         </div>
         <div className="gap-16x grid grid-cols-[5fr_6fr] lg:grid-cols-[6fr_5fr_6fr_6fr]">
-          <FeatureCard
+          <InfoCard
             className={WIDE}
             icon={<IconCase width={32} height={32} />}
             title="مدیریت پروژه‌ها"
             description="وضعیت سفارش‌های نهایی‌شده، اقدامات انجام‌شده و کارهای باقی‌مانده را دنبال کن."
           />
           <FeatureImage src="/images/public/features/feature-2.webp" />
-          <FeatureCard
+          <InfoCard
             icon={<IconBill width={32} height={32} />}
             title="مدیریت پیش‌فاکتورها"
             description="پیش‌فاکتورهای مرتبط با مشتری و فرصت فروش را ثبت و وضعیت آن‌ها را پیگیری کن."
           />
-          <FeatureCard
+          <InfoCard
             className={WIDE}
             icon={<IconChart width={32} height={32} />}
             title="گزارش‌ها و عملکرد فروش"

@@ -35,17 +35,17 @@ const OurAudience = () => {
               برای تابلوسازهایی که می‌خواهند منظم‌تر رشد کنند
             </SectionTitle>
           <p className="body-base">
-            نشانیار برای کسب‌وکارهای تابلوسازی طراحی شده است؛ از کارگاه‌های کوچک
-            و تیم‌های فروش تا مجموعه‌هایی که هم‌زمان چندین مشتری، فرصت فروش و
-            پروژه را مدیریت می‌کنند.
+            تابلویار برای کسب‌وکارهای تابلوسازی طراحی شده است؛ از کارگاه‌های
+            کوچک و تیم‌های فروش تا مجموعه‌هایی که هم‌زمان چندین مشتری، فرصت فروش
+            و پروژه را مدیریت می‌کنند.
           </p>
           <p className="body-base">
             چه بخش زیادی از کارها را شخصاً مدیریت کنید و چه اعضای مختلفی در فروش
-            و اجرای سفارش‌ها نقش داشته باشند، نشانیار کمک می‌کند اطلاعات و
+            و اجرای سفارش‌ها نقش داشته باشند، تابلویار کمک می‌کند اطلاعات و
             پیگیری‌ها ساختارمندتر شوند.
           </p>
         </div>
-        <div className="gap-16x rounded-16r p-24x  bg-surface-default flex flex-col bg-[linear-gradient(113.05deg,color-mix(in_srgb,var(--color-surface-defaultWhite)_20%,transparent)_78.65%,color-mix(in_srgb,var(--color-surface-brandMuted)_20%,transparent)_100%),linear-gradient(112.92deg,color-mix(in_srgb,var(--color-surface-brandMuted)_20%,transparent)_0%,color-mix(in_srgb,var(--color-surface-defaultWhite)_20%,transparent)_39.07%),var(--color-surface-default)]">
+        <div className="gap-16x rounded-16r p-24x bg-surface-brand-gradient flex flex-col">
           <div className="gap-8x flex items-center">
             <IconCheck className="text-font-brand" />
             <p className="body-base">

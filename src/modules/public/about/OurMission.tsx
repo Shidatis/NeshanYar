@@ -2,7 +2,7 @@ import { IconGolf, IconTarget } from "icons";
 import Link from "next/link";
 import React from "react";
 import Button from "st/components/Button";
-import MissionCard from "./MissionCard";
+import InfoCard from "@/components/InfoCard";
 import SectionTitle from "@/components/SectionTitle";
 
 const OurMission = () => {
@@ -23,12 +23,12 @@ const OurMission = () => {
           </Link>
         </div>
         <div className="gap-16x flex basis-[64%] flex-col sm:flex-row">
-          <MissionCard
+          <InfoCard
             icon={<IconGolf />}
             title="چشم‌انداز ما"
             description="کمک به شکل‌گیری کسب‌وکارهایی منظم‌تر، آگاه‌تر و آماده رشد؛ جایی که ارتباط با مشتریان، فرصت‌های فروش و روند اجرای پروژه‌ها با وضوح بیشتری مدیریت می‌شوند."
           />
-          <MissionCard
+          <InfoCard
             icon={<IconTarget />}
             title="مأموریت ما"
             description="در دسترس قرار دادن ابزارهای کاربردی و متناسب با نیازهای واقعی کسب‌وکارهای تابلوسازی؛ برای ثبت اطلاعات، پیگیری مشتریان، مدیریت فرصت‌های فروش و نظارت بر پروژه‌ها، بدون پیچیدگی‌های غیرضروری."

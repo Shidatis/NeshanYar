@@ -1,11 +1,8 @@
 import Image from "next/image";
 import { IconArrowLeft, IconExpressionlessCircle } from "icons";
 import Button from "st/components/Button";
-import {
-  CARD_SURFACE,
-  CARD_SURFACE_OVERLAY,
-  IMAGE_HOVER_ZOOM,
-} from "../cardSurface";
+import InfoCard from "@/components/InfoCard";
+import { IMAGE_HOVER_ZOOM } from "../cardSurface";
 import SectionTitle from "@/components/SectionTitle";
 
 const PROBLEM_IMAGES = {
@@ -53,18 +50,15 @@ const CARDS: ProblemCardData[] = [
 
 function ProblemCard({ number, tag, title, description }: ProblemCardData) {
   return (
-    <article
-      className={`${CARD_SURFACE} p-24x lg:max-xl:p-16x gap-8x flex min-h-[250px] flex-col justify-center`}
-    >
-      <span aria-hidden className={CARD_SURFACE_OVERLAY} />
-      <span className="body-base lg:max-xl:body-xs text-font-accent relative">
-        {number} / {tag}
-      </span>
-      <h3 className="heading-b5 lg:max-xl:heading-b6 text-font-default relative">
-        {title}
-      </h3>
-      <p className="body-base lg:max-xl:body-xs  relative">{description}</p>
-    </article>
+    <InfoCard
+      eyebrow={
+        <>
+          {number} / {tag}
+        </>
+      }
+      title={title}
+      description={description}
+    />
   );
 }
 
