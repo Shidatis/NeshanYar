@@ -1,6 +1,7 @@
 import { IconCallChatRounded, IconChart, IconEye, IconLinkCircle } from "icons";
 import { cn } from "tailwind-variants";
-import AdvantageCard from "./AdvantageCard";
+import InfoCard from "@/components/InfoCard";
+import SectionTitle from "@/components/SectionTitle";
 
 const items = [
   {
@@ -42,12 +43,9 @@ const PlatformAdvantage = () => {
             مزایای استفاده از تابلویار
           </h6>
           <div className="gap-24x flex flex-col">
-            <div className="gap-8x flex flex-col">
-              <h5 className="heading-b5">
+            <SectionTitle as="h5">
                 به‌جای مدیریت پراکنده، با دید روشن‌تری کار کن
-              </h5>
-              <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
-            </div>
+              </SectionTitle>
             <p className="body-base max-w-sm">
               تابلویار فرایندهای روزمره فروش و مدیریت مشتری را منظم‌تر می‌کند تا
               بدانـی چه چیزی در جریان است و چه کاری باید انجام شود.
@@ -56,7 +54,7 @@ const PlatformAdvantage = () => {
         </div>
         <div className="gap-16x grid grid-cols-2">
           {items.map((item, index) => (
-            <AdvantageCard
+            <InfoCard
               key={index}
               title={item.title}
               description={item.description}

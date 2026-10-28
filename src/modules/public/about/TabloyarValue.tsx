@@ -6,7 +6,8 @@ import {
   IconTarget,
   IconUsersGroupRounded,
 } from "icons";
-import ValueCard from "./ValueCard";
+import InfoCard from "@/components/InfoCard";
+import SectionTitle from "@/components/SectionTitle";
 
 const VALUES = [
   {
@@ -53,10 +54,7 @@ const TabloyarValue = () => {
       <div className="home-section-x gap-40x flex flex-col">
         <div className="gap-24x flex flex-col">
           <h6 className="heading-b6 text-font-brand">ارزش کاربردی تابلویار</h6>
-          <div className="gap-8x flex flex-col">
-            <h5 className="heading-b5">از اطلاعات پراکنده تا اقدام‌های روشن</h5>
-            <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
-          </div>
+          <SectionTitle as="h5">از اطلاعات پراکنده تا اقدام‌های روشن</SectionTitle>
           <p className="body-base">
             مدیریت بهتر فقط به معنای ثبت اطلاعات بیشتر نیست؛ مهم این است که
             بدانید هر مشتری کجای مسیر قرار دارد و قدم بعدی چیست.
@@ -64,7 +62,7 @@ const TabloyarValue = () => {
         </div>
         <div className="gap-16x grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
           {VALUES.map((value) => (
-            <ValueCard key={value.title} {...value} />
+            <InfoCard key={value.title} {...value} />
           ))}
         </div>
       </div>

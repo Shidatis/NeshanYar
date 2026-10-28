@@ -1,5 +1,6 @@
 import { cn } from "tailwind-variants";
 import StepCard from "./StepCard";
+import SectionTitle from "@/components/SectionTitle";
 
 const STEPS = [
   {
@@ -52,12 +53,9 @@ const WorkingMethod = () => {
       <div className="home-section-x gap-40x flex flex-col">
         <h6 className="heading-b6 text-font-brand">نحوه کار با تابلویار</h6>
         <div className="gap-24x flex grow flex-col">
-          <div className="gap-8x flex flex-col">
-            <h5 className="heading-b5">
+          <SectionTitle as="h5">
               از اولین مشتری تا پروژه‌های منظم‌تر، در چند قدم
-            </h5>
-            <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
-          </div>
+            </SectionTitle>
           <p className="body-base max-w-md">
             لازم نیست همه فرایندهای کسب‌وکارت را یک‌باره تغییر بدهی. از ثبت
             مشتری شروع کن و به‌تدریج مسیر فروش و مدیریت سفارش‌ها را در تابلویار

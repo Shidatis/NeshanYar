@@ -1,11 +1,9 @@
 import Image from "next/image";
 import { IconArrowLeft, IconExpressionlessCircle } from "icons";
 import Button from "st/components/Button";
-import {
-  CARD_SURFACE,
-  CARD_SURFACE_OVERLAY,
-  IMAGE_HOVER_ZOOM,
-} from "../cardSurface";
+import InfoCard from "@/components/InfoCard";
+import { IMAGE_HOVER_ZOOM } from "../cardSurface";
+import SectionTitle from "@/components/SectionTitle";
 
 const PROBLEM_IMAGES = {
   first: "/images/public/home/problem/problem-section2.webp",
@@ -52,18 +50,15 @@ const CARDS: ProblemCardData[] = [
 
 function ProblemCard({ number, tag, title, description }: ProblemCardData) {
   return (
-    <article
-      className={`${CARD_SURFACE} p-24x lg:max-xl:p-16x gap-8x flex min-h-[250px] flex-col justify-center`}
-    >
-      <span aria-hidden className={CARD_SURFACE_OVERLAY} />
-      <span className="body-base lg:max-xl:body-xs text-font-accent relative">
-        {number} / {tag}
-      </span>
-      <h3 className="heading-b5 lg:max-xl:heading-b6 text-font-default relative">
-        {title}
-      </h3>
-      <p className="body-base lg:max-xl:body-xs  relative">{description}</p>
-    </article>
+    <InfoCard
+      eyebrow={
+        <>
+          {number} / {tag}
+        </>
+      }
+      title={title}
+      description={description}
+    />
   );
 }
 
@@ -91,13 +86,10 @@ const ProblemsSection = () => {
         <div className="gap-24x flex flex-col md:max-lg:flex-row md:max-lg:items-start lg:w-[260px] lg:shrink-0 xl:w-[320px]">
           <div className="gap-16x flex flex-col text-right md:max-lg:flex-1">
             <span className="heading-b6 text-font-brand">آشناست، نه؟</span>
-            <div className="gap-8x flex flex-col items-start">
-              <h2 className="heading-b5 text-font-default">
+            <SectionTitle className="items-start" titleClassName="text-font-default">
                 وقتی همه‌چیز توی ذهنت باشه، یک پیگیری کافیه تا فرصت فروش از دست
                 برود.
-              </h2>
-              <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
-            </div>
+              </SectionTitle>
             <p className="body-base ">
               شماره‌ها در دفتر، قیمت‌ها در پیام‌ها و وضعیت سفارش‌ها در ذهن
               آدم‌هاست. تابلویار این پراکندگی را جمع می‌کند تا به‌جای دنبال‌کردن

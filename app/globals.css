@@ -644,6 +644,50 @@ html {
   animation-name: hero-drop-settle;
 }
 
+@keyframes hero-pop-settle {
+  from {
+    transform: scale(0.9);
+  }
+}
+
+@keyframes hero-sweep-in {
+  from {
+    transform: translateX(-72px) scale(1.04);
+  }
+}
+
+.hero-pop-settle,
+.hero-sweep-in {
+  animation: hero-pop-settle var(--hero-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
+}
+
+.hero-sweep-in {
+  animation-name: hero-sweep-in;
+}
+
+/* SolutionsHero variant: text card descends from above, image card unfolds (scales out) from its pinned left edge */
+@keyframes hero-descend-in {
+  from {
+    transform: translateY(-48px);
+  }
+}
+
+@keyframes hero-unfold {
+  from {
+    transform: scale(0.86);
+  }
+}
+
+.hero-descend-in,
+.hero-unfold {
+  animation: hero-descend-in var(--hero-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
+}
+
+.hero-unfold {
+  animation-name: hero-unfold;
+  transform-origin: left center;
+}
+
 .hero-hover {
   pointer-events: auto;
 }
@@ -819,6 +863,10 @@ html {
   .hero-zoom-settle,
   .hero-rise-in,
   .hero-drop-settle,
+  .hero-pop-settle,
+  .hero-sweep-in,
+  .hero-descend-in,
+  .hero-unfold,
   .hero-fade,
   ::view-transition-group(.toast),
   ::view-transition-old(.toast),
@@ -1677,6 +1725,13 @@ h3 {
 
 @utility home-section-x {
   @apply px-16x md:px-24x lg:px-32x xl:px-96x mx-auto w-full max-w-[1800px];
+}
+
+@utility bg-surface-brand-gradient {
+  background:
+    linear-gradient(113.05deg, color-mix(in srgb, var(--color-surface-defaultWhite) 20%, transparent) 78.65%, color-mix(in srgb, var(--color-surface-brandMuted) 20%, transparent) 100%),
+    linear-gradient(112.92deg, color-mix(in srgb, var(--color-surface-brandMuted) 20%, transparent) 0%, color-mix(in srgb, var(--color-surface-defaultWhite) 20%, transparent) 39.07%),
+    var(--color-surface-default);
 }
 
 @utility home-screen {

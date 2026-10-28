@@ -2,6 +2,7 @@ import { IconArrowLeft } from "icons";
 import React from "react";
 import Button from "st/components/Button";
 import BlogCard from "./BlogCard";
+import SectionTitle from "@/components/SectionTitle";
 
 const ARTICLES = [
   {
@@ -49,12 +50,9 @@ const BlogSection = () => {
         <h6 className="heading-6 text-font-brand">مقالات</h6>
         <div className="gap-16x flex w-full flex-col md:flex-row md:items-end">
           <div className="gap-24x flex grow flex-col">
-            <div className="gap-8x flex flex-col">
-              <h5 className="heading-b5">
+            <SectionTitle as="h5">
                 راهنما و مقالات مربوط به تابلوسازی و مدیریت کسب‌وکار{" "}
-              </h5>
-              <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
-            </div>
+              </SectionTitle>
             <p className="body-base max-w-md">
               تجربیات عملی، روش‌های بهینه‌سازی فروش و راهکارهای مدیریت بهتر
               مشتریان برای تابلوسازان.
