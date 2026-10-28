@@ -43,6 +43,9 @@ const areaLabels: Record<string, string> = {
   pvcRealArea: "مساحت واقعی PVC",
   pvcResidualArea: "مساحت باقیمانده PVC",
   pvcPerimeter: "محیط PVC",
+  dooghiConsumedArea: "مساحت دوغی مصرف‌شده",
+  woodConsumedArea: "مساحت چوب مصرف‌شده",
+  woodWaste: "پرت چوب",
 };
 
 const requestLabels: Record<string, string> = {
@@ -71,10 +74,14 @@ const formatPrice = (value: number) =>
     maximumFractionDigits: 0,
   }).format(value);
 
-const formatNumber = (value: number) =>
-  new Intl.NumberFormat("fa-IR", {
-    maximumFractionDigits: 6,
-  }).format(value);
+const formatNumber = (
+  value: number | null | undefined
+): string =>
+  value == null
+    ? "—"
+    : new Intl.NumberFormat("fa-IR", {
+        maximumFractionDigits: 6,
+      }).format(value);
 
 const formatTechnicalValue = (value: unknown): string => {
   if (
@@ -181,9 +188,7 @@ const PricingResultModal = ({
           <Button
             color="ghost"
             iconOnly
-            icon={
-              <IconClose width={20} height={20} />
-            }
+            icon={<IconClose width={20} height={20} />}
             onPress={onClose}
             className="shrink-0"
           />
@@ -211,6 +216,12 @@ const PricingResultModal = ({
             </span>
           </div>
         </div>
+
+        {/* شناسه نتیجه */}
+        <DetailRow
+          label="شناسه نتیجه"
+          value={result.id}
+        />
 
         {/* مبلغ نهایی */}
         <div className="flex flex-col items-center gap-8x rounded-12r bg-surface-subtle p-24x">
@@ -264,7 +275,6 @@ const PricingResultModal = ({
 
           {showTechnicalDetails && (
             <div className="flex flex-col gap-24x">
-
               {/* اطلاعات SMD */}
               <TechnicalSection title="اطلاعات SMD">
                 <DetailRow
@@ -313,12 +323,13 @@ const PricingResultModal = ({
 
               {/* محیط‌های جزئی PVC */}
               <TechnicalSection title="محیط‌های جزئی PVC">
-                {areas.pvcPartialPerimeter.length === 0 ? (
+                {(areas.pvcPartialPerimeter ?? []).length ===
+                0 ? (
                   <p className="body-base text-font-neutral">
                     اطلاعاتی ثبت نشده است.
                   </p>
                 ) : (
-                  areas.pvcPartialPerimeter.map(
+                  (areas.pvcPartialPerimeter ?? []).map(
                     (item, index) => (
                       <div
                         key={`${item.id}-${index}`}
@@ -384,7 +395,9 @@ const PricingResultModal = ({
 
                       <DetailRow
                         label="مقدار"
-                        value={formatTechnicalValue(trace.value)}
+                        value={formatTechnicalValue(
+                          trace.value
+                        )}
                       />
 
                       <div className="flex flex-col gap-4x">
@@ -396,7 +409,9 @@ const PricingResultModal = ({
                           dir="auto"
                           className="whitespace-pre-wrap break-all text-xs text-font-default"
                         >
-                          {formatTechnicalValue(trace.note)}
+                          {formatTechnicalValue(
+                            trace.note
+                          )}
                         </pre>
                       </div>
                     </div>
@@ -424,7 +439,6 @@ const PricingResultModal = ({
                   </div>
                 ))}
               </TechnicalSection>
-
             </div>
           )}
         </div>

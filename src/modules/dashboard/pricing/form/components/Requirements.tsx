@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useEffect,useRef } from "react";
 import { IconBox } from "icons";
 import { useFormContext, useWatch } from "react-hook-form";
 
@@ -23,7 +24,46 @@ type Props = {
 
 const Requirements = ({ config }: Props) => {
   const smdAllowsFront = config?.smdAllowsFront ?? false;
-  const { control } = useFormContext<PricingFormValues>();
+  const { control,setValue } = useFormContext<PricingFormValues>();
+
+  const needPVC = useWatch({
+    control,
+    name: "modules.pvc.needPVC",
+  });
+
+  const doughyEnabled = useWatch({
+    control,
+    name: "modules.metalBase.doughy.enabled",
+  });
+  
+  const previousNeedPVC = useRef(needPVC);
+  const previousDoughyEnabled = useRef(doughyEnabled);
+  
+  // فعال‌شدن PVC اصلی، دوغی را غیرفعال می‌کند.
+  useEffect(() => {
+    if (needPVC === true && previousNeedPVC.current !== true) {
+      setValue("modules.metalBase.doughy.enabled", false, {
+        shouldDirty: true,
+      });
+    }
+
+    previousNeedPVC.current = needPVC;
+  }, [needPVC, setValue]);
+
+  // فعال‌شدن دوغی، PVC اصلی را غیرفعال می‌کند.
+  useEffect(() => {
+    if (
+      doughyEnabled === true &&
+      previousDoughyEnabled.current !== true
+    ) {
+      setValue("modules.pvc.needPVC", false, {
+        shouldDirty: true,
+      });
+    }
+
+    previousDoughyEnabled.current = doughyEnabled;
+  }, [doughyEnabled, setValue]);
+
   const boardType = useWatch({
     control,
     name: "boardType",

@@ -11,6 +11,7 @@ import type {
 import type { CrystalFormValues } from "./modules/crystal/Crystal.types";
 import type { PaintFormValues } from "./modules/paint/Paint.types";
 import { MetalBaseFormValues } from "./modules/metalBase/MetalBase.types";
+import { WoodFormValues } from "./modules/wood/Wood.types";
 export type BoardTypeOption = {
   id: string;
   label: string;
@@ -51,6 +52,7 @@ export type PricingFormValues = {
     crystal: CrystalFormValues;
     paint: PaintFormValues;
     metalBase: MetalBaseFormValues;
+    wood: WoodFormValues;
   };
 };
 

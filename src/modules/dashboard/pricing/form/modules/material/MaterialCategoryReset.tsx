@@ -13,6 +13,7 @@ import { getSmdDefaults } from "@/modules/dashboard/pricing/form/modules/smd/Smd
 import { getCrystalDefaults } from "../crystal/Crystal.defaults";
 import { getPaintDefaults } from "../paint/Paint.default";
 import { getMetalBaseDefaults } from "../metalBase/MetalBase.defaults";
+import { getWoodDefaults } from "../wood/Wood.defaults";
 
 
 const emptyMaterial = {
@@ -133,7 +134,11 @@ for (const layer of ["layer1", "layer2"] as const) {
     shouldDirty: true,
     shouldValidate: false,
   });
-  clearErrors(["modules.pvc", "modules.smd","modules.crystal","modules.edge","modules.material","modules.paint","modules.metalBase"]);
+  setValue("modules.wood", getWoodDefaults(), {
+    shouldDirty: true,
+    shouldValidate: false,
+  });
+  clearErrors(["modules.pvc", "modules.smd","modules.crystal","modules.edge","modules.material","modules.paint","modules.metalBase","modules.wood"]);
   }, [category, getFieldState, setValue, clearErrors]);
 
   return null;
