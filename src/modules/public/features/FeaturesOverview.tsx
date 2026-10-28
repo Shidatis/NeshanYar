@@ -33,7 +33,10 @@ function FeatureImage({ src }: { src: string }) {
 
 const FeaturesOverview = () => {
   return (
-    <section className=" home-section-x py-48x lg:py-64x gap-40x flex flex-col lg:flex-row ">
+    <section
+      data-snap
+      className=" home-screen home-section-x py-48x lg:py-64x gap-40x flex flex-col lg:flex-row lg:items-center "
+    >
       <div className="gap-8x flex basis-1/4 flex-col justify-between">
         <div className="gap-24x flex flex-col ">
           <h6 className="heading-b6 text-font-brand">معرفی کلی امکانات</h6>
