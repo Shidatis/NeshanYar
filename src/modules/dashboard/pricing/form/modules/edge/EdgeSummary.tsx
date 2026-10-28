@@ -112,13 +112,13 @@ const EdgeSummary = ({ config }: Props) => {
         {showEdgeThickness && (
           <SummaryRow
             label="ضخامت لبه"
-            value={edge.edgeThickness}
+            value={`${edge.edgeThickness} میلی‌متر`}
           />
         )}
 
         <SummaryRow
           label="سایز لبه"
-          value={edgeSize}
+          value={`${edgeSize} میلی‌متر`}
         />
 
         {/* پانچ لبه */}

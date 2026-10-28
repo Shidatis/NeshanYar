@@ -8,7 +8,9 @@ const FeaturesHero = () => {
   const { push } = useRouter();
 
   return (
-    <section className="home-screen from-surface-defaultWhite via-primary-100 to-surface-defaultWhite relative flex flex-col justify-center overflow-hidden bg-linear-to-b via-50% max-lg:min-h-0">
+    <section
+      data-snap="first"
+      className="home-screen from-surface-defaultWhite via-primary-100 to-surface-defaultWhite relative flex flex-col justify-center overflow-hidden bg-linear-to-b via-50% max-lg:min-h-0">
       <div className="home-section-x py-40x flex w-full flex-1 items-center justify-center max-lg:flex-none">
         <div className="relative mx-auto w-full max-w-[1100px]">
           {/* Desktop: image pinned to the left */}

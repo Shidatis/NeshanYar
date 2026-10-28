@@ -16,4 +16,12 @@ export const getMetalBaseDefaults = (): MetalBaseFormValues => ({
     enabled: false,
     edgeSize: null,
   },
+  
+  metalPlastic: {
+    enabled: false,
+    brandName: null,
+    edgeColor: null,
+    edgeSize: null,
+  },
+
 });

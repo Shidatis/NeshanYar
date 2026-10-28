@@ -62,6 +62,11 @@ export type MetalBaseOptionsDto = {
   }[];
 
   defaultDoughyMargin: number | null;
+  
+  metalPlasticBrandNames: string[];
+  metalPlasticEdgeColors: string[];
+  metalPlasticEdgeSizes: number[];
+
 };
 
 
@@ -84,4 +89,12 @@ export type MetalBaseFormValues = {
     enabled: boolean;
     edgeSize: string | null;
   };
+  
+  metalPlastic: {
+    enabled: boolean;
+    brandName: string | null;
+    edgeColor: string | null;
+    edgeSize: string | null;
+  };
+
 };

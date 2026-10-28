@@ -5,7 +5,7 @@ import FeaturesHero from "@/modules/public/features/hero/FeaturesHero";
 
 export default function FeaturesPage() {
   return (
-    <main className="w-full">
+    <main data-snap-page className="w-full">
       <FeaturesHero />
       <FeaturesOverview />
       <FeatureSteps />

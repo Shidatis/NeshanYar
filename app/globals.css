@@ -623,6 +623,27 @@ html {
   animation-name: hero-zoom-settle;
 }
 
+@keyframes hero-rise-in {
+  from {
+    transform: translateY(56px);
+  }
+}
+
+@keyframes hero-drop-settle {
+  from {
+    transform: translateY(-80px) scale(0.94);
+  }
+}
+
+.hero-rise-in,
+.hero-drop-settle {
+  animation: hero-rise-in var(--hero-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
+}
+
+.hero-drop-settle {
+  animation-name: hero-drop-settle;
+}
+
 .hero-hover {
   pointer-events: auto;
 }
@@ -796,6 +817,8 @@ html {
   .hero-slide-up,
   .hero-slide-in,
   .hero-zoom-settle,
+  .hero-rise-in,
+  .hero-drop-settle,
   .hero-fade,
   ::view-transition-group(.toast),
   ::view-transition-old(.toast),
@@ -1663,6 +1686,27 @@ h3 {
     &:first-child {
       min-height: calc(100svh - var(--navbar-height));
     }
+  }
+}
+
+
+@media (width >=64rem) {
+
+  html:has(main[data-snap-page]) {
+    scroll-snap-type: y proximity;
+  }
+
+  main[data-snap-page] [data-snap] {
+    scroll-snap-align: start;
+    scroll-margin-top: var(--navbar-height-scrolled);
+  }
+
+  main[data-snap-page] [data-snap="first"] {
+    scroll-margin-top: var(--navbar-height);
+  }
+
+  main[data-snap-page]~footer {
+    scroll-snap-align: end;
   }
 }
 

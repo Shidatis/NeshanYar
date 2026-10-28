@@ -32,7 +32,8 @@ const FeatureStep = ({
 }: FeatureStepProps) => {
   return (
     <section
-      className={reversed ? "bg-surface-defaultWhite" : "bg-surface-default"}
+      data-snap
+      className={`home-screen flex flex-col justify-center ${reversed ? "bg-surface-defaultWhite" : "bg-surface-default"}`}
     >
       <div
         className={`home-section-x  py-40x lg:py-64x gap-32x lg:gap-40x flex flex-col lg:flex-row lg:items-center ${reversed ? "lg:flex-row-reverse" : ""}`}
