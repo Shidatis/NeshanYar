@@ -50,7 +50,10 @@ const MetalBaseSummary = () => {
     (category === "RingIron" || category === "RingSteel") &&
     metalBase.doubleEdgeRing?.enabled === true;
 
-  if (!showBase && !showDoughy && !showDoubleEdgeRing) {
+  const showMetalPlastic =
+    metalBase.metalPlastic?.enabled === true;
+
+  if (!showBase && !showDoughy && !showDoubleEdgeRing && !showMetalPlastic) {
     return null;
   }
 
@@ -76,7 +79,7 @@ const MetalBaseSummary = () => {
 
             <SummaryRow
               label="ارتفاع پایه"
-              value={metalBase.baseHeight}
+              value={`${metalBase.baseHeight} میلی‌متر`}
             />
           </div>
         )}
@@ -102,10 +105,10 @@ const MetalBaseSummary = () => {
               }
             />
 
-            <SummaryRow
+            {metalBase.doughy.margin && <SummaryRow
               label="حاشیه دوغی"
-              value={metalBase.doughy.margin}
-            />
+              value={`${metalBase.doughy.margin} میلی‌متر`}
+            />}
           </div>
         )}
 
@@ -118,8 +121,28 @@ const MetalBaseSummary = () => {
 
             <SummaryRow
               label="سایز رینگی دو لبه"
-              value={metalBase.doubleEdgeRing.edgeSize}
+              value={`${metalBase.doubleEdgeRing.edgeSize} میلی‌متر`}
             />
+          </div>
+        )}
+        {showMetalPlastic && (
+          <div className="flex flex-col gap-12x">
+            <h6 className="body-base font-semibold text-font-default">
+              {`${category.includes("Iron") ? "آهن" : "استیل"} پلاست`}
+            </h6>
+
+            {metalBase.metalPlastic.brandName && <SummaryRow
+                label="برند پلاستیک"
+                value={metalBase.metalPlastic.brandName}
+              />}
+            {metalBase.metalPlastic.edgeColor && <SummaryRow
+                label="رنگ لبه پلاستیک"
+                value={metalBase.metalPlastic.edgeColor}
+              />}
+            {metalBase.metalPlastic.edgeSize && <SummaryRow
+                label="سایز لبه پلاستیک"
+                value={`${metalBase.metalPlastic.edgeSize} میلی‌متر`}
+              />}
           </div>
         )}
       </div>

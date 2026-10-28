@@ -60,6 +60,22 @@ const MetalBaseModule = () => {
     name: "modules.metalBase.doubleEdgeRing.enabled",
   });
 
+
+  const metalPlasticEnabled = useWatch({
+    control,
+    name: "modules.metalBase.metalPlastic.enabled",
+  });
+
+  const metalPlasticBrandName = useWatch({
+    control,
+    name: "modules.metalBase.metalPlastic.brandName",
+  });
+
+  const metalPlasticEdgeColor = useWatch({
+    control,
+    name: "modules.metalBase.metalPlastic.edgeColor",
+  });
+
   const category = boardType?.id ?? "";
 
   const canUseMetalBase =
@@ -70,6 +86,13 @@ const MetalBaseModule = () => {
 
   const isDoughyEnabled =
     canUseMetalBase && doughyEnabled === true;
+  const canUseMetalPlastic =
+    canUseMetalBase;
+  
+  const isMetalPlasticEnabled =
+    canUseMetalPlastic && metalPlasticEnabled === true;
+
+  
     // -----------------------------------------
     // دریافت گزینه‌ها از API
     // -----------------------------------------
@@ -79,7 +102,13 @@ const MetalBaseModule = () => {
       doughyBrandName: isDoughyEnabled
       ? doughyBrandName
       : null,
-      enabled: isDoughyEnabled || isMetalBaseEnabled,
+      enabled: isDoughyEnabled || isMetalBaseEnabled || isMetalPlasticEnabled,
+      metalPlasticBrandName: isMetalPlasticEnabled
+      ? metalPlasticBrandName
+      : null,
+      metalPlasticEdgeColor: isMetalPlasticEnabled
+      ? metalPlasticEdgeColor
+      : null,
     });
     
     const options = data?.data;
@@ -128,6 +157,31 @@ const MetalBaseModule = () => {
       label: String(item.edgeSize),
     })
   );
+
+  const metalPlasticBrandItems = (
+    options?.metalPlasticBrandNames ?? []
+  ).map((brandName) => ({
+    id: brandName,
+    label: brandName,
+  }));
+  
+  const metalPlasticColorItems = (
+    metalPlasticBrandName
+      ? options?.metalPlasticEdgeColors ?? []
+      : []
+  ).map((color) => ({
+    id: color,
+    label: color,
+  }));
+  
+  const metalPlasticSizeItems = (
+    metalPlasticBrandName && metalPlasticEdgeColor
+      ? options?.metalPlasticEdgeSizes ?? []
+      : []
+  ).map((size) => ({
+    id: String(size),
+    label: String(size),
+  }));
   // -----------------------------------------
   // پاک‌سازی پایه هنگام غیرفعال‌شدن
   // -----------------------------------------
@@ -440,6 +494,114 @@ const MetalBaseModule = () => {
     setValue,
   ]);
 
+  
+const previousMetalPlasticBrand = useRef<
+string | null | undefined
+>(undefined);
+
+const previousMetalPlasticColor = useRef<
+string | null | undefined
+>(undefined);
+
+// تغییر برند => پاک‌سازی رنگ و اندازه
+useEffect(() => {
+const current = metalPlasticBrandName ?? null;
+
+if (previousMetalPlasticBrand.current === undefined) {
+  previousMetalPlasticBrand.current = current;
+  return;
+}
+
+if (previousMetalPlasticBrand.current === current) return;
+
+previousMetalPlasticBrand.current = current;
+
+setValue("modules.metalBase.metalPlastic.edgeColor", null, {
+  shouldDirty: true,
+  shouldValidate: false,
+});
+
+setValue("modules.metalBase.metalPlastic.edgeSize", null, {
+  shouldDirty: true,
+  shouldValidate: false,
+});
+
+clearErrors([
+  "modules.metalBase.metalPlastic.edgeColor",
+  "modules.metalBase.metalPlastic.edgeSize",
+]);
+}, [
+metalPlasticBrandName,
+setValue,
+clearErrors,
+]);
+//=============================
+// آهن/پلاست
+//=============================
+  // تغییر رنگ => پاک‌سازی اندازه
+  useEffect(() => {
+  const current = metalPlasticEdgeColor ?? null;
+
+  if (previousMetalPlasticColor.current === undefined) {
+    previousMetalPlasticColor.current = current;
+    return;
+  }
+
+  if (previousMetalPlasticColor.current === current) return;
+
+  previousMetalPlasticColor.current = current;
+
+  setValue("modules.metalBase.metalPlastic.edgeSize", null, {
+    shouldDirty: true,
+    shouldValidate: false,
+  });
+
+  clearErrors("modules.metalBase.metalPlastic.edgeSize");
+  }, [
+  metalPlasticEdgeColor,
+  setValue,
+  clearErrors,
+  ]);
+
+  // غیرفعال‌سازی آهن/استیل پلاستیک
+  useEffect(() => {
+  if (isMetalPlasticEnabled) return;
+
+  const fields = [
+    "modules.metalBase.metalPlastic.brandName",
+    "modules.metalBase.metalPlastic.edgeColor",
+    "modules.metalBase.metalPlastic.edgeSize",
+  ] as const;
+
+  for (const field of fields) {
+    if (getValues(field) != null) {
+      setValue(field, null, {
+        shouldDirty: false,
+        shouldValidate: false,
+      });
+    }
+  }
+
+  clearErrors([...fields]);
+
+  if (
+    !canUseMetalPlastic &&
+    getValues("modules.metalBase.metalPlastic.enabled")
+  ) {
+    setValue("modules.metalBase.metalPlastic.enabled", false, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }
+  }, [
+  isMetalPlasticEnabled,
+  canUseMetalPlastic,
+  getValues,
+  setValue,
+  clearErrors,
+  ]);
+
+
   // -----------------------------------------
   // Render
   // -----------------------------------------
@@ -511,6 +673,61 @@ const MetalBaseModule = () => {
           )}
         </div>
       )}
+      {/* آهن/استیل پلاست */}
+      
+      {canUseMetalPlastic && (
+        <div className="flex flex-col gap-16x">
+          <RField
+            name="modules.metalBase.metalPlastic.enabled"
+            label={
+              category.includes("Iron")
+                ? "آهن پلاست؟"
+                : "استیل پلاست؟"
+            }
+            Component={Checkbox}
+          />
+
+          {isMetalPlasticEnabled && (
+            <div className="grid grid-cols-1 gap-16x md:grid-cols-2">
+              <RField
+                name="modules.metalBase.metalPlastic.brandName"
+                label="برند پلاستیک"
+                Component={ComboboxById}
+                items={metalPlasticBrandItems}
+                validate={validators.required}
+                portal
+                size="sm"
+              />
+
+              <RField
+                name="modules.metalBase.metalPlastic.edgeColor"
+                label="رنگ لبه پلاستیک"
+                Component={ComboboxById}
+                items={metalPlasticColorItems}
+                isDisabled={!metalPlasticBrandName}
+                validate={validators.required}
+                portal
+                size="sm"
+              />
+
+              <RField
+                name="modules.metalBase.metalPlastic.edgeSize"
+                label="اندازه لبه پلاستیک"
+                Component={ComboboxById}
+                items={metalPlasticSizeItems}
+                isDisabled={
+                  !metalPlasticBrandName ||
+                  !metalPlasticEdgeColor
+                }
+                validate={validators.required}
+                portal
+                size="sm"
+              />
+            </div>
+          )}
+        </div>
+      )}
+
 
       {/* دوغی */}
       <RField

@@ -61,7 +61,6 @@ const LayerSummary = ({
   if (!isLayerSelected(values)) return null;
 
   const material = values.material;
-  const isPlexi = material.materialName === "پلکسی";
 
   const punchLabel = values.enablePunch
     ? getPunchLabel(values.punchId, punches)
@@ -85,21 +84,14 @@ const LayerSummary = ({
 
       <SummaryRow
         label="رنگ"
-        value={
-          isPlexi
-            ? "قرمز"
-            : material.materialColor
+        value={material.materialColor
         }
       />
 
-      {(showThickness || isPlexi) && (
+      {(showThickness && material.materialThickness) && (
         <SummaryRow
           label="ضخامت"
-          value={
-            isPlexi
-              ? "2.8"
-              : material.materialThickness
-          }
+          value={`${material.materialThickness} میلی‌متر`}
         />
       )}
 
@@ -158,7 +150,6 @@ const MaterialSummary = ({ config }: Props) => {
     if (!layer1Selected && !layer2Selected && !hasWood) {
     return null;
   }
-
   return (
     <div className="flex flex-col gap-16x border-t border-border-subtle pt-16x">
 
@@ -189,13 +180,6 @@ const MaterialSummary = ({ config }: Props) => {
           />
           {hasWood && <WoodSummary />}
         </>
-      )}
-
-      {rule?.showWoodThickness && (
-        <SummaryRow
-          label="ضخامت چوب"
-          value={material.woodThickness}
-        />
       )}
 
     </div>
