@@ -10,10 +10,6 @@ import {
   IconTriangle,
 } from "icons";
 
-type IconDimensions = {
-  width?: number;
-  height?: number;
-};
 
 const ELEMENT_META = {
   circle: {
@@ -52,12 +48,20 @@ const ELEMENT_META = {
 
 export function getSketchElementMeta(
   type: SketchItem["type"],
-  { width = 24, height = 24 }: IconDimensions = {}
+  location: "settings" | "layer" = "settings"
 ) {
   const { label, Icon } = ELEMENT_META[type];
 
+  const size = location === "layer" ? 12 : 24;
+
   return {
     label,
-    icon: <Icon width={width} height={height} />,
+    icon: (
+      <Icon
+        width={size}
+        height={size}
+        fill={(location==="layer" && type!=="text") ? "black" : "none"}
+      />
+    ),
   };
 }

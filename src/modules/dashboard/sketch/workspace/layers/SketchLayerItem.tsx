@@ -14,16 +14,6 @@ type Props = {
   onSetVisibility: (id: string, visible: boolean) => void;
 };
 
-const layerTypeLabels: Record<SketchItem["type"], string> = {
-  text: "متن",
-  rectangle: "مستطیل",
-  circle: "دایره",
-  ellipse: "بیضی",
-  triangle: "مثلث",
-  polygon: "چندضلعی",
-  star: "ستاره",
-  path: "مسیر",
-};
 
 
 
@@ -35,10 +25,7 @@ export default function SketchLayerItem({
 
   const name = item.name?.trim() || fallbackName;
 
-  const { label, icon } = getSketchElementMeta(item.type, {
-    width: 12,
-    height: 12,
-  });
+    const { label, icon } = getSketchElementMeta(item.type, "layer");
 
   const isVisible = item.visible !== false;
 
@@ -65,7 +52,7 @@ export default function SketchLayerItem({
           <div className="flex items-center gap-8x">
             <span
               aria-hidden="true"
-              className="flex shrink-0 items-center justify-center w-8 h-8 border border-border-subtle rounded-8r text-font-default! group-hover:bg-surface-defaultWhite"
+              className={cn("flex shrink-0 items-center justify-center p-8x border border-border-subtle rounded-8r text-font-default! group-hover:bg-surface-defaultWhite",isSelected && "bg-surface-defaultWhite border-border-brand")}
             >
               {icon}
             </span>

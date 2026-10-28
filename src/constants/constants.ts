@@ -97,3 +97,18 @@ export const STROKE_POSITIONS:ComboOption[]=[
     label:"درون"
   }
 ]
+
+export const SKETCH_UNITS:ComboOption[]=[
+  {
+    id:"mm",
+    label:"میلیمتر (mm)"
+  },
+  {
+    id:"cm",
+    label:"سانتیمتر (cm)"
+  },
+  {
+    id:"in",
+      label:"اینچ (in)"
+  },
+]

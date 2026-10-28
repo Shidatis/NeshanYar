@@ -1,7 +1,7 @@
 "use client";
 import { SketchItem } from "@/modules/dashboard/sketch/store/Sketch.types";
 import { useSketchStore } from "@/modules/dashboard/sketch/store/Sketch.store";
-import { IconEllipse, IconEllipsePill, IconLinkRoundAngle, IconPolygon, IconRectangle, IconStar, IconText, IconTriangle, IconUpload } from "icons";
+import { IconLinkRoundAngle, IconUpload } from "icons";
 import TextInput from "st/components/Form/TextInput";
 import FontSizeCombobox from "st/components/Form/Combobox/FontSizeCombobox";
 import FontFamilyCombobox from "st/components/Form/Combobox/components/FontFamilyCombobox";
@@ -51,8 +51,7 @@ const SketchLayerSettings = ({item}:Props) => {
             : current
         );
       };
-    const {label, icon} = getSketchElementMeta(item.type);
-
+    const {label, icon} = getSketchElementMeta(item.type, "settings");
 
     return (
         <div className="border-y border-border-subtle">

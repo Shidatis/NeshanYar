@@ -14,6 +14,7 @@ import {
   type SketchShapeType,
 } from "../utils/CreateSketchShape";
 import { createSketchText } from "../utils/CreateSketchText";
+import SketchCanvasToolbar from "./canvas/SketchCanvasToolbar";
 
 const shapeTypes: SketchShapeType[] = [
   "rectangle",
@@ -178,30 +179,30 @@ const SketchCanvasTest = () => {
       if (activeTool === "select") clearSelection();
       return;
     }
-
+    
     const rect =
-      event.currentTarget.getBoundingClientRect();
-
+    event.currentTarget.getBoundingClientRect();
+    
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-
+    
     const item = createSketchShape(activeTool, x, y);
-
+    
     addItem(item);
     setSelectedIds([item.id]);
     setActiveTool("select");
   };
-
+  
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
-      <div className="border-b bg-white p-3 text-sm">
+      <div className="border-b bg-surface-default p-3 text-sm">
         ابزار فعال: {activeTool}
       </div>
-
+      <SketchCanvasToolbar />
       <svg
         width="100%"
         height="100%"
-        className="min-h-0 flex-1 bg-gray-100"
+        className="min-h-0 flex-1 bg-surface-default"
         style={{
           cursor: isShapeTool(activeTool) || activeTool === "text"
             ? "crosshair"
@@ -254,15 +255,6 @@ const SketchCanvasTest = () => {
         })}
       </svg>
 
-      <div className="h-40 shrink-0 overflow-auto border-t bg-white p-3">
-        <p className="mb-2 text-sm font-semibold">
-          اطلاعات المان انتخاب‌شده در Store
-        </p>
-
-        <pre className="text-xs" dir="ltr">
-          {JSON.stringify(selectedItem ?? null, null, 2)}
-        </pre>
-      </div>
     </div>
   );
 };
