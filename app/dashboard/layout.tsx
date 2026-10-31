@@ -1,3 +1,4 @@
+import CommandPaletteHost from "@/modules/dashboard/main/commandPalette/CommandPaletteHost";
 import DashboardHeader from "@/modules/dashboard/main/DashboardHeader";
 import DashboardMobileBottomNav from "@/modules/dashboard/main/DashboardMobileBottomNav";
 import DashboardMobileToolbar from "@/modules/dashboard/main/DashboardMobileToolbar";
@@ -28,6 +29,7 @@ const layout = ({ children }: PropsWithChildren) => {
         </div>
       </div>
       <PwaInstallPrompt />
+      <CommandPaletteHost />
     </AuthGuard>
   );
 };
