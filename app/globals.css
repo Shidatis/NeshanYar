@@ -867,6 +867,10 @@ html {
   .hero-sweep-in,
   .hero-descend-in,
   .hero-unfold,
+  .truck-bounce,
+  .truck-road::before,
+  .truck-road::after,
+  .truck-lamp,
   .hero-fade,
   ::view-transition-group(.toast),
   ::view-transition-old(.toast),
@@ -1840,6 +1844,64 @@ h3 {
     animation-duration: 0.8s;
     animation-delay: calc(var(--reveal-delay, 0ms) + 300ms);
   }
+}
+/* TruckLoader (st/components/TruckLoader): body bounce, road dashes + lamp post moving left */
+@keyframes truck-motion {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes truck-road {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-350px);
+  }
+}
+
+.truck-bounce {
+  animation: truck-motion 1s linear infinite;
+}
+
+.truck-road {
+  background-color: var(--color-font-default);
+}
+
+/* Dashes: same colour as the road; left border = page background to cut the gap */
+.truck-road::before,
+.truck-road::after {
+  content: "";
+  position: absolute;
+  height: 100%;
+  background-color: var(--color-font-default);
+  border-radius: 3px;
+  border-left-style: solid;
+  border-left-color: var(--color-surface-defaultWhite);
+  animation: truck-road 1.4s linear infinite;
+}
+
+.truck-road::before {
+  width: 20px;
+  right: -50%;
+  border-left-width: 10px;
+}
+
+.truck-road::after {
+  width: 10px;
+  right: -65%;
+  border-left-width: 4px;
+}
+
+.truck-lamp {
+  animation: truck-road 1.4s linear infinite;
 }
 
 @utility bg-surface-brand-gradient {
