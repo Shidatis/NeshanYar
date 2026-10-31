@@ -25,16 +25,25 @@ import type {
 } from "./dashboard.types";
 import { useDashboard } from "./useDashboard";
 
-const AddCustomerModal = dynamic(() => import("@/components/modals/AddCustomerModal"), {
-  ssr: false,
-});
-const FollowUpModal = dynamic(() => import("@/components/modals/FollowUpModal/FollowUpModal"), {
-  ssr: false,
-});
+const AddCustomerModal = dynamic(
+  () => import("@/components/modals/AddCustomerModal"),
+  {
+    ssr: false,
+  },
+);
+const FollowUpModal = dynamic(
+  () => import("@/components/modals/FollowUpModal/FollowUpModal"),
+  {
+    ssr: false,
+  },
+);
 
-const AddSaleChanceModal = dynamic(() => import("@/components/modals/AddSaleChanceModal"), {
-  ssr: false,
-});
+const AddSaleChanceModal = dynamic(
+  () => import("@/components/modals/AddSaleChanceModal"),
+  {
+    ssr: false,
+  },
+);
 
 const EMPTY_STATE_CONTENT = {
   first: {
@@ -118,7 +127,7 @@ const TaskCard = ({
       <div className="gap-8x flex w-full items-center">
         <Button
           size="md"
-          className="px-16x shrink-0"
+          className="px-16x flex-1 shrink-0 xl:flex-none"
           onPress={() => onFollowUp(task)}
         >
           پیگیری
@@ -127,7 +136,7 @@ const TaskCard = ({
           size="md"
           variant="outlined"
           color="primary"
-          className="px-16x max-w-sm flex-1 shrink-0 transition-none"
+          className="px-16x flex-1 shrink-0 transition-none"
           onPress={() => router.push(related.link(task))}
         >
           {related.label}
@@ -215,7 +224,10 @@ const TodayWork = () => {
   const openAddCustomer = () =>
     (hasCustomer ? customerRef : customerTutorialRef).current.open();
   const openAddSaleChance = () =>
-    (hasSalesOpportunity ? saleChanceRef : saleChanceTutorialRef).current.open();
+    (hasSalesOpportunity
+      ? saleChanceRef
+      : saleChanceTutorialRef
+    ).current.open();
   const openFollowUp = (task: DashboardTodayTask) =>
     followUpRef.current.open({
       actionTitle: task.title,
@@ -238,9 +250,7 @@ const TodayWork = () => {
       <Button
         className="px-16x"
         onPress={
-          isFirst
-            ? openAddCustomer
-            : () => router.push(AllTab.Opportunity.link)
+          isFirst ? openAddCustomer : () => router.push(AllTab.Opportunity.link)
         }
       >
         {isFirst ? "ثبت مشتری" : "ثبت پیگیری"}

@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "تابلویار",
     lang: "fa",
     dir: "rtl",
-    start_url: "/dashboard",
+    start_url: "/",
     scope: "/",
     display: "standalone",
     launch_handler: { client_mode: "navigate-existing" },
