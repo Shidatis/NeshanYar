@@ -7,6 +7,8 @@ type SectionTitleProps = {
   className?: string;
   titleClassName?: string;
   barClassName?: string;
+  /** Reveal on enter (needs RevealObserver on the page) */
+  reveal?: boolean;
 };
 
 const SectionTitle = ({
@@ -15,9 +17,13 @@ const SectionTitle = ({
   className,
   titleClassName,
   barClassName,
+  reveal,
 }: SectionTitleProps) => {
   return (
-    <div className={cn("gap-8x flex flex-col", className)}>
+    <div
+      data-reveal={reveal ? "title" : undefined}
+      className={cn("gap-8x flex flex-col", className)}
+    >
       <Heading className={cn("heading-b5", titleClassName)}>{children}</Heading>
       <div
         aria-hidden

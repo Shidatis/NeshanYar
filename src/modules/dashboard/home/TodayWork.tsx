@@ -226,6 +226,9 @@ const TodayWork = () => {
       customerId: task.customerId,
       customerName: task.customerName,
       dueAt: task.dueAt,
+      owner: task.ownerUserId
+        ? { id: task.ownerUserId, label: task.ownerName || task.ownerUserId }
+        : undefined,
     } satisfies FollowUpPayload);
   const isFirst = !hasCustomer && !hasSalesOpportunity;
   const content = EMPTY_STATE_CONTENT[isFirst ? "first" : "empty"];

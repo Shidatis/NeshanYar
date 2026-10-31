@@ -11,6 +11,7 @@ import {
   useSalesOpAction,
   useSalesOpportunityDetail,
 } from "@/modules/dashboard/opportunity/useSalesOpportunities";
+import type { SalesOpActionEntry } from "@/modules/dashboard/opportunity/opportunity.types";
 import {
   IconArrowLeft,
   IconBillList,
@@ -37,14 +38,14 @@ import { useModalRef } from "st/hooks/ModalRef";
 import { useSmartBack } from "st/hooks/useSmartBack";
 import { formatNumber } from "st/utils/parser";
 import { cn, toJalali } from "st/utils/utils";
-import {
-  MOCK_ACTION_DETAIL_EXTRAS,
-  type ActionHistoryRow,
-} from "./actionDetailMock";
+import { MOCK_ACTION_DETAIL_EXTRAS } from "./actionDetailMock";
 
-const FollowUpModal = dynamic(() => import("@/components/modals/FollowUpModal/FollowUpModal"), {
-  ssr: false,
-});
+const FollowUpModal = dynamic(
+  () => import("@/components/modals/FollowUpModal/FollowUpModal"),
+  {
+    ssr: false,
+  },
+);
 
 const formatDateTime = (iso?: string | null) => {
   if (!iso) return "—";
@@ -85,6 +86,24 @@ const InfoCard = ({
     ) : null}
   </div>
 );
+
+/** A completed follow-up (action `entries`) shaped for the history table. */
+type ActionHistoryRow = {
+  id: string;
+  result: string;
+  createdAt: string;
+  note: string;
+};
+
+const toHistoryRow = (entry: SalesOpActionEntry): ActionHistoryRow => ({
+  id: entry.id,
+  result: entry.resultLabel?.trim() ?? "",
+  createdAt: entry.createdAt,
+  note: entry.note?.trim() ?? "",
+});
+
+const hasHistoryDetails = (row: ActionHistoryRow) =>
+  Boolean(row.note);
 
 const SORT_LABELS: Partial<Record<SortOption, string>> = {
   newest: "جدیدترین",
@@ -159,11 +178,13 @@ const ActionDetail = () => {
     opportunity?.journey.find((step) => step.stage === opportunity.stage)
       ?.label ?? opportunity?.stage;
   const notes = action.note ? [action.note] : [];
-  const history = extras.history.toSorted((a, b) =>
-    historySort === "newest"
-      ? b.date.localeCompare(a.date)
-      : a.date.localeCompare(b.date),
-  );
+  const history = (action.entries ?? [])
+    .map(toHistoryRow)
+    .toSorted((a, b) =>
+      historySort === "newest"
+        ? b.createdAt.localeCompare(a.createdAt)
+        : a.createdAt.localeCompare(b.createdAt),
+    );
 
   const openFollowUp = () =>
     followUpRef.current.open({
@@ -190,22 +211,13 @@ const ActionDetail = () => {
       ),
     },
     {
-      field: "performedAction",
-      title: "اقدام انجام شده",
-      render: ({ value }) => (
-        <span className="text-font-brand">{String(value ?? "")}</span>
-      ),
-    },
-    {
-      field: "date",
+      field: "createdAt",
       title: "تاریخ ثبت",
-      width: 120,
-      render: ({ rowData }) => (
-        <span className="text-font-brand">{toJalali(rowData.date)}</span>
-      ),
+      width: 150,
+      hasDateFormatter: true,
     },
     {
-      field: "description",
+      field: "note",
       title: "توضیحات",
       render: ({ rowData }) => (
         <div className="gap-8x flex min-w-0 items-center">
@@ -214,16 +226,16 @@ const ActionDetail = () => {
             size="sm"
             iconLeft={<IconEye width={16} height={16} className="shrink-0" />}
             aria-label="مشاهده توضیحات"
-            isDisabled={!rowData.description}
+            isDisabled={!hasHistoryDetails(rowData)}
             onPress={() => openHistory(rowData)}
           >
             <span className="xl:hidden">مشاهده</span>
           </Button>
           <span
             className="text-font-brand hidden min-w-0 truncate xl:inline"
-            title={rowData.description || undefined}
+            title={rowData.note || undefined}
           >
-            {rowData.description || "-"}
+            {rowData.note || "-"}
           </span>
         </div>
       ),
@@ -233,12 +245,12 @@ const ActionDetail = () => {
   const historyMobile: MobileCardConfig<ActionHistoryRow> = {
     title: {
       render: ({ rowData }) => (
-        <span className="text-font-brand">{rowData.performedAction}</span>
+        <span className="text-font-brand">{rowData.result}</span>
       ),
     },
-    subtitle: { label: "نتیجه پیگیری", field: "result" },
+    // subtitle: { label: "نتیجه پیگیری", field: "result" },
     summary: [
-      { label: "تاریخ ثبت", field: "date", hasDateFormatter: true },
+      { label: "تاریخ ثبت", field: "createdAt", hasDateFormatter: true },
       {
         type: "custom",
         render: ({ rowData }) => (
@@ -246,7 +258,7 @@ const ActionDetail = () => {
             color="ghost"
             className="w-full"
             iconLeft={<IconEye />}
-            isDisabled={!rowData.description}
+            isDisabled={!hasHistoryDetails(rowData)}
             onPress={() => openHistory(rowData)}
           >
             مشاهده توضیحات
@@ -484,11 +496,11 @@ const ActionDetail = () => {
         <div className="gap-24x flex flex-col">
           <ModalHeader
             title="توضیحات پیگیری"
-            description={historyItem?.performedAction}
+            description={historyItem?.result || undefined}
             onOpenChange={setIsHistoryOpen}
           />
           <p className="body-base text-font-default whitespace-pre-wrap">
-            {historyItem?.description}
+            {historyItem?.note || "—"}
           </p>
           <div className="border-border-subtle pt-12x border-t border-dashed">
             <Button

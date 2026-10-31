@@ -14,6 +14,8 @@ export type DashboardTodayTask = {
   customerPhone: string;
   customerId?: string;
   customerName?: string;
+  ownerUserId?: string | null;
+  ownerName?: string | null;
 };
 
 export type DashboardData = {

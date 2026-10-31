@@ -53,7 +53,7 @@ const Pricing = () => {
         <div className="gap-40x flex max-w-sm flex-col md:shrink-0">
           <h6 className="text-font-brand heading-b6">تعرفه‌ها و اشتراک</h6>
           <div className="gap-24x flex flex-col">
-            <SectionTitle as="h5">
+            <SectionTitle as="h5" reveal>
                 پلن متناسب با نیاز کسب‌وکارت انتخاب کن
               </SectionTitle>
             <p className="body-base">
@@ -63,7 +63,10 @@ const Pricing = () => {
           </div>
           <PricingHelpCard />
         </div>
-        <div className="gap-16x flex flex-col items-center justify-center sm:flex-row sm:items-stretch">
+        <div
+          data-reveal="pricing"
+          className="gap-16x flex flex-col items-center justify-center sm:flex-row sm:items-stretch"
+        >
           {PLANS.map((plan) => (
             <PlanCard
               key={plan.title}

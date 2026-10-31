@@ -32,7 +32,7 @@ const SellRoadmap = () => {
         <h6 className="heading-b6 text-font-brand">همه‌چیز سر جای خودش</h6>
         <div className="gap-16x flex w-full flex-col md:flex-row md:items-end">
           <div className="gap-24x flex grow flex-col">
-            <SectionTitle as="h5">
+            <SectionTitle as="h5" reveal>
                 تمام مسیر فروش و اجرای سفارش، یک‌جا
               </SectionTitle>
             <p className="body-base max-w-md">
@@ -50,7 +50,7 @@ const SellRoadmap = () => {
             مشاهده همه امکانات
           </Button>
         </div>
-        <div className="gap-16x flex flex-col md:flex-row">
+        <div data-reveal="roadmap" className="gap-16x flex flex-col md:flex-row">
           {items.map((item, index) => (
             <TemplateCard
               key={index}
