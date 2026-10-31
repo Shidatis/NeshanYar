@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import LoadingSpinner from "st/components/LoadingSpinner";
+import TruckLoader from "st/components/TruckLoader";
 import { resolvePostLoginRedirect } from "st/lib/auth-redirect";
 import { useUserStore } from "st/store/user";
 
@@ -23,7 +23,7 @@ const Template = ({ children }: { children: React.ReactNode }) => {
   }, [authStatus, router, user, pathname]);
 
   if (authStatus === "checking" || authStatus === "authenticated") {
-    return <LoadingSpinner />;
+    return <TruckLoader fullPage />;
   }
 
   return (
