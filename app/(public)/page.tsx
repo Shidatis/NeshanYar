@@ -6,6 +6,7 @@ import Pricing from "@/modules/public/home/pricing/Pricing";
 import ProblemsSection from "@/modules/public/home/problems/ProblemsSection";
 import SellRoadmap from "@/modules/public/home/roadmap/SellRoadmap";
 import WorkingMethod from "@/modules/public/home/working-method/WorkingMethod";
+import RevealObserver from "@/components/RevealObserver";
 
 export default function Page() {
   return (
@@ -18,6 +19,7 @@ export default function Page() {
       <WorkingMethod />
       <Pricing />
       <BlogSection />
+      <RevealObserver />
     </main>
   );
 }

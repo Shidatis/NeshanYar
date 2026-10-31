@@ -50,7 +50,7 @@ const BlogSection = () => {
         <h6 className="heading-6 text-font-brand">مقالات</h6>
         <div className="gap-16x flex w-full flex-col md:flex-row md:items-end">
           <div className="gap-24x flex grow flex-col">
-            <SectionTitle as="h5">
+            <SectionTitle as="h5" reveal>
                 راهنما و مقالات مربوط به تابلوسازی و مدیریت کسب‌وکار{" "}
               </SectionTitle>
             <p className="body-base max-w-md">

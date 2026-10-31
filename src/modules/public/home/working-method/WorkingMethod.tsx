@@ -53,7 +53,7 @@ const WorkingMethod = () => {
       <div className="home-section-x gap-40x flex flex-col">
         <h6 className="heading-b6 text-font-brand">نحوه کار با تابلویار</h6>
         <div className="gap-24x flex grow flex-col">
-          <SectionTitle as="h5">
+          <SectionTitle as="h5" reveal>
               از اولین مشتری تا پروژه‌های منظم‌تر، در چند قدم
             </SectionTitle>
           <p className="body-base max-w-md">
@@ -62,7 +62,10 @@ const WorkingMethod = () => {
             پیش ببر.
           </p>
         </div>
-        <div className="gap-16x grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+        <div
+          data-reveal="steps"
+          className="gap-16x grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5"
+        >
           {STEPS.map((step, ix) => (
             <StepCard
               key={step.number}

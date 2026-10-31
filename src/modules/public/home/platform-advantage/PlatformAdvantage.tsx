@@ -43,7 +43,7 @@ const PlatformAdvantage = () => {
             مزایای استفاده از تابلویار
           </h6>
           <div className="gap-24x flex flex-col">
-            <SectionTitle as="h5">
+            <SectionTitle as="h5" reveal>
                 به‌جای مدیریت پراکنده، با دید روشن‌تری کار کن
               </SectionTitle>
             <p className="body-base max-w-sm">
@@ -52,7 +52,7 @@ const PlatformAdvantage = () => {
             </p>
           </div>
         </div>
-        <div className="gap-16x grid grid-cols-2">
+        <div data-reveal="advantages" className="gap-16x grid grid-cols-2">
           {items.map((item, index) => (
             <InfoCard
               key={index}

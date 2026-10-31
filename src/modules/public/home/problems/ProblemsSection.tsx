@@ -64,7 +64,7 @@ function ProblemCard({ number, tag, title, description }: ProblemCardData) {
 
 function ProblemImage({ src }: { src: string }) {
   return (
-    <div className="rounded-16r bg-surface-default group relative min-h-[250px] shrink overflow-hidden">
+    <div className="rounded-16r bg-surface-default group reveal-media relative min-h-[250px] shrink overflow-hidden">
       <Image
         src={src}
         alt=""
@@ -81,12 +81,16 @@ const ProblemsSection = () => {
   const [card1, card2, card3, card4] = CARDS;
 
   return (
-    <section className="home-screen bg-surface-defaultWhite py-40x lg:py-64x flex flex-col justify-center bg-[linear-gradient(135deg,var(--color-surface-brandMuted),transparent_35%),linear-gradient(315deg,var(--color-surface-brandMuted),transparent_35%)] sm:max-lg:min-h-0">
+    <section className="home-screen bg-surface-defaultWhite overflow-x-clip py-40x lg:py-64x flex flex-col justify-center bg-[linear-gradient(135deg,var(--color-surface-brandMuted),transparent_35%),linear-gradient(315deg,var(--color-surface-brandMuted),transparent_35%)] sm:max-lg:min-h-0">
       <div className="home-section-x gap-40x lg:gap-24x xl:gap-40x flex flex-col lg:flex-row lg:items-start">
         <div className="gap-24x flex flex-col md:max-lg:flex-row md:max-lg:items-start lg:w-[260px] lg:shrink-0 xl:w-[320px]">
           <div className="gap-16x flex flex-col text-right md:max-lg:flex-1">
             <span className="heading-b6 text-font-brand">آشناست، نه؟</span>
-            <SectionTitle className="items-start" titleClassName="text-font-default">
+            <SectionTitle
+              className="items-start"
+              titleClassName="text-font-default"
+              reveal
+            >
                 وقتی همه‌چیز توی ذهنت باشه، یک پیگیری کافیه تا فرصت فروش از دست
                 برود.
               </SectionTitle>
@@ -118,7 +122,10 @@ const ProblemsSection = () => {
           </div>
         </div>
 
-        <div className="gap-16x lg:gap-12x xl:gap-16x grid flex-1 grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,160px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,210px)_minmax(0,1fr)]">
+        <div
+          data-reveal="problems"
+          className="gap-16x lg:gap-12x xl:gap-16x grid flex-1 grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,160px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,210px)_minmax(0,1fr)]"
+        >
           <ProblemCard {...card1} />
           <ProblemImage src={PROBLEM_IMAGES.first} />
           <ProblemCard {...card2} />
