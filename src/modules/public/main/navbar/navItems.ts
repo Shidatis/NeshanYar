@@ -1,3 +1,4 @@
+import { AllTab } from "st/constants/tabular";
 import { tv } from "tailwind-variants";
 
 export const navItemLink = tv({
@@ -31,12 +32,12 @@ export const SidebarItems: {
   path: string;
   disabled?: boolean;
 }[] = [
-  { label: "خانه", path: "/" },
-  { label: "امکانات تابلویار", path: "/features" },
-  { label: "راه‌کار‌های ما", path: "/solutions" },
-  { label: "درباره ما", path: "/about" },
-  { label: "تماس با ما", path: "/contact" },
-];
+  AllTab.home,
+  AllTab.features,
+  AllTab.solutions,
+  AllTab.about,
+  AllTab.contact,
+].map(({ label, link }) => ({ label, path: link }));
 
 export function isNavItemActive(pathname: string, path: string) {
   if (path === "/") return pathname === "/";

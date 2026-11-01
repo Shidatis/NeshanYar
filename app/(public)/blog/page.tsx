@@ -1,0 +1,29 @@
+import SectionTitle from "@/components/SectionTitle";
+import AllBlogs from "@/modules/public/blog/AllBlogs";
+import BlogFilter from "@/modules/public/blog/BlogFilter";
+import BlogHero from "@/modules/public/blog/BlogHero";
+import BlogTags from "@/modules/public/blog/BlogTags";
+import FeaturedBlog from "@/modules/public/blog/FeaturedBlog";
+
+const BlogPage = () => {
+  return (
+    <main className="w-full">
+      <BlogHero />
+      <div className="py-48x lg:py-64x gap-40x home-section-x flex w-full flex-col">
+        <div className="gap-24x flex flex-col">
+          <h6 className="text-font-brand heading-b6">مقالات وبلاگ</h6>
+          <SectionTitle>دانش کاربردی برای کسب‌وکار تو</SectionTitle>
+          <p className="body-base">
+            موضوع موردنظرت را پیدا کن و از مطالب منتخب ما استفاده کن.
+          </p>
+        </div>
+        <BlogFilter />
+        <BlogTags />
+        <FeaturedBlog />
+        <AllBlogs />
+      </div>
+    </main>
+  );
+};
+
+export default BlogPage;

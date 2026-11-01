@@ -41,7 +41,7 @@ export const NotFoundView = ({
   href?: string;
   linkLabel?: string;
 }) => (
-  <div className="p-16x md:p-32x gap-24x mx-auto flex min-h-[60vh] w-full max-w-md flex-col items-center justify-center text-center">
+  <div className="grow p-16x md:p-32x gap-24x mx-auto flex min-h-[60vh] w-full max-w-md flex-col items-center justify-center text-center">
     <EmptyPointingIllustration className="h-40 w-auto" />
     <div className="gap-8x flex flex-col items-center">
       <p className="heading-b3 text-font-brand">۴۰۴</p>

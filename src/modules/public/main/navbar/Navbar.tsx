@@ -11,6 +11,7 @@ import {
   type CSSProperties,
 } from "react";
 import Button from "st/components/Button";
+import { AllTab } from "st/constants/tabular";
 import HambugerMenu from "./HambugerMenu";
 import { isNavItemActive, navItemLink, SidebarItems } from "./navItems";
 
@@ -176,13 +177,13 @@ const Navbar = () => {
             })}
           </div>
           <div className="gap-8x flex items-center justify-end">
-            <Link href="/dashboard">
+            <Link href={AllTab.enterPlatform.link}>
               <Button variant="outlined" shape="rounded">
-                ورود به پلتفرم
+                {AllTab.enterPlatform.label}
               </Button>
             </Link>
-            <Link href="/#pricing">
-              <Button shape="rounded">خرید اشتراک</Button>
+            <Link href={AllTab.buySubscription.link}>
+              <Button shape="rounded">{AllTab.buySubscription.label}</Button>
             </Link>
           </div>
         </div>
