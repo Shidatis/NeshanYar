@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const ASSET_DIR = "/images/public/home/hero/clock";
 
@@ -71,7 +71,101 @@ const formatTime = (date: Date) => {
   return `${toFa(hours % 12 || 12)}:${toFa(date.getMinutes(), 2)} ${hours < 12 ? "ق.ظ" : "ب.ظ"}`;
 };
 
-/** A hand anchored at the pivot; angle is clockwise from 12 o'clock. */
+type Point = { x: number; y: number };
+type Size = { width: number; height: number };
+
+const TEXT_DEFAULT: Point = { x: 141, y: 122 };
+const TEXT_DEFAULT_SIZE: Size = { width: 116, height: 44 };
+
+const FRAME = { width: 348, height: 374 } as const;
+
+const VISIBLE = {
+  left: 4,
+  top: 40,
+  right: FRAME.width - 4,
+  bottom: FRAME.height - 4,
+};
+
+const TEXT_MAX_RADIUS = 150;
+const HOUR_LENGTH = 60;
+const MINUTE_LENGTH = 120;
+
+const KEEP_CLEARANCE = 10;
+
+const handAngles = (date: Date) => ({
+  hour: (date.getHours() % 12) * 30 + date.getMinutes() * 0.5,
+  minute: date.getMinutes() * 6,
+});
+
+const pointOnDial = (angle: number, radius: number): Point => {
+  const rad = (angle * Math.PI) / 180;
+  return {
+    x: PIVOT.x + Math.sin(rad) * radius,
+    y: PIVOT.y - Math.cos(rad) * radius,
+  };
+};
+
+const distanceToBox = (point: Point, center: Point, size: Size) => {
+  const dx = Math.max(Math.abs(point.x - center.x) - size.width / 2, 0);
+  const dy = Math.max(Math.abs(point.y - center.y) - size.height / 2, 0);
+  return Math.hypot(dx, dy);
+};
+
+const clearance = (center: Point, size: Size, date: Date) => {
+  const { hour, minute } = handAngles(date);
+  let min = Infinity;
+  for (const [angle, length] of [
+    [hour, HOUR_LENGTH],
+    [minute, MINUTE_LENGTH],
+  ] as const) {
+    for (let step = 0; step <= 12; step++) {
+      const point = pointOnDial(angle, (length * step) / 12);
+      min = Math.min(min, distanceToBox(point, center, size));
+    }
+  }
+  return min;
+};
+
+const fitsDial = (center: Point, size: Size) => {
+  const left = center.x - size.width / 2;
+  const right = center.x + size.width / 2;
+  const top = center.y - size.height / 2;
+  const bottom = center.y + size.height / 2;
+  if (left < VISIBLE.left || right > VISIBLE.right) return false;
+  if (top < VISIBLE.top || bottom > VISIBLE.bottom) return false;
+  return [
+    [left, top],
+    [right, top],
+    [left, bottom],
+    [right, bottom],
+  ].every(([x, y]) => Math.hypot(x - PIVOT.x, y - PIVOT.y) <= TEXT_MAX_RADIUS);
+};
+
+const pickTextPosition = (date: Date, current: Point, size: Size): Point => {
+  if (
+    fitsDial(current, size) &&
+    clearance(current, size, date) >= KEEP_CLEARANCE
+  ) {
+    return current;
+  }
+  let best = current;
+  let bestScore = -Infinity;
+  for (let angle = 0; angle < 360; angle += 5) {
+    for (let radius = 40; radius <= 120; radius += 10) {
+      const center = pointOnDial(angle, radius);
+      if (!fitsDial(center, size)) continue;
+      const score =
+        clearance(center, size, date) -
+        Math.hypot(center.x - TEXT_DEFAULT.x, center.y - TEXT_DEFAULT.y) * 0.01;
+      if (score > bestScore) {
+        bestScore = score;
+        best = { x: Math.round(center.x), y: Math.round(center.y) };
+      }
+    }
+  }
+  return best;
+};
+
 const Hand = ({
   length,
   width,
@@ -110,22 +204,31 @@ const Asset = ({
   </div>
 );
 
-/**
- * Hero corner clock (Figma 10659:67327): live time, hands and date.
- * z-0 keeps the text's z-10 inside the clock, so the hero mockup (later in the DOM) stays on top.
- * Scaled from the top-left corner on small screens (no mobile frame in Figma).
- */
 const HeroClock = () => {
   const [now, setNow] = useState<Date | null>(null);
+  const [textPosition, setTextPosition] = useState<Point>(TEXT_DEFAULT);
+  const textRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const tick = () => setNow(new Date());
+    let lastMinute = -1;
+    const tick = () => {
+      const date = new Date();
+      setNow(date);
+      // Re-place the text only when the minute (and so the hour/minute hands) changes.
+      const minute = date.getHours() * 60 + date.getMinutes();
+      if (minute === lastMinute) return;
+      lastMinute = minute;
+      const box = textRef.current;
+      const size = box
+        ? { width: box.offsetWidth, height: box.offsetHeight }
+        : TEXT_DEFAULT_SIZE;
+      setTextPosition((current) => pickTextPosition(date, current, size));
+    };
     tick();
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
   }, []);
 
-  // Clockwise degrees from 12 o'clock (each hand rests pointing up).
   const hourAngle = now
     ? (now.getHours() % 12) * 30 + now.getMinutes() * 0.5
     : 0;
@@ -209,11 +312,15 @@ const HeroClock = () => {
 
       {now ? (
         <div
+          ref={textRef}
           dir="rtl"
-          className="gap-2x absolute top-[122px] left-[141px] z-10 flex -translate-1/2 flex-col items-center text-center whitespace-nowrap"
+          className="gap-2x absolute top-0 left-0 z-10 flex flex-col items-center text-center whitespace-nowrap transition-transform duration-400 ease-out motion-reduce:transition-none"
+          style={{
+            transform: `translate(${textPosition.x}px, ${textPosition.y}px) translate(-50%, -50%)`,
+          }}
         >
           <p className="heading-6 text-font-brand">{WEEKDAY.format(now)}</p>
-          <div className="body-xs text-font-default gap-16x flex items-start">
+          <div className="body-xs text-font-default gap-6x flex items-start">
             <p>{DAY_MONTH.format(now)}</p>
             <p>|</p>
             <p>{formatTime(now)}</p>
