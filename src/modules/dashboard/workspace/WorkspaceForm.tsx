@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { IconAdd, IconClose } from "icons";
+import { IconAdd, IconClose, IconInfoCircle } from "icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import {
@@ -60,7 +60,9 @@ const UserTags = ({ chips }: { chips: UserChip[] }) => (
           textValue={chip.label}
           className="bg-surface-brandSubtle border-border-brandSubtle text-font-brand gap-6x py-6x ps-12x pe-8x body-base focus-visible:ring-border-brand rounded-8r flex max-w-full cursor-default items-center border outline-none focus-visible:ring-2"
         >
-          <span className="truncate" title={chip.label}>{chip.label}</span>
+          <span className="truncate" title={chip.label}>
+            {chip.label}
+          </span>
           {chip.onRemove && (
             <AriaButton
               slot="remove"
@@ -315,6 +317,18 @@ const EditWorkspaceForm = ({
             Component={TextInput}
             validate={validators.required}
           />
+          <div className="bg-surface-accentSubtle text-font-accent rounded-8r p-8x gap-8x flex ">
+            <IconInfoCircle
+              className="hidden shrink-0 md:block"
+              width={20}
+              height={20}
+            />
+            <p className="heading-6 ">
+              افزودن کاربر جدید، اطلاعات و دستورالعمل‌های او به‌صورت خودکار
+              ذخیره می‌شوند. دکمه «ذخیره تغییرات» فقط برای ثبت تغییرات نام
+              میزکار یا حذف کاربر است.
+            </p>
+          </div>
           <UsersSection
             chips={visibleMembers.map(({ id, name, phone, userId }) => ({
               id,
