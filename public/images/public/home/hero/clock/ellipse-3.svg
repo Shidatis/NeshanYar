@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="449" height="450" viewBox="0 0 449 450" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Ellipse 3">
+<use xlink:href="#stroke0_0_19" fill="#CEECEC"/>
+<mask id="stroke1_0_19" fill="white">
+<use xlink:href="#stroke0_0_19"/>
+</mask>
+<path d="M449 225C449 349.264 348.488 450 224.5 450C100.512 450 0 349.264 0 225C0 100.736 100.512 0 224.5 0C348.488 0 449 100.736 449 225ZM44.9 225C44.9 324.411 125.31 405 224.5 405C323.69 405 404.1 324.411 404.1 225C404.1 125.589 323.69 45 224.5 45C125.31 45 44.9 125.589 44.9 225Z" stroke-width="5" stroke="#9E0C55" mask="url(#stroke1_0_19)"/>
+</g>
+<defs>
+<path id="stroke0_0_19" d="M449 225C449 349.264 348.488 450 224.5 450C100.512 450 0 349.264 0 225C0 100.736 100.512 0 224.5 0C348.488 0 449 100.736 449 225ZM44.9 225C44.9 324.411 125.31 405 224.5 405C323.69 405 404.1 324.411 404.1 225C404.1 125.589 323.69 45 224.5 45C125.31 45 44.9 125.589 44.9 225Z"/>
+</defs>
+</svg>

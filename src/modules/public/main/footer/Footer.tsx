@@ -1,6 +1,12 @@
 import React from "react";
 import CopyRight from "./CopyRight";
 import Link from "next/link";
+import { AllTab } from "st/constants/tabular";
+
+/** Footer link to a public page defined in AllTab (label + link). */
+const TabLink = ({ tab }: { tab: { label: string; link: string } }) => (
+  <Link href={tab.link}>{tab.label}</Link>
+);
 
 const Footer = () => {
   return (
@@ -21,24 +27,24 @@ const Footer = () => {
             <div className="gap-16x flex flex-col">
               <h6 className="heading-6">پلتفرم</h6>
               <div className="gap-8x text-font-neutral body-base flex flex-col">
-                <Link href="/">امکانات تابلویار</Link>
-                <Link href="/">راه‌کارهای ما</Link>
-                <Link href="/">خرید اشتراک</Link>
+                <TabLink tab={AllTab.features} />
+                <TabLink tab={AllTab.solutions} />
+                <TabLink tab={AllTab.buySubscription} />
               </div>
             </div>
             <div className="gap-16x flex flex-col">
               <h6 className="heading-6">منابع و راهنما</h6>
               <div className="gap-8x text-font-neutral body-base flex flex-col">
                 <Link href="/">دموی محصول</Link>
-                <Link href="/">وبلاگ</Link>
+                <TabLink tab={AllTab.blog} />
                 <Link href="/">سوالات متداول</Link>
               </div>
             </div>
             <div className="gap-16x flex flex-col">
               <h6 className="heading-6">ارتباط با ما</h6>
               <div className="gap-8x text-font-neutral body-base flex flex-col">
-                <Link href="/">درباره ما</Link>
-                <Link href="/">تماس با ما</Link>
+                <TabLink tab={AllTab.about} />
+                <TabLink tab={AllTab.contact} />
                 <Link href="/">حریم خصوصی</Link>
               </div>
             </div>

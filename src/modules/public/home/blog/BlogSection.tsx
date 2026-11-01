@@ -3,8 +3,12 @@ import React from "react";
 import Button from "st/components/Button";
 import BlogCard from "./BlogCard";
 import SectionTitle from "@/components/SectionTitle";
+import Link from "next/link";
+import { AllTab } from "st/constants/tabular";
+import { blogArticleHref } from "@/modules/public/blog/blogLinks";
 
-const ARTICLES = [
+/** Mock articles (no blog API yet); also used by the blog page. */
+export const ARTICLES = [
   {
     title: "اصول طراحی کامپوننت‌های مقیاس‌پذیر در UI",
     description:
@@ -51,28 +55,31 @@ const BlogSection = () => {
         <div className="gap-16x flex w-full flex-col md:flex-row md:items-end">
           <div className="gap-24x flex grow flex-col">
             <SectionTitle as="h5" reveal>
-                راهنما و مقالات مربوط به تابلوسازی و مدیریت کسب‌وکار{" "}
-              </SectionTitle>
+              راهنما و مقالات مربوط به تابلوسازی و مدیریت کسب‌وکار{" "}
+            </SectionTitle>
             <p className="body-base max-w-md">
               تجربیات عملی، روش‌های بهینه‌سازی فروش و راهکارهای مدیریت بهتر
               مشتریان برای تابلوسازان.
             </p>
           </div>
-          <Button
-            color="ghost"
-            iconLeft={<IconArrowLeft />}
-            variant="outlined"
-            className="w-full md:w-auto"
-            shape="rounded"
-          >
-            مشاهده همه امکانات
-          </Button>
+          <Link href={AllTab.blog.link}>
+            <Button
+              color="ghost"
+              iconLeft={<IconArrowLeft />}
+              variant="outlined"
+              className="w-full md:w-auto"
+              shape="rounded"
+            >
+              مشاهده همه مقالات
+            </Button>
+          </Link>
         </div>
         <div className="gap-16x 3xl:grid-cols-4 3xl:[&>*:nth-child(n+4)]:flex auto-cols-[300px] grid-flow-col overflow-x-auto pb-4 max-lg:grid lg:grid lg:auto-cols-auto lg:grid-flow-row lg:grid-cols-3 lg:overflow-visible lg:[&>*:nth-child(n+4)]:hidden">
-          {ARTICLES.map((article) => (
+          {ARTICLES.map((article, index) => (
             <BlogCard
               key={article.title}
               {...article}
+              href={blogArticleHref(index + 1)}
               imageSrc="/images/public/home/blog/component-design.png"
             />
           ))}

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
 import Button from "st/components/Button";
+import { AllTab } from "st/constants/tabular";
 import { LeftSheet } from "st/components/Modal";
 import { useModal } from "st/hooks/useModal";
 import { isNavItemActive, navItemLink, SidebarItems } from "./navItems";
@@ -84,12 +85,12 @@ const HambugerMenu = () => {
         </nav>
 
         <div className="p-24x gap-8x flex flex-col">
-          <Link href="/#pricing" onClick={closeMenu}>
-            <Button className="w-full">خرید اشتراک</Button>
+          <Link href={AllTab.buySubscription.link} onClick={closeMenu}>
+            <Button className="w-full">{AllTab.buySubscription.label}</Button>
           </Link>
-          <Link href="/dashboard" onClick={closeMenu}>
+          <Link href={AllTab.enterPlatform.link} onClick={closeMenu}>
             <Button variant="outlined" className="w-full">
-              ورود به پلتفرم
+              {AllTab.enterPlatform.label}
             </Button>
           </Link>
         </div>
