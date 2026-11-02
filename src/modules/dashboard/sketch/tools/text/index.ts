@@ -1,0 +1,1 @@
+export { textTool } from "./definition";

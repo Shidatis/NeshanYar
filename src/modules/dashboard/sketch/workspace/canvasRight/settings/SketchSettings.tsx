@@ -1,0 +1,46 @@
+"use client";
+import Button from "st/components/Button";
+import { IconRefresh } from "icons";
+import DesignTab from "./tabs/DesignTab";
+import { useSketchStore } from "@/modules/dashboard/sketch/store/Sketch.store";
+
+const SketchSettings = () => {
+
+    const items = useSketchStore(state => state.items);
+    
+    const selectedIds = useSketchStore(
+        (state) => state.selectedIds
+    )
+    const selectedItem = 
+        selectedIds.length === 1 
+        ? items.find((item) => item.id === selectedIds[0])
+        : undefined;
+        const resetSelectedItem = useSketchStore(
+            (state) => state.resetSelectedItem
+    );
+    
+
+    return (
+        <aside
+            dir="rtl"
+            className="flex h-full min-h-0 w-[328px] shrink-0 flex-col overflow-hidden bg-surface-defaultWhite border-l border-border-subtle"
+        >
+            <div className="flex items-center justify-between gap-16x bg-surface-inverse p-16x border-b">
+                <h6 className="heading-b6 text-font-inverse">تنظیمات</h6>
+                <Button 
+                    color="ghost" 
+                    iconOnly 
+                    icon={<IconRefresh width={20} height={20}/>} 
+                    size="sm"
+                    isDisabled={selectedIds.length !== 1}
+                    onPress={resetSelectedItem}
+                />
+            </div>
+            <div className="overflow-y-auto scrollbar-none">
+                <DesignTab selectedItem={selectedItem}/>
+            </div>
+        </aside>
+    );
+}
+
+export default SketchSettings;

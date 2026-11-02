@@ -1,11 +1,9 @@
 import Image from "next/image";
 import { IconArrowLeft, IconExpressionlessCircle } from "icons";
 import Button from "st/components/Button";
-import {
-  CARD_SURFACE,
-  CARD_SURFACE_OVERLAY,
-  IMAGE_HOVER_ZOOM,
-} from "../cardSurface";
+import InfoCard from "@/components/InfoCard";
+import { IMAGE_HOVER_ZOOM } from "../cardSurface";
+import SectionTitle from "@/components/SectionTitle";
 
 const PROBLEM_IMAGES = {
   first: "/images/public/home/problem/problem-section2.webp",
@@ -52,24 +50,21 @@ const CARDS: ProblemCardData[] = [
 
 function ProblemCard({ number, tag, title, description }: ProblemCardData) {
   return (
-    <article
-      className={`${CARD_SURFACE} p-24x lg:max-xl:p-16x gap-8x flex min-h-[250px] flex-col justify-center`}
-    >
-      <span aria-hidden className={CARD_SURFACE_OVERLAY} />
-      <span className="body-base lg:max-xl:body-xs text-font-accent relative">
-        {number} / {tag}
-      </span>
-      <h3 className="heading-b5 lg:max-xl:heading-b6 text-font-default relative">
-        {title}
-      </h3>
-      <p className="body-base lg:max-xl:body-xs  relative">{description}</p>
-    </article>
+    <InfoCard
+      eyebrow={
+        <>
+          {number} / {tag}
+        </>
+      }
+      title={title}
+      description={description}
+    />
   );
 }
 
 function ProblemImage({ src }: { src: string }) {
   return (
-    <div className="rounded-16r bg-surface-default group relative min-h-[250px] shrink overflow-hidden">
+    <div className="rounded-16r bg-surface-default group reveal-media relative min-h-[250px] shrink overflow-hidden">
       <Image
         src={src}
         alt=""
@@ -86,18 +81,19 @@ const ProblemsSection = () => {
   const [card1, card2, card3, card4] = CARDS;
 
   return (
-    <section className="home-screen bg-surface-defaultWhite py-40x lg:py-64x flex flex-col justify-center bg-[linear-gradient(135deg,var(--color-surface-brandMuted),transparent_35%),linear-gradient(315deg,var(--color-surface-brandMuted),transparent_35%)] sm:max-lg:min-h-0">
+    <section className="home-screen bg-surface-defaultWhite py-40x lg:py-64x flex flex-col justify-center overflow-x-clip bg-[linear-gradient(135deg,var(--color-surface-brandMuted),transparent_35%),linear-gradient(315deg,var(--color-surface-brandMuted),transparent_35%)] sm:max-lg:min-h-0">
       <div className="home-section-x gap-40x lg:gap-24x xl:gap-40x flex flex-col lg:flex-row lg:items-start">
         <div className="gap-24x flex flex-col md:max-lg:flex-row md:max-lg:items-start lg:w-[260px] lg:shrink-0 xl:w-[320px]">
           <div className="gap-16x flex flex-col text-right md:max-lg:flex-1">
             <span className="heading-b6 text-font-brand">آشناست، نه؟</span>
-            <div className="gap-8x flex flex-col items-start">
-              <h2 className="heading-b5 text-font-default">
-                وقتی همه‌چیز توی ذهنت باشه، یک پیگیری کافیه تا فرصت فروش از دست
-                برود.
-              </h2>
-              <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
-            </div>
+            <SectionTitle
+              className="items-start"
+              titleClassName="text-font-default"
+              reveal
+            >
+              وقتی همه‌چیز توی ذهنت باشه، یک پیگیری کافیه تا فرصت فروش از دست
+              برود.
+            </SectionTitle>
             <p className="body-base ">
               شماره‌ها در دفتر، قیمت‌ها در پیام‌ها و وضعیت سفارش‌ها در ذهن
               آدم‌هاست. تابلویار این پراکندگی را جمع می‌کند تا به‌جای دنبال‌کردن
@@ -126,7 +122,10 @@ const ProblemsSection = () => {
           </div>
         </div>
 
-        <div className="gap-16x lg:gap-12x xl:gap-16x grid flex-1 grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,160px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,210px)_minmax(0,1fr)]">
+        <div
+          data-reveal="problems"
+          className="gap-16x lg:gap-12x xl:gap-16x grid flex-1 grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,160px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,210px)_minmax(0,1fr)]"
+        >
           <ProblemCard {...card1} />
           <ProblemImage src={PROBLEM_IMAGES.first} />
           <ProblemCard {...card2} />

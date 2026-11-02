@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { evaluateAccess } from "st/access";
 import { ACCESS_CONFIG } from "st/constants/access";
 import { useUserStore } from "st/store/user";
-import LoadingSpinner from "st/components/LoadingSpinner";
+import TruckLoader from "st/components/TruckLoader";
 
 export const ADMIN_ROLES = ["ADMIN", "SUPER_ADMIN"] as const;
 
@@ -37,7 +37,7 @@ export default function AuthGuard({ children }: AuthGuardProps) {
   }, [authStatus, pathname, isAdminRoute, canAccessAdmin, isUnauthenticated]);
 
   if (authStatus === "checking") {
-    return <LoadingSpinner />;
+    return <TruckLoader fullPage />;
   }
 
   if (isUnauthenticated) {

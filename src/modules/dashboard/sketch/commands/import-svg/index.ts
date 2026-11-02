@@ -1,0 +1,1 @@
+export { importSvgCommand } from "./definition";

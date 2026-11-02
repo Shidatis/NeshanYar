@@ -102,7 +102,7 @@ const MetalBaseModule = () => {
       doughyBrandName: isDoughyEnabled
       ? doughyBrandName
       : null,
-      enabled: isDoughyEnabled || isMetalBaseEnabled || isMetalPlasticEnabled,
+      enabled: category.includes("Iron") || category.includes("Steel"),
       metalPlasticBrandName: isMetalPlasticEnabled
       ? metalPlasticBrandName
       : null,
@@ -144,8 +144,9 @@ const MetalBaseModule = () => {
   }));
   const canUseDoubleEdgeRing =
     (category === "RingIron" || category === "RingSteel") &&
-    options?.hasDoubleEdgeRing === true;
-
+    options?.hasDoubleEdgeRing;
+    
+  console.log("canUseDoubleEdgeRing", category, options?.hasDoubleEdgeRing);
   const isDoubleEdgeRingEnabled =
   canUseDoubleEdgeRing &&
   doubleEdgeRingEnabled === true;

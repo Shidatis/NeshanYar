@@ -79,6 +79,52 @@ export const AllTab = {
     label: "جزئیات تیکت",
     link: (id: string | number) => `/dashboard/tickets/${id}`,
   },
+
+  // Public site (app/(public)) and auth pages
+  home: {
+    label: "خانه",
+    link: "/",
+  },
+  features: {
+    label: "امکانات تابلویار",
+    link: "/features",
+  },
+  solutions: {
+    label: "راه‌کار‌های ما",
+    link: "/solutions",
+  },
+  about: {
+    label: "درباره ما",
+    link: "/about",
+  },
+  contact: {
+    label: "تماس با ما",
+    link: "/contact",
+  },
+  blog: {
+    label: "وبلاگ",
+    link: "/blog",
+  },
+  buySubscription: {
+    label: "خرید اشتراک",
+    link: "/plans",
+  },
+  enterPlatform: {
+    label: "ورود به پلتفرم",
+    link: "/dashboard",
+  },
+  login: {
+    label: "ورود",
+    link: "/login",
+  },
+  signUp: {
+    label: "ثبت‌نام",
+    link: "/sign-up",
+  },
+  forgetPassword: {
+    label: "بازیابی رمز عبور",
+    link: "/forget-password",
+  },
 } satisfies ITab;
 
 export type TabKey = keyof typeof AllTab extends never

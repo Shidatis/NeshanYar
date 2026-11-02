@@ -179,6 +179,25 @@ export type SalesOpActionType =
   | "loan"
   | "customer_negotiation";
 
+/** One recorded follow-up of an action (GET /sales-opportunities/{id}/actions/{actionId} -> entries). */
+export type SalesOpActionEntry = {
+  id: string;
+  note: string | null;
+  createdByUserId: string | null;
+  createdByName: string | null;
+  /** ISO date-time */
+  createdAt: string;
+  result: string | null;
+  resultLabel: string | null;
+  nextStep: string | null;
+  nextStepLabel: string | null;
+  customNextStep: string | null;
+  proformaId: string | null;
+  outcome: string | null;
+  outcomeLabel: string | null;
+  outcomeText: string | null;
+};
+
 export type SalesOpAction = {
   id: string;
   title: string;
@@ -194,6 +213,8 @@ export type SalesOpAction = {
   salesOpportunityId?: string | null;
   salesOpportunityTitle?: string | null;
   createdAt?: string;
+  /** Completed follow-ups recorded for this action */
+  entries?: SalesOpActionEntry[] | null;
 };
 
 export type SalesOpActionsResponse =

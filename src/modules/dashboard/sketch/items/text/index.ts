@@ -1,0 +1,1 @@
+export { textDefinition } from "./definition";

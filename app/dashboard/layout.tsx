@@ -7,9 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: PropsWithChildren) {
-  return (
-    <DashboardLayoutClient>
-      {children}
-    </DashboardLayoutClient>
-  );
+  return <DashboardLayoutClient>{children}</DashboardLayoutClient>;
 }

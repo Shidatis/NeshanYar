@@ -1,5 +1,6 @@
 "use client";
 
+import { clearAllRecents } from "@/modules/dashboard/main/commandPalette/paletteUtils";
 import { openWorkspaceManagement } from "@/modules/dashboard/workspace/openWorkspaceManagement";
 import { IconAltArrowUp, IconLogout, IconRefresh, IconUser } from "icons";
 import ActionMenu, {
@@ -20,6 +21,7 @@ export async function logout() {
   }
 
   useUserStore.getState().clearUser();
+  clearAllRecents();
   window.location.assign("/login");
 }
 

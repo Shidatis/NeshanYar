@@ -1,12 +1,8 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
 
-import {
-  GridList,
-  useDragAndDrop,
-} from "react-aria-components";
+import { GridList, useDragAndDrop } from "react-aria-components";
 
 import { useSketchStore } from "../../store/Sketch.store";
 import type { SketchItem } from "../../store/Sketch.types";
@@ -17,33 +13,18 @@ import { SearchBar } from "st/components/Table";
 export default function SketchLayers() {
   const items = useSketchStore((state) => state.items);
 
-  const selectedIds = useSketchStore(
-    (state) => state.selectedIds
-  );
+  const selectedIds = useSketchStore((state) => state.selectedIds);
 
-  const setSelectedIds = useSketchStore(
-    (state) => state.setSelectedIds
-  );
+  const setSelectedIds = useSketchStore((state) => state.setSelectedIds);
 
-  const setActiveTool = useSketchStore(
-    (state) => state.setActiveTool
-  );
+  const setActiveTool = useSketchStore((state) => state.setActiveTool);
 
-  const reorderItems = useSketchStore(
-    (state) => state.reorderItems
-  );
-  const setItemVisibility = useSketchStore(
-    (state) => state.setItemVisibility
-  );
-  const clearSelection = useSketchStore(
-    (state) => state.clearSelection
-  )
+  const reorderItems = useSketchStore((state) => state.reorderItems);
+  const setItemVisibility = useSketchStore((state) => state.setItemVisibility);
+  const clearSelection = useSketchStore((state) => state.clearSelection);
   // Canvas: bottom -> top
   // Layers: top -> bottom
-  const layers = useMemo(
-    () => [...items].reverse(),
-    [items]
-  );
+  const layers = useMemo(() => [...items].reverse(), [items]);
 
   const [search, setSearch] = useState<string>("");
 
@@ -70,10 +51,7 @@ export default function SketchLayers() {
       const targetId = String(event.target.key);
       const position = event.target.dropPosition;
 
-      if (
-        position !== "before" &&
-        position !== "after"
-      ) {
+      if (position !== "before" && position !== "after") {
         return;
       }
 
@@ -84,16 +62,16 @@ export default function SketchLayers() {
   return (
     <div
       dir="rtl"
-      className="flex h-full min-h-0 flex-col w-[300px]"
+      className="border-border-subtle flex h-full min-h-0 w-[300px] flex-col border-r"
     >
-      <div className="flex flex-col gap-16x">
-        <div className="flex items-center justify-between gap-16x bg-surface-inverse p-16x">
+      <div className="gap-16x flex flex-col">
+        <div className="gap-16x bg-surface-inverse p-16x flex items-center justify-between">
           <span className="heading-b6 text-font-inverse">لایه‌ها</span>
           <span className="body-base text-font-inverse">
             {items.length} لایه
           </span>
         </div>
-        <div className="flex px-16x flex-col gap-8x">
+        <div className="px-16x gap-8x flex flex-col">
           <SearchBar
             placeholder="جستجو بین لایه‌ها"
             onSearchChange={(value) => {
@@ -101,9 +79,7 @@ export default function SketchLayers() {
             }}
             clear
           />
-          <h6 className="heading-6 text-font-default">
-            ساختار طرح
-          </h6>
+          <h6 className="heading-6 text-font-default">ساختار طرح</h6>
         </div>
       </div>
 
@@ -123,32 +99,29 @@ export default function SketchLayers() {
             setActiveTool("select");
           }
         }}
-        onPointerDown={
-          (e)=>
-          {            
-            if(e.target === e.currentTarget){
-              clearSelection();
-            }
+        onPointerDown={(e) => {
+          if (e.target === e.currentTarget) {
+            clearSelection();
           }
-        }
+        }}
         dragAndDropHooks={dragAndDropHooks}
-        className="flex min-h-0 flex-1 flex-col gap-8x overflow-y-auto py-8x px-16x outline-none"
+        className="gap-8x py-8x px-16x flex min-h-0 flex-1 flex-col overflow-y-auto outline-none"
         renderEmptyState={() => (
-          <p className="body-base p-16x text-center text-font-error">
+          <p className="body-base p-16x text-font-error text-center">
             {items.length === 0
               ? "هنوز لایه‌ای ایجاد نشده است."
               : "لایه‌ای با این مشخصات یافت نشد."}
           </p>
         )}
       >
-        
-          
-          {(item) => (
-            <SketchLayerItem item={item} onSetVisibility={(id, visible) => {
+        {(item) => (
+          <SketchLayerItem
+            item={item}
+            onSetVisibility={(id, visible) => {
               setItemVisibility(id, visible);
-            }}/>
-          )}
-        
+            }}
+          />
+        )}
       </GridList>
     </div>
   );

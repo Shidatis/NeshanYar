@@ -2,7 +2,7 @@
 
 import React, { ReactElement, ReactNode, useState } from "react";
 import { Key } from "react-stately";
-import { TabPanels, Tabs } from "react-aria-components";
+import { SelectionIndicator, TabPanels, Tabs } from "react-aria-components";
 import { Tab, TabList, TabPanel } from "./Tab";
 import { cn } from "st/utils/utils";
 
@@ -23,6 +23,9 @@ export interface IRSegmentedTabs {
   className?: string;
   tabListClassName?: string;
   tabPanelClassName?: string;
+  tabClassName?: string;
+  indicator?: boolean;
+  indicatorClassName?: string;
 }
 
 const RSegmentedTabs: React.FC<IRSegmentedTabs> = ({
@@ -34,6 +37,9 @@ const RSegmentedTabs: React.FC<IRSegmentedTabs> = ({
   className,
   tabListClassName,
   tabPanelClassName,
+  tabClassName,
+  indicator = false,
+  indicatorClassName,
 }) => {
   const [selectedKey, setSelectedKey] = useState<Key>(
     defaultValue ?? items[0].id,
@@ -67,8 +73,22 @@ const RSegmentedTabs: React.FC<IRSegmentedTabs> = ({
             id={tab.id}
             disabled={tab.isDisabled}
             variant="segmented"
-            className="flex-1 select-none"
+            className={cn(
+              "flex-1 select-none",
+              // The indicator is the selected surface; the tab itself stays clear
+              indicator &&
+                "relative isolate data-[selected=true]:border-transparent data-[selected=true]:bg-transparent data-[selected=true]:shadow-none",
+              tabClassName,
+            )}
           >
+            {indicator ? (
+              <SelectionIndicator
+                className={cn(
+                  "rounded-8r border-border-brand bg-surface-brandMuted pointer-events-none absolute inset-0 -z-1 border shadow-sm transition-[translate] duration-300 ease-out motion-reduce:transition-none",
+                  indicatorClassName,
+                )}
+              />
+            ) : null}
             {tab.label ?? tab.id}
           </Tab>
         ))}

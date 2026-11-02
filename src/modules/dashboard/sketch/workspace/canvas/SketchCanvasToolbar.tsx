@@ -1,9 +1,11 @@
 "use client";
 
 import { SKETCH_UNITS } from "@/constants/constants";
-import { IconCursor, IconHandShake, IconImport, IconRuler } from "icons";
+import { IconCursor, IconFolderOpen, IconHandShake, IconImport, IconRuler } from "icons";
 import Combobox from "st/components/Form/Combobox/Combobox";
 import RTabs from "st/components/Tab/RTabs";
+import { useSketchStore } from "../../store/Sketch.store";
+import { SketchUnit } from "../../store/Sketch.types";
 
 const toolbarTabs = [
     {
@@ -17,17 +19,25 @@ const toolbarTabs = [
         label:"دست",
         icon:<IconHandShake color=""/>,
         render:<></>
-    },{
+    },
+    {
         id:"ruler",
         label:"خط‌کش",
         icon:<IconRuler/>,
         render:<></>
-    },{
+    },
+    {
         id:"svg",
         label:"svg",
         icon:<IconImport/>,
         render:<></>
     },
+    {
+        id:"open",
+        label:"بازکردن",
+        icon:<IconFolderOpen/>,
+        render:<></>
+    }
 ]
 const paperTabs = [
     {
@@ -43,6 +53,12 @@ const paperTabs = [
 ]
 
 const SketchCanvasToolbar = () => {
+    const unit = useSketchStore(
+        (state) => state.unit
+    );
+    const setUnit = useSketchStore(
+        (state) => state.setUnit
+    );
     return (
         <div className="flex flex-row items-center justify-center gap-16x px-16x py-16x bg-surface-default sticky top-0 z-10  w-full">
             <RTabs 
@@ -66,7 +82,10 @@ const SketchCanvasToolbar = () => {
                     items={SKETCH_UNITS}
                     placeholder="انتخاب واحد: mm"
                     className="w-[150px]"
-                    onChange={()=>{}}
+                    value={{id:unit,label:unit}}
+                    onChange={(item) => {
+                        setUnit(item.id as SketchUnit);
+                    }}
                 />
             </div>
         </div>

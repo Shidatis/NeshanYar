@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { IconArrowLeft, IconBell, IconUser } from "icons";
 import Button from "st/components/Button";
+import HeroClock from "./HeroClock";
 
 const AVATARS = [
   "/images/public/home/hero/avatar-1.webp",
@@ -61,14 +62,8 @@ function HeroVisual() {
         >
           <div className="hero-fade bg-surface-brandSubtle  absolute top-[70%] left-3/4 size-[379px] -translate-1/2 rounded-full [mask-image:radial-gradient(circle_at_center,transparent_148px,black_148px)]" />
         </div>
-        <div
-          aria-hidden
-          className="hero-fade pointer-events-none absolute top-0 left-0 size-[450px] -translate-1/4"
-        >
-          <div className="bg-primary-50 absolute top-1/2 left-1/2 size-[520px] -translate-1/2 rounded-full" />
-          <div className="bg-surface-brandMuted  absolute inset-0 rounded-full" />
-          <div className="border-border-brand bg-surface-defaultWhite absolute top-1/2 left-1/2 size-[380px] -translate-1/2 rounded-full border" />
-        </div>
+        <HeroClock />
+
         <div
           aria-hidden
           className="pointer-events-none relative [grid-area:1/1]"

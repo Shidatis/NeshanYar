@@ -1,3 +1,4 @@
+export type SketchUnit = "inch" | "mm" | "cm";
 
 export type SketchItemId = string;
 
@@ -15,21 +16,14 @@ export type SketchItemType =
   | "star"
   | "path";
 
-export type SketchShapeType = Exclude<
-  SketchItemType,
-  "text"
->;
+export type SketchShapeType = Exclude<SketchItemType, "text">;
 
 // =========================
 // Tools & Commands
 // =========================
 
 // ابزارهایی که می‌توانند فعال باقی بمانند
-export type SketchTool =
-  | "select"
-  | "hand"
-  | "ruler"
-  | SketchItemType;
+export type SketchTool = "select" | "hand" | "ruler" | SketchItemType;
 
 // عملیات لحظه‌ای
 export type SketchCommand =
@@ -46,15 +40,9 @@ export type SketchCommand =
 // Appearance
 // =========================
 
-export type StrokeJoin =
-  | "miter"
-  | "round"
-  | "bevel";
+export type StrokeJoin = "miter" | "round" | "bevel";
 
-export type StrokePosition =
-  | "inside"
-  | "outside"
-  | "center";
+export type StrokePosition = "inside" | "outside" | "center";
 
 export type Stroke = {
   color: string;
@@ -107,9 +95,7 @@ export type SketchShapeItem = SketchBaseItem & {
 // Item Union
 // =========================
 
-export type SketchItem =
-  | SketchTextItem
-  | SketchShapeItem;
+export type SketchItem = SketchTextItem | SketchShapeItem;
 
 // =========================
 // Selection

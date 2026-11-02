@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { IMAGE_HOVER_ZOOM } from "../home/cardSurface";
+import SectionTitle from "@/components/SectionTitle";
 
 const STORY = [
   "در کسب‌وکارهای تابلوسازی، هر سفارش از یک ارتباط شروع می‌شود؛ تماسی برای دریافت قیمت، درخواستی برای طراحی، پیشنهادی که باید پیگیری شود یا مشتری‌ای که منتظر پاسخ است.",
@@ -16,12 +17,9 @@ const TabloyarStory = () => {
           <h6 className="heading-b6 text-font-brand">
             داستان شکل‌گیری تابلویار
           </h6>
-          <div className="gap-8x flex flex-col">
-            <h5 className="heading-b5">
+          <SectionTitle as="h5">
               تابلویار از یک نیاز واقعی شروع شد؛ مدیریت بهتر ارتباط با مشتریان
-            </h5>
-            <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
-          </div>
+            </SectionTitle>
           <p className="body-base text-font-default">
             ما در تابلویار تلاش می‌کنیم مدیریت ارتباط با مشتری را از یک کار
             پیچیده و زمان‌بر، به بخشی ساده، کاربردی و قابل‌اعتماد از فعالیت

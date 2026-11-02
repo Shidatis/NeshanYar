@@ -465,7 +465,7 @@ const BoardDemoView = ({
           aria-label="بورد فرصت‌ها"
           className="gap-16x body-base w-full max-w-full min-w-0 flex-col items-stretch overflow-x-auto lg:min-h-[70vh] lg:flex-row"
         >
-          {resolvedColumns.map((column) => (
+          {resolvedColumns.map((column, ix) => (
             <BoardColumn
               key={column.id}
               list={list}
@@ -475,9 +475,12 @@ const BoardDemoView = ({
               formatCount={formatOpportunityCount}
               getItemLabel={(item) => item.title}
               onColumnChange={persistStageChange}
-              className="border-border-subtle rounded-12r bg-surface-default p-16x w-full max-w-full min-w-0 border lg:w-auto lg:max-w-none lg:min-w-75 lg:flex-1 lg:border-0 lg:shadow-sm"
+              className={cn(
+                "border-border-subtle rounded-12r  p-16x w-full max-w-full min-w-0 border lg:w-auto lg:max-w-none lg:min-w-75 lg:flex-1 lg:border-0 lg:shadow-sm",
+                ix % 2 === 0 ? "bg-surface-default" : "bg-surface-brandSubtle",
+              )}
               headerClassName="pb-12x"
-              listClassName="min-h-56 gap-12x drop-target:bg-surface-brandSubtle lg:min-h-80 lg:rounded-8r lg:bg-surface-default lg:p-8x"
+              listClassName="min-h-56 gap-12x drop-target:bg-surface-brandMuted lg:min-h-80 lg:rounded-8r  lg:p-8x"
               itemClassName="rounded-6r"
               renderEmptyState={() => (
                 <ColumnEmptyState

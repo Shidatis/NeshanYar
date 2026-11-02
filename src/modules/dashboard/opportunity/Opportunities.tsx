@@ -1,6 +1,7 @@
 "use client";
 import { useOpenOnNewParam } from "@/modules/dashboard/useOpenOnNewParam";
 import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
 import BoardDemo from "@/modules/dashboard/components/BoardDemo";
@@ -46,7 +47,13 @@ const formatPipelineValue = (valueToman?: number | null) =>
   valueToman != null ? formatCompactPrice(valueToman) : undefined;
 
 const Opportunities = () => {
-  const [search, setSearch] = useState("");
+  const urlSearch = useSearchParams().get("search") ?? "";
+  const [search, setSearch] = useState(urlSearch);
+  const [syncedUrlSearch, setSyncedUrlSearch] = useState(urlSearch);
+  if (urlSearch !== syncedUrlSearch) {
+    setSyncedUrlSearch(urlSearch);
+    setSearch(urlSearch);
+  }
   const [filter, setFilter] = useState<SalesOpFilterParam>("all");
   const formRef = useModalRef();
   const tutorialRef = useModalRef();

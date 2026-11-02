@@ -2,15 +2,16 @@ import React from "react";
 import { IconQuestionCircle } from "icons";
 import Button from "st/components/Button";
 import PlanCard from "./PlanCard";
+import SectionTitle from "@/components/SectionTitle";
 
-const PLAN_DESCRIPTION = "برای آشنایی با امکانات و شروع کار";
-const PLAN_FEATURES = [
+export const PLAN_DESCRIPTION = "برای آشنایی با امکانات و شروع کار";
+export const PLAN_FEATURES = [
   "امکانات و محدودیت‌ها بر اساس پلن واقعی تکمیل می‌شوند.",
   "مدیریت مشتریان و ثبت سوابق اولیه",
   "ثبت فرصت‌های فروش در جریان",
 ];
 
-const PLANS = [
+export const PLANS = [
   { title: "شروع", price: 3_000_000 },
   { title: "حرفه‌ای", price: 6_000_000 },
 ];
@@ -52,12 +53,9 @@ const Pricing = () => {
         <div className="gap-40x flex max-w-sm flex-col md:shrink-0">
           <h6 className="text-font-brand heading-b6">تعرفه‌ها و اشتراک</h6>
           <div className="gap-24x flex flex-col">
-            <div className="gap-8x flex flex-col">
-              <h5 className="heading-b5">
-                پلن متناسب با نیاز کسب‌وکارت انتخاب کن
-              </h5>
-              <div className="from-primary-500 to-primary-700 h-[6px] w-10 rounded-full bg-linear-to-r" />
-            </div>
+            <SectionTitle as="h5" reveal>
+              پلن متناسب با نیاز کسب‌وکارت انتخاب کن
+            </SectionTitle>
             <p className="body-base">
               امکانات و محدودیت‌های هر اشتراک را مقایسه کن و متناسب با شیوه کار
               و نیازهای کارگاهت تصمیم بگیر.
@@ -65,7 +63,10 @@ const Pricing = () => {
           </div>
           <PricingHelpCard />
         </div>
-        <div className="gap-16x flex flex-col items-center justify-center sm:flex-row sm:items-stretch">
+        <div
+          data-reveal="pricing"
+          className="gap-16x flex flex-col items-center justify-center sm:flex-row sm:items-stretch"
+        >
           {PLANS.map((plan) => (
             <PlanCard
               key={plan.title}
