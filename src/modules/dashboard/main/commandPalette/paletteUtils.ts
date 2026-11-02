@@ -6,6 +6,15 @@ export type PaletteItemKind =
   | "followUp"
   | "viewAll";
 
+/** Kinds that may be stored as recents ("viewAll" never is). */
+const RECENT_KINDS: readonly PaletteItemKind[] = [
+  "page",
+  "action",
+  "customer",
+  "opportunity",
+  "followUp",
+];
+
 export type PaletteRecentItem = {
   id: string;
   kind: PaletteItemKind;
@@ -33,11 +42,35 @@ export const matchesSearch = (
 
 const storageKey = (scope: string) => `${RECENT_STORAGE_KEY}:${scope}`;
 
-const isRecentItem = (value: unknown): value is PaletteRecentItem =>
-  typeof value === "object" &&
-  value !== null &&
-  typeof (value as PaletteRecentItem).href === "string" &&
-  typeof (value as PaletteRecentItem).label === "string";
+/** App-internal path only: "/x", never protocol-relative "//x" or "/\x". */
+export const isInternalHref = (href: string) =>
+  href.startsWith("/") && !href.startsWith("//") && !href.startsWith("/\\");
+
+/** Runtime check that an href resolves to this origin over http(s). */
+export function isSameOriginHref(href: string) {
+  try {
+    const url = new URL(href, window.location.origin);
+    return (
+      url.origin === window.location.origin &&
+      (url.protocol === "http:" || url.protocol === "https:")
+    );
+  } catch {
+    return false;
+  }
+}
+
+const isRecentItem = (value: unknown): value is PaletteRecentItem => {
+  if (typeof value !== "object" || value === null) return false;
+  const item = value as Partial<Record<keyof PaletteRecentItem, unknown>>;
+  return (
+    typeof item.id === "string" &&
+    typeof item.label === "string" &&
+    typeof item.href === "string" &&
+    isInternalHref(item.href) &&
+    RECENT_KINDS.includes(item.kind as PaletteItemKind) &&
+    (item.description === undefined || typeof item.description === "string")
+  );
+};
 
 export function readRecentItems(scope: string): PaletteRecentItem[] {
   try {
@@ -65,6 +98,7 @@ const writeRecentItems = (scope: string, items: PaletteRecentItem[]) => {
 };
 
 export function saveRecentItem(scope: string, item: PaletteRecentItem) {
+  if (!isRecentItem(item)) return;
   const next = [
     item,
     ...readRecentItems(scope).filter((recent) => recent.href !== item.href),
@@ -81,4 +115,17 @@ export function removeRecent(scope: string, href: string): PaletteRecentItem[] {
 
 export function clearRecents(scope: string) {
   writeRecentItems(scope, []);
+}
+
+/** Removes recents of every user/workspace (e.g. on logout). */
+export function clearAllRecents() {
+  try {
+    const prefix = `${RECENT_STORAGE_KEY}:`;
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(prefix)) localStorage.removeItem(key);
+    }
+  } catch {
+    // Storage unavailable: nothing to clear.
+  }
 }

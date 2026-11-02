@@ -157,7 +157,7 @@ const TablePagination = ({
         >
           قبلی
         </Button>
-        <span className="bg-primary-500 text-font-inverse flex size-8 shrink-0 items-center justify-center rounded-full text-sm">
+        <span className="bg-primary-500 text-font-inverse flex body-base size-8 shrink-0 items-center justify-center rounded-full text-sm">
           {String(currentPage)}
         </span>
         <Button

@@ -107,7 +107,7 @@ export const AllTab = {
   },
   buySubscription: {
     label: "خرید اشتراک",
-    link: "/#pricing",
+    link: "/plans",
   },
   enterPlatform: {
     label: "ورود به پلتفرم",

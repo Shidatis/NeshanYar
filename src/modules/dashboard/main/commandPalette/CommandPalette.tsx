@@ -42,6 +42,7 @@ import {
   matchesSearch,
   normalizeSearch,
   clearRecents,
+  isSameOriginHref,
   readRecentItems,
   removeRecent,
   saveRecentItem,
@@ -241,15 +242,29 @@ const PaletteContent = ({ onClose }: { onClose: () => void }) => {
     inputRef.current?.focus();
   }, []);
   const user = useUserStore((state) => state.user);
-  const recentScope = `${user?.id ?? "guest"}:${user?.activeWorkspace?.id ?? "none"}`;
+  // Recents are per user and workspace; nothing is read or saved without a user.
+  const recentScope = user
+    ? `${user.id}:${user.activeWorkspace?.id ?? "none"}`
+    : null;
 
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [scope, setScope] = useState<PaletteScope>("all");
-  const [recentItems, setRecentItems] = useState(() =>
-    readRecentItems(recentScope),
-  );
+  const [recentState, setRecentState] = useState(() => ({
+    scope: recentScope,
+    items: recentScope ? readRecentItems(recentScope) : [],
+  }));
+  // Scope changed (user loaded or workspace switched): re-read during render.
+  if (recentState.scope !== recentScope) {
+    setRecentState({
+      scope: recentScope,
+      items: recentScope ? readRecentItems(recentScope) : [],
+    });
+  }
+  const recentItems = recentState.items;
+  const setRecentItems = (items: PaletteRecentItem[]) =>
+    setRecentState({ scope: recentScope, items });
 
   useEffect(() => {
     const timer = window.setTimeout(
@@ -500,14 +515,15 @@ const PaletteContent = ({ onClose }: { onClose: () => void }) => {
   }, [activeOptionId]);
 
   const remember = ({ id, kind, label, description, href }: PaletteItem) => {
-    if (kind === "viewAll") return;
+    if (kind === "viewAll" || !recentScope) return;
     saveRecentItem(recentScope, {
       id: id.startsWith(RECENT_ID_PREFIX)
         ? id.slice(RECENT_ID_PREFIX.length)
         : id,
       kind,
       label,
-      description,
+      // Customer descriptions are phone numbers: don't persist them.
+      description: kind === "customer" ? undefined : description,
       href,
     });
   };
@@ -518,18 +534,20 @@ const PaletteContent = ({ onClose }: { onClose: () => void }) => {
 
   const removeRecentItem = (item: PaletteItem) => {
     const index = flatItems.indexOf(item);
+    if (!recentScope) return;
     setRecentItems(removeRecent(recentScope, item.href));
     // Keep the highlight on the same visual row (or the one that moved into it).
     if (index >= 0 && index < active) setActiveIndex(active - 1);
   };
 
   const clearRecentItems = () => {
-    clearRecents(recentScope);
+    if (recentScope) clearRecents(recentScope);
     setRecentItems([]);
     setActiveIndex(0);
   };
 
   const openItem = (item: PaletteItem, inNewTab: boolean) => {
+    if (!isSameOriginHref(item.href)) return;
     remember(item);
     onClose();
     if (inNewTab) window.open(item.href, "_blank", "noopener,noreferrer");
