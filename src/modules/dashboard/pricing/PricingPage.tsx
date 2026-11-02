@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 import { useState } from "react";
 import { IconArrowLeft, IconTarget } from "icons";
@@ -9,24 +9,24 @@ import { useApiQuery } from "st/hooks/useApi";
 import { useRouter } from "next/navigation";
 import { useModalRef } from "st/hooks/ModalRef";
 import PricingForm from "@/modules/dashboard/pricing/form/PricingForm";
-import SalesOpportunitySelectionModal, { SelectedSalesOpportunity } from "./SalesOpportunitySelectionModal";
+import SalesOpportunitySelectionModal, {
+  SelectedSalesOpportunity,
+} from "./SalesOpportunitySelectionModal";
 
-type PricingSource = "opportunity" | "customer" | "performa";
+type PricingSource = "project" | "opportunity" | "performa";
 type PricingSourceConfig = {
   url: (id: string) => string;
   key: (id: string) => readonly unknown[];
 };
 
 const isPricingSource = (value: string | null): value is PricingSource => {
-  return (
-    value === "opportunity" || value === "customer" || value === "performa"
-  );
+  return value === "project" || value === "opportunity" || value === "performa";
 };
 
 const pricingSourceConfig = {
-  customer: {
-    url: (id: string) => GetApi.customer.url(id),
-    key: (id: string) => GetApi.customer.key(id),
+  project: {
+    url: (id: string) => `/projects/${id}`,
+    key: (id: string) => ["/projects", id],
   },
 
   opportunity: {
@@ -44,7 +44,8 @@ const PricingPage = () => {
   const customerRef = useModalRef();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [selectedSalesOpportunity, setSelectedSalesOpportunity] =useState<SelectedSalesOpportunity>(null);
+  const [selectedSalesOpportunity, setSelectedSalesOpportunity] =
+    useState<SelectedSalesOpportunity>(null);
 
   const sourceParam = searchParams.get("source");
   const id = searchParams.get("id");
@@ -80,12 +81,12 @@ const PricingPage = () => {
         sourceData?.data?.customerName ??
         "---");
 
-        const hasOpportunity =
+  const hasOpportunity =
     !!selectedSalesOpportunity || (source === "opportunity" && hasSource);
 
   if (hasInvalidParams) {
     return (
-      <div className="flex min-h-[300px] flex-col items-center justify-center gap-16x">
+      <div className="gap-16x flex min-h-[300px] flex-col items-center justify-center">
         <p className="body-base text-font-default">
           اطلاعات ورودی صفحه قیمت‌گذاری نامعتبر است.
         </p>
@@ -102,7 +103,7 @@ const PricingPage = () => {
 
   return (
     <div className="">
-      <div className="p-16x md:hidden flex justify-center shadow-md w-full">
+      <div className="p-16x flex w-full justify-center shadow-md md:hidden">
         <Button
           variant="default"
           color="ghost"
@@ -111,20 +112,20 @@ const PricingPage = () => {
           iconLeft={<IconArrowLeft width={24} height={24} />}
           onClick={() => router.back()}
         >
-          بازگشت 
+          بازگشت
         </Button>
       </div>
-      <div className="flex flex-col gap-32x py-32x lg:gap-16x px-16x">
-        <div className="flex flex-col gap-16x">
-          <div className="flex flex-row items-center justify-between gap-16x">
-            <div className="flex flex-col gap-8x text-font-default">
-              <div className="flex flex-row items-center gap-8x ">
+      <div className="gap-32x py-32x lg:gap-16x px-16x flex flex-col">
+        <div className="gap-16x flex flex-col">
+          <div className="gap-16x flex flex-row items-center justify-between">
+            <div className="gap-8x text-font-default flex flex-col">
+              <div className="gap-8x flex flex-row items-center ">
                 <IconTarget width={24} height={24} />
                 <h5 className="heading-b5">قیمت گذاری</h5>
               </div>
               <p className="body-base">
-                قیمت نهایی سفارش را بر اساس مشخصات، متریال و نیازهای مشتری محاسبه
-                و برای ارسال یا ذخیره آماده کنید.
+                قیمت نهایی سفارش را بر اساس مشخصات، متریال و نیازهای مشتری
+                محاسبه و برای ارسال یا ذخیره آماده کنید.
               </p>
             </div>
             <Button
@@ -135,29 +136,35 @@ const PricingPage = () => {
               iconLeft={<IconArrowLeft width={24} height={24} />}
               onClick={() => router.back()}
             >
-              بازگشت 
+              بازگشت
             </Button>
           </div>
-          <div className="divide-y divide-border-subtle rounded-12r border border-border-subtle">
-            <div className="flex flex-col gap-8x p-16x text-font-default">
+          <div className="divide-border-subtle rounded-12r border-border-subtle divide-y border">
+            <div className="gap-8x p-16x text-font-default flex flex-col">
               <h6 className="heading-b6">مشتری و فرصت فروش</h6>
               <p className="body-base">
                 این قیمت مستقیماً به پیش‌فاکتور مشتری و فرصت متصل می‌شود.
               </p>
             </div>
             <div className="gap-16x rounded-10r p-16x">
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-16x p-16x rounded-10r bg-surface-brandSubtle">
-                <div className="flex flex-col gap-4x">
+              <div className="gap-16x p-16x rounded-10r bg-surface-brandSubtle flex flex-col md:flex-row md:items-center md:justify-between">
+                <div className="gap-4x flex flex-col">
                   <h5 className="heading-b5 text-font-default">
-                  {hasOpportunity ? `فرصت فروش: ${opportunityName}` : `${opportunityName}`}
+                    {hasOpportunity
+                      ? `فرصت فروش: ${opportunityName}`
+                      : `${opportunityName}`}
                   </h5>
-                  {hasOpportunity && <p className="body-base text-font-neutral">
-                    {`مشتری: ${customerName}`}
-                  </p>}
+                  {hasOpportunity && (
+                    <p className="body-base text-font-neutral">
+                      {`مشتری: ${customerName}`}
+                    </p>
+                  )}
                 </div>
                 {isDirectEntry && (
                   <Button size="lg" onPress={() => customerRef.current.open()}>
-                    {selectedSalesOpportunity ? "تغییر فرصت فروش" : "انتخاب فرصت فروش"}
+                    {selectedSalesOpportunity
+                      ? "تغییر فرصت فروش"
+                      : "انتخاب فرصت فروش"}
                   </Button>
                 )}
               </div>
@@ -172,7 +179,7 @@ const PricingPage = () => {
         customerPhone={selectedSalesOpportunity?.customer?.primaryPhone}
         onSelect={(opportunity) => setSelectedSalesOpportunity(opportunity)}
       />
-      <PricingForm />
+      <PricingForm source={source} id={id} />
     </div>
   );
 };
