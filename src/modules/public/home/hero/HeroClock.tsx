@@ -320,7 +320,7 @@ const HeroClock = () => {
           }}
         >
           <p className="heading-6 text-font-brand">{WEEKDAY.format(now)}</p>
-          <div className="body-xs text-font-default gap-6x flex items-start">
+          <div className="body-base  text-font-default gap-6x flex items-start">
             <p>{DAY_MONTH.format(now)}</p>
             <p>|</p>
             <p>{formatTime(now)}</p>
