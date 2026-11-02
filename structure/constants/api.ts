@@ -241,6 +241,10 @@ export const GetApi = {
     url: "/dashboard",
     key: ["/dashboard"],
   },
+  actions: {
+    url: "/actions",
+    key: ["/actions"],
+  },
   checklist: {
     url: (module: string) => `/checklists/${module}`,
     key: (module: string) => ["/checklists", module] as const,
