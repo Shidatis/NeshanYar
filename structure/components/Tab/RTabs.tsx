@@ -1,9 +1,23 @@
 "use client";
-import React, { ReactElement, ReactNode, useState } from "react";
+import React, {
+  ReactElement,
+  ReactNode,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Key } from "react-stately";
 import { TabPanels, Tabs } from "react-aria-components";
 import { Tab, TabList, TabPanel } from "./Tab";
 import { cn } from "st/utils/utils";
+
+// Location hash as an external store: "" on the server and during hydration,
+// the real hash after mount and on every hashchange.
+const subscribeHash = (onChange: () => void) => {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+};
+const getHash = () => window.location.hash;
+const getServerHash = () => "";
 
 export type RtabItemType = {
   id: Key;
@@ -34,11 +48,16 @@ const RTabs: React.FC<IRTabs> = ({
   shape = "default",
   tabPanelClassName,
 }) => {
-  const hash = items?.find((it) => it.id === window.location.hash)?.id;
-
-  const [selectedKey, onKeyChange] = useState<Key>(
-    defaultValue ?? hash ?? items[0].id,
+  const locationHash = useSyncExternalStore(
+    subscribeHash,
+    getHash,
+    getServerHash,
   );
+  const hash = items?.find((it) => it.id === locationHash)?.id;
+
+  // Until the user picks a tab, follow defaultValue → matching hash → first item.
+  const [pickedKey, onKeyChange] = useState<Key | undefined>(undefined);
+  const selectedKey = pickedKey ?? defaultValue ?? hash ?? items?.[0]?.id;
 
   const onSelectionChange = (key) => {
     onKeyChange(key);

@@ -4,14 +4,14 @@ import Button from "st/components/Button";
 import PlanCard from "./PlanCard";
 import SectionTitle from "@/components/SectionTitle";
 
-const PLAN_DESCRIPTION = "برای آشنایی با امکانات و شروع کار";
-const PLAN_FEATURES = [
+export const PLAN_DESCRIPTION = "برای آشنایی با امکانات و شروع کار";
+export const PLAN_FEATURES = [
   "امکانات و محدودیت‌ها بر اساس پلن واقعی تکمیل می‌شوند.",
   "مدیریت مشتریان و ثبت سوابق اولیه",
   "ثبت فرصت‌های فروش در جریان",
 ];
 
-const PLANS = [
+export  const PLANS = [
   { title: "شروع", price: 3_000_000 },
   { title: "حرفه‌ای", price: 6_000_000 },
 ];
