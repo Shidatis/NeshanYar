@@ -5,12 +5,36 @@ import { IMAGE_HOVER_ZOOM } from "../home/cardSurface";
 import InfoCard from "@/components/InfoCard";
 import SectionTitle from "@/components/SectionTitle";
 
-const InfoRow = ({ label, value }: { label: string; value: string }) => (
+const toTelHref = (value: string) =>
+  `tel:${value
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[\s-]/g, "")}`;
+
+const InfoRow = ({
+  label,
+  value,
+  href,
+}: {
+  label: string;
+  value: string;
+  href?: string;
+}) => (
   <div className="gap-8x flex items-center justify-between">
     <span className="body-base text-font-neutral">{label}</span>
-    <span dir="ltr" className="body-base text-font-default">
-      {value}
-    </span>
+    {href ? (
+      <a
+        href={href}
+        dir="ltr"
+        className="body-base text-font-default hover:text-font-brand focus-visible:text-font-brand transition-colors"
+      >
+        {value}
+      </a>
+    ) : (
+      <span dir="ltr" className="body-base text-font-default">
+        {value}
+      </span>
+    )}
   </div>
 );
 
@@ -52,8 +76,16 @@ const ContactWay = () => {
             description="برای دریافت راهنمایی یا پیگیری موضوعات ضروری، با تیم تابلویار تماس بگیر."
           >
             <div className="gap-8x flex flex-col">
-              <InfoRow label="شماره تماس" value="۰۹۱۲۱۲۳۴۵۶۷" />
-              <InfoRow label="شماره ثابت" value="۰۲۱۲۳۴۵۶۷۸" />
+              <InfoRow
+                label="شماره تماس"
+                value="۰۹۱۲۱۲۳۴۵۶۷"
+                href={toTelHref("۰۹۱۲۱۲۳۴۵۶۷")}
+              />
+              <InfoRow
+                label="شماره ثابت"
+                value="۰۲۱۲۳۴۵۶۷۸"
+                href={toTelHref("۰۲۱۲۳۴۵۶۷۸")}
+              />
             </div>
           </InfoCard>
           <InfoCard
@@ -62,7 +94,11 @@ const ContactWay = () => {
             title="ایمیل"
             description="برای ارسال درخواست‌های تفصیلی، پیشنهادها یا توضیح مشکلات، می‌توانی از طریق ایمیل با ما در ارتباط باشی."
           >
-            <InfoRow label="ایمیل" value="Tabloyar@info.com" />
+            <InfoRow
+              label="ایمیل"
+              value="Tabloyar@info.com"
+              href="mailto:Tabloyar@info.com"
+            />
           </InfoCard>
         </div>
         <InfoCard

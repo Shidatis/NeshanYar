@@ -168,14 +168,15 @@ const BlogDetail = ({ article }: { article: BlogArticle }) => {
               <SectionTitle className="flex-row-reverse! items-center">
                 مقالات مشابه
               </SectionTitle>
-              <div className="gap-16x grid w-full grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
+              {/* Below lg: one swipeable row (gentle snap); lg+: the grid. */}
+              <div className="gap-16x no-scrollbar flex w-full snap-x snap-proximity overflow-x-auto pb-4 lg:grid lg:grid-cols-2 lg:overflow-visible lg:pb-0 xl:grid-cols-3">
                 {similar.map((item) => (
                   <BlogCard
                     key={item.id}
                     {...item}
                     imageSrc={BLOG_IMAGE}
                     href={blogArticleHref(item.id)}
-                    className="w-full"
+                    className="w-[80%] min-w-[300px] shrink-0 snap-start sm:w-[45%] sm:min-w-[340px] lg:w-full lg:max-w-none lg:min-w-0"
                   />
                 ))}
               </div>
