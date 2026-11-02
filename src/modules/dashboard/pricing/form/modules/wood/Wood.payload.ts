@@ -1,26 +1,20 @@
-
 import type { PricingFormValues } from "../../PricingForm.types";
 
 export type WoodPayload = {
-//   brandName: string;
+  //   brandName: string;
   materialThickness: number;
 };
 
-const WOOD_CATEGORIES = [
-  "VacuumSteelRing",
-  "VacuumIronRing",
-];
+const WOOD_CATEGORIES = ["VacuumSteelRing", "VacuumIronRing"];
 
 export const buildWoodPayload = (
-  values: PricingFormValues
+  values: PricingFormValues,
 ): WoodPayload | null => {
   const wood = values.modules.wood;
   const category = values.boardType?.id;
-    console.log("wood");
   const enabled =
     // wood.enabled === true &&
-    !!category &&
-    WOOD_CATEGORIES.includes(category);
+    !!category && WOOD_CATEGORIES.includes(category);
 
   if (!enabled || !wood.thickness) {
     return null;
