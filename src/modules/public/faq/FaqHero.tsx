@@ -28,16 +28,6 @@ const FaqHero = () => {
             ارتباط باشی.
           </p>
         </div>
-        <TextInput
-          value={value}
-          onChange={setValue}
-          placeholder="سؤالت رو اینجا بنویس ..."
-          Right={<IconMagnifer className="text-font-neutral" />}
-          Left={<Button size="sm" shape="rounded">جستجو</Button>}
-          size="sm"
-          className="max-w-md "
-          groupClassName="rounded-full"
-        />
       </div>
     </section>
   );

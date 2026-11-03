@@ -50,6 +50,8 @@ export type PerformaInvoiceItem = {
 
 type ItemsForm = { items: PerformaInvoiceItem[] };
 
+const PRODUCT_TYPE_PRODUCT: ComboOption = { id: "product", label: "محصول" };
+
 const PRODUCT_TYPES: ComboOption[] = [
   { id: "supplies", label: "ملزومات" },
   { id: "services", label: "خدمات" },
@@ -119,6 +121,8 @@ const useRowFields = (index: number) => {
   const count = row?.count ?? 0;
   const unitPrice = row?.unitPrice ?? 0;
   const typeId = row?.productType?.id;
+  const isPricedProduct =
+    typeId === PRODUCT_TYPE_PRODUCT.id || Boolean(row?.priceCalculationId);
   const catalog =
     typeId === "supplies"
       ? GetApi.supplies
@@ -126,6 +130,9 @@ const useRowFields = (index: number) => {
         ? GetApi.services
         : null;
   const minQuantity = minQuantityOf(row?.product);
+  const productTypeItems = isPricedProduct
+    ? [...PRODUCT_TYPES, PRODUCT_TYPE_PRODUCT]
+    : PRODUCT_TYPES;
 
   const field = (id: string): ReactNode => {
     switch (id) {
@@ -136,7 +143,7 @@ const useRowFields = (index: number) => {
             name={`items.${index}.productType`}
             render={({ field: f }) => (
               <Combobox
-                items={PRODUCT_TYPES}
+                items={productTypeItems}
                 value={f.value}
                 onChange={(value) => {
                   f.onChange(value);
@@ -148,6 +155,7 @@ const useRowFields = (index: number) => {
                 aria-label="نوع محصول"
                 hasClear={false}
                 size="sm"
+                isDisabled={isPricedProduct}
               />
             )}
           />
@@ -160,6 +168,11 @@ const useRowFields = (index: number) => {
             render={({ field: f }) => {
               const combobox = (
                 <Combobox
+                  items={
+                    isPricedProduct && f.value
+                      ? [f.value]
+                      : undefined
+                  }
                   value={f.value}
                   onChange={(value) => {
                     f.onChange(value);
@@ -174,12 +187,12 @@ const useRowFields = (index: number) => {
                   aria-label="نام محصول"
                   hasClear={false}
                   size="sm"
-                  isDisabled={!typeId}
-                  canSearch
+                  isDisabled={!typeId || isPricedProduct}
+                  canSearch={!isPricedProduct}
                 />
               );
 
-              if (!catalog) return combobox;
+              if (!catalog || isPricedProduct) return combobox;
 
               return (
                 <ComboboxData

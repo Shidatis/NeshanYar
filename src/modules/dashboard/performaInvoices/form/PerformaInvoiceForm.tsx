@@ -165,13 +165,16 @@ const toFormValues = (d: ProformaDetail): PerformaInvoiceFormValues => ({
   items: (d.items ?? []).map((item) => {
     const supplyId = item.supplyId ?? undefined;
     const serviceId = item.serviceId ?? undefined;
+    const isProduct = item.kind === "product" || Boolean(item.priceCalculationId);
     return {
       itemId: item.id,
-      ...(supplyId
-        ? { productType: { id: "supplies", label: "ملزومات" } }
-        : serviceId
-          ? { productType: { id: "services", label: "خدمات" } }
-          : {}),
+      productType: isProduct
+        ? { id: "product", label: "محصول" }
+        : supplyId
+          ? { id: "supplies", label: "ملزومات" }
+          : serviceId
+            ? { id: "services", label: "خدمات" }
+            : null,
       product: {
         id: supplyId ?? serviceId ?? item.id,
         label: item.title,
