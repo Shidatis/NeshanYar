@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import BrandSwitcher from "st/components/BrandSwitcher";
+import type { NavItemConfig } from "st/constants/Sidebar";
 import ThemeSwitcher from "st/components/ThemeSwitcher";
 import { useModalRef } from "st/hooks/ModalRef";
 import NotificationBell from "@/modules/dashboard/notifications/NotificationBell";
@@ -27,7 +28,21 @@ const getGreeting = (hour: number) => {
 const SCROLL_SHADOW_THRESHOLD = 8;
 const SCROLLED_CLASS = "is-scrolled";
 
-const DashboardHeader = () => {
+type DashboardHeaderProps = {
+  navItems?: NavItemConfig[];
+  showGreeting?: boolean;
+  showSearch?: boolean;
+  showWorkspace?: boolean;
+  showNotifications?: boolean;
+};
+
+const DashboardHeader = ({
+  navItems,
+  showGreeting = true,
+  showSearch = true,
+  showWorkspace = true,
+  showNotifications = true,
+}: DashboardHeaderProps) => {
   const { user } = useUserStore();
   const headerRef = useRef<HTMLElement>(null);
   const notificationsRef = useModalRef();
@@ -59,9 +74,9 @@ const DashboardHeader = () => {
     return () => scrollEl.removeEventListener("scroll", onScroll);
   }, []);
 
-  const notificationButton = (
+  const notificationButton = showNotifications ? (
     <NotificationBell onPress={() => notificationsRef.current.open()} />
-  );
+  ) : null;
 
   return (
     <>
@@ -69,6 +84,7 @@ const DashboardHeader = () => {
         ref={headerRef}
         className="bg-surface-defaultWhite p-16x gap-8x md:gap-x-16x md:gap-y-12x md:border-border-subtle xl:gap-8x [&.is-scrolled]:border-border-subtle sticky top-0 z-40 flex w-full items-center justify-between border-b border-transparent motion-safe:transition-[box-shadow,border-color] motion-safe:duration-200 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:grid-rows-[auto_auto] md:items-center xl:flex [&.is-scrolled]:shadow-xs"
       >
+        {showGreeting ? (
         <div className="gap-8x flex min-w-0 items-center md:col-start-1 md:row-start-1 xl:shrink-0">
           <div className="relative hidden size-12 shrink-0 rounded-full md:block">
             <Image src={imageSrc} alt="profile" className="object-cover" fill sizes="48px" />
@@ -88,24 +104,29 @@ const DashboardHeader = () => {
             </p>
           </div>
         </div>
+        ) : null}
 
         <div className="gap-8x flex shrink-0 items-center md:hidden">
           <ThemeSwitcher />
           {notificationButton}
-          <HamburgerMenu />
+          <HamburgerMenu items={navItems} />
         </div>
 
+        {showSearch ? (
         <DashboardSearch className="hidden md:col-start-1 md:row-start-2 md:flex xl:ms-auto xl:w-auto xl:max-w-80 xl:min-w-48 xl:flex-1" />
+        ) : null}
 
         <BrandSwitcher className="hidden md:col-start-2 md:row-start-1 md:flex md:w-full xl:w-auto" />
 
         <div className="gap-8x hidden md:col-start-2 md:row-start-2 md:flex md:items-center md:justify-end xl:justify-start">
-          <AccountMenu />
+          {showWorkspace ? <AccountMenu /> : null}
           <ThemeSwitcher />
           {notificationButton}
         </div>
       </header>
-      <NotificationsPanel ref={notificationsRef} />
+      {showNotifications ? (
+        <NotificationsPanel ref={notificationsRef} />
+      ) : null}
     </>
   );
 };

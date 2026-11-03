@@ -80,6 +80,11 @@ export const AllTab = {
     link: (id: string | number) => `/dashboard/tickets/${id}`,
   },
 
+  adminDashboard: {
+    label: "داشبورد",
+    link: "/admin",
+  },
+
   // Public site (app/(public)) and auth pages
   home: {
     label: "خانه",
