@@ -1,3 +1,6 @@
+import ForceLightTheme, {
+  FORCE_LIGHT_SCRIPT,
+} from "@/modules/public/ForceLightTheme";
 import PrViewBody from "@/modules/public/pr-view/PrViewBody";
 import PrViewTop from "@/modules/public/pr-view/PrViewTop";
 import {
@@ -19,10 +22,14 @@ const page = async ({ params }: { params: Promise<{ slug: string }> }) => {
   if (!proforma) notFound();
 
   return (
-    <div className="p-32x lg:px-128x lg:py-48x gap-32x flex flex-col">
-      <PrViewTop workspaceName={proforma.workspaceName} />
-      <PrViewBody proforma={proforma} />
-    </div>
+    <>
+      <script dangerouslySetInnerHTML={{ __html: FORCE_LIGHT_SCRIPT }} />
+      <ForceLightTheme />
+      <div className="p-32x lg:px-128x lg:py-48x gap-32x flex flex-col">
+        <PrViewTop workspaceName={proforma.workspaceName} />
+        <PrViewBody proforma={proforma} />
+      </div>
+    </>
   );
 };
 

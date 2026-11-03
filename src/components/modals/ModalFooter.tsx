@@ -15,7 +15,7 @@ const ModalFooter: React.FC<Props> = ({
   isPending,
 }) => {
   return (
-    <div className="pt-12x gap-16x flex flex-col-reverse border-t border-dashed sm:flex-row">
+    <div className="pt-12x gap-16x border-border-subtle flex flex-col-reverse border-t border-dashed sm:flex-row">
       <Button
         color="ghost"
         onPress={() => onOpenChange(false)}

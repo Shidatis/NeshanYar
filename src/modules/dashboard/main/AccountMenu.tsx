@@ -1,5 +1,6 @@
 "use client";
 
+import UserProfileModal from "@/components/modals/UserProfileModal";
 import { clearAllRecents } from "@/modules/dashboard/main/commandPalette/paletteUtils";
 import { openWorkspaceManagement } from "@/modules/dashboard/workspace/openWorkspaceManagement";
 import { IconAltArrowUp, IconLogout, IconRefresh, IconUser } from "icons";
@@ -9,6 +10,7 @@ import ActionMenu, {
 } from "st/components/ActionMenu";
 import Button from "st/components/Button";
 import { SendApi } from "st/constants/api";
+import { useModalRef } from "st/hooks/ModalRef";
 import { api } from "st/lib/api";
 import { useUserStore } from "st/store/user";
 import { cn } from "st/utils/utils";
@@ -54,23 +56,33 @@ const AccountMenu = ({ className, placement }: AccountMenuProps) => {
   const workspaceName = useUserStore(
     (s) => s.user?.activeWorkspace?.name ?? "اصلی",
   );
+  const profileRef = useModalRef();
+
+  const items = ACCOUNT_MENU_ITEMS.map((item) =>
+    item.id === "profile"
+      ? { ...item, onAction: () => profileRef.current.open() }
+      : item,
+  );
 
   return (
-    <ActionMenu
-      ariaLabel="منوی میزکار"
-      placement={placement}
-      trigger={
-        <Button
-          color="secondary"
-          iconRight={<IconUser />}
-          className={cn("whitespace-nowrap", className)}
-          variant="outlined"
-        >
-          {`میزکار ( ${workspaceName} )`}
-        </Button>
-      }
-      items={ACCOUNT_MENU_ITEMS}
-    />
+    <>
+      <ActionMenu
+        ariaLabel="منوی میزکار"
+        placement={placement}
+        trigger={
+          <Button
+            color="secondary"
+            iconRight={<IconUser />}
+            className={cn("whitespace-nowrap", className)}
+            variant="outlined"
+          >
+            {`میزکار ( ${workspaceName} )`}
+          </Button>
+        }
+        items={items}
+      />
+      <UserProfileModal ref={profileRef} />
+    </>
   );
 };
 

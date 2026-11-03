@@ -1,5 +1,6 @@
 "use client";
 
+import UserProfileModal from "@/components/modals/UserProfileModal";
 import {
   IconBillList,
   IconHome,
@@ -18,6 +19,7 @@ import {
   Button as AriaButton,
 } from "react-aria-components";
 import type { Key } from "react-aria-components";
+import { useModalRef } from "st/hooks/ModalRef";
 import type { SvgIcon } from "st/icons/icon.types";
 import { cn } from "st/utils/utils";
 import { ACCOUNT_MENU_ITEMS } from "./AccountMenu";
@@ -202,6 +204,13 @@ const BottomSheetMenu = ({
 
 const DashboardMobileBottomNav = () => {
   const pathname = usePathname();
+  const profileRef = useModalRef();
+
+  const workspaceItems = WORKSPACE_MENU_ITEMS.map((item) =>
+    item.id === "profile"
+      ? { ...item, onAction: () => profileRef.current.open() }
+      : item,
+  );
 
   const activeId =
     BOTTOM_NAV_ITEMS.find(
@@ -264,7 +273,7 @@ const DashboardMobileBottomNav = () => {
                       {circle}
                     </AriaButton>
                   }
-                  items={WORKSPACE_MENU_ITEMS}
+                  items={workspaceItems}
                 />
               </li>
             );
@@ -303,6 +312,7 @@ const DashboardMobileBottomNav = () => {
           );
         })}
       </ul>
+      <UserProfileModal ref={profileRef} />
     </nav>
   );
 };
