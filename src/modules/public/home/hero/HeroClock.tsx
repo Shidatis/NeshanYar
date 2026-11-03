@@ -239,14 +239,14 @@ const HeroClock = () => {
     <div
       aria-hidden
       dir="ltr"
-      className="pointer-events-none absolute top-0 left-0 z-0 h-[374px] w-[348px] origin-top-left scale-50 overflow-hidden sm:scale-75 lg:scale-100"
+      className="pointer-events-auto absolute top-0 left-0 z-0 h-[374px] w-[348px] origin-top-left scale-50 overflow-hidden sm:scale-75 lg:scale-100"
     >
       <div className="hero-fade absolute inset-0">
         <Asset
           name="ellipse-3"
           className="top-[-126px] left-[-155px] h-[450px] w-[449px]"
         />
-        {/* Figma left -204 → centre 71; centred on the ring (69.5 - 275). */}
+
         <Asset
           name="ellipse-4"
           className="top-[-176px] left-[-205.5px] size-[550px]"

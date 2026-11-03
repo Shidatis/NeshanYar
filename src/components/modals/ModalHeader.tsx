@@ -21,6 +21,7 @@ const ModalHeader: React.FC<props> = ({ title, description, onOpenChange }) => {
         onPress={() => onOpenChange(false)}
         aria-label="close"
         className="hidden sm:block"
+        shape="rounded"
       />
     </div>
   );

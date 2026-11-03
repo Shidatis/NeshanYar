@@ -3,6 +3,7 @@
 import type { DashboardResponse } from "@/modules/dashboard/home/dashboard.types";
 import {
   unwrapSalesOpList,
+  type SalesOpAction,
   type SalesOpListResponse,
 } from "@/modules/dashboard/opportunity/opportunity.types";
 import {
@@ -184,6 +185,23 @@ const unwrapCustomers = (response?: CustomerListResponse): CustomerHit[] => {
   return Array.isArray(items) ? items : [];
 };
 
+/** GET /actions?search= item: a follow-up plus its customer. */
+type ActionHit = SalesOpAction & {
+  customerId?: string | null;
+  customerName?: string | null;
+};
+
+type ActionPage = { total?: number; page?: number; items?: ActionHit[] };
+
+/** `{ total, page, limit, items }`, with or without the `data` wrapper. */
+type ActionSearchResponse = ActionPage & { data?: ActionPage | ActionHit[] };
+
+const unwrapActions = (response?: ActionSearchResponse): ActionHit[] => {
+  const data = response?.data;
+  const items = Array.isArray(data) ? data : (data?.items ?? response?.items);
+  return Array.isArray(items) ? items : [];
+};
+
 const QUICK_ACTIONS: { access: TabKey; label: string; href: string }[] = [
   {
     access: "customers",
@@ -314,11 +332,20 @@ const PaletteContent = ({ onClose }: { onClose: () => void }) => {
     hasToast: false,
   });
 
-  // Same key as the home page's useDashboard, so an opened palette reuses its cache.
+  const actionsQuery = useApiQuery<ActionSearchResponse>({
+    url: GetApi.actions.url,
+    queryKey: [...GetApi.actions.key, "command-palette"],
+    params: { search: remoteTerm, limit: remoteLimit },
+    queryOptions: { enabled: wantsFollowUps && canFetchRemote },
+    hasToast: false,
+  });
+
+  // No term yet: today's follow-ups. Same key as the home page's useDashboard,
+  // so an opened palette reuses its cache.
   const dashboardQuery = useApiQuery<DashboardResponse>({
     url: GetApi.dashboard.url,
     queryKey: GetApi.dashboard.key,
-    queryOptions: { enabled: wantsFollowUps },
+    queryOptions: { enabled: wantsFollowUps && !term },
     hasToast: false,
   });
   const todayTasks = dashboardQuery.data?.data.todayTasks;
@@ -342,17 +369,10 @@ const PaletteContent = ({ onClose }: { onClose: () => void }) => {
       matchesSearch(term, page.label),
     );
 
-    const matchedTasks = (wantsFollowUps ? (todayTasks ?? []) : []).filter(
-      (task) =>
-        matchesSearch(
-          term,
-          task.title,
-          task.salesOpportunityTitle,
-          task.customerName,
-        ),
-    );
-    const followUps: PaletteItem[] = (
-      isScoped ? matchedTasks : matchedTasks.slice(0, FOLLOW_UP_LIMIT)
+    // Without a term: today's follow-ups from the dashboard.
+    const todayList = wantsFollowUps && !term ? (todayTasks ?? []) : [];
+    const todayFollowUps: PaletteItem[] = (
+      isScoped ? todayList : todayList.slice(0, FOLLOW_UP_LIMIT)
     ).map((task) => ({
       id: `followUp:${task.id}`,
       kind: "followUp",
@@ -372,21 +392,50 @@ const PaletteContent = ({ onClose }: { onClose: () => void }) => {
     const push = (section: PaletteSection) => {
       if (section.items.length || section.status) result.push(section);
     };
-    const followUpsSection = (): PaletteSection => ({
-      id: "followUps",
-      title: "پیگیری‌های امروز",
-      items: followUps,
-      status: dashboardQuery.isError
-        ? "error"
-        : dashboardQuery.isLoading
-          ? "loading"
-          : undefined,
-    });
+    // With a term: server search over all follow-ups (GET /actions?search=).
+    const actionHits = unwrapActions(actionsQuery.data)
+      .filter((action) => action.salesOpportunityId)
+      .slice(0, remoteLimit);
+    const searchedFollowUps: PaletteItem[] = actionHits.map((action) => ({
+      id: `followUp:${action.id}`,
+      kind: "followUp",
+      label: action.title,
+      description: [action.salesOpportunityTitle, action.customerName]
+        .filter(Boolean)
+        .join(" · "),
+      href: AllTab.opportunityActionDetail.link(
+        action.salesOpportunityId ?? "",
+        action.id,
+      ),
+      icon: IconCalendar,
+    }));
+
+    const followUpsSection = (): PaletteSection =>
+      term
+        ? {
+            id: "followUps",
+            title: "پیگیری‌ها",
+            items: showRemote && wantsFollowUps ? searchedFollowUps : [],
+            status:
+              showRemote && wantsFollowUps
+                ? remoteStatus(actionsQuery.isError, actionsQuery.isFetching)
+                : undefined,
+          }
+        : {
+            id: "followUps",
+            title: "پیگیری‌های امروز",
+            items: todayFollowUps,
+            status: dashboardQuery.isError
+              ? "error"
+              : dashboardQuery.isLoading
+                ? "loading"
+                : undefined,
+          };
 
     if (term) {
       tabCounts.pages = matchedPages.length + actions.length;
-      if (wantsFollowUps && todayTasks)
-        tabCounts.followUps = matchedTasks.length;
+      if (showRemote && wantsFollowUps && actionsQuery.data && !isDebouncing)
+        tabCounts.followUps = actionHits.length;
     }
 
     if (!term && !isScoped) {

@@ -208,6 +208,10 @@ export const GetApi = {
     url: (id: string) => `/proformas/${id}`,
     key: (id: string) => ["/proformas", id] as const,
   },
+  publicProforma: {
+    url: (token: string) => `/proformas/public/${encodeURIComponent(token)}`,
+    key: (token: string) => ["/proformas/public", token] as const,
+  },
   supplies: {
     url: "/supplies",
     key: ["/supplies"],
@@ -240,6 +244,10 @@ export const GetApi = {
   dashboard: {
     url: "/dashboard",
     key: ["/dashboard"],
+  },
+  actions: {
+    url: "/actions",
+    key: ["/actions"],
   },
   checklist: {
     url: (module: string) => `/checklists/${module}`,
