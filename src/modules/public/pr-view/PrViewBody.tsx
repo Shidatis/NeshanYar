@@ -54,13 +54,21 @@ const PrViewBody = ({ proforma }: { proforma: PublicProforma }) => {
       <div className="gap-8x flex flex-col">
         <div className="p-16x gap-16x print:p-8x flex flex-col justify-between md:flex-row md:flex-wrap md:items-center print:flex-row print:flex-wrap print:items-center">
           <InfoDetail title="صادرکننده" value={proforma.workspaceName} />
-          <InfoDetail title="تلفن" value="---" />
+          <InfoDetail title="تلفن" value={proforma.workspacePhone || "---"} />
           <InfoDetail title="آدرس" value="---" />
-          <InfoDetail title="مشتری" value="---" />
-          <InfoDetail title="شماره تماس مشتری" value="---" />
+          <InfoDetail title="مشتری" value={proforma.customerName || "---"} />
+          <InfoDetail
+            title="شماره تماس مشتری"
+            value={proforma.customerPhone || "---"}
+          />
         </div>
         <div className="bg-surface-default rounded-8r p-16x gap-16x print:p-12x flex flex-col justify-around sm:flex-row print:flex-row">
-          <InfoDetail title="تاریخ صدور" value="---" />
+          <InfoDetail
+            title="تاریخ صدور"
+            value={
+              proforma.issuedAt ? toPersianDateFull(proforma.issuedAt) : "---"
+            }
+          />
           <InfoDetail
             title="اعتبار پیشنهاد تا"
             value={toPersianDateFull(proforma.validUntil)}

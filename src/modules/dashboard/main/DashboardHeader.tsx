@@ -14,9 +14,12 @@ import { useUserStore } from "st/store/user";
 import { toJalali } from "st/utils/utils";
 import { getRoleLabel } from "@/modules/dashboard/workspace/workspace.types";
 
-const NotificationsPanel = dynamic(() => import("@/modules/dashboard/notifications/NotificationsPanel"), {
-  ssr: false,
-});
+const NotificationsPanel = dynamic(
+  () => import("@/modules/dashboard/notifications/NotificationsPanel"),
+  {
+    ssr: false,
+  },
+);
 
 const getGreeting = (hour: number) => {
   if (hour >= 5 && hour < 11) return "صبح بخیر";
@@ -46,7 +49,7 @@ const DashboardHeader = ({
   const { user } = useUserStore();
   const headerRef = useRef<HTMLElement>(null);
   const notificationsRef = useModalRef();
-  const imageSrc = "/images/Avatar.png";
+  const imageSrc = user?.avatarUrl ?? "/images/Avatar.png";
   const firstName = user?.fullName?.split(" ")?.[0];
   const workspaceRole = user?.activeWorkspace?.role;
   const role = workspaceRole ? getRoleLabel(workspaceRole) : null;
@@ -85,25 +88,32 @@ const DashboardHeader = ({
         className="bg-surface-defaultWhite p-16x gap-8x md:gap-x-16x md:gap-y-12x md:border-border-subtle xl:gap-8x [&.is-scrolled]:border-border-subtle sticky top-0 z-40 flex w-full items-center justify-between border-b border-transparent motion-safe:transition-[box-shadow,border-color] motion-safe:duration-200 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:grid-rows-[auto_auto] md:items-center xl:flex [&.is-scrolled]:shadow-xs"
       >
         {showGreeting ? (
-        <div className="gap-8x flex min-w-0 items-center md:col-start-1 md:row-start-1 xl:shrink-0">
-          <div className="relative hidden size-12 shrink-0 rounded-full md:block">
-            <Image src={imageSrc} alt="profile" className="object-cover" fill sizes="48px" />
+          <div className="gap-8x flex min-w-0 items-center md:col-start-1 md:row-start-1 xl:shrink-0">
+            <div className="relative hidden size-12 shrink-0 overflow-hidden rounded-full md:block">
+              <Image
+                src={imageSrc}
+                alt="profile"
+                className="object-cover"
+                fill
+              />
+            </div>
+            <div className="gap-4x flex min-w-0 flex-col">
+              <h6 className="heading-b6 truncate">
+                {greeting}، {firstName}{" "}
+                {role ? (
+                  <span className="body-xs font-normal">( {role} )</span>
+                ) : null}
+              </h6>
+              <p className="body-base text-font-neutral hidden truncate md:block">
+                {description}
+              </p>
+              <p className="body-base text-font-default gap-4x flex items-center md:hidden">
+                <span className="bg-success-500 size-2 shrink-0 rounded-full" />
+                تاریخ امروز:
+                <span suppressHydrationWarning>{today}</span>
+              </p>
+            </div>
           </div>
-          <div className="gap-4x flex min-w-0 flex-col">
-            <h6 className="heading-b6 truncate">
-              {greeting}، {firstName}{" "}
-              {role ? <span className="body-xs font-normal">( {role} )</span> : null}
-            </h6>
-            <p className="body-base text-font-neutral hidden truncate md:block">
-              {description}
-            </p>
-            <p className="body-base text-font-default gap-4x flex items-center md:hidden">
-              <span className="bg-success-500 size-2 shrink-0 rounded-full" />
-              تاریخ امروز:
-              <span suppressHydrationWarning>{today}</span>
-            </p>
-          </div>
-        </div>
         ) : null}
 
         <div className="gap-8x flex shrink-0 items-center md:hidden">
@@ -113,7 +123,7 @@ const DashboardHeader = ({
         </div>
 
         {showSearch ? (
-        <DashboardSearch className="hidden md:col-start-1 md:row-start-2 md:flex xl:ms-auto xl:w-auto xl:max-w-80 xl:min-w-48 xl:flex-1" />
+          <DashboardSearch className="hidden md:col-start-1 md:row-start-2 md:flex xl:ms-auto xl:w-auto xl:max-w-80 xl:min-w-48 xl:flex-1" />
         ) : null}
 
         <BrandSwitcher className="hidden md:col-start-2 md:row-start-1 md:flex md:w-full xl:w-auto" />
@@ -124,9 +134,7 @@ const DashboardHeader = ({
           {notificationButton}
         </div>
       </header>
-      {showNotifications ? (
-        <NotificationsPanel ref={notificationsRef} />
-      ) : null}
+      {showNotifications ? <NotificationsPanel ref={notificationsRef} /> : null}
     </>
   );
 };
