@@ -14,18 +14,54 @@ import RField from "st/components/Form/RField";
 import TextInput from "st/components/Form/TextInput";
 import { multiplyValidator } from "st/utils/utils";
 import { validators } from "st/constants/validators";
+import {
+  applyAuthResponse,
+  type AuthApiResponse,
+  useUserStore,
+} from "st/store/user";
+import { useApiMutation } from "st/hooks/useApi";
+import { SendApi } from "st/constants/api";
 
-/** Same fallback avatar as DashboardHeader; the user data has no avatar field yet. */
 const FALLBACK_AVATAR = "/images/Avatar.png";
 
 const UserProfileModal = ({ ref }: { ref: ModalRefType }) => {
   const { isOpen, setIsOpen } = useModalController({ ref });
-  const methods = useForm();
+  const user = useUserStore((state) => state.user);
 
-  const handleSubmit = () => {};
+  const methods = useForm({
+    defaultValues: {
+      fullName: user?.fullName,
+      phone: user?.phone,
+      mail: user?.email,
+    },
+  });
 
-  /** URL returned by the upload endpoint; not saved to the profile yet. */
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(user?.avatarUrl);
+
+  const [loadedAvatarUrl, setLoadedAvatarUrl] = useState<string | null>(null);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+  const avatarSrc =
+    avatarUrl && avatarUrl !== failedAvatarUrl ? avatarUrl : null;
+  const isAvatarLoading = Boolean(avatarSrc) && loadedAvatarUrl !== avatarSrc;
+
+  const { mutate: updateUserProfile } = useApiMutation<AuthApiResponse>({
+    url: SendApi.editProfile,
+    method: "PATCH",
+    onSuccess: (response) => {
+      applyAuthResponse(response);
+      setIsOpen(false);
+    },
+  });
+
+  const handleSubmit = (values) => {
+    const payload = {
+      fullName: values.fullName,
+      phone: values.phone,
+      email: values.mail,
+      avatarUrl,
+    };
+    updateUserProfile(payload);
+  };
 
   return (
     <ResponsiveModal
@@ -51,14 +87,17 @@ const UserProfileModal = ({ ref }: { ref: ModalRefType }) => {
           </p>
         </div>
         <div className="gap-16x flex items-center">
-          <div className="rounded-8r relative size-14 shrink-0 overflow-hidden">
+          <div className="rounded-8r bg-surface-default relative size-14 shrink-0 overflow-hidden">
             <Image
-              src={avatarUrl ?? FALLBACK_AVATAR}
+              key={avatarSrc ?? FALLBACK_AVATAR}
+              src={avatarSrc ?? FALLBACK_AVATAR}
               alt="تصویر پروفایل"
               fill
               sizes="56px"
-              unoptimized={Boolean(avatarUrl)}
-              className="object-cover"
+              unoptimized={Boolean(avatarSrc)}
+              onLoad={() => avatarSrc && setLoadedAvatarUrl(avatarSrc)}
+              onError={() => avatarSrc && setFailedAvatarUrl(avatarSrc)}
+              className={`object-cover transition-opacity duration-300 ${isAvatarLoading ? "opacity-40" : "opacity-100"}`}
             />
           </div>
           <FileUploadProvider
@@ -111,8 +150,11 @@ const UserProfileModal = ({ ref }: { ref: ModalRefType }) => {
             className="sm:col-span-2"
           />
         </div>
+        <ModalFooter
+          submitButtonText="ذخیره تغییرات"
+          onOpenChange={setIsOpen}
+        />
       </RForm>
-      <ModalFooter submitButtonText="ذخیره تغییرات" onOpenChange={setIsOpen} />
     </ResponsiveModal>
   );
 };

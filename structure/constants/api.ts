@@ -9,6 +9,7 @@ export const SendApi = {
   verifyPasswordOtp: "/auth/password/forgot/verify",
   resetForgetPassword: "/auth/password/forgot/reset",
   logout: "/auth/logout",
+  editProfile: "/auth/me",
 
   // Dashboard
   createCustomer: "/customers",
@@ -279,7 +280,7 @@ export const GetApi = {
     key: ["/crystal-cost/options"],
   },
   //paint
-  paintColorOptions:{
+  paintColorOptions: {
     url: "/paint-cost/options",
     key: ["/paint-cost/options"],
   },

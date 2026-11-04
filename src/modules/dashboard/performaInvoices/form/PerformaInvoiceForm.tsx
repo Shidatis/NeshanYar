@@ -29,6 +29,7 @@ import PerformaInvoiceItemsTable, {
   type PerformaInvoiceItem,
 } from "./PerformaInvoiceItemsTable";
 import { formatNumber, normalizeDigits } from "st/utils/parser";
+import { getTodayYmd } from "st/utils/utils";
 import { useUserStore } from "st/store/user";
 import BackButton from "st/components/BackButton";
 import { AllTab } from "st/constants/tabular";
@@ -192,11 +193,7 @@ const toFormValues = (d: ProformaDetail): PerformaInvoiceFormValues => ({
   }),
 });
 
-const todayDate = () => {
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-};
+const todayDate = () => getTodayYmd();
 
 const FirstOptionCombobox = (props: React.ComponentProps<typeof Combobox>) => {
   const { items, value, onChange } = props;

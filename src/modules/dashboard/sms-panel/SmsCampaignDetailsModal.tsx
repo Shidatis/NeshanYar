@@ -10,9 +10,11 @@ import { useApiQuery } from "st/hooks/useApi";
 import { toJalali } from "st/utils/utils";
 import SmsCampaignStatusBadge from "./SmsCampaignStatusBadge";
 import {
+  toDisplayMessage,
   type SmsCampaign,
   type SmsCampaignDetailResponse,
 } from "./smsCampaign.types";
+import { useSmsOptions } from "./useSmsPanel";
 
 const formatDateTime = (iso: string | null) => (iso ? toJalali(iso, true) : "—");
 
@@ -32,6 +34,8 @@ const SmsCampaignDetailsModal = ({ ref }: { ref: ModalRefType }) => {
   });
   // The row shows right away; the fetched detail replaces it (recipients aren't shown yet)
   const campaign = data?.data ?? row;
+
+  const { tokens } = useSmsOptions();
 
   const setIsOpen = (open: boolean) => {
     if (!open) close();
@@ -74,7 +78,7 @@ const SmsCampaignDetailsModal = ({ ref }: { ref: ModalRefType }) => {
             <div className="border-border-subtle rounded-12r p-16x gap-12x flex flex-col border">
               <p className="heading-b6 text-font-default">متن پیامک</p>
               <p className="bg-surface-default rounded-8r p-12x body-base text-font-neutral whitespace-pre-line">
-                {campaign.body}
+                {toDisplayMessage(campaign.body, tokens)}
               </p>
             </div>
           </>

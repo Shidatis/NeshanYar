@@ -12,7 +12,6 @@ const page = () => {
     <ListContainer
       url={GetApi.tickets.url}
       queryKey={GetApi.tickets.key}
-      defaultPageSize={10}
       defaultFilters={{ sort: "newest" }}
     >
       <Tickets />

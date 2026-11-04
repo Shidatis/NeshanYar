@@ -23,7 +23,10 @@ export type PublicProforma = {
   workspaceName: string;
   status: string;
   statusLabel: string;
-  /** ISO date-time */
+  customerName: string;
+  customerPhone: string;
+  issuedAt: string;
+  workspacePhone: string;
   validUntil: string;
   paymentTerm: PublicProformaPaymentTerm | null;
   discountPercent: number;

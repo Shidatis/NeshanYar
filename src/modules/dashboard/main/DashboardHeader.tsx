@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import BrandSwitcher from "st/components/BrandSwitcher";
+import type { NavItemConfig } from "st/constants/Sidebar";
 import ThemeSwitcher from "st/components/ThemeSwitcher";
 import { useModalRef } from "st/hooks/ModalRef";
 import NotificationBell from "@/modules/dashboard/notifications/NotificationBell";
@@ -10,12 +11,15 @@ import AccountMenu from "./AccountMenu";
 import DashboardSearch from "./DashboardSearch";
 import HamburgerMenu from "./HamburgerMenu";
 import { useUserStore } from "st/store/user";
-import { toJalali } from "st/utils/utils";
+import { getHourInTehran, toJalali } from "st/utils/utils";
 import { getRoleLabel } from "@/modules/dashboard/workspace/workspace.types";
 
-const NotificationsPanel = dynamic(() => import("@/modules/dashboard/notifications/NotificationsPanel"), {
-  ssr: false,
-});
+const NotificationsPanel = dynamic(
+  () => import("@/modules/dashboard/notifications/NotificationsPanel"),
+  {
+    ssr: false,
+  },
+);
 
 const getGreeting = (hour: number) => {
   if (hour >= 5 && hour < 11) return "صبح بخیر";
@@ -27,17 +31,38 @@ const getGreeting = (hour: number) => {
 const SCROLL_SHADOW_THRESHOLD = 8;
 const SCROLLED_CLASS = "is-scrolled";
 
-const DashboardHeader = () => {
+type DashboardHeaderProps = {
+  navItems?: NavItemConfig[];
+  showGreeting?: boolean;
+  showSearch?: boolean;
+  showWorkspace?: boolean;
+  showNotifications?: boolean;
+};
+
+const DashboardHeader = ({
+  navItems,
+  showGreeting = true,
+  showSearch = true,
+  showWorkspace = true,
+  showNotifications = true,
+}: DashboardHeaderProps) => {
   const { user } = useUserStore();
   const headerRef = useRef<HTMLElement>(null);
   const notificationsRef = useModalRef();
-  const imageSrc = "/images/Avatar.png";
+  const imageSrc = user?.avatarUrl ?? "/images/Avatar.png";
   const firstName = user?.fullName?.split(" ")?.[0];
   const workspaceRole = user?.activeWorkspace?.role;
   const role = workspaceRole ? getRoleLabel(workspaceRole) : null;
-  const [greeting] = useState(() => getGreeting(new Date().getHours()));
+
+  const [now, setNow] = useState(() => new Date());
+  const greeting = getGreeting(getHourInTehran(now));
   const description = "این خلاصه وضعیت کسب‌وکار شماست.";
-  const [today] = useState(() => toJalali(Date.now(), true, true).date);
+  const today = toJalali(now.getTime(), true, true).date;
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const headerEl = headerRef.current;
@@ -59,9 +84,9 @@ const DashboardHeader = () => {
     return () => scrollEl.removeEventListener("scroll", onScroll);
   }, []);
 
-  const notificationButton = (
+  const notificationButton = showNotifications ? (
     <NotificationBell onPress={() => notificationsRef.current.open()} />
-  );
+  ) : null;
 
   return (
     <>
@@ -69,43 +94,54 @@ const DashboardHeader = () => {
         ref={headerRef}
         className="bg-surface-defaultWhite p-16x gap-8x md:gap-x-16x md:gap-y-12x md:border-border-subtle xl:gap-8x [&.is-scrolled]:border-border-subtle sticky top-0 z-40 flex w-full items-center justify-between border-b border-transparent motion-safe:transition-[box-shadow,border-color] motion-safe:duration-200 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:grid-rows-[auto_auto] md:items-center xl:flex [&.is-scrolled]:shadow-xs"
       >
-        <div className="gap-8x flex min-w-0 items-center md:col-start-1 md:row-start-1 xl:shrink-0">
-          <div className="relative hidden size-12 shrink-0 rounded-full md:block">
-            <Image src={imageSrc} alt="profile" className="object-cover" fill sizes="48px" />
+        {showGreeting ? (
+          <div className="gap-8x flex min-w-0 items-center md:col-start-1 md:row-start-1 xl:shrink-0">
+            <div className="relative hidden size-12 shrink-0 overflow-hidden rounded-full md:block">
+              <Image
+                src={imageSrc}
+                alt="profile"
+                className="object-cover"
+                fill
+              />
+            </div>
+            <div className="gap-4x flex min-w-0 flex-col">
+              <h6 className="heading-b6 truncate" suppressHydrationWarning>
+                {greeting}، {firstName}{" "}
+                {role ? (
+                  <span className="body-xs font-normal">( {role} )</span>
+                ) : null}
+              </h6>
+              <p className="body-base text-font-neutral hidden truncate md:block">
+                {description}
+              </p>
+              <p className="body-base text-font-default gap-4x flex items-center md:hidden">
+                <span className="bg-success-500 size-2 shrink-0 rounded-full" />
+                تاریخ امروز:
+                <span suppressHydrationWarning>{today}</span>
+              </p>
+            </div>
           </div>
-          <div className="gap-4x flex min-w-0 flex-col">
-            <h6 className="heading-b6 truncate">
-              {greeting}، {firstName}{" "}
-              {role ? <span className="body-xs font-normal">( {role} )</span> : null}
-            </h6>
-            <p className="body-base text-font-neutral hidden truncate md:block">
-              {description}
-            </p>
-            <p className="body-base text-font-default gap-4x flex items-center md:hidden">
-              <span className="bg-success-500 size-2 shrink-0 rounded-full" />
-              تاریخ امروز:
-              <span suppressHydrationWarning>{today}</span>
-            </p>
-          </div>
-        </div>
+        ) : null}
 
         <div className="gap-8x flex shrink-0 items-center md:hidden">
           <ThemeSwitcher />
           {notificationButton}
-          <HamburgerMenu />
+          <HamburgerMenu items={navItems} />
         </div>
 
-        <DashboardSearch className="hidden md:col-start-1 md:row-start-2 md:flex xl:ms-auto xl:w-auto xl:max-w-80 xl:min-w-48 xl:flex-1" />
+        {showSearch ? (
+          <DashboardSearch className="hidden md:col-start-1 md:row-start-2 md:flex xl:ms-auto xl:w-auto xl:max-w-80 xl:min-w-48 xl:flex-1" />
+        ) : null}
 
         <BrandSwitcher className="hidden md:col-start-2 md:row-start-1 md:flex md:w-full xl:w-auto" />
 
         <div className="gap-8x hidden md:col-start-2 md:row-start-2 md:flex md:items-center md:justify-end xl:justify-start">
-          <AccountMenu />
+          {showWorkspace ? <AccountMenu /> : null}
           <ThemeSwitcher />
           {notificationButton}
         </div>
       </header>
-      <NotificationsPanel ref={notificationsRef} />
+      {showNotifications ? <NotificationsPanel ref={notificationsRef} /> : null}
     </>
   );
 };

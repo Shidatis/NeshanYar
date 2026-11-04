@@ -16,7 +16,12 @@ export interface NavItemConfig {
   children?: TabKey[];
 }
 
-export const adminNavConfig: NavItemConfig[] = [];
+export const adminNavConfig: NavItemConfig[] = [
+  {
+    key: "adminDashboard",
+    icon: IconHome,
+  },
+];
 
 export const UserNavConfig: NavItemConfig[] = [
   {

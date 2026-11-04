@@ -5,17 +5,24 @@ import { usePathname } from "next/navigation";
 import Button from "st/components/Button";
 import { LeftSheet } from "st/components/Modal";
 import { SidebarNavGroup, SidebarNavItem } from "st/components/Navigation";
-import { UserNavConfig } from "st/constants/Sidebar";
+import { type NavItemConfig, UserNavConfig } from "st/constants/Sidebar";
 import { getSelectedNavKey } from "st/utils/navigation";
+import DashboardSwitchNavItem from "./DashboardSwitchNavItem";
 
 type MobileNavDrawerProps = {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Defaults to the user dashboard menu. */
+  items?: NavItemConfig[];
 };
 
-const MobileNavDrawer = ({ isOpen, onOpenChange }: MobileNavDrawerProps) => {
+const MobileNavDrawer = ({
+  isOpen,
+  onOpenChange,
+  items = UserNavConfig,
+}: MobileNavDrawerProps) => {
   const pathname = usePathname();
-  const selectedKey = getSelectedNavKey(pathname, UserNavConfig);
+  const selectedKey = getSelectedNavKey(pathname, items);
 
   return (
     <LeftSheet
@@ -28,7 +35,7 @@ const MobileNavDrawer = ({ isOpen, onOpenChange }: MobileNavDrawerProps) => {
       <div className="gap-16x flex h-full flex-col">
         <div className="gap-8x flex items-center justify-between">
           <div className="gap-2x flex flex-col">
-            <h6 className="heading-b6">عنوان برند</h6>
+            <h6 className="heading-b6">تابلویار</h6>
             <p className="body-xs text-font-neutral">مسیر روشن کسب و کار شما</p>
           </div>
           <Button
@@ -44,7 +51,7 @@ const MobileNavDrawer = ({ isOpen, onOpenChange }: MobileNavDrawerProps) => {
           className="min-h-0 flex-1 overflow-y-auto"
         >
           <ul className="gap-12x flex flex-col">
-            {UserNavConfig.map((item) => (
+            {items.map((item) => (
               <li key={item.key}>
                 {item.children?.length ? (
                   <SidebarNavGroup
@@ -64,6 +71,12 @@ const MobileNavDrawer = ({ isOpen, onOpenChange }: MobileNavDrawerProps) => {
                 )}
               </li>
             ))}
+            <li>
+              <DashboardSwitchNavItem
+                collapsed={false}
+                onNavigate={() => onOpenChange(false)}
+              />
+            </li>
           </ul>
         </nav>
       </div>

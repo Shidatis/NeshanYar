@@ -80,6 +80,20 @@ export const AllTab = {
     link: (id: string | number) => `/dashboard/tickets/${id}`,
   },
 
+  adminDashboard: {
+    label: "داشبورد",
+    link: "/admin",
+  },
+  // Sidebar switch between the user and admin dashboards
+  switchToAdmin: {
+    label: "پنل مدیریت",
+    link: "/admin",
+  },
+  switchToUser: {
+    label: "داشبورد کاربری",
+    link: "/dashboard",
+  },
+
   // Public site (app/(public)) and auth pages
   home: {
     label: "خانه",

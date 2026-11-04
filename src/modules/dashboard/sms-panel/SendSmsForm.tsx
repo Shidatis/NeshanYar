@@ -26,6 +26,8 @@ import SmsSendingModal from "./SmsSendingModal";
 import { MOCK_SMS_TEMPLATES } from "./smsTemplates.mock";
 import {
   MANUAL_GROUP,
+  toApiMessage,
+  toDisplayToken,
   type CreateSmsCampaignBody,
   type SmsAudienceBody,
   type SmsToken,
@@ -108,14 +110,6 @@ const toAudienceBody = ({
 
 const isLinkToken = ({ token, label }: SmsToken) =>
   /link/i.test(token) || label.trim() === "لینک";
-
-const toDisplayToken = ({ label }: SmsToken) => `{${label.trim()}}`;
-
-const toApiMessage = (message: string, tokens: SmsToken[]) =>
-  tokens.reduce(
-    (text, item) => text.split(toDisplayToken(item)).join(item.token),
-    message,
-  );
 
 const toCampaignBody = (
   values: SendSmsFormValues,

@@ -46,6 +46,8 @@ export interface User {
   activeWorkspace: ActiveWorkspace | null;
   needsWorkspaceSelection: boolean;
   progress: UserProgress;
+  avatarUrl?: string;
+  email?: string;
 }
 
 export interface AuthUserDto {
@@ -183,6 +185,7 @@ function toUser(dto: AuthUserDto): User {
   const activeWorkspace = dto.activeWorkspace ?? null;
 
   return {
+    ...dto,
     id: dto.id,
     role: activeWorkspace?.role ?? "USER",
     fullName: dto.fullName,

@@ -29,7 +29,7 @@ const InputStyle = tv({
   },
   defaultVariants: {
     state: "default",
-    size: "md",
+    size: "sm",
   },
 });
 

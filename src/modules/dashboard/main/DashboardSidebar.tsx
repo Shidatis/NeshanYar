@@ -5,6 +5,7 @@ import { Sidebar, SidebarNavItem } from "st/components/Navigation";
 import { UserNavConfig } from "st/constants/Sidebar";
 import { TabKey } from "st/constants/tabular";
 import { getSelectedNavKey } from "st/utils/navigation";
+import DashboardSwitchNavItem from "./DashboardSwitchNavItem";
 
 const footerKeys = [
   { key: "settings" as TabKey, icon: IconSettings },
@@ -24,6 +25,9 @@ const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
           />
         </li>
       ))}
+      <li>
+        <DashboardSwitchNavItem collapsed={collapsed} />
+      </li>
     </ul>
   );
 };
