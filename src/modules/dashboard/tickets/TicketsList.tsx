@@ -127,7 +127,7 @@ const TicketsList = () => {
       field: "code",
       title: "شناسه",
       maxWidth: 110,
-      render: ({ rowData }) => <BrandText>{`#${rowData.code}`}</BrandText>,
+      render: ({ rowData }) => <BrandText>{`${rowData.code}`}</BrandText>,
     },
     {
       field: "subject",
@@ -214,7 +214,7 @@ const TicketsList = () => {
       {
         label: "شناسه",
         field: "code",
-        render: ({ rowData }) => <BrandText>{`#${rowData.code}`}</BrandText>,
+        render: ({ rowData }) => <BrandText>{`${rowData.code}`}</BrandText>,
       },
       {
         label: "دسته‌بندی",
