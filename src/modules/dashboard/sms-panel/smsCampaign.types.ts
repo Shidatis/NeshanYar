@@ -1,13 +1,24 @@
 import type { IBadgeColor } from "st/components/Badge";
 import { formatNumber } from "st/utils/parser";
 
-/* Responses are assumed wrapped in `data` like the other endpoints. */
-
 export type SmsOption = { key: string; label: string };
-/** e.g. `{ token: "{{customerName}}", label: "نام مشتری" }` */
+
 export type SmsToken = { token: string; label: string };
 
-/** GET /sms-marketing/options */
+export const toDisplayToken = ({ label }: SmsToken) => `{${label.trim()}}`;
+
+export const toApiMessage = (message: string, tokens: SmsToken[]) =>
+  tokens.reduce(
+    (text, item) => text.split(toDisplayToken(item)).join(item.token),
+    message,
+  );
+
+export const toDisplayMessage = (message: string, tokens: SmsToken[]) =>
+  tokens.reduce(
+    (text, item) => text.split(item.token).join(toDisplayToken(item)),
+    message,
+  );
+
 export type SmsOptionsResponse = {
   data: {
     groups: SmsOption[];
@@ -16,7 +27,6 @@ export type SmsOptionsResponse = {
   };
 };
 
-/** GET /sms-marketing/summary */
 export type SmsSummaryResponse = {
   data: {
     sentThisMonth: number;
@@ -25,7 +35,6 @@ export type SmsSummaryResponse = {
   };
 };
 
-/** Group key whose recipients are picked one by one (`customerIds`) */
 export const MANUAL_GROUP = "manual";
 
 export type SmsAudienceBody = {
