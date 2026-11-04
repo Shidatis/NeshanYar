@@ -11,7 +11,7 @@ import AccountMenu from "./AccountMenu";
 import DashboardSearch from "./DashboardSearch";
 import HamburgerMenu from "./HamburgerMenu";
 import { useUserStore } from "st/store/user";
-import { toJalali } from "st/utils/utils";
+import { getHourInTehran, toJalali } from "st/utils/utils";
 import { getRoleLabel } from "@/modules/dashboard/workspace/workspace.types";
 
 const NotificationsPanel = dynamic(
@@ -53,9 +53,16 @@ const DashboardHeader = ({
   const firstName = user?.fullName?.split(" ")?.[0];
   const workspaceRole = user?.activeWorkspace?.role;
   const role = workspaceRole ? getRoleLabel(workspaceRole) : null;
-  const [greeting] = useState(() => getGreeting(new Date().getHours()));
+
+  const [now, setNow] = useState(() => new Date());
+  const greeting = getGreeting(getHourInTehran(now));
   const description = "این خلاصه وضعیت کسب‌وکار شماست.";
-  const [today] = useState(() => toJalali(Date.now(), true, true).date);
+  const today = toJalali(now.getTime(), true, true).date;
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const headerEl = headerRef.current;
@@ -98,7 +105,7 @@ const DashboardHeader = ({
               />
             </div>
             <div className="gap-4x flex min-w-0 flex-col">
-              <h6 className="heading-b6 truncate">
+              <h6 className="heading-b6 truncate" suppressHydrationWarning>
                 {greeting}، {firstName}{" "}
                 {role ? (
                   <span className="body-xs font-normal">( {role} )</span>

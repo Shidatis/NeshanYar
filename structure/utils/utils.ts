@@ -2,6 +2,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { p2e } from "./parser";
 import { defineEnumMeta, getComboLabel, toIdLabelArray } from "./enumMeta";
+import { persianMonths } from "st/constants/constants";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -10,6 +11,81 @@ const noOp = () => {};
 
 function getNestedValue(obj: any, path: string): any {
   return path.split(".").reduce((current, key) => current?.[key], obj);
+}
+
+export const APP_TIME_ZONE = "Asia/Tehran";
+
+const JALALI_CALENDAR = "persian";
+
+const jalaliDateFormatter = new Intl.DateTimeFormat("fa-IR", {
+  timeZone: APP_TIME_ZONE,
+  calendar: JALALI_CALENDAR,
+});
+
+const jalaliDateTimeFormatter = new Intl.DateTimeFormat("fa-IR", {
+  timeZone: APP_TIME_ZONE,
+  calendar: JALALI_CALENDAR,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+const jalaliPartsFormatter = new Intl.DateTimeFormat(
+  "fa-IR-u-ca-persian-nu-latn",
+  {
+    timeZone: APP_TIME_ZONE,
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  },
+);
+
+const tehranHourFormatter = new Intl.DateTimeFormat("fa-IR-u-nu-latn", {
+  timeZone: APP_TIME_ZONE,
+  hour: "2-digit",
+  hourCycle: "h23",
+});
+
+export function getHourInTehran(date: Date = new Date()): number {
+  return Number(tehranHourFormatter.format(date));
+}
+
+export type JalaliParts = { year: number; month: number; day: number };
+
+export function getJalaliParts(input: string | number): JalaliParts | null {
+  const timestamp = typeof input === "number" ? input : Date.parse(input);
+  if (!Number.isFinite(timestamp)) return null;
+
+  const parts = jalaliPartsFormatter.formatToParts(new Date(timestamp));
+  const pick = (type: string) =>
+    Number(parts.find((p) => p.type === type)?.value);
+  const year = pick("year");
+  const month = pick("month");
+  const day = pick("day");
+
+  return year && month && day ? { year, month, day } : null;
+}
+
+const gregorianDatePartsFormatter = new Intl.DateTimeFormat(
+  "fa-IR-u-ca-gregory-nu-latn",
+  {
+    timeZone: APP_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  },
+);
+
+export function getTodayYmd(): string {
+  const parts = gregorianDatePartsFormatter.formatToParts(new Date());
+  const pick = (type: string) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+
+  return `${pick("year")}-${pick("month")}-${pick("day")}`;
 }
 
 function toJalali(
@@ -36,18 +112,10 @@ function toJalali(
   const date = new Date(timestamp);
 
   if (!showTime) {
-    return new Intl.DateTimeFormat("fa-IR").format(date);
+    return jalaliDateFormatter.format(date);
   }
 
-  const parts = new Intl.DateTimeFormat("fa-IR", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  }).formatToParts(date);
+  const parts = jalaliDateTimeFormatter.formatToParts(date);
 
   const map = Object.fromEntries(parts.map((p) => [p.type, p.value])) as Record<
     string,
@@ -81,14 +149,8 @@ const multiplyValidator =
     return undefined;
   };
 
-const GetFormatedToday = () => {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-  const day = String(today.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-};
+/** @deprecated از `getTodayYmd()` استفاده کنید؛ همان قرارداد ولی به وقت تهران. */
+const GetFormatedToday = () => getTodayYmd();
 
 type TruncatePosition = "end" | "start";
 
@@ -126,20 +188,19 @@ const truncateString = (
   return str.slice(0, textLength) + ellipsis;
 };
 
-const persianMonths = [
-  "فروردین",
-  "اردیبهشت",
-  "خرداد",
-  "تیر",
-  "مرداد",
-  "شهریور",
-  "مهر",
-  "آبان",
-  "آذر",
-  "دی",
-  "بهمن",
-  "اسفند",
-];
+/** «۱۴۰۳/۰۵» یا «1403-05»: سال/ماه جلالی که کاربر یا API می‌فرستد (نه میلادی). */
+function parseJalaliYearMonth(value: string) {
+  const parts = value.split(/[-/]/);
+  if (parts.length !== 2) return null;
+
+  const year = Number(p2e(parts[0].trim()));
+  const month = Number(p2e(parts[1].trim()));
+
+  if (!Number.isInteger(year) || !Number.isInteger(month)) return null;
+  if (month < 1 || month > 12) return null;
+
+  return { year, month };
+}
 
 function toPersianDateTitle(
   dateString: string,
@@ -147,105 +208,39 @@ function toPersianDateTitle(
 ): string {
   if (!dateString) return "";
 
-  const date = new Date(dateString);
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
+  const parts = getJalaliParts(dateString);
+  if (!parts) return "";
 
-  const formatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian-nu-latn", {
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    timeZone: "Asia/Tehran", // صریح مشخص کن، وگرنه وابسته به تایم‌زون محیط اجراست
-  });
+  const monthName = persianMonths[parts.month - 1];
+  if (!monthName) return "";
 
-  const parts = formatter.formatToParts(date);
-  const year = Number(parts.find((p) => p.type === "year")?.value);
-  const month = Number(parts.find((p) => p.type === "month")?.value);
-  const day = Number(parts.find((p) => p.type === "day")?.value);
-
-  if (!year || !month || !day) {
-    return "";
-  }
-
-  return `${day} ${persianMonths[month - 1]} ${hasYear ? year : ""}`;
+  return `${parts.day} ${monthName} ${hasYear ? parts.year : ""}`.trim();
 }
 
 const toPersianDateShort = (dateStr: string): string => {
   if (!dateStr) return "";
 
-  const parts = dateStr.split(/[-/]/);
+  const yearMonth = parseJalaliYearMonth(dateStr);
+  if (yearMonth) return persianMonths[yearMonth.month - 1] ?? dateStr;
 
-  if (parts.length === 2) {
-    const year = parseInt(parts[0]);
-    const month = parseInt(parts[1]);
-    if (!isNaN(year) && !isNaN(month) && month >= 1 && month <= 12) {
-      const date = new Date(`${parts[0]}-${String(month).padStart(2, "0")}-01`)
-        .toLocaleDateString("fa-IR", { month: "numeric" })
-        .split("/");
-      const persianMonth = Number(p2e(date[0]));
-      return persianMonths[persianMonth - 1];
-    }
-  }
+  const parts = getJalaliParts(dateStr);
+  if (!parts) return dateStr;
 
-  if (parts.length >= 3) {
-    const date = new Date(dateStr);
-    if (isNaN(date.getTime())) return dateStr;
-
-    const persianDate = date.toLocaleDateString("fa-IR", {
-      year: "numeric",
-      month: "numeric",
-      day: "numeric",
-    });
-
-    const pParts = persianDate.split("/");
-    if (pParts.length !== 3) return dateStr;
-
-    const [, pm, pd] = pParts.map((it) => Number(p2e(it)));
-    return `${pd} ${persianMonths[pm - 1]}`;
-  }
-
-  return dateStr;
+  return `${parts.day} ${persianMonths[parts.month - 1]}`;
 };
 
 const toPersianDateFull = (dateStr: string): string => {
   if (!dateStr) return "";
 
-  const parts = dateStr.split(/[-/]/);
-
-  if (parts.length === 2) {
-    const year = parseInt(parts[0]);
-    const month = parseInt(parts[1]);
-    if (!isNaN(year) && !isNaN(month) && month >= 1 && month <= 12) {
-      const date = new Date(`${parts[0]}-${String(month).padStart(2, "0")}-01`)
-        .toLocaleDateString("fa-IR", { year: "numeric", month: "numeric" })
-        .split("/");
-
-      const persianYear = date[0];
-      const persianMonth = Number(p2e(date[1]));
-
-      return `${persianMonths[persianMonth - 1]} ${persianYear}`;
-    }
+  const yearMonth = parseJalaliYearMonth(dateStr);
+  if (yearMonth) {
+    return `${persianMonths[yearMonth.month - 1]} ${yearMonth.year}`;
   }
 
-  if (parts.length >= 3) {
-    const date = new Date(dateStr);
-    if (isNaN(date.getTime())) return dateStr;
+  const parts = getJalaliParts(dateStr);
+  if (!parts) return dateStr;
 
-    const persianDate = date.toLocaleDateString("fa-IR", {
-      year: "numeric",
-      month: "numeric",
-      day: "numeric",
-    });
-
-    const pParts = persianDate.split("/");
-    if (pParts.length !== 3) return dateStr;
-
-    const [py, pm, pd] = pParts.map((it) => Number(p2e(it)));
-    return `${pd} ${persianMonths[pm - 1]} ${py}`;
-  }
-
-  return dateStr;
+  return `${parts.day} ${persianMonths[parts.month - 1]} ${parts.year}`;
 };
 
 function hexWithOpacity(hex: string, opacity: number) {
