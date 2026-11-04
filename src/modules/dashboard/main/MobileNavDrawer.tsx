@@ -7,6 +7,7 @@ import { LeftSheet } from "st/components/Modal";
 import { SidebarNavGroup, SidebarNavItem } from "st/components/Navigation";
 import { type NavItemConfig, UserNavConfig } from "st/constants/Sidebar";
 import { getSelectedNavKey } from "st/utils/navigation";
+import DashboardSwitchNavItem from "./DashboardSwitchNavItem";
 
 type MobileNavDrawerProps = {
   isOpen: boolean;
@@ -70,6 +71,12 @@ const MobileNavDrawer = ({
                 )}
               </li>
             ))}
+            <li>
+              <DashboardSwitchNavItem
+                collapsed={false}
+                onNavigate={() => onOpenChange(false)}
+              />
+            </li>
           </ul>
         </nav>
       </div>

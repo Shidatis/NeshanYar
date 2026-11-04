@@ -32,11 +32,17 @@ const UserProfileModal = ({ ref }: { ref: ModalRefType }) => {
     defaultValues: {
       fullName: user?.fullName,
       phone: user?.phone,
-      mail: user?.email ,
+      mail: user?.email,
     },
   });
 
   const [avatarUrl, setAvatarUrl] = useState<string | null>(user?.avatarUrl);
+
+  const [loadedAvatarUrl, setLoadedAvatarUrl] = useState<string | null>(null);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+  const avatarSrc =
+    avatarUrl && avatarUrl !== failedAvatarUrl ? avatarUrl : null;
+  const isAvatarLoading = Boolean(avatarSrc) && loadedAvatarUrl !== avatarSrc;
 
   const { mutate: updateUserProfile } = useApiMutation<AuthApiResponse>({
     url: SendApi.editProfile,
@@ -81,14 +87,17 @@ const UserProfileModal = ({ ref }: { ref: ModalRefType }) => {
           </p>
         </div>
         <div className="gap-16x flex items-center">
-          <div className="rounded-8r relative size-14 shrink-0 overflow-hidden">
+          <div className="rounded-8r bg-surface-default relative size-14 shrink-0 overflow-hidden">
             <Image
-              src={avatarUrl ?? FALLBACK_AVATAR}
+              key={avatarSrc ?? FALLBACK_AVATAR}
+              src={avatarSrc ?? FALLBACK_AVATAR}
               alt="تصویر پروفایل"
               fill
               sizes="56px"
-              unoptimized={Boolean(avatarUrl)}
-              className="object-cover"
+              unoptimized={Boolean(avatarSrc)}
+              onLoad={() => avatarSrc && setLoadedAvatarUrl(avatarSrc)}
+              onError={() => avatarSrc && setFailedAvatarUrl(avatarSrc)}
+              className={`object-cover transition-opacity duration-300 ${isAvatarLoading ? "opacity-40" : "opacity-100"}`}
             />
           </div>
           <FileUploadProvider
