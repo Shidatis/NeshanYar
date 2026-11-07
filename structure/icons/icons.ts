@@ -90,6 +90,7 @@ export { default as IconTarget } from './src/Target';
 export { default as IconTelegram } from './src/Telegram';
 export { default as IconTrashBin } from './src/TrashBin';
 export { default as IconUser } from './src/User';
+export { default as IconUserBlock } from './src/UserBlock';
 export { default as IconUsersGroupRounded } from './src/UsersGroupRounded';
 export { default as IconUsersGroupTwoRounded } from './src/UsersGroupTwoRounded';
 export { default as IconWalletMoney } from './src/WalletMoney';
