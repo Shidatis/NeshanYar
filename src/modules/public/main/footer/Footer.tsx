@@ -28,7 +28,6 @@ const Footer = () => {
               <h6 className="heading-6">پلتفرم</h6>
               <div className="gap-8x text-font-neutral body-base flex flex-col">
                 <TabLink tab={AllTab.features} />
-                <TabLink tab={AllTab.solutions} />
                 <TabLink tab={AllTab.buySubscription} />
               </div>
             </div>

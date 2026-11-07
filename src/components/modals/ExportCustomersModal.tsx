@@ -1,6 +1,5 @@
 "use client";
 
-import { IconInfoCircle } from "icons";
 import { useForm, useWatch } from "react-hook-form";
 import Button from "st/components/Button";
 import Checkbox from "st/components/Form/Checkbox";
@@ -114,13 +113,7 @@ const ExportCustomersModal = ({ ref }: { ref: ModalRefType }) => {
           </div>
         </fieldset>
 
-        {/* <p className="bg-surface-accentSubtle text-font-accent body-base rounded-8r p-12x gap-8x flex items-start leading-7">
-          <IconInfoCircle className="mt-4x shrink-0" />
-          <span>
-            نکته: پیامک برای مشتریانی که شماره موبایل معتبر ندارند ارسال
-            نمی‌شود.
-          </span>
-        </p> */}
+
 
         <div className="pt-12x gap-16x border-border-subtle flex flex-col-reverse border-t border-dashed sm:flex-row">
           <Button
