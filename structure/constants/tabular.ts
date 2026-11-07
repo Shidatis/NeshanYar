@@ -84,6 +84,22 @@ export const AllTab = {
     label: "داشبورد",
     link: "/admin",
   },
+  adminUsers: {
+    label: "کاربران",
+    link: "/admin/users",
+  },
+  adminBlog: {
+    label: "مدیریت مقالات",
+    link: "/admin/blog",
+  },
+  adminTickets: {
+    label: "تیکت‌ها",
+    link: "/admin/tickets",
+  },
+  adminTicketDetail: {
+    label: "جزئیات تیکت",
+    link: (id: string | number) => `/admin/tickets/${id}`,
+  },
   // Sidebar switch between the user and admin dashboards
   switchToAdmin: {
     label: "پنل مدیریت",
@@ -103,10 +119,6 @@ export const AllTab = {
     label: "امکانات تابلویار",
     link: "/features",
   },
-  solutions: {
-    label: "راه‌کار‌های ما",
-    link: "/solutions",
-  },
   about: {
     label: "درباره ما",
     link: "/about",
@@ -116,7 +128,7 @@ export const AllTab = {
     link: "/contact",
   },
   blog: {
-    label: "وبلاگ",
+    label: "مقالات",
     link: "/blog",
   },
   buySubscription: {

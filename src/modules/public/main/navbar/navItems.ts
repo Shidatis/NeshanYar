@@ -34,7 +34,7 @@ export const SidebarItems: {
 }[] = [
   AllTab.home,
   AllTab.features,
-  AllTab.solutions,
+  AllTab.blog,
   AllTab.about,
   AllTab.contact,
 ].map(({ label, link }) => ({ label, path: link }));
