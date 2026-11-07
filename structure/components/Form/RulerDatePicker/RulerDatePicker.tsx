@@ -30,21 +30,16 @@ import {
 } from "./jalali";
 
 type IRulerDatePickerProps = DefaultFieldProps & {
-  /** Gregorian `YYYY-MM-DD`, or a full ISO datetime with `withTime`. */
   value?: string;
   onChange: (value?: string) => void;
-  /** Adds hour and minute rulers; value becomes a full ISO datetime. */
   withTime?: boolean;
-  /** Step of the minute ruler, in minutes. */
   minuteStep?: number;
-  /** First and last Jalali years on the year ruler. */
   yearMin?: number;
   yearMax?: number;
   portal?: boolean;
   starColor?: "primary" | "accent" | "error" | "warning" | "info" | "success";
 };
 
-/** Day may run past the month's end while a month or year ruler is turning; it is cut when the drag ends. */
 type Draft = JalaliDate & TimeParts;
 
 const DEFAULT_YEAR_MIN = 1300;

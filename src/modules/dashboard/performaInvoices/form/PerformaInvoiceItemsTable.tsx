@@ -1,6 +1,6 @@
 "use client";
 
-import { IconAdd, IconClose } from "icons";
+import { IconAdd, IconClose, IconPen } from "icons";
 import {
   createContext,
   useContext,
@@ -168,11 +168,7 @@ const useRowFields = (index: number) => {
             render={({ field: f }) => {
               const combobox = (
                 <Combobox
-                  items={
-                    isPricedProduct && f.value
-                      ? [f.value]
-                      : undefined
-                  }
+                  items={isPricedProduct && f.value ? [f.value] : undefined}
                   value={f.value}
                   onChange={(value) => {
                     f.onChange(value);
@@ -240,17 +236,33 @@ const useRowFields = (index: number) => {
         );
       case "actions":
         return (
-          <Button
-            color="error"
-            variant="outlined"
-            size="sm"
-            className="border-border-errorSubtle size-8"
-            iconOnly
-            aria-label="حذف ردیف"
-            onPress={() => remove(index)}
-          >
-            <IconClose />
-          </Button>
+          <div className="gap-8x flex items-center">
+            {typeId === PRODUCT_TYPE_PRODUCT.id && (
+              // TODO: navigate to price calculation once its params are wired; intentionally no action yet.
+              <Button
+                type="button"
+                color="ghost"
+                variant="outlined"
+                size="sm"
+                className="size-8"
+                iconOnly
+                aria-label="ویرایش"
+              >
+                <IconPen color="" />
+              </Button>
+            )}
+            <Button
+              color="error"
+              variant="outlined"
+              size="sm"
+              className="border-border-errorSubtle size-8"
+              iconOnly
+              aria-label="حذف ردیف"
+              onPress={() => remove(index)}
+            >
+              <IconClose />
+            </Button>
+          </div>
         );
       default:
         return null;
@@ -266,7 +278,7 @@ const columns: ShellColumn<PerformaInvoiceItem>[] = [
   { id: "count", title: "تعداد", headerClassName: "w-[18%]" },
   { id: "unitPrice", title: "مبلغ واحد", headerClassName: "w-[18%]" },
   { id: "total", title: "مجموع مبلغ" },
-  { id: "actions", title: "", headerClassName: "w-[60px]" },
+  { id: "actions", title: "", headerClassName: "w-[100px]" },
 ].map((col) => ({
   ...col,
   headerClassName: cn("text-start", col.headerClassName),
