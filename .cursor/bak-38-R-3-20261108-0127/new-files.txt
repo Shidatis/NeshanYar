@@ -1,4 +1,0 @@
-src\modules\dashboard\sketch\workspace\canvasRight\settings\settingsModel.ts
-src\modules\dashboard\sketch\workspace\canvasRight\settings\SketchSettings.test.tsx
-src\modules\dashboard\sketch\operations\set-item-name\definition.ts
-src\modules\dashboard\sketch\operations\set-item-name\definition.test.ts

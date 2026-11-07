@@ -1,6 +1,0 @@
-src\modules\dashboard\sketch\operations\set-item-visibility\definition.ts
-src\modules\dashboard\sketch\operations\set-item-visibility\definition.test.ts
-src\modules\dashboard\sketch\operations\reorder-items\definition.ts
-src\modules\dashboard\sketch\operations\reorder-items\definition.test.ts
-src\modules\dashboard\sketch\workspace\layers\SketchLayers.visibility.test.tsx
-src\modules\dashboard\sketch\workspace\layers\SketchLayers.reorder.test.tsx
