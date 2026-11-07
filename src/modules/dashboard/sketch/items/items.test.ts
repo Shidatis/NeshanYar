@@ -11,6 +11,7 @@ import { createItemRegistry } from "@/modules/dashboard/sketch/registry/";
 
 import { rectangleDefinition } from "@/modules/dashboard/sketch/items/rectangle/definition";
 import { createDefaultShapeAppearance } from "@/modules/dashboard/sketch/items/defaultShapeAppearance";
+import { rectangleTool } from "@/modules/dashboard/sketch/tools/rectangle";
 const context = {
   id: "test-item",
   center: { x: 200, y: 150 },
@@ -138,6 +139,114 @@ describe("Sketch Shape Modules", () => {
 
       expect(star.points).toBe(5);
       expect(star.innerRatio).toBe(0.382);
+    });
+  });
+
+  describe("Rectangle size-aware creation", () => {
+    it("creates rectangle with provided dimensions", () => {
+      const item = rectangleDefinition.create({
+        id: "rect-sized",
+        center: { x: 180, y: 190 },
+        size: {
+          width: 160,
+          height: 80,
+        },
+      });
+
+      expect(item.size).toEqual({
+        width: 160,
+        height: 80,
+      });
+
+      expect(item.transform).toEqual({
+        a: 1,
+        b: 0,
+        c: 0,
+        d: 1,
+        e: 100,
+        f: 150,
+      });
+    });
+
+    it("preserves default dimensions", () => {
+      const item = rectangleDefinition.create({
+        id: "rect-default",
+        center: { x: 200, y: 150 },
+      });
+
+      expect(item.size).toEqual({
+        width: 100,
+        height: 50,
+      });
+
+      expect(item.transform.e).toBe(150);
+      expect(item.transform.f).toBe(125);
+    });
+
+    it("passes dimensions through rectangle tool", () => {
+      const item = rectangleTool.createItem({
+        id: "rect-tool",
+        center: { x: 180, y: 190 },
+        size: {
+          width: 160,
+          height: 80,
+        },
+      });
+
+      expect(item.type).toBe("rectangle");
+
+      if (item.type !== "rectangle") {
+        throw new Error("Expected rectangle");
+      }
+
+      expect(item.size.width).toBe(160);
+      expect(item.size.height).toBe(80);
+      expect(item.transform.e).toBe(100);
+      expect(item.transform.f).toBe(150);
+    });
+
+    it("rejects invalid dimensions", () => {
+      for (const width of [0, -10, NaN, Infinity]) {
+        expect(() =>
+          rectangleDefinition.create({
+            id: "invalid-width",
+            center: { x: 0, y: 0 },
+            size: {
+              width,
+              height: 50,
+            },
+          }),
+        ).toThrow();
+      }
+
+      for (const height of [0, -10, NaN, Infinity]) {
+        expect(() =>
+          rectangleDefinition.create({
+            id: "invalid-height",
+            center: { x: 0, y: 0 },
+            size: {
+              width: 100,
+              height,
+            },
+          }),
+        ).toThrow();
+      }
+    });
+
+    it("preserves default appearance", () => {
+      const item = rectangleDefinition.create({
+        id: "rect-appearance",
+        center: { x: 180, y: 190 },
+        size: {
+          width: 160,
+          height: 80,
+        },
+      });
+
+      const appearance = createDefaultShapeAppearance();
+
+      expect(item.fill).toEqual(appearance.fill);
+      expect(item.stroke).toEqual(appearance.stroke);
     });
   });
 });

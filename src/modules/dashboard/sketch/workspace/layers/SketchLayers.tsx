@@ -1,61 +1,74 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 
 import { GridList, useDragAndDrop } from "react-aria-components";
 
-import { useSketchStore } from "../../store/Sketch.store";
-import type { SketchItem } from "../../store/Sketch.types";
+import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 
 import SketchLayerItem from "./SketchLayerItem";
 import { SearchBar } from "st/components/Table";
+import {
+  applyLayerSelectionChange,
+  getLayerList,
+  getLayerName,
+  isBlankListPointer,
+  isReorderEnabled,
+  reorderLayers,
+  setLayerVisibility,
+} from "./layersModel";
 
-export default function SketchLayers() {
-  const items = useSketchStore((state) => state.items);
+type Props = {
+  session: SketchSession;
+};
 
-  const selectedIds = useSketchStore((state) => state.selectedIds);
+export default function SketchLayers({ session }: Props) {
+  // Same subscription pattern as SketchWorkspace.
+  // Snapshots are stable references owned by the stores.
+  const document = useSyncExternalStore(
+    session.documentStore.subscribe,
+    () => session.documentStore.getState().getDocument(),
+    () => session.documentStore.getState().getDocument(),
+  );
 
-  const setSelectedIds = useSketchStore((state) => state.setSelectedIds);
+  const selectedIds = useSyncExternalStore(
+    session.editorStore.subscribe,
+    () => session.editorStore.getState().selectedIds,
+    () => session.editorStore.getState().selectedIds,
+  );
 
-  const setActiveTool = useSketchStore((state) => state.setActiveTool);
-
-  const reorderItems = useSketchStore((state) => state.reorderItems);
-  const setItemVisibility = useSketchStore((state) => state.setItemVisibility);
-  const clearSelection = useSketchStore((state) => state.clearSelection);
-  // Canvas: bottom -> top
-  // Layers: top -> bottom
-  const layers = useMemo(() => [...items].reverse(), [items]);
+  const items = document.items;
 
   const [search, setSearch] = useState<string>("");
 
-  const filteredItems = useMemo(() => {
-    return layers.filter((item) => {
-      return item.name.toLowerCase().includes(search.toLowerCase());
-    });
-  }, [layers, search]);
+  // Canvas: bottom -> top
+  // Layers: top -> bottom
+  const filteredItems = useMemo(
+    () => getLayerList(items, search),
+    [items, search],
+  );
 
-  const { dragAndDropHooks } = useDragAndDrop<SketchItem>({
-    getItems: (_keys, draggedItems) => {
-      return draggedItems.map((item) => ({
-        "text/plain": item.name || item.type,
-      }));
+  // Order always comes from the Document store; React Aria only
+  // reports the drop. Disabled while a search filter is active.
+  const { dragAndDropHooks } = useDragAndDrop({
+    isDisabled: !isReorderEnabled(search),
+    getItems: (keys) => {
+      const byId = new Map(items.map((item) => [item.id, item] as const));
+
+      return [...keys].map((key) => {
+        const item = byId.get(String(key));
+        return { "text/plain": item ? getLayerName(item) : String(key) };
+      });
     },
-
     onReorder(event) {
-      const draggedKeys = [...event.keys];
+      if (event.target.dropPosition === "on") return;
 
-      // This phase supports moving one layer at a time.
-      if (draggedKeys.length !== 1) return;
-
-      const activeId = String(draggedKeys[0]);
-      const targetId = String(event.target.key);
-      const position = event.target.dropPosition;
-
-      if (position !== "before" && position !== "after") {
-        return;
-      }
-
-      reorderItems(activeId, targetId, position);
+      reorderLayers(
+        session,
+        [...event.keys].map(String),
+        String(event.target.key),
+        event.target.dropPosition,
+      );
     },
   });
 
@@ -86,22 +99,32 @@ export default function SketchLayers() {
       <GridList
         aria-label="لایه‌های طراحی"
         items={filteredItems}
-        selectionMode="single"
-        selectedKeys={selectedIds.slice(0, 1)}
+        selectionMode="multiple"
+        selectionBehavior="replace"
+        selectedKeys={selectedIds}
         onSelectionChange={(keys) => {
-          if (keys === "all") return;
-
-          const selected = [...keys].map(String);
-
-          setSelectedIds(selected);
-
-          if (selected.length > 0) {
-            setActiveTool("select");
-          }
+          applyLayerSelectionChange(
+            session,
+            keys,
+            filteredItems.map((item) => item.id),
+          );
         }}
         onPointerDown={(e) => {
-          if (e.target === e.currentTarget) {
-            clearSelection();
+          const element = e.currentTarget;
+
+          if (
+            isBlankListPointer({
+              isListElement: e.target === element,
+              clientX: e.clientX,
+              clientY: e.clientY,
+              rect: element.getBoundingClientRect(),
+              clientLeft: element.clientLeft,
+              clientTop: element.clientTop,
+              clientWidth: element.clientWidth,
+              clientHeight: element.clientHeight,
+            })
+          ) {
+            session.editorStore.getState().clearSelection();
           }
         }}
         dragAndDropHooks={dragAndDropHooks}
@@ -117,8 +140,8 @@ export default function SketchLayers() {
         {(item) => (
           <SketchLayerItem
             item={item}
-            onSetVisibility={(id, visible) => {
-              setItemVisibility(id, visible);
+            onToggleVisibility={(id, visible) => {
+              setLayerVisibility(session, id, visible);
             }}
           />
         )}

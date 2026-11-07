@@ -1,17 +1,18 @@
 
 "use client";
 
-import { GridListItem } from "react-aria-components";
+import { Button as AriaButton, GridListItem } from "react-aria-components";
 
-import type { SketchItem } from "../../store/Sketch.types";
+import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 import { cn } from "st/utils/utils";
 import { getSketchElementMeta } from "../../utils/SketchElementMeta";
 import Button from "st/components/Button";
-import { IconEye, IconEyeClosed } from "icons";
+import { IconEye, IconEyeClosed, IconHamburgerMenu } from "icons";
+import { getLayerName } from "./layersModel";
 
 type Props = {
   item: SketchItem;
-  onSetVisibility: (id: string, visible: boolean) => void;
+  onToggleVisibility: (id: string, visible: boolean) => void;
 };
 
 
@@ -19,13 +20,11 @@ type Props = {
 
 export default function SketchLayerItem({
   item,
-  onSetVisibility,
+  onToggleVisibility,
 }: Props) {
-  const fallbackName = "-"
+  const { label, icon } = getSketchElementMeta(String(item.type), "layer");
 
-  const name = item.name?.trim() || fallbackName;
-
-    const { label, icon } = getSketchElementMeta(item.type, "layer");
+  const name = getLayerName(item);
 
   const isVisible = item.visible !== false;
 
@@ -47,9 +46,21 @@ export default function SketchLayerItem({
         )
       }
     >
-      {({ isSelected }) => (
+      {({ isSelected, allowsDragging }) => (
         <>
           <div className="flex items-center gap-8x">
+            {allowsDragging && (
+              // React Aria drag handle (keyboard / screen reader).
+              // Pointer drag works on the row; eye and row selection
+              // stay independent.
+              <AriaButton
+                slot="drag"
+                aria-label={`جابه‌جایی ${name}`}
+                className="text-font-neutral flex shrink-0 cursor-grab items-center justify-center outline-none"
+              >
+                <IconHamburgerMenu width={14} height={14} />
+              </AriaButton>
+            )}
             <span
               aria-hidden="true"
               className={cn("flex shrink-0 items-center justify-center p-8x border border-border-subtle rounded-8r text-font-default! group-hover:bg-surface-defaultWhite",isSelected && "bg-surface-defaultWhite border-border-brand")}
@@ -83,9 +94,10 @@ export default function SketchLayerItem({
                 ? `مخفی کردن ${name}`
                 : `نمایش ${name}`
             }
-            onPress={() =>
-              onSetVisibility(item.id, !isVisible)
-            }
+            // RAC Button inside a GridListItem: press does not
+            // trigger row selection; reachable by keyboard (arrow
+            // into the row's controls, Enter/Space).
+            onPress={() => onToggleVisibility(item.id, !isVisible)}
           />
         </>
       )}

@@ -1,197 +1,182 @@
+import type { ItemId, Matrix2D, Size } from "./primitives";
 
-import type {
-    ItemId,
-    Matrix2D,
-    Size,
-  } from "./primitives";
-  
-  import type {
-    Appearance,
-  } from "./appearance";
-  
-  import type {
-    PathGeometry,
-    ViewBox,
-  } from "./geometry";
-  
+import type { Appearance } from "./appearance";
+
+import type { PathGeometry, ViewBox } from "./geometry";
+
+/**
+ * Sketch Document — Items
+ *
+ * تعریف داده‌های قابل ذخیره اشیا.
+ * مستقل از React، Zustand و DOM.
+ */
+
+// ============================================
+// Base Item
+// ============================================
+
+export interface ItemBase {
+  id: ItemId;
+
+  type: string;
+
+  name?: string;
+
+  visible: boolean;
   /**
-   * Sketch Document — Items
+   * Semantic rotation in editor degrees.
+   * Positive = counterclockwise.
+   * Normalized to [0, 360).
    *
-   * تعریف داده‌های قابل ذخیره اشیا.
-   * مستقل از React، Zustand و DOM.
+   * Undefined for legacy documents; resolved from transform.
    */
-  
-  // ============================================
-  // Base Item
-  // ============================================
-  
-  export interface ItemBase {
-    id: ItemId;
-  
-    type: string;
-  
-    name?: string;
-  
-    visible: boolean;
-    
-    /**
-     * null = شیء در ریشه سند قرار دارد.
-     */
-    // parentId: ItemId | null;
-  
-    /**
-     * تبدیل از فضای محلی شیء
-     * به فضای محلی والد.
-     */
-    transform: Matrix2D;
-  }
-  
+  rotationDegrees?: number;
+
   /**
-   * اشیایی که Fill و Stroke دارند.
+   * null = شیء در ریشه سند قرار دارد.
    */
-  export interface StyledItem
-    extends ItemBase, Appearance {}
-  
-  // ============================================
-  // Parametric Shapes
-  // ============================================
-  
-  export interface RectangleItem
-    extends StyledItem {
-    type: "rectangle";
-    size: Size;
-  }
-  
-  export interface EllipseItem
-    extends StyledItem {
-    type: "ellipse";
-    size: Size;
-  }
-  
-  export interface PolygonItem
-    extends StyledItem {
-    type: "polygon";
-    size: Size;
-    sides: number;
-  }
-  
-  export interface StarItem
-    extends StyledItem {
-    type: "star";
-    size: Size;
-    points: number;
-    innerRatio: number;
-  }
-  
-  // ============================================
-  // Path
-  // ============================================
-  
+  // parentId: ItemId | null;
+
   /**
-   * تمام Subpathهای هندسه باید بسته باشند.
-   *
-   * اعتبارسنجی این قانون بعداً
-   * در لایه Geometry انجام می‌شود.
+   * تبدیل از فضای محلی شیء
+   * به فضای محلی والد.
    */
-  export interface PathItem
-    extends StyledItem {
-    type: "path";
-    geometry: PathGeometry;
-  }
-  
-  // ============================================
-  // Text
-  // ============================================
-  
-  export interface TextItem
-    extends StyledItem {
-    type: "text";
-  
-    text: string;
-  
-    mode: "artistic" | "paragraph";
-  
-    fontFamily: string;
-  
-    fontSize: number;
-  
-    letterSpacing: number;
-  }
-  
-  /**
-   * مدل پیشرفته متن، از جمله رنگ
-   * کاراکترها، GlyphRun و اندازه‌گیری،
-   * هنگام انتقال ماژول Text تکمیل می‌شود.
-   */
-  
-  // ============================================
-  // Group
-  // ============================================
-  
-  /**
-   * گروه، ظرف اشیاست.
-   *
-   * فرزندان با parentId به آن
-   * اشاره می‌کنند.
-   *
-   * مختصات هر فرزند نسبت به والد است.
-   */
+  transform: Matrix2D;
+}
+
+/**
+ * اشیایی که Fill و Stroke دارند.
+ */
+export interface StyledItem extends ItemBase, Appearance {}
+
+// ============================================
+// Parametric Shapes
+// ============================================
+
+export interface RectangleItem extends StyledItem {
+  type: "rectangle";
+  size: Size;
+}
+
+export interface EllipseItem extends StyledItem {
+  type: "ellipse";
+  size: Size;
+}
+
+export interface PolygonItem extends StyledItem {
+  type: "polygon";
+  size: Size;
+  sides: number;
+}
+
+export interface StarItem extends StyledItem {
+  type: "star";
+  size: Size;
+  points: number;
+  innerRatio: number;
+}
+
+// ============================================
+// Path
+// ============================================
+
+/**
+ * تمام Subpathهای هندسه باید بسته باشند.
+ *
+ * اعتبارسنجی این قانون بعداً
+ * در لایه Geometry انجام می‌شود.
+ */
+export interface PathItem extends StyledItem {
+  type: "path";
+  geometry: PathGeometry;
+}
+
+// ============================================
+// Text
+// ============================================
+
+export interface TextItem extends StyledItem {
+  type: "text";
+
+  text: string;
+
+  mode: "artistic" | "paragraph";
+
+  fontFamily: string;
+
+  fontSize: number;
+
+  letterSpacing: number;
+}
+
+/**
+ * مدل پیشرفته متن، از جمله رنگ
+ * کاراکترها، GlyphRun و اندازه‌گیری،
+ * هنگام انتقال ماژول Text تکمیل می‌شود.
+ */
+
+// ============================================
+// Group
+// ============================================
+
+/**
+ * گروه، ظرف اشیاست.
+ *
+ * فرزندان با parentId به آن
+ * اشاره می‌کنند.
+ *
+ * مختصات هر فرزند نسبت به والد است.
+ */
 //   export interface GroupItem
 //     extends ItemBase {
 //     type: "group";
 //   }
-  
-  // ============================================
-  // Imported SVG
-  // ============================================
-  
-  /**
-   * SVG واردشده با حفظ markup.
-   *
-   * این ساختار برای جلوگیری از
-   * ازدست‌رفتن اطلاعات SVG است.
-   *
-   * markup باید در مرز Import
-   * اعتبارسنجی و پاک‌سازی شود.
-   */
-  export interface ImportedSvgItem
-    extends ItemBase {
-    type: "svg";
-  
-    markup: string;
-  
-    viewBox: ViewBox;
-  }
-  
-  // ============================================
-  // Extensible Item Type Map
-  // ============================================
-  
-  /**
-   * این interface در آینده از طریق
-   * Declaration Merging قابل توسعه است.
-   *
-   * اضافه‌کردن Item جدید نباید نیازمند
-   * تغییر یک Union مرکزی باشد.
-   */
-  export interface ItemTypeMap {
-    rectangle: RectangleItem;
-    ellipse: EllipseItem;
-    polygon: PolygonItem;
-    star: StarItem;
-    path: PathItem;
-    text: TextItem;
-    // group: GroupItem;
-    svg: ImportedSvgItem;
-  }
-  
-  export type ItemType =
-    keyof ItemTypeMap & string;
-  
-  export type SketchItem =
-    ItemTypeMap[ItemType];
-  
-  export type ItemOf<
-    T extends ItemType
-  > = ItemTypeMap[T];
-  
+
+// ============================================
+// Imported SVG
+// ============================================
+
+/**
+ * SVG واردشده با حفظ markup.
+ *
+ * این ساختار برای جلوگیری از
+ * ازدست‌رفتن اطلاعات SVG است.
+ *
+ * markup باید در مرز Import
+ * اعتبارسنجی و پاک‌سازی شود.
+ */
+export interface ImportedSvgItem extends ItemBase {
+  type: "svg";
+
+  markup: string;
+
+  viewBox: ViewBox;
+}
+
+// ============================================
+// Extensible Item Type Map
+// ============================================
+
+/**
+ * این interface در آینده از طریق
+ * Declaration Merging قابل توسعه است.
+ *
+ * اضافه‌کردن Item جدید نباید نیازمند
+ * تغییر یک Union مرکزی باشد.
+ */
+export interface ItemTypeMap {
+  rectangle: RectangleItem;
+  ellipse: EllipseItem;
+  polygon: PolygonItem;
+  star: StarItem;
+  path: PathItem;
+  text: TextItem;
+  // group: GroupItem;
+  svg: ImportedSvgItem;
+}
+
+export type ItemType = keyof ItemTypeMap & string;
+
+export type SketchItem = ItemTypeMap[ItemType];
+
+export type ItemOf<T extends ItemType> = ItemTypeMap[T];

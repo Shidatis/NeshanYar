@@ -1,0 +1,216 @@
+import type { Rect } from "@/modules/dashboard/sketch/domain/documents";
+import type { PointerEvent as ReactPointerEvent } from "react";
+import type { ResizeHandle } from "@/modules/dashboard/sketch/application/interactions/resize/resizeHandle";
+import { getResizeHandlePoints } from "./resizeHandleGeometry";
+import type { SelectionTransformMode } from "@/modules/dashboard/sketch/application/interactions/rotation/selectionTransformMode";
+import { getHandleDocumentSize } from "./handleScreenGeometry";
+
+interface SelectionBoundsOverlayProps {
+  bounds: Rect | null;
+  onHandlePointerDown?: (
+    handle: ResizeHandle,
+    event: ReactPointerEvent<SVGRectElement>,
+  ) => void;
+  mode?: SelectionTransformMode;
+  onRotationHandlePointerDown?: (
+    event: ReactPointerEvent<SVGCircleElement>,
+  ) => void;
+  screenScale?: number;
+}
+
+const HANDLE_SIZE = 8;
+const SELECTION_COLOR = "#0C9E9E";
+const ROTATION_HANDLE_ANGLES: Partial<Record<ResizeHandle, number>> = {
+  "top-left": 0,
+  "top-right": 90,
+  "bottom-right": 180,
+  "bottom-left": 270,
+};
+export const HANDLE_CURSORS = {
+  "top-left": "nwse-resize",
+  top: "ns-resize",
+  "top-right": "nesw-resize",
+
+  left: "ew-resize",
+  right: "ew-resize",
+
+  "bottom-left": "nesw-resize",
+  bottom: "ns-resize",
+  "bottom-right": "nwse-resize",
+} as const satisfies Record<ResizeHandle, string>;
+
+export function getResizeCursor(
+  handle: ResizeHandle | null,
+): string | undefined {
+  return handle ? HANDLE_CURSORS[handle] : undefined;
+}
+
+export default function SelectionBoundsOverlay({
+  bounds,
+  onHandlePointerDown,
+  mode = "resize",
+  onRotationHandlePointerDown,
+  screenScale = 1,
+}: SelectionBoundsOverlayProps) {
+  if (!bounds) {
+    return null;
+  }
+
+  const handleSize = getHandleDocumentSize(HANDLE_SIZE, screenScale);
+
+  const arrowScale = getHandleDocumentSize(1, screenScale);
+
+  const pivotOuterRadius = getHandleDocumentSize(7, screenScale);
+
+  const pivotInnerRadius = getHandleDocumentSize(2.5, screenScale);
+
+  const { x, y, width, height } = bounds;
+  const handles = getResizeHandlePoints(bounds);
+  const cornerHandles = handles.filter(
+    (handle) =>
+      handle.id === "top-left" ||
+      handle.id === "top-right" ||
+      handle.id === "bottom-left" ||
+      handle.id === "bottom-right",
+  );
+  return (
+    <g data-selection-overlay pointerEvents="none">
+      <rect
+        data-selection-bounds
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        fill="none"
+        stroke={SELECTION_COLOR}
+        strokeWidth={1}
+        vectorEffect="non-scaling-stroke"
+      />
+
+      {mode === "resize" &&
+        handles.map((handle) => (
+          <rect
+            key={handle.id}
+            data-resize-handle={handle.id}
+            x={handle.x - handleSize / 2}
+            y={handle.y - handleSize / 2}
+            width={handleSize}
+            height={handleSize}
+            fill="#ffffff"
+            stroke={SELECTION_COLOR}
+            strokeWidth={1}
+            vectorEffect="non-scaling-stroke"
+            pointerEvents="all"
+            style={{
+              cursor: getResizeCursor(handle.id),
+            }}
+            onPointerDown={(event) => {
+              if (event.button !== 0) return;
+
+              event.stopPropagation();
+
+              onHandlePointerDown?.(handle.id, event);
+            }}
+          />
+        ))}
+
+      {mode === "rotate" && (
+        <>
+          {/* Four rotation handles */}
+          {cornerHandles.map((handle) => {
+            const angle = ROTATION_HANDLE_ANGLES[handle.id];
+
+            if (angle === undefined) {
+              return null;
+            }
+
+            return (
+              <g
+                key={handle.id}
+                data-rotation-handle={handle.id}
+                transform={`translate(${handle.x} ${handle.y}) rotate(${angle}) scale(${arrowScale})`}
+                pointerEvents="none"
+              >
+                <path
+                  d="
+                    M -20 -6
+                    A 14 14 0 0 1 -6 -20
+                    M -11 -25
+                    L -6 -20
+                    L -11 -15
+                  "
+                  fill="none"
+                  stroke="#1F2937"
+                  strokeWidth={2.4}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <circle
+                  data-rotation-hit-target={handle.id}
+                  cx={-13}
+                  cy={-13}
+                  r={13}
+                  fill="transparent"
+                  pointerEvents="all"
+                  style={{ cursor: "grab" }}
+                  onPointerDown={(event) => {
+                    if (event.button !== 0) return;
+
+                    event.stopPropagation();
+                    onRotationHandlePointerDown?.(event);
+                  }}
+                />
+              </g>
+            );
+          })}
+
+          {/* Rotation pivot */}
+          <g data-rotation-center pointerEvents="none">
+            {/* Outer pivot circle */}
+            <circle
+              data-rotation-pivot
+              cx={x + width / 2}
+              cy={y + height / 2}
+              r={pivotOuterRadius}
+              fill="#FFFFFF"
+              stroke="#1F2937"
+              strokeWidth={1.5}
+              vectorEffect="non-scaling-stroke"
+            />
+
+            {/* Inner pivot dot */}
+            <circle
+              cx={x + width / 2}
+              cy={y + height / 2}
+              r={pivotInnerRadius}
+              fill="#1F2937"
+            />
+
+            {/* Horizontal center line */}
+            {/* <line
+              x1={x + width / 2 - pivotLineLength}
+              y1={y + height / 2}
+              x2={x + width / 2 + pivotLineLength}
+              y2={y + height / 2}
+              stroke="#1F2937"
+              strokeWidth={1}
+              vectorEffect="non-scaling-stroke"
+            /> */}
+
+            {/* Vertical center line */}
+            {/* <line
+              x1={x + width / 2}
+              y1={y + height / 2 - pivotLineLength}
+              x2={x + width / 2}
+              y2={y + height / 2 + pivotLineLength}
+              stroke="#1F2937"
+              strokeWidth={1}
+              vectorEffect="non-scaling-stroke"
+            /> */}
+          </g>
+        </>
+      )}
+    </g>
+  );
+}

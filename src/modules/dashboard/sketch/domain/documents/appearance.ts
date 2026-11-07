@@ -28,6 +28,8 @@ export type StrokeJoin = "miter" | "round" | "bevel";
 
 export type StrokePosition = "inside" | "outside" | "center";
 
+export type StrokeMode = "normal" | "hairline";
+
 // ============================================
 // Stroke
 // ============================================
@@ -64,6 +66,7 @@ export interface Stroke {
    * تغییر مقیاس پیدا کند؟
    */
   scaleWithObject: boolean;
+  mode: StrokeMode;
 }
 
 // ============================================

@@ -22,6 +22,7 @@ export function createDefaultShapeAppearance(): Appearance {
       miterLimit: 4,
       position: "center",
       scaleWithObject: false,
+      mode: "hairline",
     },
   };
 }

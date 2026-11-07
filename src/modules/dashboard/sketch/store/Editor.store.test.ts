@@ -1,19 +1,14 @@
-
 import { describe, expect, it } from "vitest";
 
-import {
-  createSketchEditorStore,
-} from "./Editor.store";
+import { createSketchEditorStore } from "./Editor.store";
 
 describe("Sketch Editor Store", () => {
   it("initializes editor state", () => {
     const store = createSketchEditorStore();
 
-    expect(store.getState().selectedIds)
-      .toEqual([]);
+    expect(store.getState().selectedIds).toEqual([]);
 
-    expect(store.getState().activeToolId)
-      .toBe("select");
+    expect(store.getState().activeToolId).toBe("select");
   });
 
   it("replaces selection", () => {
@@ -23,8 +18,7 @@ describe("Sketch Editor Store", () => {
 
     store.getState().selectItems(["C"]);
 
-    expect(store.getState().selectedIds)
-      .toEqual(["C"]);
+    expect(store.getState().selectedIds).toEqual(["C"]);
   });
 
   it("adds items to selection", () => {
@@ -32,13 +26,9 @@ describe("Sketch Editor Store", () => {
 
     store.getState().selectItems(["A"]);
 
-    store.getState().selectItems(
-      ["B", "C"],
-      "add"
-    );
+    store.getState().selectItems(["B", "C"], "add");
 
-    expect(store.getState().selectedIds)
-      .toEqual(["A", "B", "C"]);
+    expect(store.getState().selectedIds).toEqual(["A", "B", "C"]);
   });
 
   it("toggles selected items", () => {
@@ -46,24 +36,17 @@ describe("Sketch Editor Store", () => {
 
     store.getState().selectItems(["A", "B"]);
 
-    store.getState().selectItems(
-      ["B", "C"],
-      "toggle"
-    );
+    store.getState().selectItems(["B", "C"], "toggle");
 
-    expect(store.getState().selectedIds)
-      .toEqual(["A", "C"]);
+    expect(store.getState().selectedIds).toEqual(["A", "C"]);
   });
 
   it("removes duplicate IDs", () => {
     const store = createSketchEditorStore();
 
-    store.getState().selectItems([
-      "A", "A", "B", "B",
-    ]);
+    store.getState().selectItems(["A", "A", "B", "B"]);
 
-    expect(store.getState().selectedIds)
-      .toEqual(["A", "B"]);
+    expect(store.getState().selectedIds).toEqual(["A", "B"]);
   });
 
   it("clears selection", () => {
@@ -73,8 +56,7 @@ describe("Sketch Editor Store", () => {
 
     store.getState().clearSelection();
 
-    expect(store.getState().selectedIds)
-      .toEqual([]);
+    expect(store.getState().selectedIds).toEqual([]);
   });
 
   it("changes active tool", () => {
@@ -82,31 +64,23 @@ describe("Sketch Editor Store", () => {
 
     store.getState().setActiveTool("rectangle");
 
-    expect(store.getState().activeToolId)
-      .toBe("rectangle");
+    expect(store.getState().activeToolId).toBe("rectangle");
   });
 
   it("rejects empty tool ID", () => {
     const store = createSketchEditorStore();
 
-    expect(() =>
-      store.getState().setActiveTool("")
-    ).toThrow();
+    expect(() => store.getState().setActiveTool("")).toThrow();
   });
 
   it("reconciles deleted item IDs", () => {
     const store = createSketchEditorStore();
 
-    store.getState().selectItems([
-      "A", "B", "C",
-    ]);
+    store.getState().selectItems(["A", "B", "C"]);
 
-    store.getState().reconcileSelection([
-      "A", "C",
-    ]);
+    store.getState().reconcileSelection(["A", "C"]);
 
-    expect(store.getState().selectedIds)
-      .toEqual(["A", "C"]);
+    expect(store.getState().selectedIds).toEqual(["A", "C"]);
   });
 
   it("keeps editor instances independent", () => {
@@ -115,10 +89,24 @@ describe("Sketch Editor Store", () => {
 
     first.getState().selectItems(["A"]);
 
-    expect(first.getState().selectedIds)
-      .toEqual(["A"]);
+    expect(first.getState().selectedIds).toEqual(["A"]);
 
-    expect(second.getState().selectedIds)
-      .toEqual([]);
+    expect(second.getState().selectedIds).toEqual([]);
+  });
+  it("notifies subscribers when the active tool changes", () => {
+    const store = createSketchEditorStore();
+    const changes: string[] = [];
+
+    const unsubscribe = store.subscribe((state) => {
+      changes.push(state.activeToolId);
+    });
+
+    store.getState().setActiveTool("rectangle");
+    store.getState().setActiveTool("pentagon");
+    store.getState().setActiveTool("select");
+
+    expect(changes).toEqual(["rectangle", "pentagon", "select"]);
+
+    unsubscribe();
   });
 });

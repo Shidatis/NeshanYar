@@ -15,6 +15,7 @@ import type {
   OperationContext,
   OperationDefinition,
 } from "@/modules/dashboard/sketch/registry/OperationRegistry.types";
+import { getItemEditorRotation } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationAngle";
 
 // ============================================
 // Types
@@ -215,6 +216,7 @@ export function createResizeSelectionOperation(
         .filter((item) => selected.has(item.id))
         .map((item) => ({
           ...item,
+          rotationDegrees: getItemEditorRotation(item),
           transform: applyWorldTransform(item.transform, worldScale),
         }));
 

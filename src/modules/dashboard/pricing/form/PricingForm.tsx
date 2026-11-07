@@ -1,4 +1,3 @@
-
 "use client";
 
 import { keepPreviousData } from "@tanstack/react-query";
@@ -18,22 +17,19 @@ import type {
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { GetApi, SendApi } from "st/constants/api";
 
-import MaterialCategoryReset from
-  "@/modules/dashboard/pricing/form/modules/material/MaterialCategoryReset";
+import MaterialCategoryReset from "@/modules/dashboard/pricing/form/modules/material/MaterialCategoryReset";
 
-import { getMaterialDefaults } from
-  "@/modules/dashboard/pricing/form/modules/material/Material.defaults";
+import { getMaterialDefaults } from "@/modules/dashboard/pricing/form/modules/material/Material.defaults";
 
-import { getEdgeDefaults } from
-  "@/modules/dashboard/pricing/form/modules/edge/Edge.default";
-  import { getPvcDefaults } from "@/modules/dashboard/pricing/form/modules/pvc/Pvc.defaults";
+import { getEdgeDefaults } from "@/modules/dashboard/pricing/form/modules/edge/Edge.default";
+import { getPvcDefaults } from "@/modules/dashboard/pricing/form/modules/pvc/Pvc.defaults";
 
 import { buildPricingPayload } from "./Pricing.payload";
 import { useState } from "react";
 import type {
   PricingResult,
   PricingResultResponse,
-} from "./result/PricingResult.types"; 
+} from "./result/PricingResult.types";
 import PricingResultModal from "./result/PricingResultModal";
 import Requirements from "./components/Requirements";
 import { getSmdDefaults } from "./modules/smd/Smd.defaults";
@@ -41,8 +37,10 @@ import { getCrystalDefaults } from "./modules/crystal/Crystal.defaults";
 import { getPaintDefaults } from "./modules/paint/Paint.default";
 import { getMetalBaseDefaults } from "./modules/metalBase/MetalBase.defaults";
 import { getWoodDefaults } from "./modules/wood/Wood.defaults";
-const PricingForm = () => {
-  const [pricingResult, setPricingResult] = useState<PricingResult | null>(null);
+const PricingForm = ({ source, id }: { source: string; id: string }) => {
+  const [pricingResult, setPricingResult] = useState<PricingResult | null>(
+    null,
+  );
   const [showPricingResult, setShowPricingResult] = useState(false);
   const methods = useForm<PricingFormValues>({
     defaultValues: {
@@ -61,7 +59,7 @@ const PricingForm = () => {
         material: getMaterialDefaults("Chanelium"),
         edge: getEdgeDefaults(),
         pvc: getPvcDefaults(),
-        smd:getSmdDefaults(),
+        smd: getSmdDefaults(),
         crystal: getCrystalDefaults(),
         paint: getPaintDefaults(),
         metalBase: getMetalBaseDefaults(),
@@ -98,9 +96,7 @@ const PricingForm = () => {
 
   // ارسال لایه دوم فقط در حالت Double
   const effectiveLayer2MaterialName =
-    layerMode === "Double"
-      ? layer2MaterialName
-      : null;
+    layerMode === "Double" ? layer2MaterialName : null;
 
   // -----------------------------------------
   // دریافت تنظیمات قیمت‌گذاری
@@ -120,10 +116,8 @@ const PricingForm = () => {
     params: {
       category: category ?? undefined,
       layerMode: layerMode ?? undefined,
-      layer1MaterialName:
-        layer1MaterialName ?? undefined,
-      layer2MaterialName:
-        effectiveLayer2MaterialName ?? undefined,
+      layer1MaterialName: layer1MaterialName ?? undefined,
+      layer2MaterialName: effectiveLayer2MaterialName ?? undefined,
     },
 
     queryOptions: {
@@ -135,9 +129,7 @@ const PricingForm = () => {
   const configData = data?.data;
 
   const currentConfig =
-    configData?.selectedCategory === category
-      ? configData
-      : null;
+    configData?.selectedCategory === category ? configData : null;
 
   // -----------------------------------------
   // محاسبه قیمت
@@ -149,9 +141,7 @@ const PricingForm = () => {
     successVariant: "info",
     method: "POST",
     onSuccess: (response) => {
-      const pricingResult = (
-        response as PricingResultResponse
-      ).data;
+      const pricingResult = (response as PricingResultResponse).data;
 
       setPricingResult(pricingResult);
       setShowPricingResult(true);
@@ -163,45 +153,45 @@ const PricingForm = () => {
       console.error("تنظیمات قیمت‌گذاری دریافت نشده است.");
       return;
     }
-    const payload = buildPricingPayload(
-      values,
-      currentConfig
-    );
+    // console.log("Values:", values);
+    const payload = buildPricingPayload(values, currentConfig, { source, id });
 
-    
+    // console.log("Pricing Payload:", payload);
+
     createPricing(payload);
   };
-  
+
+  // console.log("Pricing:", pricingResult);
   // -----------------------------------------
   // Render
   // -----------------------------------------
 
   return (
     <>
-    <RForm
-      methods={methods}
-      onSubmit={onSubmit}
-      className="p-16x flex flex-col gap-16x xl:flex-row"
-    >
-      <div className="flex flex-col gap-16x w-full">
-        <MaterialCategoryReset />
+      <RForm
+        methods={methods}
+        onSubmit={onSubmit}
+        className="p-16x gap-16x flex flex-col xl:flex-row"
+      >
+        <div className="gap-16x flex w-full flex-col">
+          <MaterialCategoryReset />
 
-        <MainInfo />
+          <MainInfo />
 
-        <BuildDetails currentConfig={currentConfig} />
+          <BuildDetails currentConfig={currentConfig} />
 
-        <Requirements config={currentConfig} />
+          <Requirements config={currentConfig} />
 
-        <DesignAndDescription />
-      </div>
+          <DesignAndDescription />
+        </div>
 
-      <OrderDetails config={currentConfig} isPending={isPending} />
-    </RForm>
-    <PricingResultModal
-      isOpen={showPricingResult}
-      onClose={() => setShowPricingResult(false)}
-      result={pricingResult}
-    />
+        <OrderDetails config={currentConfig} isPending={isPending} />
+      </RForm>
+      <PricingResultModal
+        isOpen={showPricingResult}
+        onClose={() => setShowPricingResult(false)}
+        result={pricingResult}
+      />
     </>
   );
 };

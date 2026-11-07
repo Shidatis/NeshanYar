@@ -47,7 +47,7 @@ const SketchLayerSettings = ({ item }: Props) => {
   const { label, icon } = getSketchElementMeta(item.type, "settings");
 
   return (
-    <div className="border-border-subtle border-y">
+    <div className="">
       <div className="py-12x px-16x gap-8x bg-surface-default flex flex-row items-center">
         <div className="bg-surface-defaultWhite rounded-8r border-border-subtle px-12x text-font-default flex h-[44px] w-fit items-center justify-center border">
           {icon}

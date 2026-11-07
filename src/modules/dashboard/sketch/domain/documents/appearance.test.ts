@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 
 import {
@@ -15,6 +14,7 @@ const validStroke: Stroke = {
   miterLimit: 4,
   position: "outside",
   scaleWithObject: true,
+  mode: "normal",
 };
 
 describe("Sketch Appearance", () => {
@@ -27,7 +27,7 @@ describe("Sketch Appearance", () => {
       isValidStroke({
         ...validStroke,
         width: -2,
-      })
+      }),
     ).toBe(false);
   });
 
@@ -36,21 +36,17 @@ describe("Sketch Appearance", () => {
       isValidStroke({
         ...validStroke,
         width: 0,
-      })
+      }),
     ).toBe(false);
   });
 
   it("accepts all stroke positions", () => {
-    for (const position of [
-      "inside",
-      "outside",
-      "center",
-    ] as const) {
+    for (const position of ["inside", "outside", "center"] as const) {
       expect(
         isValidStroke({
           ...validStroke,
           position,
-        })
+        }),
       ).toBe(true);
     }
   });
@@ -87,7 +83,7 @@ describe("Sketch Appearance", () => {
       isValidStroke({
         ...validStroke,
         color: "none",
-      })
+      }),
     ).toBe(false);
   });
 });

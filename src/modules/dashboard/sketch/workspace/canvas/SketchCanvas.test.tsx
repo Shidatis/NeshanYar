@@ -15,7 +15,7 @@ import {
 import { createPolygonItem } from "@/modules/dashboard/sketch/items/polygon/definition";
 import { starDefinition } from "@/modules/dashboard/sketch/items/star/definition";
 
-import SketchCanvas from "@/modules/dashboard/sketch/workspace/canvas/SketchCanvas";
+import SketchCanvas from "@/modules/dashboard/sketch/workspace/canvas/render/SketchCanvas";
 
 import { rectangleDefinition } from "@/modules/dashboard/sketch/items/rectangle/definition";
 
@@ -90,6 +90,46 @@ describe("SketchCanvas SVG Renderer", () => {
     expect(expectedPath).not.toBe(verticesToClosedPath(getStarVertices(star)));
   });
 
+  it("shows drawing cursor when Rectangle tool is active", () => {
+    const markup = renderToStaticMarkup(
+      <SketchCanvas
+        document={document}
+        activeToolId="rectangle"
+        selectionBounds={{
+          x: 50,
+          y: 50,
+          width: 100,
+          height: 100,
+        }}
+      />,
+    );
+
+    expect(markup).toContain('data-active-tool="rectangle"');
+
+    expect(markup).toContain("cursor:crosshair");
+
+    expect(markup).not.toContain('data-resize-handle="');
+  });
+
+  it("preserves selection handles in Select mode", () => {
+    const markup = renderToStaticMarkup(
+      <SketchCanvas
+        document={document}
+        activeToolId="select"
+        selectionBounds={{
+          x: 50,
+          y: 50,
+          width: 100,
+          height: 100,
+        }}
+      />,
+    );
+
+    expect(markup).toContain('data-active-tool="select"');
+
+    expect(markup).toContain('data-resize-handle="top-left"');
+  });
+
   describe("SketchCanvas Stroke Rendering", () => {
     const rectangle = rectangleDefinition.create({
       id: "stroke-test",
@@ -106,14 +146,18 @@ describe("SketchCanvas SVG Renderer", () => {
       items: [rectangle],
     };
 
-    it("renders real hairline-like outline", () => {
+    it("renders Hairline as one screen pixel", () => {
       const markup = renderToStaticMarkup(
         <SketchCanvas document={documentWithRectangle} />,
       );
 
-      expect(markup).toContain('fill="none"');
+      expect(rectangle.stroke?.mode).toBe("hairline");
       expect(markup).toContain('stroke="#111"');
-      expect(markup).toContain('stroke-width="0.288"');
+      expect(markup).toContain('stroke-width="1"');
+      expect(markup).toContain('vector-effect="non-scaling-stroke"');
+
+      // The document's stored width must not change.
+      expect(rectangle.stroke?.width).toBe(0.288);
     });
 
     it("renders stroke join settings", () => {
@@ -151,7 +195,7 @@ describe("SketchCanvas SVG Renderer", () => {
       expect(markup).toContain('stroke="none"');
     });
 
-    it("supports scalable strokes", () => {
+    it("supports scalable normal strokes", () => {
       if (!rectangle.stroke) {
         throw new Error("Expected default stroke");
       }
@@ -160,7 +204,9 @@ describe("SketchCanvas SVG Renderer", () => {
         ...rectangle,
         stroke: {
           ...rectangle.stroke,
+          mode: "normal" as const,
           scaleWithObject: true,
+          width: 2.5,
         },
       };
 
@@ -172,6 +218,65 @@ describe("SketchCanvas SVG Renderer", () => {
           }}
         />,
       );
+
+      expect(markup).toContain('stroke-width="2.5"');
+      expect(markup).not.toContain('vector-effect="non-scaling-stroke"');
+    });
+
+    it("keeps Hairline at one pixel regardless of stored width", () => {
+      if (!rectangle.stroke) {
+        throw new Error("Expected default stroke");
+      }
+
+      const hairline = {
+        ...rectangle,
+        stroke: {
+          ...rectangle.stroke,
+          mode: "hairline" as const,
+          width: 4,
+          scaleWithObject: true,
+        },
+      };
+
+      const markup = renderToStaticMarkup(
+        <SketchCanvas
+          document={{
+            ...documentWithRectangle,
+            items: [hairline],
+          }}
+        />,
+      );
+
+      expect(markup).toContain('stroke-width="1"');
+      expect(markup).toContain('vector-effect="non-scaling-stroke"');
+
+      expect(hairline.stroke.width).toBe(4);
+    });
+
+    it("preserves thin Normal stroke widths", () => {
+      if (!rectangle.stroke) {
+        throw new Error("Expected default stroke");
+      }
+
+      const normal = {
+        ...rectangle,
+        stroke: {
+          ...rectangle.stroke,
+          mode: "normal" as const,
+          width: 0.288,
+        },
+      };
+
+      const markup = renderToStaticMarkup(
+        <SketchCanvas
+          document={{
+            ...documentWithRectangle,
+            items: [normal],
+          }}
+        />,
+      );
+
+      expect(markup).toContain('stroke-width="0.288"');
 
       expect(markup).not.toContain('vector-effect="non-scaling-stroke"');
     });

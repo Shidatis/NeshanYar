@@ -161,4 +161,78 @@ describe("Sketch Session", () => {
 
     expect(session.editorStore.getState().selectedIds).toEqual(["A"]);
   });
+
+  it("preserves group rotation across resize and undo/redo", () => {
+    const session = createSketchSession(createTestDocument());
+
+    const ids = ["A", "B"];
+
+    session.editorStore.getState().selectItems(ids);
+
+    const initial = session.documentStore.getState().getDocument();
+
+    expect(session.rotationState.getAngle(initial, ids)).toBe(0);
+
+    // Simulate a committed rotation change.
+    const rotatedItems = initial.items
+      .filter((item) => ids.includes(item.id))
+      .map((item) => ({
+        ...item,
+        transform: {
+          ...item.transform,
+          b: Math.sin(Math.PI / 6),
+          a: Math.cos(Math.PI / 6),
+          c: -Math.sin(Math.PI / 6),
+          d: Math.cos(Math.PI / 6),
+        },
+      }));
+
+    session.documentStore.getState().applyChange({
+      update: rotatedItems,
+    });
+
+    const rotated = session.documentStore.getState().getDocument();
+
+    session.rotationState.recordRotation(initial, rotated, ids, 30);
+
+    expect(session.rotationState.getAngle(rotated, ids)).toBe(30);
+
+    // A non-rotation change must preserve the angle.
+    session.documentStore.getState().applyChange({
+      document: { name: "After resize" },
+    });
+
+    const next = session.documentStore.getState().getDocument();
+
+    expect(session.rotationState.getAngle(next, ids)).toBe(30);
+
+    session.documentStore.getState().undo();
+
+    expect(
+      session.rotationState.getAngle(
+        session.documentStore.getState().getDocument(),
+        ids,
+      ),
+    ).toBe(30);
+
+    session.documentStore.getState().undo();
+
+    expect(
+      session.rotationState.getAngle(
+        session.documentStore.getState().getDocument(),
+        ids,
+      ),
+    ).toBe(0);
+
+    session.documentStore.getState().redo();
+
+    expect(
+      session.rotationState.getAngle(
+        session.documentStore.getState().getDocument(),
+        ids,
+      ),
+    ).toBe(30);
+
+    session.dispose();
+  });
 });

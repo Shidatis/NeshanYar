@@ -1,5 +1,3 @@
-import type { SketchItem } from "@/modules/dashboard/sketch/store/Sketch.types";
-
 import {
   IconEllipse,
   IconEllipsePill,
@@ -46,11 +44,35 @@ const ELEMENT_META = {
   },
 };
 
+type ElementMeta = (typeof ELEMENT_META)[keyof typeof ELEMENT_META];
+
+/**
+ * Fallback for item types without a dedicated entry
+ * (e.g. imported "svg" or future types).
+ */
+const FALLBACK_META: Record<string, ElementMeta> = {
+  svg: { label: "SVG", Icon: IconPolygon },
+};
+
+const UNKNOWN_META: ElementMeta = { label: "شکل", Icon: IconPolygon };
+
+function resolveElementMeta(type: string): ElementMeta {
+  if (Object.prototype.hasOwnProperty.call(ELEMENT_META, type)) {
+    return ELEMENT_META[type as keyof typeof ELEMENT_META];
+  }
+
+  if (Object.prototype.hasOwnProperty.call(FALLBACK_META, type)) {
+    return FALLBACK_META[type];
+  }
+
+  return UNKNOWN_META;
+}
+
 export function getSketchElementMeta(
-  type: SketchItem["type"],
+  type: string,
   location: "settings" | "layer" = "settings"
 ) {
-  const { label, Icon } = ELEMENT_META[type];
+  const { label, Icon } = resolveElementMeta(type);
 
   const size = location === "layer" ? 12 : 24;
 

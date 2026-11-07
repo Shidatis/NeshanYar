@@ -1,9 +1,6 @@
 "use client";
 
-import { useState } from "react";
-
-import { useSketchStore } from "./store/Sketch.store";
-import type { SketchItem } from "./store/Sketch.types";
+import { useRef, useState } from "react";
 
 import {
   IconDownload,
@@ -11,8 +8,6 @@ import {
   IconEllipsePill,
   IconPolygon,
   IconRectangle,
-  IconSortHorizontal,
-  IconSortVertical,
   IconStar,
   IconText,
   IconTriangle,
@@ -22,124 +17,138 @@ import {
 
 import Button from "st/components/Button";
 import TextInput from "st/components/Form/TextInput";
+import { DisplayUnit } from "./domain/documents";
+import { ShapeProperty } from "./operations/set-shape-property/definition";
 
-type Dimension = "width" | "height";
+type ToolbarToolId =
+  | "select"
+  | "text"
+  | "rectangle"
+  | "circle"
+  | "ellipse"
+  | "triangle"
+  | "pentagon"
+  | "star";
 
-type DimensionInputProps = {
-  dimension: Dimension;
-  value?: number;
-  disabled: boolean;
-  onValueChange: (value: number) => void;
+type ToolbarPropertyValues = {
+  id: string;
+  width: number;
+  height: number;
+  rotation: number;
 };
 
-const DimensionInput = ({
-  dimension,
+interface SketchToolbarProps {
+  canUndo: boolean;
+  canRedo: boolean;
+  handleUndo: () => void;
+  handleRedo: () => void;
+  onToolChange: (toolId: ToolbarToolId) => void;
+  propertyValues: ToolbarPropertyValues | null;
+  displayUnit: DisplayUnit;
+  onPropertyCommit: (property: ShapeProperty, value: number) => void;
+}
+
+type PropertyInputProps = {
+  property: ShapeProperty;
+  value?: number;
+  unit: string;
+  disabled: boolean;
+  onCommit: (value: number) => void;
+};
+
+const PropertyInput = ({
+  property,
   value,
+  unit,
   disabled,
-  onValueChange,
-}: DimensionInputProps) => {
+  onCommit,
+}: PropertyInputProps) => {
   const [draft, setDraft] = useState("");
-  const [isEditing, setIsEditing] = useState(false);
-  const unit = useSketchStore((state) => state.unit);
-  const displayValue = isEditing ? draft : value != null ? String(value) : "";
+  const [editing, setEditing] = useState(false);
+  const cancelRef = useRef(false);
 
-  const handleChange = (raw: string) => {
-    setDraft(raw);
+  const displayedNumber =
+    value === undefined ? "" : String(Number(value.toFixed(3)));
 
-    const normalized = raw.trim().replace(",", ".");
-    if (!normalized) return;
-
-    const numberValue = Number(normalized);
-
-    if (!Number.isFinite(numberValue) || numberValue <= 0) {
-      return;
-    }
-
-    onValueChange(numberValue);
+  const labels = {
+    width: "عرض",
+    height: "ارتفاع",
+    rotation: "چرخش",
   };
+  const className = `w-fit ${property === "rotation" ? "max-w-[85px]" : "max-w-[130px]"}`;
 
   return (
     <div
       onFocusCapture={() => {
-        setDraft(value != null ? String(value) : "");
-        setIsEditing(true);
+        cancelRef.current = false;
+        setDraft(displayedNumber);
+        setEditing(true);
       }}
       onBlurCapture={() => {
-        setIsEditing(false);
+        if (!cancelRef.current) {
+          const normalized = draft.trim().replace(",", ".");
+          const parsed = Number(normalized);
+
+          if (
+            normalized !== "" &&
+            Number.isFinite(parsed) &&
+            (property === "rotation" || parsed > 0) &&
+            parsed !== Number(displayedNumber)
+          ) {
+            onCommit(parsed);
+          }
+        }
+
+        cancelRef.current = false;
+        setEditing(false);
+      }}
+      onKeyDownCapture={(event) => {
+        if (event.key === "Escape") {
+          cancelRef.current = true;
+          (event.target as HTMLElement).blur();
+        }
+
+        if (event.key === "Enter") {
+          (event.target as HTMLElement).blur();
+        }
       }}
     >
       <TextInput
-        name={dimension}
-        value={displayValue}
-        onChange={(value) => handleChange(String(value ?? ""))}
-        isDisabled={disabled}
+        name={property}
         size="sm"
+        value={editing ? draft : displayedNumber}
+        onChange={(next) => setDraft(String(next ?? ""))}
+        placeholder={labels[property]}
+        isDisabled={disabled}
         Left={<span className="text-font-neutral">{unit}</span>}
-        Right={
-          <span className="text-font-neutral">
-            {dimension === "height" ? "ارتفاع" : "عرض"}
-          </span>
-        }
-        className="w-fit max-w-[120px]"
-        number
+        // Right={
+        //   <span className="text-font-neutral pl!">{labels[property]}</span>
+        // }
+        className={className}
         hasDecimal
       />
     </div>
   );
 };
 
-const SketchToolbar = () => {
-  const items = useSketchStore((state) => state.items);
-
-  const selectedIds = useSketchStore((state) => state.selectedIds);
-
-  const setActiveTool = useSketchStore((state) => state.setActiveTool);
-
-  const updateItem = useSketchStore((state) => state.updateItem);
-
-  const selectedItem =
-    selectedIds.length === 1
-      ? items.find((item) => item.id === selectedIds[0])
-      : undefined;
-
-  // فعلاً فقط شکل‌هایی که ابعاد مستقیم دارند
-  const canResize =
-    selectedItem !== undefined &&
-    selectedItem.type !== "text" &&
-    selectedItem.type !== "path";
-
-  const changeDimension = (dimension: Dimension, value: number) => {
-    if (!canResize || !selectedItem) return;
-
-    updateItem(selectedItem.id, (current): SketchItem => {
-      if (current.type === "text" || current.type === "path") {
-        return current;
-      }
-
-      // حفظ نسبت یکسان طول و عرض دایره
-      if (current.type === "circle") {
-        return {
-          ...current,
-          width: value,
-          height: value,
-        };
-      }
-
-      return {
-        ...current,
-        [dimension]: value,
-      };
-    });
-  };
-
+const SketchToolbar = ({
+  canUndo,
+  canRedo,
+  handleUndo,
+  handleRedo,
+  onToolChange,
+  propertyValues,
+  displayUnit,
+  onPropertyCommit,
+}: SketchToolbarProps) => {
   return (
-    <div className="p-16x gap-16x bg-surface-defaultWhite border-border-subtle flex items-center justify-between border">
+    <div className="py-8x px-16x gap-16x bg-surface-defaultWhite border-border-subtle flex items-center border">
       <div className="gap-8x flex w-full flex-row items-center">
         <Button
           color="ghost"
           size="lg"
           iconRight={<IconText width={24} height={24} />}
-          onPress={() => setActiveTool("text")}
+          onPress={() => onToolChange("text")}
         >
           متن
         </Button>
@@ -148,7 +157,7 @@ const SketchToolbar = () => {
           color="ghost"
           size="lg"
           iconRight={<IconRectangle width={24} height={24} />}
-          onPress={() => setActiveTool("rectangle")}
+          onPress={() => onToolChange("rectangle")}
         >
           مستطیل
         </Button>
@@ -157,7 +166,7 @@ const SketchToolbar = () => {
           color="ghost"
           size="lg"
           iconRight={<IconEllipse width={24} height={24} />}
-          onPress={() => setActiveTool("circle")}
+          onPress={() => onToolChange("circle")}
         >
           دایره
         </Button>
@@ -166,7 +175,7 @@ const SketchToolbar = () => {
           color="ghost"
           size="lg"
           iconLeft={<IconEllipsePill width={24} height={24} />}
-          onPress={() => setActiveTool("ellipse")}
+          onPress={() => onToolChange("ellipse")}
         >
           بیضی
         </Button>
@@ -175,7 +184,7 @@ const SketchToolbar = () => {
           color="ghost"
           size="lg"
           iconRight={<IconTriangle width={24} height={24} />}
-          onPress={() => setActiveTool("triangle")}
+          onPress={() => onToolChange("triangle")}
         >
           مثلث
         </Button>
@@ -184,7 +193,7 @@ const SketchToolbar = () => {
           color="ghost"
           size="lg"
           iconRight={<IconPolygon width={24} height={24} />}
-          onPress={() => setActiveTool("polygon")}
+          onPress={() => onToolChange("pentagon")}
         >
           5ضلعی
         </Button>
@@ -193,69 +202,75 @@ const SketchToolbar = () => {
           color="ghost"
           size="lg"
           iconRight={<IconStar width={24} height={24} />}
-          onPress={() => setActiveTool("star")}
+          onPress={() => onToolChange("star")}
         >
           ستاره
         </Button>
       </div>
 
-      <div className="gap-8x flex shrink-0 flex-row items-center">
-        <div className="gap-8x text-font-neutral flex flex-row items-center">
-          <DimensionInput
-            key={`${selectedItem?.id ?? "none"}-height`}
-            dimension="height"
-            value={canResize ? selectedItem.height : undefined}
-            disabled={!canResize}
-            onValueChange={(value) => changeDimension("height", value)}
+      <div className="gap-16x flex shrink-0 flex-row flex-wrap items-center ">
+        {/* <PropertyInput
+          key={`${propertyValues?.id ?? "none"}-rotation`}
+          property="rotation"
+          value={propertyValues?.rotation}
+          unit="°"
+          disabled={!propertyValues}
+          onCommit={(value) => onPropertyCommit("rotation", value)}
+        /> */}
+        <div className="gap-8x flex flex-row items-center">
+          <PropertyInput
+            key={`${propertyValues?.id ?? "none"}-height`}
+            property="height"
+            value={propertyValues?.height}
+            unit={displayUnit}
+            disabled={!propertyValues}
+            onCommit={(value) => onPropertyCommit("height", value)}
           />
-          x
-          <DimensionInput
-            key={`${selectedItem?.id ?? "none"}-width`}
-            dimension="width"
-            value={canResize ? selectedItem.width : undefined}
-            disabled={!canResize}
-            onValueChange={(value) => changeDimension("width", value)}
+          <span className="text-font-neutral">x</span>
+          <PropertyInput
+            key={`${propertyValues?.id ?? "none"}-width`}
+            property="width"
+            value={propertyValues?.width}
+            unit={displayUnit}
+            disabled={!propertyValues}
+            onCommit={(value) => onPropertyCommit("width", value)}
           />
         </div>
 
-        <Button
-          color="ghost"
-          size="lg"
-          iconLeft={<IconSortHorizontal width={24} height={24} />}
-        >
-          آینه افقی
-        </Button>
-        <Button
-          color="ghost"
-          size="lg"
-          iconLeft={<IconSortVertical width={24} height={24} />}
-        >
-          آینه عمودی
-        </Button>
-        <Button
-          color="ghost"
-          size="lg"
-          iconRight={<IconUndoRight width={24} height={24} />}
-        >
-          بازانجام
-        </Button>
+        <div className="gap-8x flex flex-row items-center">
+          <Button
+            color="ghost"
+            size="lg"
+            iconRight={<IconUndoRight width={24} height={24} />}
+            onPress={handleRedo}
+            isDisabled={!canRedo}
+          >
+            بازانجام
+          </Button>
 
+          <Button
+            color="ghost"
+            size="lg"
+            iconLeft={<IconUndoLeft width={24} height={24} />}
+            onPress={handleUndo}
+            isDisabled={!canUndo}
+          >
+            بازگردانی
+          </Button>
+        </div>
+        <Button size="lg" variant="outlined" color="error" className="shrink-0">
+          پاکسازی صفحه
+        </Button>
         <Button
-          color="ghost"
           size="lg"
-          iconLeft={<IconUndoLeft width={24} height={24} />}
+          iconRight={
+            <IconDownload width={24} height={24} className="shrink-0" />
+          }
+          className="shrink-0"
         >
-          بازگردانی
+          خروجی گرفتن
         </Button>
       </div>
-
-      <Button
-        size="lg"
-        iconRight={<IconDownload width={24} height={24} className="shrink-0" />}
-        className="shrink-0"
-      >
-        خروجی گرفتن
-      </Button>
     </div>
   );
 };
