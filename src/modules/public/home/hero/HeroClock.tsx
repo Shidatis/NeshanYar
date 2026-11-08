@@ -200,7 +200,14 @@ const Asset = ({
   style?: React.CSSProperties;
 }) => (
   <div className={`absolute ${className}`} style={style}>
-    <Image src={`${ASSET_DIR}/${name}.svg`} alt="" fill unoptimized />
+    <Image
+      src={`${ASSET_DIR}/${name}.svg`}
+      alt=""
+      fill
+      unoptimized
+      loading="lazy"
+      fetchPriority="low"
+    />
   </div>
 );
 
