@@ -115,8 +115,22 @@ const LocalList = ({
 };
 
 const useRowFields = (index: number) => {
-  const { control, setValue } = useFormContext<ItemsForm>();
+  const { control, setValue, formState } = useFormContext<ItemsForm>();
   const row = useWatch({ control, name: `items.${index}` });
+  const savedRow = row?.itemId
+    ? formState.defaultValues?.items?.find((d) => d?.itemId === row.itemId)
+    : undefined;
+  const isCountChanged =
+    Boolean(savedRow) && Number(savedRow?.count) !== Number(row?.count);
+  const isTypeChanged =
+    Boolean(savedRow) &&
+    String(savedRow?.productType?.id ?? "") !==
+      String(row?.productType?.id ?? "");
+  const isProductChanged =
+    Boolean(savedRow) &&
+    String(savedRow?.product?.id ?? "") !== String(row?.product?.id ?? "");
+  const dirtyClass = (changed: boolean) =>
+    changed ? "bg-surface-brandSubtle" : undefined;
   const remove = useContext(RemoveContext);
   const count = row?.count ?? 0;
   const unitPrice = row?.unitPrice ?? 0;
@@ -156,6 +170,7 @@ const useRowFields = (index: number) => {
                 hasClear={false}
                 size="sm"
                 isDisabled={isPricedProduct}
+                groupClassName={dirtyClass(isTypeChanged)}
               />
             )}
           />
@@ -185,6 +200,7 @@ const useRowFields = (index: number) => {
                   size="sm"
                   isDisabled={!typeId || isPricedProduct}
                   canSearch={!isPricedProduct}
+                  groupClassName={dirtyClass(isProductChanged)}
                 />
               );
 
@@ -218,6 +234,7 @@ const useRowFields = (index: number) => {
                 label=""
                 placeholder="تعداد"
                 size="sm"
+                groupClassName={dirtyClass(isCountChanged)}
               />
             )}
           />
