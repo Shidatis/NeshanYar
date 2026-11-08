@@ -62,17 +62,17 @@ function getBankFromSheba(sheba) {
 }
 
 const lastUpdate = (date: Date) => {
-  const now = new Date();
-  if (now.getDate() === date.getDate()) {
-    return `امروز  ${date.getMinutes() < 10 ? "0" : ""}${date.getMinutes()} :${date.getHours()} ${date.getHours() <12 ? "صبح" : date.getHours() > 12 && date.getHours() < 18 ? "بعد از ظهر" : "شب"}`;
-  } else {
-    const splittedDate = toJalali(date.toDateString()).split("/");
-    const day = splittedDate[2];
-    const month = splittedDate[1];
-    return p2e(
-      `${day} ${persianMonths[p2e(month)]}   ${date.getMinutes() < 10 ? "0" : ""}${date.getMinutes()} :${date.getHours()} ${date.getHours() < 12 ? "صبح" : date.getHours() > 12 && date.getHours() < 18 ? "بعد از ظهر" : "شب"}`,
-    );
-  }
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "";
+
+  const { date: today } = toJalali(Date.now(), true, true);
+  const { date: target, time } = toJalali(date.getTime(), true, true);
+
+  if (today === target) return `امروز، ساعت ${time}`;
+
+  const [year, month, day] = target.split("/");
+  const monthName = persianMonths[Number(p2e(month)) - 1] ?? "";
+
+  return `${day} ${monthName} ${year}، ساعت ${time}`;
 };
 
 function formatDecimal(value: number, decimals: number = 2): number {
@@ -99,20 +99,19 @@ const timeDifference = (dateString: string) => {
     case timeDiff < 5 * 7 * 24 * 60 * 60 * 1000:
       return `${Math.floor(timeDiff / (7 * 24 * 60 * 60 * 1000))} هفته قبل`;
     case timeDiff > 5 * 7 * 24 * 60 * 1000:
-      return `${toJalali(date.toDateString())}`;
+      return toJalali(date.getTime());
   }
 };
 
 function splitFullName(fullName) {
   if (!fullName) return { fname: "", lname: "" };
-  
+
   const parts = fullName.trim().split(/\s+/); // حذف فاصله‌های تکراری
   const fname = parts[0] || "";
   const lname = parts.slice(1).join(" ") || ""; // بقیه بخش‌ها به عنوان lname
-  
+
   return { fname, lname };
 }
-
 
 function normalizeLinkSlug(value?: string): string {
   const input = String(value ?? "")
@@ -158,12 +157,12 @@ function createIdGenerator() {
 function cleanTextForId(text: string): string {
   const cleaned = text
     .trim()
-    .replace(/\u00A0/g, " ")           // NBSP واقعی -> space
-    .replace(/\u200c/g, "-")           // نیم‌فاصله -> dash
-    .replace(/\s+/g, "-")              // whitespace -> dash
+    .replace(/\u00A0/g, " ") // NBSP واقعی -> space
+    .replace(/\u200c/g, "-") // نیم‌فاصله -> dash
+    .replace(/\s+/g, "-") // whitespace -> dash
     .replace(/[؟!،؛«»٪…@#$%^&*()+=[\]{}:'",.<>/?\\|`~]+/g, "") // علائم نگارشی فارسی/انگلیسی
-    .replace(/-+/g, "-")               // dashهای تکراری -> یکی
-    .replace(/^-+|-+$/g, "")           // dash اضافه از ابتدا/انتها
+    .replace(/-+/g, "-") // dashهای تکراری -> یکی
+    .replace(/^-+|-+$/g, "") // dash اضافه از ابتدا/انتها
     .toLowerCase();
 
   return cleaned || "heading";
@@ -189,7 +188,7 @@ function addIdsToHeadings(html: string): string {
       const id = getUniqueId(baseId);
 
       return `<${tag}${attrs} id="${id}">${content}</${tag}>`;
-    }
+    },
   );
 }
 

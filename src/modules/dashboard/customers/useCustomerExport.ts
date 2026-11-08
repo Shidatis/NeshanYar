@@ -4,6 +4,7 @@ import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 import { SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
 import { saveBlob } from "st/hooks/useDownloadFile";
+import { getTodayYmd } from "st/utils/utils";
 
 export type CustomerExportAudience =
   | "all"
@@ -67,7 +68,7 @@ export function useExportCustomers({
     responseType: "blob",
     hasSuccessToast: false,
     onSuccess: (blob, { format }) => {
-      const date = new Date().toLocaleDateString("en-CA");
+      const date = getTodayYmd();
       saveBlob(blob, `${EXPORT_FILE_NAME}-${date}.${format}`);
       onSuccess?.();
     },

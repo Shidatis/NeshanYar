@@ -1,6 +1,6 @@
 "use client";
 
-import { IconAdd, IconClose } from "icons";
+import { IconAdd, IconClose, IconPen } from "icons";
 import {
   createContext,
   useContext,
@@ -49,6 +49,8 @@ export type PerformaInvoiceItem = {
 };
 
 type ItemsForm = { items: PerformaInvoiceItem[] };
+
+const PRODUCT_TYPE_PRODUCT: ComboOption = { id: "product", label: "محصول" };
 
 const PRODUCT_TYPES: ComboOption[] = [
   { id: "supplies", label: "ملزومات" },
@@ -119,6 +121,8 @@ const useRowFields = (index: number) => {
   const count = row?.count ?? 0;
   const unitPrice = row?.unitPrice ?? 0;
   const typeId = row?.productType?.id;
+  const isPricedProduct =
+    typeId === PRODUCT_TYPE_PRODUCT.id || Boolean(row?.priceCalculationId);
   const catalog =
     typeId === "supplies"
       ? GetApi.supplies
@@ -126,6 +130,9 @@ const useRowFields = (index: number) => {
         ? GetApi.services
         : null;
   const minQuantity = minQuantityOf(row?.product);
+  const productTypeItems = isPricedProduct
+    ? [...PRODUCT_TYPES, PRODUCT_TYPE_PRODUCT]
+    : PRODUCT_TYPES;
 
   const field = (id: string): ReactNode => {
     switch (id) {
@@ -136,7 +143,7 @@ const useRowFields = (index: number) => {
             name={`items.${index}.productType`}
             render={({ field: f }) => (
               <Combobox
-                items={PRODUCT_TYPES}
+                items={productTypeItems}
                 value={f.value}
                 onChange={(value) => {
                   f.onChange(value);
@@ -148,6 +155,7 @@ const useRowFields = (index: number) => {
                 aria-label="نوع محصول"
                 hasClear={false}
                 size="sm"
+                isDisabled={isPricedProduct}
               />
             )}
           />
@@ -160,6 +168,7 @@ const useRowFields = (index: number) => {
             render={({ field: f }) => {
               const combobox = (
                 <Combobox
+                  items={isPricedProduct && f.value ? [f.value] : undefined}
                   value={f.value}
                   onChange={(value) => {
                     f.onChange(value);
@@ -174,12 +183,12 @@ const useRowFields = (index: number) => {
                   aria-label="نام محصول"
                   hasClear={false}
                   size="sm"
-                  isDisabled={!typeId}
-                  canSearch
+                  isDisabled={!typeId || isPricedProduct}
+                  canSearch={!isPricedProduct}
                 />
               );
 
-              if (!catalog) return combobox;
+              if (!catalog || isPricedProduct) return combobox;
 
               return (
                 <ComboboxData
@@ -227,17 +236,33 @@ const useRowFields = (index: number) => {
         );
       case "actions":
         return (
-          <Button
-            color="error"
-            variant="outlined"
-            size="sm"
-            className="border-border-errorSubtle size-8"
-            iconOnly
-            aria-label="حذف ردیف"
-            onPress={() => remove(index)}
-          >
-            <IconClose />
-          </Button>
+          <div className="gap-8x flex items-center">
+            {typeId === PRODUCT_TYPE_PRODUCT.id && (
+              // TODO: navigate to price calculation once its params are wired; intentionally no action yet.
+              <Button
+                type="button"
+                color="ghost"
+                variant="outlined"
+                size="sm"
+                className="size-8"
+                iconOnly
+                aria-label="ویرایش"
+              >
+                <IconPen color="" />
+              </Button>
+            )}
+            <Button
+              color="error"
+              variant="outlined"
+              size="sm"
+              className="border-border-errorSubtle size-8"
+              iconOnly
+              aria-label="حذف ردیف"
+              onPress={() => remove(index)}
+            >
+              <IconClose />
+            </Button>
+          </div>
         );
       default:
         return null;
@@ -253,7 +278,7 @@ const columns: ShellColumn<PerformaInvoiceItem>[] = [
   { id: "count", title: "تعداد", headerClassName: "w-[18%]" },
   { id: "unitPrice", title: "مبلغ واحد", headerClassName: "w-[18%]" },
   { id: "total", title: "مجموع مبلغ" },
-  { id: "actions", title: "", headerClassName: "w-[60px]" },
+  { id: "actions", title: "", headerClassName: "w-[100px]" },
 ].map((col) => ({
   ...col,
   headerClassName: cn("text-start", col.headerClassName),

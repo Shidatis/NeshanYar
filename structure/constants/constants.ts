@@ -8,8 +8,8 @@ export const SortItemBaseValue = {
   desc: "کم به زیاد",
 };
 
+/** نام ماه‌های شمسی — ۰-پایه: index ۰ = فروردین. */
 export const persianMonths = [
-  "",
   "فروردین",
   "اردیبهشت",
   "خرداد",

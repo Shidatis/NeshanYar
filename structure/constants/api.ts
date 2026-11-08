@@ -9,6 +9,7 @@ export const SendApi = {
   verifyPasswordOtp: "/auth/password/forgot/verify",
   resetForgetPassword: "/auth/password/forgot/reset",
   logout: "/auth/logout",
+  editProfile: "/auth/me",
 
   // Dashboard
   createCustomer: "/customers",
@@ -208,6 +209,10 @@ export const GetApi = {
     url: (id: string) => `/proformas/${id}`,
     key: (id: string) => ["/proformas", id] as const,
   },
+  publicProforma: {
+    url: (token: string) => `/proformas/public/${encodeURIComponent(token)}`,
+    key: (token: string) => ["/proformas/public", token] as const,
+  },
   supplies: {
     url: "/supplies",
     key: ["/supplies"],
@@ -241,6 +246,10 @@ export const GetApi = {
     url: "/dashboard",
     key: ["/dashboard"],
   },
+  actions: {
+    url: "/actions",
+    key: ["/actions"],
+  },
   checklist: {
     url: (module: string) => `/checklists/${module}`,
     key: (module: string) => ["/checklists", module] as const,
@@ -271,7 +280,7 @@ export const GetApi = {
     key: ["/crystal-cost/options"],
   },
   //paint
-  paintColorOptions:{
+  paintColorOptions: {
     url: "/paint-cost/options",
     key: ["/paint-cost/options"],
   },

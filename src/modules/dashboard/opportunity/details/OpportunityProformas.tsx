@@ -82,7 +82,7 @@ const OpportunityProformas = ({ opportunity }: Props) => {
       <div className="gap-16x flex flex-col">
         <ListContent<ProformaListItem> dataKey="data.items">
           {(items) => (
-            <div className="grid gap-16x grid-cols-1  lg:grid-cols-2 xl:grid-cols-3">
+            <div className="gap-16x grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
               {items.map((item) => (
                 <ReceiptChooseBox
                   key={item.id}

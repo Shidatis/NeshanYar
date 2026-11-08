@@ -886,10 +886,8 @@ html {
   .hero-sweep-in,
   .hero-descend-in,
   .hero-unfold,
-  .truck-bounce,
-  .truck-road::before,
-  .truck-road::after,
-  .truck-lamp,
+  .step-loader::before,
+  .step-loader::after,
   .hero-fade,
   ::view-transition-group(.toast),
   ::view-transition-old(.toast),
@@ -1877,63 +1875,75 @@ h3 {
     animation-delay: calc(var(--reveal-delay, 0ms) + 300ms);
   }
 }
-/* TruckLoader (st/components/TruckLoader): body bounce, road dashes + lamp post moving left */
-@keyframes truck-motion {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(3px);
-  }
+/* TruckLoader (st/components/TruckLoader): ball bouncing up steps (Uiverse.io by alexruix) */
+.step-loader {
+  position: relative;
+  width: 120px;
+  height: 90px;
+  margin: 0 auto;
 }
 
-@keyframes truck-road {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(-350px);
-  }
-}
-
-.truck-bounce {
-  animation: truck-motion 1s linear infinite;
-}
-
-.truck-road {
-  background-color: var(--color-font-default);
-}
-
-/* Dashes: same colour as the road; left border = page background to cut the gap */
-.truck-road::before,
-.truck-road::after {
+.step-loader::before {
   content: "";
   position: absolute;
-  height: 100%;
-  background-color: var(--color-font-default);
-  border-radius: 3px;
-  border-left-style: solid;
-  border-left-color: var(--color-surface-defaultWhite);
-  animation: truck-road 1.4s linear infinite;
+  bottom: 30px;
+  left: 50px;
+  height: 30px;
+  width: 30px;
+  border-radius: 50%;
+  background: var(--color-border-brand);
+  animation: step-loader-bounce 0.5s ease-in-out infinite alternate;
 }
 
-.truck-road::before {
-  width: 20px;
-  right: -50%;
-  border-left-width: 10px;
+.step-loader::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 7px;
+  width: 45px;
+  border-radius: 4px;
+  box-shadow:
+    0 5px 0 var(--color-border-strong),
+    -35px 50px 0 var(--color-border-strong),
+    -70px 95px 0 var(--color-border-strong);
+  animation: step-loader-step 1s ease-in-out infinite;
 }
 
-.truck-road::after {
-  width: 10px;
-  right: -65%;
-  border-left-width: 4px;
+@keyframes step-loader-bounce {
+  0% {
+    transform: scale(1, 0.7);
+  }
+
+  40% {
+    transform: scale(0.8, 1.2);
+  }
+
+  60% {
+    transform: scale(1, 1);
+  }
+
+  100% {
+    bottom: 140px;
+  }
 }
 
-.truck-lamp {
-  animation: truck-road 1.4s linear infinite;
+@keyframes step-loader-step {
+  0% {
+    box-shadow:
+      0 10px 0 rgba(0, 0, 0, 0),
+      0 10px 0 var(--color-border-strong),
+      -35px 50px 0 var(--color-border-strong),
+      -70px 90px 0 var(--color-border-strong);
+  }
+
+  100% {
+    box-shadow:
+      0 10px 0 var(--color-border-strong),
+      -35px 50px 0 var(--color-border-strong),
+      -70px 90px 0 var(--color-border-strong),
+      -70px 90px 0 rgba(0, 0, 0, 0);
+  }
 }
 
 @utility bg-surface-brand-gradient {

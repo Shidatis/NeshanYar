@@ -1,12 +1,4 @@
-"use client";
-import { IconMagnifer } from "icons";
-import { useState } from "react";
-import Button from "st/components/Button";
-import TextInput from "st/components/Form/TextInput";
-
 const FaqHero = () => {
-  const [value, setValue] = useState("");
-
   return (
     <section className="py-64x bg-[linear-gradient(135deg,var(--color-primary-100)_0%,var(--color-white)_30%,var(--color-white)_70%,var(--color-primary-100)_100%)]">
       <div className="home-section-x gap-32x flex flex-col items-center">
@@ -28,16 +20,6 @@ const FaqHero = () => {
             ارتباط باشی.
           </p>
         </div>
-        <TextInput
-          value={value}
-          onChange={setValue}
-          placeholder="سؤالت رو اینجا بنویس ..."
-          Right={<IconMagnifer className="text-font-neutral" />}
-          Left={<Button size="sm" shape="rounded">جستجو</Button>}
-          size="sm"
-          className="max-w-md "
-          groupClassName="rounded-full"
-        />
       </div>
     </section>
   );

@@ -54,7 +54,7 @@ const Sidebar = ({
             )}
           >
             <h6 className="heading-b6 text-font-default truncate">
-              عنوان برند
+              تابلویار
             </h6>
             <p className="body-xs text-font-default! truncate">
               مسیر روشن کسب و کار شما

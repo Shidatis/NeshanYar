@@ -3,9 +3,10 @@
 import { IconHamburgerMenu } from "icons";
 import { useState } from "react";
 import Button from "st/components/Button";
+import type { NavItemConfig } from "st/constants/Sidebar";
 import MobileNavDrawer from "./MobileNavDrawer";
 
-const HamburgerMenu = () => {
+const HamburgerMenu = ({ items }: { items?: NavItemConfig[] }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -18,7 +19,7 @@ const HamburgerMenu = () => {
         aria-label="باز کردن منو"
         onPress={() => setIsOpen(true)}
       />
-      <MobileNavDrawer isOpen={isOpen} onOpenChange={setIsOpen} />
+      <MobileNavDrawer isOpen={isOpen} onOpenChange={setIsOpen} items={items} />
     </>
   );
 };
