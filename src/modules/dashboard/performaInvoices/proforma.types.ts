@@ -46,6 +46,8 @@ export type ProformaDetailItem = {
   priceCalculationId?: string | null;
   supplyId?: string | null;
   serviceId?: string | null;
+  calculationInput?: unknown;
+  calculationSnapshot?: unknown;
 };
 
 export type ProformaDetail = {

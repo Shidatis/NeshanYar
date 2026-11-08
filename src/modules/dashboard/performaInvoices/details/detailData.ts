@@ -1,3 +1,4 @@
+import { readProformaItemPricing } from "@/modules/dashboard/pricing/form/result/toPricingResultView";
 import type { ProformaDetail, ProformaStatus } from "../proforma.types";
 
 export type PerformaInvoiceItemRow = {
@@ -7,6 +8,10 @@ export type PerformaInvoiceItemRow = {
   quantity: number;
   unitPrice: number;
   totalPrice: number;
+  kind?: string;
+  priceCalculationId?: string;
+  calculationInput?: unknown;
+  calculationSnapshot?: unknown;
 };
 
 export type PerformaInvoiceDetailData = {
@@ -67,6 +72,8 @@ export const toDetailData = (d: ProformaDetail): PerformaInvoiceDetailData => ({
     quantity: item.quantity,
     unitPrice: item.unitPriceToman,
     totalPrice: item.lineTotalToman,
+    kind: item.kind,
+    ...readProformaItemPricing(item),
   })),
   itemsSubtotal: d.subtotalToman,
   discount: d.discountToman,

@@ -1,9 +1,22 @@
 "use client";
 
 import PhoneLink from "@/components/PhoneLink";
-import { IconAdd, IconArrowLeft, IconPlain, IconTarget, IconUser } from "icons";
+import PricingResultModal from "@/modules/dashboard/pricing/form/result/PricingResultModal";
+import {
+  canShowProductPricing,
+  toPricingResultView,
+  type PricingResultView,
+} from "@/modules/dashboard/pricing/form/result/toPricingResultView";
+import {
+  IconAdd,
+  IconArrowLeft,
+  IconEye,
+  IconPlain,
+  IconTarget,
+  IconUser,
+} from "icons";
 import { useParams, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import ProformaStatusBadge from "../ProformaStatusBadge";
 import Button from "st/components/Button";
 import {
@@ -21,6 +34,7 @@ import {
   type ProformaDetailResponse,
 } from "../proforma.types";
 import { toDetailData, type PerformaInvoiceItemRow } from "./detailData";
+import { isProformaProductItem } from "./productItem";
 
 const formHref =
   typeof AllTab.performaInvoicesForm.link === "string"
@@ -69,7 +83,11 @@ const InfoCard = ({
 
 const PerformaItemMobileCard = ({
   item,
-}: MobileComponentType<PerformaInvoiceItemRow>) => (
+  itemActions,
+}: MobileComponentType<
+  PerformaInvoiceItemRow,
+  { onViewPricing: (row: PerformaInvoiceItemRow) => void }
+>) => (
   <div className="border-border-subtle rounded-16r overflow-hidden border">
     <div className="bg-surface-brandSubtle p-16x gap-2x flex flex-col">
       <span className="body-base text-font-brand">{item.description}</span>
@@ -104,6 +122,23 @@ const PerformaItemMobileCard = ({
           {toman(item.totalPrice)}
         </span>
       </div>
+
+      {isProformaProductItem(item.kind) ? (
+        <div className="flex justify-end">
+          <Button
+            color="ghost"
+            variant="outlined"
+            size="sm"
+            className="size-8"
+            iconOnly
+            aria-label="مشاهده جزئیات قیمت"
+            isDisabled={!canShowProductPricing(item)}
+            onPress={() => itemActions?.onViewPricing(item)}
+          >
+            <IconEye width={16} height={16} />
+          </Button>
+        </div>
+      ) : null}
     </div>
   </div>
 );
@@ -111,6 +146,19 @@ const PerformaItemMobileCard = ({
 const PerformaInvoiceDetail = () => {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+
+  const [pricingResult, setPricingResult] = useState<PricingResultView | null>(
+    null,
+  );
+  const [pricingOpen, setPricingOpen] = useState(false);
+
+  const viewProductPricing = (row: PerformaInvoiceItemRow) => {
+    if (!isProformaProductItem(row.kind)) return;
+    const view = toPricingResultView(row);
+    if (!view) return;
+    setPricingResult(view);
+    setPricingOpen(true);
+  };
 
   const { data, isLoading, isError } = useApiQuery<ProformaDetailResponse>({
     url: id ? GetApi.proforma.url(id) : "",
@@ -201,6 +249,28 @@ const PerformaInvoiceDetail = () => {
       render: ({ value }) => (
         <span className="text-font-brand">{toman(Number(value ?? 0))}</span>
       ),
+    },
+    {
+      field: "viewPricing",
+      title: "",
+      width: 64,
+      render: ({ rowData }) =>
+        isProformaProductItem(rowData.kind) ? (
+          <div className="flex w-full justify-end">
+            <Button
+              color="ghost"
+              variant="outlined"
+              size="sm"
+              className="size-8"
+              iconOnly
+              aria-label="مشاهده جزئیات قیمت"
+              isDisabled={!canShowProductPricing(rowData)}
+              onPress={() => viewProductPricing(rowData)}
+            >
+              <IconEye width={16} height={16} />
+            </Button>
+          </div>
+        ) : null,
     },
   ];
 
@@ -401,6 +471,7 @@ const PerformaInvoiceDetail = () => {
         selectionMode="none"
         variant="primary"
         MobileComponent={PerformaItemMobileCard}
+        mobileActions={{ onViewPricing: viewProductPricing }}
         className="min-w-0"
         emptyState={{
           title: "هنوز قلمی ثبت نشده",
@@ -483,6 +554,12 @@ const PerformaInvoiceDetail = () => {
           {itemsSection}
         </section>
       </div>
+
+      <PricingResultModal
+        isOpen={pricingOpen}
+        onClose={() => setPricingOpen(false)}
+        result={pricingResult}
+      />
     </div>
   );
 };
