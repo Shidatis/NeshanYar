@@ -566,7 +566,7 @@ html {
 
 @keyframes hero-rise {
   from {
-    opacity: 0;
+    opacity: 0.1;
     transform: translateY(10px) scale(0.98);
   }
 
