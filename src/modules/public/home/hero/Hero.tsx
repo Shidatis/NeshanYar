@@ -1,23 +1,14 @@
-"use client";
-
+import type { ReactNode } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { IconArrowLeft, IconBell, IconUser } from "icons";
-import Button from "st/components/Button";
+import { IconBell, IconUser } from "icons";
 import HeroClock from "./HeroClock";
+import HeroActions from "./HeroAction";
+import AvatarImage from "./AvatarImage";
 
 const AVATARS = [
   "/images/public/home/hero/avatar-1.webp",
   "/images/public/home/hero/avatar-2.webp",
 ] as const;
-
-function markPending(img: HTMLImageElement | null) {
-  if (img && !img.complete) img.dataset.pending = "";
-}
-
-function revealImage(event: React.SyntheticEvent<HTMLImageElement>) {
-  delete event.currentTarget.dataset.pending;
-}
 
 function FloatingCard({
   title,
@@ -29,7 +20,7 @@ function FloatingCard({
   title: string;
   primary: string;
   secondary: string;
-  icon: React.ReactNode;
+  icon: ReactNode;
   className?: string;
 }) {
   return (
@@ -54,62 +45,49 @@ function FloatingCard({
 
 function HeroVisual() {
   return (
-    <>
-      <div className="grid size-full">
-        <div
-          aria-hidden
-          className="pointer-events-none relative [grid-area:1/1]"
-        >
-          <div className="hero-fade bg-surface-brandSubtle  absolute top-[70%] left-3/4 size-[379px] -translate-1/2 rounded-full [mask-image:radial-gradient(circle_at_center,transparent_148px,black_148px)]" />
-        </div>
-        <HeroClock />
-
-        <div
-          aria-hidden
-          className="pointer-events-none relative [grid-area:1/1]"
-        >
-          <div className="hero-rise hero-hover absolute top-[52%] left-[52%] aspect-[16/10] w-[78%] -translate-1/2 -rotate-15 [--hero-duration:900ms] hover:z-2 lg:w-[76%]">
-            <div className="hero-lift hero-tilt border-border-brandSubtle relative size-full overflow-hidden rounded-2xl border shadow-xl">
-              <Image
-                src="/images/public/home/hero/dashboard.webp"
-                alt=""
-                fill
-                preload
-                fetchPriority="high"
-                sizes="(min-width: 1024px) 40vw, (min-width: 640px) 400px, 80vw"
-                className="object-cover object-top"
-              />
-            </div>
-          </div>
-
-          <FloatingCard
-            className="hero-rise hero-hover absolute top-[23%] left-[72%] w-max -translate-1/2 scale-60 rotate-14 [--hero-delay:200ms] sm:left-[78%] sm:scale-65 lg:top-[25%] lg:left-[68%] lg:scale-85 xl:top-[22%] xl:left-[75%] xl:scale-100"
-            title="پیام جدید"
-            primary="مشتری جدید ثبت شد"
-            secondary="۱۰:۳۲"
-            icon={
-              <IconBell width={24} height={24} className="text-font-brand" />
-            }
-          />
-
-          <FloatingCard
-            className="hero-rise hero-hover absolute top-[82%] left-[27%] w-max -translate-1/2 scale-60 rotate-14 [--hero-delay:350ms] sm:left-[20%] sm:scale-65 lg:top-[76%] lg:left-[30%] lg:scale-85 xl:top-[79%] xl:left-[22%] xl:scale-100"
-            title="مشتری جدید"
-            primary="شرکت آریا"
-            secondary="۰۹۱۲۳۴۵۶۷۸۹"
-            icon={
-              <IconUser width={24} height={24} className="text-font-brand" />
-            }
-          />
-        </div>
+    <div className="grid size-full">
+      <div aria-hidden className="pointer-events-none relative [grid-area:1/1]">
+        <div className="hero-fade bg-surface-brandSubtle absolute top-[70%] left-3/4 size-[379px] -translate-1/2 rounded-full [mask-image:radial-gradient(circle_at_center,transparent_148px,black_148px)]" />
       </div>
-    </>
+
+      <HeroClock />
+
+      <div aria-hidden className="pointer-events-none relative [grid-area:1/1]">
+        <div className="hero-rise hero-hover absolute top-[52%] left-[52%] aspect-[16/10] w-[78%] -translate-1/2 -rotate-15 [--hero-duration:900ms] hover:z-2 lg:w-[76%]">
+          <div className="hero-lift hero-tilt border-border-brandSubtle relative size-full overflow-hidden rounded-2xl border shadow-xl">
+            <Image
+              src="/images/public/home/hero/dashboard.webp"
+              alt=""
+              fill
+              preload
+              fetchPriority="high"
+              sizes="(min-width: 1024px) 40vw, (min-width: 640px) 400px, 80vw"
+              className="object-cover object-top"
+            />
+          </div>
+        </div>
+
+        <FloatingCard
+          className="hero-rise hero-hover absolute top-[23%] left-[72%] w-max -translate-1/2 scale-60 rotate-14 [--hero-delay:200ms] sm:left-[78%] sm:scale-65 lg:top-[25%] lg:left-[68%] lg:scale-85 xl:top-[22%] xl:left-[75%] xl:scale-100"
+          title="پیام جدید"
+          primary="مشتری جدید ثبت شد"
+          secondary="۱۰:۳۲"
+          icon={<IconBell width={24} height={24} className="text-font-brand" />}
+        />
+
+        <FloatingCard
+          className="hero-rise hero-hover absolute top-[82%] left-[27%] w-max -translate-1/2 scale-60 rotate-14 [--hero-delay:350ms] sm:left-[20%] sm:scale-65 lg:top-[76%] lg:left-[30%] lg:scale-85 xl:top-[79%] xl:left-[22%] xl:scale-100"
+          title="مشتری جدید"
+          primary="شرکت آریا"
+          secondary="۰۹۱۲۳۴۵۶۷۸۹"
+          icon={<IconUser width={24} height={24} className="text-font-brand" />}
+        />
+      </div>
+    </div>
   );
 }
 
 function HeroCopy() {
-  const { push } = useRouter();
-
   return (
     <div className="home-section-x gap-32x py-32x sm:max-lg:py-16x flex flex-col items-start justify-center text-right xl:ps-[200px]">
       <span className="hero-wipe body-md text-font-inverse px-24x py-8x rounded-full">
@@ -144,27 +122,7 @@ function HeroCopy() {
         ببری.
       </p>
 
-      <div className="gap-8x flex w-full flex-col items-stretch sm:flex-row sm:items-center">
-        <Button
-          shape="rounded"
-          size="lg"
-          className="motion fast w-full ease-in-out hover:scale-106 sm:w-auto "
-          onPress={() => push("/sign-up")}
-        >
-          شروع استفاده از تابلویار
-        </Button>
-        <Button
-          variant="outlined"
-          color="ghost"
-          shape="rounded"
-          size="lg"
-          className="motion fast w-full ease-in-out hover:scale-106 sm:w-auto "
-          iconLeft={<IconArrowLeft />}
-          onPress={() => push("/features")}
-        >
-          مشاهده امکانات تابلویار
-        </Button>
-      </div>
+      <HeroActions />
 
       <div className="gap-8x flex w-full items-center">
         <div className="flex shrink-0 items-center">
@@ -176,15 +134,7 @@ function HeroCopy() {
                 index === 0 ? "-me-16x z-[2]" : "z-[1]",
               ].join(" ")}
             >
-              <Image
-                src={src}
-                alt=""
-                width={32}
-                height={32}
-                ref={markPending}
-                onLoad={revealImage}
-                className="size-full object-cover transition-opacity duration-300 data-pending:opacity-0 motion-reduce:transition-none"
-              />
+              <AvatarImage src={src} />
             </span>
           ))}
           <span className="body-xs text-font-default -ms-16x relative z-0 flex size-9 items-center justify-center rounded-full bg-neutral-100 shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] hover:z-10 hover:scale-125 motion-reduce:transition-none motion-reduce:hover:scale-100">
@@ -199,7 +149,7 @@ function HeroCopy() {
   );
 }
 
-const Hero = () => {
+export default function Hero() {
   return (
     <section className="home-screen from-surface-defaultWhite via-primary-50 to-surface-defaultWhite relative flex flex-col justify-center overflow-hidden bg-linear-to-b via-50% sm:max-lg:min-h-0">
       <div className="lg:gap-24x flex min-h-0 flex-1 flex-col-reverse lg:flex-row lg:items-center">
@@ -212,6 +162,4 @@ const Hero = () => {
       </div>
     </section>
   );
-};
-
-export default Hero;
+}
