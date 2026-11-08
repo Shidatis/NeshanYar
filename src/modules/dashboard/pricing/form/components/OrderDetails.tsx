@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import Button from "st/components/Button";
@@ -14,6 +15,7 @@ import SmdSummary from "../modules/smd/SmdSummary";
 import CrystalSummary from "../modules/crystal/CrystalSummary";
 import MetalBaseSummary from "../modules/metalBase/MetalBaseSummary";
 import PaintSummary from "../modules/paint/PaintSummary";
+import { cn } from "st/utils/utils";
 
 type Props = {
   config: PricingConfigData | null;
@@ -40,6 +42,26 @@ const OrderDetails = ({ config, isPending, onClearForm }: Props) => {
       : layerMode === "Single"
         ? "تک‌لایه"
         : "انتخاب نشده";
+
+  // تشخیص اینکه نوار دکمه‌ها در حالت sticky است یا نه
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const [isStuck, setIsStuck] = useState(false);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // sentinel پایین‌تر از ویوپورت است => نوار دکمه‌ها چسبیده است
+        setIsStuck(!entry.isIntersecting && entry.boundingClientRect.top > 0);
+      },
+      { threshold: 0 },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div className="gap-8x rounded-12r p-24x bg-surface-default sticky top-0 flex h-fit flex-col">
@@ -75,9 +97,15 @@ const OrderDetails = ({ config, isPending, onClearForm }: Props) => {
       <CrystalSummary />
       <PaintSummary />
       <MetalBaseSummary />
+
       {/* دکمه‌ها */}
-      <div className="bg-surface-defaultWhite -mx-24x -mb-24x rounded-b-12r sticky bottom-0">
-        <div className="gap-16x p-16x px-24x border-border-subtle flex flex-col border-t border-dashed md:flex-row-reverse md:items-center">
+      <div
+        className={cn(
+          "-mx-24x -mb-24x px-24x pb-24x sticky bottom-0 transition-colors",
+          isStuck && "bg-surface-defaultWhite rounded-b-12r",
+        )}
+      >
+        <div className="gap-16x p-16x border-border-subtle flex flex-col border-t border-dashed md:flex-row-reverse md:items-center">
           <Button type="submit" className="md:w-full" isPending={isPending}>
             افزودن به پیش‌فاکتور
           </Button>
@@ -93,6 +121,9 @@ const OrderDetails = ({ config, isPending, onClearForm }: Props) => {
           </Button>
         </div>
       </div>
+
+      {/* sentinel: دقیقاً بعد از نوار دکمه‌ها */}
+      <div ref={sentinelRef} aria-hidden className="h-px" />
     </div>
   );
 };

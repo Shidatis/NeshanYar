@@ -1,0 +1,155 @@
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+
+import { GetApi, SendApi } from "st/constants/api";
+import { useApiMutation } from "st/hooks/useApi";
+import { useToast } from "st/hooks/useToast";
+
+import { buildPricingPayload } from "./Pricing.payload";
+import type { PricingConfigData, PricingFormValues } from "./PricingForm.types";
+import {
+  resolvePricingSubmitMode,
+  runPricingSubmit,
+  type PricingCalculationPayload,
+  type ProformaItemUpdateBody,
+} from "./PricingSubmit";
+import type { PricingResultResponse } from "./result/PricingResult.types";
+
+type PricingSource = "project" | "opportunity" | "performa";
+
+function getRedirectRoute(source: PricingSource, id: string): string {
+  switch (source) {
+    case "project":
+      return `/dashboard/projects/${id}`; // adjust to your actual route
+    case "opportunity":
+      return `/dashboard/opportunity/${id}?tab=proformas`;
+    case "performa":
+      return `/dashboard/performa-invoices/form?id=${id}`;
+    default: {
+      const _exhaustive: never = source;
+      throw new Error(`Unhandled redirect source: ${_exhaustive}`);
+    }
+  }
+}
+
+/**
+ * ارسال فرم: محاسبه قیمت و در صورت وجود itemId، PATCH آیتم پیش‌فاکتور
+ * با شناسه محاسبه جدید. redirect فقط پس از موفقیت کل جریان.
+ */
+export const usePricingSubmit = ({
+  source,
+  proformaId,
+  itemId,
+  currentConfig,
+}: {
+  source?: PricingSource;
+  proformaId?: string | null;
+  itemId?: string | null;
+  currentConfig: PricingConfigData | null;
+}) => {
+  const router = useRouter();
+  const { showToast } = useToast();
+
+  const redirectRoute: string = source
+    ? getRedirectRoute(source, proformaId)
+    : "/dashboard/pricing";
+
+  // فقط محاسبه؛ redirect پس از پایان کل جریان انجام می‌شود
+  const calculateMutation = useApiMutation<
+    PricingResultResponse,
+    PricingCalculationPayload
+  >({
+    url: SendApi.calculatePrice,
+    successMessage: "قیمت محاسبه شد",
+    successVariant: "info",
+    method: "POST",
+    invalidateQueries: [GetApi.proformas.key, GetApi.proforma.key(proformaId)],
+  });
+
+  // ویرایش آیتم موجود پیش‌فاکتور: PATCH /proformas/{id}/items/{itemId}
+  const updateItemMutation = useApiMutation<unknown, ProformaItemUpdateBody>({
+    url: "",
+    method: "PATCH",
+    successMessage: "آیتم پیش‌فاکتور به‌روزرسانی شد",
+    invalidateQueries: [GetApi.proformas.key, GetApi.proforma.key(proformaId)],
+  });
+
+  // جلوگیری از ارسال دوباره تا پایان هر دو مرحله یا خطا
+  const submittingRef = useRef(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const isPending =
+    isSubmitting || calculateMutation.isPending || updateItemMutation.isPending;
+
+  const onSubmit = async (values: PricingFormValues) => {
+    if (submittingRef.current) return;
+
+    if (!currentConfig) {
+      console.error("تنظیمات قیمت‌گذاری دریافت نشده است.");
+      return;
+    }
+
+    const mode = resolvePricingSubmitMode({ source, proformaId, itemId });
+
+    if (mode.kind === "invalid") {
+      showToast({ type: "error", content: mode.reason, duration: 3000 });
+      return;
+    }
+
+    let payload: PricingCalculationPayload;
+
+    try {
+      // payload و saveTarget در هر دو حالت بدون تغییر
+      payload = buildPricingPayload(values, currentConfig, {
+        source,
+        id: proformaId,
+      });
+    } catch (error) {
+      showToast({
+        type: "error",
+        content: (error as Error).message,
+        duration: 3000,
+      });
+      return;
+    }
+
+    submittingRef.current = true;
+    setIsSubmitting(true);
+
+    try {
+      await runPricingSubmit({
+        mode,
+        payload,
+        calculate: (body) =>
+          calculateMutation.mutateAsync({
+            url: SendApi.calculatePrice,
+            body,
+          }),
+        updateItem: (targetProformaId, targetItemId, body) =>
+          updateItemMutation.mutateAsync({
+            url: SendApi.updateProformasPriceCalculation(
+              targetProformaId,
+              targetItemId,
+            ),
+            body,
+          }),
+      });
+
+      router.push(redirectRoute);
+    } catch (error) {
+      // خطاهای API را useApiMutation نمایش داده است؛ مقادیر فرم حفظ می‌شود
+      if ((error as { kind?: string })?.kind === "missing-calculation-id") {
+        showToast({
+          type: "error",
+          content: (error as Error).message,
+          duration: 3000,
+        });
+      }
+
+      submittingRef.current = false;
+      setIsSubmitting(false);
+    }
+  };
+
+  return { onSubmit, isPending };
+};
