@@ -1,13 +1,12 @@
-
 "use client";
 
-import { Button as AriaButton, GridListItem } from "react-aria-components";
+import { GridListItem } from "react-aria-components";
 
 import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 import { cn } from "st/utils/utils";
 import { getSketchElementMeta } from "../../utils/SketchElementMeta";
 import Button from "st/components/Button";
-import { IconEye, IconEyeClosed, IconHamburgerMenu } from "icons";
+import { IconEye, IconEyeClosed } from "icons";
 import { getLayerName } from "./layersModel";
 
 type Props = {
@@ -15,13 +14,7 @@ type Props = {
   onToggleVisibility: (id: string, visible: boolean) => void;
 };
 
-
-
-
-export default function SketchLayerItem({
-  item,
-  onToggleVisibility,
-}: Props) {
+export default function SketchLayerItem({ item, onToggleVisibility }: Props) {
   const { label, icon } = getSketchElementMeta(String(item.type), "layer");
 
   const name = getLayerName(item);
@@ -34,22 +27,20 @@ export default function SketchLayerItem({
       textValue={name}
       className={({ isSelected, isFocusVisible }) =>
         cn(
-          "flex w-full items-center justify-between gap-8x group transition-all duration-300",
-          "rounded-8r border p-8x",
+          "gap-8x group flex w-full items-center justify-between transition-all duration-300",
+          "rounded-8r p-8x border",
           "cursor-pointer outline-none",
           "border-border-subtle",
           "bg-surface-defaultWhite hover:bg-surface-default",
-          isSelected &&
-            "border-border-brand bg-surface-default",
-          isFocusVisible &&
-            "ring-2 ring-primary-500",
+          isSelected && "border-border-brand bg-surface-default",
+          isFocusVisible && "ring-primary-500 ring-2",
         )
       }
     >
-      {({ isSelected, allowsDragging }) => (
+      {({ isSelected }) => (
         <>
-          <div className="flex items-center gap-8x">
-            {allowsDragging && (
+          <div className="gap-8x flex items-center">
+            {/* {allowsDragging && (
               // React Aria drag handle (keyboard / screen reader).
               // Pointer drag works on the row; eye and row selection
               // stay independent.
@@ -60,10 +51,13 @@ export default function SketchLayerItem({
               >
                 <IconHamburgerMenu width={14} height={14} />
               </AriaButton>
-            )}
+            )} */}
             <span
               aria-hidden="true"
-              className={cn("flex shrink-0 items-center justify-center p-8x border border-border-subtle rounded-8r text-font-default! group-hover:bg-surface-defaultWhite",isSelected && "bg-surface-defaultWhite border-border-brand")}
+              className={cn(
+                "p-8x border-border-subtle rounded-8r text-font-default! group-hover:bg-surface-defaultWhite flex shrink-0 items-center justify-center border",
+                isSelected && "bg-surface-defaultWhite border-border-brand",
+              )}
             >
               {icon}
             </span>
@@ -72,7 +66,7 @@ export default function SketchLayerItem({
               <h6
                 className={cn(
                   "heading-6 text-font-default",
-                  isSelected && "text-font-brand"
+                  isSelected && "text-font-brand",
                 )}
               >
                 {name}
@@ -81,19 +75,23 @@ export default function SketchLayerItem({
               <p className="body-base text-font-neutral">
                 {label} - {isVisible ? "قابل مشاهده" : "مخفی"}
               </p>
-            </div>  
+            </div>
           </div>
-          
 
           <Button
             color="ghost"
-            className={cn("w-8 h-8 group-hover:bg-surface-subtle transition-all duration-300", isSelected && "bg-surface-subtle")}
-            icon={isVisible ? <IconEyeClosed color="" width={18} height={18} /> : <IconEye width={18} height={18} />}
-            aria-label={
-              isVisible
-                ? `مخفی کردن ${name}`
-                : `نمایش ${name}`
+            className={cn(
+              "group-hover:bg-surface-subtle h-8 w-8 transition-all duration-300",
+              isSelected && "bg-surface-subtle",
+            )}
+            icon={
+              isVisible ? (
+                <IconEyeClosed color="" width={18} height={18} />
+              ) : (
+                <IconEye width={18} height={18} />
+              )
             }
+            aria-label={isVisible ? `مخفی کردن ${name}` : `نمایش ${name}`}
             // RAC Button inside a GridListItem: press does not
             // trigger row selection; reachable by keyboard (arrow
             // into the row's controls, Enter/Space).

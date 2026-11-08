@@ -683,7 +683,7 @@ const SketchWorkspace = ({
       className="flex h-full min-h-0 min-w-0 flex-1 overflow-hidden"
     >
       {/* پنل تنظیمات - سمت راست */}
-      <SketchColorPalette colors={COLORS} />
+      <SketchColorPalette session={session} colors={COLORS} />
       <SketchSettings session={session} /> {/* </aside> */}
       {/* محیط طراحی - وسط */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">

@@ -24,6 +24,7 @@ import type { ResizePointerModifiers } from "@/modules/dashboard/sketch/applicat
 import type { ResizeHandle } from "@/modules/dashboard/sketch/application/interactions/resize/resizeHandle";
 import { hitTestDocument } from "@/modules/dashboard/sketch/domain/hitTesting/hitTestDocument";
 import type { SelectionTransformMode } from "@/modules/dashboard/sketch/application/interactions/rotation/selectionTransformMode";
+import CanvasFooter from "../../canvasBottom/CanvasFooter";
 
 interface SketchCanvasProps {
   document: SketchDocument;
@@ -433,14 +434,14 @@ const SketchCanvas = ({
   }, [activeToolId, onDrawCancel]);
 
   return (
-    <div className="flex h-full w-full items-center justify-center overflow-hidden">
+    <div className="flex h-full w-full flex-col items-center justify-center overflow-hidden">
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox={`0 0 ${width} ${height}`}
         width={width}
         height={height}
         data-active-tool={activeToolId}
-        className="max-h-full max-w-full bg-white"
+        className="bg-surface-default h-full w-full"
         onPointerDown={handlePointerDown}
         shapeRendering="geometricPrecision"
         style={{
@@ -657,6 +658,7 @@ const SketchCanvas = ({
           />
         )}
       </svg>
+      <CanvasFooter />
     </div>
   );
 };

@@ -31,6 +31,7 @@ export interface INumberFieldProps extends DefaultFieldProps {
 
   placeholder?: string;
   isDisabled?: boolean;
+  variant?: "default" | "rounded";
 }
 
 const formatValue = (value?: number | null) =>
@@ -57,6 +58,7 @@ const StepperInput: React.FC<INumberFieldProps> = ({
   step,
   allowDecimal = false,
   decimalScale = 2,
+  variant = "default",
 }) => {
   const ariaLabel =
     (!!label && label.toString()) || placeholder || "stepperInput";
@@ -185,6 +187,7 @@ const StepperInput: React.FC<INumberFieldProps> = ({
             color="ghost"
             size="sm"
             isDisabled={isDisabled}
+            shape={variant === "rounded" ? "rounded" : "default"}
           >
             <IconMinus width={16} height={16} />
           </Button>
@@ -196,6 +199,7 @@ const StepperInput: React.FC<INumberFieldProps> = ({
             color="ghost"
             size="sm"
             isDisabled={isDisabled}
+            shape={variant === "rounded" ? "rounded" : "default"}
           >
             <IconAdd width={16} height={16} />
           </Button>

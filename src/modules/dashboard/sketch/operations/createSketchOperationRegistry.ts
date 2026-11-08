@@ -16,6 +16,7 @@ import { setShapePropertyOperation } from "@/modules/dashboard/sketch/operations
 import { setItemVisibilityOperation } from "@/modules/dashboard/sketch/operations/set-item-visibility/definition";
 import { reorderItemsOperation } from "@/modules/dashboard/sketch/operations/reorder-items/definition";
 import { setItemNameOperation } from "@/modules/dashboard/sketch/operations/set-item-name/definition";
+import { setItemAppearanceOperation } from "@/modules/dashboard/sketch/operations/set-item-appearance/definition";
 export function createSketchOperationRegistry(): OperationRegistry {
   return createOperationRegistry([
     deleteSelectionOperation,
@@ -27,5 +28,6 @@ export function createSketchOperationRegistry(): OperationRegistry {
     setItemVisibilityOperation,
     reorderItemsOperation,
     setItemNameOperation,
+    setItemAppearanceOperation,
   ]);
 }

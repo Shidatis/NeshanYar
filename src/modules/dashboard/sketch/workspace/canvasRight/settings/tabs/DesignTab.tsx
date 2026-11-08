@@ -34,12 +34,13 @@ const DesignTab = ({ session, selectedItem, selectionCount = 0 }: Props) => {
         item={selectedItem}
       />
       {/* Mirror has no real handler yet: disabled. */}
-      <div className="border-border-subtle gap-8xx flex flex-row items-center border-y">
+      <div className="border-border-subtle gap-8x p-8x flex flex-row items-center border-y">
         <Button
           color="ghost"
           size="lg"
           iconLeft={<IconSortHorizontal width={24} height={24} />}
           isDisabled
+          className="w-full"
         >
           آینه افقی
         </Button>
@@ -48,11 +49,12 @@ const DesignTab = ({ session, selectedItem, selectionCount = 0 }: Props) => {
           size="lg"
           iconLeft={<IconSortVertical width={24} height={24} />}
           isDisabled
+          className="w-full"
         >
           آینه عمودی
         </Button>
       </div>
-      <SketchAppearanceSettings item={selectedItem} />
+      <SketchAppearanceSettings session={session} item={selectedItem} />
     </div>
   );
 };

@@ -140,6 +140,7 @@ const PricingForm = ({ source, id }: { source: string; id: string }) => {
     successMessage: "قیمت محاسبه شد",
     successVariant: "info",
     method: "POST",
+    invalidateQueries: [GetApi.proformas.key, GetApi.proforma.key(id)],
     onSuccess: (response) => {
       const pricingResult = (response as PricingResultResponse).data;
 

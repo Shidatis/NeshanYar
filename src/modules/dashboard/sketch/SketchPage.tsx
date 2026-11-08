@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import SketchToolbar from "@/modules/dashboard/sketch/SketchToolbar";
 import SketchWorkspace, {
   type SketchTransformPreview,
@@ -13,7 +13,6 @@ import {
   fromDocumentUnit,
   toDocumentUnit,
 } from "@/modules/dashboard/sketch/domain/documents";
-import { rectangleDefinition } from "@/modules/dashboard/sketch/items/rectangle/definition";
 import { useSyncExternalStore } from "react";
 import { createSketchOperationRegistry } from "@/modules/dashboard/sketch/operations/createSketchOperationRegistry";
 import {
@@ -27,6 +26,7 @@ import {
   editorDeltaToSvgDelta,
   normalizeEditorAngle,
 } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationAngle";
+import TextInput from "st/components/Form/TextInput";
 
 const initialDocument: SketchDocument = {
   id: "sketch-document-1",
@@ -37,17 +37,91 @@ const initialDocument: SketchDocument = {
     height: 600,
   },
   displayUnit: "mm",
-  items: [
-    rectangleDefinition.create({
-      id: "rectangle-A",
-      center: { x: 250, y: 300 },
-    }),
-    rectangleDefinition.create({
-      id: "rectangle-B",
-      center: { x: 550, y: 300 },
-    }),
-  ],
+  items: [],
   customFonts: [],
+};
+
+type PropertyInputProps = {
+  property: ShapeProperty;
+  value?: number;
+  unit: string;
+  disabled: boolean;
+  onCommit: (value: number) => void;
+};
+
+const PropertyInput = ({
+  property,
+  value,
+  unit,
+  disabled,
+  onCommit,
+}: PropertyInputProps) => {
+  const [draft, setDraft] = useState("");
+  const [editing, setEditing] = useState(false);
+  const cancelRef = useRef(false);
+
+  const displayedNumber =
+    value === undefined ? "" : String(Number(value.toFixed(3)));
+
+  const labels = {
+    width: "عرض",
+    height: "ارتفاع",
+    rotation: "زاویه چرخش",
+  };
+  const className = "w-fit max-w-[120px]";
+
+  return (
+    <div
+      onFocusCapture={() => {
+        cancelRef.current = false;
+        setDraft(displayedNumber);
+        setEditing(true);
+      }}
+      onBlurCapture={() => {
+        if (!cancelRef.current) {
+          const normalized = draft.trim().replace(",", ".");
+          const parsed = Number(normalized);
+
+          if (
+            normalized !== "" &&
+            Number.isFinite(parsed) &&
+            (property === "rotation" || parsed > 0) &&
+            parsed !== Number(displayedNumber)
+          ) {
+            onCommit(parsed);
+          }
+        }
+
+        cancelRef.current = false;
+        setEditing(false);
+      }}
+      onKeyDownCapture={(event) => {
+        if (event.key === "Escape") {
+          cancelRef.current = true;
+          (event.target as HTMLElement).blur();
+        }
+
+        if (event.key === "Enter") {
+          (event.target as HTMLElement).blur();
+        }
+      }}
+    >
+      <TextInput
+        name={property}
+        size="sm"
+        value={editing ? draft : displayedNumber}
+        onChange={(next) => setDraft(String(next ?? ""))}
+        placeholder={labels[property]}
+        isDisabled={disabled}
+        Left={<span className="text-font-neutral">{unit}</span>}
+        // Right={
+        //   <span className="text-font-neutral pl!">{labels[property]}</span>
+        // }
+        className={className}
+        hasDecimal
+      />
+    </div>
+  );
 };
 
 const SketchPage = () => {
@@ -232,15 +306,41 @@ const SketchPage = () => {
           onToolChange={(toolId) => {
             session.editorStore.getState().setActiveTool(toolId);
           }}
-          propertyValues={propertyValues}
-          displayUnit={document.displayUnit}
-          onPropertyCommit={handlePropertyCommit}
         />
       </div>
-      <p className="bg-surface-subtle border-border-default text-font-default py-8x px-16x caption-md border">
-        مقادیر نسبت به مرکز صفحه محاسبه می‌شوند. برای اندازه‌گیری تولیدی، ابعاد
-        نهایی را در خروجی بررسی کنید.
-      </p>
+      <div className="px-16x py-8x border-border-subtle bg-surface-subtle flex flex-row items-center justify-between  border">
+        <div className="gap-8x flex flex-row items-center">
+          <PropertyInput
+            key={`${propertyValues?.id ?? "none"}-rotation`}
+            property="rotation"
+            value={propertyValues?.rotation}
+            unit="°"
+            disabled={!propertyValues}
+            onCommit={(value) => handlePropertyCommit("rotation", value)}
+          />
+          <PropertyInput
+            key={`${propertyValues?.id ?? "none"}-height`}
+            property="height"
+            value={propertyValues?.height}
+            unit={document.displayUnit}
+            disabled={!propertyValues}
+            onCommit={(value) => handlePropertyCommit("height", value)}
+          />
+          <span className="text-font-neutral">x</span>
+          <PropertyInput
+            key={`${propertyValues?.id ?? "none"}-width`}
+            property="width"
+            value={propertyValues?.width}
+            unit={document.displayUnit}
+            disabled={!propertyValues}
+            onCommit={(value) => handlePropertyCommit("width", value)}
+          />
+        </div>
+        <p className=" text-font-default caption-md ">
+          مقادیر نسبت به مرکز صفحه محاسبه می‌شوند. برای اندازه‌گیری تولیدی،
+          ابعاد نهایی را در خروجی بررسی کنید.
+        </p>
+      </div>
       {/* محیط اصلی طراحی */}
       <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
         <SketchWorkspace

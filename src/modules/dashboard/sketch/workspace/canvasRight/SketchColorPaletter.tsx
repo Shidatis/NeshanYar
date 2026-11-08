@@ -1,65 +1,169 @@
 "use client";
 
+import { useSyncExternalStore, type MouseEvent } from "react";
 import { ColorSwatch } from "react-aria-components";
 import Button from "st/components/Button";
-import { useSketchStore } from "@/modules/dashboard/sketch/store/Sketch.store";
 import { cn } from "st/utils/utils";
+import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
+import {
+  sameColor,
+  validateAppearanceTargets,
+} from "@/modules/dashboard/sketch/operations/set-item-appearance/definition";
+import {
+  applyAppearance,
+  getSharedColor,
+  readFill,
+  readStrokeColor,
+  type AppearanceResult,
+} from "./appearanceModel";
 
 type Props = {
+  session: SketchSession;
   colors: string[];
 };
 
-export default function SketchColorPalette({ colors }: Props) {
-  const items = useSketchStore((state) => state.items);
+export const PALETTE_UNSUPPORTED_MESSAGE =
+  "رنگ فقط برای مستطیل، بیضی، چندضلعی و ستاره قابل تغییر است.";
 
-  const selectedIds = useSketchStore((state) => state.selectedIds);
+/** Palette action for one swatch; null color = "no color". */
+export function applyPaletteColor(
+  session: SketchSession,
+  color: string | null,
+  button: "left" | "right",
+): AppearanceResult {
+  const ids = session.editorStore.getState().selectedIds;
+  return applyAppearance(session, ids, {
+    target: button === "left" ? "fill" : "stroke-color",
+    value: color,
+  });
+}
 
-  const updateItem = useSketchStore((state) => state.updateItem);
+/**
+ * Event routing (react-aria usePress, installed source):
+ * onPress only starts for `button === 0`, so a right click never reaches
+ * onPress; it only fires `contextmenu`. On macOS, Ctrl+left-click is
+ * button 0 *and* opens the context menu, so it would hit both handlers:
+ * that press is ignored here and handled as a right click only.
+ */
+export function isContextMenuPress(
+  event: { ctrlKey: boolean },
+  platform: string = typeof navigator === "undefined" ? "" : navigator.platform,
+): boolean {
+  return event.ctrlKey && /^Mac/i.test(platform);
+}
 
-  const selectedItem =
-    selectedIds.length === 1
-      ? items.find((item) => item.id === selectedIds[0])
+const sameKey = (a: string | null | undefined, b: string | null) =>
+  typeof a === "string" && b !== null ? sameColor(a, b) : a === b;
+
+/**
+ * Color palette on the session (stage 38-R-4).
+ * Left click: fill. Right click: stroke color only.
+ * The first "no color" button removes fill (left) / stroke (right).
+ */
+export default function SketchColorPalette({ session, colors }: Props) {
+  const document = useSyncExternalStore(
+    session.documentStore.subscribe,
+    () => session.documentStore.getState().getDocument(),
+    () => session.documentStore.getState().getDocument(),
+  );
+
+  const selectedIds = useSyncExternalStore(
+    session.editorStore.subscribe,
+    () => session.editorStore.getState().selectedIds,
+    () => session.editorStore.getState().selectedIds,
+  );
+
+  const validity = validateAppearanceTargets(document.items, selectedIds);
+  const hasSelection = validity !== "empty";
+  // Mixed / unsupported selections are rejected by the operation;
+  // the reason stays visible while that selection is active.
+  const unsupported = validity === "unsupported";
+
+  const sharedFill =
+    validity === "ok"
+      ? getSharedColor(document.items, selectedIds, readFill)
+      : undefined;
+  const sharedStroke =
+    validity === "ok"
+      ? getSharedColor(document.items, selectedIds, readStrokeColor)
       : undefined;
 
-  const handleColorSelect = (color: string) => {
-    if (!selectedItem) return;
-
-    updateItem(selectedItem.id, (current) => ({
-      ...current,
-      fill: color,
-    }));
+  const run = (color: string | null, button: "left" | "right") => {
+    applyPaletteColor(session, color, button);
   };
 
-  return (
-    <div
-      aria-label="پالت رنگ داخلی"
-      className="flex h-full w-10 shrink-0 scrollbar-none flex-col gap-0 overflow-y-auto"
-    >
-      {colors.map((color, index) => {
-        const isSelected =
-          selectedItem?.fill?.toLowerCase() === color.toLowerCase();
+  const onContextMenu =
+    (color: string | null) => (event: MouseEvent<HTMLElement>) => {
+      event.preventDefault();
+      if (!hasSelection) return;
+      run(color, "right");
+    };
 
-        return (
-          <Button
-            key={`${color}-${index}`}
-            aria-label={`اعمال رنگ ${color}`}
-            isDisabled={!selectedItem}
-            onPress={() => handleColorSelect(color)}
-            className={cn(
-              `relative h-fit shrink-0 rounded-none border border-black  bg-transparent p-0!`,
-              "cursor-pointer outline-none",
-              "focus-visible:ring-primary-500 focus-visible:ring-2",
-              "disabled:cursor-not-allowed",
-              isSelected && "border-primary-500",
-            )}
-          >
-            <ColorSwatch
-              color={color}
-              className="h-8 w-10 shrink-0 p-0! opacity-100"
-            />
-          </Button>
-        );
-      })}
+  const swatches: (string | null)[] = [null, ...colors];
+
+  return (
+    <div className="relative flex h-full shrink-0">
+      <div
+        aria-label="پالت رنگ داخلی"
+        className="flex h-full w-10 shrink-0 scrollbar-none flex-col gap-0 overflow-y-auto"
+      >
+        {swatches.map((color, index) => {
+          const isFill = sharedFill !== "mixed" && sameKey(sharedFill, color);
+          const isStroke =
+            sharedStroke !== "mixed" && sameKey(sharedStroke, color);
+
+          return (
+            <div
+              key={`${color ?? "none"}-${index}`}
+              className="contents"
+              onContextMenu={onContextMenu(color)}
+            >
+              <Button
+                aria-label={
+                  color === null
+                    ? "حذف رنگ داخلی (کلیک راست: حذف حاشیه)"
+                    : `اعمال رنگ ${color}`
+                }
+                aria-pressed={isFill}
+                data-fill-marker={isFill ? "" : undefined}
+                data-stroke-marker={isStroke ? "" : undefined}
+                isDisabled={!hasSelection}
+                onPress={(event) => {
+                  if (isContextMenuPress(event)) return;
+                  run(color, "left");
+                }}
+                className={cn(
+                  `relative h-fit shrink-0 rounded-none border border-black  bg-transparent p-0!`,
+                  "cursor-pointer outline-none",
+                  "focus-visible:ring-primary-500 focus-visible:ring-2",
+                  "disabled:cursor-not-allowed",
+                  isFill && "border-primary-500",
+                  isStroke && "ring-primary-500 ring-2 ring-inset",
+                )}
+              >
+                {color === null ? (
+                  <span className="relative block h-8 w-10 shrink-0 overflow-hidden bg-white">
+                    <span className="absolute top-1/2 left-1/2 h-px w-12 -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-red-600" />
+                  </span>
+                ) : (
+                  <ColorSwatch
+                    color={color}
+                    className="h-8 w-10 shrink-0 p-0! opacity-100"
+                  />
+                )}
+              </Button>
+            </div>
+          );
+        })}
+      </div>
+      {hasSelection && unsupported && (
+        <p
+          role="status"
+          className="caption-sm absolute top-2 end-full z-10 me-2 w-48 rounded-8r bg-surface-inverse p-8x text-font-inverse"
+        >
+          {PALETTE_UNSUPPORTED_MESSAGE}
+        </p>
+      )}
     </div>
   );
 }

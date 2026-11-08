@@ -234,6 +234,32 @@ describe("SketchSettings (SketchSession)", () => {
     }
   });
 
+  it("appearance: fill / stroke color / width / join enabled only for shapes; the rest stay disabled", () => {
+    const fieldDisabled = (html: string, label: string) => {
+      const index = html.indexOf(`>${label}</label>`);
+      expect(index).toBeGreaterThan(-1);
+      const open = html.lastIndexOf('class="field-frame ', index);
+      return html.slice(open, html.indexOf('"', open + 7)).includes("opacity-55!");
+    };
+    const enabled = ["رنگ داخلی", "رنگ حاشیه", "ضخامت حاشیه (px)", "گوشه حاشیه"];
+
+    const session = createSession([textItem]);
+    session.editorStore.getState().selectItems(["T"], "replace");
+    let html = render(session);
+    for (const label of [...enabled, "موقعیت حاشیه"]) {
+      expect(fieldDisabled(html, label)).toBe(true);
+    }
+
+    session.editorStore.getState().selectItems(["A"], "replace");
+    html = render(session);
+    for (const label of enabled) expect(fieldDisabled(html, label)).toBe(false);
+    expect(fieldDisabled(html, "موقعیت حاشیه")).toBe(true);
+    for (const text of ["تبدیل حاشیه به شکل", "جوش دادن", "جدا کردن اجزا"]) {
+      const open = html.lastIndexOf("<button", html.indexOf(text));
+      expect(html.slice(open, html.indexOf(">", open))).toMatch(/disabled=""/);
+    }
+  });
+
   it("null stroke renders without crash", () => {
     const session = createSession([{ ...textItem, id: "N", stroke: null }]);
     session.editorStore.getState().selectItems(["N"], "replace");
