@@ -16,6 +16,8 @@ import {
   useFormContext,
   useWatch,
 } from "react-hook-form";
+import { useRouter, useSearchParams } from "next/navigation";
+import { AllTab } from "st/constants/tabular";
 import Button from "st/components/Button";
 import Combobox, {
   type ComboOption,
@@ -117,6 +119,17 @@ const LocalList = ({
 const useRowFields = (index: number) => {
   const { control, setValue, formState } = useFormContext<ItemsForm>();
   const row = useWatch({ control, name: `items.${index}` });
+  const router = useRouter();
+  const proformaId = useSearchParams().get("id") ?? "";
+  const pricingEditHref =
+    proformaId && row?.itemId && row?.priceCalculationId
+      ? `${AllTab.pricing.link}?${new URLSearchParams({
+          source: "performa",
+          id: proformaId,
+          ItemId: row.itemId,
+          priceCalculationId: row.priceCalculationId,
+        }).toString()}`
+      : "";
   const savedRow = row?.itemId
     ? formState.defaultValues?.items?.find((d) => d?.itemId === row.itemId)
     : undefined;
@@ -255,7 +268,6 @@ const useRowFields = (index: number) => {
         return (
           <div className="gap-8x flex items-center">
             {typeId === PRODUCT_TYPE_PRODUCT.id && (
-              // TODO: navigate to price calculation once its params are wired; intentionally no action yet.
               <Button
                 type="button"
                 color="ghost"
@@ -264,6 +276,8 @@ const useRowFields = (index: number) => {
                 className="size-8"
                 iconOnly
                 aria-label="ویرایش"
+                isDisabled={!pricingEditHref}
+                onPress={() => router.push(pricingEditHref)}
               >
                 <IconPen color="" />
               </Button>
