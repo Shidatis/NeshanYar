@@ -26,6 +26,7 @@ import {
   type ProformaDetail,
   type ProformaDetailResponse,
 } from "../proforma.types";
+import { readProformaItemPricing } from "@/modules/dashboard/pricing/form/result/toPricingResultView";
 import PerformaInvoiceItemsTable, {
   type PerformaInvoiceItem,
 } from "./PerformaInvoiceItemsTable";
@@ -35,9 +36,12 @@ import { useUserStore } from "st/store/user";
 import BackButton from "st/components/BackButton";
 import { AllTab } from "st/constants/tabular";
 
-const AddCustomerModal = dynamic(() => import("@/components/modals/AddCustomerModal"), {
-  ssr: false,
-});
+const AddCustomerModal = dynamic(
+  () => import("@/components/modals/AddCustomerModal"),
+  {
+    ssr: false,
+  },
+);
 
 const AddSaleChanceModal = dynamic(
   () => import("@/components/modals/AddSaleChanceModal"),
@@ -85,7 +89,9 @@ const toman = (value: number) => `${formatNumber(value)} تومان`;
 const percentOf = (value?: string) =>
   Math.min(100, Number(normalizeDigits(String(value ?? ""))) || 0);
 
-const toItemBody = (item: PerformaInvoiceItem): CreateProformaItemBody | null => {
+const toItemBody = (
+  item: PerformaInvoiceItem,
+): CreateProformaItemBody | null => {
   if (!item.product) return null;
   const base = {
     ...(item.itemId ? { id: item.itemId } : {}),
@@ -93,7 +99,11 @@ const toItemBody = (item: PerformaInvoiceItem): CreateProformaItemBody | null =>
     quantity: Number(item.count) || 1,
   };
   if (item.priceCalculationId)
-    return { ...base, kind: "product", priceCalculationId: item.priceCalculationId };
+    return {
+      ...base,
+      kind: "product",
+      priceCalculationId: item.priceCalculationId,
+    };
   if (item.productType?.id === "supplies" || item.supplyId)
     return {
       ...base,
@@ -158,16 +168,13 @@ const toFormValues = (d: ProformaDetail): PerformaInvoiceFormValues => ({
   ...(d.paymentTerm
     ? { paymentTerm: { id: d.paymentTerm.key, label: d.paymentTerm.label } }
     : {}),
-  ...(d.discountPercent != null
-    ? { discount: String(d.discountPercent) }
-    : {}),
-  ...(typeof d.description === "string"
-    ? { description: d.description }
-    : {}),
+  ...(d.discountPercent != null ? { discount: String(d.discountPercent) } : {}),
+  ...(typeof d.description === "string" ? { description: d.description } : {}),
   items: (d.items ?? []).map((item) => {
     const supplyId = item.supplyId ?? undefined;
     const serviceId = item.serviceId ?? undefined;
-    const isProduct = item.kind === "product" || Boolean(item.priceCalculationId);
+    const isProduct =
+      item.kind === "product" || Boolean(item.priceCalculationId);
     return {
       itemId: item.id,
       productType: isProduct
@@ -187,9 +194,9 @@ const toFormValues = (d: ProformaDetail): PerformaInvoiceFormValues => ({
       },
       count: item.quantity,
       unitPrice: item.unitPriceToman,
-      priceCalculationId: item.priceCalculationId ?? undefined,
       supplyId,
       serviceId,
+      ...readProformaItemPricing(item),
     };
   }),
 });
@@ -202,7 +209,10 @@ const DIRTY_FIELD_CLASS = "bg-surface-brandSubtle";
 
 const payloadKey = (values?: Partial<PerformaInvoiceFormValues>) =>
   JSON.stringify(
-    toCreateBody({ ...values, items: values?.items ?? [] } as PerformaInvoiceFormValues, ""),
+    toCreateBody(
+      { ...values, items: values?.items ?? [] } as PerformaInvoiceFormValues,
+      "",
+    ),
   );
 
 const textKey = (value?: string) => String(value ?? "").trim();
@@ -225,7 +235,9 @@ const prefillFromUrl = (params: URLSearchParams): PerformaInvoiceFormValues => {
   const opportunityId = params.get("opportunityId");
   return {
     ...(customerId
-      ? { customer: { id: customerId, label: params.get("customerName") ?? "" } }
+      ? {
+          customer: { id: customerId, label: params.get("customerName") ?? "" },
+        }
       : {}),
     ...(opportunityId
       ? {
@@ -296,7 +308,9 @@ const PerformaInvoiceForm = () => {
   const dirtyClass = (changed: boolean) =>
     isEdit && changed ? DIRTY_FIELD_CLASS : undefined;
 
-  const [pinnedFooterEl, setPinnedFooterEl] = useState<HTMLElement | null>(null);
+  const [pinnedFooterEl, setPinnedFooterEl] = useState<HTMLElement | null>(
+    null,
+  );
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPinnedFooterEl(document.getElementById(PINNED_FOOTER_ID));
@@ -352,7 +366,7 @@ const PerformaInvoiceForm = () => {
     }
   };
 
-const [isSavingForPricing, setIsSavingForPricing] = useState(false);
+  const [isSavingForPricing, setIsSavingForPricing] = useState(false);
 
   const goToPricing = async () => {
     if (isPending || isSavingForPricing) return;

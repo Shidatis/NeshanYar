@@ -1,6 +1,12 @@
 "use client";
 
-import { IconAdd, IconClose, IconPen } from "icons";
+import PricingResultModal from "@/modules/dashboard/pricing/form/result/PricingResultModal";
+import {
+  canShowProductPricing,
+  toPricingResultView,
+  type PricingResultView,
+} from "@/modules/dashboard/pricing/form/result/toPricingResultView";
+import { IconAdd, IconClose, IconEye, IconPen } from "icons";
 import {
   createContext,
   useContext,
@@ -48,6 +54,8 @@ export type PerformaInvoiceItem = {
   priceCalculationId?: string;
   supplyId?: string;
   serviceId?: string;
+  calculationInput?: unknown;
+  calculationSnapshot?: unknown;
 };
 
 type ItemsForm = { items: PerformaInvoiceItem[] };
@@ -72,6 +80,9 @@ const createItem = (): PerformaInvoiceItem => ({ count: 1 });
 const toman = (value: number) => `${formatNumber(value)} تومان`;
 
 const RemoveContext = createContext<(index: number) => void>(() => {});
+const OpenPricingContext = createContext<(row: PerformaInvoiceItem) => void>(
+  () => {},
+);
 
 const noop = () => {};
 
@@ -116,9 +127,10 @@ const LocalList = ({
   );
 };
 
-const useRowFields = (index: number) => {
+const useRowFields = (index: number, includeEye = true) => {
   const { control, setValue, formState } = useFormContext<ItemsForm>();
   const row = useWatch({ control, name: `items.${index}` });
+  const openPricing = useContext(OpenPricingContext);
   const router = useRouter();
   const proformaId = useSearchParams().get("id") ?? "";
   const pricingEditHref =
@@ -160,6 +172,28 @@ const useRowFields = (index: number) => {
   const productTypeItems = isPricedProduct
     ? [...PRODUCT_TYPES, PRODUCT_TYPE_PRODUCT]
     : PRODUCT_TYPES;
+  const isProductRow = typeId === PRODUCT_TYPE_PRODUCT.id;
+  const canViewPricing = canShowProductPricing({
+    productTypeId: typeId === PRODUCT_TYPE_PRODUCT.id ? "product" : undefined,
+    calculationInput: row?.calculationInput,
+    calculationSnapshot: row?.calculationSnapshot,
+    priceCalculationId: row?.priceCalculationId,
+  });
+  const pricingEye = isProductRow ? (
+    <Button
+      type="button"
+      color="ghost"
+      variant="outlined"
+      size="sm"
+      className="size-8"
+      iconOnly
+      aria-label="مشاهده جزئیات قیمت"
+      isDisabled={!canViewPricing}
+      onPress={() => row && openPricing(row)}
+    >
+      <IconEye width={16} height={16} />
+    </Button>
+  ) : null;
 
   const field = (id: string): ReactNode => {
     switch (id) {
@@ -293,6 +327,7 @@ const useRowFields = (index: number) => {
             >
               <IconClose />
             </Button>
+            {includeEye ? pricingEye : null}
           </div>
         );
       default:
@@ -300,7 +335,7 @@ const useRowFields = (index: number) => {
     }
   };
 
-  return { field, count, unitPrice };
+  return { field, count, unitPrice, pricingEye };
 };
 
 const columns: ShellColumn<PerformaInvoiceItem>[] = [
@@ -309,7 +344,7 @@ const columns: ShellColumn<PerformaInvoiceItem>[] = [
   { id: "count", title: "تعداد", headerClassName: "w-[18%]" },
   { id: "unitPrice", title: "مبلغ واحد", headerClassName: "w-[18%]" },
   { id: "total", title: "مجموع مبلغ" },
-  { id: "actions", title: "", headerClassName: "w-[100px]" },
+  { id: "actions", title: "", headerClassName: "w-[148px]" },
 ].map((col) => ({
   ...col,
   headerClassName: cn("text-start", col.headerClassName),
@@ -340,7 +375,7 @@ const MobileLabel = ({ children }: { children: ReactNode }) => (
 );
 
 const ItemCard = ({ index }: { item: PerformaInvoiceItem; index: number }) => {
-  const { field } = useRowFields(index);
+  const { field, pricingEye } = useRowFields(index, false);
   return (
     <div className="border-border-subtle rounded-8r divide-border-subtle flex flex-col divide-y overflow-hidden border">
       <div className="bg-surface-default p-12x gap-8x flex flex-col">
@@ -370,6 +405,11 @@ const ItemCard = ({ index }: { item: PerformaInvoiceItem; index: number }) => {
         <MobileLabel>مبلغ کل</MobileLabel>
         {field("total")}
       </div>
+      {pricingEye ? (
+        <div className="bg-surface-defaultWhite p-12x flex justify-end">
+          {pricingEye}
+        </div>
+      ) : null}
     </div>
   );
 };
@@ -415,42 +455,59 @@ const PerformaInvoiceItemsTable = ({
     keyName: "key",
   });
   const { ref, isNarrow } = useIsNarrow();
+  const [pricingView, setPricingView] = useState<PricingResultView | null>(
+    null,
+  );
+  const [pricingOpen, setPricingOpen] = useState(false);
+  const openPricing = (row: PerformaInvoiceItem) => {
+    const view = toPricingResultView(row);
+    if (!view) return;
+    setPricingView(view);
+    setPricingOpen(true);
+  };
 
   return (
-    <RemoveContext.Provider value={remove}>
-      <div ref={ref} className="min-w-0">
-        <LocalList items={fields}>
-          <EditableTableResponsive<PerformaInvoiceItem>
-            isMobile={isNarrow}
-            columns={columns}
-            rowKey="key"
-            mode="inline-all"
-            totalItemsKey=""
-            EditRowForm={ItemRow}
-            MobileCard={ItemCard}
-            onConfirmEdit={async () => {}}
-            renderEmptyState={() => <EmptyItems />}
-            className={
-              isNarrow === false
-                ? "border-border-subtle rounded-8r overflow-hidden border"
-                : undefined
-            }
-          />
-        </LocalList>
-      </div>
-      <div className="gap-8x flex flex-col justify-between sm:flex-row">
-        <Button
-          color="ghost"
-          variant="outlined"
-          iconLeft={<IconAdd />}
-          className="w-full sm:w-auto"
-          onPress={() => append(createItem())}
-        >
-          افزودن ملزومات - خدمات
-        </Button>
-        {pricingButton}
-      </div>
-    </RemoveContext.Provider>
+    <OpenPricingContext.Provider value={openPricing}>
+      <RemoveContext.Provider value={remove}>
+        <div ref={ref} className="min-w-0">
+          <LocalList items={fields}>
+            <EditableTableResponsive<PerformaInvoiceItem>
+              isMobile={isNarrow}
+              columns={columns}
+              rowKey="key"
+              mode="inline-all"
+              totalItemsKey=""
+              EditRowForm={ItemRow}
+              MobileCard={ItemCard}
+              onConfirmEdit={async () => {}}
+              renderEmptyState={() => <EmptyItems />}
+              className={
+                isNarrow === false
+                  ? "border-border-subtle rounded-8r overflow-hidden border"
+                  : undefined
+              }
+            />
+          </LocalList>
+        </div>
+        <div className="gap-8x flex flex-col justify-between sm:flex-row">
+          <Button
+            color="ghost"
+            variant="outlined"
+            iconLeft={<IconAdd />}
+            className="w-full sm:w-auto"
+            onPress={() => append(createItem())}
+          >
+            افزودن ملزومات - خدمات
+          </Button>
+          {pricingButton}
+        </div>
+      </RemoveContext.Provider>
+      <PricingResultModal
+        isOpen={pricingOpen}
+        onClose={() => setPricingOpen(false)}
+        result={pricingView}
+      />
+    </OpenPricingContext.Provider>
   );
 };
 

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, type ReactNode } from "react";
@@ -7,15 +6,13 @@ import ResponsiveModal from "st/components/Modal/ResponsiveModal";
 import Button from "st/components/Button";
 import { IconClose } from "icons";
 
-import type {
-  PricingModuleKey,
-  PricingResult,
-} from "./PricingResult.types";
+import type { PricingModuleKey } from "./PricingResult.types";
+import type { PricingResultView } from "./toPricingResultView";
 
 type Props = {
   isOpen: boolean;
   onClose: () => void;
-  result: PricingResult | null;
+  result: PricingResultView | null;
 };
 
 const moduleLabels: Record<PricingModuleKey, string> = {
@@ -74,9 +71,7 @@ const formatPrice = (value: number) =>
     maximumFractionDigits: 0,
   }).format(value);
 
-const formatNumber = (
-  value: number | null | undefined
-): string =>
+const formatNumber = (value: number | null | undefined): string =>
   value == null
     ? "—"
     : new Intl.NumberFormat("fa-IR", {
@@ -84,11 +79,7 @@ const formatNumber = (
       }).format(value);
 
 const formatTechnicalValue = (value: unknown): string => {
-  if (
-    value === null ||
-    value === undefined ||
-    value === ""
-  ) {
+  if (value === null || value === undefined || value === "") {
     return "—";
   }
 
@@ -107,17 +98,9 @@ const formatTechnicalValue = (value: unknown): string => {
   return String(value);
 };
 
-const DetailRow = ({
-  label,
-  value,
-}: {
-  label: string;
-  value: ReactNode;
-}) => (
-  <div className="flex items-start justify-between gap-16x border-b border-border-subtle pb-8x last:border-b-0 last:pb-0">
-    <span className="body-base text-font-neutral">
-      {label}
-    </span>
+const DetailRow = ({ label, value }: { label: string; value: ReactNode }) => (
+  <div className="gap-16x border-border-subtle pb-8x flex items-start justify-between border-b last:border-b-0 last:pb-0">
+    <span className="body-base text-font-neutral">{label}</span>
 
     <span className="body-base text-font-default text-left break-all">
       {value}
@@ -132,41 +115,40 @@ const TechnicalSection = ({
   title: string;
   children: ReactNode;
 }) => (
-  <div className="flex flex-col gap-12x">
-    <h6 className="heading-b6 text-font-default">
-      {title}
-    </h6>
+  <div className="gap-12x flex flex-col">
+    <h6 className="heading-b6 text-font-default">{title}</h6>
 
-    <div className="flex flex-col gap-12x rounded-12r border border-border-subtle p-16x">
+    <div className="gap-12x rounded-12r border-border-subtle p-16x flex flex-col border">
       {children}
     </div>
   </div>
 );
 
-const PricingResultModal = ({
-  isOpen,
-  onClose,
-  result,
-}: Props) => {
-  const [showTechnicalDetails, setShowTechnicalDetails] =
-    useState(false);
+const PricingResultModal = ({ isOpen, onClose, result }: Props) => {
+  const [showTechnicalDetails, setShowTechnicalDetails] = useState(false);
 
   if (!result) return null;
 
-  const moduleEntries = Object.entries(
-    result.modules
-  ) as [PricingModuleKey, number][];
+  const moduleEntries = Object.entries(result.modules).filter(
+    (entry): entry is [PricingModuleKey, number] =>
+      typeof entry[1] === "number",
+  );
 
   const nesting = result.nesting;
-  const areas = nesting.areas;
-
-  const areaEntries = Object.entries(areas).filter(
-    ([key]) => key !== "pvcPartialPerimeter"
-  );
-
-  const requestEntries = Object.entries(
-    nesting.requestBody
-  );
+  const areas = nesting?.areas;
+  const areaEntries = areas
+    ? Object.entries(areas).filter(([key]) => key !== "pvcPartialPerimeter")
+    : [];
+  const requestEntries = nesting ? Object.entries(nesting.requestBody) : [];
+  const inputSections = result.calculationInputSections ?? [];
+  const hasSmdCounts =
+    result.frontSmdCount !== undefined || result.backSmdCount !== undefined;
+  const hasFeeTraces = Array.isArray(result.feeTraces);
+  const hasTechnical =
+    Boolean(nesting) ||
+    hasFeeTraces ||
+    hasSmdCounts ||
+    inputSections.length > 0;
 
   return (
     <ResponsiveModal
@@ -177,13 +159,11 @@ const PricingResultModal = ({
     >
       <div
         dir="rtl"
-        className="flex max-h-[85vh] flex-col gap-16x overflow-y-auto p-16x"
+        className="gap-16x p-16x flex max-h-[85vh] flex-col overflow-y-auto"
       >
         {/* عنوان مودال */}
-        <div className="flex items-center justify-between gap-16x">
-          <h6 className="heading-b6 text-font-default">
-            نتیجه محاسبه قیمت
-          </h6>
+        <div className="gap-16x flex items-center justify-between">
+          <h6 className="heading-b6 text-font-default">نتیجه محاسبه قیمت</h6>
 
           <Button
             color="ghost"
@@ -195,21 +175,17 @@ const PricingResultModal = ({
         </div>
 
         {/* اطلاعات تابلو */}
-        <div className="grid grid-cols-2 gap-16x">
-          <div className="flex flex-col gap-4x border-b border-border-subtle pb-8x">
-            <span className="body-base text-font-neutral">
-              نوع تابلو
-            </span>
+        <div className="gap-16x grid grid-cols-2">
+          <div className="gap-4x border-border-subtle pb-8x flex flex-col border-b">
+            <span className="body-base text-font-neutral">نوع تابلو</span>
 
             <span className="body-base text-font-default">
               {result.categoryDisplayName}
             </span>
           </div>
 
-          <div className="flex flex-col gap-4x border-b border-border-subtle pb-8x">
-            <span className="body-base text-font-neutral">
-              مدل اجرا
-            </span>
+          <div className="gap-4x border-border-subtle pb-8x flex flex-col border-b">
+            <span className="body-base text-font-neutral">مدل اجرا</span>
 
             <span className="body-base text-font-default">
               {result.layerModeDisplayName}
@@ -217,14 +193,10 @@ const PricingResultModal = ({
           </div>
         </div>
 
-        {/* شناسه نتیجه */}
-        <DetailRow
-          label="شناسه نتیجه"
-          value={result.id}
-        />
+        {result.id ? <DetailRow label="شناسه نتیجه" value={result.id} /> : null}
 
         {/* مبلغ نهایی */}
-        <div className="flex flex-col items-center gap-8x rounded-12r bg-surface-subtle p-24x">
+        <div className="gap-8x rounded-12r bg-surface-subtle p-24x flex flex-col items-center">
           <span className="body-base text-font-neutral">
             مبلغ کل محاسبه‌شده
           </span>
@@ -235,10 +207,8 @@ const PricingResultModal = ({
         </div>
 
         {/* ریز هزینه ماژول‌ها */}
-        <div className="flex flex-col gap-12x">
-          <h6 className="heading-b6 text-font-default">
-            ریز هزینه‌ها
-          </h6>
+        <div className="gap-12x flex flex-col">
+          <h6 className="heading-b6 text-font-default">ریز هزینه‌ها</h6>
 
           {moduleEntries.map(([key, value]) => (
             <DetailRow
@@ -250,198 +220,206 @@ const PricingResultModal = ({
         </div>
 
         {/* جمع کل */}
-        <div className="flex items-center justify-between gap-16x border-t border-border-subtle pt-16x">
-          <span className="heading-b6 text-font-default">
-            جمع کل
-          </span>
+        <div className="gap-16x border-border-subtle pt-16x flex items-center justify-between border-t">
+          <span className="heading-b6 text-font-default">جمع کل</span>
 
           <span className="heading-b5 text-font-default">
             {formatPrice(result.grandTotal)}
           </span>
         </div>
 
-        {/* جزئیات فنی */}
-        <div className="flex flex-col gap-16x border-t border-border-subtle pt-16x">
-          <Button
-            onPress={() =>
-              setShowTechnicalDetails((prev) => !prev)
-            }
-            className="w-fit"
-          >
-            {showTechnicalDetails
-              ? "بستن جزئیات فنی"
-              : "نمایش جزئیات فنی محاسبه"}
-          </Button>
+        {hasTechnical ? (
+          <div className="gap-16x border-border-subtle pt-16x flex flex-col border-t">
+            <Button
+              onPress={() => setShowTechnicalDetails((prev) => !prev)}
+              className="w-fit"
+            >
+              {showTechnicalDetails
+                ? "بستن جزئیات فنی"
+                : "نمایش جزئیات فنی محاسبه"}
+            </Button>
 
-          {showTechnicalDetails && (
-            <div className="flex flex-col gap-24x">
-              {/* اطلاعات SMD */}
-              <TechnicalSection title="اطلاعات SMD">
-                <DetailRow
-                  label="تعداد SMD جلو"
-                  value={formatNumber(result.frontSmdCount)}
-                />
-
-                <DetailRow
-                  label="تعداد SMD پشت"
-                  value={formatNumber(result.backSmdCount)}
-                />
-              </TechnicalSection>
-
-              {/* وضعیت Nesting */}
-              <TechnicalSection title="اطلاعات Nesting">
-                <DetailRow
-                  label="کد وضعیت پاسخ"
-                  value={formatNumber(nesting.statusCode)}
-                />
-
-                <DetailRow
-                  label="قانون محاسبه"
-                  value={formatTechnicalValue(nesting.rule)}
-                />
-
-                <DetailRow
-                  label="آدرس سرویس"
-                  value={
-                    <span dir="ltr">
-                      {formatTechnicalValue(nesting.url)}
-                    </span>
-                  }
-                />
-              </TechnicalSection>
-
-              {/* مساحت‌ها و محیط‌ها */}
-              <TechnicalSection title="مساحت‌ها و محیط‌های محاسبه‌شده">
-                {areaEntries.map(([key, value]) => (
-                  <DetailRow
-                    key={key}
-                    label={areaLabels[key] ?? key}
-                    value={formatTechnicalValue(value)}
-                  />
+            {showTechnicalDetails && (
+              <div className="gap-24x flex flex-col">
+                {inputSections.map((section) => (
+                  <TechnicalSection key={section.title} title={section.title}>
+                    {section.rows.map((row) => (
+                      <DetailRow
+                        key={`${section.title}-${row.label}`}
+                        label={row.label}
+                        value={
+                          row.label === "آدرس فایل" ? (
+                            <span dir="ltr">{row.value}</span>
+                          ) : (
+                            row.value
+                          )
+                        }
+                      />
+                    ))}
+                  </TechnicalSection>
                 ))}
-              </TechnicalSection>
 
-              {/* محیط‌های جزئی PVC */}
-              <TechnicalSection title="محیط‌های جزئی PVC">
-                {(areas.pvcPartialPerimeter ?? []).length ===
-                0 ? (
-                  <p className="body-base text-font-neutral">
-                    اطلاعاتی ثبت نشده است.
-                  </p>
-                ) : (
-                  (areas.pvcPartialPerimeter ?? []).map(
-                    (item, index) => (
-                      <div
-                        key={`${item.id}-${index}`}
-                        className="flex flex-col gap-8x border-b border-border-subtle pb-12x last:border-b-0 last:pb-0"
+                {hasSmdCounts ? (
+                  <TechnicalSection title="اطلاعات SMD">
+                    <DetailRow
+                      label="تعداد SMD جلو"
+                      value={formatNumber(result.frontSmdCount)}
+                    />
+
+                    <DetailRow
+                      label="تعداد SMD پشت"
+                      value={formatNumber(result.backSmdCount)}
+                    />
+                  </TechnicalSection>
+                ) : null}
+
+                {nesting ? (
+                  <>
+                    <TechnicalSection title="اطلاعات Nesting">
+                      <DetailRow
+                        label="کد وضعیت پاسخ"
+                        value={formatNumber(nesting.statusCode)}
+                      />
+
+                      <DetailRow
+                        label="قانون محاسبه"
+                        value={formatTechnicalValue(nesting.rule)}
+                      />
+
+                      <DetailRow
+                        label="آدرس سرویس"
+                        value={
+                          <span dir="ltr">
+                            {formatTechnicalValue(nesting.url)}
+                          </span>
+                        }
+                      />
+                    </TechnicalSection>
+
+                    {/* مساحت‌ها و محیط‌ها */}
+                    <TechnicalSection title="مساحت‌ها و محیط‌های محاسبه‌شده">
+                      {areaEntries.map(([key, value]) => (
+                        <DetailRow
+                          key={key}
+                          label={areaLabels[key] ?? key}
+                          value={formatTechnicalValue(value)}
+                        />
+                      ))}
+                    </TechnicalSection>
+
+                    {/* محیط‌های جزئی PVC */}
+                    <TechnicalSection title="محیط‌های جزئی PVC">
+                      {(areas?.pvcPartialPerimeter ?? []).length === 0 ? (
+                        <p className="body-base text-font-neutral">
+                          اطلاعاتی ثبت نشده است.
+                        </p>
+                      ) : (
+                        (areas?.pvcPartialPerimeter ?? []).map(
+                          (item, index) => (
+                            <div
+                              key={`${item.id}-${index}`}
+                              className="gap-8x border-border-subtle pb-12x flex flex-col border-b last:border-b-0 last:pb-0"
+                            >
+                              <span className="body-base text-font-default">
+                                بازه {formatNumber(item.id)}
+                              </span>
+
+                              <DetailRow
+                                label="حداقل"
+                                value={formatNumber(item.min)}
+                              />
+
+                              <DetailRow
+                                label="حداکثر"
+                                value={formatNumber(item.max)}
+                              />
+
+                              <DetailRow
+                                label="محیط"
+                                value={formatNumber(item.perimeter)}
+                              />
+                            </div>
+                          ),
+                        )
+                      )}
+                    </TechnicalSection>
+
+                    {/* هشدار PVC */}
+                    <TechnicalSection title="هشدار بازه PVC">
+                      <pre
+                        dir="ltr"
+                        className="text-font-default text-xs break-all whitespace-pre-wrap"
                       >
-                        <span className="body-base text-font-default">
-                          بازه {formatNumber(item.id)}
-                        </span>
+                        {formatTechnicalValue(nesting.pvcRangeWarning)}
+                      </pre>
+                    </TechnicalSection>
+                  </>
+                ) : null}
 
-                        <DetailRow
-                          label="حداقل"
-                          value={formatNumber(item.min)}
-                        />
+                {Array.isArray(result.feeTraces) ? (
+                  <TechnicalSection title="منابع محاسبه قیمت">
+                    {result.feeTraces.length === 0 ? (
+                      <p className="body-base text-font-neutral">
+                        اطلاعاتی ثبت نشده است.
+                      </p>
+                    ) : (
+                      result.feeTraces.map((trace, index) => (
+                        <div
+                          key={`${trace.source}-${index}`}
+                          className="gap-8x border-border-subtle pb-12x flex flex-col border-b last:border-b-0 last:pb-0"
+                        >
+                          <DetailRow label="عنوان" value={trace.title} />
 
-                        <DetailRow
-                          label="حداکثر"
-                          value={formatNumber(item.max)}
-                        />
+                          <DetailRow label="منبع" value={trace.source} />
 
-                        <DetailRow
-                          label="محیط"
-                          value={formatNumber(item.perimeter)}
-                        />
-                      </div>
-                    )
-                  )
-                )}
-              </TechnicalSection>
+                          <DetailRow
+                            label="مقدار"
+                            value={formatTechnicalValue(trace.value)}
+                          />
 
-              {/* هشدار PVC */}
-              <TechnicalSection title="هشدار بازه PVC">
-                <pre
-                  dir="ltr"
-                  className="whitespace-pre-wrap break-all text-xs text-font-default"
-                >
-                  {formatTechnicalValue(
-                    nesting.pvcRangeWarning
-                  )}
-                </pre>
-              </TechnicalSection>
+                          <div className="gap-4x flex flex-col">
+                            <span className="body-base text-font-neutral">
+                              توضیحات
+                            </span>
 
-              {/* منابع محاسبه */}
-              <TechnicalSection title="منابع محاسبه قیمت">
-                {result.feeTraces.length === 0 ? (
-                  <p className="body-base text-font-neutral">
-                    اطلاعاتی ثبت نشده است.
-                  </p>
-                ) : (
-                  result.feeTraces.map((trace, index) => (
-                    <div
-                      key={`${trace.source}-${index}`}
-                      className="flex flex-col gap-8x border-b border-border-subtle pb-12x last:border-b-0 last:pb-0"
-                    >
-                      <DetailRow
-                        label="عنوان"
-                        value={trace.title}
-                      />
+                            <pre
+                              dir="auto"
+                              className="text-font-default text-xs break-all whitespace-pre-wrap"
+                            >
+                              {formatTechnicalValue(trace.note)}
+                            </pre>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </TechnicalSection>
+                ) : null}
 
-                      <DetailRow
-                        label="منبع"
-                        value={trace.source}
-                      />
-
-                      <DetailRow
-                        label="مقدار"
-                        value={formatTechnicalValue(
-                          trace.value
-                        )}
-                      />
-
-                      <div className="flex flex-col gap-4x">
+                {nesting ? (
+                  <TechnicalSection title="پارامترهای درخواست Nesting">
+                    {requestEntries.map(([key, value]) => (
+                      <div
+                        key={key}
+                        className="gap-4x border-border-subtle pb-8x flex flex-col border-b last:border-b-0 last:pb-0"
+                      >
                         <span className="body-base text-font-neutral">
-                          توضیحات
+                          {requestLabels[key] ?? key}
                         </span>
 
                         <pre
-                          dir="auto"
-                          className="whitespace-pre-wrap break-all text-xs text-font-default"
+                          dir="ltr"
+                          className="rounded-8r bg-surface-subtle p-8x text-font-default text-xs break-all whitespace-pre-wrap"
                         >
-                          {formatTechnicalValue(
-                            trace.note
-                          )}
+                          {formatTechnicalValue(value)}
                         </pre>
                       </div>
-                    </div>
-                  ))
-                )}
-              </TechnicalSection>
-
-              {/* داده‌های ورودی Nesting */}
-              <TechnicalSection title="پارامترهای درخواست Nesting">
-                {requestEntries.map(([key, value]) => (
-                  <div
-                    key={key}
-                    className="flex flex-col gap-4x border-b border-border-subtle pb-8x last:border-b-0 last:pb-0"
-                  >
-                    <span className="body-base text-font-neutral">
-                      {requestLabels[key] ?? key}
-                    </span>
-
-                    <pre
-                      dir="ltr"
-                      className="whitespace-pre-wrap break-all rounded-8r bg-surface-subtle p-8x text-xs text-font-default"
-                    >
-                      {formatTechnicalValue(value)}
-                    </pre>
-                  </div>
-                ))}
-              </TechnicalSection>
-            </div>
-          )}
-        </div>
+                    ))}
+                  </TechnicalSection>
+                ) : null}
+              </div>
+            )}
+          </div>
+        ) : null}
       </div>
     </ResponsiveModal>
   );
