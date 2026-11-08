@@ -1,6 +1,7 @@
 "use client";
-import { SketchItem } from "@/modules/dashboard/sketch/store/Sketch.types";
-import { useSketchStore } from "@/modules/dashboard/sketch/store/Sketch.store";
+import { useEffect, useReducer, useState } from "react";
+import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
+import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import { IconLinkRoundAngle, IconUpload } from "icons";
 import TextInput from "st/components/Form/TextInput";
 import FontSizeCombobox from "st/components/Form/Combobox/FontSizeCombobox";
@@ -8,43 +9,58 @@ import FontFamilyCombobox from "st/components/Form/Combobox/components/FontFamil
 import Button from "st/components/Button";
 import { getSketchElementMeta } from "@/modules/dashboard/sketch/utils/SketchElementMeta";
 import FormAccordion from "st/components/Accordion/FormAccordion";
+import { commitItemName, createNameDraftController } from "./settingsModel";
 
 type Props = {
-  item?: SketchItem;
+  session: SketchSession;
+  item: SketchItem;
 };
 
-const SketchLayerSettings = ({ item }: Props) => {
-  const updateItem = useSketchStore((state) => state.updateItem);
-  const setTextPreview = useSketchStore((state) => state.setTextPreview);
-  const updateLayerName = (name: string) => {
-    updateItem(item.id, (current) => ({
-      ...current,
-      name,
-    }));
-  };
-  const updateText = (text: string) => {
-    if (!item) return;
-    updateItem(item.id, (current) => ({
-      ...current,
-      text,
-    }));
-  };
-  const updateTextFontFamily = (fontFamily: string | undefined) => {
-    if (!item || item.type !== "text") return;
+const noop = () => {};
 
-    updateItem(item.id, (current) =>
-      current.type === "text" ? { ...current, fontFamily } : current,
-    );
-  };
+const LayerNameField = ({ session, item }: Props) => {
+  const [controller] = useState(() =>
+    createNameDraftController(item.id, (id, name) =>
+      commitItemName(session, id, name),
+    ),
+  );
+  const [, rerender] = useReducer((count: number) => count + 1, 0);
 
-  const updateTextFontSize = (fontSize: number | undefined) => {
-    if (!item || item.type !== "text") return;
+  // Leaving this item (selection change / unmount) with an open draft
+  // commits it to the captured id (never to another item).
+  useEffect(() => () => void controller.commit(), [controller]);
 
-    updateItem(item.id, (current) =>
-      current.type === "text" ? { ...current, fontSize } : current,
-    );
-  };
-  const { label, icon } = getSketchElementMeta(item.type, "settings");
+  const draft = controller.getDraft();
+
+  return (
+    <TextInput
+      label="نام لایه"
+      placeholder="نام لایه را وارد کنید"
+      value={draft ?? item.name ?? ""}
+      onChange={(value) => {
+        controller.change(value ?? "");
+        rerender();
+      }}
+      onBlur={() => {
+        if (controller.commit()) rerender();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          if (controller.commit()) rerender();
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          controller.cancel();
+          rerender();
+        }
+      }}
+      className="col-span-2"
+    />
+  );
+};
+
+const SketchLayerSettings = ({ session, item }: Props) => {
+  const { label, icon } = getSketchElementMeta(String(item.type), "settings");
 
   return (
     <div className="">
@@ -65,55 +81,43 @@ const SketchLayerSettings = ({ item }: Props) => {
         className="bg-surface-defaultWhite p-8x! gap-0! rounded-none border-0"
       >
         <div className="gap-16x p-16x grid grid-cols-2">
-          <TextInput
-            label="نام لایه"
-            placeholder="نام لایه را وارد کنید"
-            value={item.name ?? ""}
-            onChange={(value) => updateLayerName(value ?? "")}
-            className="col-span-2"
-          />
+          <LayerNameField session={session} item={item} />
           {item.type === "text" && (
+            // Read-only until text editing is connected to the model and
+            // the Canvas renderer (renderItem does not draw text yet).
             <div className="gap-16x col-span-2 grid  grid-cols-2">
               <TextInput
                 label="متن"
                 placeholder="متن را وارد کنید"
-                value={item?.text ?? ""}
-                onChange={(value) => updateText(value ?? "")}
+                value={item.text ?? ""}
+                onChange={noop}
+                isDisabled
                 className="col-span-2"
               />
               <FontFamilyCombobox
                 label="فونت"
                 placeholder="انتخاب فونت"
                 value={item.fontFamily ?? null}
-                onChange={(fontFamily) => {
-                  updateTextFontFamily(fontFamily ?? undefined);
-                  setTextPreview(null);
-                }}
-                onPreview={(fontFamily) => {
-                  setTextPreview(
-                    fontFamily !== null
-                      ? { itemId: item.id, fontFamily }
-                      : null,
-                  );
-                }}
+                onChange={noop}
+                isDisabled
               />
               <FontSizeCombobox
                 value={item.fontSize ?? null}
-                onPreview={(fontSize) => {
-                  setTextPreview(
-                    fontSize !== null ? { itemId: item.id, fontSize } : null,
-                  );
-                }}
-                onChange={(fontSize) => {
-                  updateTextFontSize(fontSize ?? undefined);
-                  setTextPreview(null);
-                }}
+                onChange={noop}
+                isDisabled
               />
+              <p className="caption-sm text-font-neutral col-span-2">
+                {`حالت: ${item.mode === "paragraph" ? "پاراگراف" : "هنری"} · فاصله حروف: ${item.letterSpacing}`}
+              </p>
+              <p className="caption-sm text-font-neutral col-span-2">
+                ویرایش متن پس از اتصال نمایش متن در بوم فعال می‌شود.
+              </p>
               <Button
                 variant="outlined"
                 size="lg"
                 iconLeft={<IconUpload />}
                 className="col-span-2"
+                isDisabled
               >
                 بارگذاری فونت دلخواه
               </Button>
@@ -127,6 +131,7 @@ const SketchLayerSettings = ({ item }: Props) => {
                       viewBox="0 0 24 24"
                     />
                   }
+                  isDisabled
                 >
                   تبدیل به منحنی
                 </Button>

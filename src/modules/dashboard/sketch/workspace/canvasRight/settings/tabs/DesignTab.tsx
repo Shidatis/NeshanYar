@@ -1,34 +1,45 @@
 "use client";
 
-import type { SketchItem } from "@/modules/dashboard/sketch/store/Sketch.types";
+import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
+import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import SketchAppearanceSettings from "../SketchAppearanceSettings";
 import SketchLayerSettings from "../SketchLayerSettings";
 import Button from "st/components/Button";
 import { IconSortHorizontal, IconSortVertical } from "icons";
 
 type Props = {
-  selectedItem: SketchItem;
+  session: SketchSession;
+  selectedItem: SketchItem | undefined;
+  selectionCount?: number;
 };
 
-const DesignTab = ({ selectedItem }: Props) => {
+const DesignTab = ({ session, selectedItem, selectionCount = 0 }: Props) => {
   if (selectedItem === undefined) {
     return (
       <div className="p-16x flex items-center justify-center">
         <p className="heading-6 text-font-error">
-          لطفا آیتم جدید اضافه کنید یا یکی از آیتم‌های حاضر در بوم را انتخاب
-          کنید
+          {selectionCount > 1
+            ? "چند آیتم انتخاب شده است؛ برای ویرایش مشخصات فقط یک آیتم را انتخاب کنید"
+            : "لطفا آیتم جدید اضافه کنید یا یکی از آیتم‌های حاضر در بوم را انتخاب کنید"}
         </p>
       </div>
     );
   }
   return (
     <div>
-      <SketchLayerSettings item={selectedItem} />
+      {/* key: a new name draft per item, never shared between items */}
+      <SketchLayerSettings
+        key={selectedItem.id}
+        session={session}
+        item={selectedItem}
+      />
+      {/* Mirror has no real handler yet: disabled. */}
       <div className="border-border-subtle gap-8xx flex flex-row items-center border-y">
         <Button
           color="ghost"
           size="lg"
           iconLeft={<IconSortHorizontal width={24} height={24} />}
+          isDisabled
         >
           آینه افقی
         </Button>
@@ -36,11 +47,12 @@ const DesignTab = ({ selectedItem }: Props) => {
           color="ghost"
           size="lg"
           iconLeft={<IconSortVertical width={24} height={24} />}
+          isDisabled
         >
           آینه عمودی
         </Button>
       </div>
-      <SketchAppearanceSettings />
+      <SketchAppearanceSettings item={selectedItem} />
     </div>
   );
 };

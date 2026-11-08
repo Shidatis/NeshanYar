@@ -15,6 +15,7 @@ import { duplicateSelectionOperation } from "@/modules/dashboard/sketch/operatio
 import { setShapePropertyOperation } from "@/modules/dashboard/sketch/operations/set-shape-property/definition";
 import { setItemVisibilityOperation } from "@/modules/dashboard/sketch/operations/set-item-visibility/definition";
 import { reorderItemsOperation } from "@/modules/dashboard/sketch/operations/reorder-items/definition";
+import { setItemNameOperation } from "@/modules/dashboard/sketch/operations/set-item-name/definition";
 export function createSketchOperationRegistry(): OperationRegistry {
   return createOperationRegistry([
     deleteSelectionOperation,
@@ -25,5 +26,6 @@ export function createSketchOperationRegistry(): OperationRegistry {
     setShapePropertyOperation,
     setItemVisibilityOperation,
     reorderItemsOperation,
+    setItemNameOperation,
   ]);
 }

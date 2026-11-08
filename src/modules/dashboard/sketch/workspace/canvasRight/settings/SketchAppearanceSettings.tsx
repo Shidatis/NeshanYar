@@ -9,8 +9,7 @@ import {
 import Combobox, {
   type ComboOption,
 } from "st/components/Form/Combobox/Combobox";
-import type { Stroke } from "@/modules/dashboard/sketch/store/Sketch.types";
-import { useSketchStore } from "@/modules/dashboard/sketch/store/Sketch.store";
+import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 import Button from "st/components/Button";
 import { IconLinkRoundAngle, IconPills2, IconPulse } from "icons";
 import FormAccordion from "st/components/Accordion/FormAccordion";
@@ -21,34 +20,24 @@ const colorOptions: ComboOption[] = COLORS.map((hex) => ({
   color: hex,
 }));
 
-const SketchAppearanceSettings = () => {
-  const items = useSketchStore((state) => state.items);
-  const selectedIds = useSketchStore((state) => state.selectedIds);
-  const updateItem = useSketchStore((state) => state.updateItem);
+const strokeSizeOptions: ComboOption[] = STROKE_SIZES.map((size) => ({
+  id: size,
+  label: size.toString(),
+}));
 
-  const selectedItem =
-    selectedIds.length === 1
-      ? items.find((item) => item.id === selectedIds[0])
-      : undefined;
-  const updateStroke = (changes: Partial<Stroke>) => {
-    if (!selectedItem) return;
-    updateItem(selectedItem.id, (current) => ({
-      ...current,
-      stroke: {
-        color: "none",
-        width: 0,
-        type: "miter",
-        position: "center",
-        ...current.stroke,
-        ...changes,
-      },
-    }));
-  };
+const noop = () => {};
 
-  const strokeSizeOptions = STROKE_SIZES.map((size) => ({
-    id: size,
-    label: size.toString(),
-  }));
+type Props = {
+  item: SketchItem;
+};
+
+/**
+ * Read-only view of the new appearance model (stage 38-R-3).
+ * Editing is disabled until 38-R-4; nothing writes to any store.
+ */
+const SketchAppearanceSettings = ({ item }: Props) => {
+  const stroke = "stroke" in item ? item.stroke : null;
+  const hasStroke = stroke !== null && stroke.width > 0;
 
   return (
     <FormAccordion
@@ -63,117 +52,79 @@ const SketchAppearanceSettings = () => {
             label="ضخامت حاشیه"
             items={strokeSizeOptions}
             labelClassName="text-font-neutral"
-            // hasClear={true}
-
-            // isDisabled={!selectedItem}
+            isDisabled
             value={
               strokeSizeOptions.find(
-                (option) => Number(option.id) === selectedItem?.stroke?.width,
-              ) ?? null
+                (option) => Number(option.id) === stroke?.width,
+              ) ??
+              (stroke
+                ? { id: stroke.width, label: String(stroke.width) }
+                : null)
             }
-            onChange={(option) => {
-              if (!option) {
-                updateStroke({ width: 0, color: "none" });
-                return;
-              }
-
-              const width = Number(option.id);
-              const color =
-                selectedItem?.stroke?.color === "none"
-                  ? "#111"
-                  : selectedItem?.stroke?.color;
-              if (!Number.isFinite(width) || width < 0) {
-                return;
-              }
-              updateStroke({ width, color });
-            }}
+            onChange={noop}
           />
           {/* رنگ حاشیه */}
-          {selectedItem?.stroke?.width > 0 && (
+          {hasStroke && (
             <Combobox
               label="رنگ حاشیه"
               labelClassName="text-font-neutral"
               items={colorOptions}
               colorOnly
-              // hasClear={false}
-              isDisabled={!selectedItem}
+              isDisabled
               value={
-                colorOptions.find(
-                  (option) => option.id === selectedItem?.stroke?.color,
-                ) ?? null
-              }
-              onChange={(option) => {
-                if (!option) {
-                  const width = Math.max(selectedItem?.stroke?.width ?? 0, 1);
-                  updateStroke({
-                    color: width > 0 ? "#111" : "none",
-                  });
-                  return;
+                colorOptions.find((option) => option.id === stroke.color) ?? {
+                  id: stroke.color,
+                  label: stroke.color,
+                  color: stroke.color,
                 }
-
-                updateStroke({
-                  color: String(option.id),
-                  width: Math.max(selectedItem?.stroke?.width ?? 0, 1),
-                });
-              }}
+              }
+              onChange={noop}
             />
           )}
           {/* موقعیت حاشیه*/}
-          {selectedItem?.stroke?.width > 0 && (
+          {hasStroke && (
             <Combobox
               label="موقعیت حاشیه"
               labelClassName="text-font-neutral"
               items={STROKE_POSITIONS}
-              // hasClear={false}
-              // isDisabled={!selectedItem}
+              isDisabled
               value={
                 STROKE_POSITIONS.find(
-                  (option) => option.id === selectedItem?.stroke?.position,
+                  (option) => option.id === stroke.position,
                 ) ?? null
               }
-              onChange={(option) => {
-                if (!option) {
-                  updateStroke({ position: "outside" });
-                  return;
-                }
-
-                const position = option.id;
-
-                updateStroke({
-                  position: String(position) as Stroke["position"],
-                });
-              }}
+              onChange={noop}
             />
           )}
           <div className="gap-8x col-span-2 flex flex-col">
-            {/* مدل حاشیه*/}
-            {selectedItem?.type !== "circle" &&
-              selectedItem?.type !== "ellipse" &&
-              selectedItem?.stroke?.width > 0 && (
-                <Combobox
-                  label="گوشه حاشیه"
-                  labelClassName="text-font-neutral"
-                  items={STROKE_TYPES}
-                  // hasClear={false}
-                  // isDisabled={!selectedItem}
-                  value={
-                    STROKE_TYPES.find(
-                      (option) => option.id === selectedItem?.stroke?.type,
-                    ) ?? null
-                  }
-                  onChange={(option) => {
-                    if (!option) {
-                      updateStroke({ type: "miter" });
-                      return;
-                    }
-
-                    const type = option.id;
-
-                    updateStroke({ type: String(type) as Stroke["type"] });
-                  }}
-                />
-              )}
-            <Button variant="outlined" size="lg" iconLeft={<IconPulse />}>
+            {/* گوشه حاشیه (stroke.join) */}
+            {item.type !== "ellipse" && hasStroke && (
+              <Combobox
+                label="گوشه حاشیه"
+                labelClassName="text-font-neutral"
+                items={STROKE_TYPES}
+                isDisabled
+                value={
+                  STROKE_TYPES.find((option) => option.id === stroke.join) ??
+                  null
+                }
+                onChange={noop}
+              />
+            )}
+            {stroke && (
+              <p className="caption-sm text-font-neutral">
+                {`حالت: ${stroke.mode === "hairline" ? "خط مویی" : "عادی"} · Miter: ${stroke.miterLimit} · مقیاس با شیء: ${stroke.scaleWithObject ? "بله" : "خیر"}`}
+              </p>
+            )}
+            <p className="caption-sm text-font-neutral">
+              ویرایش رنگ و ظاهر در مرحله بعد فعال می‌شود.
+            </p>
+            <Button
+              variant="outlined"
+              size="lg"
+              iconLeft={<IconPulse />}
+              isDisabled
+            >
               تبدیل حاشیه به شکل
             </Button>
           </div>
@@ -185,6 +136,7 @@ const SketchAppearanceSettings = () => {
             iconLeft={
               <IconLinkRoundAngle width={24} height={24} viewBox="0 0 24 24" />
             }
+            isDisabled
           >
             جوش دادن
           </Button>
@@ -193,7 +145,7 @@ const SketchAppearanceSettings = () => {
           </p>
         </div>
         <div className="gap-8x flex flex-col">
-          <Button size="lg" iconLeft={<IconPills2 />}>
+          <Button size="lg" iconLeft={<IconPills2 />} isDisabled>
             جدا کردن اجزا
           </Button>
           <p className="caption-sm text-font-neutral">
