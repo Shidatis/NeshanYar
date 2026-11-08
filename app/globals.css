@@ -665,29 +665,6 @@ html {
   animation-name: hero-sweep-in;
 }
 
-/* SolutionsHero variant: text card descends from above, image card unfolds (scales out) from its pinned left edge */
-@keyframes hero-descend-in {
-  from {
-    transform: translateY(-48px);
-  }
-}
-
-@keyframes hero-unfold {
-  from {
-    transform: scale(0.86);
-  }
-}
-
-.hero-descend-in,
-.hero-unfold {
-  animation: hero-descend-in var(--hero-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
-}
-
-.hero-unfold {
-  animation-name: hero-unfold;
-  transform-origin: left center;
-}
-
 .hero-hover {
   pointer-events: auto;
 }
@@ -865,8 +842,6 @@ html {
   .hero-drop-settle,
   .hero-pop-settle,
   .hero-sweep-in,
-  .hero-descend-in,
-  .hero-unfold,
   .step-loader::before,
   .step-loader::after,
   .hero-fade,
@@ -1156,11 +1131,6 @@ html {
   width: 100%;
 }
 
-.copy-button {
-  opacity: 1;
-  transition: opacity 0.3s ease;
-}
-
 @keyframes fadeOpacity {
   0% {
     opacity: 0.7;
@@ -1277,10 +1247,6 @@ html {
   }
 }
 
-.footer--landing {
-  background: linear-gradient(270deg, #fefdfd 25%, #fbf5ed 100%);
-}
-
 .checkbox-label[data-hasvalue="true"] {
   color: var(--color-font-neutralDark) !important;
 }
@@ -1304,80 +1270,6 @@ html {
     .field-frame-description {
       color: var(--color-font-brand) !important;
     }
-  }
-}
-
-.slider-container {
-  width: 100%;
-  height: 100%;
-  position: relative;
-}
-
-.slider-slide {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  animation: kenBurns 12s infinite;
-}
-
-.slide-image {
-  width: 100%;
-  height: 100%;
-  animation: scale 12s infinite;
-}
-
-.slide-1 {
-  animation-delay: 0s;
-}
-
-.slide-2 {
-  animation-delay: 3s;
-}
-
-.slide-3 {
-  animation-delay: 6s;
-}
-
-.slide-4 {
-  animation-delay: 9s;
-}
-
-@keyframes kenBurns {
-  0% {
-    opacity: 0;
-  }
-
-  8% {
-    opacity: 1;
-  }
-
-  25% {
-    opacity: 1;
-  }
-
-  33% {
-    opacity: 0;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes scale {
-  0% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.1);
-  }
-
-  100% {
-    transform: scale(1);
   }
 }
 
@@ -1436,30 +1328,6 @@ h6,
   }
 }
 
-@-webkit-keyframes flip-diagonal-1-fwd {
-  0% {
-    -webkit-transform: translateZ(0) rotate3d(1, 1, 0, 0deg);
-    transform: translateZ(0) rotate3d(1, 1, 0, 0deg);
-  }
-
-  to {
-    -webkit-transform: translateZ(160px) rotate3d(1, 1, 0, 180deg);
-    transform: translateZ(160px) rotate3d(1, 1, 0, 180deg);
-  }
-}
-
-@keyframes flip-diagonal-1-fwd {
-  0% {
-    -webkit-transform: translateZ(0) rotate3d(1, 1, 0, 0deg);
-    transform: translateZ(0) rotate3d(1, 1, 0, 0deg);
-  }
-
-  to {
-    -webkit-transform: translateZ(160px) rotate3d(1, 1, 0, 180deg);
-    transform: translateZ(160px) rotate3d(1, 1, 0, 180deg);
-  }
-}
-
 /* App.css */
 .container {
   display: flex;
@@ -1469,52 +1337,11 @@ h6,
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
-.card-container {
-  width: 300px;
-  height: 350px;
-  perspective: 1000px;
-}
-
 .card {
   position: relative;
   width: 100%;
   height: 100%;
   cursor: pointer;
-}
-
-.card-front,
-.card-back {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  backface-visibility: hidden;
-  border-radius: 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background: white;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-  transition: transform 0.25s cubic-bezier(0.455, 0.03, 0.515, 0.955);
-}
-
-.card-front {
-  transform: rotateY(0deg);
-}
-
-.card-back {
-  transform: rotateY(180deg);
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-}
-
-/* هاور - چرخش کامل کارت */
-.card-container:hover .card-front {
-  transform: rotateY(180deg);
-}
-
-.card-container:hover .card-back {
-  transform: rotateY(360deg);
 }
 
 .text {
@@ -1530,13 +1357,6 @@ h3 {
   color: #666;
 } */
 
-.card-back p {
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.card-back h3 {
-  color: white;
-}
 
 @utility motion {
   transition-property: all;

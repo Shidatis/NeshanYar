@@ -7,6 +7,7 @@ import {
 } from "@/modules/dashboard/opportunity/opportunity.types";
 import { IconAdd, IconUser } from "icons";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useForm, useWatch } from "react-hook-form";
 import Button from "st/components/Button";
 import Combobox, {
@@ -195,6 +196,19 @@ const toFormValues = (d: ProformaDetail): PerformaInvoiceFormValues => ({
 
 const todayDate = () => getTodayYmd();
 
+const PINNED_FOOTER_ID = "dashboard-pinned-footer";
+
+const DIRTY_FIELD_CLASS = "bg-surface-brandSubtle";
+
+const payloadKey = (values?: Partial<PerformaInvoiceFormValues>) =>
+  JSON.stringify(
+    toCreateBody({ ...values, items: values?.items ?? [] } as PerformaInvoiceFormValues, ""),
+  );
+
+const textKey = (value?: string) => String(value ?? "").trim();
+const optionKey = (value?: { id?: unknown } | null) => String(value?.id ?? "");
+const dateKey = (value?: string) => String(value ?? "").slice(0, 10);
+
 const FirstOptionCombobox = (props: React.ComponentProps<typeof Combobox>) => {
   const { items, value, onChange } = props;
   const pickedRef = useRef(false);
@@ -272,12 +286,23 @@ const PerformaInvoiceForm = () => {
     methods.reset(toFormValues(detail));
   }, [detail, methods]);
 
-  const detailHref = (id: string) => {
-    const link = AllTab.performaInvoiceDetail.link;
-    return typeof link === "function"
-      ? link(id)
-      : `/dashboard/performa-invoices/${id}`;
-  };
+  const formValues = useWatch({ control: methods.control });
+  const defaultValues = methods.formState.defaultValues;
+  const hasChanges =
+    isEdit &&
+    Boolean(detail) &&
+    payloadKey(formValues as Partial<PerformaInvoiceFormValues>) !==
+      payloadKey(defaultValues as Partial<PerformaInvoiceFormValues>);
+  const dirtyClass = (changed: boolean) =>
+    isEdit && changed ? DIRTY_FIELD_CLASS : undefined;
+
+  const [pinnedFooterEl, setPinnedFooterEl] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPinnedFooterEl(document.getElementById(PINNED_FOOTER_ID));
+  }, []);
+  const pinSubmit = isEdit && Boolean(pinnedFooterEl);
+  const submitAnchorRef = useRef<HTMLSpanElement>(null);
 
   const createMutation = useApiMutation<unknown, CreateProformaBody>({
     url: SendApi.proformas,
@@ -305,6 +330,8 @@ const PerformaInvoiceForm = () => {
         url: SendApi.editProforma(proformaId),
         body: toCreateBody(values, detail?.title),
       });
+      // Saved values become the new clean baseline
+      methods.reset(values);
       return proformaId;
     }
     const res = await createMutation.mutateAsync({
@@ -317,10 +344,9 @@ const PerformaInvoiceForm = () => {
   const handleSubmit = async (values: PerformaInvoiceFormValues) => {
     if (isPending) return;
     try {
-      const savedId = await saveProforma(values);
-      router.push(
-        isEdit && savedId ? detailHref(savedId) : AllTab.performaInvoices.link,
-      );
+      await saveProforma(values);
+      // Both create and edit return to the proforma list after a successful save
+      router.push(AllTab.performaInvoices.link);
     } catch {
       /* toast from useApiMutation */
     }
@@ -368,11 +394,14 @@ const [isSavingForPricing, setIsSavingForPricing] = useState(false);
         onSubmit={handleSubmit}
         className="gap-16x px-16x mt-16x grid grid-cols-1 sm:grid-cols-2 md:mt-0"
       >
-        <div className="bg-surface-defaultWhite p-16x -mx-16x -mt-16x sticky top-0 z-50 shadow-sm sm:hidden">
-          <Button type="submit" className="w-full" isPending={isPending}>
-            {isEdit ? "ویرایش پیش‌فاکتور" : "افزودن پیش‌فاکتور"}
-          </Button>
-        </div>
+        <span ref={submitAnchorRef} hidden />
+        {!pinSubmit && (
+          <div className="bg-surface-defaultWhite p-16x -mx-16x -mt-16x sticky top-0 z-50 shadow-sm sm:hidden">
+            <Button type="submit" className="w-full" isPending={isPending}>
+              {isEdit ? "ویرایش پیش‌فاکتور" : "افزودن پیش‌فاکتور"}
+            </Button>
+          </div>
+        )}
         <div className="flex justify-between sm:col-span-2 ">
           <div className="gap-2x flex flex-col">
             <h6 className="heading-b6">
@@ -404,6 +433,10 @@ const [isSavingForPricing, setIsSavingForPricing] = useState(false);
             }}
             onChange={() => methods.setValue("saleOp", null)}
             size="sm"
+            groupClassName={dirtyClass(
+              optionKey(formValues.customer) !==
+                optionKey(defaultValues?.customer),
+            )}
           />
         </ComboboxData>
         <ComboboxData
@@ -423,6 +456,9 @@ const [isSavingForPricing, setIsSavingForPricing] = useState(false);
                 : "ابتدا مشتری را انتخاب کنید"
             }
             isDisabled={!customerId}
+            groupClassName={dirtyClass(
+              optionKey(formValues.saleOp) !== optionKey(defaultValues?.saleOp),
+            )}
             canSearch
             emptyAction={{
               title: "فرصت فروشی پیدا نشد!",
@@ -439,6 +475,9 @@ const [isSavingForPricing, setIsSavingForPricing] = useState(false);
           Component={CustomDatePicker}
           label="تاریخ اعتبار پیش‌فاکتور"
           size="sm"
+          groupClassName={dirtyClass(
+            dateKey(formValues.date) !== dateKey(defaultValues?.date),
+          )}
         />
         <ComboboxData
           url={GetApi.proformaPaymentTerms.url}
@@ -453,6 +492,10 @@ const [isSavingForPricing, setIsSavingForPricing] = useState(false);
             // Create mode defaults to the first term; edit keeps the loaded one
             Component={isEdit ? Combobox : FirstOptionCombobox}
             size="sm"
+            groupClassName={dirtyClass(
+              optionKey(formValues.paymentTerm) !==
+                optionKey(defaultValues?.paymentTerm),
+            )}
           />
         </ComboboxData>
         <div className="gap-12x flex flex-col sm:col-span-2  ">
@@ -491,6 +534,9 @@ const [isSavingForPricing, setIsSavingForPricing] = useState(false);
             placeholder="در صورت نیاز می‌توانید از این بخش درصد تخفیف برای فاکتور اعمال کنید."
             Component={TextInput}
             size="sm"
+            groupClassName={dirtyClass(
+              textKey(formValues.discount) !== textKey(defaultValues?.discount),
+            )}
           />
         </div>
         <RField
@@ -499,13 +545,45 @@ const [isSavingForPricing, setIsSavingForPricing] = useState(false);
           placeholder="هرگونه توضیح اضافه در ارتباط با این فرصت فروش را اینجا وارد کنید."
           Component={TextAreaInput}
           className="mb-8x sm:col-span-2 sm:mb-0"
+          groupClassName={dirtyClass(
+            textKey(formValues.description) !==
+              textKey(defaultValues?.description),
+          )}
         />
-        <div className="col-span-2 hidden justify-end sm:flex ">
-          <Button type="submit" isPending={isPending}>
-            {isEdit ? "ویرایش پیش‌فاکتور" : "افزودن پیش‌فاکتور"}
-          </Button>
-        </div>
+        {!pinSubmit && (
+          <div className="col-span-2 hidden justify-end sm:flex ">
+            <Button type="submit" isPending={isPending}>
+              {isEdit ? "ویرایش پیش‌فاکتور" : "افزودن پیش‌فاکتور"}
+            </Button>
+          </div>
+        )}
       </RForm>
+      {pinSubmit &&
+        pinnedFooterEl &&
+        createPortal(
+          <div className="bg-surface-defaultWhite border-border-subtle py-12x gap-8x flex justify-end border-t">
+            <Button
+              type="button"
+              color="secondary"
+              className="w-full sm:w-auto"
+              isDisabled={!hasChanges || isPending}
+              onPress={() => methods.reset()}
+            >
+              لغو تغییرات
+            </Button>
+            <Button
+              className="w-full sm:w-auto"
+              isPending={isPending}
+              isDisabled={!hasChanges}
+              onPress={() =>
+                submitAnchorRef.current?.closest("form")?.requestSubmit()
+              }
+            >
+              ویرایش پیش‌فاکتور
+            </Button>
+          </div>,
+          pinnedFooterEl,
+        )}
       <AddCustomerModal ref={addCustomerRef} />
       <AddSaleChanceModal
         ref={addSaleOpRef}

@@ -71,6 +71,7 @@ export default function Combobox({
   needFetchMore,
   portal,
   emptyAction,
+  groupClassName,
 }: IComboBoxProps) {
   const [search, setSearch] = React.useState("");
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -119,6 +120,7 @@ export default function Combobox({
         }
         state={state}
         size={size}
+        groupClassName={groupClassName}
         groupOnClick={() => !disabled && ComboState.toggle()}
         description={description}
         errorMessage={errorMessage}
