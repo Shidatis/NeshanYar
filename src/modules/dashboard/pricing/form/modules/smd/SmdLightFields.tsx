@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -11,6 +10,7 @@ import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import type { PricingFormValues } from "../../PricingForm.types";
 
 import { useSmdOptions } from "./useSmdOptions";
+import { validators } from "st/constants/validators";
 
 type Props = {
   side: "front" | "back";
@@ -19,24 +19,14 @@ type Props = {
 };
 
 const toItems = (values: string[]) =>
-  values
-    .filter(Boolean)
-    .map((value) => ({
-      id: value,
-      label: value,
-    }));
+  values.filter(Boolean).map((value) => ({
+    id: value,
+    label: value,
+  }));
 
-const SmdLightFields = ({
-  side,
-  category,
-  disabled = false,
-}: Props) => {
-  const {
-    control,
-    getValues,
-    setValue,
-    clearErrors,
-  } = useFormContext<PricingFormValues>();
+const SmdLightFields = ({ side, category, disabled = false }: Props) => {
+  const { control, getValues, setValue, clearErrors } =
+    useFormContext<PricingFormValues>();
 
   const fieldName = `modules.smd.${side}` as const;
 
@@ -67,30 +57,23 @@ const SmdLightFields = ({
   const costOptionsQuery = useSmdOptions(
     {
       qualityName,
-      brandName,
     },
-    isEnabled && !!qualityName
+    isEnabled && !!qualityName,
   );
   const filteredOptions = costOptionsQuery.data?.data;
 
   // برند از API اولیه و کیفیت و رنگ از API وابسته
-  const brandNames = qualityName ? filteredOptions?.brandNames ?? [] : [];
+  const brandNames = qualityName ? (filteredOptions?.brandNames ?? []) : [];
 
-  const qualityNames =
-    filteredOptions?.qualityNames ?? []
+  const qualityNames = filteredOptions?.qualityNames ?? [];
 
-  const colors = brandName && qualityName
-    ? filteredOptions?.colors ?? []
-    : [];
+  const colors =
+    brandName && qualityName ? (filteredOptions?.colors ?? []) : [];
 
   // مقادیر قبلی برای تشخیص تغییر واقعی
-  const previousBrand = useRef<string | null | undefined>(
-    undefined
-  );
+  const previousBrand = useRef<string | null | undefined>(undefined);
 
-  const previousQuality = useRef<string | null | undefined>(
-    undefined
-  );
+  const previousQuality = useRef<string | null | undefined>(undefined);
 
   // پاک‌سازی اطلاعات هنگام غیرفعال‌شدن
   useEffect(() => {
@@ -120,14 +103,7 @@ const SmdLightFields = ({
     }
 
     clearErrors([...fields]);
-  }, [
-    isEnabled,
-    disabled,
-    fieldName,
-    getValues,
-    setValue,
-    clearErrors,
-  ]);
+  }, [isEnabled, disabled, fieldName, getValues, setValue, clearErrors]);
 
   // تغییر برند: کیفیت و هر دو رنگ پاک شوند
   useEffect(() => {
@@ -157,13 +133,7 @@ const SmdLightFields = ({
     }
 
     clearErrors([...fields]);
-  }, [
-    brandName,
-    fieldName,
-    getValues,
-    setValue,
-    clearErrors,
-  ]);
+  }, [brandName, fieldName, getValues, setValue, clearErrors]);
 
   // تغییر کیفیت: هر دو رنگ پاک شوند
   useEffect(() => {
@@ -194,27 +164,17 @@ const SmdLightFields = ({
     }
 
     clearErrors([...fields]);
-  }, [
-    qualityName,
-    fieldName,
-    getValues,
-    setValue,
-    clearErrors,
-  ]);
+  }, [qualityName, fieldName, getValues, setValue, clearErrors]);
 
   // حذف رنگ‌هایی که نوع نور به آن‌ها نیاز ندارد
   useEffect(() => {
     if (!isEnabled) return;
-  
+
     const fields = [
-      ...(!showFirstColor
-        ? [`${fieldName}.firstColor` as const]
-        : []),
-      ...(!showSecondColor
-        ? [`${fieldName}.secondColor` as const]
-        : []),
+      ...(!showFirstColor ? [`${fieldName}.firstColor` as const] : []),
+      ...(!showSecondColor ? [`${fieldName}.secondColor` as const] : []),
     ];
-  
+
     for (const path of fields) {
       if (getValues(path) != null) {
         setValue(path, null, {
@@ -223,7 +183,7 @@ const SmdLightFields = ({
         });
       }
     }
-  
+
     if (fields.length > 0) {
       clearErrors(fields);
     }
@@ -236,37 +196,29 @@ const SmdLightFields = ({
     setValue,
     clearErrors,
   ]);
-  
+
   let backLightLabel = "بک لایت نیاز دارم";
   if (!["Plastic", "SwedishMax", "Swedish", "Chanelium"].includes(category)) {
     backLightLabel = "به نور پشت نیاز دارم";
   }
   return (
-    <div className="flex flex-col gap-16x">
+    <div className="gap-16x flex flex-col">
       <RField
         name={`${fieldName}.enabled`}
-        label={
-          side === "front"
-            ? "به نور جلوی کار نیاز دارم"
-            : backLightLabel
-        }
+        label={side === "front" ? "به نور جلوی کار نیاز دارم" : backLightLabel}
         Component={Checkbox}
       />
 
       {isEnabled && (
-        <div className="grid md:grid-cols-2 gap-16x">
-
+        <div className="gap-16x grid md:grid-cols-2">
           <RField
             name={`${fieldName}.qualityName`}
-            label={
-              side === "front"
-              ? "نور جلوی کار"
-              : "بک لایت"
-            }
+            label={side === "front" ? "نور جلوی کار" : "بک لایت"}
             Component={ComboboxById}
             items={toItems(qualityNames)}
             portal
             size="sm"
+            validate={validators.required}
           />
           <RField
             name={`${fieldName}.brandName`}
@@ -276,6 +228,7 @@ const SmdLightFields = ({
             isDisabled={!qualityName}
             portal
             size="sm"
+            validate={validators.required}
           />
 
           {showFirstColor && (
@@ -293,6 +246,7 @@ const SmdLightFields = ({
               isDisabled={!brandName || !qualityName}
               portal
               size="sm"
+              validate={validators.required}
             />
           )}
 
@@ -305,6 +259,7 @@ const SmdLightFields = ({
               isDisabled={!brandName || !qualityName}
               portal
               size="sm"
+              validate={validators.required}
             />
           )}
         </div>

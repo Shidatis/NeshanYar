@@ -10,19 +10,14 @@ type SmdOptionsParams = {
 
 export const useSmdOptions = (
   params: SmdOptionsParams = {},
-  enabled = true
+  enabled = true,
 ) => {
-  const { brandName, qualityName } = params;
+  const { qualityName } = params;
 
   return useApiQuery<SmdOptionsResponse>({
-    queryKey: [
-      GetApi.smdOptions.key,
-      qualityName ?? null,
-      brandName ?? null,
-    ],
+    queryKey: [GetApi.smdOptions.key, qualityName ?? null],
     url: GetApi.smdOptions.url,
-    params: 
-      params,
+    params: params,
     queryOptions: {
       enabled,
     },

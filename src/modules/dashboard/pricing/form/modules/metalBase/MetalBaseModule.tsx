@@ -50,6 +50,10 @@ const MetalBaseModule = () => {
     control,
     name: "modules.metalBase.doughy.brandName",
   });
+  const doughyThickness = useWatch({
+    control,
+    name: "modules.metalBase.doughy.thickness",
+  });
   const doubleEdgeRingEnabled = useWatch({
     control,
     name: "modules.metalBase.doubleEdgeRing.enabled",
@@ -621,7 +625,11 @@ const MetalBaseModule = () => {
             Component={ComboboxById}
             items={doughyMarginItems}
             validate={validators.required}
-            isDisabled={doughyMarginItems.length === 0}
+            isDisabled={
+              !doughyBrandName ||
+              !doughyThickness ||
+              doughyMarginItems.length === 0
+            }
             portal
             size="sm"
           />

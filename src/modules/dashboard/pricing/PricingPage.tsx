@@ -13,7 +13,7 @@ import SalesOpportunitySelectionModal, {
   SelectedSalesOpportunity,
 } from "./SalesOpportunitySelectionModal";
 
-type PricingSource = "project" | "opportunity" | "performa";
+export type PricingSource = "project" | "opportunity" | "performa";
 type PricingSourceConfig = {
   url: (id: string) => string;
   key: (id: string) => readonly unknown[];
@@ -52,8 +52,14 @@ const PricingPage = () => {
 
   const source = isPricingSource(sourceParam) ? sourceParam : null;
 
-  const config = source ? pricingSourceConfig[source] : null;
+  const itemId =
+    source === "performa" ? (searchParams.get("ItemId") ?? null) : null;
+  const priceCalculationId =
+    source === "performa"
+      ? (searchParams.get("priceCalculationId") ?? null)
+      : null;
 
+  const config = source ? pricingSourceConfig[source] : null;
   const isDirectEntry = !sourceParam && !id;
 
   const hasSource = !!config && !!id;
@@ -179,7 +185,12 @@ const PricingPage = () => {
         customerPhone={selectedSalesOpportunity?.customer?.primaryPhone}
         onSelect={(opportunity) => setSelectedSalesOpportunity(opportunity)}
       />
-      <PricingForm source={source} id={id} />
+      <PricingForm
+        source={source}
+        proformaId={id}
+        itemId={itemId}
+        priceCalculationId={priceCalculationId}
+      />
     </div>
   );
 };
