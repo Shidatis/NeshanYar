@@ -11,9 +11,7 @@ import { PropsWithChildren, useEffect } from "react";
 import { DashboardMainArea } from "st/components/DashboardChildLayer";
 import AuthGuard from "st/provider/AuthGuard";
 
-export default function DashboardLayoutClient({
-  children,
-}: PropsWithChildren) {
+export default function DashboardLayoutClient({ children }: PropsWithChildren) {
   const pathname = usePathname();
 
   const isDesignPage =
@@ -31,17 +29,13 @@ export default function DashboardLayoutClient({
   return (
     <AuthGuard>
       <div className="flex h-dvh overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
-
         {!isDesignPage && <DashboardSidebar />}
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-
           {!isDesignPage && <DashboardHeader />}
 
           {isDesignPage ? (
-            <main className="min-h-0 flex-1 overflow-hidden">
-              {children}
-            </main>
+            <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
           ) : (
             <>
               <DashboardMainArea>
@@ -49,15 +43,11 @@ export default function DashboardLayoutClient({
                 {children}
               </DashboardMainArea>
 
-              <div
-                id="dashboard-pinned-footer"
-                className="shrink-0 px-16x"
-              />
+              <div id="dashboard-pinned-footer" className="px-16x shrink-0" />
 
               <DashboardMobileBottomNav />
             </>
           )}
-
         </div>
       </div>
 

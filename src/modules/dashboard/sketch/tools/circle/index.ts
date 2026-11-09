@@ -1,1 +1,1 @@
-export { circleTool } from "./definition";
+export { circleTool, circleDiameterFromDragSize } from "./definition";

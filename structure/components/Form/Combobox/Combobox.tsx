@@ -117,9 +117,9 @@ export default function Combobox({
   );
 
   const filtered = hasPagination
-  ? items
-  : items.filter((i) => i.label.toLowerCase().includes(search.toLowerCase()));
-  
+    ? items
+    : items.filter((i) => i.label.toLowerCase().includes(search.toLowerCase()));
+
   const disabled = state === "disabled" || isDisabled;
 
   const commitDraft = () => {
@@ -156,17 +156,19 @@ export default function Combobox({
         Left={
           <>
             {Left}
-            {!isDisabled && <button
-            type="button"
-            tabIndex={-1}
-            className={cn(
-              "animate-in cursor-pointer duration-150",
-              ComboState.isOpen ? "rotate-180" : "",
+            {!isDisabled && (
+              <button
+                type="button"
+                tabIndex={-1}
+                className={cn(
+                  "animate-in cursor-pointer duration-150",
+                  ComboState.isOpen ? "rotate-180" : "",
+                )}
+                aria-label="combobox chervon"
+              >
+                <IconAltArrowDown />
+              </button>
             )}
-            aria-label="combobox chervon"
-          >
-            <IconAltArrowDown />
-          </button>}
           </>
         }
         state={state}
@@ -189,7 +191,7 @@ export default function Combobox({
           {colorOnly && typeof value?.color === "string" && (
             <ColorSwatch
               color={value.color}
-              className="h-24x w-full shrink-0 rounded-4r border border-border-subtle"
+              className="h-24x rounded-4r border-border-subtle w-full shrink-0 border"
             />
           )}
           {!colorOnly && (

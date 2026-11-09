@@ -14,10 +14,29 @@ import {
 
 import { createPolygonItem } from "@/modules/dashboard/sketch/items/polygon/definition";
 import { starDefinition } from "@/modules/dashboard/sketch/items/star/definition";
+import { rectangleDefinition } from "@/modules/dashboard/sketch/items/rectangle/definition";
 
 import SketchCanvas from "@/modules/dashboard/sketch/workspace/canvas/render/SketchCanvas";
 
-import { rectangleDefinition } from "@/modules/dashboard/sketch/items/rectangle/definition";
+/**
+ * Find an actual shape path by its exact geometry.
+ *
+ * Do not count all <path> elements because CanvasFooter,
+ * icons and overlays can introduce additional SVG paths.
+ *
+ * This also avoids depending on the order of SVG attributes.
+ */
+function getShapePath(markup: string, pathData: string): string {
+  const paths = markup.match(/<path\b[^>]*>/g) ?? [];
+
+  const result = paths.find((path) => path?.includes(`d="${pathData}"`));
+
+  if (!result) {
+    throw new Error(`Shape path not found in SVG markup: ${pathData}`);
+  }
+
+  return result;
+}
 
 describe("SketchCanvas SVG Renderer", () => {
   const triangle = createPolygonItem(
@@ -53,19 +72,37 @@ describe("SketchCanvas SVG Renderer", () => {
 
     const starPath = verticesToClosedPath(getStarVertices(star));
 
-    expect(markup).toContain(`d="${trianglePath}"`);
+    const triangleElement = getShapePath(markup, trianglePath);
 
-    expect(markup).toContain(`d="${starPath}"`);
+    const starElement = getShapePath(markup, starPath);
 
-    expect(markup.match(/<path\b/g)).toHaveLength(2);
+    expect(triangleElement).toContain(`d="${trianglePath}"`);
+
+    expect(starElement).toContain(`d="${starPath}"`);
+
+    // Ensure two different shapes were rendered.
+    expect(triangleElement).not.toBe(starElement);
   });
 
   it("preserves fill none and applies transforms", () => {
     const markup = renderToStaticMarkup(<SketchCanvas document={document} />);
 
-    expect(markup.match(/fill="none"/g)).toHaveLength(2);
+    const trianglePath = verticesToClosedPath(getPolygonVertices(triangle));
 
-    expect(markup.match(/transform="matrix\(/g)).toHaveLength(2);
+    const starPath = verticesToClosedPath(getStarVertices(star));
+
+    const triangleElement = getShapePath(markup, trianglePath);
+
+    const starElement = getShapePath(markup, starPath);
+
+    // Check the actual shape elements,
+    // not unrelated SVG icons or overlays.
+    expect(triangleElement).toContain('fill="none"');
+    expect(starElement).toContain('fill="none"');
+
+    expect(triangleElement).toMatch(/\btransform="matrix\([^"]+\)"/);
+
+    expect(starElement).toMatch(/\btransform="matrix\([^"]+\)"/);
   });
 
   it("preserves legacy star innerRatio", () => {
@@ -140,7 +177,10 @@ describe("SketchCanvas SVG Renderer", () => {
       id: "stroke-document",
       schemaVersion: SKETCH_SCHEMA_VERSION,
       name: "Stroke Test",
-      page: { width: 800, height: 600 },
+      page: {
+        width: 800,
+        height: 600,
+      },
       displayUnit: "mm",
       customFonts: [],
       items: [rectangle],
@@ -152,8 +192,10 @@ describe("SketchCanvas SVG Renderer", () => {
       );
 
       expect(rectangle.stroke?.mode).toBe("hairline");
+
       expect(markup).toContain('stroke="#111"');
       expect(markup).toContain('stroke-width="1"');
+
       expect(markup).toContain('vector-effect="non-scaling-stroke"');
 
       // The document's stored width must not change.
@@ -166,6 +208,7 @@ describe("SketchCanvas SVG Renderer", () => {
       );
 
       expect(markup).toContain('stroke-linejoin="miter"');
+
       expect(markup).toContain('stroke-miterlimit="4"');
     });
 
@@ -220,6 +263,7 @@ describe("SketchCanvas SVG Renderer", () => {
       );
 
       expect(markup).toContain('stroke-width="2.5"');
+
       expect(markup).not.toContain('vector-effect="non-scaling-stroke"');
     });
 
@@ -248,6 +292,7 @@ describe("SketchCanvas SVG Renderer", () => {
       );
 
       expect(markup).toContain('stroke-width="1"');
+
       expect(markup).toContain('vector-effect="non-scaling-stroke"');
 
       expect(hairline.stroke.width).toBe(4);

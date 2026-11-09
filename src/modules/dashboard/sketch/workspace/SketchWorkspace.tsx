@@ -12,6 +12,8 @@ import type {
   Rect,
 } from "@/modules/dashboard/sketch/domain/documents";
 import { selectAtDocumentPoint } from "@/modules/dashboard/sketch/workspace/canvas/canvasSelection";
+// TEMPORARY 39-B-2 bridge: finish-error cleanup (removable with the router).
+import { runFinishWithCleanup } from "@/modules/dashboard/sketch/workspace/canvas/controllers/gestureOwnershipBridge";
 import { getSelectionGeometryBounds } from "../domain/transform";
 import { resolveSketchGeometryBounds } from "../domain/transform/sketchBoundsResolver";
 import type { ResizeHandle } from "@/modules/dashboard/sketch/application/interactions/resize/resizeHandle";
@@ -34,8 +36,7 @@ import {
 import { createRotationPointerController } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationPointer";
 import { calculateRotation } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationGeometry";
 import { createShapeDrawPointerController } from "@/modules/dashboard/sketch/application/interactions/draw/shapeDrawPointer";
-import { createToolRegistry } from "@/modules/dashboard/sketch/registry/createToolRegistry";
-import { rectangleTool } from "@/modules/dashboard/sketch/tools/rectangle";
+import { createShapeDrawToolRegistry } from "@/modules/dashboard/sketch/tools/shapeDrawTools";
 
 export type SketchTransformPreview = {
   document: SketchDocument;
@@ -81,9 +82,7 @@ const SketchWorkspace = ({
   const [moveController] = useState(createMoveSelectionPointerController);
   const [rotateController] = useState(createRotationPointerController);
   const [drawController] = useState(createShapeDrawPointerController);
-  const [drawToolRegistry] = useState(() =>
-    createToolRegistry([rectangleTool]),
-  );
+  const [drawToolRegistry] = useState(() => createShapeDrawToolRegistry());
 
   // ---------------------------------------------------------------------------
   // Local UI state
@@ -202,7 +201,14 @@ const SketchWorkspace = ({
     point: Point,
     modifiers: ResizePointerModifiers,
   ) => {
-    const change = resizeController.finish(pointerId, point, modifiers);
+    const change = runFinishWithCleanup(
+      () => resizeController.finish(pointerId, point, modifiers),
+      [
+        () => resizeController.cancel(pointerId),
+        () => setPreviewDocument(null),
+        () => onPreviewChange?.(null),
+      ],
+    );
     setPreviewDocument(null);
     onPreviewChange?.(null);
     if (change) {
@@ -267,7 +273,16 @@ const SketchWorkspace = ({
       return;
     }
 
-    const result = marqueeController.finish(pointerId, point);
+    const result = runFinishWithCleanup(
+      () => marqueeController.finish(pointerId, point),
+      [
+        () => marqueeController.cancel(pointerId),
+        () => {
+          marqueePointerRef.current = null;
+        },
+        () => setMarqueeBounds(null),
+      ],
+    );
 
     marqueePointerRef.current = null;
     setMarqueeBounds(null);
@@ -339,7 +354,16 @@ const SketchWorkspace = ({
       return;
     }
 
-    const result = moveController.finish(pointerId, point);
+    const result = runFinishWithCleanup(
+      () => moveController.finish(pointerId, point),
+      [
+        () => moveController.cancel(pointerId),
+        () => {
+          movePointerRef.current = null;
+        },
+        () => setPreviewDocument(null),
+      ],
+    );
 
     movePointerRef.current = null;
     setPreviewDocument(null);
@@ -456,7 +480,17 @@ const SketchWorkspace = ({
         ? calculateRotation(drag.bounds, drag.startPoint, point)?.angleDegrees
         : undefined;
 
-    const change = rotateController.finish(pointerId, point);
+    const change = runFinishWithCleanup(
+      () => rotateController.finish(pointerId, point),
+      [
+        () => rotateController.cancel(pointerId),
+        () => {
+          rotatePointerRef.current = null;
+        },
+        () => setPreviewDocument(null),
+        () => onPreviewChange?.(null),
+      ],
+    );
 
     rotatePointerRef.current = null;
 
@@ -506,10 +540,7 @@ const SketchWorkspace = ({
     };
   }, [drawController]);
   const handleDrawStart = (point: Point, pointerId: number): boolean => {
-    // Only Rectangle is enabled for drawing in 38-A.
-    if (activeToolId !== "rectangle") {
-      return false;
-    }
+    // Shape-draw tools only (registry); hand/text/select never reach here via router.
 
     if (
       resizeController.isActive() ||
@@ -553,7 +584,13 @@ const SketchWorkspace = ({
   };
 
   const handleDrawEnd = (pointerId: number, point: Point) => {
-    const result = drawController.finish(pointerId, point);
+    const result = runFinishWithCleanup(
+      () => drawController.finish(pointerId, point),
+      [
+        () => drawController.cancel(pointerId),
+        () => setPreviewDocument(null),
+      ],
+    );
 
     // Preview is never committed directly.
     setPreviewDocument(null);
@@ -563,6 +600,8 @@ const SketchWorkspace = ({
     session.documentStore.getState().applyChange(result.change);
 
     session.editorStore.getState().selectItems([result.itemId], "replace");
+    // After a successful draw, return to Select (Stage 40).
+    session.editorStore.getState().setActiveTool("select");
   };
 
   const handleDrawCancel = (pointerId: number) => {
@@ -576,36 +615,8 @@ const SketchWorkspace = ({
   // ---------------------------------------------------------------------------
   // Keyboard effects (Escape cancel + undo/redo)
   // ---------------------------------------------------------------------------
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-
-      let cancelled = false;
-
-      if (resizeController.isActive()) {
-        resizeController.cancel();
-        cancelled = true;
-      }
-
-      if (rotateController.isActive()) {
-        rotateController.cancel();
-        rotatePointerRef.current = null;
-        cancelled = true;
-      }
-
-      if (cancelled) {
-        setPreviewDocument(null);
-        onPreviewChange?.(null);
-        event.preventDefault();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [resizeController, rotateController, onPreviewChange]);
+  // 39-B-4: Escape gesture cancellation lives only in SketchCanvas's
+  // central owner route (it calls the owner's onXCancel wrapper below).
 
   useEffect(() => {
     const handleHistoryKeyDown = (event: KeyboardEvent) => {
@@ -628,20 +639,6 @@ const SketchWorkspace = ({
           ))
       ) {
         return;
-      }
-
-      if (event.key === "Escape" && marqueeController.isActive()) {
-        marqueeController.cancel();
-        marqueePointerRef.current = null;
-        setMarqueeBounds(null);
-        event.preventDefault();
-      }
-
-      if (event.key === "Escape" && moveController.isActive()) {
-        moveController.cancel();
-        movePointerRef.current = null;
-        setPreviewDocument(null);
-        event.preventDefault();
       }
 
       const action = resolveHistoryShortcut(event);
@@ -710,6 +707,9 @@ const SketchWorkspace = ({
           onRotateEnd={handleRotateEnd}
           onRotateCancel={handleRotateCancel}
           activeToolId={activeToolId}
+          onActiveToolChange={(toolId) =>
+            session.editorStore.getState().setActiveTool(toolId)
+          }
           onDrawStart={handleDrawStart}
           onDrawMove={handleDrawMove}
           onDrawEnd={handleDrawEnd}

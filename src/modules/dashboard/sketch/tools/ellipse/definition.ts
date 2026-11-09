@@ -12,24 +12,7 @@ export const ellipseTool: CreateItemToolDefinition = {
   itemType: "ellipse",
 
   createItem: (context) => {
-    const item = ellipseDefinition.create(context);
-
-    const width = 140;
-    const height = 90;
-
-    return {
-      ...item,
-
-      size: {
-        width,
-        height,
-      },
-
-      transform: {
-        ...item.transform,
-        e: context.center.x - width / 2,
-        f: context.center.y - height / 2,
-      },
-    };
+    // Drag size from the draw controller; defaults live in ellipseDefinition.
+    return ellipseDefinition.create(context);
   },
 };

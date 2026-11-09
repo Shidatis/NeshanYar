@@ -303,6 +303,7 @@ const SketchPage = () => {
           canRedo={canRedo}
           handleUndo={handleUndo}
           handleRedo={handleRedo}
+          activeToolId={activeToolId}
           onToolChange={(toolId) => {
             session.editorStore.getState().setActiveTool(toolId);
           }}

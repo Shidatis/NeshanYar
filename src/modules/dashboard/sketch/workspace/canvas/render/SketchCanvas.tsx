@@ -25,6 +25,29 @@ import type { ResizeHandle } from "@/modules/dashboard/sketch/application/intera
 import { hitTestDocument } from "@/modules/dashboard/sketch/domain/hitTesting/hitTestDocument";
 import type { SelectionTransformMode } from "@/modules/dashboard/sketch/application/interactions/rotation/selectionTransformMode";
 import CanvasFooter from "../../canvasBottom/CanvasFooter";
+import { isShapeDrawToolId } from "@/modules/dashboard/sketch/tools/shapeDrawTools";
+import {
+  createGestureOwnership,
+  type ActiveCanvasGesture,
+  type CanvasGestureKind,
+} from "../controllers/gestureOwnership";
+import {
+  beginOwnedGesture,
+  routeCanvasPointerDown,
+} from "../controllers/gestureStartRouter";
+import {
+  getOwnerFor,
+  isTextEditingEscapeTarget,
+  releaseCaptureSafely,
+  routeOwnedPointerMove,
+  routeOwnedPointerUp,
+  routeOwnedCancel,
+  shouldCancelOwnerOnEscape,
+} from "../controllers/gesturePointerRouting";
+import {
+  captureOrRollback,
+} from "../controllers/gestureOwnershipBridge";
+import SketchCanvasToolbar from "../chrome/SketchCanvasToolbar";
 
 interface SketchCanvasProps {
   document: SketchDocument;
@@ -76,6 +99,7 @@ interface SketchCanvasProps {
   onRotateCancel?: (pointerId: number) => void;
 
   activeToolId?: string;
+  onActiveToolChange?: (toolId: string) => void;
 
   onDrawStart?: (point: Point, pointerId: number) => boolean;
 
@@ -207,6 +231,7 @@ const SketchCanvas = ({
   onRotateEnd,
   onRotateCancel,
   activeToolId,
+  onActiveToolChange,
   onDrawStart,
   onDrawMove,
   onDrawEnd,
@@ -219,6 +244,8 @@ const SketchCanvas = ({
   const activeMovePointerRef = useRef<number | null>(null);
   const activeRotatePointerRef = useRef<number | null>(null);
   const activeDrawPointerRef = useRef<number | null>(null);
+  // One ownership instance per canvas mount (Stage 39-B-2).
+  const [ownership] = useState(createGestureOwnership);
 
   const [activeResizeHandle, setActiveResizeHandle] =
     useState<ResizeHandle | null>(null);
@@ -252,6 +279,64 @@ const SketchCanvas = ({
     setIsMoving(false);
   };
 
+  // ---------------------------------------------------------------------------
+  // TEMPORARY ownership bridge (39-B-2): keeps GestureOwnership in sync with
+  // the legacy move/up/cancel wiring until the central router lands.
+  // ---------------------------------------------------------------------------
+  const cancelControllerByKind = (
+    kind: CanvasGestureKind,
+    pointerId: number,
+  ) => {
+    switch (kind) {
+      case "draw":
+        onDrawCancel?.(pointerId);
+        return;
+      case "marquee":
+        onMarqueeCancel?.(pointerId);
+        return;
+      case "move":
+        onMoveCancel?.(pointerId);
+        return;
+      case "resize":
+        onResizeCancel?.(pointerId);
+        return;
+      case "rotate":
+        onRotateCancel?.(pointerId);
+        return;
+    }
+  };
+
+  const clearLegacyStateFor = (gesture: ActiveCanvasGesture) => {
+    const { kind, pointerId } = gesture;
+    if (kind === "draw" && activeDrawPointerRef.current === pointerId) {
+      activeDrawPointerRef.current = null;
+    }
+    if (kind === "move") clearMoveCursor(pointerId);
+    if (kind === "resize") clearResizeCursor(pointerId);
+    if (kind === "rotate") clearRotateCursor(pointerId);
+  };
+
+  /** 39-B-4 central cancellation: only the owner is cancelled (see
+   *  routeOwnedCancel for order and stale-lostcapture handling). */
+  const cancelOwned = (pointerId?: number, captureStillHeld = false) =>
+    routeOwnedCancel(
+      ownership,
+      { pointerId, captureStillHeld },
+      cancelControllerByKind,
+      (g) => {
+        try {
+          clearLegacyStateFor(g);
+        } finally {
+          releaseCaptureSafely(svgRef.current, g.pointerId);
+        }
+      },
+    );
+
+  const latestCancelOwnedRef = useRef(cancelOwned);
+  useEffect(() => {
+    latestCancelOwnedRef.current = cancelOwned;
+  });
+
   const handlePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     if (event.button !== 0) {
       return;
@@ -271,112 +356,59 @@ const SketchCanvas = ({
       return;
     }
 
-    if (activeToolId === "rectangle") {
-      if (activeDrawPointerRef.current !== null) {
-        return;
-      }
+    const svg = event.currentTarget;
+    const pointerId = event.pointerId;
 
-      const started = onDrawStart?.(point, event.pointerId);
+    const result = routeCanvasPointerDown({
+      ownership,
+      pointerId,
+      activeToolId,
+      isShapeDrawTool: isShapeDrawToolId(activeToolId),
+      shiftKey: event.shiftKey,
+      startDraw: () => onDrawStart?.(point, pointerId) === true,
+      startMarquee: () =>
+        onMarqueeStart?.(point, pointerId, event.shiftKey, event.altKey) ===
+        true,
+      startMove: () => onMoveStart?.(point, pointerId) === true,
+      selectClick: () => onDocumentPointerDown?.(point, event.shiftKey),
+      cancel: cancelControllerByKind,
+    });
 
-      if (started) {
-        activeDrawPointerRef.current = event.pointerId;
-
-        event.currentTarget.setPointerCapture(event.pointerId);
-
-        event.preventDefault();
-      }
-
+    if (result.type !== "started") {
       return;
     }
 
-    if (activeToolId !== "select") {
-      return;
-    }
-    const marqueeStarted = onMarqueeStart?.(
-      point,
-      event.pointerId,
-      event.shiftKey,
-      event.altKey,
-    );
-
-    if (marqueeStarted) {
-      event.currentTarget.setPointerCapture(event.pointerId);
+    // Capture only after a successful start; roll back on failure.
+    if (
+      !captureOrRollback(
+        ownership,
+        result,
+        () => svg.setPointerCapture(pointerId),
+        cancelControllerByKind,
+      )
+    ) {
       return;
     }
 
-    if (!event.shiftKey) {
-      const moveStarted = onMoveStart?.(point, event.pointerId);
-
-      if (moveStarted) {
-        activeMovePointerRef.current = event.pointerId;
-        setIsMoving(true);
-
-        event.currentTarget.setPointerCapture(event.pointerId);
-        return;
-      }
+    if (result.kind === "draw") {
+      activeDrawPointerRef.current = pointerId;
+      event.preventDefault();
+    } else if (result.kind === "move") {
+      activeMovePointerRef.current = pointerId;
+      setIsMoving(true);
     }
-
-    onDocumentPointerDown?.(point, event.shiftKey);
   };
 
+  // 39-B-4: single Escape cancellation path. Owner-only; per-kind editable
+  // target guard matches the pre-B-2 Canvas/Workspace Escape contract.
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-
-      const drawPointerId = activeDrawPointerRef.current;
-
-      if (drawPointerId !== null) {
-        activeDrawPointerRef.current = null;
-
-        onDrawCancel?.(drawPointerId);
-
-        const svg = svgRef.current;
-
-        if (svg?.hasPointerCapture(drawPointerId)) {
-          svg.releasePointerCapture(drawPointerId);
-        }
-
+      const owner = ownership.getActive();
+      if (!owner) return;
+      if (!shouldCancelOwnerOnEscape(owner.kind, isTextEditingEscapeTarget(event.target))) return;
+      if (latestCancelOwnedRef.current()) {
         event.preventDefault();
-        return;
-      }
-
-      const rotatePointerId = activeRotatePointerRef.current;
-
-      if (rotatePointerId !== null) {
-        onRotateCancel?.(rotatePointerId);
-        clearRotateCursor(rotatePointerId);
-
-        const svg = svgRef.current;
-
-        if (svg?.hasPointerCapture(rotatePointerId)) {
-          svg.releasePointerCapture(rotatePointerId);
-        }
-      }
-      const movePointerId = activeMovePointerRef.current;
-
-      if (movePointerId !== null) {
-        onMoveCancel?.(movePointerId);
-        clearMoveCursor(movePointerId);
-
-        const svg = svgRef.current;
-
-        if (svg?.hasPointerCapture(movePointerId)) {
-          svg.releasePointerCapture(movePointerId);
-        }
-      }
-      const pointerId = activeResizePointerRef.current;
-
-      if (pointerId === null) return;
-
-      onResizeCancel?.(pointerId);
-
-      activeResizePointerRef.current = null;
-      setActiveResizeHandle(null);
-
-      const svg = svgRef.current;
-
-      if (svg?.hasPointerCapture(pointerId)) {
-        svg.releasePointerCapture(pointerId);
       }
     };
 
@@ -385,7 +417,7 @@ const SketchCanvas = ({
     return () => {
       window.removeEventListener("keydown", handleEscape);
     };
-  }, [onResizeCancel, onMoveCancel, onRotateCancel, onDrawCancel]);
+  }, [ownership]);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -413,28 +445,26 @@ const SketchCanvas = ({
     return () => observer.disconnect();
   }, [width, height]);
 
+  // Any real tool change cancels an active gesture (central path).
+  // Every gesture is started under exactly one tool (draw: rectangle,
+  // others: select), so a different tool can never keep owning it.
+  const previousToolRef = useRef(activeToolId);
   useEffect(() => {
-    if (activeToolId === "rectangle") {
-      return;
-    }
+    if (previousToolRef.current === activeToolId) return;
+    previousToolRef.current = activeToolId;
+    latestCancelOwnedRef.current();
+  }, [activeToolId]);
 
-    const pointerId = activeDrawPointerRef.current;
-
-    if (pointerId === null) return;
-
-    activeDrawPointerRef.current = null;
-
-    onDrawCancel?.(pointerId);
-
-    const svg = svgRef.current;
-
-    if (svg?.hasPointerCapture(pointerId)) {
-      svg.releasePointerCapture(pointerId);
-    }
-  }, [activeToolId, onDrawCancel]);
+  // Unmount cancels any owned gesture (central path).
+  useEffect(() => {
+    return () => {
+      latestCancelOwnedRef.current();
+    };
+  }, []);
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center overflow-hidden">
+      <SketchCanvasToolbar activeToolId={activeToolId} onToolChange={onActiveToolChange} />
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox={`0 0 ${width} ${height}`}
@@ -446,11 +476,15 @@ const SketchCanvas = ({
         shapeRendering="geometricPrecision"
         style={{
           cursor:
-            activeToolId === "text"
-              ? "text"
-              : activeToolId !== "select"
-                ? "crosshair"
-                : isRotating
+            activeToolId === "hand"
+              ? "grab"
+              : activeToolId === "text"
+                ? "text"
+                : isShapeDrawToolId(activeToolId)
+                  ? "crosshair"
+                  : activeToolId !== "select"
+                    ? "default"
+                    : isRotating
                   ? "grabbing"
                   : (getResizeCursor(activeResizeHandle) ??
                     (isMoving
@@ -460,6 +494,10 @@ const SketchCanvas = ({
                         : "default")),
         }}
         onPointerMove={(event) => {
+          const pointerId = event.pointerId;
+          // 39-B-3: only the owner of this pointer continues a gesture.
+          if (!getOwnerFor(ownership, pointerId)) return;
+
           const point = clientPointToDocument(event.currentTarget, {
             x: event.clientX,
             y: event.clientY,
@@ -467,117 +505,81 @@ const SketchCanvas = ({
 
           if (!point) return;
 
-          const drawPointerId = activeDrawPointerRef.current;
-
-          if (drawPointerId !== null) {
-            if (drawPointerId === event.pointerId) {
-              onDrawMove?.(event.pointerId, point);
-            }
-
-            // While drawing, do not dispatch this event
-            // to Move, Resize, Rotate or Marquee.
-            return;
-          }
-
-          onRotateMove?.(event.pointerId, point);
-          onResizeMove?.(event.pointerId, point, {
-            shiftKey: event.shiftKey,
-            altKey: event.altKey,
+          const modifiers = { shiftKey: event.shiftKey, altKey: event.altKey };
+          routeOwnedPointerMove(ownership, pointerId, {
+            draw: () => onDrawMove?.(pointerId, point),
+            marquee: () => onMarqueeMove?.(pointerId, point),
+            move: () => onMoveMove?.(pointerId, point),
+            resize: () => onResizeMove?.(pointerId, point, modifiers),
+            rotate: () => onRotateMove?.(pointerId, point),
           });
-          onMoveMove?.(event.pointerId, point);
-          onMarqueeMove?.(event.pointerId, point);
         }}
         onPointerUp={(event) => {
           const svg = event.currentTarget;
+          const pointerId = event.pointerId;
 
           const point = clientPointToDocument(svg, {
             x: event.clientX,
             y: event.clientY,
           });
 
-          const drawPointerId = activeDrawPointerRef.current;
+          const owner = getOwnerFor(ownership, pointerId);
 
-          if (drawPointerId !== null) {
-            if (drawPointerId !== event.pointerId) {
-              return;
+          if (!owner) {
+            // Idle pointer-up (or another pointer owns the gesture):
+            // no gesture callbacks, no capture release; keep hover path.
+            if (point && ownership.getActive() === null && !marqueeBounds) {
+              setIsHoveringShape(hitTestDocument(document, point) !== null);
             }
-
-            // Clear BEFORE releasing capture, otherwise
-            // LostPointerCapture could cancel a finished draw.
-            activeDrawPointerRef.current = null;
-
-            if (point) {
-              onDrawEnd?.(event.pointerId, point);
-            } else {
-              onDrawCancel?.(event.pointerId);
-            }
-
-            if (svg.hasPointerCapture(event.pointerId)) {
-              svg.releasePointerCapture(event.pointerId);
-            }
-
             return;
           }
 
-          if (point) {
-            if (
-              activeRotatePointerRef.current === null &&
-              activeMovePointerRef.current === null &&
-              activeResizePointerRef.current === null &&
-              !marqueeBounds
-            ) {
-              const hit = hitTestDocument(document, point);
-
-              setIsHoveringShape(hit !== null);
-            }
-            onRotateEnd?.(event.pointerId, point);
-            onResizeEnd?.(event.pointerId, point, {
-              shiftKey: event.shiftKey,
-              altKey: event.altKey,
-            });
-            onMoveEnd?.(event.pointerId, point);
-            onMarqueeEnd?.(event.pointerId, point);
-          } else {
-            onRotateCancel?.(event.pointerId);
-            onResizeCancel?.(event.pointerId);
-            onMarqueeCancel?.(event.pointerId);
-            onMoveCancel?.(event.pointerId);
-          }
-
-          if (svg.hasPointerCapture(event.pointerId)) {
-            clearRotateCursor(event.pointerId);
-            clearResizeCursor(event.pointerId);
-            clearMoveCursor(event.pointerId);
-            svg.releasePointerCapture(event.pointerId);
-          }
+          const modifiers = { shiftKey: event.shiftKey, altKey: event.altKey };
+          // 39-B-3: finish ONLY the owner controller (cancel when the point
+          // cannot be projected, as before). Then cleanup: legacy refs/cursor,
+          // ownership released, capture released (see routeOwnedPointerUp).
+          routeOwnedPointerUp(
+            ownership,
+            pointerId,
+            {
+              draw: () => {
+                activeDrawPointerRef.current = null;
+                if (point) onDrawEnd?.(pointerId, point);
+                else onDrawCancel?.(pointerId);
+              },
+              marquee: () =>
+                point
+                  ? onMarqueeEnd?.(pointerId, point)
+                  : onMarqueeCancel?.(pointerId),
+              move: () =>
+                point ? onMoveEnd?.(pointerId, point) : onMoveCancel?.(pointerId),
+              resize: () =>
+                point
+                  ? onResizeEnd?.(pointerId, point, modifiers)
+                  : onResizeCancel?.(pointerId),
+              rotate: () =>
+                point
+                  ? onRotateEnd?.(pointerId, point)
+                  : onRotateCancel?.(pointerId),
+            },
+            cancelControllerByKind,
+            (owned) => {
+              clearLegacyStateFor(owned);
+              releaseCaptureSafely(svg, pointerId);
+            },
+          );
         }}
 
         onPointerCancel={(event) => {
-          clearMoveCursor(event.pointerId);
-          onResizeCancel?.(event.pointerId);
-          onMarqueeCancel?.(event.pointerId);
-          onMoveCancel?.(event.pointerId);
-          clearRotateCursor(event.pointerId);
-          onRotateCancel?.(event.pointerId);
-          if (activeDrawPointerRef.current === event.pointerId) {
-            activeDrawPointerRef.current = null;
-            onDrawCancel?.(event.pointerId);
-            return;
-          }
+          // 39-B-4: only the owner of this pointer is cancelled.
+          cancelOwned(event.pointerId);
         }}
-
         onLostPointerCapture={(event) => {
-          clearMoveCursor(event.pointerId);
-          onResizeCancel?.(event.pointerId);
-          onMarqueeCancel?.(event.pointerId);
-          onMoveCancel?.(event.pointerId);
-          clearRotateCursor(event.pointerId);
-          onRotateCancel?.(event.pointerId);
-          if (activeDrawPointerRef.current === event.pointerId) {
-            activeDrawPointerRef.current = null;
-            onDrawCancel?.(event.pointerId);
-            return;
-          }
+          // 39-B-4: a lostpointercapture while the svg still holds capture
+          // for this pointer is stale (a newer gesture re-captured it).
+          // After an intentional release ownership is already empty → no-op.
+          const svg = event.currentTarget;
+          cancelOwned(event.pointerId, svg.hasPointerCapture(event.pointerId));
         }}
         onPointerLeave={() => {
           if (
@@ -603,16 +605,32 @@ const SketchCanvas = ({
           onHandlePointerDown={(handle, event) => {
             const svg = event.currentTarget.ownerSVGElement;
             if (!svg) return;
-            const started = onResizeStart?.(handle, event.pointerId);
-            if (started) {
-              event.preventDefault();
+            const pointerId = event.pointerId;
+            const started = beginOwnedGesture(
+              ownership,
+              "resize",
+              pointerId,
+              () => onResizeStart?.(handle, pointerId) === true,
+              cancelControllerByKind,
+            );
+            if (!started) return;
 
-              svg.setPointerCapture(event.pointerId);
+            event.preventDefault();
 
-              activeResizePointerRef.current = event.pointerId;
-
-              setActiveResizeHandle(handle);
+            if (
+              !captureOrRollback(
+                ownership,
+                { kind: "resize", pointerId },
+                () => svg.setPointerCapture(pointerId),
+                cancelControllerByKind,
+              )
+            ) {
+              return;
             }
+
+            activeResizePointerRef.current = pointerId;
+
+            setActiveResizeHandle(handle);
           }}
           mode={transformMode}
 
@@ -628,16 +646,32 @@ const SketchCanvas = ({
 
             if (!point) return;
 
-            const started = onRotateStart?.(point, event.pointerId);
+            const pointerId = event.pointerId;
+            const started = beginOwnedGesture(
+              ownership,
+              "rotate",
+              pointerId,
+              () => onRotateStart?.(point, pointerId) === true,
+              cancelControllerByKind,
+            );
 
             if (!started) return;
 
             event.preventDefault();
 
-            activeRotatePointerRef.current = event.pointerId;
-            setIsRotating(true);
+            if (
+              !captureOrRollback(
+                ownership,
+                { kind: "rotate", pointerId },
+                () => svg.setPointerCapture(pointerId),
+                cancelControllerByKind,
+              )
+            ) {
+              return;
+            }
 
-            svg.setPointerCapture(event.pointerId);
+            activeRotatePointerRef.current = pointerId;
+            setIsRotating(true);
           }}
           screenScale={screenScale}
         />

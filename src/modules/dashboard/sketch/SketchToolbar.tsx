@@ -15,7 +15,7 @@ import {
 
 import Button from "st/components/Button";
 
-type ToolbarToolId =
+export type SketchToolbarToolId =
   | "select"
   | "text"
   | "rectangle"
@@ -30,7 +30,8 @@ interface SketchToolbarProps {
   canRedo: boolean;
   handleUndo: () => void;
   handleRedo: () => void;
-  onToolChange: (toolId: ToolbarToolId) => void;
+  activeToolId?: string;
+  onToolChange: (toolId: SketchToolbarToolId) => void;
 }
 
 const SketchToolbar = ({
@@ -38,70 +39,88 @@ const SketchToolbar = ({
   canRedo,
   handleUndo,
   handleRedo,
+  activeToolId = "select",
   onToolChange,
 }: SketchToolbarProps) => {
+  const toolColor = (id: SketchToolbarToolId) =>
+    activeToolId === id ? ("primary" as const) : ("ghost" as const);
+
   return (
     <div className="py-8x px-16x gap-16x bg-surface-defaultWhite border-border-subtle flex items-center border">
       <div className="gap-8x flex w-full flex-row items-center">
         <Button
-          color="ghost"
+          color={toolColor("text")}
           size="lg"
           iconRight={<IconText width={24} height={24} />}
           onPress={() => onToolChange("text")}
+          aria-pressed={activeToolId === "text"}
+          data-active-tool={activeToolId === "text" ? "true" : undefined}
         >
           متن
         </Button>
 
         <Button
-          color="ghost"
+          color={toolColor("rectangle")}
           size="lg"
           iconRight={<IconRectangle width={24} height={24} />}
           onPress={() => onToolChange("rectangle")}
+          aria-pressed={activeToolId === "rectangle"}
+          data-active-tool={activeToolId === "rectangle" ? "true" : undefined}
         >
           مستطیل
         </Button>
 
         <Button
-          color="ghost"
+          color={toolColor("circle")}
           size="lg"
           iconRight={<IconEllipse width={24} height={24} />}
           onPress={() => onToolChange("circle")}
+          aria-pressed={activeToolId === "circle"}
+          data-active-tool={activeToolId === "circle" ? "true" : undefined}
         >
           دایره
         </Button>
 
         <Button
-          color="ghost"
+          color={toolColor("ellipse")}
           size="lg"
           iconLeft={<IconEllipsePill width={24} height={24} />}
           onPress={() => onToolChange("ellipse")}
+          aria-pressed={activeToolId === "ellipse"}
+          data-active-tool={activeToolId === "ellipse" ? "true" : undefined}
         >
           بیضی
         </Button>
 
         <Button
-          color="ghost"
+          color={toolColor("triangle")}
           size="lg"
           iconRight={<IconTriangle width={24} height={24} />}
           onPress={() => onToolChange("triangle")}
+          aria-pressed={activeToolId === "triangle"}
+          data-active-tool={activeToolId === "triangle" ? "true" : undefined}
         >
           مثلث
         </Button>
 
         <Button
-          color="ghost"
+          color={toolColor("pentagon")}
           size="lg"
           iconRight={<IconPolygon width={24} height={24} />}
           onPress={() => onToolChange("pentagon")}
+          aria-pressed={activeToolId === "pentagon"}
+          data-active-tool={activeToolId === "pentagon" ? "true" : undefined}
         >
           5ضلعی
         </Button>
 
         <Button
-          color="ghost"
+          color={toolColor("star")}
           size="lg"
           iconRight={<IconStar width={24} height={24} />}
           onPress={() => onToolChange("star")}
+          aria-pressed={activeToolId === "star"}
+          data-active-tool={activeToolId === "star" ? "true" : undefined}
         >
           ستاره
         </Button>
@@ -116,7 +135,7 @@ const SketchToolbar = ({
             onPress={handleRedo}
             isDisabled={!canRedo}
           >
-            بازانجام
+            بازگردانی
           </Button>
 
           <Button
@@ -126,11 +145,11 @@ const SketchToolbar = ({
             onPress={handleUndo}
             isDisabled={!canUndo}
           >
-            بازگردانی
+            واگردانی
           </Button>
         </div>
         <Button size="lg" variant="outlined" color="error" className="shrink-0">
-          پاکسازی صفحه
+          خروجی سریع
         </Button>
         <Button
           size="lg"
@@ -139,7 +158,7 @@ const SketchToolbar = ({
           }
           className="shrink-0"
         >
-          خروجی گرفتن
+          خروجی نهایی
         </Button>
       </div>
     </div>

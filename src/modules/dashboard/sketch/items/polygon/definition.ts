@@ -7,6 +7,7 @@ import type {
 
 import type { PolygonItem } from "@/modules/dashboard/sketch/domain/documents";
 import { createDefaultShapeAppearance } from "@/modules/dashboard/sketch/items/defaultShapeAppearance";
+
 export function createPolygonItem(
   context: CreateItemContext,
   sides: number = 5,
@@ -15,8 +16,17 @@ export function createPolygonItem(
     throw new Error("Polygon must have at least 3 sides");
   }
 
-  const width = 100;
-  const height = 100;
+  const width = context.size?.width ?? 100;
+  const height = context.size?.height ?? 100;
+
+  if (
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    throw new Error("Polygon dimensions must be finite and positive");
+  }
 
   return {
     id: context.id,
