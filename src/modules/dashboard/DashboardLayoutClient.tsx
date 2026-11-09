@@ -15,8 +15,8 @@ export default function DashboardLayoutClient({ children }: PropsWithChildren) {
   const pathname = usePathname();
 
   const isDesignPage =
-    pathname === "/dashboard/sketch" ||
-    pathname.startsWith("/dashboard/sketch/");
+    pathname === "/dashboard/designStudio" ||
+    pathname.startsWith("/dashboard/designStudio/");
 
   useEffect(() => {
     if (!isDesignPage) return;

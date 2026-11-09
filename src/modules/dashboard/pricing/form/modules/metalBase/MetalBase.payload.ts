@@ -1,4 +1,3 @@
-
 import type { PricingFormValues } from "../../PricingForm.types";
 
 export type MetalBasePayload = {
@@ -26,7 +25,7 @@ export type MetalPlasticPayload = {
 };
 
 export const buildMetalBasePayload = (
-  values: PricingFormValues
+  values: PricingFormValues,
 ): MetalBasePayload | null => {
   const metalBase = values.modules.metalBase;
   const category = values.boardType?.id;
@@ -46,9 +45,8 @@ export const buildMetalBasePayload = (
   };
 };
 
-
 export const buildDoughyPayload = (
-  values: PricingFormValues
+  values: PricingFormValues,
 ): DoughyPayload => {
   const metalBase = values.modules.metalBase;
 
@@ -61,7 +59,7 @@ export const buildDoughyPayload = (
 };
 
 export const buildDoubleEdgeRingPayload = (
-  values: PricingFormValues
+  values: PricingFormValues,
 ): DoubleEdgeRingPayload => {
   const metalBase = values.modules.metalBase;
 
@@ -72,7 +70,7 @@ export const buildDoubleEdgeRingPayload = (
 };
 
 export const buildMetalPlasticPayload = (
-  values: PricingFormValues
+  values: PricingFormValues,
 ): MetalPlasticPayload => {
   const metalBase = values.modules.metalBase;
 

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect } from "react";
@@ -13,11 +12,7 @@ import type { PricingFormValues } from "../../PricingForm.types";
 import { getCrystalDefaults } from "./Crystal.defaults";
 import { useCrystalOptions } from "./useCrystalOptions";
 
-const DISABLED_CATEGORIES = [
-  "SimpleIron",
-  "SimpleSteel",
-  "Cut",
-];
+const DISABLED_CATEGORIES = ["SimpleIron", "SimpleSteel", "Cut"];
 
 const toItems = (values: string[]) =>
   values.filter(Boolean).map((value) => ({
@@ -26,12 +21,8 @@ const toItems = (values: string[]) =>
   }));
 
 const CrystalModule = () => {
-  const {
-    control,
-    getValues,
-    setValue,
-    clearErrors,
-  } = useFormContext<PricingFormValues>();
+  const { control, getValues, setValue, clearErrors } =
+    useFormContext<PricingFormValues>();
 
   const boardType = useWatch({
     control,
@@ -45,23 +36,16 @@ const CrystalModule = () => {
 
   const category = boardType?.id ?? "";
 
-  const canUseCrystal =
-    !!category &&
-    !DISABLED_CATEGORIES.includes(category);
+  const canUseCrystal = !!category && !DISABLED_CATEGORIES.includes(category);
 
-  const isCrystalEnabled =
-    canUseCrystal && enabled === true;
+  const isCrystalEnabled = canUseCrystal && enabled === true;
 
   // گزینه‌های اولیه
-  const optionsQuery = useCrystalOptions(
-    {},
-    isCrystalEnabled
-  );
+  const optionsQuery = useCrystalOptions({}, isCrystalEnabled);
 
   const options = optionsQuery.data?.data;
   const colors = options?.colors ?? [];
-
-
+  const positions = options?.positions ?? [];
 
   // غیرفعال‌شدن کریستال یا تغییر به دسته غیرمجاز
   useEffect(() => {
@@ -69,10 +53,7 @@ const CrystalModule = () => {
 
     const current = getValues("modules.crystal");
 
-    if (
-      current?.enabled ||
-      current?.color != null
-    ) {
+    if (current?.enabled || current?.color != null) {
       setValue("modules.crystal", getCrystalDefaults(), {
         shouldDirty: false,
         shouldValidate: false,
@@ -80,43 +61,24 @@ const CrystalModule = () => {
     }
 
     clearErrors("modules.crystal");
-  }, [
-    isCrystalEnabled,
-    getValues,
-    setValue,
-    clearErrors,
-  ]);
-
+  }, [isCrystalEnabled, getValues, setValue, clearErrors]);
 
   // اعمال مدل پیش‌فرض API هنگام فعال‌سازی
   useEffect(() => {
     if (!isCrystalEnabled || !options) return;
 
-    if (
-      !getValues("modules.crystal.color") &&
-      options.defaultColor
-    ) {
-      setValue(
-        "modules.crystal.color",
-        options.defaultColor,
-        {
-          shouldDirty: false,
-          shouldValidate: false,
-        }
-      );
+    if (!getValues("modules.crystal.color") && options.defaultColor) {
+      setValue("modules.crystal.color", options.defaultColor, {
+        shouldDirty: false,
+        shouldValidate: false,
+      });
     }
-  }, [
-    isCrystalEnabled,
-    options,
-    getValues,
-    setValue,
-  ]);
+  }, [isCrystalEnabled, options, getValues, setValue]);
 
- 
   if (!canUseCrystal) return null;
 
   return (
-    <div className="flex flex-col gap-16x">
+    <div className="gap-16x flex flex-col">
       <RField
         name="modules.crystal.enabled"
         label="به کریستال نیاز دارم"
@@ -124,16 +86,27 @@ const CrystalModule = () => {
       />
 
       {isCrystalEnabled && (
-        
-          <RField
-            name="modules.crystal.color"
-            label="رنگ کریستال"
-            Component={ComboboxById}
-            items={toItems(colors)}
-            isDisabled={colors.length === 0}
-            portal
-            size="sm"
-          />
+        <RField
+          name="modules.crystal.color"
+          label="رنگ کریستال"
+          Component={ComboboxById}
+          items={toItems(colors)}
+          isDisabled={colors.length === 0}
+          portal
+          size="sm"
+        />
+      )}
+      {isCrystalEnabled && (
+        <RField
+          name="modules.crystal.position"
+          label="موقعیت کریستال"
+          Component={ComboboxById}
+          items={positions.map((position) => ({
+            id: position.value,
+            label: position.label,
+          }))}
+          isDisabled={positions.length === 0}
+        />
       )}
     </div>
   );

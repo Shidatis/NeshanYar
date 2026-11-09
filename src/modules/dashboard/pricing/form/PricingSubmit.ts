@@ -1,0 +1,95 @@
+import type { buildPricingPayload } from "./Pricing.payload";
+import type { PricingResultResponse } from "./result/PricingResult.types";
+
+export type PricingCalculationPayload = ReturnType<typeof buildPricingPayload>;
+
+// بدنه PATCH آیتم پیش‌فاکتور؛ فقط فیلدهای ارسال‌شده تغییر می‌کنند
+export type ProformaItemUpdateBody = {
+  priceCalculationId: string;
+};
+
+export type PricingSubmitMode =
+  | { kind: "create" }
+  | { kind: "update"; proformaId: string; itemId: string }
+  | { kind: "invalid"; reason: string };
+
+const clean = (value: string | null | undefined): string | null => {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
+};
+
+/**
+ * itemId خالی: مسیر ایجاد فعلی بدون تغییر.
+ * itemId دارای مقدار: ویرایش آیتم موجود پیش‌فاکتور؛ شناسه پیش‌فاکتور الزامی است.
+ */
+export const resolvePricingSubmitMode = ({
+  source,
+  proformaId,
+  itemId,
+}: {
+  source?: string | null;
+  proformaId?: string | null;
+  itemId?: string | null;
+}): PricingSubmitMode => {
+  const item = clean(itemId);
+
+  if (!item) return { kind: "create" };
+
+  const proforma = clean(proformaId);
+
+  if (source !== "performa" || !proforma) {
+    return {
+      kind: "invalid",
+      reason: "شناسه پیش‌فاکتور برای ویرایش آیتم مشخص نیست.",
+    };
+  }
+
+  return { kind: "update", proformaId: proforma, itemId: item };
+};
+
+export class MissingCalculationIdError extends Error {
+  readonly kind = "missing-calculation-id";
+
+  constructor() {
+    super("شناسه محاسبه جدید از پاسخ دریافت نشد؛ آیتم پیش‌فاکتور به‌روزرسانی نشد.");
+  }
+}
+
+/**
+ * ابتدا محاسبه؛ در حالت ویرایش سپس PATCH آیتم با شناسه محاسبه جدید.
+ * خطای هر مرحله reject می‌شود و مرحله بعد اجرا نمی‌شود. تلاش مجدد خودکار ندارد.
+ */
+export const runPricingSubmit = async ({
+  mode,
+  payload,
+  calculate,
+  updateItem,
+}: {
+  mode: Exclude<PricingSubmitMode, { kind: "invalid" }>;
+  payload: PricingCalculationPayload;
+  calculate: (
+    payload: PricingCalculationPayload,
+  ) => Promise<PricingResultResponse>;
+  updateItem: (
+    proformaId: string,
+    itemId: string,
+    body: ProformaItemUpdateBody,
+  ) => Promise<unknown>;
+}): Promise<{ calculationId: string | null }> => {
+  const response = await calculate(payload);
+  const newId = clean(response?.data?.id ?? null);
+
+  if (mode.kind === "create") {
+    return { calculationId: newId };
+  }
+
+  if (!newId) {
+    throw new MissingCalculationIdError();
+  }
+
+  await updateItem(mode.proformaId, mode.itemId, {
+    priceCalculationId: newId,
+  });
+
+  return { calculationId: newId };
+};
