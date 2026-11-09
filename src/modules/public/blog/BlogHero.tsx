@@ -9,32 +9,18 @@ const BlogHero = () => {
     >
       <div className="home-section-x py-40x flex w-full flex-1 items-center justify-center max-lg:flex-none">
         <div className="relative mx-auto w-full max-w-[1100px]">
-          {/* Desktop: image pinned to the left */}
-          <div className="hero-drop-settle group/img rounded-16r relative mr-auto hidden h-[240px] w-[72%] overflow-hidden [--hero-delay:120ms] lg:block xl:h-[230px]">
+          <div className="hero-drop-settle group/img rounded-16r relative aspect-[16/11] w-full overflow-hidden [--hero-delay:120ms] md:aspect-[2/1] lg:mr-auto lg:aspect-auto lg:h-[240px] lg:w-[72%] xl:h-[230px]">
             <Image
               src="/images/public/blog/blog-hero.webp"
               alt=""
               fill
               priority
-              sizes="(min-width: 1280px) 800px, 70vw"
+              sizes="(min-width: 1280px) 800px, (min-width: 1024px) 72vw, 100vw"
               className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] [--hero-delay:120ms] group-hover/img:scale-[1.03] motion-reduce:transition-none"
-            />
-            <span aria-hidden className="absolute inset-0 bg-black/20" />
-          </div>
-
-          {/* Phone + tablet image: shorter on tablet, taller on phone */}
-          <div className="hero-drop-settle rounded-16r relative aspect-[16/11] w-full overflow-hidden [--hero-delay:120ms] md:aspect-[2/1] lg:hidden">
-            <Image
-              src="/images/public/blog/blog-hero.webp"
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
             />
             <span
               aria-hidden
-              className="absolute inset-x-0 bottom-0 h-[40%] bg-black/20"
+              className="absolute inset-x-0 bottom-0 h-[40%] bg-black/20 lg:inset-0 lg:h-auto"
             />
           </div>
 

@@ -58,7 +58,7 @@ const AllFaqs = () => {
               indicator
               tabListClassName="border-border-subtle bg-surface-defaultWhite p-8x gap-16x! no-scrollbar w-full flex-row! justify-between overflow-x-auto rounded-full! border"
               indicatorClassName="bg-primary-600 rounded-full! border-0 shadow-none"
-              tabClassName="body-base text-font-default px-20x py-4x flex-none rounded-full! border-0 whitespace-nowrap transition-colors hover:bg-transparent hover:text-font-brand data-[selected=true]:text-font-inverse data-[selected=true]:shadow-none data-[selected=true]:hover:text-font-inverse"
+              tabClassName="seg-tab body-base text-font-default px-20x py-4x flex-none rounded-full! border-0 whitespace-nowrap  hover:bg-transparent hover:text-font-brand data-[selected=true]:text-font-inverse data-[selected=true]:shadow-none data-[selected=true]:hover:text-font-inverse"
             />
           </div>
           <div className="gap-16x flex flex-col">

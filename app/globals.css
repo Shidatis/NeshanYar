@@ -1572,97 +1572,98 @@ h3 {
     --reveal-start: -1;
   }
 
-  html.reveal-ready [data-reveal] > * {
+  html.reveal-ready [data-reveal]>* {
     --reveal-y: 1;
     --reveal-from: translateY(calc(var(--reveal-y) * 56px));
   }
 
   /* Re-entering from the top (scrolling up): vertical moves come from above */
-  html.reveal-ready [data-reveal] > [data-reveal-dir="down"] {
+  html.reveal-ready [data-reveal]>[data-reveal-dir="down"] {
     --reveal-y: -1;
   }
 
-  html.reveal-ready [data-reveal] > :not([data-revealed]) {
+  html.reveal-ready [data-reveal]> :not([data-revealed]) {
     transform: var(--reveal-from);
   }
 
-  html.reveal-ready [data-reveal] > [data-revealed="true"] {
+  html.reveal-ready [data-reveal]>[data-revealed="true"] {
     animation: reveal-in 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
   }
 
   /* ProblemsSection: cards rise and settle; photos slide in from alternate sides while zooming out */
-  html.reveal-ready [data-reveal="problems"] > * {
+  html.reveal-ready [data-reveal="problems"]>* {
     --reveal-from: translateY(calc(var(--reveal-y) * 56px)) scale(0.96);
   }
 
-  html.reveal-ready [data-reveal="problems"] > .reveal-media {
+  html.reveal-ready [data-reveal="problems"]>.reveal-media {
     --reveal-from: translateX(calc(var(--reveal-start) * 40px));
   }
 
-  html.reveal-ready [data-reveal="problems"] > .reveal-media ~ .reveal-media {
+  html.reveal-ready [data-reveal="problems"]>.reveal-media~.reveal-media {
     --reveal-from: translateX(calc(var(--reveal-start) * -40px));
   }
 
-  html.reveal-ready [data-reveal] > .reveal-media:not([data-revealed]) img {
+  html.reveal-ready [data-reveal]>.reveal-media:not([data-revealed]) img {
     opacity: 0.6;
     transform: scale(1.08);
   }
 
-  html.reveal-ready [data-reveal] > .reveal-media[data-revealed="true"] img {
+  html.reveal-ready [data-reveal]>.reveal-media[data-revealed="true"] img {
     animation: reveal-zoom 1.1s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
   }
 
   /* SellRoadmap: cards rise in sequence and settle from a slight tilt */
-  html.reveal-ready [data-reveal="roadmap"] > * {
+  html.reveal-ready [data-reveal="roadmap"]>* {
     --reveal-from: translateY(calc(var(--reveal-y) * 64px)) rotate(calc(var(--reveal-start) * 3deg));
   }
 
-  html.reveal-ready [data-reveal="roadmap"] > :nth-child(even) {
+  html.reveal-ready [data-reveal="roadmap"]> :nth-child(even) {
     --reveal-from: translateY(calc(var(--reveal-y) * 64px)) rotate(calc(var(--reveal-start) * -3deg));
   }
 
   /* PlatformAdvantage: cards scale in and rise, in grid order */
-  html.reveal-ready [data-reveal="advantages"] > * {
+  html.reveal-ready [data-reveal="advantages"]>* {
     --reveal-from: translateY(calc(var(--reveal-y) * 40px)) scale(0.92);
   }
 
   /* Pricing: plans rise; the last (featured) one arrives last, from a little further */
-  html.reveal-ready [data-reveal="pricing"] > * {
+  html.reveal-ready [data-reveal="pricing"]>* {
     --reveal-from: translateY(calc(var(--reveal-y) * 72px)) scale(0.94);
   }
 
-  html.reveal-ready [data-reveal="pricing"] > :last-child:not(:only-child) {
+  html.reveal-ready [data-reveal="pricing"]> :last-child:not(:only-child) {
     --reveal-from: translateY(calc(var(--reveal-y) * 88px)) scale(0.9);
   }
 
-  html.reveal-ready [data-reveal="pricing"] > :last-child:not(:only-child)[data-revealed="true"] {
+  html.reveal-ready [data-reveal="pricing"]> :last-child:not(:only-child)[data-revealed="true"] {
     animation-delay: calc(var(--reveal-delay, 0ms) + 220ms);
   }
 
   /* WorkingMethod steps: slide in from the start side, one after another */
-  html.reveal-ready [data-reveal="steps"] > * {
+  html.reveal-ready [data-reveal="steps"]>* {
     --reveal-from: translateX(calc(var(--reveal-start) * 72px));
   }
 
   /* SectionTitle: heading lifts in, then the bar draws from the start side */
-  html.reveal-ready [data-reveal="title"] > * {
+  html.reveal-ready [data-reveal="title"]>* {
     --reveal-from: translateY(calc(var(--reveal-y) * 24px));
   }
 
-  html.reveal-ready [data-reveal="title"] > :last-child {
+  html.reveal-ready [data-reveal="title"]> :last-child {
     --reveal-from: scaleX(0);
     transform-origin: right;
   }
 
-  [dir="ltr"] [data-reveal="title"] > :last-child {
+  [dir="ltr"] [data-reveal="title"]> :last-child {
     transform-origin: left;
   }
 
-  html.reveal-ready [data-reveal="title"] > :last-child[data-revealed="true"] {
+  html.reveal-ready [data-reveal="title"]> :last-child[data-revealed="true"] {
     animation-duration: 0.8s;
     animation-delay: calc(var(--reveal-delay, 0ms) + 300ms);
   }
 }
+
 /* TruckLoader (st/components/TruckLoader): ball bouncing up steps (Uiverse.io by alexruix) */
 .step-loader {
   position: relative;
