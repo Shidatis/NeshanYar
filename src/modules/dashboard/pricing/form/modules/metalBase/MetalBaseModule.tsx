@@ -121,9 +121,8 @@ const MetalBaseModule = () => {
     id: String(item.margin),
     label: String(item.margin),
   }));
-  const canUseDoubleEdgeRing =
-    (category === "RingIron" || category === "RingSteel") &&
-    options?.hasDoubleEdgeRing;
+  const isRingCategory = category === "RingIron" || category === "RingSteel";
+  const canUseDoubleEdgeRing = isRingCategory && options?.hasDoubleEdgeRing;
 
   const isDoubleEdgeRingEnabled =
     canUseDoubleEdgeRing && doubleEdgeRingEnabled === true;
@@ -263,6 +262,8 @@ const MetalBaseModule = () => {
   // -----------------------------------------
   useEffect(() => {
     if (isDoubleEdgeRingEnabled) return;
+    // تا وقتی گزینه‌ها هنوز نرسیده‌اند، تیک را پاک نکن
+    if (isRingCategory && !options) return;
 
     const enabledPath = "modules.metalBase.doubleEdgeRing.enabled" as const;
 
@@ -283,7 +284,7 @@ const MetalBaseModule = () => {
     }
 
     clearErrors([enabledPath, sizePath]);
-  }, [isDoubleEdgeRingEnabled, getValues, setValue, clearErrors]);
+  }, [isDoubleEdgeRingEnabled, isRingCategory, options, getValues, setValue, clearErrors]);
   // -----------------------------------------
   // مقداردهی پیش‌فرض نوع و ارتفاع پایه
   // -----------------------------------------
