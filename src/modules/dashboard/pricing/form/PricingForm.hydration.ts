@@ -24,6 +24,7 @@ type SavedLayer = {
 
 type SavedSmdLight = {
   brandName?: string | null;
+  brandName2?: string | null;
   qualityName?: string | null;
   color?: string | null;
   color2?: string | null;
@@ -161,6 +162,7 @@ const mapSmdLight = (
 
   enabled,
   brandName: saved?.brandName ?? null,
+  brandName2: saved?.brandName2 ?? null,
   qualityName: saved?.qualityName ?? null,
   firstColor: saved?.color ?? null,
   secondColor: saved?.color2 ?? null,

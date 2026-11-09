@@ -25,7 +25,7 @@ export const buildPricingSaveFields = (
 
     case "opportunity":
       return {
-        saveTarget: "sales_opportunity",
+        saveTarget: "proforma",
         proformaId: null,
         salesOpportunityId: sourceId,
         projectId: null,
