@@ -1,3 +1,4 @@
+"use client";
 import AdminTicketFilters from "@/modules/admin/tickets/AdminTicketFilters";
 import AdminTicketKpis from "@/modules/admin/tickets/AdminTicketKpis";
 import AdminTicketList from "@/modules/admin/tickets/AdminTicketList";

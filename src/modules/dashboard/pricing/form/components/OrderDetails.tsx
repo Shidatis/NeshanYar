@@ -1,6 +1,6 @@
-
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import Button from "st/components/Button";
@@ -15,14 +15,16 @@ import SmdSummary from "../modules/smd/SmdSummary";
 import CrystalSummary from "../modules/crystal/CrystalSummary";
 import MetalBaseSummary from "../modules/metalBase/MetalBaseSummary";
 import PaintSummary from "../modules/paint/PaintSummary";
+import { cn } from "st/utils/utils";
 
 type Props = {
   config: PricingConfigData | null;
   isPending: boolean;
+  // پاک کردن اطلاعات فرم به مقادیر اولیه (در PricingForm)
+  onClearForm: () => void;
 };
-const OrderDetails = ({ config, isPending }: Props) => {
-  const { control, reset } =
-    useFormContext<PricingFormValues>();
+const OrderDetails = ({ config, isPending, onClearForm }: Props) => {
+  const { control } = useFormContext<PricingFormValues>();
 
   const boardType = useWatch({
     control,
@@ -34,10 +36,6 @@ const OrderDetails = ({ config, isPending }: Props) => {
     name: "layerMode",
   });
 
-  const onResetForm = () => {
-    reset();
-  };
-
   const layerModeLabel =
     layerMode === "Double"
       ? "دولایه"
@@ -45,43 +43,50 @@ const OrderDetails = ({ config, isPending }: Props) => {
         ? "تک‌لایه"
         : "انتخاب نشده";
 
+  // تشخیص اینکه نوار دکمه‌ها در حالت sticky است یا نه
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const [isStuck, setIsStuck] = useState(false);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // sentinel پایین‌تر از ویوپورت است => نوار دکمه‌ها چسبیده است
+        setIsStuck(!entry.isIntersecting && entry.boundingClientRect.top > 0);
+      },
+      { threshold: 0 },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="flex flex-col gap-8x rounded-12r p-24x bg-surface-default sticky top-0 h-fit">
-
+    <div className="gap-8x rounded-12r p-24x bg-surface-default sticky top-0 flex h-fit flex-col">
       {/* عنوان */}
-      <div className="flex flex-col gap-4x pb-12x border-b border-border-subtle">
-        <h6 className="heading-b6 text-font-default">
-          خلاصه مشخصات تابلو
-        </h6>
+      <div className="gap-4x pb-12x border-border-subtle flex flex-col border-b">
+        <h6 className="heading-b6 text-font-default">خلاصه مشخصات تابلو</h6>
 
-        <p className="body-base text-font-neutral">
-          قیمت بر اساس مشخصات فعلی
-        </p>
+        <p className="body-base text-font-neutral">قیمت بر اساس مشخصات فعلی</p>
       </div>
 
       {/* مشخصات کلی */}
-      <div className="flex flex-col gap-12x py-12x">
-
-        <div className="flex items-center justify-between gap-8x">
-          <span className="body-base text-font-neutral">
-            نوع تابلو
-          </span>
+      <div className="gap-12x py-12x flex flex-col">
+        <div className="gap-8x flex items-center justify-between">
+          <span className="body-base text-font-neutral">نوع تابلو</span>
 
           <span className="body-base text-font-default">
             {boardType?.label ?? "انتخاب نشده"}
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-8x">
-          <span className="body-base text-font-neutral">
-            مدل اجرا
-          </span>
+        <div className="gap-8x flex items-center justify-between">
+          <span className="body-base text-font-neutral">مدل اجرا</span>
 
-          <span className="body-base text-font-default">
-            {layerModeLabel}
-          </span>
+          <span className="body-base text-font-default">{layerModeLabel}</span>
         </div>
-
       </div>
 
       {/* محل نمایش MaterialSummary و EdgeSummary */}
@@ -92,28 +97,33 @@ const OrderDetails = ({ config, isPending }: Props) => {
       <CrystalSummary />
       <PaintSummary />
       <MetalBaseSummary />
+
       {/* دکمه‌ها */}
-      <div className="flex flex-col gap-16x pt-12x border-t border-border-subtle border-dashed md:flex-row-reverse md:items-center sticky bottom-0">
+      <div
+        className={cn(
+          "-mx-24x -mb-24x px-24x pb-24x sticky bottom-0 transition-colors",
+          isStuck && "bg-surface-defaultWhite rounded-b-12r",
+        )}
+      >
+        <div className="gap-16x p-16x border-border-subtle flex flex-col border-t border-dashed md:flex-row-reverse md:items-center">
+          <Button type="submit" className="md:w-full" isPending={isPending}>
+            افزودن به پیش‌فاکتور
+          </Button>
 
-        <Button
-          type="submit"
-          className="md:w-full"
-          isPending={isPending}
-        >
-          افزودن به پیش‌فاکتور
-        </Button>
-
-        <Button
-          onPress={onResetForm}
-          variant="outlined"
-          color="ghost"
-          className="md:w-full"
-        >
-          پاک کردن اطلاعات
-        </Button>
-
+          <Button
+            onPress={onClearForm}
+            isDisabled={isPending}
+            variant="outlined"
+            color="ghost"
+            className="md:w-full"
+          >
+            پاک کردن اطلاعات
+          </Button>
+        </div>
       </div>
 
+      {/* sentinel: دقیقاً بعد از نوار دکمه‌ها */}
+      <div ref={sentinelRef} aria-hidden className="h-px" />
     </div>
   );
 };

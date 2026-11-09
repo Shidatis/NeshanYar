@@ -91,6 +91,8 @@ export const SendApi = {
 
   //pricing
   calculatePrice: "/price-quote/calculate",
+  updateProformasPriceCalculation: (id: string, itemId: string) =>
+    `/proformas/${id}/items/${itemId}`,
 } as const;
 
 type GetApiItem<TKey extends string = string> = {
@@ -254,10 +256,15 @@ export const GetApi = {
     url: (module: string) => `/checklists/${module}`,
     key: (module: string) => ["/checklists", module] as const,
   },
+
   //price-quote
   options: {
     url: "/price-quote/options",
     key: ["/price-quote/options"],
+  },
+  priceCalculationDetails: {
+    url: (id: string) => `/price-quote/calculations/${id}`,
+    key: (id: string) => ["/price-quote/calculations", id] as const,
   },
   //materials
   materialOptions: {
