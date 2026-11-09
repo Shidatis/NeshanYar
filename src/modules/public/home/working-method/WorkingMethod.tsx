@@ -51,9 +51,9 @@ const WorkingMethod = () => {
       </div>
 
       <div className="home-section-x gap-40x flex flex-col">
-        <h6 className="heading-b6 text-font-brand">نحوه کار با تابلویار</h6>
+        <p className="heading-b6 text-font-brand">نحوه کار با تابلویار</p>
         <div className="gap-24x flex grow flex-col">
-          <SectionTitle as="h5" reveal>
+          <SectionTitle reveal>
               از اولین مشتری تا پروژه‌های منظم‌تر، در چند قدم
             </SectionTitle>
           <p className="body-base max-w-md">

@@ -7,9 +7,11 @@ import {
   PUBLIC_THEME,
 } from "st/constants/appearance";
 import { THEME_BROWSER_COLORS } from "st/constants/theme";
+import { SEO_DEFAULTS } from "st/constants/seo.contants";
 import Providers from "st/provider/Providers";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SEO_DEFAULTS.BASE_URL),
   title: {
     default: "تابلو‌یار",
     template: "%s | تابلویار",

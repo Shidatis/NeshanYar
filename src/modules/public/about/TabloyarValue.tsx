@@ -53,8 +53,8 @@ const TabloyarValue = () => {
     <section className="bg-surface-defaultWhite py-48x lg:py-94x bg-[linear-gradient(135deg,var(--color-surface-brandMuted),transparent_35%),linear-gradient(315deg,var(--color-surface-brandMuted),transparent_35%)]">
       <div className="home-section-x gap-40x flex flex-col">
         <div className="gap-24x flex flex-col">
-          <h6 className="heading-b6 text-font-brand">ارزش کاربردی تابلویار</h6>
-          <SectionTitle as="h5">از اطلاعات پراکنده تا اقدام‌های روشن</SectionTitle>
+          <p className="heading-b6 text-font-brand">ارزش کاربردی تابلویار</p>
+          <SectionTitle>از اطلاعات پراکنده تا اقدام‌های روشن</SectionTitle>
           <p className="body-base">
             مدیریت بهتر فقط به معنای ثبت اطلاعات بیشتر نیست؛ مهم این است که
             بدانید هر مشتری کجای مسیر قرار دارد و قدم بعدی چیست.

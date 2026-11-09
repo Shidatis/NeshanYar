@@ -43,8 +43,8 @@ const ContactWay = () => {
     <section className="py-40x lg:py-96x gap-40x home-section-x flex flex-col lg:flex-row">
       <div className="gap-40x flex basis-1/2 flex-col justify-between">
         <div className="gap-48x flex flex-col">
-          <h6 className="heading-b6 text-font-brand">راه‌های ارتباط با ما</h6>
-          <SectionTitle as="h5">
+          <p className="heading-b6 text-font-brand">راه‌های ارتباط با ما</p>
+          <SectionTitle>
             از هر راهی که راحت‌تری، با ما در ارتباط با
           </SectionTitle>
           <p className="body-base">
