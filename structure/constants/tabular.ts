@@ -79,6 +79,10 @@ export const AllTab = {
     label: "جزئیات تیکت",
     link: (id: string | number) => `/dashboard/tickets/${id}`,
   },
+  design: {
+    label: "صفحه طراحی",
+    link: "/dashboard/design",
+  },
 
   adminDashboard: {
     label: "داشبورد",

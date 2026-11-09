@@ -104,6 +104,7 @@ export const usePricingSubmit = ({
         source,
         id: proformaId,
       });
+      console.log("payload", payload);
     } catch (error) {
       showToast({
         type: "error",

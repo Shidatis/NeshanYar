@@ -218,11 +218,12 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
             items={toItems(qualityNames)}
             portal
             size="sm"
+            className={isCombined ? "col-span-2" : ""}
             validate={validators.required}
           />
           <RField
             name={`${fieldName}.brandName`}
-            label="برند SMD"
+            label={`${isCombined ? "برند SMD رنگ اول" : "برند SMD"}`}
             Component={ComboboxById}
             items={toItems(brandNames)}
             isDisabled={!qualityName}
@@ -230,7 +231,6 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
             size="sm"
             validate={validators.required}
           />
-
           {showFirstColor && (
             <RField
               name={`${fieldName}.firstColor`}
@@ -249,7 +249,15 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
               validate={validators.required}
             />
           )}
-
+          {isCombined && (
+            <RField
+              name={`${fieldName}.brandName2`}
+              label="برند SMD رنگ دوم"
+              Component={ComboboxById}
+              items={toItems(brandNames)}
+              isDisabled={!qualityName}
+            />
+          )}
           {showSecondColor && (
             <RField
               name={`${fieldName}.secondColor`}
