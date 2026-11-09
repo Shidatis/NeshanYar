@@ -1,4 +1,5 @@
 
+import { keepPreviousData } from "@tanstack/react-query";
 import { useApiQuery } from "st/hooks/useApi";
 import { GetApi } from "st/constants/api";
 
@@ -39,6 +40,8 @@ export const useMetalBaseOptions = ({
 
     queryOptions: {
       enabled: enabled,
+      // داده‌ی قبلی تا رسیدن پاسخ جدید می‌ماند تا فیلدهای انتخاب‌شده چشمک نزنند
+      placeholderData: keepPreviousData,
     },
   });
 };

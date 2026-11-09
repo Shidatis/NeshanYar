@@ -81,6 +81,7 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
 
     const fields = [
       `${fieldName}.brandName`,
+      `${fieldName}.brandName2`,
       `${fieldName}.qualityName`,
       `${fieldName}.firstColor`,
       `${fieldName}.secondColor`,
@@ -150,6 +151,7 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
 
     const fields = [
       `${fieldName}.brandName`,
+      `${fieldName}.brandName2`,
       `${fieldName}.firstColor`,
       `${fieldName}.secondColor`,
     ] as const;
