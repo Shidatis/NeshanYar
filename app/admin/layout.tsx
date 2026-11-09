@@ -2,7 +2,7 @@ import AdminHeader from "@/modules/admin/main/AdminHeader";
 import AdminMobileToolbar from "@/modules/admin/main/AdminMobileToolbar";
 import AdminSidebar from "@/modules/admin/main/AdminSidebar";
 import { Metadata } from "next";
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, Suspense } from "react";
 import { DashboardMainArea } from "st/components/DashboardChildLayer";
 import AuthGuard from "st/provider/AuthGuard";
 
@@ -19,7 +19,7 @@ const layout = ({ children }: PropsWithChildren) => {
         <AdminHeader />
         <DashboardMainArea>
           <AdminMobileToolbar />
-          {children}
+          <Suspense fallback={null}>{children}</Suspense>
         </DashboardMainArea>
       </div>
     </div>
