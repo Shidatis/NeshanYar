@@ -1,18 +1,14 @@
-
 import type { PricingFormValues } from "../../PricingForm.types";
 
 export type CrystalPayload = {
   color: string;
+  position: "Internal" | "External";
 };
 
-const DISABLED_CATEGORIES = [
-  "SimpleIron",
-  "SimpleSteel",
-  "Cut",
-];
+const DISABLED_CATEGORIES = ["SimpleIron", "SimpleSteel", "Cut"];
 
 export const buildCrystalPayload = (
-  values: PricingFormValues
+  values: PricingFormValues,
 ): CrystalPayload | null => {
   const crystal = values.modules.crystal;
   const category = values.boardType?.id;
@@ -32,5 +28,6 @@ export const buildCrystalPayload = (
 
   return {
     color: crystal.color,
+    position: crystal.position,
   };
 };
