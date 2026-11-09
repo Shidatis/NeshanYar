@@ -5,7 +5,7 @@ import DashboardMobileToolbar from "@/modules/dashboard/main/DashboardMobileTool
 import DashboardSidebar from "@/modules/dashboard/main/DashboardSidebar";
 import PwaInstallPrompt from "@/modules/pwa/PwaInstallPrompt";
 import { Metadata } from "next";
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, Suspense } from "react";
 import { DashboardMainArea } from "st/components/DashboardChildLayer";
 import AuthGuard from "st/provider/AuthGuard";
 
@@ -22,9 +22,9 @@ const layout = ({ children }: PropsWithChildren) => {
           <DashboardHeader />
           <DashboardMainArea>
             <DashboardMobileToolbar />
-            {children}
+            <Suspense fallback={null}>{children}</Suspense>
           </DashboardMainArea>
-          <div id="dashboard-pinned-footer" className="shrink-0 px-16x" />
+          <div id="dashboard-pinned-footer" className="px-16x shrink-0" />
           <DashboardMobileBottomNav />
         </div>
       </div>
