@@ -98,23 +98,23 @@ function HeroCopy() {
         تابلویار
       </p>
 
-      <div className="gap-8x flex flex-col items-start">
-        <p className="heading-b3 font-kahroba! text-font-default font-bold!">
+      <h1 className="gap-8x flex flex-col items-start">
+        <span className="heading-b3 font-kahroba! text-font-default font-bold!">
           کارگاهت را مدیریت کن؛
-        </p>
-        <div className="gap-4x pb-8x relative flex flex-col items-start">
-          <p className="heading-b3 font-kahroba! text-font-default font-medium!">
+        </span>
+        <span className="gap-4x pb-8x relative flex flex-col items-start">
+          <span className="heading-b3 font-kahroba! text-font-default font-medium!">
             هیچ فرصتی را
-          </p>
-          <p className="heading-b3 font-kahroba! text-primary-700 font-medium!">
+          </span>
+          <span className="heading-b3 font-kahroba! text-primary-700 font-medium!">
             از دست نده.
-          </p>
+          </span>
           <span
             aria-hidden
             className="bg-accent-500 absolute bottom-0 left-0 h-[6px] w-[min(100%,142px)] [clip-path:polygon(2%_0,100%_50%,2%_100%,0_75%,0_25%)]"
           />
-        </div>
-      </div>
+        </span>
+      </h1>
 
       <p className="body-lg text-font-default max-w-[34rem]">
         تابلویار فقط یک نرم‌افزار نیست؛ همراهی‌ست برای اینکه مشتری‌ها را بهتر

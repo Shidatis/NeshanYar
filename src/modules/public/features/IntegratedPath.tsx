@@ -21,11 +21,11 @@ const IntegratedPath = () => {
   return (
     <section className="bg-surface-brandSubtle py-48x lg:py-96x">
       <div className="home-section-x gap-32x flex flex-col">
-        <h6 className="heading-b6 text-font-accent">مسیر یکپارچه</h6>
+        <p className="heading-b6 text-font-accent">مسیر یکپارچه</p>
         <div className="gap-16x flex flex-col">
-          <h4 className="heading-b4">
+          <h2 className="heading-b4">
             از اولین تماس تا مشتری وفادار، ارتباط‌ها را حفظ کن
-          </h4>
+          </h2>
           <p className="body-md">
             تابلویار کمک می‌کند مراحل مختلف ارتباط با مشتری را به‌عنوان بخش‌هایی
             از یک مسیر مرتبط ببینی، نه فعالیت‌هایی جدا از هم.
@@ -40,7 +40,7 @@ const IntegratedPath = () => {
               <span className="bg-surface-default body-md text-font-neutral flex size-[40px] items-center justify-center rounded-full shadow-xs">
                 {ix + 1}
               </span>
-              <h5 className="heading-b6 text-font-default">{it.title}</h5>
+              <h3 className="heading-b6 text-font-default">{it.title}</h3>
               <p className="body-base text-font-default">{it.description}</p>
             </div>
           ))}

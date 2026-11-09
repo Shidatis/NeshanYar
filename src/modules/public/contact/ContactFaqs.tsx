@@ -26,7 +26,7 @@ const ContactFaqs = () => {
     <section className="bg-surface-default py-40x lg:py-96x">
       <div className="home-section-x gap-40x flex flex-col">
         <div className="gap-24x flex flex-col">
-          <h6 className="heading-b6 text-font-brand">پرسش‌های متداول</h6>
+          <p className="heading-b6 text-font-brand">پرسش‌های متداول</p>
           <SectionTitle>سؤالی داری؟ از همین‌جا شروع کن.</SectionTitle>
           <p className="body-base">
             برای ما مهم است که هنگام استفاده از نشانیار، مسیر روشنی برای دریافت

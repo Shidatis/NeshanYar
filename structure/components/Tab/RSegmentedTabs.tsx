@@ -54,6 +54,50 @@ const RSegmentedTabs: React.FC<IRSegmentedTabs> = ({
 
   const hasPanels = items.some((tab) => tab.render != null);
 
+  if (!hasPanels) {
+    return (
+      <div
+        role="group"
+        aria-label={ariaLabel}
+        className={cn(
+          "bg-surface-default rounded-16r p-8x gap-8x sm:gap-16x flex w-full flex-col sm:flex-row",
+          className,
+          tabListClassName,
+        )}
+      >
+        {items.map((tab) => {
+          const isSelected = currentKey === tab.id;
+
+          return (
+            <button
+              key={String(tab.id)}
+              type="button"
+              aria-pressed={isSelected}
+              disabled={tab.isDisabled}
+              data-selected={isSelected || undefined}
+              onClick={() => onSelectionChange(tab.id)}
+              className={cn(
+                // Reset the native button chrome so the segment keeps its look.
+                "body-base focus-ring m-0 appearance-none border-0 bg-transparent font-[inherit] text-[inherit]",
+                "outline-none cursor-pointer transition-colors ease-in-out duration-300 flex items-center justify-center p-8x",
+                "flex-1 select-none rounded-8r border border-transparent",
+                "disabled:opacity-40 disabled:cursor-not-allowed",
+                // The selected surface lives on the button itself, so the label
+                // keeps a real background behind it for contrast checking.
+                indicator
+                  ? isSelected && indicatorClassName
+                  : "data-[selected=true]:bg-surface-brandMuted data-[selected=true]:border-border-brand data-[selected=true]:shadow-sm",
+                tabClassName,
+              )}
+            >
+              <span className="relative z-10">{tab.label ?? tab.id}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
     <Tabs
       selectedKey={currentKey}
@@ -93,19 +137,17 @@ const RSegmentedTabs: React.FC<IRSegmentedTabs> = ({
           </Tab>
         ))}
       </TabList>
-      {hasPanels ? (
-        <TabPanels>
-          {items.map((tab) => (
-            <TabPanel
-              key={"children" + String(tab.id)}
-              id={tab.id}
-              className={tabPanelClassName}
-            >
-              {tab.render}
-            </TabPanel>
-          ))}
-        </TabPanels>
-      ) : null}
+      <TabPanels>
+        {items.map((tab) => (
+          <TabPanel
+            key={"children" + String(tab.id)}
+            id={tab.id}
+            className={tabPanelClassName}
+          >
+            {tab.render}
+          </TabPanel>
+        ))}
+      </TabPanels>
     </Tabs>
   );
 };

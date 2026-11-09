@@ -33,7 +33,7 @@ const AllFaqs = () => {
     <section className="bg-surface-default py-48x lg:py-64x">
       <div className="home-section-x gap-40x flex flex-col">
         <div className="gap-24x flex flex-col">
-          <h6 className="heading-b6 text-font-brand">سوالات متداول</h6>
+          <p className="heading-b6 text-font-brand">سوالات متداول</p>
           <SectionTitle>همه سوالات متداول</SectionTitle>
           <p className="body-base">
             سؤالات پرتکرار را بر اساس موضوع دسته‌بندی کرده‌ایم تا سریع‌تر پاسخ
@@ -57,7 +57,7 @@ const AllFaqs = () => {
               onSelectChange={setTab}
               indicator
               tabListClassName="border-border-subtle bg-surface-defaultWhite p-8x gap-16x! no-scrollbar w-full flex-row! justify-between overflow-x-auto rounded-full! border"
-              indicatorClassName="bg-primary-500 rounded-full! border-0 shadow-none"
+              indicatorClassName="bg-primary-600 rounded-full! border-0 shadow-none"
               tabClassName="body-base text-font-default px-20x py-4x flex-none rounded-full! border-0 whitespace-nowrap transition-colors hover:bg-transparent hover:text-font-brand data-[selected=true]:text-font-inverse data-[selected=true]:shadow-none data-[selected=true]:hover:text-font-inverse"
             />
           </div>

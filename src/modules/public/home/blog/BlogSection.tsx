@@ -51,10 +51,10 @@ const BlogSection = () => {
   return (
     <section className="home-screen bg-surface-default">
       <div className="home-section-x gap-16x py-40x lg:py-64x flex flex-col justify-center">
-        <h6 className="heading-6 text-font-brand">مقالات</h6>
+        <p className="heading-6 text-font-brand">مقالات</p>
         <div className="gap-16x flex w-full flex-col md:flex-row md:items-end">
           <div className="gap-24x flex grow flex-col">
-            <SectionTitle as="h5" reveal>
+            <SectionTitle reveal>
               راهنما و مقالات مربوط به تابلوسازی و مدیریت کسب‌وکار{" "}
             </SectionTitle>
             <p className="body-base max-w-md">
@@ -80,7 +80,7 @@ const BlogSection = () => {
               key={article.title}
               {...article}
               href={blogArticleHref(index + 1)}
-              imageSrc="/images/public/home/blog/component-design.png"
+              imageSrc="/images/public/home/blog/component-design.webp"
             />
           ))}
         </div>

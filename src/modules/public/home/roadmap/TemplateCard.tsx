@@ -24,7 +24,7 @@ const TemplateCard = ({ imageurl, title, description }: props) => {
         />
       </div>
       <div className="gap-8x relative flex flex-col">
-        <h6 className="heading-b6">{title}</h6>
+        <h3 className="heading-b6">{title}</h3>
         <p className="body-base">{description}</p>
       </div>
     </div>

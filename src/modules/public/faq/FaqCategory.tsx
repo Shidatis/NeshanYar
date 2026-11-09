@@ -22,7 +22,7 @@ const FaqCategory = () => {
             )}
           >
             <div className="gap-8x flex flex-col">
-              <h6 className="heading-b6">{it.label}</h6>
+              <h3 className="heading-b6">{it.label}</h3>
               <p className="body-base">{it.desc}</p>
             </div>
             <Button
