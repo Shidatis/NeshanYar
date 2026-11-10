@@ -39,11 +39,13 @@ const PricingForm = ({
   proformaId,
   itemId,
   priceCalculationId,
+  itemTitle,
 }: {
   source?: "project" | "opportunity" | "performa";
   proformaId?: string | null;
   itemId?: string | null;
   priceCalculationId?: string | null;
+  itemTitle?: string | null;
 }) => {
   const methods = useForm<PricingFormValues>({
     defaultValues: getPricingInitialValues(),
@@ -58,6 +60,7 @@ const PricingForm = ({
     methods,
     priceCalculationId,
     options,
+    fallbackTitle: itemTitle,
   });
 
   // محاسبه و در حالت ویرایش، به‌روزرسانی آیتم پیش‌فاکتور
