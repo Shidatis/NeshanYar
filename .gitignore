@@ -47,4 +47,3 @@ next-env.d.ts
 
 *.zip
 /.cursor
-.test.ts
