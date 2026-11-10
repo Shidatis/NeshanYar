@@ -10,7 +10,7 @@ import {
 import {
   IconAdd,
   IconArrowLeft,
-  IconEye,
+  // IconEye,
   IconPlain,
   IconTarget,
   IconUser,
@@ -129,13 +129,13 @@ const PerformaItemMobileCard = ({
             color="ghost"
             variant="outlined"
             size="sm"
-            className="size-8"
+            // className="size-8"
             iconOnly
             aria-label="مشاهده جزئیات قیمت"
             isDisabled={!canShowProductPricing(item)}
             onPress={() => itemActions?.onViewPricing(item)}
           >
-            <IconEye width={16} height={16} />
+            ریزهزینه‌ها
           </Button>
         </div>
       ) : null}
@@ -253,24 +253,24 @@ const PerformaInvoiceDetail = () => {
     {
       field: "viewPricing",
       title: "",
-      width: 64,
+      width: 130,
       render: ({ rowData }) =>
         isProformaProductItem(rowData.kind) ? (
-          <div className="flex w-full justify-end">
-            <Button
-              color="ghost"
-              variant="outlined"
-              size="sm"
-              className="size-8"
-              iconOnly
-              aria-label="مشاهده جزئیات قیمت"
-              isDisabled={!canShowProductPricing(rowData)}
-              onPress={() => viewProductPricing(rowData)}
-            >
-              <IconEye width={16} height={16} />
-            </Button>
-          </div>
-        ) : null,
+          // <div className="flex w-full justify-end">
+          <Button
+            color="ghost"
+            variant="outlined"
+            size="sm"
+            // className="size-8"
+            iconOnly
+            aria-label="مشاهده جزئیات قیمت"
+            isDisabled={!canShowProductPricing(rowData)}
+            onPress={() => viewProductPricing(rowData)}
+          >
+            ریزهزینه‌ها
+          </Button>
+        ) : // </div>
+        null,
     },
   ];
 
