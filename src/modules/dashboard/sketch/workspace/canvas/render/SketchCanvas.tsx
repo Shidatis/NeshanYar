@@ -3,9 +3,22 @@ import {
   type PointerEvent as ReactPointerEvent,
   useState,
   useEffect,
+  useSyncExternalStore,
 } from "react";
 import type { Point } from "@/modules/dashboard/sketch/domain/documents";
-import { clientPointToDocument } from "@/modules/dashboard/sketch/workspace/canvas/pointerCoordinates";
+import {
+  clientPointToDocument,
+  getDocumentUnitsPerCssPixel,
+} from "@/modules/dashboard/sketch/workspace/canvas/pointerCoordinates";
+import {
+  getTextMetricsVersion,
+  subscribeTextMetrics,
+} from "@/modules/dashboard/sketch/domain/text/textMetrics";
+import type { TextDraftItem } from "@/modules/dashboard/sketch/application/interactions/text/textEditing";
+import type { TextRange } from "@/modules/dashboard/sketch/domain/text/charFills";
+import { installSvgTextMeasurer } from "./svgTextMeasurer";
+import SketchTextEditor from "./SketchTextEditor";
+import SketchTextGraphic from "./SketchTextGraphic";
 import {
   getPolygonVertices,
   getStarVertices,
@@ -49,6 +62,9 @@ import {
 } from "../controllers/gestureOwnershipBridge";
 import SketchCanvasToolbar from "../chrome/SketchCanvasToolbar";
 
+// Stage 40-B: real (browser) text measurement for Artistic text geometry.
+installSvgTextMeasurer();
+
 interface SketchCanvasProps {
   document: SketchDocument;
   selectionBounds?: Rect | null;
@@ -73,6 +89,8 @@ interface SketchCanvasProps {
     pointerId: number,
     shiftKey: boolean,
     altKey: boolean,
+    /** Document units per CSS px at the current zoom (Stage 40-B). */
+    documentUnitsPerCssPixel?: number,
   ) => boolean;
 
   onMarqueeMove?: (pointerId: number, point: Point) => void;
@@ -101,13 +119,48 @@ interface SketchCanvasProps {
   activeToolId?: string;
   onActiveToolChange?: (toolId: string) => void;
 
-  onDrawStart?: (point: Point, pointerId: number) => boolean;
+  onDrawStart?: (
+    point: Point,
+    pointerId: number,
+    /** Document units per CSS px at the current zoom (Stage 40-B). */
+    documentUnitsPerCssPixel?: number,
+  ) => boolean;
 
   onDrawMove?: (pointerId: number, point: Point) => void;
 
   onDrawEnd?: (pointerId: number, point: Point) => void;
 
   onDrawCancel?: (pointerId: number) => void;
+
+  /** Stage 40-B: text tool click inside the page. */
+  onTextPlace?: (point: Point) => boolean;
+  /**
+   * Stage 40-D: text tool press inside the page, started as an owned "draw"
+   * gesture (press/drag decides Artistic vs Paragraph on release).
+   */
+  onTextCreateStart?: (
+    point: Point,
+    pointerId: number,
+    documentUnitsPerCssPixel?: number,
+  ) => boolean;
+  /** Stage 40-D: edit the text item at this point (text tool / double click). */
+  onTextEditAt?: (point: Point) => boolean;
+  /** Text being edited (new draft or working copy of an existing item). */
+  textDraft?: TextDraftItem | null;
+  onTextDraftChange?: (text: string) => void;
+  onTextDraftCommit?: () => void;
+  onTextSelectionChange?: (range: TextRange | null) => void;
+  /** Paragraph frame preview while dragging with the text tool. */
+  textFramePreview?: Rect | null;
+  /** Paragraph frames whose text overflows (UI indicator only). */
+  textOverflowFrames?: readonly TextOverflowFrame[];
+}
+
+export interface TextOverflowFrame {
+  id: string;
+  transform: SketchItem["transform"];
+  width: number;
+  height: number;
 }
 
 type ShapeItem = Extract<
@@ -117,7 +170,7 @@ type ShapeItem = Extract<
   }
 >;
 
-function getShapeStrokeProps(item: ShapeItem) {
+function getShapeStrokeProps(item: Pick<ShapeItem, "stroke">) {
   const stroke = item.stroke;
 
   if (!stroke) {
@@ -203,6 +256,11 @@ function renderItem(item: SketchItem) {
         />
       );
 
+    case "text":
+      // Stage 40-D: Artistic + Paragraph text, charFills, outside stroke.
+      // Same layout as hit test / bounds (domain/text/textMetrics).
+      return <SketchTextGraphic key={item.id} item={item} />;
+
     default:
       return null;
   }
@@ -236,8 +294,19 @@ const SketchCanvas = ({
   onDrawMove,
   onDrawEnd,
   onDrawCancel,
+  onTextPlace,
+  onTextCreateStart,
+  onTextEditAt,
+  textDraft = null,
+  onTextDraftChange,
+  onTextDraftCommit,
+  onTextSelectionChange,
+  textFramePreview = null,
+  textOverflowFrames = [],
 }: SketchCanvasProps) => {
   const { width, height } = document.page;
+  // Re-render text when real font metrics change (font loading).
+  useSyncExternalStore(subscribeTextMetrics, getTextMetricsVersion, () => 0);
   //refs
   const svgRef = useRef<SVGSVGElement>(null);
   const activeResizePointerRef = useRef<number | null>(null);
@@ -351,13 +420,25 @@ const SketchCanvas = ({
       return;
     }
 
-    // Ignore pointers outside the document page.
-    if (point.x < 0 || point.y < 0 || point.x > width || point.y > height) {
-      return;
-    }
+    // Stage 40-B: outside the page (letterbox / pasteboard) only the select
+    // tool may act (marquee or clearing click). Draw and text never start
+    // there (gestureStartRouter).
+    const pointInsidePage =
+      point.x >= 0 && point.y >= 0 && point.x <= width && point.y <= height;
 
     const svg = event.currentTarget;
     const pointerId = event.pointerId;
+    // Zoom-independent thresholds: 4 CSS px converted to document units.
+    const documentUnitsPerCssPixel =
+      getDocumentUnitsPerCssPixel(svg) ??
+      (screenScale > 0 ? 1 / screenScale : 1);
+
+    // Stage 40-D: a press on the canvas ends an open text edit first
+    // (DesignNext: selection / tool changes exit edit mode). Blur alone
+    // never does, so the color panel can keep the text range.
+    if (textDraft && ownership.getActive() === null) {
+      onTextDraftCommit?.();
+    }
 
     const result = routeCanvasPointerDown({
       ownership,
@@ -365,14 +446,33 @@ const SketchCanvas = ({
       activeToolId,
       isShapeDrawTool: isShapeDrawToolId(activeToolId),
       shiftKey: event.shiftKey,
-      startDraw: () => onDrawStart?.(point, pointerId) === true,
+      pointInsidePage,
+      placeText: onTextPlace ? () => onTextPlace(point) === true : undefined,
+      editTextAt: onTextEditAt ? () => onTextEditAt(point) === true : undefined,
+      startText: onTextCreateStart
+        ? () =>
+            onTextCreateStart(point, pointerId, documentUnitsPerCssPixel) === true
+        : undefined,
+      startDraw: () =>
+        onDrawStart?.(point, pointerId, documentUnitsPerCssPixel) === true,
       startMarquee: () =>
-        onMarqueeStart?.(point, pointerId, event.shiftKey, event.altKey) ===
-        true,
+        onMarqueeStart?.(
+          point,
+          pointerId,
+          event.shiftKey,
+          event.altKey,
+          documentUnitsPerCssPixel,
+        ) === true,
       startMove: () => onMoveStart?.(point, pointerId) === true,
       selectClick: () => onDocumentPointerDown?.(point, event.shiftKey),
       cancel: cancelControllerByKind,
     });
+
+    if (result.type === "text") {
+      // Keep focus in the new inline editor (no mousedown focus change).
+      event.preventDefault();
+      return;
+    }
 
     if (result.type !== "started") {
       return;
@@ -430,7 +530,12 @@ const SketchCanvas = ({
         return;
       }
 
-      const nextScale = rect.width / width;
+      // Stage 40-B: the svg letterboxes (preserveAspectRatio meet), so the
+      // real scale comes from the screen CTM; the width ratio is a fallback.
+      const unitsPerCssPixel = getDocumentUnitsPerCssPixel(svg);
+      const nextScale = unitsPerCssPixel
+        ? 1 / unitsPerCssPixel
+        : rect.width / width;
 
       setScreenScale((previous) =>
         Math.abs(previous - nextScale) < 0.000001 ? previous : nextScale,
@@ -466,6 +571,7 @@ const SketchCanvas = ({
     <div className="flex h-full w-full flex-col items-center justify-center overflow-hidden">
       <SketchCanvasToolbar activeToolId={activeToolId} onToolChange={onActiveToolChange} />
       <svg
+        ref={svgRef}
         xmlns="http://www.w3.org/2000/svg"
         viewBox={`0 0 ${width} ${height}`}
         width={width}
@@ -473,6 +579,16 @@ const SketchCanvas = ({
         data-active-tool={activeToolId}
         className="bg-surface-default h-full w-full"
         onPointerDown={handlePointerDown}
+        onDoubleClick={(event) => {
+          // Stage 40-D: double click on text (Select tool) enters edit mode
+          // (DesignNext status "double-click to edit text").
+          if (activeToolId !== "select" || ownership.getActive() !== null) return;
+          const point = clientPointToDocument(event.currentTarget, {
+            x: event.clientX,
+            y: event.clientY,
+          });
+          if (point && onTextEditAt?.(point)) event.preventDefault();
+        }}
         shapeRendering="geometricPrecision"
         style={{
           cursor:
@@ -599,7 +715,60 @@ const SketchCanvas = ({
           fill="transparent"
           pointerEvents="all"
         />
-        {document.items.map(renderItem)}
+        {document.items.map((item) =>
+          // The edited item is drawn by its editor (working copy).
+          textDraft && item.id === textDraft.id ? null : renderItem(item),
+        )}
+        {textDraft && (
+          <SketchTextEditor
+            draft={textDraft}
+            onChange={(text) => onTextDraftChange?.(text)}
+            onCommit={() => onTextDraftCommit?.()}
+            onSelectionChange={onTextSelectionChange}
+          />
+        )}
+        {textOverflowFrames.map((frame) => {
+          const { a, b, c, d, e, f } = frame.transform;
+          return (
+            <g
+              key={frame.id}
+              data-sketch-text-overflow={frame.id}
+              transform={`matrix(${a} ${b} ${c} ${d} ${e} ${f})`}
+              pointerEvents="none"
+            >
+              <rect
+                x={0}
+                y={0}
+                width={frame.width}
+                height={frame.height}
+                fill="none"
+                stroke="#E5484D"
+                strokeWidth={1}
+                strokeDasharray="4 3"
+                vectorEffect="non-scaling-stroke"
+              />
+              <path
+                d={`M ${frame.width / 2 - 5} ${frame.height} L ${frame.width / 2 + 5} ${frame.height} L ${frame.width / 2} ${frame.height + 7} Z`}
+                fill="#E5484D"
+              />
+            </g>
+          );
+        })}
+        {textFramePreview && (
+          <rect
+            data-sketch-text-frame-preview
+            x={textFramePreview.x}
+            y={textFramePreview.y}
+            width={textFramePreview.width}
+            height={textFramePreview.height}
+            fill="none"
+            stroke="#0C9E9E"
+            strokeWidth={1}
+            strokeDasharray="4 3"
+            vectorEffect="non-scaling-stroke"
+            pointerEvents="none"
+          />
+        )}
         <SelectionBoundsOverlay
           bounds={activeToolId === "select" ? selectionBounds : null}
           onHandlePointerDown={(handle, event) => {

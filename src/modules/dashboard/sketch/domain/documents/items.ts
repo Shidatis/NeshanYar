@@ -107,6 +107,22 @@ export interface TextItem extends StyledItem {
   fontSize: number;
 
   letterSpacing: number;
+
+  /**
+   * Stage 40-D (optional, older documents omit it): unscaled Paragraph frame
+   * in local units (DesignNext textBaseWidth / textBaseHeight of a
+   * paragraph). Text wraps to its width and is clipped at its height.
+   * Absent / null for Artistic text (its box follows the content).
+   * Resize stretches the frame through `transform` only.
+   */
+  frame?: Size | null;
+
+  /**
+   * Stage 40-D (optional): per-character fill, one entry per UTF-16 code
+   * unit of `text` (DesignNext box.charFills). An entry without a color uses
+   * `fill`. Absent / null = uniform text painted with `fill`.
+   */
+  charFills?: (string | null)[] | null;
 }
 
 /**

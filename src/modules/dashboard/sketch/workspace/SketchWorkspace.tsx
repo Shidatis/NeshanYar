@@ -1,5 +1,9 @@
 "use client";
 import { useSyncExternalStore, useRef, useEffect, useState } from "react";
+import {
+  applyTextPropertyPreview,
+  withTextPropertyPreview,
+} from "@/modules/dashboard/sketch/application/interactions/text/textEditSession";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import SketchLayers from "./layers/SketchLayers";
 import SketchCanvas from "./canvas/render/SketchCanvas";
@@ -15,7 +19,10 @@ import { selectAtDocumentPoint } from "@/modules/dashboard/sketch/workspace/canv
 // TEMPORARY 39-B-2 bridge: finish-error cleanup (removable with the router).
 import { runFinishWithCleanup } from "@/modules/dashboard/sketch/workspace/canvas/controllers/gestureOwnershipBridge";
 import { getSelectionGeometryBounds } from "../domain/transform";
-import { resolveSketchGeometryBounds } from "../domain/transform/sketchBoundsResolver";
+import {
+  isGeometryBoundsSupported,
+  resolveSketchGeometryBounds,
+} from "../domain/transform/sketchBoundsResolver";
 import type { ResizeHandle } from "@/modules/dashboard/sketch/application/interactions/resize/resizeHandle";
 import {
   createCornerResizePointerController,
@@ -36,7 +43,40 @@ import {
 import { createRotationPointerController } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationPointer";
 import { calculateRotation } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationGeometry";
 import { createShapeDrawPointerController } from "@/modules/dashboard/sketch/application/interactions/draw/shapeDrawPointer";
-import { createShapeDrawToolRegistry } from "@/modules/dashboard/sketch/tools/shapeDrawTools";
+import {
+  CLICK_DRAG_THRESHOLD_CSS_PX,
+  createShapeDrawToolRegistry,
+  getShapeClickSize,
+} from "@/modules/dashboard/sketch/tools/shapeDrawTools";
+import { textTool } from "@/modules/dashboard/sketch/tools/text/definition";
+import {
+  anchorTextDraft,
+  applyTextInput,
+  createParagraphDraft,
+  createTextDraft,
+  createTextFrameTool,
+  resolveTextCreate,
+  resolveTextEditCommit,
+} from "@/modules/dashboard/sketch/application/interactions/text/textEditing";
+import {
+  getParagraphFrame,
+  getTextMetricsVersion,
+  layoutText,
+  subscribeTextMetrics,
+} from "@/modules/dashboard/sketch/domain/text/textMetrics";
+import type { TextRange } from "@/modules/dashboard/sketch/domain/text/charFills";
+import type { TextOverflowFrame } from "./canvas/render/SketchCanvas";
+
+/** Fallback when the canvas cannot report the zoom (1 unit = 1 CSS px). */
+function clickThresholdInDocumentUnits(documentUnitsPerCssPixel?: number) {
+  const units =
+    documentUnitsPerCssPixel !== undefined &&
+    Number.isFinite(documentUnitsPerCssPixel) &&
+    documentUnitsPerCssPixel > 0
+      ? documentUnitsPerCssPixel
+      : 1;
+  return { units, threshold: CLICK_DRAG_THRESHOLD_CSS_PX * units };
+}
 
 export type SketchTransformPreview = {
   document: SketchDocument;
@@ -90,9 +130,41 @@ const SketchWorkspace = ({
   const [previewDocument, setPreviewDocument] = useState<SketchDocument | null>(
     null,
   );
-  const renderDocument = previewDocument ?? document;
+  // Stage 40-E: panel font family / size preview (render only, no History).
+  const textPreview = useSyncExternalStore(
+    session.textPreview.subscribe,
+    session.textPreview.get,
+    () => null,
+  );
+  const renderDocument = withTextPropertyPreview(
+    previewDocument ?? document,
+    textPreview,
+  );
 
   const [marqueeBounds, setMarqueeBounds] = useState<Rect | null>(null);
+
+  // Stage 40-D: the text being edited lives in the session edit state
+  // (never in the document until the session commits as one change).
+  const textEdit = useSyncExternalStore(
+    session.textEdit.subscribe,
+    session.textEdit.getSnapshot,
+    () => null,
+  );
+  const textDraft = textEdit
+    ? applyTextPropertyPreview(textEdit.draft, textPreview)
+    : null;
+  // Artistic anchor of a NEW text (click point), kept while typing.
+  const textAnchorRef = useRef<Point | null>(null);
+  // Text tool press in progress (owned "draw" gesture).
+  const textCreateRef = useRef<{
+    pointerId: number;
+    start: Point;
+    unitsPerCssPixel: number;
+  } | null>(null);
+  const [textFramePreview, setTextFramePreview] = useState<Rect | null>(null);
+  const [textFrameTool] = useState(() => createTextFrameTool(textTool));
+  // Selection bounds of text depend on real font metrics (font loading).
+  useSyncExternalStore(subscribeTextMetrics, getTextMetricsVersion, () => 0);
   const [transformMode, setTransformMode] =
     useState<SelectionTransformMode>("resize");
 
@@ -121,7 +193,8 @@ const SketchWorkspace = ({
   // Derived selection bounds
   // ---------------------------------------------------------------------------
   const selectionBounds = (() => {
-    if (selectedIds.length === 0) {
+    // Stage 40-D: no transform handles while a text is being edited.
+    if (selectedIds.length === 0 || textEdit) {
       return null;
     }
 
@@ -133,11 +206,10 @@ const SketchWorkspace = ({
       return null;
     }
 
-    const supportedTypes = new Set(["rectangle", "ellipse", "polygon", "star"]);
-
+    // Stage 40-B: shapes + measurable Artistic text.
     if (
       selectedItems.some(
-        (item) => !item.visible || !supportedTypes.has(item.type),
+        (item) => !item.visible || !isGeometryBoundsSupported(item),
       )
     ) {
       return null;
@@ -149,12 +221,40 @@ const SketchWorkspace = ({
     );
   })();
 
+  // Stage 40-D: overflowing Paragraph frames (edited or selected) get a UI
+  // indicator; the hidden lines stay in the text (DesignNext does not draw
+  // lines whose top is below the frame).
+  const textOverflowFrames: TextOverflowFrame[] = (() => {
+    const frames: TextOverflowFrame[] = [];
+    const consider = (item: (typeof renderDocument.items)[number] | undefined) => {
+      if (!item || item.type !== "text" || item.visible === false) return;
+      const frame = getParagraphFrame(item);
+      if (!frame || item.text.trim().length === 0) return;
+      if (!layoutText(item).overflow) return;
+      frames.push({
+        id: item.id,
+        transform: item.transform,
+        width: frame.width,
+        height: frame.height,
+      });
+    };
+    if (textDraft) {
+      consider(textDraft);
+    } else {
+      for (const id of selectedIds) {
+        consider(renderDocument.items.find((item) => item.id === id));
+      }
+    }
+    return frames;
+  })();
+
   // ---------------------------------------------------------------------------
   // Selection handlers
   // ---------------------------------------------------------------------------
   const handleDocumentPointerDown = (point: Point, shiftKey: boolean) => {
     selectAtDocumentPoint(
-      document,
+      // Fresh: a text commit in the same press may have just changed it.
+      session.documentStore.getState().getDocument(),
       point,
       session.editorStore.getState(),
       shiftKey,
@@ -231,6 +331,7 @@ const SketchWorkspace = ({
     pointerId: number,
     shiftKey: boolean,
     altKey: boolean,
+    documentUnitsPerCssPixel?: number,
   ): boolean => {
     if (
       resizeController.isActive() ||
@@ -241,11 +342,20 @@ const SketchWorkspace = ({
     }
 
     const started = marqueeController.start(
-      document,
+      // Fresh: a text commit in the same press may have just changed it.
+      session.documentStore.getState().getDocument(),
       point,
       pointerId,
       shiftKey,
       altKey,
+      // Stage 40-B: 4 CSS px at any zoom (was 4 document units).
+      documentUnitsPerCssPixel !== undefined
+        ? {
+            dragThreshold: clickThresholdInDocumentUnits(
+              documentUnitsPerCssPixel,
+            ).threshold,
+          }
+        : {},
     );
 
     if (started) {
@@ -312,7 +422,9 @@ const SketchWorkspace = ({
       return false;
     }
 
-    const hit = hitTestDocument(document, point);
+    // Fresh: a text commit in the same press may have just changed it.
+    const committed = session.documentStore.getState().getDocument();
+    const hit = hitTestDocument(committed, point);
 
     if (!hit) return false;
 
@@ -320,7 +432,7 @@ const SketchWorkspace = ({
 
     const ids = resolveMoveSelectionIds(hit.id, editor.selectedIds);
 
-    const started = moveController.start(document, ids, point, pointerId);
+    const started = moveController.start(committed, ids, point, pointerId);
 
     if (!started) return false;
 
@@ -539,7 +651,11 @@ const SketchWorkspace = ({
       drawController.cancel();
     };
   }, [drawController]);
-  const handleDrawStart = (point: Point, pointerId: number): boolean => {
+  const handleDrawStart = (
+    point: Point,
+    pointerId: number,
+    documentUnitsPerCssPixel?: number,
+  ): boolean => {
     // Shape-draw tools only (registry); hand/text/select never reach here via router.
 
     if (
@@ -557,26 +673,42 @@ const SketchWorkspace = ({
       return false;
     }
 
+    // Stage 40-B: click (< 4 CSS px) = DesignNext default size at this zoom.
+    const { units, threshold } =
+      clickThresholdInDocumentUnits(documentUnitsPerCssPixel);
+
     const started = drawController.start(
       document,
       tool,
       point,
       pointerId,
       crypto.randomUUID(),
+      {
+        dragThreshold: threshold,
+        clickSize: getShapeClickSize(tool.id, units),
+      },
     );
 
     if (!started) return false;
 
-    // Drawing a new item starts a new selection.
-    session.editorStore.getState().clearSelection();
-
-    setTransformMode("resize");
-
+    // Stage 40-C: the previous selection is NOT touched while drawing. It is
+    // replaced only by a successful commit (handleDrawEnd), so Escape,
+    // PointerCancel, unexpected LostPointerCapture, a tool change (existing
+    // owner cancellation) or a degenerate drag leave it exactly as it was.
+    // Nothing to snapshot or restore, so no stale gesture can alter it.
     return true;
   };
 
   const handleDrawMove = (pointerId: number, point: Point) => {
     const preview = drawController.preview(pointerId, point);
+
+    if (textCreateRef.current?.pointerId === pointerId) {
+      // Text tool: only the would-be Paragraph frame is previewed.
+      const create = textCreateRef.current;
+      const decision = resolveTextCreate(create.start, point, create.unitsPerCssPixel);
+      setTextFramePreview(decision.kind === "paragraph" ? decision.rect : null);
+      return;
+    }
 
     if (preview) {
       setPreviewDocument(preview);
@@ -584,6 +716,11 @@ const SketchWorkspace = ({
   };
 
   const handleDrawEnd = (pointerId: number, point: Point) => {
+    if (textCreateRef.current?.pointerId === pointerId) {
+      finishTextCreate(pointerId, point);
+      return;
+    }
+
     const result = runFinishWithCleanup(
       () => drawController.finish(pointerId, point),
       [
@@ -599,18 +736,264 @@ const SketchWorkspace = ({
 
     session.documentStore.getState().applyChange(result.change);
 
+    // Only the new shape is selected; the previous selection ends here.
     session.editorStore.getState().selectItems([result.itemId], "replace");
+    setTransformMode("resize");
     // After a successful draw, return to Select (Stage 40).
     session.editorStore.getState().setActiveTool("select");
   };
 
   const handleDrawCancel = (pointerId: number) => {
+    if (textCreateRef.current?.pointerId === pointerId) {
+      // Escape / pointercancel / tool change: no text, selection untouched.
+      textCreateRef.current = null;
+      setTextFramePreview(null);
+    }
+
     if (!drawController.cancel(pointerId)) {
       return;
     }
 
     setPreviewDocument(null);
   };
+
+  // ---------------------------------------------------------------------------
+  // Text handlers (Stage 40-B Artistic, Stage 40-D Paragraph + editing)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Ends the edit session and commits it as ONE change (add / update /
+   * remove; nothing for empty new text or an unchanged item). The text tool
+   * stays active (DesignNext); the committed text becomes the selection.
+   */
+  const commitTextDraft = () => {
+    const snapshot = session.textEdit.end();
+    textAnchorRef.current = null;
+
+    if (!snapshot) return;
+
+    const commit = resolveTextEditCommit(
+      snapshot,
+      session.documentStore.getState().getDocument(),
+    );
+
+    if (commit) {
+      session.documentStore.getState().applyChange(commit.change);
+    }
+
+    if (commit?.kind === "remove") {
+      session.editorStore.getState().clearSelection();
+    } else if (commit || snapshot.baseId !== null) {
+      session.editorStore
+        .getState()
+        .selectItems([snapshot.baseId ?? snapshot.draft.id], "replace");
+    }
+    setTransformMode("resize");
+  };
+
+  const gestureBusy = () =>
+    resizeController.isActive() ||
+    moveController.isActive() ||
+    marqueeController.isActive() ||
+    rotateController.isActive() ||
+    drawController.isActive();
+
+  /** New text session (Artistic at a point, or Paragraph frame). */
+  const beginNewText = (
+    decision: ReturnType<typeof resolveTextCreate>,
+  ): boolean => {
+    if (session.textEdit.getSnapshot()) commitTextDraft();
+
+    const id = crypto.randomUUID();
+    let draft =
+      decision.kind === "paragraph"
+        ? createParagraphDraft(textTool, id, decision.rect)
+        : createTextDraft(textTool, id, decision.point);
+
+    if (!draft) return false;
+
+    if (decision.kind === "artistic") {
+      draft = anchorTextDraft(draft, decision.point, layoutText(draft));
+      textAnchorRef.current = { ...decision.point };
+    } else {
+      textAnchorRef.current = null;
+    }
+
+    session.editorStore.getState().clearSelection();
+    setTransformMode("resize");
+    return session.textEdit.begin(draft, null);
+  };
+
+  /** Stage 40-B entry point (kept): Artistic text at a click point. */
+  const handleTextPlace = (point: Point): boolean => {
+    if (gestureBusy()) return false;
+    return beginNewText({ kind: "artistic", point });
+  };
+
+  /**
+   * Edit an existing (visible) text item under the point: text tool press or
+   * Select-tool double click (DesignNext enterTextEdit).
+   */
+  const handleTextEditAt = (point: Point): boolean => {
+    if (gestureBusy()) return false;
+
+    const committed = session.documentStore.getState().getDocument();
+    const hit = hitTestDocument(committed, point);
+    const item = hit
+      ? committed.items.find((candidate) => candidate.id === hit.id)
+      : undefined;
+
+    if (!item || item.type !== "text" || item.visible === false) return false;
+
+    if (session.textEdit.isEditing(item.id)) return true;
+    if (session.textEdit.getSnapshot()) commitTextDraft();
+
+    textAnchorRef.current = null;
+    session.editorStore.getState().selectItems([item.id], "replace");
+    setTransformMode("resize");
+    return session.textEdit.begin({ ...item }, item.id);
+  };
+
+  /** Text tool press on empty space: owned "draw" gesture. */
+  const handleTextCreateStart = (
+    point: Point,
+    pointerId: number,
+    documentUnitsPerCssPixel?: number,
+  ): boolean => {
+    if (gestureBusy()) return false;
+
+    const { units } = clickThresholdInDocumentUnits(documentUnitsPerCssPixel);
+
+    const started = drawController.start(
+      session.documentStore.getState().getDocument(),
+      textFrameTool,
+      point,
+      pointerId,
+      crypto.randomUUID(),
+      { dragThreshold: CLICK_DRAG_THRESHOLD_CSS_PX * units, clickSize: null },
+    );
+
+    if (!started) return false;
+
+    textCreateRef.current = { pointerId, start: { ...point }, unitsPerCssPixel: units };
+    setTextFramePreview(null);
+    return true;
+  };
+
+  function finishTextCreate(pointerId: number, point: Point) {
+    const create = textCreateRef.current;
+    textCreateRef.current = null;
+    setTextFramePreview(null);
+    // The controller's item is never committed (frame preview only).
+    drawController.cancel(pointerId);
+
+    if (!create) return;
+
+    beginNewText(resolveTextCreate(create.start, point, create.unitsPerCssPixel));
+  }
+
+  const handleTextDraftChange = (text: string) => {
+    const current = session.textEdit.getSnapshot();
+
+    if (!current) return;
+
+    let next = applyTextInput(current.draft, text);
+    const anchor = textAnchorRef.current;
+
+    // New Artistic text keeps its click point as anchor while typing.
+    if (anchor && current.baseId === null && !getParagraphFrame(next)) {
+      next = anchorTextDraft(next, anchor, layoutText(next));
+    }
+
+    session.textEdit.update(next);
+  };
+
+  const handleTextSelectionChange = (range: TextRange | null) => {
+    session.textEdit.setRange(range);
+  };
+
+  // Leaving edit mode: tool change (DesignNext setTool -> exitTextEdit).
+  const latestCommitTextDraftRef = useRef(commitTextDraft);
+  useEffect(() => {
+    latestCommitTextDraftRef.current = commitTextDraft;
+  });
+
+  const previousToolRef = useRef(activeToolId);
+  useEffect(() => {
+    if (previousToolRef.current !== activeToolId) {
+      previousToolRef.current = activeToolId;
+      latestCommitTextDraftRef.current();
+    }
+  }, [activeToolId]);
+
+  // Selection moved to another item (layers panel, etc.) -> exit edit mode
+  // (DesignNext setSelection exits edit when the id changes). An edited
+  // existing item that disappears (undo / delete) ends the session unsaved.
+  useEffect(() => {
+    const unsubscribeSelection = session.editorStore.subscribe(
+      (state, previous) => {
+        if (state.selectedIds === previous.selectedIds) return;
+        const edit = session.textEdit.getSnapshot();
+        if (!edit) return;
+        const ids = state.selectedIds;
+        if (ids.length === 0 || (ids.length === 1 && ids[0] === edit.draft.id)) {
+          return;
+        }
+        latestCommitTextDraftRef.current();
+      },
+    );
+    const unsubscribeDocument = session.documentStore.subscribe(() => {
+      const edit = session.textEdit.getSnapshot();
+      if (!edit || edit.baseId === null) return;
+      const exists = session.documentStore
+        .getState()
+        .getDocument()
+        .items.some((item) => item.id === edit.baseId && item.visible !== false);
+      if (!exists) {
+        session.textEdit.end();
+        textAnchorRef.current = null;
+      }
+    });
+    return () => {
+      unsubscribeSelection();
+      unsubscribeDocument();
+    };
+  }, [session]);
+
+  // Unmount: an open edit is committed, never lost silently.
+  useEffect(() => {
+    return () => {
+      latestCommitTextDraftRef.current();
+    };
+  }, []);
+
+  // DesignNext (designs-keyboard.js 145-150): Escape with the text tool and
+  // no open editor returns to Select. The editor handles its own Escape.
+  useEffect(() => {
+    if (activeToolId !== "text") return;
+
+    const handleTextToolEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || session.textEdit.getSnapshot()) return;
+
+      const target = event.target;
+
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.closest('input, textarea, select, [role="textbox"]'))
+      ) {
+        return;
+      }
+
+      session.editorStore.getState().setActiveTool("select");
+    };
+
+    window.addEventListener("keydown", handleTextToolEscape);
+
+    return () => {
+      window.removeEventListener("keydown", handleTextToolEscape);
+    };
+  }, [activeToolId, session]);
 
   // ---------------------------------------------------------------------------
   // Keyboard effects (Escape cancel + undo/redo)
@@ -714,6 +1097,15 @@ const SketchWorkspace = ({
           onDrawMove={handleDrawMove}
           onDrawEnd={handleDrawEnd}
           onDrawCancel={handleDrawCancel}
+          onTextPlace={handleTextPlace}
+          onTextCreateStart={handleTextCreateStart}
+          onTextEditAt={handleTextEditAt}
+          textDraft={textDraft}
+          onTextDraftChange={handleTextDraftChange}
+          onTextDraftCommit={commitTextDraft}
+          onTextSelectionChange={handleTextSelectionChange}
+          textFramePreview={textFramePreview}
+          textOverflowFrames={textOverflowFrames}
         />
       </div>
       {/* پنل لایه‌ها - سمت چپ */}

@@ -1,5 +1,6 @@
 import type {
   Point,
+  Size,
   SketchDocument,
   SketchDocumentChange,
   SketchItem,
@@ -10,21 +11,82 @@ import type { CreateItemToolDefinition } from "@/modules/dashboard/sketch/regist
 // Minimum valid width and height in document pixels.
 const MIN_DRAW_SIZE = 1;
 
+/**
+ * Stage 40-B click/drag options for one draw session.
+ *
+ * - `dragThreshold`: pointer travel (document units) at which the press
+ *   becomes a drag. The canvas passes 4 CSS px converted with the current
+ *   zoom, so the threshold is zoom independent. Once exceeded it stays a drag
+ *   for the rest of the gesture (returning to the start point is still a drag).
+ * - `clickSize`: document-space size of the default shape created by a click
+ *   (pointer released before the threshold). Without it a click creates
+ *   nothing (pre-40-B behaviour).
+ */
+export interface ShapeDrawStartOptions {
+  dragThreshold?: number;
+  clickSize?: Size | null;
+}
+
 interface ActiveDraw {
   document: SketchDocument;
   tool: CreateItemToolDefinition;
   startPoint: Point;
   pointerId: number;
   itemId: string;
+  dragThreshold: number;
+  clickSize: Size | null;
+  /** Sticky: true once the pointer travelled `dragThreshold`. */
+  dragged: boolean;
 }
 
 export interface ShapeDrawFinish {
   change: SketchDocumentChange;
   itemId: string;
+  /** "click" = default-size shape at the press point; "drag" = drag bounds. */
+  kind: "click" | "drag";
 }
 
 function isValidPoint(point: Point): boolean {
   return Number.isFinite(point.x) && Number.isFinite(point.y);
+}
+
+function isValidSize(size: Size | null | undefined): size is Size {
+  return (
+    !!size &&
+    Number.isFinite(size.width) &&
+    Number.isFinite(size.height) &&
+    size.width > 0 &&
+    size.height > 0
+  );
+}
+
+function hasReachedThreshold(draw: ActiveDraw, point: Point): boolean {
+  const distance = Math.hypot(
+    point.x - draw.startPoint.x,
+    point.y - draw.startPoint.y,
+  );
+
+  return distance > 0 && distance >= draw.dragThreshold;
+}
+
+function createToolItem(
+  draw: ActiveDraw,
+  center: Point,
+  size: Size,
+): SketchItem | null {
+  // The tool owns the creation of its item.
+  // The controller only supplies geometry.
+  const item = draw.tool.createItem({
+    id: draw.itemId,
+    center,
+    size,
+  });
+
+  if (item.id !== draw.itemId || item.type !== draw.tool.itemType) {
+    return null;
+  }
+
+  return item;
 }
 
 function buildDrawnItem(draw: ActiveDraw, endPoint: Point): SketchItem | null {
@@ -59,19 +121,20 @@ function buildDrawnItem(draw: ActiveDraw, endPoint: Point): SketchItem | null {
     return null;
   }
 
-  // The tool owns the creation of its item.
-  // The controller only supplies geometry.
-  const item = draw.tool.createItem({
-    id: draw.itemId,
-    center,
-    size: { width, height },
-  });
+  return createToolItem(draw, center, { width, height });
+}
 
-  if (item.id !== draw.itemId || item.type !== draw.tool.itemType) {
+/**
+ * DesignNext contract (designs-shapes.js addShapeItem + placementAtCanvasCenter):
+ * the default-size box is CENTERED on its placement point. Sketch places it on
+ * the click point instead of the viewport centre (no stagger).
+ */
+function buildClickItem(draw: ActiveDraw): SketchItem | null {
+  if (!isValidSize(draw.clickSize)) {
     return null;
   }
 
-  return item;
+  return createToolItem(draw, { ...draw.startPoint }, { ...draw.clickSize });
 }
 
 export function createShapeDrawPointerController() {
@@ -84,14 +147,19 @@ export function createShapeDrawPointerController() {
       startPoint: Point,
       pointerId: number,
       itemId: string,
+      options: ShapeDrawStartOptions = {},
     ): boolean {
+      const dragThreshold = options.dragThreshold ?? 0;
+
       if (
         active !== null ||
         !isValidPoint(startPoint) ||
         !Number.isInteger(pointerId) ||
         pointerId < 0 ||
         !itemId.trim() ||
-        document.items.some((item) => item.id === itemId)
+        document.items.some((item) => item.id === itemId) ||
+        !Number.isFinite(dragThreshold) ||
+        dragThreshold < 0
       ) {
         return false;
       }
@@ -102,6 +170,11 @@ export function createShapeDrawPointerController() {
         startPoint: { ...startPoint },
         pointerId,
         itemId,
+        dragThreshold,
+        clickSize: isValidSize(options.clickSize)
+          ? { ...options.clickSize }
+          : null,
+        dragged: false,
       };
 
       return true;
@@ -110,6 +183,19 @@ export function createShapeDrawPointerController() {
     preview(pointerId: number, currentPoint: Point): SketchDocument | null {
       if (active === null || active.pointerId !== pointerId) {
         return null;
+      }
+
+      if (
+        !active.dragged &&
+        isValidPoint(currentPoint) &&
+        hasReachedThreshold(active, currentPoint)
+      ) {
+        active.dragged = true;
+      }
+
+      // Below the click/drag threshold nothing is previewed.
+      if (!active.dragged) {
+        return active.document;
       }
 
       const item = buildDrawnItem(active, currentPoint);
@@ -136,7 +222,13 @@ export function createShapeDrawPointerController() {
       // Consume the pointer session exactly once.
       active = null;
 
-      const item = buildDrawnItem(draw, endPoint);
+      const dragged =
+        draw.dragged ||
+        (isValidPoint(endPoint) && hasReachedThreshold(draw, endPoint));
+
+      const item = dragged
+        ? buildDrawnItem(draw, endPoint)
+        : buildClickItem(draw);
 
       if (!item) {
         return null;
@@ -144,6 +236,7 @@ export function createShapeDrawPointerController() {
 
       return {
         itemId: item.id,
+        kind: dragged ? "drag" : "click",
         change: {
           add: [{ item }],
         },

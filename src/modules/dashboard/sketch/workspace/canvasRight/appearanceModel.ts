@@ -5,8 +5,10 @@ import { createSketchOperationRegistry } from "@/modules/dashboard/sketch/operat
 import {
   normalizeHexColor,
   isValidHexColor,
+  nextStroke,
   validateAppearanceTargets,
 } from "@/modules/dashboard/sketch/operations/set-item-appearance/definition";
+import { applyFillToText } from "@/modules/dashboard/sketch/domain/text/charFills";
 
 // Same module-level registry pattern as Settings and Layers.
 const registry = createSketchOperationRegistry();
@@ -30,6 +32,9 @@ export function applyAppearance(
   ids: readonly string[],
   change: AppearanceTarget,
 ): AppearanceResult {
+  const edited = applyAppearanceToTextEdit(session, ids, change);
+  if (edited !== null) return edited;
+
   const document = session.documentStore.getState().getDocument();
 
   const validity = validateAppearanceTargets(document.items, ids);
@@ -44,6 +49,61 @@ export function applyAppearance(
   if (!result) return "noop";
 
   session.documentStore.getState().applyChange(result);
+  return "applied";
+}
+
+/**
+ * Stage 40-D: while a text is being edited, appearance changes for it go to
+ * the edit-session draft (committed with the session, one History entry).
+ * Fill uses the saved textarea range (DesignNext applyFillFromPanel): only
+ * that range is recolored; without a range the whole text. Returns null when
+ * the change is not for the edited text.
+ */
+export function applyAppearanceToTextEdit(
+  session: SketchSession,
+  ids: readonly string[],
+  change: AppearanceTarget,
+): AppearanceResult | null {
+  const edit = session.textEdit?.getSnapshot();
+  if (!edit || ids.length !== 1 || ids[0] !== edit.draft.id) return null;
+
+  const draft = edit.draft;
+  let next = draft;
+
+  if (change.target === "fill") {
+    if (change.value !== null && !isValidHexColor(change.value)) return "unsupported";
+    const result = applyFillToText(
+      draft.text,
+      draft.charFills,
+      draft.fill,
+      change.value,
+      edit.range,
+    );
+    const sameFills =
+      (result.charFills === null && !Array.isArray(draft.charFills)) ||
+      (Array.isArray(result.charFills) &&
+        Array.isArray(draft.charFills) &&
+        result.charFills.length === draft.charFills.length &&
+        result.charFills.every((v, i) => v === draft.charFills![i]));
+    if (colorKey(result.fill) !== colorKey(draft.fill) || !sameFills) {
+      next = { ...draft, fill: result.fill, charFills: result.charFills };
+    }
+  } else {
+    if (change.target === "stroke-color" && change.value !== null && !isValidHexColor(change.value)) {
+      return "unsupported";
+    }
+    if (
+      change.target === "stroke-width" &&
+      !(Number.isFinite(change.value) && change.value > 0)
+    ) {
+      return "unsupported";
+    }
+    const stroke = nextStroke(draft.stroke, { ids: [...ids], ...change });
+    if (stroke !== undefined) next = { ...draft, stroke };
+  }
+
+  if (next === draft) return "noop";
+  session.textEdit.update(next);
   return "applied";
 }
 

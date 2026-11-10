@@ -4,19 +4,138 @@ import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import { IconLinkRoundAngle, IconUpload } from "icons";
 import TextInput from "st/components/Form/TextInput";
+import TextAreaInput from "st/components/Form/TextAreaInput";
 import FontSizeCombobox from "st/components/Form/Combobox/FontSizeCombobox";
 import FontFamilyCombobox from "st/components/Form/Combobox/components/FontFamilyCombobox";
 import Button from "st/components/Button";
 import { getSketchElementMeta } from "@/modules/dashboard/sketch/utils/SketchElementMeta";
 import FormAccordion from "st/components/Accordion/FormAccordion";
 import { commitItemName, createNameDraftController } from "./settingsModel";
+import type { FocusEvent } from "react";
+import {
+  applyTextProperty,
+  clearTextPropertyPreview,
+  previewTextProperty,
+} from "./textPanelModel";
+import type { TextItem } from "@/modules/dashboard/sketch/domain/text/textMetrics";
 
 type Props = {
   session: SketchSession;
   item: SketchItem;
 };
 
-const noop = () => {};
+/**
+ * Commits a text field draft once when the focus leaves the field group
+ * (Enter for single-line fields too). Typing alone writes no History.
+ */
+function useFieldDraft(
+  itemId: string,
+  commit: (itemId: string, value: string) => void,
+) {
+  const [controller] = useState(() => createNameDraftController(itemId, commit));
+  const [, rerender] = useReducer((count: number) => count + 1, 0);
+  // Leaving this item with an open draft commits it to the captured id.
+  useEffect(() => () => void controller.commit(), [controller]);
+  return {
+    draft: controller.getDraft(),
+    change(value: string) {
+      controller.change(value);
+      rerender();
+    },
+    commit() {
+      if (controller.commit()) rerender();
+    },
+    cancel() {
+      controller.cancel();
+      rerender();
+    },
+  };
+}
+
+const commitOnFocusLeave =
+  (commit: () => void) => (event: FocusEvent<HTMLDivElement>) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && event.currentTarget.contains(next)) return;
+    commit();
+  };
+
+/**
+ * Stage 40-D / 40-E text settings (DesignNext ui/designs-panels.js: font
+ * family, clamped font size, content). Changes go through
+ * applyTextProperty: the edit session while this text is being edited,
+ * otherwise the "set-text-property" operation (one History entry each).
+ * Font family / size use the Combobox live preview (onPreview: render-only
+ * session.textPreview, no History; onChange: the one commit). Stage 40-E
+ * removed the letter-spacing field and the Artistic / Paragraph caption:
+ * the mode stays automatic (click = Artistic, drag = Paragraph).
+ */
+const TextSettingsFields = ({
+  session,
+  item,
+}: {
+  session: SketchSession;
+  item: TextItem;
+}) => {
+  const editing = session.textEdit?.isEditing(item.id) ?? false;
+
+  const content = useFieldDraft(item.id, (id, value) => {
+    applyTextProperty(session, id, "text", value);
+  });
+  // A preview never outlives its field (selection change / unmount).
+  useEffect(
+    () => () => clearTextPropertyPreview(session, item.id),
+    [session, item.id],
+  );
+
+  return (
+    <div className="gap-16x col-span-2 grid grid-cols-2">
+      <div
+        className="col-span-2"
+        onBlur={editing ? undefined : commitOnFocusLeave(content.commit)}
+      >
+        <TextAreaInput
+          label="متن"
+          placeholder="متن را وارد کنید"
+          rows={2}
+          value={editing ? item.text : (content.draft ?? item.text ?? "")}
+          onChange={(value) => {
+            // Editing on the canvas: the draft follows live (no History).
+            if (editing) {
+              applyTextProperty(session, item.id, "text", value ?? "");
+            } else {
+              content.change(value ?? "");
+            }
+          }}
+        />
+      </div>
+      <FontFamilyCombobox
+        label="فونت"
+        placeholder="انتخاب فونت"
+        value={item.fontFamily ?? null}
+        onPreview={(value) =>
+          previewTextProperty(session, item.id, "font-family", value)
+        }
+        onChange={(value) => {
+          clearTextPropertyPreview(session, item.id);
+          if (value) applyTextProperty(session, item.id, "font-family", value);
+        }}
+      />
+      <FontSizeCombobox
+        value={item.fontSize ?? null}
+        onPreview={(value) =>
+          previewTextProperty(session, item.id, "font-size", value)
+        }
+        onChange={(value) => {
+          clearTextPropertyPreview(session, item.id);
+          if (value != null) applyTextProperty(session, item.id, "font-size", value);
+        }}
+      />
+      {Array.isArray(item.charFills) && (
+        <p className="caption-sm text-font-neutral col-span-2">رنگ چندگانه</p>
+      )}
+    </div>
+  );
+};
 
 const LayerNameField = ({ session, item }: Props) => {
   const [controller] = useState(() =>
@@ -83,35 +202,8 @@ const SketchLayerSettings = ({ session, item }: Props) => {
         <div className="gap-16x p-16x grid grid-cols-2">
           <LayerNameField session={session} item={item} />
           {item.type === "text" && (
-            // Read-only until text editing is connected to the model and
-            // the Canvas renderer (renderItem does not draw text yet).
             <div className="gap-16x col-span-2 grid  grid-cols-2">
-              <TextInput
-                label="متن"
-                placeholder="متن را وارد کنید"
-                value={item.text ?? ""}
-                onChange={noop}
-                isDisabled
-                className="col-span-2"
-              />
-              <FontFamilyCombobox
-                label="فونت"
-                placeholder="انتخاب فونت"
-                value={item.fontFamily ?? null}
-                onChange={noop}
-                isDisabled
-              />
-              <FontSizeCombobox
-                value={item.fontSize ?? null}
-                onChange={noop}
-                isDisabled
-              />
-              <p className="caption-sm text-font-neutral col-span-2">
-                {`حالت: ${item.mode === "paragraph" ? "پاراگراف" : "هنری"} · فاصله حروف: ${item.letterSpacing}`}
-              </p>
-              <p className="caption-sm text-font-neutral col-span-2">
-                ویرایش متن پس از اتصال نمایش متن در بوم فعال می‌شود.
-              </p>
+              <TextSettingsFields session={session} item={item} />
               <Button
                 variant="outlined"
                 size="lg"
@@ -136,7 +228,9 @@ const SketchLayerSettings = ({ session, item }: Props) => {
                   تبدیل به منحنی
                 </Button>
                 <p className="caption-sm text-font-neutral">
-                  بعد از تبدیل، فونت و ویرایش متن در دسترس نیست.
+                  بعد از تبدیل، فونت و ویرایش متن در دسترس نیست. تبدیل به
+                  منحنی به موتور گلیف DesignNext وابسته است و هنوز در Sketch
+                  متصل نشده است.
                 </p>
               </div>
             </div>

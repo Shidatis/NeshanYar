@@ -9,7 +9,14 @@ import { hitTestDocument } from "@/modules/dashboard/sketch/domain/hitTesting/hi
 import { getMarqueeRect } from "./marqueeGeometry";
 import { getMarqueeSelectedIds, MarqueeCoverage } from "./marqueeSelection";
 
+// Default threshold in document units (pre-40-B). The canvas now passes a
+// zoom-independent value (4 CSS px converted to document units).
 const MIN_DRAG_DISTANCE = 4;
+
+export interface MarqueeStartOptions {
+  /** Pointer travel (document units) at which the press becomes a drag. */
+  dragThreshold?: number;
+}
 
 export type MarqueeSelectionMode = "replace" | "add";
 
@@ -24,16 +31,34 @@ interface ActiveMarquee {
   document: SketchDocument;
   mode: MarqueeSelectionMode;
   coverage: MarqueeCoverage;
+  dragThreshold: number;
+  /** Sticky: once the threshold is crossed the gesture stays a drag. */
+  dragged: boolean;
 }
 
 function isValidPoint(point: Point): boolean {
   return Number.isFinite(point.x) && Number.isFinite(point.y);
 }
 
-function hasDragged(start: Point, current: Point): boolean {
-  return (
-    Math.hypot(current.x - start.x, current.y - start.y) >= MIN_DRAG_DISTANCE
-  );
+function hasDragged(
+  start: Point,
+  current: Point,
+  threshold: number = MIN_DRAG_DISTANCE,
+): boolean {
+  const distance = Math.hypot(current.x - start.x, current.y - start.y);
+  return distance > 0 && distance >= threshold;
+}
+
+function markDragged(drag: ActiveMarquee, point: Point): boolean {
+  if (
+    !drag.dragged &&
+    isValidPoint(point) &&
+    hasDragged(drag.start, point, drag.dragThreshold)
+  ) {
+    drag.dragged = true;
+  }
+
+  return drag.dragged;
 }
 
 export function createMarqueePointerController() {
@@ -46,8 +71,17 @@ export function createMarqueePointerController() {
       pointerId: number,
       shiftKey = false,
       altKey = false,
+      options: MarqueeStartOptions = {},
     ): boolean {
-      if (active || !isValidPoint(point) || hitTestDocument(document, point)) {
+      const dragThreshold = options.dragThreshold ?? MIN_DRAG_DISTANCE;
+
+      if (
+        active ||
+        !isValidPoint(point) ||
+        !Number.isFinite(dragThreshold) ||
+        dragThreshold < 0 ||
+        hitTestDocument(document, point)
+      ) {
         return false;
       }
 
@@ -57,6 +91,8 @@ export function createMarqueePointerController() {
         document,
         mode: shiftKey ? "add" : "replace",
         coverage: altKey ? "intersect" : "contain",
+        dragThreshold,
+        dragged: false,
       };
 
       return true;
@@ -67,7 +103,7 @@ export function createMarqueePointerController() {
         !active ||
         active.pointerId !== pointerId ||
         !isValidPoint(point) ||
-        !hasDragged(active.start, point)
+        !markDragged(active, point)
       ) {
         return null;
       }
@@ -83,14 +119,17 @@ export function createMarqueePointerController() {
       const drag = active;
       active = null;
 
-      if (!isValidPoint(point) || !hasDragged(drag.start, point)) {
+      if (!isValidPoint(point) || !markDragged(drag, point)) {
+        // Click (never crossed the threshold).
         return null;
       }
 
       const marquee = getMarqueeRect(drag.start, point);
 
       if (!marquee) {
-        return null;
+        // Dragged, then returned to (almost) the start: a zero-area marquee
+        // selects nothing, but it is still a drag, not a click.
+        return { ids: [], mode: drag.mode };
       }
 
       return {

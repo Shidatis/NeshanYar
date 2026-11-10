@@ -16,6 +16,9 @@ import {
   readStrokeColor,
   type AppearanceResult,
 } from "./appearanceModel";
+import { getActiveTextFill } from "@/modules/dashboard/sketch/domain/text/charFills";
+
+const noopSubscribe = () => () => {};
 
 type Props = {
   session: SketchSession;
@@ -23,7 +26,7 @@ type Props = {
 };
 
 export const PALETTE_UNSUPPORTED_MESSAGE =
-  "رنگ فقط برای مستطیل، بیضی، چندضلعی و ستاره قابل تغییر است.";
+  "رنگ فقط برای مستطیل، بیضی، چندضلعی، ستاره و متن قابل تغییر است.";
 
 /** Palette action for one swatch; null color = "no color". */
 export function applyPaletteColor(
@@ -31,7 +34,10 @@ export function applyPaletteColor(
   color: string | null,
   button: "left" | "right",
 ): AppearanceResult {
-  const ids = session.editorStore.getState().selectedIds;
+  // Stage 40-D: while a text is being edited the palette targets it (a new
+  // text is not selected yet); fill then honours the saved text range.
+  const edit = session.textEdit?.getSnapshot();
+  const ids = edit ? [edit.draft.id] : session.editorStore.getState().selectedIds;
   return applyAppearance(session, ids, {
     target: button === "left" ? "fill" : "stroke-color",
     value: color,
@@ -73,18 +79,33 @@ export default function SketchColorPalette({ session, colors }: Props) {
     () => session.editorStore.getState().selectedIds,
   );
 
-  const validity = validateAppearanceTargets(document.items, selectedIds);
+  const textEdit = useSyncExternalStore(
+    session.textEdit?.subscribe ?? noopSubscribe,
+    () => session.textEdit?.getSnapshot() ?? null,
+    () => null,
+  );
+
+  const validity = textEdit
+    ? "ok"
+    : validateAppearanceTargets(document.items, selectedIds);
   const hasSelection = validity !== "empty";
   // Mixed / unsupported selections are rejected by the operation;
   // the reason stays visible while that selection is active.
   const unsupported = validity === "unsupported";
 
-  const sharedFill =
-    validity === "ok"
+  const sharedFill = textEdit
+    ? getActiveTextFill(
+        textEdit.draft.text,
+        textEdit.draft.charFills,
+        textEdit.draft.fill,
+        textEdit.range,
+      )
+    : validity === "ok"
       ? getSharedColor(document.items, selectedIds, readFill)
       : undefined;
-  const sharedStroke =
-    validity === "ok"
+  const sharedStroke = textEdit
+    ? (textEdit.draft.stroke?.color ?? null)
+    : validity === "ok"
       ? getSharedColor(document.items, selectedIds, readStrokeColor)
       : undefined;
 

@@ -8,6 +8,7 @@ import { hitTestRectangle } from "@/modules/dashboard/sketch/domain/hitTesting/r
 import { hitTestEllipse } from "@/modules/dashboard/sketch/domain/hitTesting/ellipse";
 import { hitTestPolygon } from "@/modules/dashboard/sketch/domain/hitTesting/polygon";
 import { hitTestStar } from "@/modules/dashboard/sketch/domain/hitTesting/star";
+import { hitTestText } from "@/modules/dashboard/sketch/domain/hitTesting/text";
 
 /**
  * تشخیص برخورد با یک آیتم.
@@ -33,8 +34,11 @@ export function hitTestItem(item: SketchItem, point: Point): boolean {
     case "star":
       return hitTestStar(item, point);
 
-    // Geometry for these types is not ready yet.
+    // Stage 40-B: Artistic text uses its measured box.
     case "text":
+      return hitTestText(item, point);
+
+    // Geometry for this type is not ready yet.
     case "path":
       return false;
 

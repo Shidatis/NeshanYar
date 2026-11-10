@@ -55,3 +55,29 @@ export function clientPointToDocument(
 
   return point;
 }
+
+/**
+ * Document units covered by one CSS pixel at the current zoom (Stage 40-B).
+ *
+ * Derived from the same svg screen CTM as clientPointToDocument, so it follows
+ * CSS scaling and the viewBox. Used to keep pixel thresholds (4 CSS px) and
+ * DesignNext screen-pixel default sizes independent of zoom.
+ * Returns null when the CTM is missing or degenerate.
+ */
+export function getDocumentUnitsPerCssPixel(
+  svg: Pick<SVGSVGElement, "getScreenCTM">,
+): number | null {
+  const ctm = svg.getScreenCTM();
+
+  if (!ctm) {
+    return null;
+  }
+
+  const scale = Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c));
+
+  if (!Number.isFinite(scale) || scale <= 0) {
+    return null;
+  }
+
+  return 1 / scale;
+}

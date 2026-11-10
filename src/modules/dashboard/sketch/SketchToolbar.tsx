@@ -135,7 +135,7 @@ const SketchToolbar = ({
             onPress={handleRedo}
             isDisabled={!canRedo}
           >
-            بازگردانی
+            بازانجام
           </Button>
 
           <Button
@@ -145,11 +145,11 @@ const SketchToolbar = ({
             onPress={handleUndo}
             isDisabled={!canUndo}
           >
-            واگردانی
+            بازگردانی
           </Button>
         </div>
         <Button size="lg" variant="outlined" color="error" className="shrink-0">
-          خروجی سریع
+          پاکسازی صفحه
         </Button>
         <Button
           size="lg"

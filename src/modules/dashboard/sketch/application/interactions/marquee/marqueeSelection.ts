@@ -5,11 +5,12 @@ import type {
 
 import { getSelectionGeometryBounds } from "@/modules/dashboard/sketch/domain/transform/bounds";
 
-import { resolveSketchGeometryBounds } from "@/modules/dashboard/sketch/domain/transform/sketchBoundsResolver";
+import {
+  isGeometryBoundsSupported,
+  resolveSketchGeometryBounds,
+} from "@/modules/dashboard/sketch/domain/transform/sketchBoundsResolver";
 
 import { isRectFullyInside, isRectIntersecting } from "./marqueeGeometry";
-
-const SUPPORTED_TYPES = new Set(["rectangle", "ellipse", "polygon", "star"]);
 
 /**
  * Returns IDs of all visible geometric items
@@ -44,9 +45,9 @@ export function getMarqueeSelectedIds(
       continue;
     }
 
-    // Only shapes currently supported
-    // by Sketch geometry bounds.
-    if (!SUPPORTED_TYPES.has(item.type)) {
+    // Only items supported by Sketch geometry bounds
+    // (shapes + measurable Artistic text, Stage 40-B).
+    if (!isGeometryBoundsSupported(item)) {
       continue;
     }
 

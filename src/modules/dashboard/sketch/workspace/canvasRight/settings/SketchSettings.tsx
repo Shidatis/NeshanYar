@@ -10,6 +10,8 @@ type Props = {
   session: SketchSession;
 };
 
+const noopSubscribe = () => () => {};
+
 const SketchSettings = ({ session }: Props) => {
   // Same subscription pattern as SketchWorkspace / SketchLayers.
   // Snapshots are stable references owned by the stores.
@@ -25,7 +27,17 @@ const SketchSettings = ({ session }: Props) => {
     () => session.editorStore.getState().selectedIds,
   );
 
-  const selectedItem = getSettingsItem(document, selectedIds);
+  // Stage 40-D: the text being edited (new or existing) is the settings
+  // item; its changes go to the edit session and commit with it.
+  const textEdit = useSyncExternalStore(
+    session.textEdit?.subscribe ?? noopSubscribe,
+    () => session.textEdit?.getSnapshot() ?? null,
+    () => null,
+  );
+
+  const selectedItem = textEdit
+    ? textEdit.draft
+    : getSettingsItem(document, selectedIds);
 
   return (
     <aside

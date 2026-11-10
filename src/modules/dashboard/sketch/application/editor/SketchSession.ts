@@ -2,6 +2,10 @@ import { SketchDocument } from "@/modules/dashboard/sketch/domain/documents";
 import { createSketchEditorStore } from "@/modules/dashboard/sketch/store/Editor.store";
 import { createSketchDocumentStore } from "@/modules/dashboard/sketch/store/Document.store";
 import { createSelectionRotationState } from "@/modules/dashboard/sketch/application/interactions/rotation/selectionRotationState";
+import {
+  createTextEditSession,
+  createTextPropertyPreview,
+} from "@/modules/dashboard/sketch/application/interactions/text/textEditSession";
 
 /**
  * Sketch Session
@@ -17,6 +21,10 @@ export function createSketchSession(initialDocument: SketchDocument) {
 
   const editorStore = createSketchEditorStore();
   const rotationState = createSelectionRotationState();
+  // Stage 40-D: the one text being edited (committed as one change).
+  const textEdit = createTextEditSession();
+  // Stage 40-E: panel font family / size preview (render only, no History).
+  const textPreview = createTextPropertyPreview();
   /**
    * هماهنگ‌سازی انتخاب با آیتم‌های
    * موجود در سند.
@@ -80,6 +88,8 @@ export function createSketchSession(initialDocument: SketchDocument) {
     documentStore,
     editorStore,
     rotationState,
+    textEdit,
+    textPreview,
     dispose,
   };
 }

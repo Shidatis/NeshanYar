@@ -20,12 +20,17 @@ export type SetItemAppearancePayload =
   | { ids: string[]; target: "stroke-width"; value: number }
   | { ids: string[]; target: "stroke-join"; value: StrokeJoin };
 
-/** Item types whose fill/stroke the Canvas renderer draws today. */
+/**
+ * Item types whose fill/stroke the Canvas renderer draws today.
+ * Stage 40-D: text (whole-item fill clears charFills, DesignNext
+ * applyFillFromPanel without a saved range; stroke = outside text stroke).
+ */
 export const APPEARANCE_EDITABLE_TYPES = [
   "rectangle",
   "ellipse",
   "polygon",
   "star",
+  "text",
 ] as const;
 
 type EditableShape = Extract<
@@ -109,11 +114,23 @@ function nextFill(item: EditableShape, value: Fill): Fill | undefined {
   return sameColor(item.fill, value) ? undefined : value;
 }
 
+/** Whole-item fill of text also drops per-character colors. */
+function nextItemWithFill(
+  item: EditableShape,
+  value: Fill,
+): EditableShape | undefined {
+  if (item.type === "text" && Array.isArray(item.charFills)) {
+    return { ...item, fill: value, charFills: null };
+  }
+  const fill = nextFill(item, value);
+  return fill !== undefined ? { ...item, fill } : undefined;
+}
+
 /**
  * Returns the next stroke, or undefined when nothing changes.
  * Never mutates the previous stroke object.
  */
-function nextStroke(
+export function nextStroke(
   stroke: Stroke | null,
   payload: Exclude<SetItemAppearancePayload, { target: "fill" }>,
 ): Stroke | null | undefined {
@@ -172,8 +189,8 @@ function buildUpdates(
 
   for (const item of targets) {
     if (data.target === "fill") {
-      const fill = nextFill(item, data.value);
-      if (fill !== undefined) updates.push({ ...item, fill });
+      const next = nextItemWithFill(item, data.value);
+      if (next !== undefined) updates.push(next);
       continue;
     }
 

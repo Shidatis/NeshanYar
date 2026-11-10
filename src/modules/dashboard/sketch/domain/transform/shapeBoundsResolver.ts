@@ -22,6 +22,14 @@ export type PolygonItem = Extract<SketchItem, { type: "polygon" }>;
 
 export type StarItem = Extract<SketchItem, { type: "star" }>;
 
+export type TextGeometryItem = Extract<SketchItem, { type: "text" }>;
+
+/**
+ * Stage 40-B: measured local box of an Artistic text item
+ * ([0,width] x [0,height], see domain/text/textMetrics). Null = empty text.
+ */
+export type TextLocalBoundsProvider = (item: TextGeometryItem) => Rect | null;
+
 /**
  * Vertex providers must return the exact
  * local-space vertices used for rendering.
@@ -85,6 +93,7 @@ export function transformedVertexBounds(
  */
 export function createShapeBoundsResolver(
   providers: ParametricVertexProviders,
+  textLocalBounds?: TextLocalBoundsProvider,
 ): GeometryBoundsResolver {
   return (item: SketchItem): Rect => {
     switch (item.type) {
@@ -99,6 +108,19 @@ export function createShapeBoundsResolver(
 
       case "star":
         return transformedVertexBounds(providers.star(item), item.transform);
+
+      case "text": {
+        const local = textLocalBounds ? textLocalBounds(item) : null;
+
+        if (!local) {
+          throw new Error(`Unsupported geometry: ${item.type}`);
+        }
+
+        return transformedRectangleBounds(
+          { width: local.width, height: local.height },
+          item.transform,
+        );
+      }
 
       default:
         throw new Error(`Unsupported geometry: ${item.type}`);
