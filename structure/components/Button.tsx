@@ -49,7 +49,7 @@ const buttonVariants = tv({
       variant: "default",
       color: "primary",
       className:
-        "bg-primary-600 text-white hover:bg-primary-700 pressed:bg-primary-800 ",
+        "bg-primary-500 text-white hover:bg-primary-600 pressed:bg-primary-700 ",
     },
     {
       variant: "outlined",

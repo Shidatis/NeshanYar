@@ -16,6 +16,7 @@ import {
   useMarkNotificationRead,
   useNotifications,
 } from "./useNotifications";
+import { timeDifference } from "st/utils/parser";
 
 const CATEGORY_LABEL: Record<NotificationCategory, string> = {
   project: "پروژه‌ها",
@@ -43,15 +44,7 @@ const FILTERS: {
     }),
   ),
 ];
-const relativeTime = (iso: string) => {
-  const diff = Math.max(0, Date.now() - new Date(iso).getTime());
-  const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return "همین الان";
-  if (minutes < 60) return `${String(minutes)} دقیقه پیش`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${String(hours)} ساعت پیش`;
-  return `${String(Math.floor(hours / 24))} روز پیش`;
-};
+
 
 const NotificationRow = ({
   item,
@@ -81,7 +74,7 @@ const NotificationRow = ({
             {CATEGORY_LABEL[item.category] ?? item.category}
           </span>
           <span className="body-xs text-font-neutral">
-            {relativeTime(item.createdAt)}
+            {timeDifference(item.createdAt)}
           </span>
         </div>
       </div>

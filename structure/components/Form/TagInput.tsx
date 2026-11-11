@@ -3,13 +3,15 @@ import FieldFrame from "./FieldFrame";
 import { Input, TextField } from "react-aria-components";
 import { cn } from "st/utils/utils";
 import { DefaultFieldProps } from "st/types/elementTypes";
-import { IconClose } from "icons";
+import { IconAdd, IconClose } from "icons";
+import Button from "../Button";
 
 export interface INumberFieldProps extends DefaultFieldProps {
   value?: string[] | null;
   onChange: (value?: string[] | null) => void;
   isDisabled?: boolean;
   max?: number;
+  minLength?: number;
 }
 
 const TagInput: React.FC<INumberFieldProps> = ({
@@ -31,6 +33,7 @@ const TagInput: React.FC<INumberFieldProps> = ({
   Right,
   Left,
   max,
+  minLength = 3,
   ...rest
 }) => {
   const ariaLabel =
@@ -39,9 +42,10 @@ const TagInput: React.FC<INumberFieldProps> = ({
   const [inputValue, setInputValue] = useState<string>("");
 
   const handleEnter = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (inputValue === "") return;
+    e?.preventDefault?.();
+    e?.stopPropagation?.();
+    if (inputValue === "" || inputValue.length < minLength) return;
+    if (value?.includes(inputValue)) return;
     onChange([...(value ? value : []), inputValue]);
     setInputValue("");
   };
@@ -62,7 +66,19 @@ const TagInput: React.FC<INumberFieldProps> = ({
       <FieldFrame
         label={label}
         Right={Right}
-        Left={Left}
+        Left={
+          <>
+            {Left}
+            {inputValue.length >= minLength && (
+              <Button
+                onPress={handleEnter}
+                color="accent"
+                iconLeft={<IconAdd />}
+                size="sm"
+              />
+            )}
+          </>
+        }
         state={value?.length >= max ? "disabled" : state}
         size={size}
         groupOnClick={groupOnClick}

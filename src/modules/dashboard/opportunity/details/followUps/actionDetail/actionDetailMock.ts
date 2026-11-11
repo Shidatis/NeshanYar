@@ -13,8 +13,8 @@ export type ActionDetailExtras = {
   };
 };
 
-export const MOCK_ACTION_DETAIL_EXTRAS: ActionDetailExtras = {
-  status: { label: "در انتظار پاسخ", color: "warning" },
+// export const MOCK_ACTION_DETAIL_EXTRAS: ActionDetailExtras = {
+//   status: { label: "در انتظار پاسخ", color: "warning" },
 
-  payment: { advancePercent: 50, remainPercent: 50, validityDays: 7 },
-};
+//   payment: { advancePercent: 50, remainPercent: 50, validityDays: 7 },
+// };

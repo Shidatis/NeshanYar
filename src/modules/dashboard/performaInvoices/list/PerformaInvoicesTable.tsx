@@ -114,16 +114,16 @@ const PerformaInvoicesTable = () => {
       hasFullSize: true,
       render: ({ rowData }) => <CustomerCell row={rowData} />,
     },
-    {
-      field: "title",
-      title: "عنوان",
-      // hasFullSize: true,
-      // render: ({ rowData }) => (
-      //   <span className="truncate" title={rowData.title}>
-      //     {rowData?.title}
-      //   </span>
-      // ),
-    },
+    // {
+    //   field: "title",
+    //   title: "عنوان",
+    //   // hasFullSize: true,
+    //   // render: ({ rowData }) => (
+    //   //   <span className="truncate" title={rowData.title}>
+    //   //     {rowData?.title}
+    //   //   </span>
+    //   // ),
+    // },
     {
       field: "finalToman",
       title: "مبلغ نهایی",
@@ -189,7 +189,7 @@ const PerformaInvoicesTable = () => {
         field: "codeLabel",
         render: ({ rowData }) => <BrandText>{rowData.codeLabel}</BrandText>,
       },
-      { label: "عنوان", field: "title" },
+      // { label: "عنوان", field: "title" },
       { type: "divider" },
       {
         label: "مبلغ نهایی",

@@ -7,14 +7,7 @@ import {
   toPricingResultView,
   type PricingResultView,
 } from "@/modules/dashboard/pricing/form/result/toPricingResultView";
-import {
-  IconAdd,
-  IconArrowLeft,
-  // IconEye,
-  IconPlain,
-  IconTarget,
-  IconUser,
-} from "icons";
+import { IconAdd, IconPlain, IconTarget, IconUser } from "icons";
 import { useParams, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import ProformaStatusBadge from "../ProformaStatusBadge";
@@ -35,6 +28,7 @@ import {
 } from "../proforma.types";
 import { toDetailData, type PerformaInvoiceItemRow } from "./detailData";
 import { isProformaProductItem } from "./productItem";
+import BackButton from "st/components/BackButton";
 
 const formHref =
   typeof AllTab.performaInvoicesForm.link === "string"
@@ -178,10 +172,6 @@ const PerformaInvoiceDetail = () => {
     sendProforma(undefined);
   };
 
-  const goBack = () => {
-    router.push(AllTab.performaInvoices.link);
-  };
-
   if (isLoading && !detail) {
     return (
       <div className="p-16x">
@@ -194,14 +184,7 @@ const PerformaInvoiceDetail = () => {
     return (
       <div className="p-16x gap-16x flex flex-col">
         <p className="body-base">پیش‌فاکتور یافت نشد.</p>
-        <Button
-          color="ghost"
-          className="bg-surface-default w-full sm:w-auto"
-          iconLeft={<IconArrowLeft />}
-          onPress={goBack}
-        >
-          بازگشت به لیست پیش‌فاکتورها
-        </Button>
+        <BackButton fallbackHref={AllTab.performaInvoices.link} />
       </div>
     );
   }
@@ -274,16 +257,7 @@ const PerformaInvoiceDetail = () => {
     },
   ];
 
-  const backButton = (
-    <Button
-      color="ghost"
-      className="bg-surface-default w-full sm:w-auto"
-      iconLeft={<IconArrowLeft />}
-      onPress={goBack}
-    >
-      بازگشت به لیست پیش‌فاکتورها
-    </Button>
-  );
+  const backButton = <BackButton fallbackHref={AllTab.performaInvoices.link} />;
 
   const editButton = (
     <Button className="w-full sm:w-auto" onPress={goToEdit}>

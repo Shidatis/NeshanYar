@@ -19,8 +19,7 @@ export interface ITextInputProps
   starColor?: "primary" | "accent" | "error" | "warning" | "info" | "success";
 }
 
-const normalizeNumericInput = (value: string) =>
-  p2e(value).replace(/٫/g, ".");
+const normalizeNumericInput = (value: string) => p2e(value).replace(/٫/g, ".");
 
 export const formatNumberForDisplay = (val?: string | number) => {
   if (val === undefined || val === null || val === "") return "";
@@ -98,6 +97,7 @@ const TextInput: React.FC<ITextInputProps> = ({
   size,
   groupOnClick,
   description,
+  descriptionClassName,
   errorMessage,
   value,
   onChange,
@@ -190,6 +190,7 @@ const TextInput: React.FC<ITextInputProps> = ({
         size={size}
         groupOnClick={groupOnClick}
         description={description}
+        descriptionClassName={descriptionClassName}
         errorMessage={errorMessage}
         hasSub={hasSub}
         groupOnMouseDownCapture={(e: any) => {
@@ -206,13 +207,12 @@ const TextInput: React.FC<ITextInputProps> = ({
       >
         <Input
           placeholder={placeholder}
-          className="react-aria-Input h-full min-w-0 w-full"
+          className="react-aria-Input h-full w-full min-w-0"
           {...inputProps}
           type={isNumberInput ? "text" : (type ?? "text")}
           {...(isNumberInput
             ? {
-                inputMode:
-                  hasDecimal || isCoordinate ? "decimal" : "numeric",
+                inputMode: hasDecimal || isCoordinate ? "decimal" : "numeric",
               }
             : {})}
           onMouseDownCapture={(e) => {
