@@ -1,4 +1,5 @@
 "use client";
+
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -92,10 +93,40 @@ const DashboardHeader = ({
     <>
       <header
         ref={headerRef}
-        className="bg-surface-defaultWhite p-16x gap-8x md:gap-x-16x md:gap-y-12x md:border-border-subtle xl:gap-8x [&.is-scrolled]:border-border-subtle sticky top-0 z-40 flex w-full items-center justify-between border-b border-transparent motion-safe:transition-[box-shadow,border-color] motion-safe:duration-200 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:grid-rows-[auto_auto] md:items-center xl:flex [&.is-scrolled]:shadow-xs"
+        className="
+          gap-8x bg-surface-defaultWhite p-16x
+          md:gap-x-16x md:gap-y-12x md:border-border-subtle xl:gap-8x
+          [&.is-scrolled]:border-border-subtle
+          sticky top-0
+          z-40 flex
+          w-full
+          items-center
+
+          justify-between
+          border-b
+          border-transparent
+          motion-safe:transition-[box-shadow,border-color]
+          motion-safe:duration-200
+          md:grid
+          md:grid-cols-[minmax(0,1fr)_auto]
+          md:grid-rows-[auto_auto]
+
+          md:items-center
+          md:justify-normal
+          xl:grid-cols-[minmax(0,1fr)_minmax(12rem,20rem)_auto_auto]
+
+          xl:grid-rows-[auto]
+          [&.is-scrolled]:shadow-xs
+        "
       >
         {showGreeting ? (
-          <div className="gap-8x flex min-w-0 items-center md:col-start-1 md:row-start-1 xl:shrink-0">
+          <div
+            className="
+              gap-8x flex min-w-0 items-center
+              md:col-start-1 md:row-start-1
+              xl:col-start-1 xl:row-start-1
+            "
+          >
             <div className="relative hidden size-12 shrink-0 overflow-hidden rounded-full md:block">
               <Image
                 src={imageSrc}
@@ -104,6 +135,7 @@ const DashboardHeader = ({
                 fill
               />
             </div>
+
             <div className="gap-4x flex min-w-0 flex-col">
               <h6 className="heading-b6 truncate" suppressHydrationWarning>
                 {greeting}، {firstName}{" "}
@@ -111,9 +143,11 @@ const DashboardHeader = ({
                   <span className="body-xs font-normal">( {role} )</span>
                 ) : null}
               </h6>
+
               <p className="body-base text-font-neutral hidden truncate md:block">
                 {description}
               </p>
+
               <p className="body-base text-font-default gap-4x flex items-center md:hidden">
                 <span className="bg-success-500 size-2 shrink-0 rounded-full" />
                 تاریخ امروز:
@@ -130,17 +164,43 @@ const DashboardHeader = ({
         </div>
 
         {showSearch ? (
-          <DashboardSearch className="hidden md:col-start-1 md:row-start-2 md:flex xl:ms-auto xl:w-auto xl:max-w-80 xl:min-w-48 xl:flex-1" />
+          <DashboardSearch
+            className="
+              hidden min-w-0
+              md:col-start-1 md:row-start-2 md:flex
+              xl:col-start-2 xl:row-start-1
+              xl:ms-0 xl:w-auto
+              xl:max-w-80 xl:min-w-48
+              xl:flex-1
+            "
+          />
         ) : null}
 
-        <BrandSwitcher className="hidden md:col-start-2 md:row-start-1 md:flex md:w-full xl:w-auto" />
+        <BrandSwitcher
+          className="
+            hidden
+            md:col-start-2 md:row-start-1
+            md:flex md:w-full
+            xl:col-start-3 xl:row-start-1
+            xl:w-auto
+          "
+        />
 
-        <div className="gap-8x hidden md:col-start-2 md:row-start-2 md:flex md:items-center md:justify-end xl:justify-start">
+        <div
+          className="
+            gap-8x hidden items-center justify-end
+            md:col-start-2 md:row-start-2
+            md:flex
+            xl:col-start-4 xl:row-start-1
+            xl:justify-start
+          "
+        >
           {showWorkspace ? <AccountMenu /> : null}
           <ThemeSwitcher />
           {notificationButton}
         </div>
       </header>
+
       {showNotifications ? <NotificationsPanel ref={notificationsRef} /> : null}
     </>
   );

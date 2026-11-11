@@ -44,6 +44,7 @@ interface IFormAccordionProps {
     icon?: React.ReactNode;
     variant?: "default" | "admin";
     children?: React.ReactNode;
+    childrenClassName?:string
     defaultOpen?: boolean;
     className?: string;
     forceOpen?: boolean;
@@ -55,6 +56,7 @@ const FormAccordion: React.FC<IFormAccordionProps> = ({
     icon,
     variant = "default",
     children,
+    childrenClassName,
     defaultOpen = false,
     className,
     forceOpen = false,
@@ -81,7 +83,7 @@ const FormAccordion: React.FC<IFormAccordionProps> = ({
             </div>
             <div className={styles.contentWrapper()}>
                 <div className={styles.contentInner()}>
-                    <div className={styles.content()}>{children}</div>
+                    <div className={styles.content({className:childrenClassName})}>{children}</div>
                 </div>
             </div>
         </div>
