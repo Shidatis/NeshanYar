@@ -93,6 +93,11 @@ export const SendApi = {
   calculatePrice: "/price-quote/calculate",
   updateProformasPriceCalculation: (id: string, itemId: string) =>
     `/proformas/${id}/items/${itemId}`,
+
+  // adminTicket
+  adminTicketEdit: (id: string) => `/admin/tickets/${id}`,
+  adminTicketMessage: (id: string) => `/admin/tickets/${id}/messages`,
+  adminTicketClose: (id: string) => `/admin/tickets/${id}/close`,
 } as const;
 
 type GetApiItem<TKey extends string = string> = {
@@ -313,5 +318,14 @@ export const GetApi = {
   ticketDetail: {
     url: (id: string) => `/tickets/${id}`,
     key: (id: string) => ["/tickets", id] as const,
+  },
+
+  adminTicket: {
+    url: "/admin/tickets",
+    key: ["/admin/tickets"],
+  },
+  adminTicketDetail: {
+    url: (id: string) => `/admin/tickets/${id}`,
+    key: (id: string) => [`/admin/tickets`, id],
   },
 } as const satisfies Record<string, GetApiItem>;
