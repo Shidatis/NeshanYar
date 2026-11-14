@@ -1,44 +1,26 @@
-"use client";
-
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import Button from "st/components/Button";
 
 const FeaturesHero = () => {
-  const { push } = useRouter();
-
   return (
     <section
       data-snap="first"
       className="home-screen from-surface-defaultWhite via-primary-100 to-surface-defaultWhite relative flex flex-col justify-center overflow-hidden bg-linear-to-b via-50% max-lg:min-h-0">
       <div className="home-section-x py-40x flex w-full flex-1 items-center justify-center max-lg:flex-none">
         <div className="relative mx-auto w-full max-w-[1100px]">
-          {/* Desktop: image pinned to the left */}
-          <div className="hero-slide-up [--hero-delay:120ms] group/img rounded-16r relative mr-auto hidden h-[240px] w-[72%] overflow-hidden lg:block xl:h-[280px]">
+          <div className="hero-slide-up [--hero-delay:120ms] group/img rounded-16r relative aspect-[16/11] w-full overflow-hidden md:aspect-[2/1] lg:aspect-auto lg:mr-auto lg:h-[240px] lg:w-[72%] xl:h-[280px]">
             <Image
               src="/images/public/features/hero.webp"
               alt=""
               fill
               priority
-              sizes="(min-width: 1280px) 800px, 70vw"
+              sizes="(min-width: 1280px) 800px, (min-width: 1024px) 72vw, 100vw"
               className="hero-zoom-settle object-cover transition-transform duration-700 [--hero-delay:120ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none group-hover/img:scale-[1.03]"
-            />
-            <span aria-hidden className="absolute inset-0 bg-black/20" />
-          </div>
-
-          {/* Phone + tablet image: shorter on tablet, taller on phone */}
-          <div className="hero-slide-up [--hero-delay:120ms] rounded-16r relative aspect-[16/11] w-full overflow-hidden md:aspect-[2/1] lg:hidden">
-            <Image
-              src="/images/public/features/hero.webp"
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className="hero-zoom-settle object-cover [--hero-delay:120ms]"
             />
             <span
               aria-hidden
-              className="absolute inset-x-0 bottom-0 h-[40%] bg-black/20"
+              className="absolute inset-x-0 bottom-0 h-[40%] bg-black/20 lg:inset-0 lg:h-auto"
             />
           </div>
 
@@ -66,13 +48,9 @@ const FeaturesHero = () => {
               </p>
             </div>
 
-            <Button
-              shape="rounded"
-              className="self-start"
-              onPress={() => push("/sign-up")}
-            >
-              شروع استفاده از تابلویار
-            </Button>
+            <Link href="/sign-up" className="self-start">
+              <Button shape="rounded">شروع استفاده از تابلویار</Button>
+            </Link>
           </div>
         </div>
       </div>

@@ -45,6 +45,7 @@ interface IFormAccordionProps {
   icon?: React.ReactNode;
   variant?: "default" | "admin";
   children?: React.ReactNode;
+  childrenClassName?: string;
   defaultOpen?: boolean;
   className?: string;
   forceOpen?: boolean;
@@ -56,6 +57,7 @@ const FormAccordion: React.FC<IFormAccordionProps> = ({
   icon,
   variant = "default",
   children,
+  childrenClassName,
   defaultOpen = false,
   className,
   forceOpen = false,
@@ -81,33 +83,17 @@ const FormAccordion: React.FC<IFormAccordionProps> = ({
             )}
           </div>
         </div>
-        <div className="w-24x h-24x relative">
-          <span
-            className={cn(
-              "absolute inset-0 transition-all duration-300 ease-in-out",
-              isExpanded
-                ? "-translate-y-2 scale-75 opacity-0"
-                : "translate-y-0 scale-100 opacity-100",
-            )}
-          >
-            <IconAltArrowDown width={24} height={24} />
-          </span>
-
-          <span
-            className={cn(
-              "absolute inset-0 transition-all duration-300 ease-in-out",
-              isExpanded
-                ? "translate-y-0 scale-100 opacity-100"
-                : "translate-y-2 scale-75 opacity-0",
-            )}
-          >
-            <IconAltArrowUp width={24} height={24} />
-          </span>
-        </div>
+        {!isExpanded ? (
+          <IconAltArrowDown width={24} height={24} />
+        ) : (
+          <IconAltArrowUp width={24} height={24} />
+        )}
       </div>
       <div className={styles.contentWrapper()}>
         <div className={styles.contentInner()}>
-          <div className={styles.content()}>{children}</div>
+          <div className={styles.content({ className: childrenClassName })}>
+            {children}
+          </div>
         </div>
       </div>
     </div>

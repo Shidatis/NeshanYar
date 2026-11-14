@@ -39,11 +39,11 @@ const PlatformAdvantage = () => {
     >
       <div className="home-section-x gap-40x flex flex-col justify-between md:flex-row md:items-center">
         <div className="gap-40x flex flex-col xl:ps-[100px]">
-          <h6 className="heading-b6 text-font-brand">
+          <p className="heading-b6 text-font-brand">
             مزایای استفاده از تابلویار
-          </h6>
+          </p>
           <div className="gap-24x flex flex-col">
-            <SectionTitle as="h5" reveal>
+            <SectionTitle reveal>
               به‌جای مدیریت پراکنده، با دید روشن‌تری کار کن
             </SectionTitle>
             <p className="body-base max-w-sm">

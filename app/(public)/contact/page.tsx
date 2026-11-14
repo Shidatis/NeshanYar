@@ -5,6 +5,14 @@ import ContactHero from "@/modules/public/contact/ContactHero";
 import ContactWay from "@/modules/public/contact/ContactWay";
 import ResponseHoursContact from "@/modules/public/contact/ResponseHoursContact";
 import React from "react";
+import { publicMetadata } from "@/constants/publicSeo";
+
+export const metadata = publicMetadata({
+  title: "ارتباط با ما",
+  description:
+    "راه‌های ارتباط با تیم تابلویار: تماس تلفنی، ایمیل، ثبت تیکت پشتیبانی و فرم تماس با ما.",
+  path: "/contact",
+});
 
 const ContactPage = () => {
   return (

@@ -14,7 +14,7 @@ const Footer = () => {
       <div className="bg-surface-defaultWhite border-border-default border-t">
         <div className="home-section-x gap-16x py-32x flex flex-col items-center md:flex-row">
           <div className="gap-8x flex basis-1/2 flex-col">
-            <h5 className="heading-b5">تابلویار</h5>
+            <p className="heading-b5">تابلویار</p>
             <p className="body-base text-font-neutral">
               تابلویار یک پلتفرم نوآورانه برای مدیریت کسب و کار تابلوسازان است.
               این ابزار به شما کمک می‌کند تا فرآیندهای کاری خود را بهینه کنید،
@@ -25,14 +25,14 @@ const Footer = () => {
           </div>
           <div className="gap-16x flex w-full basis-1/2 flex-wrap justify-between">
             <div className="gap-16x flex flex-col">
-              <h6 className="heading-6">پلتفرم</h6>
+              <p className="heading-6">پلتفرم</p>
               <div className="gap-8x text-font-neutral body-base flex flex-col">
                 <TabLink tab={AllTab.features} />
                 <TabLink tab={AllTab.buySubscription} />
               </div>
             </div>
             <div className="gap-16x flex flex-col">
-              <h6 className="heading-6">منابع و راهنما</h6>
+              <p className="heading-6">منابع و راهنما</p>
               <div className="gap-8x text-font-neutral body-base flex flex-col">
                 <Link href="/">دموی محصول</Link>
                 <TabLink tab={AllTab.blog} />
@@ -40,7 +40,7 @@ const Footer = () => {
               </div>
             </div>
             <div className="gap-16x flex flex-col">
-              <h6 className="heading-6">ارتباط با ما</h6>
+              <p className="heading-6">ارتباط با ما</p>
               <div className="gap-8x text-font-neutral body-base flex flex-col">
                 <TabLink tab={AllTab.about} />
                 <TabLink tab={AllTab.contact} />

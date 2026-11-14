@@ -5,6 +5,7 @@ import { IconDangerTriangle } from "icons";
 import { useModalController } from "st/hooks/ModalRef";
 import Button from "../Button";
 import Modal from "./Modal";
+import { cn } from "st/utils/utils";
 
 export type ConfirmationModalRef = {
   open: () => void;
@@ -14,6 +15,7 @@ export type ConfirmationModalRef = {
 
 interface IConfirmationModalProps {
   title?: string;
+  titleClassName?: string;
   description: string;
   handleSubmit?: VoidFunction;
   confirmButtonText: string;
@@ -29,6 +31,7 @@ const ConfirmationModal = forwardRef<
   (
     {
       title,
+      titleClassName,
       description,
       handleSubmit,
       confirmButtonText,
@@ -57,7 +60,9 @@ const ConfirmationModal = forwardRef<
         </span>
         <div className="gap-16x flex w-full flex-col">
           {title ? (
-            <h5 className="heading-b5 text-font-default">{title}</h5>
+            <h5 className={cn("heading-b5 text-font-default", titleClassName)}>
+              {title}
+            </h5>
           ) : null}
           <p className="body-base text-font-default">{description}</p>
         </div>

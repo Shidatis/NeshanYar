@@ -1,9 +1,5 @@
 import { IconCheck } from "icons";
 import { useForm, useWatch } from "react-hook-form";
-import Button from "st/components/Button";
-import RField from "st/components/Form/RField";
-import RForm from "st/components/Form/RForm";
-import TextAreaInput from "st/components/Form/TextAreaInput";
 import { ResultIconBox } from "@/components/ResultMessage";
 import { OptionRow } from "../FollowUpModalParts";
 
@@ -61,7 +57,7 @@ const ResultStep = ({
         />
       </div>
 
-      <RForm
+      {/* <RForm
         methods={methods}
         onSubmit={(values) => onSaveConversation(values.text.trim())}
         className="gap-16x flex flex-col"
@@ -81,7 +77,7 @@ const ResultStep = ({
         >
           ثبت مکالمه
         </Button>
-      </RForm>
+      </RForm> */}
     </div>
   );
 };

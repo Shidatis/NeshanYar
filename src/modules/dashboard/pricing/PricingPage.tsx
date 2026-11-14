@@ -87,6 +87,13 @@ const PricingPage = () => {
         sourceData?.data?.customerName ??
         "---");
 
+  // عنوان آیتم ذخیره‌شده پیش‌فاکتور برای پر کردن title فرم در ویرایش
+  const itemTitle: string | null = itemId
+    ? (sourceData?.data?.items?.find(
+        (item: { id?: string }) => item.id === itemId,
+      )?.title ?? null)
+    : null;
+
   const hasOpportunity =
     !!selectedSalesOpportunity || (source === "opportunity" && hasSource);
 
@@ -190,6 +197,7 @@ const PricingPage = () => {
         proformaId={id}
         itemId={itemId}
         priceCalculationId={priceCalculationId}
+        itemTitle={itemTitle}
       />
     </div>
   );

@@ -8,6 +8,7 @@ import { useToast } from "st/hooks/useToast";
 import { buildPricingPayload } from "./Pricing.payload";
 import type { PricingConfigData, PricingFormValues } from "./PricingForm.types";
 import {
+  omitUpdateSaveFields,
   resolvePricingSubmitMode,
   runPricingSubmit,
   type PricingCalculationPayload,
@@ -99,11 +100,12 @@ export const usePricingSubmit = ({
     let payload: PricingCalculationPayload;
 
     try {
-      // payload و saveTarget در هر دو حالت بدون تغییر
-      payload = buildPricingPayload(values, currentConfig, {
+      const built = buildPricingPayload(values, currentConfig, {
         source,
         id: proformaId,
       });
+      // ایجاد: payload کامل؛ ویرایش آیتم (itemId): بدون saveTarget و proformaId
+      payload = mode.kind === "update" ? omitUpdateSaveFields(built) : built;
       console.log("payload", payload);
     } catch (error) {
       showToast({

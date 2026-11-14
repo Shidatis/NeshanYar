@@ -30,8 +30,8 @@ const OurAudience = () => {
     <section className="py-40x lg:py-96x home-section-x gap-40x flex flex-col lg:flex-row">
       <div className="gap-40x flex basis-1/2 flex-col justify-between ">
         <div className="gap-24x flex flex-col">
-          <h6 className="heading-b6 text-font-brand">مخاطبان ما</h6>
-          <SectionTitle as="h5">
+          <p className="heading-b6 text-font-brand">مخاطبان ما</p>
+          <SectionTitle>
               برای تابلوسازهایی که می‌خواهند منظم‌تر رشد کنند
             </SectionTitle>
           <p className="body-base">
@@ -68,7 +68,7 @@ const OurAudience = () => {
       </div>
       <div className="rounded-16r p-24x border-border-brandSubtle gap-24x  flex basis-1/2 flex-col border shadow-lg">
         <div className="flex justify-between">
-          <h6 className="heading-b6">مسیر ارتباط تا پروژه</h6>
+          <p className="heading-b6">مسیر ارتباط تا پروژه</p>
           <span className="body-xs text-font-neutral">یک نگاه روشن‌تر</span>
         </div>
         <div className="gap-16x flex flex-col">
@@ -82,7 +82,7 @@ const OurAudience = () => {
                   <span className="text-font-inverse heading-b4">{ix + 1}</span>
                 </div>
                 <div className="gap-2x flex flex-col">
-                  <h6 className="heading-b6">{it.title}</h6>
+                  <h3 className="heading-b6">{it.title}</h3>
                   <p className="body-xs text-font-neutral">{it.description}</p>
                 </div>
               </div>

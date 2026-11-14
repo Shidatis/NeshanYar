@@ -24,7 +24,7 @@ const ComparePlans = () => {
       <div className="home-section-x gap-40x flex flex-col lg:flex-row">
         <div className="gap-40x flex basis-1/3 flex-col">
           <div className="gap-24x flex flex-col">
-            <h6 className="heading-b6 text-font-brand">مقایسه</h6>
+            <p className="heading-b6 text-font-brand">مقایسه</p>
             <SectionTitle>تفاوت پلن‌ها در یک نگاه</SectionTitle>
             <p className="body-base">
               امکانات هر اشتراک را کنار هم ببین و بر اساس نیاز واقعی کسب‌وکارت

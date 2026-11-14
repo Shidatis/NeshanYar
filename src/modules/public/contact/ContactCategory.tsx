@@ -40,7 +40,7 @@ const ContactCategory = () => {
     <section className="py-40x lg:py-96x bg-surface-brand-gradient">
       <div className="gap-40x home-section-x flex flex-col ">
         <div className="gap-24x flex flex-col">
-          <h6 className="heading-b6 text-font-brand">دسته‌بندی‌ها</h6>
+          <p className="heading-b6 text-font-brand">دسته‌بندی‌ها</p>
           <SectionTitle>در چه زمینه‌هایی می‌توانیم کمکتان کنیم؟</SectionTitle>
           <p className="body-base">
             فرقی نمی‌کند سؤال داشته باشی یا بخواهی مشکلی را گزارش کنی؛ می‌توانی

@@ -14,10 +14,10 @@ const TabloyarStory = () => {
     <section className=" py-48x lg:py-96x home-section-x gap-40x flex flex-col  items-center lg:flex-row">
       <div className="gap-48x flex basis-1/2 flex-col">
         <div className="gap-24x flex flex-col">
-          <h6 className="heading-b6 text-font-brand">
+          <p className="heading-b6 text-font-brand">
             داستان شکل‌گیری تابلویار
-          </h6>
-          <SectionTitle as="h5">
+          </p>
+          <SectionTitle>
               تابلویار از یک نیاز واقعی شروع شد؛ مدیریت بهتر ارتباط با مشتریان
             </SectionTitle>
           <p className="body-base text-font-default">

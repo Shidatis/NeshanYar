@@ -219,8 +219,7 @@ const TodayWork = () => {
   const followUpRef = useModalRef();
   const { hasCustomer, hasSalesOpportunity } = useUserProgress();
   const [showAllTasks, setShowAllTasks] = useState(false);
-  const { todayTasks, isLoading } = useDashboard();
-
+  const { todayTasks, isLoading, dataUpdatedAt: todayTaskUpdatedAt } = useDashboard();
   const openAddCustomer = () =>
     (hasCustomer ? customerRef : customerTutorialRef).current.open();
   const openAddSaleChance = () =>
@@ -308,9 +307,10 @@ const TodayWork = () => {
               items={todayTasks}
               gridClassName={gridClassName}
               onFollowUp={openFollowUp}
+              key={todayTaskUpdatedAt}
             />
           ) : (
-            <div className={gridClassName}>
+            <div className={gridClassName} key={todayTaskUpdatedAt}>
               {todayTasks.map((task) => (
                 <TaskCard key={task.id} task={task} onFollowUp={openFollowUp} />
               ))}

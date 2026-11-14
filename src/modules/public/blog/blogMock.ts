@@ -6,7 +6,7 @@ import { ARTICLES } from "@/modules/public/home/blog/BlogSection";
  */
 
 /** Same placeholder image the home blog section uses (no per-article images yet). */
-export const BLOG_IMAGE = "/images/public/home/blog/component-design.png";
+export const BLOG_IMAGE = "/images/public/home/blog/component-design.webp";
 
 export type BlogArticle = (typeof ARTICLES)[number] & { id: string };
 

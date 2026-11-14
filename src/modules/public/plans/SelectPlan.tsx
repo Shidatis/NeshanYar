@@ -35,7 +35,7 @@ const SelectPlan = () => {
             indicator
             className="mx-auto md:w-fit"
             tabListClassName="border-border-subtle bg-surface-defaultWhite p-8x gap-8x! md:gap-16x! w-full flex-col! border md:flex-row! md:rounded-full!"
-            indicatorClassName="bg-primary-500 rounded-full! border-0 shadow-none"
+            indicatorClassName="bg-primary-600 rounded-full! border-0 shadow-none"
             tabClassName="body-base text-font-default p-8x w-full flex-none rounded-full! border-0 whitespace-nowrap transition-colors hover:bg-transparent hover:text-font-brand data-[selected=true]:text-font-inverse data-[selected=true]:shadow-none data-[selected=true]:hover:text-font-inverse md:w-[120px]"
           />
         </div>

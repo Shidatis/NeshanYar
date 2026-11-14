@@ -1,6 +1,6 @@
-import AdminBlogFilter from "@/modules/admin/blog/AdminBlogFilter";
-import AdminBlogTable from "@/modules/admin/blog/AdminBlogTable";
-import BlogKpi from "@/modules/admin/blog/BlogKpi";
+  import AdminBlogFilter from "@/modules/admin/blog/list/AdminBlogFilter";
+import AdminBlogTable from "@/modules/admin/blog/list/AdminBlogTable";
+import BlogKpi from "@/modules/admin/blog/list/BlogKpi";
 import { IconAdd, IconDocuments } from "icons";
 import Button from "st/components/Button";
 import { ListContainer } from "st/components/ListContainer";

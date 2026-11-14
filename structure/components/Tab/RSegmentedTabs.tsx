@@ -54,6 +54,52 @@ const RSegmentedTabs: React.FC<IRSegmentedTabs> = ({
 
   const hasPanels = items.some((tab) => tab.render != null);
 
+  // if (!hasPanels) {
+  //   return (
+  //     <div
+  //       role="group"
+  //       aria-label={ariaLabel}
+  //       className={cn(
+  //         "bg-surface-default rounded-16r p-8x gap-8x sm:gap-16x flex w-full flex-col sm:flex-row",
+  //         className,
+  //         tabListClassName,
+  //       )}
+  //     >
+  //       {items.map((tab) => {
+  //         const isSelected = currentKey === tab.id;
+
+  //         return (
+  //           <button
+  //             key={String(tab.id)}
+  //             type="button"
+  //             aria-pressed={isSelected}
+  //             disabled={tab.isDisabled}
+  //             data-selected={isSelected || undefined}
+  //             onClick={() => onSelectionChange(tab.id)}
+  //             className={cn(
+  //               // Reset the native button chrome so the segment keeps its look.
+  //               "body-base focus-ring m-0 appearance-none border-0 bg-transparent font-[inherit] text-[inherit]",
+  //               "p-8x flex cursor-pointer items-center justify-center transition-colors duration-300 ease-in-out outline-none",
+  //               "rounded-8r flex-1 border border-transparent select-none",
+  //               "disabled:cursor-not-allowed disabled:opacity-40",
+  //               // The selected surface lives on the button itself, so the label
+  //               // keeps a real background behind it for contrast checking.
+  //               indicator
+  //                 ? isSelected && indicatorClassName
+  //                 : "data-[selected=true]:bg-surface-brandMuted data-[selected=true]:border-border-brand data-[selected=true]:shadow-sm",
+  //               tabClassName,
+  //             )}
+  //           >
+  //             <span className="body-base relative z-10">
+  //               {tab.label ?? tab.id}
+  //             </span>
+  //           </button>
+  //         );
+  //       })}
+  //     </div>
+  //   );
+  // }
+
   return (
     <Tabs
       selectedKey={currentKey}

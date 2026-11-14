@@ -40,8 +40,8 @@ const FeaturesOverview = () => {
     >
       <div className="gap-8x flex basis-1/4 flex-col justify-between">
         <div className="gap-24x flex flex-col ">
-          <h6 className="heading-b6 text-font-brand">معرفی کلی امکانات</h6>
-          <SectionTitle as="h5">
+          <p className="heading-b6 text-font-brand">معرفی کلی امکانات</p>
+          <SectionTitle>
               برای هر مرحله از ارتباط با مشتری، یک راه مشخص داشته باش
             </SectionTitle>
           <p className="body-base">

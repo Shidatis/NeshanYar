@@ -28,7 +28,7 @@ const FaqPlans = () => {
   return (
     <section className="home-section-x gap-40x py-48x lg:py-64x flex flex-col">
       <div className="gap-24x flex flex-col">
-        <h6 className="heading-b6 text-font-brand">پرسش‌های متداول</h6>
+        <p className="heading-b6 text-font-brand">پرسش‌های متداول</p>
         <SectionTitle>سؤالی داری؟ از همین‌جا شروع کن.</SectionTitle>
         <p className="body-base">
           برای ما مهم است که هنگام استفاده از تابلویار، مسیر روشنی برای دریافت

@@ -6,7 +6,7 @@ const ResponseHoursContact = () => {
   return (
     <section className="py-40x lg:py-96x gap-40x home-section-x flex flex-col lg:flex-row">
       <div className="gap-24x flex basis-1/2 flex-col">
-        <h6 className="heading-b6 text-font-brand">ساعات پاسخگویی</h6>
+        <p className="heading-b6 text-font-brand">ساعات پاسخگویی</p>
         <SectionTitle>چه زمانی پاسخ‌گوی شما هستیم؟</SectionTitle>
         <p className="body-base">
           تیم تابلویار در روزهای کاری درخواست‌های ثبت‌شده را بررسی می‌کند. زمان
@@ -33,7 +33,7 @@ const Card = ({ title, desc, className }) => (
       className,
     )}
   >
-    <h6 className="text-font-neutral heading-6">{title}</h6>
+    <h3 className="text-font-neutral heading-6">{title}</h3>
     <p className="body-base">{desc}</p>
   </div>
 );

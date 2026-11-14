@@ -10,8 +10,8 @@ const OurMission = () => {
     <section className="bg-surface-default py-48x lg:py-94x">
       <div className="gap-40x  home-section-x flex flex-col lg:flex-row  lg:items-center">
         <div className="gap-24x flex basis-[36%] flex-col">
-          <h6 className="heading-b6 text-font-brand">چرایی و مسیر ما</h6>
-          <SectionTitle as="h5">
+          <p className="heading-b6 text-font-brand">چرایی و مسیر ما</p>
+          <SectionTitle>
               ساده‌تر کردن مدیریت فروش و مشتریان در صنعت تابلوسازی
             </SectionTitle>
           <p className="body-base">

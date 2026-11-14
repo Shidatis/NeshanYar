@@ -32,9 +32,12 @@ import { useUserStore } from "st/store/user";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
 
-const AddCustomerModal = dynamic(() => import("@/components/modals/AddCustomerModal"), {
-  ssr: false,
-});
+const AddCustomerModal = dynamic(
+  () => import("@/components/modals/AddCustomerModal"),
+  {
+    ssr: false,
+  },
+);
 
 type OpportunityBasicInfo = {
   title: string;
@@ -348,7 +351,7 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
                 >
                   ویرایش اطلاعات فرصت فروش
                 </Button>
-                <div className="gap-8x flex">
+                <div className="gap-8x flex lg:hidden">
                   <Button
                     type="button"
                     color="ghost"

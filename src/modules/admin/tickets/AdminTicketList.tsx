@@ -10,15 +10,15 @@ const AdminTicketList = () => {
   const mobileCard: MobileCardConfig<any> = {
     badge: ({ rowData }) => <Badge>dsa</Badge>,
     title: {
-      field: "title",
+      field: "subject",
     },
     subtitle: {
-      field: "userName",
+      field: "createdByName",
       label: "نام کاربر",
     },
     summary: [
       {
-        field: "tickedCode",
+        field: "id",
         label: "شناسه تیکت",
       },
       {
@@ -29,7 +29,7 @@ const AdminTicketList = () => {
         type: "divider",
       },
       {
-        field: "date",
+        field: "createdAt",
         label: "تاریخ ارسال",
         hasDateFormatter: true,
       },
@@ -40,7 +40,9 @@ const AdminTicketList = () => {
     ],
     footer: ({}) => (
       <div className="gap-8x flex flex-col">
-        <Button color="ghost">مشاهده جزئیات</Button>
+        <Button color="ghost" variant="outlined">
+          مشاهده جزئیات
+        </Button>
         <Button color="error">بستن تیکت</Button>
       </div>
     ),
@@ -61,24 +63,26 @@ const AdminTicketList = () => {
 
   const columns: Column<any>[] = [
     {
-      field: "title",
+      field: "subject",
       title: "موضوع تیکت",
     },
     {
-      field: "userName",
+      field: "createdByName",
       title: "نام کاربر",
     },
     {
-      field: "tickedCode",
+      field: "id",
       title: "شناسه تیکت",
+      hasTruncate: true,
     },
     {
       field: "category",
       title: "دسته‌بندی",
     },
     {
-      field: "date",
+      field: "createdAt",
       title: "تاریخ ارسال",
+      hasDateFormatter: true,
     },
     {
       field: "priority",

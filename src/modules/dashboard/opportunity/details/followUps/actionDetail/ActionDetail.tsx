@@ -38,7 +38,6 @@ import { useModalRef } from "st/hooks/ModalRef";
 import { useSmartBack } from "st/hooks/useSmartBack";
 import { formatNumber } from "st/utils/parser";
 import { cn, toJalali } from "st/utils/utils";
-import { MOCK_ACTION_DETAIL_EXTRAS } from "./actionDetailMock";
 
 const FollowUpModal = dynamic(
   () => import("@/components/modals/FollowUpModal/FollowUpModal"),
@@ -102,8 +101,7 @@ const toHistoryRow = (entry: SalesOpActionEntry): ActionHistoryRow => ({
   note: entry.note?.trim() ?? "",
 });
 
-const hasHistoryDetails = (row: ActionHistoryRow) =>
-  Boolean(row.note);
+const hasHistoryDetails = (row: ActionHistoryRow) => Boolean(row.note);
 
 const SORT_LABELS: Partial<Record<SortOption, string>> = {
   newest: "جدیدترین",
@@ -132,7 +130,6 @@ const ActionDetail = () => {
 
   const { action, isLoading, isError } = useSalesOpAction(id, actionId);
   const { detail: opportunity } = useSalesOpportunityDetail(id);
-  const extras = MOCK_ACTION_DETAIL_EXTRAS;
 
   const [historyItem, setHistoryItem] = useState<ActionHistoryRow | null>(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -276,9 +273,6 @@ const ActionDetail = () => {
           جزئیات اقدام، سابقه تعامل و وضعیت پیگیری مرتبط با مشتری
         </p>
         <div className="gap-8x flex flex-wrap items-center">
-          <Badge color={extras.status.color} variant="filled" size="sm">
-            {extras.status.label}
-          </Badge>
           {actionType ? (
             <Badge color="neutral" variant="filled" size="sm">
               {actionType.label}
@@ -390,24 +384,24 @@ const ActionDetail = () => {
     </InfoCard>
   );
 
-  const paymentCard = (
-    <InfoCard title="شرایط پرداخت">
-      <div className="gap-12x flex flex-col">
-        <InfoRow
-          label="پیش‌پرداخت"
-          value={`${String(extras.payment.advancePercent)}٪`}
-        />
-        <InfoRow
-          label="باقی‌مانده"
-          value={`${String(extras.payment.remainPercent)}٪`}
-        />
-        <InfoRow
-          label="اعتبار"
-          value={`${String(extras.payment.validityDays)} روز`}
-        />
-      </div>
-    </InfoCard>
-  );
+  // const paymentCard = (
+  //   <InfoCard title="شرایط پرداخت">
+  //     <div className="gap-12x flex flex-col">
+  //       <InfoRow
+  //         label="پیش‌پرداخت"
+  //         value={`${String(extras.payment.advancePercent)}٪`}
+  //       />
+  //       <InfoRow
+  //         label="باقی‌مانده"
+  //         value={`${String(extras.payment.remainPercent)}٪`}
+  //       />
+  //       <InfoRow
+  //         label="اعتبار"
+  //         value={`${String(extras.payment.validityDays)} روز`}
+  //       />
+  //     </div>
+  //   </InfoCard>
+  // );
 
   const historySection = (
     <div className="gap-16x flex flex-col">
@@ -478,7 +472,10 @@ const ActionDetail = () => {
         <aside className="gap-16x grid grid-cols-1 md:grid-cols-2 xl:col-start-2 xl:grid-cols-1">
           {customerCard}
           {saleOpCard}
-          {paymentCard}
+          {/* 
+          //TODO: paymentCard Need FromBackend
+          */}
+          {/* {paymentCard} */}
         </aside>
         <section className="gap-16x flex min-w-0 flex-col xl:col-start-1 xl:row-start-1">
           {infoCard}

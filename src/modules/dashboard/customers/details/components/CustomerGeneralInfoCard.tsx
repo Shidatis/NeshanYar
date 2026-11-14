@@ -343,7 +343,7 @@ const CustomerGeneralInfoCard = ({
             >
               ویرایش اطلاعات مشتری
             </Button>
-            <div className="gap-8x flex flex-wrap items-center">
+            <div className="gap-8x flex flex-wrap items-center lg:hidden">
               <Button
                 type="button"
                 color="ghost"

@@ -4,8 +4,8 @@ const OutlookFuture = () => {
     <section className="bg-surface-default py-40x lg:py-96x">
       <div className="home-section-x gap-40x flex flex-col">
         <div className="gap-24x flex flex-col">
-          <h6 className="heading-b6 text-font-brand">نگاه ما به آینده</h6>
-          <SectionTitle as="h5">
+          <p className="heading-b6 text-font-brand">نگاه ما به آینده</p>
+          <SectionTitle>
               از مدیریت پراکنده تا مسیری روشن برای رشد
             </SectionTitle>
           <p className="body-base">

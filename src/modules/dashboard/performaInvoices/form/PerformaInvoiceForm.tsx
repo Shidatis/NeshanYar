@@ -282,21 +282,25 @@ const PerformaInvoiceForm = () => {
   const proformaId = searchParams.get("id") ?? "";
   const isEdit = Boolean(proformaId);
 
-  const { data: detailData, isLoading: isDetailLoading } =
-    useApiQuery<ProformaDetailResponse>({
-      url: proformaId ? GetApi.proforma.url(proformaId) : "",
-      queryKey: proformaId ? GetApi.proforma.key(proformaId) : ["/proformas"],
-      queryOptions: { enabled: isEdit },
-      hasToast: false,
-    });
+  const {
+    data: detailData,
+    isLoading: isDetailLoading,
+    isFetchedAfterMount: isDetailFresh,
+  } = useApiQuery<ProformaDetailResponse>({
+    url: proformaId ? GetApi.proforma.url(proformaId) : "",
+    queryKey: proformaId ? GetApi.proforma.key(proformaId) : ["/proformas"],
+    queryOptions: { enabled: isEdit, refetchOnMount: "always" },
+    hasToast: false,
+  });
   const detail = unwrapProformaDetail(detailData);
 
   const resetForIdRef = useRef<string>("");
   useEffect(() => {
-    if (!detail || resetForIdRef.current === detail.id) return;
+    if (!detail || !isDetailFresh || resetForIdRef.current === detail.id)
+      return;
     resetForIdRef.current = detail.id;
     methods.reset(toFormValues(detail));
-  }, [detail, methods]);
+  }, [detail, isDetailFresh, methods]);
 
   const formValues = useWatch({ control: methods.control });
   const defaultValues = methods.formState.defaultValues;
@@ -327,7 +331,10 @@ const PerformaInvoiceForm = () => {
   const editMutation = useApiMutation<unknown, CreateProformaBody>({
     url: SendApi.editProforma(proformaId),
     method: "PATCH",
-    invalidateQueries: [GetApi.proformas.key],
+    invalidateQueries: [
+      GetApi.proformas.key,
+      ...(proformaId ? [GetApi.proforma.key(proformaId)] : []),
+    ],
     successMessage: "پیش‌فاکتور با موفقیت ویرایش شد",
   });
 
@@ -393,7 +400,7 @@ const PerformaInvoiceForm = () => {
     }
   };
 
-  if (isEdit && isDetailLoading && !detail) {
+  if (isEdit && ((isDetailLoading && !detail) || !isDetailFresh)) {
     return (
       <div className="p-16x">
         <p className="body-base text-font-neutral">در حال بارگذاری...</p>

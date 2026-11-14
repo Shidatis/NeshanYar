@@ -23,7 +23,8 @@ import type { PricingOptionsState } from "./usePricingOptions";
 type PriceCalculationDetailsResponse = {
   data: {
     id: string;
-    // فقط input برای پر کردن فرم استفاده می‌شود
+    // input برای پر کردن فرم؛ title فقط وقتی input عنوان ندارد
+    title?: string | null;
     input: PricingSavedInput;
   };
 };
@@ -36,10 +37,13 @@ export const usePricingFormHydration = ({
   methods,
   priceCalculationId,
   options,
+  fallbackTitle,
 }: {
   methods: UseFormReturn<PricingFormValues>;
   priceCalculationId?: string | null;
   options: PricingOptionsState;
+  // عنوان آیتم ذخیره‌شده پیش‌فاکتور (ویرایش آیتم)
+  fallbackTitle?: string | null;
 }): {
   view: PricingLoadView;
   // key بخش‌های فرم؛ با هر بارگذاری یا پاک کردن، ماژول‌ها remount می‌شوند
@@ -105,10 +109,17 @@ export const usePricingFormHydration = ({
       return;
     }
 
+    // title فرم: عنوان input، سپس عنوان محاسبه، سپس عنوان آیتم پیش‌فاکتور
+    const savedInput: PricingSavedInput = {
+      ...savedDetail.input,
+      title:
+        savedDetail.input.title || savedDetail.title || fallbackTitle || null,
+    };
+
     // reset کامل از مقادیر اولیه تازه؛ چیزی از شناسه قبلی باقی نمی‌ماند
     methods.reset(
       mapPricingInputToFormValues(
-        savedDetail.input,
+        savedInput,
         getPricingInitialValues(),
         categories,
       ),
@@ -120,7 +131,14 @@ export const usePricingFormHydration = ({
       issues: [],
       configReady: false,
     });
-  }, [priceCalculationId, savedDetail, categories, hydration.id, methods]);
+  }, [
+    priceCalculationId,
+    savedDetail,
+    categories,
+    hydration.id,
+    methods,
+    fallbackTitle,
+  ]);
 
   useEffect(() => {
     if (
