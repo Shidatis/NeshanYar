@@ -17,7 +17,11 @@ import {
   clearTextPropertyPreview,
   previewTextProperty,
 } from "./textPanelModel";
-import type { TextItem } from "@/modules/dashboard/sketch/domain/text/textMetrics";
+import {
+  type TextItem,
+  TEXT_MIN_FONT_SIZE,
+  TEXT_MAX_FONT_SIZE,
+} from "@/modules/dashboard/sketch/domain/text/textMetrics";
 
 type Props = {
   session: SketchSession;
@@ -32,7 +36,9 @@ function useFieldDraft(
   itemId: string,
   commit: (itemId: string, value: string) => void,
 ) {
-  const [controller] = useState(() => createNameDraftController(itemId, commit));
+  const [controller] = useState(() =>
+    createNameDraftController(itemId, commit),
+  );
   const [, rerender] = useReducer((count: number) => count + 1, 0);
   // Leaving this item with an open draft commits it to the captured id.
   useEffect(() => () => void controller.commit(), [controller]);
@@ -127,8 +133,11 @@ const TextSettingsFields = ({
         }
         onChange={(value) => {
           clearTextPropertyPreview(session, item.id);
-          if (value != null) applyTextProperty(session, item.id, "font-size", value);
+          if (value != null)
+            applyTextProperty(session, item.id, "font-size", value);
         }}
+        min={TEXT_MIN_FONT_SIZE}
+        max={TEXT_MAX_FONT_SIZE}
       />
       {Array.isArray(item.charFills) && (
         <p className="caption-sm text-font-neutral col-span-2">رنگ چندگانه</p>
@@ -228,9 +237,9 @@ const SketchLayerSettings = ({ session, item }: Props) => {
                   تبدیل به منحنی
                 </Button>
                 <p className="caption-sm text-font-neutral">
-                  بعد از تبدیل، فونت و ویرایش متن در دسترس نیست. تبدیل به
-                  منحنی به موتور گلیف DesignNext وابسته است و هنوز در Sketch
-                  متصل نشده است.
+                  بعد از تبدیل، فونت و ویرایش متن در دسترس نیست. تبدیل به منحنی
+                  به موتور گلیف DesignNext وابسته است و هنوز در Sketch متصل نشده
+                  است.
                 </p>
               </div>
             </div>

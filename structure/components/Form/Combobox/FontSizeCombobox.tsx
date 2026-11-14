@@ -1,8 +1,7 @@
-
 "use client";
 
 import React, { useMemo } from "react";
-import Combobox, { type ComboOption } from "./Combobox"
+import Combobox, { type ComboOption } from "./Combobox";
 import { FONT_SIZES } from "@/constants/constants";
 
 const MIN_FONT_SIZE = 2;
@@ -16,43 +15,28 @@ export interface FontSizeComboboxProps {
   placeholder?: string;
   isDisabled?: boolean;
   className?: string;
+  min?: number;
+  max?: number;
 }
 
 // Convert Persian and Arabic digits to English
 const normalizeDigits = (value: string) =>
   value
-    .replace(/[۰-۹]/g, (digit) =>
-      String(digit.charCodeAt(0) - 1776)
-    )
-    .replace(/[٠-٩]/g, (digit) =>
-      String(digit.charCodeAt(0) - 1632)
-    )
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 1776))
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 1632))
     .replace(/[٫,]/g, ".");
 
 // Validate custom font size
 const parseFontSize = (
-  input: string
+  input: string,
+  min: number,
+  max: number,
 ): ComboOption | null => {
   const normalized = normalizeDigits(input.trim());
-
-  if (!/^\d+(\.\d+)?$/.test(normalized)) {
-    return null;
-  }
-
-  const size = Number(normalized);
-
-  if (
-    !Number.isFinite(size) ||
-    size < MIN_FONT_SIZE ||
-    size > MAX_FONT_SIZE
-  ) {
-    return null;
-  }
-
-  return {
-    id: size,
-    label: String(size),
-  };
+  if (!/^\d+(\.\d+)?$/.test(normalized)) return null;
+  const size = Math.round(Number(normalized));
+  if (!Number.isFinite(size) || size < min || size > max) return null;
+  return { id: size, label: String(size) };
 };
 
 export default function FontSizeCombobox({
@@ -63,6 +47,8 @@ export default function FontSizeCombobox({
   placeholder = "اندازه فونت",
   isDisabled = false,
   className,
+  min = MIN_FONT_SIZE,
+  max = MAX_FONT_SIZE,
 }: FontSizeComboboxProps) {
   const items = useMemo<ComboOption[]>(
     () =>
@@ -70,7 +56,7 @@ export default function FontSizeCombobox({
         id: size,
         label: String(size),
       })),
-    []
+    [],
   );
 
   const selectedValue = useMemo<ComboOption | null>(
@@ -81,7 +67,7 @@ export default function FontSizeCombobox({
             label: String(value),
           }
         : null,
-    [value]
+    [value],
   );
 
   const handleChange = (option: ComboOption | null) => {
@@ -89,9 +75,9 @@ export default function FontSizeCombobox({
       onChange(null);
       return;
     }
-  
+
     const size = Number(option.id);
-  
+
     if (Number.isFinite(size)) {
       onChange(size);
     }
@@ -112,7 +98,9 @@ export default function FontSizeCombobox({
       isDisabled={isDisabled}
       className={className}
       allowCustomValue
-      parseCustomValue={parseFontSize}
+      parseCustomValue={(input) =>
+        parseFontSize(input, min ?? MIN_FONT_SIZE, max ?? MAX_FONT_SIZE)
+      }
       canSearch={false}
       Left={<span className="text-font-neutral">pt</span>}
       hasClear={false}

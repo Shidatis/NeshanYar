@@ -61,9 +61,9 @@ export const TEXT_PARAGRAPH_FONT_SIZE = 12;
 export const TEXT_CREATE_DRAG_THRESHOLD_CSS_PX = 4;
 export const TEXT_PARAGRAPH_MIN_SIZE = 8;
 
-/** DesignNext clampFontSize (main.js): rounded, 6..200. */
+/** Rounded, 6..1000 (Corel behaviour). The size list stops at 200; larger sizes are typed. */
 export const TEXT_MIN_FONT_SIZE = 6;
-export const TEXT_MAX_FONT_SIZE = 200;
+export const TEXT_MAX_FONT_SIZE = 1000;
 
 export function clampTextFontSize(value: unknown): number | null {
   const n = Number(value);
