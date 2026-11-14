@@ -111,6 +111,7 @@ const AdminEditBlog = () => {
             />
           </FormAccordion>
         </div>
+        {/* TODO: Make Sticky */}
         <div className="gap-16x sticky top-0 flex w-full  shrink-0 flex-col-reverse sm:flex-col xl:w-[400px]">
           <div className="rounded-12r p-24x gap-16x bg-surface-default grid">
             <h6 className="pb-4x border-border-subtle heading-b6 border-b">
