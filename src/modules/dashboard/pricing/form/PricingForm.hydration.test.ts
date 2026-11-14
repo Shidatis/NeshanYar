@@ -12,6 +12,7 @@ import { getCrystalDefaults } from "./modules/crystal/Crystal.defaults";
 import { getPaintDefaults } from "./modules/paint/Paint.default";
 import { getMetalBaseDefaults } from "./modules/metalBase/MetalBase.defaults";
 import { getWoodDefaults } from "./modules/wood/Wood.defaults";
+import { getPowerDefaults } from "./modules/power/Power.default";
 
 const categories = [
   { value: "Chanelium", label: "چنلیوم" },
@@ -35,6 +36,7 @@ const defaults: PricingFormValues = {
     paint: getPaintDefaults(),
     metalBase: getMetalBaseDefaults(),
     wood: getWoodDefaults(),
+    power: getPowerDefaults(),
   },
 };
 
