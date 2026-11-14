@@ -16,6 +16,7 @@ import CrystalSummary from "../modules/crystal/CrystalSummary";
 import MetalBaseSummary from "../modules/metalBase/MetalBaseSummary";
 import PaintSummary from "../modules/paint/PaintSummary";
 import { cn } from "st/utils/utils";
+import PowerSummary from "../modules/power/PowerSummary";
 
 type Props = {
   config: PricingConfigData | null;
@@ -97,7 +98,7 @@ const OrderDetails = ({ config, isPending, onClearForm }: Props) => {
       <CrystalSummary />
       <PaintSummary />
       <MetalBaseSummary />
-
+      <PowerSummary />
       {/* دکمه‌ها */}
       <div
         className={cn(

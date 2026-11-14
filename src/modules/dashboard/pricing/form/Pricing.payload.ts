@@ -17,6 +17,7 @@ import {
 } from "./modules/metalBase/MetalBase.payload";
 import { buildWoodPayload } from "./modules/wood/Wood.payload";
 import { buildPricingSaveFields } from "./PricingSaveTarget.payload";
+import { buildPowerPayload } from "./modules/power/Power.payload";
 
 export type PricingPayloadContext = {
   source?: string | null;
@@ -45,6 +46,7 @@ export const buildPricingPayload = (
     doubleEdgeRing: buildDoubleEdgeRingPayload(values),
     wood: buildWoodPayload(values),
     metalPlastic: buildMetalPlasticPayload(values),
+    power: buildPowerPayload(values),
     ...saveFields,
   };
 };

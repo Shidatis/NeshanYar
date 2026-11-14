@@ -30,6 +30,10 @@ type SavedSmdLight = {
   color2?: string | null;
 };
 
+type SavedPower = {
+  enabled?: boolean;
+  qualityFactor?: string | null;
+};
 export type PricingSavedInput = {
   category?: string | null;
   layerMode?: "Single" | "Double" | null;
@@ -113,6 +117,7 @@ export type PricingSavedInput = {
 
   // فقط در دسته‌هایی که showWoodThickness دارند در payload ارسال می‌شود.
   woodThickness?: SavedNumber;
+  power?: SavedPower;
 };
 
 type MaterialFormLayer = PricingFormValues["modules"]["material"]["layer1"];
@@ -369,6 +374,15 @@ export const mapPricingInputToFormValues = (
 
         thickness: woodEnabled ? asString(input.wood?.materialThickness) : null,
       },
+      // -------------------------
+      // Power
+      // -------------------------
+      power: {
+        ...defaults.modules.power,
+
+        enabled: input.power != null,
+        qualityFactor: input.power?.qualityFactor ?? null,
+      },
     },
   };
 };
@@ -506,7 +520,10 @@ export const getPricingOptionIssues = (
   const pvc = values.modules.pvc;
 
   if (pvc.needPVC && config.pvc) {
-    if (pvc.brandName != null && !hasOption(config.pvc.brandNames, pvc.brandName)) {
+    if (
+      pvc.brandName != null &&
+      !hasOption(config.pvc.brandNames, pvc.brandName)
+    ) {
       issues.push(`PVC: برند «${pvc.brandName}» در گزینه‌ها نیست.`);
     }
 
