@@ -42,7 +42,7 @@ const AdminEditBlog = () => {
     <RForm
       methods={methods}
       onSubmit={handleSubmit}
-      className="gap-16x grid md:py-0"
+      className="gap-16x flex flex-col md:py-0"
     >
       <div className="p-16x bg-surface-defaultWhite sticky top-0 z-10  w-full shadow-sm sm:hidden ">
         <Button className="w-full">انتشار مقاله</Button>
@@ -59,11 +59,11 @@ const AdminEditBlog = () => {
 
       <div className="gap-16x  px-16x flex flex-col xl:flex-row ">
         <div className="gap-16x flex grow flex-col">
-          {/* TODO: Add Variant For FormAccordion */}
           <FormAccordion
             defaultOpen
             title="مشخصات پایه"
             childrenClassName="gap-16x flex flex-col"
+            variant="admin"
           >
             <RField
               name="title"
@@ -82,6 +82,7 @@ const AdminEditBlog = () => {
             defaultOpen
             title="تنظیمات سئو"
             childrenClassName="gap-16x grid"
+            variant="admin"
           >
             <RField
               name="seoTitle"
@@ -102,7 +103,7 @@ const AdminEditBlog = () => {
               placeholder="نام انگلیسی مقاله را وارد کنید"
             />
           </FormAccordion>
-          <FormAccordion defaultOpen title="توضیحات مقاله">
+          <FormAccordion defaultOpen title="توضیحات مقاله" variant="admin">
             <RField
               name="content"
               placeholder="متن اصلی مقاله را وارد کنید..."
@@ -111,6 +112,7 @@ const AdminEditBlog = () => {
             />
           </FormAccordion>
         </div>
+        {/* TODO: Make Sticky */}
         <div className="gap-16x sticky top-0 flex w-full  shrink-0 flex-col-reverse sm:flex-col xl:w-[400px]">
           <div className="rounded-12r p-24x gap-16x bg-surface-default grid">
             <h6 className="pb-4x border-border-subtle heading-b6 border-b">

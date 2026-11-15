@@ -1,10 +1,12 @@
 import {
   IconCallChatRounded,
+  IconDocuments,
   IconHome,
   IconPen,
   // IconInfoCircle,
   // IconSettings,
   IconTarget,
+  IconUsersGroupRounded,
   IconUsersGroupTwoRounded,
 } from "icons";
 import type { ComponentType } from "react";
@@ -21,6 +23,19 @@ export const adminNavConfig: NavItemConfig[] = [
   {
     key: "adminDashboard",
     icon: IconHome,
+  },
+  {
+    key: "adminUsers",
+    icon: IconUsersGroupRounded,
+  },
+  {
+    key: "adminBlog",
+    icon: IconDocuments,
+  },
+  {
+    key: "adminConnect",
+    icon: IconCallChatRounded,
+    children: ["adminSmsPanel", "adminTickets"],
   },
 ];
 

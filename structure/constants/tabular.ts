@@ -104,6 +104,13 @@ export const AllTab = {
     label: "جزئیات تیکت",
     link: (id: string | number) => `/admin/tickets/${id}`,
   },
+  adminConnect: {
+    label: "ارتباط",
+  },
+  adminSmsPanel: {
+    label: "پنل پیامکی",
+    link: "/admin/sms",
+  },
   // Sidebar switch between the user and admin dashboards
   switchToAdmin: {
     label: "پنل مدیریت",
