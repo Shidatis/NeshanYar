@@ -1,17 +1,16 @@
-
 import type { MaterialSelectionValues } from "./modules/material/Material.types";
 import type { PvcFormValues } from "./modules/pvc/Pvc.types";
 import type {
   EdgeConfigFields,
   EdgeFormValues,
 } from "./modules/edge/Edge.types";
-import type {
-  SmdFormValues,
-} from "./modules/smd/Smd.types";
+import type { SmdFormValues } from "./modules/smd/Smd.types";
 import type { CrystalFormValues } from "./modules/crystal/Crystal.types";
 import type { PaintFormValues } from "./modules/paint/Paint.types";
 import { MetalBaseFormValues } from "./modules/metalBase/MetalBase.types";
 import { WoodFormValues } from "./modules/wood/Wood.types";
+import type { PowerFormValues } from "./modules/power/Power.types";
+
 export type BoardTypeOption = {
   id: string;
   label: string;
@@ -53,6 +52,7 @@ export type PricingFormValues = {
     paint: PaintFormValues;
     metalBase: MetalBaseFormValues;
     wood: WoodFormValues;
+    power: PowerFormValues;
   };
 };
 

@@ -306,6 +306,11 @@ export const GetApi = {
     url: "/wood-cost/options",
     key: ["/wood-cost/options"],
   },
+  //power
+  powerOptions: {
+    url: "/power-cost/options",
+    key: ["/power-cost/options"],
+  },
   //tickets
   tickets: {
     url: "/tickets",

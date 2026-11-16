@@ -17,6 +17,7 @@ import { getCrystalDefaults } from "./modules/crystal/Crystal.defaults";
 import { getPaintDefaults } from "./modules/paint/Paint.default";
 import { getMetalBaseDefaults } from "./modules/metalBase/MetalBase.defaults";
 import { getWoodDefaults } from "./modules/wood/Wood.defaults";
+import { getPowerDefaults } from "./modules/power/Power.default";
 
 // data.input نمونه واقعی پاسخ API (همان payload ارسالی POST)
 const realInput: PricingSavedInput = {
@@ -95,6 +96,7 @@ const freshDefaults = (): PricingFormValues => ({
     paint: getPaintDefaults(),
     metalBase: getMetalBaseDefaults(),
     wood: getWoodDefaults(),
+    power: getPowerDefaults(),
   },
 });
 
@@ -419,7 +421,12 @@ const EXPECTED_ROUNDTRIP = {
   smd: {
     enableFront: true,
     enableBack: true,
-    front: { brandName: "A+", qualityName: "فول کالر", color: null, color2: null },
+    front: {
+      brandName: "A+",
+      qualityName: "فول کالر",
+      color: null,
+      color2: null,
+    },
     back: { brandName: "B", qualityName: "RGB", color: null, color2: null },
   },
   crystal: { color: "بی رنگ", position: "Internal" },
@@ -435,4 +442,3 @@ const EXPECTED_ROUNDTRIP = {
     plasticEdgeSize: null,
   },
 };
-
