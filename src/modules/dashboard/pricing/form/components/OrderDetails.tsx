@@ -21,10 +21,11 @@ import PowerSummary from "../modules/power/PowerSummary";
 type Props = {
   config: PricingConfigData | null;
   isPending: boolean;
+  submitBlockReason: string | null;
   // پاک کردن اطلاعات فرم به مقادیر اولیه (در PricingForm)
   onClearForm: () => void;
 };
-const OrderDetails = ({ config, isPending, onClearForm }: Props) => {
+const OrderDetails = ({ config, isPending, submitBlockReason, onClearForm }: Props) => {
   const { control } = useFormContext<PricingFormValues>();
 
   const boardType = useWatch({
@@ -106,8 +107,18 @@ const OrderDetails = ({ config, isPending, onClearForm }: Props) => {
           isStuck && "bg-surface-defaultWhite rounded-b-12r",
         )}
       >
+        {submitBlockReason && (
+          <p className="body-base text-font-neutral px-16x pb-8x">
+            {submitBlockReason}
+          </p>
+        )}
         <div className="gap-16x p-16x border-border-subtle flex flex-col border-t border-dashed md:flex-row-reverse md:items-center">
-          <Button type="submit" className="md:w-full" isPending={isPending}>
+          <Button
+            type="submit"
+            className="md:w-full"
+            isPending={isPending}
+            isDisabled={!!submitBlockReason}
+          >
             افزودن به پیش‌فاکتور
           </Button>
 

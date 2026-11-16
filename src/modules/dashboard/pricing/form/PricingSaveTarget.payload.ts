@@ -11,6 +11,7 @@ export type PricingSaveFields = {
 export const buildPricingSaveFields = (
   source?: string | null,
   id?: string | null,
+  salesOpportunityId?: string | null,
 ): PricingSaveFields => {
   const sourceId = id?.trim() || null;
 
@@ -19,7 +20,7 @@ export const buildPricingSaveFields = (
       return {
         saveTarget: "proforma",
         proformaId: sourceId,
-        salesOpportunityId: null,
+        salesOpportunityId: salesOpportunityId?.trim() || null,
         projectId: null,
       };
 

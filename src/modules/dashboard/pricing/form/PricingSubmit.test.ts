@@ -6,6 +6,7 @@ import {
   runPricingSubmit,
   type PricingCalculationPayload,
 } from "./PricingSubmit";
+import { buildPricingSaveFields } from "./PricingSaveTarget.payload";
 import type { PricingResultResponse } from "./result/PricingResult.types";
 
 // همه درخواست‌ها mock هستند؛ هیچ API واقعی صدا زده نمی‌شود
@@ -25,18 +26,30 @@ const calcResponse = (id: unknown) =>
 
 describe("resolvePricingSubmitMode", () => {
   it("create when itemId is empty", () => {
-    expect(resolvePricingSubmitMode({ source: "performa", proformaId: "p1" })).toEqual({
+    expect(resolvePricingSubmitMode({ source: "performa", proformaId: "p1", salesOpportunityId: "o1" })).toEqual({
       kind: "create",
     });
     expect(
-      resolvePricingSubmitMode({ source: "performa", proformaId: "p1", itemId: "  " }),
+      resolvePricingSubmitMode({ source: "performa", proformaId: "p1", salesOpportunityId: "o1", itemId: "  " }),
     ).toEqual({ kind: "create" });
-    expect(resolvePricingSubmitMode({})).toEqual({ kind: "create" });
+  });
+
+  it("requires a sales opportunity for a new proforma", () => {
+    expect(resolvePricingSubmitMode({}).kind).toBe("invalid");
+    expect(resolvePricingSubmitMode({ source: "performa", proformaId: "p1" }).kind).toBe("invalid");
+    expect(resolvePricingSubmitMode({ source: "performa", proformaId: "p1", itemId: "i9" }).kind).toBe("invalid");
+    expect(resolvePricingSubmitMode({ salesOpportunityId: "  " }).kind).toBe("invalid");
+    expect(resolvePricingSubmitMode({ salesOpportunityId: "o1" })).toEqual({
+      kind: "create",
+    });
+    expect(resolvePricingSubmitMode({ source: "opportunity", salesOpportunityId: "o1" })).toEqual({
+      kind: "create",
+    });
   });
 
   it("update with distinct proforma and item ids", () => {
     expect(
-      resolvePricingSubmitMode({ source: "performa", proformaId: "p1", itemId: "i9" }),
+      resolvePricingSubmitMode({ source: "performa", proformaId: "p1", salesOpportunityId: "o1", itemId: "i9" }),
     ).toEqual({ kind: "update", proformaId: "p1", itemId: "i9" });
   });
 
@@ -47,6 +60,14 @@ describe("resolvePricingSubmitMode", () => {
     expect(
       resolvePricingSubmitMode({ source: "opportunity", proformaId: "o1", itemId: "i9" }).kind,
     ).toBe("invalid");
+  });
+});
+
+it("keeps both IDs when adding to an existing proforma", () => {
+  expect(buildPricingSaveFields("performa", "p1", "o1")).toMatchObject({
+    saveTarget: "proforma",
+    proformaId: "p1",
+    salesOpportunityId: "o1",
   });
 });
 

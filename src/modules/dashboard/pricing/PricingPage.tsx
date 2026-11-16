@@ -74,13 +74,26 @@ const PricingPage = () => {
     },
   });
 
-  const opportunityName = selectedSalesOpportunity
-    ? selectedSalesOpportunity.title
-    : isDirectEntry
+  const linkedOpportunity =
+    source === "performa" ? sourceData?.data?.opportunity : null;
+  const canSelectOpportunity =
+    isDirectEntry ||
+    (source === "performa" && !!sourceData?.data && !linkedOpportunity?.id);
+  const chosenOpportunity = canSelectOpportunity ? selectedSalesOpportunity : null;
+  const salesOpportunityId =
+    source === "opportunity"
+      ? id
+      : (linkedOpportunity?.id ?? chosenOpportunity?.id ?? null);
+  const opportunityName =
+    linkedOpportunity?.title ??
+    chosenOpportunity?.title ??
+    (canSelectOpportunity
       ? "ابتدا یک فرصت فروش انتخاب کنید."
-      : sourceData?.data?.title;
-  const customerName = selectedSalesOpportunity
-    ? (selectedSalesOpportunity.customer?.fullName ?? "---")
+      : source !== "performa"
+        ? sourceData?.data?.title
+        : null);
+  const customerName = chosenOpportunity
+    ? (chosenOpportunity.customer?.fullName ?? "---")
     : isDirectEntry
       ? "---"
       : (sourceData?.data?.customer?.fullName ??
@@ -94,8 +107,7 @@ const PricingPage = () => {
       )?.title ?? null)
     : null;
 
-  const hasOpportunity =
-    !!selectedSalesOpportunity || (source === "opportunity" && hasSource);
+  const hasOpportunity = !!salesOpportunityId;
 
   if (hasInvalidParams) {
     return (
@@ -165,7 +177,7 @@ const PricingPage = () => {
                   <h5 className="heading-b5 text-font-default">
                     {hasOpportunity
                       ? `فرصت فروش: ${opportunityName}`
-                      : `${opportunityName}`}
+                      : opportunityName}
                   </h5>
                   {hasOpportunity && (
                     <p className="body-base text-font-neutral">
@@ -173,9 +185,9 @@ const PricingPage = () => {
                     </p>
                   )}
                 </div>
-                {isDirectEntry && (
+                {canSelectOpportunity && (
                   <Button size="lg" onPress={() => customerRef.current.open()}>
-                    {selectedSalesOpportunity
+                    {hasOpportunity
                       ? "تغییر فرصت فروش"
                       : "انتخاب فرصت فروش"}
                   </Button>
@@ -185,16 +197,19 @@ const PricingPage = () => {
           </div>
         </div>
       </div>
-      <SalesOpportunitySelectionModal
-        ref={customerRef}
-        opportunityName={selectedSalesOpportunity?.title}
-        customerName={selectedSalesOpportunity?.customer?.fullName}
-        customerPhone={selectedSalesOpportunity?.customer?.primaryPhone}
-        onSelect={(opportunity) => setSelectedSalesOpportunity(opportunity)}
-      />
+      {canSelectOpportunity && (
+        <SalesOpportunitySelectionModal
+          ref={customerRef}
+          opportunityName={chosenOpportunity?.title}
+          customerName={chosenOpportunity?.customer?.fullName}
+          customerPhone={chosenOpportunity?.customer?.primaryPhone}
+          onSelect={setSelectedSalesOpportunity}
+        />
+      )}
       <PricingForm
-        source={source}
-        proformaId={id}
+        source={source ?? undefined}
+        proformaId={source === "performa" ? id : null}
+        salesOpportunityId={salesOpportunityId}
         itemId={itemId}
         priceCalculationId={priceCalculationId}
         itemTitle={itemTitle}
