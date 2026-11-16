@@ -29,8 +29,9 @@ export const adminNavConfig: NavItemConfig[] = [
     icon: IconUsersGroupRounded,
   },
   {
-    key: "adminBlog",
+    key: "siteContent",
     icon: IconDocuments,
+    children: ["adminBlog", "adminBlogCategory", "adminFaqs"],
   },
   {
     key: "adminConnect",

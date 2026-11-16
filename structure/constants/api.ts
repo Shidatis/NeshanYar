@@ -100,8 +100,10 @@ export const SendApi = {
   adminTicketClose: (id: string) => `/admin/tickets/${id}/close`,
 
   // admin blogs
-  adminCreateBlog: '/admin/blog/articles',
-  adminEditBlog: (id: string) => `/admin/blog/articles/${id}`
+  adminCreateBlog: "/admin/blog/articles",
+  adminEditOrDeleteBlog: (id: string) => `/admin/blog/articles/${id}`,
+  adminCreateBlogCategory: "/admin/blog/categories",
+  adminEditOrDeleteBlogCategory: (id: string) => `/admin/blog/categories/${id}`,
 } as const;
 
 type GetApiItem<TKey extends string = string> = {

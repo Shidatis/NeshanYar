@@ -40,7 +40,7 @@ export interface TableApi<T> {
 }
 
 export type MobileFieldParams<T> = {
-  value: unknown;
+  value: any;
   rowData: T;
   rowIndex: number;
 };
@@ -66,9 +66,7 @@ export type MobileCustomItem<T> = {
 };
 
 export type MobileLayoutItem<T> =
-  | MobileFieldItem<T>
-  | MobileDividerItem
-  | MobileCustomItem<T>;
+  MobileFieldItem<T> | MobileDividerItem | MobileCustomItem<T>;
 
 export type MobileCardConfig<T> = {
   badge?: string | ((row: T, index: number) => ReactNode);

@@ -252,7 +252,7 @@ export default function ListBoxPopup({
               </div>
             )}
             {isError && (
-              <div className="text-font-erroDark body-base flex h-8 items-center justify-center">
+              <div className="text-font-error body-base flex h-8 items-center justify-center">
                 خطایی رخ داده است
               </div>
             )}

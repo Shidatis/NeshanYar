@@ -17,24 +17,38 @@ import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
 import { AllTab } from "st/constants/tabular";
 import { validators } from "st/constants/validators";
-import { IBlogDto, IBlogForm, IBlogStatus } from "../blog.meta";
-import { useApiMutation } from "st/hooks/useApi";
-import { SendApi } from "st/constants/api";
+import {
+  IBlogDto,
+  IBlogForm,
+  IBlogStatus,
+  BlogStatusCombo,
+} from "../blog.meta";
+import { useApiMutation, useApiQuery } from "st/hooks/useApi";
+import { GetApi, SendApi } from "st/constants/api";
+import ComboboxData from "st/components/Form/ComboboxData";
+import LoadingSpinner from "st/components/LoadingSpinner";
 
 const AdminBlogForm = ({ id }: { id: string }) => {
-  const isEdit = !!id
+  const isEdit = !!id;
 
-  const methods = useForm<IBlogForm>(
-    {
-      defaultValues: {}
-    }
-  );
+  const { data, isLoading, isSuccess } = useApiQuery({
+    url: GetApi.adminBlogDetail.url(id),
+    queryKey: GetApi.adminBlogDetail.key(id),
+    queryOptions: {
+      enabled: isEdit,
+    },
+  });
 
+  const methods = useForm<IBlogForm>({
+    defaultValues: {
+      status: BlogStatusCombo[0],
+    },
+  });
 
   const { mutate, isPending } = useApiMutation({
-    url: isEdit ? SendApi.adminEditBlog(id) : SendApi.adminCreateBlog,
-    method: isEdit ? 'PATCH' : 'POST'
-  })
+    url: isEdit ? SendApi.adminEditOrDeleteBlog(id) : SendApi.adminCreateBlog,
+    method: isEdit ? "PATCH" : "POST",
+  });
 
   const handleSubmit = (values: IBlogForm) => {
     const BlogDTO: IBlogDto = {
@@ -49,9 +63,9 @@ const AdminBlogForm = ({ id }: { id: string }) => {
       categoryId: String(values?.category?.id),
       tags: values?.tags,
       featuredImageUrl: values?.featuredImageUrl,
-      imageAlt: values?.imageAlt
-    }
-    mutate(BlogDTO)
+      imageAlt: values?.imageAlt,
+    };
+    mutate(BlogDTO);
   };
 
   const handleImageSelect = (imageUrl: string) => {
@@ -67,6 +81,8 @@ const AdminBlogForm = ({ id }: { id: string }) => {
     name: "featuredImageUrl",
   });
 
+  if (isEdit && isLoading) return <LoadingSpinner />;
+
   return (
     <RForm
       methods={methods}
@@ -74,7 +90,9 @@ const AdminBlogForm = ({ id }: { id: string }) => {
       className="gap-16x flex flex-col md:py-0"
     >
       <div className="p-16x bg-surface-defaultWhite sticky top-0 z-10  w-full shadow-sm sm:hidden ">
-        <Button className="w-full" isPending={isPending} type="submit">انتشار مقاله</Button>
+        <Button className="w-full" isPending={isPending} type="submit">
+          انتشار مقاله
+        </Button>
       </div>
       <div className="gap-16x pt-16x  px-16x flex flex-col justify-between sm:flex-row ">
         <div className="gap-8x flex flex-col">
@@ -107,7 +125,6 @@ const AdminBlogForm = ({ id }: { id: string }) => {
               Component={TextAreaInput}
               placeholder="توضیح کوتاه برای کارت مقاله‌ها"
               validate={validators.required}
-
             />
           </FormAccordion>
           <FormAccordion
@@ -122,7 +139,6 @@ const AdminBlogForm = ({ id }: { id: string }) => {
               Component={TextInput}
               placeholder="عنوان سئو را وارد کنید"
               validate={validators.required}
-
             />
             <RField
               name="metaDescription"
@@ -130,7 +146,6 @@ const AdminBlogForm = ({ id }: { id: string }) => {
               placeholder="توضیح کوتاه برای نمایش در موتورهای جستجو"
               Component={TextAreaInput}
               validate={validators.required}
-
             />
             <RField
               name="slug"
@@ -138,7 +153,6 @@ const AdminBlogForm = ({ id }: { id: string }) => {
               Component={TextInput}
               placeholder="نام انگلیسی مقاله را وارد کنید"
               validate={validators.required}
-
             />
           </FormAccordion>
           <FormAccordion defaultOpen title="توضیحات مقاله" variant="admin">
@@ -147,7 +161,6 @@ const AdminBlogForm = ({ id }: { id: string }) => {
               placeholder="متن اصلی مقاله را وارد کنید..."
               Component={RichTextEditor}
               validate={validators.required}
-
             />
           </FormAccordion>
         </div>
@@ -158,25 +171,45 @@ const AdminBlogForm = ({ id }: { id: string }) => {
               تنظیمات انتشار
             </h6>
             <div className="gap-16x flex flex-col">
-              <RField name="status" label="وضعیت انتشار" Component={Combobox} />
+              <RField
+                name="status"
+                label="وضعیت انتشار"
+                Component={Combobox}
+                items={BlogStatusCombo}
+                hasClear={false}
+              />
               <RField
                 name="scheduledAt"
                 label="زمان‌بندی انتشار ( در صورت نیاز )"
                 Component={CustomDatePicker}
               />
             </div>
-            <Button className="hidden sm:block" type="submit" isPending={isPending}>انتشار مقاله</Button>
+            <Button
+              className="hidden sm:block"
+              type="submit"
+              isPending={isPending}
+            >
+              انتشار مقاله
+            </Button>
           </div>
           <div className="rounded-12r p-24x gap-16x bg-surface-default grid">
             <h6 className="pb-4x border-border-subtle heading-b6 border-b">
               دسته‌بندی
             </h6>
             <div className="gap-16x flex flex-col">
-              <RField
-                name="category"
-                label="دسته‌بندی مقاله"
-                Component={Combobox}
-              />
+              <ComboboxData
+                url={GetApi.adminBlogCategories.url}
+                queryKey={GetApi.adminBlogCategories.key}
+                datakey="data"
+                label="title"
+              >
+                <RField
+                  name="category"
+                  label="دسته‌بندی مقاله"
+                  Component={Combobox}
+                  validate={validators.required}
+                />
+              </ComboboxData>
               <RField name="tags" label="برچسب‌ها" Component={TagInput} />
             </div>
           </div>
