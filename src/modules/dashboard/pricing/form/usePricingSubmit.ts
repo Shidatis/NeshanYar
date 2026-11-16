@@ -42,18 +42,24 @@ export const usePricingSubmit = ({
   proformaId,
   itemId,
   currentConfig,
+  salesOpportunityId,
 }: {
   source?: PricingSource;
   proformaId?: string | null;
   itemId?: string | null;
   currentConfig: PricingConfigData | null;
+  salesOpportunityId?: string | null;
 }) => {
   const router = useRouter();
   const { showToast } = useToast();
 
-  const redirectRoute: string = source
-    ? getRedirectRoute(source, proformaId)
-    : "/dashboard/pricing";
+  const mode = resolvePricingSubmitMode({
+    source,
+    proformaId,
+    itemId,
+    salesOpportunityId,
+  });
+  const submitBlockReason = mode.kind === "invalid" ? mode.reason : null;
 
   // فقط محاسبه؛ redirect پس از پایان کل جریان انجام می‌شود
   const calculateMutation = useApiMutation<
@@ -85,24 +91,25 @@ export const usePricingSubmit = ({
   const onSubmit = async (values: PricingFormValues) => {
     if (submittingRef.current) return;
 
-    if (!currentConfig) {
-      console.error("تنظیمات قیمت‌گذاری دریافت نشده است.");
-      return;
-    }
-
-    const mode = resolvePricingSubmitMode({ source, proformaId, itemId });
-
     if (mode.kind === "invalid") {
       showToast({ type: "error", content: mode.reason, duration: 3000 });
       return;
     }
 
+    if (!currentConfig) {
+      console.error("تنظیمات قیمت‌گذاری دریافت نشده است.");
+      return;
+    }
+
+    const opportunityId = salesOpportunityId?.trim() || null;
+
     let payload: PricingCalculationPayload;
 
     try {
       const built = buildPricingPayload(values, currentConfig, {
-        source,
-        id: proformaId,
+        source: source ?? (opportunityId ? "opportunity" : undefined),
+        id: source === "performa" ? proformaId : opportunityId ?? proformaId,
+        salesOpportunityId: opportunityId,
       });
       // ایجاد: payload کامل؛ ویرایش آیتم (itemId): بدون saveTarget و proformaId
       payload = mode.kind === "update" ? omitUpdateSaveFields(built) : built;
@@ -138,7 +145,13 @@ export const usePricingSubmit = ({
           }),
       });
 
-      router.push(redirectRoute);
+      if (source === "performa" && proformaId) {
+        router.push(getRedirectRoute(source, proformaId));
+      } else if (opportunityId) {
+        router.push(getRedirectRoute("opportunity", encodeURIComponent(opportunityId)));
+      } else {
+        router.push("/dashboard/pricing");
+      }
     } catch (error) {
       // خطاهای API را useApiMutation نمایش داده است؛ مقادیر فرم حفظ می‌شود
       if ((error as { kind?: string })?.kind === "missing-calculation-id") {
@@ -154,5 +167,5 @@ export const usePricingSubmit = ({
     }
   };
 
-  return { onSubmit, isPending };
+  return { onSubmit, isPending, submitBlockReason };
 };

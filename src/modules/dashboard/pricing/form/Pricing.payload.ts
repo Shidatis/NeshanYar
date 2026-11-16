@@ -22,6 +22,7 @@ import { buildPowerPayload } from "./modules/power/Power.payload";
 export type PricingPayloadContext = {
   source?: string | null;
   id?: string | null;
+  salesOpportunityId?: string | null;
 };
 
 export const buildPricingPayload = (
@@ -30,7 +31,11 @@ export const buildPricingPayload = (
   context: PricingPayloadContext = {},
 ) => {
   const material = buildMaterialPayload(values);
-  const saveFields = buildPricingSaveFields(context.source, context.id);
+  const saveFields = buildPricingSaveFields(
+    context.source,
+    context.id,
+    context.salesOpportunityId,
+  );
   return {
     fileAddress: values.fileAddress,
     title: values.title,
