@@ -14,7 +14,9 @@ export type SortOption =
   | "amount_asc"
   | "amount_desc"
   | "balance_asc"
-  | "balance_desc";
+  | "balance_desc"
+  | "active"
+  | "deActive";
 
 export type SortToggleSize = "sm" | "md" | "lg";
 export type SortToggleIconPosition = "left" | "right" | "none";
@@ -47,6 +49,8 @@ const SORT_LABELS: Record<SortOption, string> = {
   amount_desc: "کمترین مبلغ",
   balance_asc: "پیشترین مجموع واریزی",
   balance_desc: "کمترین مجموع واریزی",
+  active: "فعال",
+  deActive: "غیرفعال",
 };
 
 const sortToggleStyles = tv({

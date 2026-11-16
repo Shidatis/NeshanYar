@@ -473,7 +473,7 @@ const ActionDetail = () => {
           {customerCard}
           {saleOpCard}
           {/* 
-          //TODO: paymentCard Need FromBackend
+          TODO: paymentCard Need FromBackend
           */}
           {/* {paymentCard} */}
         </aside>

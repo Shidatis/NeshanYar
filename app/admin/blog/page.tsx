@@ -1,17 +1,22 @@
-  import AdminBlogFilter from "@/modules/admin/blog/list/AdminBlogFilter";
+import AdminBlogFilter from "@/modules/admin/blog/list/AdminBlogFilter";
 import AdminBlogTable from "@/modules/admin/blog/list/AdminBlogTable";
 import BlogKpi from "@/modules/admin/blog/list/BlogKpi";
 import { IconAdd, IconDocuments } from "icons";
+import Link from "next/link";
 import Button from "st/components/Button";
 import { ListContainer } from "st/components/ListContainer";
+import { GetApi } from "st/constants/api";
+import { AllTab } from "st/constants/tabular";
 
 const AdminBlogPage = () => {
   return (
-    <ListContainer url="" queryKey={[]}>
+    <ListContainer url={GetApi.adminBlogs.url} queryKey={GetApi.adminBlogs.key}>
       <div className="p-16x bg-surface-defaultWhite sticky top-0 z-50 flex shadow-sm sm:hidden">
-        <Button iconLeft={<IconAdd />} className="w-full">
-          افزودن مقاله جدید
-        </Button>
+        <Link href={AllTab.adminBlogForm.link()}>
+          <Button iconLeft={<IconAdd />} className="w-full">
+            افزودن مقاله جدید
+          </Button>
+        </Link>
       </div>
       <div className="gap-16x p-16x grid ">
         <div className="gap-16x flex flex-col flex-wrap justify-between sm:flex-row sm:items-center">
@@ -26,7 +31,9 @@ const AdminBlogPage = () => {
             </p>
           </div>
           <div className="hidden sm:block">
-            <Button iconLeft={<IconAdd />}>افزودن مقاله جدید</Button>
+            <Link href={AllTab.adminBlogForm.link()}>
+              <Button iconLeft={<IconAdd />}>افزودن مقاله جدید</Button>
+            </Link>
           </div>
         </div>
         <BlogKpi />

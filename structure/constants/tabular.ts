@@ -92,9 +92,25 @@ export const AllTab = {
     label: "کاربران",
     link: "/admin/users",
   },
+  siteContent: {
+    label: "محتوای سایت",
+  },
   adminBlog: {
     label: "مدیریت مقالات",
     link: "/admin/blog",
+  },
+  adminBlogForm: {
+    label: "جزئیات مقاله",
+    link: (id?: string) =>
+      id ? `/admin/blog/form?id=${id}` : `/admin/blog/form`,
+  },
+  adminBlogCategory: {
+    label: "دسته‌بندی مقالات",
+    link: "/admin/blog/category",
+  },
+  adminFaqs: {
+    label: "سوالات متداول",
+    link: "/admin/faqs",
   },
   adminTickets: {
     label: "تیکت‌ها",
@@ -103,6 +119,13 @@ export const AllTab = {
   adminTicketDetail: {
     label: "جزئیات تیکت",
     link: (id: string | number) => `/admin/tickets/${id}`,
+  },
+  adminConnect: {
+    label: "ارتباط",
+  },
+  adminSmsPanel: {
+    label: "پنل پیامکی",
+    link: "/admin/sms",
   },
   // Sidebar switch between the user and admin dashboards
   switchToAdmin: {

@@ -17,35 +17,82 @@ import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
 import { AllTab } from "st/constants/tabular";
 import { validators } from "st/constants/validators";
+import {
+  IBlogDto,
+  IBlogForm,
+  IBlogStatus,
+  BlogStatusCombo,
+} from "../blog.meta";
+import { useApiMutation, useApiQuery } from "st/hooks/useApi";
+import { GetApi, SendApi } from "st/constants/api";
+import ComboboxData from "st/components/Form/ComboboxData";
+import LoadingSpinner from "st/components/LoadingSpinner";
 
-const AdminEditBlog = () => {
-  const methods = useForm();
+const AdminBlogForm = ({ id }: { id: string }) => {
+  const isEdit = !!id;
 
-  // TODO: Connect TO Api & CreateForm
+  const { data, isLoading, isSuccess } = useApiQuery({
+    url: GetApi.adminBlogDetail.url(id),
+    queryKey: GetApi.adminBlogDetail.key(id),
+    queryOptions: {
+      enabled: isEdit,
+    },
+  });
 
-  const handleSubmit = () => {};
+  const methods = useForm<IBlogForm>({
+    defaultValues: {
+      status: BlogStatusCombo[0],
+    },
+  });
+
+  const { mutate, isPending } = useApiMutation({
+    url: isEdit ? SendApi.adminEditOrDeleteBlog(id) : SendApi.adminCreateBlog,
+    method: isEdit ? "PATCH" : "POST",
+  });
+
+  const handleSubmit = (values: IBlogForm) => {
+    const BlogDTO: IBlogDto = {
+      title: values?.title,
+      shortDescription: values?.shortDescription,
+      seoTitle: values?.seoTitle,
+      metaDescription: values?.metaDescription,
+      slug: values?.slug,
+      content: values?.content,
+      status: values?.status?.id as IBlogStatus,
+      scheduledAt: values?.scheduledAt,
+      categoryId: String(values?.category?.id),
+      tags: values?.tags,
+      featuredImageUrl: values?.featuredImageUrl,
+      imageAlt: values?.imageAlt,
+    };
+    mutate(BlogDTO);
+  };
 
   const handleImageSelect = (imageUrl: string) => {
-    methods.setValue("featuredImage", imageUrl);
+    methods.setValue("featuredImageUrl", imageUrl);
   };
 
   const handleImageDelete = () => {
-    methods.setValue("featuredImage", null);
+    methods.setValue("featuredImageUrl", null);
   };
 
   const selectedImage = useWatch({
     control: methods.control,
-    name: "featuredImage",
+    name: "featuredImageUrl",
   });
+
+  if (isEdit && isLoading) return <LoadingSpinner />;
 
   return (
     <RForm
       methods={methods}
       onSubmit={handleSubmit}
-      className="gap-16x grid md:py-0"
+      className="gap-16x flex flex-col md:py-0"
     >
       <div className="p-16x bg-surface-defaultWhite sticky top-0 z-10  w-full shadow-sm sm:hidden ">
-        <Button className="w-full">انتشار مقاله</Button>
+        <Button className="w-full" isPending={isPending} type="submit">
+          انتشار مقاله
+        </Button>
       </div>
       <div className="gap-16x pt-16x  px-16x flex flex-col justify-between sm:flex-row ">
         <div className="gap-8x flex flex-col">
@@ -59,50 +106,56 @@ const AdminEditBlog = () => {
 
       <div className="gap-16x  px-16x flex flex-col xl:flex-row ">
         <div className="gap-16x flex grow flex-col">
-          {/* TODO: Add Variant For FormAccordion */}
           <FormAccordion
             defaultOpen
             title="مشخصات پایه"
             childrenClassName="gap-16x flex flex-col"
+            variant="admin"
           >
             <RField
               name="title"
               label="عنوان مقاله"
               Component={TextInput}
               placeholder="عنوان مقاله را وارد کنید"
+              validate={validators.required}
             />
             <RField
-              name="description"
+              name="shortDescription"
               label="توضیح کوتاه"
               Component={TextAreaInput}
               placeholder="توضیح کوتاه برای کارت مقاله‌ها"
+              validate={validators.required}
             />
           </FormAccordion>
           <FormAccordion
             defaultOpen
             title="تنظیمات سئو"
             childrenClassName="gap-16x grid"
+            variant="admin"
           >
             <RField
               name="seoTitle"
               label="عنوان سئو"
               Component={TextInput}
               placeholder="عنوان سئو را وارد کنید"
+              validate={validators.required}
             />
             <RField
-              name="seoDescription"
+              name="metaDescription"
               label="توضیحات متا"
               placeholder="توضیح کوتاه برای نمایش در موتورهای جستجو"
               Component={TextAreaInput}
+              validate={validators.required}
             />
             <RField
               name="slug"
               label="نامک"
               Component={TextInput}
               placeholder="نام انگلیسی مقاله را وارد کنید"
+              validate={validators.required}
             />
           </FormAccordion>
-          <FormAccordion defaultOpen title="توضیحات مقاله">
+          <FormAccordion defaultOpen title="توضیحات مقاله" variant="admin">
             <RField
               name="content"
               placeholder="متن اصلی مقاله را وارد کنید..."
@@ -111,32 +164,53 @@ const AdminEditBlog = () => {
             />
           </FormAccordion>
         </div>
+        {/* TODO: Make Sticky */}
         <div className="gap-16x sticky top-0 flex w-full  shrink-0 flex-col-reverse sm:flex-col xl:w-[400px]">
           <div className="rounded-12r p-24x gap-16x bg-surface-default grid">
             <h6 className="pb-4x border-border-subtle heading-b6 border-b">
               تنظیمات انتشار
             </h6>
             <div className="gap-16x flex flex-col">
-              <RField name="status" label="وضعیت انتشار" Component={Combobox} />
               <RField
-                name="publishDate"
+                name="status"
+                label="وضعیت انتشار"
+                Component={Combobox}
+                items={BlogStatusCombo}
+                hasClear={false}
+              />
+              <RField
+                name="scheduledAt"
                 label="زمان‌بندی انتشار ( در صورت نیاز )"
                 Component={CustomDatePicker}
               />
             </div>
-            <Button className="hidden sm:block">انتشار مقاله</Button>
+            <Button
+              className="hidden sm:block"
+              type="submit"
+              isPending={isPending}
+            >
+              انتشار مقاله
+            </Button>
           </div>
           <div className="rounded-12r p-24x gap-16x bg-surface-default grid">
             <h6 className="pb-4x border-border-subtle heading-b6 border-b">
               دسته‌بندی
             </h6>
             <div className="gap-16x flex flex-col">
-              <RField
-                name="category"
-                label="دسته‌بندی مقاله"
-                Component={Combobox}
-              />
-              <RField name="keywords" label="برچسب‌ها" Component={TagInput} />
+              <ComboboxData
+                url={GetApi.adminBlogCategories.url}
+                queryKey={GetApi.adminBlogCategories.key}
+                datakey="data"
+                label="title"
+              >
+                <RField
+                  name="category"
+                  label="دسته‌بندی مقاله"
+                  Component={Combobox}
+                  validate={validators.required}
+                />
+              </ComboboxData>
+              <RField name="tags" label="برچسب‌ها" Component={TagInput} />
             </div>
           </div>
 
@@ -189,7 +263,7 @@ const AdminEditBlog = () => {
               )}
             </FileUploadProvider>
             <RField
-              name="altImage"
+              name="imageAlt"
               Component={TextInput}
               label="متن جایگزین تصویر"
               placeholder="مثال: ساخت تابلو"
@@ -204,4 +278,4 @@ const AdminEditBlog = () => {
   );
 };
 
-export default AdminEditBlog;
+export default AdminBlogForm;

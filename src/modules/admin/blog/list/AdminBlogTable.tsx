@@ -1,10 +1,81 @@
 "use client";
+import TableMenuAction from "@/components/TableMenuAction";
+import { IconTrashBin } from "icons";
+import { useRouter } from "next/navigation";
 import { ConfirmationModal } from "st/components/Modal";
-import { Column, TableResponsive } from "st/components/Table";
+import { Column, MobileCardConfig, TableResponsive } from "st/components/Table";
+import { GetApi, SendApi } from "st/constants/api";
+import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
+import { useApiMutation } from "st/hooks/useApi";
+import { BlogStatus } from "../blog.meta";
+import Button from "st/components/Button";
 
 const AdminBlogTable = () => {
   const deleteBlogRef = useModalRef();
+
+  const router = useRouter();
+
+  const handleGotoBlog = (id: string) =>
+    router.push(AllTab.adminBlogForm.link(id));
+
+  const { mutate: Delete, isPending: isDeleting } = useApiMutation({
+    url: "",
+    method: "DELETE",
+    invalidateQueries: [GetApi.adminBlogs.key],
+    onSuccess: () => deleteBlogRef.current.close(),
+  });
+
+  const handleDeleteBlog = () => {
+    Delete({}, SendApi.adminEditOrDeleteBlog(deleteBlogRef.current.payload));
+  };
+
+  const mobileCard: MobileCardConfig<any> = {
+    title: {
+      field: "title",
+      render: ({ rowData, value }) => <h1>{value}</h1>,
+    },
+    summary: [
+      {
+        field: "scheduledAt",
+        label: "تاریخ",
+        hasDateFormatter: true,
+      },
+      {
+        field: "status",
+        label: "وضعیت",
+        render: ({ value }) => BlogStatus[value],
+      },
+      {
+        type: "divider",
+      },
+      {
+        field: "author.fullName",
+        label: "نویسنده",
+      },
+      {
+        field: "viewCount",
+        label: "بازدید",
+      },
+    ],
+    footer: ({ rowData }) => (
+      <div className="gap-8x flex flex-col">
+        <Button
+          color="ghost"
+          variant="outlined"
+          onPress={() => handleGotoBlog(rowData?.id)}
+        >
+          مشاهده/ویرایش مقاله
+        </Button>
+        <Button
+          color="error"
+          onPress={() => deleteBlogRef.current.open(rowData.id)}
+        >
+          حذف مقاله
+        </Button>
+      </div>
+    ),
+  };
 
   const columns: Column<any>[] = [
     {
@@ -13,41 +84,64 @@ const AdminBlogTable = () => {
     },
     {
       title: "دسته‌بندی",
-      field: "category",
+      field: "category.title",
     },
     {
       title: "نویسنده",
-      field: "author",
+      field: "author.fullName",
     },
     {
       title: "وضعیت",
       field: "status",
+      render: ({ value }) => BlogStatus[value],
     },
     {
       title: "تاریخ",
-      field: "date",
+      field: "scheduledAt",
+      hasDateFormatter: true,
     },
     {
       title: "بازدید",
-      field: "view",
+      field: "viewsCount",
     },
     {
       title: "عملیات",
       field: "ac",
+      render: ({ rowData }) => (
+        <TableMenuAction
+          items={[
+            {
+              id: "view",
+              label: "مشاهده/ویرایش مقاله",
+              onAction: () => handleGotoBlog(rowData.id),
+            },
+            {
+              id: "delete",
+              label: "حذف مقاله",
+              tone: "danger",
+              icon: IconTrashBin,
+              onAction: () => deleteBlogRef.current.open(rowData.id),
+            },
+          ]}
+          ariaLabel="عملیات مقالات"
+        />
+      ),
     },
   ];
 
   return (
     <>
-      <TableResponsive columns={columns} />
+      <TableResponsive columns={columns} mobile={mobileCard} />
       <ConfirmationModal
         ref={deleteBlogRef}
-        title="حذف مقاله ( چطور سفارش‌های تابلوسازی را بهتر مدیریت کنیم؟ )"
+        title="حذف مقاله"
         description={
           "آیا از حذف این مقاله اطمینان دارید؟ پس از حذف، این مقاله از وب‌سایت و پنل مدیریت حذف شده و دیگر در دسترس کاربران نخواهد بود."
         }
         confirmButtonText="تایید حذف"
         titleClassName="text-font-error"
+        handleSubmit={handleDeleteBlog}
+        isSubmiting={isDeleting}
       />
     </>
   );
