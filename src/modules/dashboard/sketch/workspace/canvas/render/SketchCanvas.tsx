@@ -1,4 +1,8 @@
 import {
+  INITIAL_VIEWPORT,
+  type ViewportState,
+} from "../../../application/viewport/viewport";
+import {
   useRef,
   type PointerEvent as ReactPointerEvent,
   useState,
@@ -57,15 +61,17 @@ import {
   routeOwnedCancel,
   shouldCancelOwnerOnEscape,
 } from "../controllers/gesturePointerRouting";
-import {
-  captureOrRollback,
-} from "../controllers/gestureOwnershipBridge";
+import { captureOrRollback } from "../controllers/gestureOwnershipBridge";
 import SketchCanvasToolbar from "../chrome/SketchCanvasToolbar";
 
 // Stage 40-B: real (browser) text measurement for Artistic text geometry.
 installSvgTextMeasurer();
 
 interface SketchCanvasProps {
+  viewport?: Readonly<ViewportState>;
+  onZoomAt?: (zoom: number, anchor: Point) => void;
+  onCanvasSizeChange?: (size: { width: number; height: number }) => void;
+  onPageOrientationChange?: (orientation: "landscape" | "portrait") => void;
   document: SketchDocument;
   selectionBounds?: Rect | null;
   onDocumentPointerDown?: (point: Point, shiftKey: boolean) => void;
@@ -99,7 +105,11 @@ interface SketchCanvasProps {
 
   onMarqueeCancel?: (pointerId: number) => void;
 
-  onMoveStart?: (point: Point, pointerId: number) => boolean;
+  onMoveStart?: (
+    point: Point,
+    pointerId: number,
+    documentUnitsPerCssPixel?: number,
+  ) => boolean;
 
   onMoveMove?: (pointerId: number, point: Point) => void;
 
@@ -268,6 +278,10 @@ function renderItem(item: SketchItem) {
 
 const SketchCanvas = ({
   document,
+  viewport = INITIAL_VIEWPORT,
+  onZoomAt,
+  onCanvasSizeChange,
+  onPageOrientationChange,
   selectionBounds = null,
   onResizeStart,
   onResizeMove,
@@ -309,6 +323,38 @@ const SketchCanvas = ({
   useSyncExternalStore(subscribeTextMetrics, getTextMetricsVersion, () => 0);
   //refs
   const svgRef = useRef<SVGSVGElement>(null);
+  const [canvasSize, setCanvasSize] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    let lastMeasuredSize: { width: number; height: number } | null = null;
+    const measure = () => {
+      const { width, height } = svg.getBoundingClientRect();
+      if (
+        !Number.isFinite(width) ||
+        !Number.isFinite(height) ||
+        width <= 0 ||
+        height <= 0
+      )
+        return;
+      if (
+        lastMeasuredSize?.width === width &&
+        lastMeasuredSize.height === height
+      )
+        return;
+      const nextSize = { width, height };
+      lastMeasuredSize = nextSize;
+      setCanvasSize(nextSize);
+      onCanvasSizeChange?.(nextSize);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, [onCanvasSizeChange]);
   const activeResizePointerRef = useRef<number | null>(null);
   const activeMovePointerRef = useRef<number | null>(null);
   const activeRotatePointerRef = useRef<number | null>(null);
@@ -332,7 +378,7 @@ const SketchCanvas = ({
   const [isHoveringShape, setIsHoveringShape] = useState(false);
 
   const [isRotating, setIsRotating] = useState(false);
-  const [screenScale, setScreenScale] = useState(1);
+  const [screenScale, setScreenScale] = useState(viewport.zoom);
   const clearRotateCursor = (pointerId: number) => {
     if (activeRotatePointerRef.current !== pointerId) {
       return;
@@ -420,18 +466,12 @@ const SketchCanvas = ({
       return;
     }
 
-    // Stage 40-B: outside the page (letterbox / pasteboard) only the select
-    // tool may act (marquee or clearing click). Draw and text never start
-    // there (gestureStartRouter).
-    const pointInsidePage =
-      point.x >= 0 && point.y >= 0 && point.x <= width && point.y <= height;
-
     const svg = event.currentTarget;
     const pointerId = event.pointerId;
     // Zoom-independent thresholds: 4 CSS px converted to document units.
-    const documentUnitsPerCssPixel =
-      getDocumentUnitsPerCssPixel(svg) ??
-      (screenScale > 0 ? 1 / screenScale : 1);
+    const documentUnitsPerCssPixel = getDocumentUnitsPerCssPixel(svg);
+    // Scalar screen geometry requires a uniform, invertible screen transform.
+    if (documentUnitsPerCssPixel === null) return;
 
     // Stage 40-D: a press on the canvas ends an open text edit first
     // (DesignNext: selection / tool changes exit edit mode). Blur alone
@@ -446,12 +486,12 @@ const SketchCanvas = ({
       activeToolId,
       isShapeDrawTool: isShapeDrawToolId(activeToolId),
       shiftKey: event.shiftKey,
-      pointInsidePage,
       placeText: onTextPlace ? () => onTextPlace(point) === true : undefined,
       editTextAt: onTextEditAt ? () => onTextEditAt(point) === true : undefined,
       startText: onTextCreateStart
         ? () =>
-            onTextCreateStart(point, pointerId, documentUnitsPerCssPixel) === true
+            onTextCreateStart(point, pointerId, documentUnitsPerCssPixel) ===
+            true
         : undefined,
       startDraw: () =>
         onDrawStart?.(point, pointerId, documentUnitsPerCssPixel) === true,
@@ -463,7 +503,8 @@ const SketchCanvas = ({
           event.altKey,
           documentUnitsPerCssPixel,
         ) === true,
-      startMove: () => onMoveStart?.(point, pointerId) === true,
+      startMove: () =>
+        onMoveStart?.(point, pointerId, documentUnitsPerCssPixel) === true,
       selectClick: () => onDocumentPointerDown?.(point, event.shiftKey),
       cancel: cancelControllerByKind,
     });
@@ -506,7 +547,13 @@ const SketchCanvas = ({
       if (event.key !== "Escape") return;
       const owner = ownership.getActive();
       if (!owner) return;
-      if (!shouldCancelOwnerOnEscape(owner.kind, isTextEditingEscapeTarget(event.target))) return;
+      if (
+        !shouldCancelOwnerOnEscape(
+          owner.kind,
+          isTextEditingEscapeTarget(event.target),
+        )
+      )
+        return;
       if (latestCancelOwnedRef.current()) {
         event.preventDefault();
       }
@@ -526,16 +573,14 @@ const SketchCanvas = ({
     const updateScreenScale = () => {
       const rect = svg.getBoundingClientRect();
 
-      if (width <= 0 || rect.width <= 0) {
+      if (rect.width <= 0) {
         return;
       }
 
-      // Stage 40-B: the svg letterboxes (preserveAspectRatio meet), so the
-      // real scale comes from the screen CTM; the width ratio is a fallback.
+      // The measured viewBox follows the CSS viewport without letterboxing.
       const unitsPerCssPixel = getDocumentUnitsPerCssPixel(svg);
-      const nextScale = unitsPerCssPixel
-        ? 1 / unitsPerCssPixel
-        : rect.width / width;
+      if (unitsPerCssPixel === null) return;
+      const nextScale = 1 / unitsPerCssPixel;
 
       setScreenScale((previous) =>
         Math.abs(previous - nextScale) < 0.000001 ? previous : nextScale,
@@ -548,7 +593,7 @@ const SketchCanvas = ({
     observer.observe(svg);
 
     return () => observer.disconnect();
-  }, [width, height]);
+  }, [canvasSize, viewport.zoom]);
 
   // Any real tool change cancels an active gesture (central path).
   // Every gesture is started under exactly one tool (draw: rectangle,
@@ -569,20 +614,27 @@ const SketchCanvas = ({
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center overflow-hidden">
-      <SketchCanvasToolbar activeToolId={activeToolId} onToolChange={onActiveToolChange} />
+      <SketchCanvasToolbar
+        activeToolId={activeToolId}
+        onToolChange={onActiveToolChange}
+        pageOrientation={width >= height ? "landscape" : "portrait"}
+        onPageOrientationChange={onPageOrientationChange}
+      />
       <svg
         ref={svgRef}
         xmlns="http://www.w3.org/2000/svg"
-        viewBox={`0 0 ${width} ${height}`}
-        width={width}
-        height={height}
+        viewBox={`${-viewport.offsetX / viewport.zoom} ${-viewport.offsetY / viewport.zoom} ${(canvasSize?.width ?? width) / viewport.zoom} ${(canvasSize?.height ?? height) / viewport.zoom}`}
+        width="100%"
+        height="100%"
+        preserveAspectRatio="xMinYMin meet"
         data-active-tool={activeToolId}
-        className="bg-surface-default h-full w-full"
+        className="bg-surface-defaultWhite min-h-0 w-full flex-1"
         onPointerDown={handlePointerDown}
         onDoubleClick={(event) => {
           // Stage 40-D: double click on text (Select tool) enters edit mode
           // (DesignNext status "double-click to edit text").
-          if (activeToolId !== "select" || ownership.getActive() !== null) return;
+          if (activeToolId !== "select" || ownership.getActive() !== null)
+            return;
           const point = clientPointToDocument(event.currentTarget, {
             x: event.clientX,
             y: event.clientY,
@@ -601,13 +653,13 @@ const SketchCanvas = ({
                   : activeToolId !== "select"
                     ? "default"
                     : isRotating
-                  ? "grabbing"
-                  : (getResizeCursor(activeResizeHandle) ??
-                    (isMoving
                       ? "grabbing"
-                      : isHoveringShape
-                        ? "grab"
-                        : "default")),
+                      : (getResizeCursor(activeResizeHandle) ??
+                        (isMoving
+                          ? "grabbing"
+                          : isHoveringShape
+                            ? "grab"
+                            : "default")),
         }}
         onPointerMove={(event) => {
           const pointerId = event.pointerId;
@@ -668,7 +720,9 @@ const SketchCanvas = ({
                   ? onMarqueeEnd?.(pointerId, point)
                   : onMarqueeCancel?.(pointerId),
               move: () =>
-                point ? onMoveEnd?.(pointerId, point) : onMoveCancel?.(pointerId),
+                point
+                  ? onMoveEnd?.(pointerId, point)
+                  : onMoveCancel?.(pointerId),
               resize: () =>
                 point
                   ? onResizeEnd?.(pointerId, point, modifiers)
@@ -708,12 +762,26 @@ const SketchCanvas = ({
         }}
       >
         <rect
+          data-canvas-surface=""
+          x={-viewport.offsetX / viewport.zoom}
+          y={-viewport.offsetY / viewport.zoom}
+          width={(canvasSize?.width ?? width) / viewport.zoom}
+          height={(canvasSize?.height ?? height) / viewport.zoom}
+          fill="transparent"
+          pointerEvents="all"
+        />
+        <rect
+          data-drawing-page=""
           x={0}
           y={0}
           width={width}
           height={height}
-          fill="transparent"
-          pointerEvents="all"
+          fill="white"
+          stroke="#cbd5e1"
+          strokeWidth={1}
+          vectorEffect="non-scaling-stroke"
+          pointerEvents="none"
+          style={{ filter: "drop-shadow(0 2px 4px rgb(0 0 0 / 0.15))" }}
         />
         {document.items.map((item) =>
           // The edited item is drawn by its editor (working copy).
@@ -861,7 +929,16 @@ const SketchCanvas = ({
           />
         )}
       </svg>
-      <CanvasFooter />
+      <CanvasFooter
+        zoomPercent={Number((viewport.zoom * 100).toFixed(6))}
+        onZoomChange={(percent) => {
+          if (!canvasSize || !Number.isFinite(percent) || percent <= 0) return;
+          onZoomAt?.(percent / 100, {
+            x: canvasSize.width / 2,
+            y: canvasSize.height / 2,
+          });
+        }}
+      />
     </div>
   );
 };

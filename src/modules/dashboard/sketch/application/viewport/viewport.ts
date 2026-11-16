@@ -157,3 +157,86 @@ export function scaleViewportAt(
 
   return zoomViewportAt(viewport, viewport.zoom * factor, anchor);
 }
+
+export interface ViewportSize {
+  width: number;
+  height: number;
+}
+
+/**
+ * Preserve the document point at the viewport center
+ * when the visible canvas size changes.
+ */
+export function resizeViewportKeepingCenter(
+  viewport: ViewportState,
+  previousSize: ViewportSize,
+  nextSize: ViewportSize,
+): ViewportState {
+  for (const size of [previousSize, nextSize]) {
+    if (
+      !Number.isFinite(size.width) ||
+      !Number.isFinite(size.height) ||
+      size.width <= 0 ||
+      size.height <= 0
+    ) {
+      throw new Error("Invalid viewport size");
+    }
+  }
+
+  const dx = (nextSize.width - previousSize.width) / 2;
+  const dy = (nextSize.height - previousSize.height) / 2;
+
+  return panViewport(viewport, dx, dy);
+}
+
+/**
+ * Calculate the initial viewport so the entire drawing
+ * page is visible and centered inside the Canvas.
+ *
+ * Based on DesignNext's initial page-fit behavior.
+ *
+ * Does not modify the document or page geometry.
+ */
+export function fitPageToViewport(
+  page: ViewportSize,
+  canvas: ViewportSize,
+): ViewportState {
+  const sizes = [page, canvas];
+
+  for (const size of sizes) {
+    if (
+      !Number.isFinite(size.width) ||
+      !Number.isFinite(size.height) ||
+      size.width <= 0 ||
+      size.height <= 0
+    ) {
+      throw new Error("Invalid page or canvas size");
+    }
+  }
+
+  // Total reserved space around the page.
+  const padding = 72;
+
+  const availableWidth = Math.max(1, canvas.width - padding);
+
+  const availableHeight = Math.max(1, canvas.height - padding);
+
+  // Never enlarge a page beyond 100% before
+  // applying the visual breathing-room factor.
+  const fitZoom = Math.min(
+    1,
+    availableWidth / page.width,
+    availableHeight / page.height,
+  );
+
+  // Match the comfortable initial framing of DesignNext.
+  const requestedZoom = fitZoom * 0.88;
+
+  const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, requestedZoom));
+
+  return {
+    zoom,
+    offsetX: (canvas.width - page.width * zoom) / 2,
+    offsetY: (canvas.height - page.height * zoom) / 2,
+  };
+}

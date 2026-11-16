@@ -7,6 +7,7 @@ import {
 
 import { rectangleDefinition } from "@/modules/dashboard/sketch/items/rectangle/definition";
 
+import { SHAPE_DRAW_TOOLS } from "@/modules/dashboard/sketch/tools/shapeDrawTools";
 import { rectangleTool } from "@/modules/dashboard/sketch/tools/rectangle";
 
 import { createSketchDocumentStore } from "@/modules/dashboard/sketch/store/Document.store";
@@ -46,6 +47,31 @@ function startDraw() {
 }
 
 describe("Shape Draw Pointer Controller", () => {
+  it("creates a circle beyond the page", () => {
+    const tool = SHAPE_DRAW_TOOLS.find((tool) => tool.id === "circle")!;
+    const controller = createShapeDrawPointerController();
+    expect(controller.start(createDocument(), tool, { x: 1000, y: 1000 }, 1, "circle")).toBe(true);
+    const item = controller.finish(1, { x: 1100, y: 1100 })?.change.add?.[0]?.item;
+    expect(item?.type).toBe("ellipse");
+    if (item?.type !== "ellipse") throw new Error("Expected circular ellipse");
+    expect(item.size.width).toBe(item.size.height);
+    expect(item.transform.e).toBeGreaterThan(800);
+    expect(item.transform.f).toBeGreaterThan(600);
+  });
+
+  it.each([
+    [{ x: -150, y: 100 }, { x: -50, y: 200 }],
+    [{ x: -50, y: -50 }, { x: 50, y: 50 }],
+    [{ x: 900, y: 700 }, { x: 1000, y: 800 }],
+  ])("draws outside or across the page boundary", (start, end) => {
+    const controller = createShapeDrawPointerController();
+    expect(controller.start(createDocument(), rectangleTool, start, 1, "outside")).toBe(true);
+    const result = controller.finish(1, end);
+    const item = result?.change.add?.[0]?.item;
+    expect(item?.transform.e).toBe(start.x);
+    expect(item?.transform.f).toBe(start.y);
+  });
+
   it("starts one drawing session", () => {
     const { document, controller } = startDraw();
 

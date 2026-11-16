@@ -27,7 +27,7 @@ import SketchCanvas from "@/modules/dashboard/sketch/workspace/canvas/render/Ske
  * This also avoids depending on the order of SVG attributes.
  */
 function getShapePath(markup: string, pathData: string): string {
-  const paths = markup.match(/<path\b[^>]*>/g) ?? [];
+  const paths: string[] = markup.match(/<path\b[^>]*>/g) ?? [];
 
   const result = paths.find((path) => path?.includes(`d="${pathData}"`));
 
@@ -39,6 +39,21 @@ function getShapePath(markup: string, pathData: string): string {
 }
 
 describe("SketchCanvas SVG Renderer", () => {
+  it("renders a noninteractive page below shapes and a full viewport surface", () => {
+    const markup = renderToStaticMarkup(<SketchCanvas document={document} viewport={{zoom: 1, offsetX: 100, offsetY: 50}} />);
+    const page = markup.match(/<rect[^>]*data-drawing-page[^>]*>/)?.[0];
+    expect(page).toContain('width="800"');
+    expect(page).toContain('height="600"');
+    expect(page).toContain('pointer-events="none"');
+    expect(page).toContain('fill="white"');
+    const surface = markup.match(/<rect[^>]*data-canvas-surface[^>]*>/)?.[0];
+    expect(surface).toContain('x="-100"');
+    expect(surface).toContain('y="-50"');
+    expect(surface).toContain('pointer-events="all"');
+    expect(markup.indexOf("data-drawing-page")).toBeLessThan(markup.indexOf('d="' + verticesToClosedPath(getPolygonVertices(triangle))));
+    expect(markup).toContain('preserveAspectRatio="xMinYMin meet"');
+  });
+
   const triangle = createPolygonItem(
     {
       id: "triangle",
@@ -264,7 +279,9 @@ describe("SketchCanvas SVG Renderer", () => {
 
       expect(markup).toContain('stroke-width="2.5"');
 
-      expect(markup).not.toContain('vector-effect="non-scaling-stroke"');
+      const shape = markup.match(/<rect\b[^>]*transform="matrix\([^>]*>/)?.[0];
+      expect(shape).toBeDefined();
+      expect(shape).not.toContain('vector-effect="non-scaling-stroke"');
     });
 
     it("keeps Hairline at one pixel regardless of stored width", () => {
@@ -323,7 +340,9 @@ describe("SketchCanvas SVG Renderer", () => {
 
       expect(markup).toContain('stroke-width="0.288"');
 
-      expect(markup).not.toContain('vector-effect="non-scaling-stroke"');
+      const shape = markup.match(/<rect\b[^>]*transform="matrix\([^>]*>/)?.[0];
+      expect(shape).toBeDefined();
+      expect(shape).not.toContain('vector-effect="non-scaling-stroke"');
     });
   });
 });

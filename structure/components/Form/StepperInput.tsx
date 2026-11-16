@@ -8,6 +8,10 @@ import { IconAdd, IconMinus } from "icons";
 
 export interface INumberFieldProps extends DefaultFieldProps {
   value?: number | null;
+  /** Display the supplied value even while focused (for live controls). */
+  syncInputWithValue?: boolean;
+  /** Keep a typing draft and commit it on blur or Enter. */
+  commitOnBlur?: boolean;
   onChange: (value?: number | null) => void;
   onDecreaseAtMin?: () => void;
 
@@ -39,6 +43,8 @@ const formatValue = (value?: number | null) =>
 
 const StepperInput: React.FC<INumberFieldProps> = ({
   value,
+  syncInputWithValue = false,
+  commitOnBlur = false,
   onChange,
   onDecreaseAtMin,
   isDisabled,
@@ -69,7 +75,7 @@ const StepperInput: React.FC<INumberFieldProps> = ({
 
   if (value !== prevValue) {
     setPrevValue(value);
-    if (!isEditing) {
+    if (!isEditing || syncInputWithValue) {
       setText(formatValue(value));
     }
   }
@@ -82,6 +88,7 @@ const StepperInput: React.FC<INumberFieldProps> = ({
   };
 
   const getCurrentNumber = () => {
+    if (syncInputWithValue && !commitOnBlur) return value ?? min;
     const parsed = Number(text);
     if (text !== "" && text !== "." && !Number.isNaN(parsed)) {
       return parsed;
@@ -143,7 +150,7 @@ const StepperInput: React.FC<INumberFieldProps> = ({
 
     const num = Number(raw);
 
-    if (!Number.isNaN(num)) {
+    if (!commitOnBlur && !Number.isNaN(num)) {
       const next = clamp(num);
       if (next !== value) {
         onChange(next);
@@ -153,6 +160,7 @@ const StepperInput: React.FC<INumberFieldProps> = ({
 
   const handleBlur = () => {
     setIsEditing(false);
+    if (syncInputWithValue && !commitOnBlur) return;
 
     if (text === "" || text === ".") {
       const fallback = value ?? min;
@@ -215,7 +223,7 @@ const StepperInput: React.FC<INumberFieldProps> = ({
       >
         <div className="flex h-full w-full items-center justify-center">
           <Input
-            value={text}
+            value={syncInputWithValue && !isEditing ? formatValue(value) : text}
             disabled={isDisabled}
             placeholder={placeholder}
             inputMode={allowDecimal ? "decimal" : "numeric"}
@@ -223,6 +231,12 @@ const StepperInput: React.FC<INumberFieldProps> = ({
             onInput={(e) => handleInput((e.target as HTMLInputElement).value)}
             onFocus={() => setIsEditing(true)}
             onBlur={handleBlur}
+            onKeyDown={(event) => {
+              if (commitOnBlur && event.key === "Enter") {
+                event.preventDefault();
+                event.currentTarget.blur();
+              }
+            }}
           />
         </div>
       </FieldFrame>

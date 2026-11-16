@@ -49,17 +49,19 @@ const toolbarTabs = [
 const paperTabs = [
   {
     id: "landscape",
-    label: "طولی",
+    label: "عرضی",
     render: <></>,
   },
   {
     id: "portrait",
-    label: "عرضی",
+    label: "طولی",
     render: <></>,
   },
 ];
 
 interface SketchCanvasToolbarProps {
+  pageOrientation?: "landscape" | "portrait";
+  onPageOrientationChange?: (orientation: "landscape" | "portrait") => void;
   activeToolId?: string;
   onToolChange?: (toolId: string) => void;
 }
@@ -123,25 +125,21 @@ export function wouldSpuriousSelectRevertDrawTool(input: {
 const SketchCanvasToolbar = ({
   activeToolId = "select",
   onToolChange,
+  pageOrientation = "portrait",
+  onPageOrientationChange,
 }: SketchCanvasToolbarProps) => {
   const unit = useSketchStore((state) => state.unit);
   const setUnit = useSketchStore((state) => state.setUnit);
 
   return (
-    <div className="gap-16x px-16x py-16x bg-surface-default sticky top-0 z-10 flex w-full flex-row items-center  justify-center">
-      {/*
-        Component used: Tab + TabList + Tabs from structure/components/Tab/Tab.tsx
-        (plain/bare exports — not RTabs). Selection chrome follows editorStore
-        activeToolId via selectedKey; tool changes only through Tab onPress so
-        Aria selection reconciliation cannot reset the draw tool.
-      */}
+    <div className="gap-16x px-16x py-16x sticky top-0 z-10 flex w-full flex-row items-center justify-center border-transparent bg-conic-0">
       <Tabs
         selectedKey={resolveCanvasInteractionSelectedKey(activeToolId)}
         className="overflow-hidden"
       >
         <TabList
           aria-label="canvas-interaction-tools"
-          className="flex flex-row items-center gap-8x p-8x rounded-12r bg-surface-defaultWhite border border-border-subtle"
+          className="gap-8x p-8x rounded-12r bg-surface-defaultWhite border-border-subtle flex flex-row items-center border"
           style={{ scrollbarWidth: "none" }}
         >
           <Tab
@@ -171,7 +169,7 @@ const SketchCanvasToolbar = ({
                   onToolChange?.(id);
                 }}
               >
-                <span className="flex items-center justify-center gap-8x">
+                <span className="gap-8x flex items-center justify-center">
                   {tab.icon && (
                     <span className="flex shrink-0 items-center justify-center">
                       {tab.icon}
@@ -189,8 +187,11 @@ const SketchCanvasToolbar = ({
           items={paperTabs}
           variant="filled"
           shape="default"
-          defaultValue={"landscape"}
-          onSelectChange={() => {}}
+          value={pageOrientation}
+          onSelectChange={(key) => {
+            if (key === "landscape" || key === "portrait")
+              onPageOrientationChange?.(key);
+          }}
         />
         <Combobox
           items={SKETCH_UNITS}

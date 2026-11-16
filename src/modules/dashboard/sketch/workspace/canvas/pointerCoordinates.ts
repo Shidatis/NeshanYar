@@ -62,7 +62,8 @@ export function clientPointToDocument(
  * Derived from the same svg screen CTM as clientPointToDocument, so it follows
  * CSS scaling and the viewBox. Used to keep pixel thresholds (4 CSS px) and
  * DesignNext screen-pixel default sizes independent of zoom.
- * Returns null when the CTM is missing or degenerate.
+ * A scalar is valid only for a similarity transform (uniform scale with
+ * optional rotation/reflection). Returns null for anisotropy or shear.
  */
 export function getDocumentUnitsPerCssPixel(
   svg: Pick<SVGSVGElement, "getScreenCTM">,
@@ -73,6 +74,15 @@ export function getDocumentUnitsPerCssPixel(
     return null;
   }
 
+  const scaleX = Math.hypot(ctm.a, ctm.b);
+  const scaleY = Math.hypot(ctm.c, ctm.d);
+  const magnitude = Math.max(scaleX, scaleY);
+  const dot = ctm.a * ctm.c + ctm.b * ctm.d;
+  if (!Number.isFinite(magnitude) || magnitude <= 0 ||
+      Math.abs(scaleX - scaleY) > magnitude * 1e-6 ||
+      !Number.isFinite(dot) || Math.abs(dot) > scaleX * scaleY * 1e-6) {
+    return null;
+  }
   const scale = Math.sqrt(Math.abs(ctm.a * ctm.d - ctm.b * ctm.c));
 
   if (!Number.isFinite(scale) || scale <= 0) {

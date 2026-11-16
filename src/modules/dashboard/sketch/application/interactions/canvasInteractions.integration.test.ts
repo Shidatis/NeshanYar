@@ -17,12 +17,12 @@ import {
   getCornerResizeDragChange,
 } from "@/modules/dashboard/sketch/application/interactions/resize/cornerResizeDrag";
 
-function createDocument(): SketchDocument {
+function createDocument(page = { width: 1200, height: 800 }): SketchDocument {
   return {
     id: "canvas-integration-test",
     schemaVersion: SKETCH_SCHEMA_VERSION,
     name: "Canvas Integration Test",
-    page: { width: 1200, height: 800 },
+    page,
     displayUnit: "mm",
     customFonts: [],
     items: [
@@ -54,9 +54,9 @@ function selectFirstTwo(document: SketchDocument) {
   return result!.ids;
 }
 
-describe("Canvas Interaction Integration", () => {
+describe.each([{ width: 1200, height: 800 }, { width: 1, height: 1 }])("Canvas Interaction Integration page %o", (page) => {
   it("selects shapes with marquee before moving", () => {
-    const document = createDocument();
+    const document = createDocument(page);
     const selectedIds = selectFirstTwo(document);
 
     const controller = createMoveSelectionPointerController();
@@ -81,7 +81,7 @@ describe("Canvas Interaction Integration", () => {
   });
 
   it("records Move and Resize as separate undo steps", () => {
-    const initial = createDocument();
+    const initial = createDocument(page);
     const store = createSketchDocumentStore(initial);
 
     const selectedIds = selectFirstTwo(initial);
@@ -145,7 +145,7 @@ describe("Canvas Interaction Integration", () => {
   });
 
   it("cancels Move without changing history", () => {
-    const initial = createDocument();
+    const initial = createDocument(page);
     const store = createSketchDocumentStore(initial);
 
     const move = createMoveSelectionPointerController();

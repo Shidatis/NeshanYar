@@ -218,3 +218,11 @@ describe("Rotation Pointer Controller", () => {
     expect(store.getState().history.past).toHaveLength(0);
   });
 });
+
+it("rotates objects completely outside the page", () => {
+  const document = { ...createDocument(), page: { width: 1, height: 1 } };
+  const points = getRotationPoints(document);
+  const controller = createRotationPointerController();
+  expect(controller.start(document, selectedIds, points.start, 1)).toBe(true);
+  expect(controller.finish(1, points.end)?.update).toBeTruthy();
+});

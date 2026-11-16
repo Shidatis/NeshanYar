@@ -98,6 +98,11 @@ const SketchWorkspace = ({
   // ---------------------------------------------------------------------------
   // Store subscriptions
   // ---------------------------------------------------------------------------
+  const viewport = useSyncExternalStore(
+    session.viewportStore.subscribe,
+    session.viewportStore.getState,
+    session.viewportStore.getState,
+  );
   const document = useSyncExternalStore(
     session.documentStore.subscribe,
     () => session.documentStore.getState().getDocument(),
@@ -417,7 +422,7 @@ const SketchWorkspace = ({
   // ---------------------------------------------------------------------------
   // Move handlers
   // ---------------------------------------------------------------------------
-  const handleMoveStart = (point: Point, pointerId: number): boolean => {
+  const handleMoveStart = (point: Point, pointerId: number, documentUnitsPerCssPixel?: number): boolean => {
     if (resizeController.isActive() || marqueeController.isActive()) {
       return false;
     }
@@ -432,7 +437,10 @@ const SketchWorkspace = ({
 
     const ids = resolveMoveSelectionIds(hit.id, editor.selectedIds);
 
-    const started = moveController.start(committed, ids, point, pointerId);
+    const started = moveController.start(
+      committed, ids, point, pointerId,
+      clickThresholdInDocumentUnits(documentUnitsPerCssPixel).threshold,
+    );
 
     if (!started) return false;
 
@@ -1068,6 +1076,10 @@ const SketchWorkspace = ({
       {/* محیط طراحی - وسط */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <SketchCanvas
+          viewport={viewport}
+          onZoomAt={session.viewportStore.zoomAt}
+          onCanvasSizeChange={session.updateCanvasSize}
+          onPageOrientationChange={session.setPageOrientation}
           document={renderDocument}
           selectionBounds={selectionBounds}
           marqueeBounds={marqueeBounds}

@@ -23,8 +23,7 @@ export type GestureStartResult =
         | "invalid-pointer"
         | "busy"
         | "tool"
-        | "not-started"
-        | "outside-page";
+        | "not-started";
     };
 
 /** Cancels the controller of `kind` through its existing cancel API. */
@@ -71,12 +70,6 @@ export interface CanvasPointerDownInput {
   isShapeDrawTool: boolean;
   shiftKey: boolean;
   /**
-   * Stage 40-B: whether the press is inside the page rectangle. Defaults to
-   * true. Outside the page only the select tool may act (marquee from the
-   * pasteboard / clearing click); draw and text never create items there.
-   */
-  pointInsidePage?: boolean;
-  /**
    * Stage 40-B: text tool click. Places the inline editor at the press point.
    * Not a pointer gesture: it never takes GestureOwnership.
    */
@@ -105,9 +98,8 @@ export interface CanvasPointerDownInput {
  * - shape-draw tools: draw only;
  * - select tool: marquee first (its controller decides empty space vs shape),
  *   then move when Shift is not held, otherwise the selection click;
- * - text tool: inline editor placement (no ownership), inside the page only;
+ * - text tool: inline editor placement throughout document space;
  * - hand / commands / unknown: ignored (no gesture, never a marquee).
- * - outside the page: only the select tool proceeds.
  * While any gesture is owned nothing starts and no selection click runs.
  */
 export function routeCanvasPointerDown(
@@ -126,23 +118,13 @@ export function routeCanvasPointerDown(
   const tryStart = (kind: CanvasGestureKind, start: () => boolean) =>
     beginOwnedGesture(ownership, kind, pointerId, start, cancel);
 
-  const insidePage = input.pointInsidePage !== false;
-
   if (input.isShapeDrawTool) {
-    if (!insidePage) {
-      return { type: "ignored", reason: "outside-page" };
-    }
-
     return tryStart("draw", input.startDraw)
       ? { type: "started", kind: "draw", pointerId }
       : { type: "ignored", reason: "not-started" };
   }
 
   if (input.activeToolId === "text" && (input.startText || input.placeText)) {
-    if (!insidePage) {
-      return { type: "ignored", reason: "outside-page" };
-    }
-
     if (input.editTextAt?.()) {
       return { type: "text", pointerId };
     }

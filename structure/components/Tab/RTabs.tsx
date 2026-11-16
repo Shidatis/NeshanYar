@@ -29,6 +29,7 @@ export type RtabItemType = {
 
 export interface IRTabs {
   items: RtabItemType[];
+  value?: Key;
   defaultValue?: Key;
   onSelectChange?: (value: Key) => void;
   ariaLabel?: string;
@@ -42,6 +43,7 @@ export interface IRTabs {
 const RTabs: React.FC<IRTabs> = ({
   items,
   defaultValue,
+  value,
   onSelectChange,
   ariaLabel,
   variant = "outlined",
@@ -58,10 +60,10 @@ const RTabs: React.FC<IRTabs> = ({
 
   // Until the user picks a tab, follow defaultValue → matching hash → first item.
   const [pickedKey, onKeyChange] = useState<Key | undefined>(undefined);
-  const selectedKey = pickedKey ?? defaultValue ?? hash ?? items?.[0]?.id;
+  const selectedKey = value ?? pickedKey ?? defaultValue ?? hash ?? items?.[0]?.id;
 
   const onSelectionChange = (key) => {
-    onKeyChange(key);
+    if (value === undefined) onKeyChange(key);
     onSelectChange?.(key);
   };
   return (

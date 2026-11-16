@@ -33,8 +33,8 @@ const initialDocument: SketchDocument = {
   schemaVersion: SKETCH_SCHEMA_VERSION,
   name: "سند جدید",
   page: {
-    width: 800,
-    height: 600,
+    width: toDocumentUnit(210, "mm"),
+    height: toDocumentUnit(297, "mm"),
   },
   displayUnit: "mm",
   items: [],
@@ -285,8 +285,19 @@ const SketchPage = () => {
     session.documentStore.getState().redo();
   };
 
+  const sessionDisposeTimer = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
   useEffect(() => {
-    return () => session.dispose();
+    // StrictMode replays setup after cleanup with the same session.
+    // Keep disposal deferred until the session really leaves the page.
+    if (sessionDisposeTimer.current !== null) {
+      clearTimeout(sessionDisposeTimer.current);
+      sessionDisposeTimer.current = null;
+    }
+    return () => {
+      sessionDisposeTimer.current = setTimeout(() => session.dispose(), 0);
+    };
   }, [session]);
 
   const activeToolId = useSyncExternalStore(

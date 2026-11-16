@@ -35,16 +35,17 @@ export function resolveMoveSelectionIds(
   return selectedIds.includes(clickedId) ? [...selectedIds] : [clickedId];
 }
 
-function isRealDrag(drag: MoveSelectionDrag, point: Point): boolean {
+function isRealDrag(drag: MoveSelectionDrag, point: Point, threshold: number): boolean {
   const delta = getMoveSelectionDragDelta(drag, point);
 
-  return !!delta && Math.hypot(delta.dx, delta.dy) >= MIN_MOVE_DISTANCE;
+  return !!delta && Math.hypot(delta.dx, delta.dy) >= threshold;
 }
 
 export function createMoveSelectionPointerController() {
   let active: {
     pointerId: number;
     drag: MoveSelectionDrag;
+    dragThreshold: number;
   } | null = null;
 
   return {
@@ -53,14 +54,15 @@ export function createMoveSelectionPointerController() {
       selectedIds: readonly string[],
       point: Point,
       pointerId: number,
+      dragThreshold = MIN_MOVE_DISTANCE,
     ): boolean {
-      if (active) return false;
+      if (active || !Number.isFinite(dragThreshold) || dragThreshold <= 0) return false;
 
       const drag = beginMoveSelectionDrag(document, selectedIds, point);
 
       if (!drag) return false;
 
-      active = { pointerId, drag };
+      active = { pointerId, drag, dragThreshold };
       return true;
     },
 
@@ -69,7 +71,7 @@ export function createMoveSelectionPointerController() {
         return null;
       }
 
-      if (!isRealDrag(active.drag, point)) {
+      if (!isRealDrag(active.drag, point, active.dragThreshold)) {
         return active.drag.initialDocument;
       }
 
@@ -81,10 +83,10 @@ export function createMoveSelectionPointerController() {
         return null;
       }
 
-      const drag = active.drag;
+      const { drag, dragThreshold } = active;
       active = null;
 
-      if (!isRealDrag(drag, point)) {
+      if (!isRealDrag(drag, point, dragThreshold)) {
         return {
           didDrag: false,
           change: null,
