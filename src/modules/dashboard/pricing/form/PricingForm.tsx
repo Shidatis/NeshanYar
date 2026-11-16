@@ -40,12 +40,14 @@ const PricingForm = ({
   itemId,
   priceCalculationId,
   itemTitle,
+  salesOpportunityId,
 }: {
   source?: "project" | "opportunity" | "performa";
   proformaId?: string | null;
   itemId?: string | null;
   priceCalculationId?: string | null;
   itemTitle?: string | null;
+  salesOpportunityId?: string | null;
 }) => {
   const methods = useForm<PricingFormValues>({
     defaultValues: getPricingInitialValues(),
@@ -64,9 +66,10 @@ const PricingForm = ({
   });
 
   // محاسبه و در حالت ویرایش، به‌روزرسانی آیتم پیش‌فاکتور
-  const { onSubmit, isPending } = usePricingSubmit({
+  const { onSubmit, isPending, submitBlockReason } = usePricingSubmit({
     source,
     proformaId,
+    salesOpportunityId,
     itemId,
     currentConfig,
   });
@@ -115,6 +118,7 @@ const PricingForm = ({
         key={`order-${sectionKey}`}
         config={currentConfig}
         isPending={isPending}
+        submitBlockReason={submitBlockReason}
         onClearForm={clearForm}
       />
     </RForm>
