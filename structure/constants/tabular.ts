@@ -96,6 +96,10 @@ export const AllTab = {
     label: "مدیریت مقالات",
     link: "/admin/blog",
   },
+  adminBlogForm: {
+    label: "جزئیات مقاله",
+    link: (id?: string) => id ? `/admin/blog/form?id=${id}` : `/admin/blog/form`
+  },
   adminTickets: {
     label: "تیکت‌ها",
     link: "/admin/tickets",
