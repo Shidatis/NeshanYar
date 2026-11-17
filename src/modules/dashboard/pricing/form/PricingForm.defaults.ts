@@ -33,4 +33,6 @@ export const getPricingInitialValues = (): PricingFormValues => ({
     wood: getWoodDefaults(),
     power: getPowerDefaults(),
   },
+  enableCutGlue: false,
+  punchInsteadOfScrew: false,
 });

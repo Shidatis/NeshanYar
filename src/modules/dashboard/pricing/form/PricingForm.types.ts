@@ -54,6 +54,8 @@ export type PricingFormValues = {
     wood: WoodFormValues;
     power: PowerFormValues;
   };
+  enableCutGlue?: boolean | null;
+  punchInsteadOfScrew?: boolean | null;
 };
 
 // انواع پانچ متریال

@@ -41,7 +41,8 @@ export type PricingSavedInput = {
   fileAddress?: string | null;
   title?: string | null;
   description?: string | null;
-
+  enableCutGlue?: boolean | null;
+  punchInsteadOfScrew?: boolean | null;
   layer1?: SavedLayer | null;
   layer2?: SavedLayer | null;
 
@@ -202,7 +203,9 @@ export const mapPricingInputToFormValues = (
     title: input.title ?? defaults.title,
 
     description: input.description ?? defaults.description,
-
+    enableCutGlue: input.enableCutGlue ?? defaults.enableCutGlue,
+    punchInsteadOfScrew:
+      input.punchInsteadOfScrew ?? defaults.punchInsteadOfScrew,
     boardType: categoryOption
       ? {
           id: categoryOption.value,

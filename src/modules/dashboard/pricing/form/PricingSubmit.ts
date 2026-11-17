@@ -80,7 +80,9 @@ export class MissingCalculationIdError extends Error {
   readonly kind = "missing-calculation-id";
 
   constructor() {
-    super("شناسه محاسبه جدید از پاسخ دریافت نشد؛ آیتم پیش‌فاکتور به‌روزرسانی نشد.");
+    super(
+      "شناسه محاسبه جدید از پاسخ دریافت نشد؛ آیتم پیش‌فاکتور به‌روزرسانی نشد.",
+    );
   }
 }
 

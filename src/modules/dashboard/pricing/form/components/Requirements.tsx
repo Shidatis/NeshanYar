@@ -15,6 +15,8 @@ import CrystalModule from "../modules/crystal/CrystalModule";
 import PaintModule from "../modules/paint/PaintModule";
 import MetalBaseModule from "../modules/metalBase/MetalBaseModule";
 import PowerModule from "../modules/power/PowerModule";
+import Checkbox from "st/components/Form/Checkbox";
+import RField from "st/components/Form/RField";
 
 type Props = {
   config: PricingConfigData | null;
@@ -29,6 +31,8 @@ const Requirements = ({ config }: Props) => {
     name: "boardType",
   });
   const category = boardType?.id ?? "";
+
+  const isCut = category === "Cut";
 
   const needPVC = useWatch({
     control,
@@ -73,34 +77,57 @@ const Requirements = ({ config }: Props) => {
     name: "layerMode",
   });
 
-  const cantShowRequirements = category === "Cut";
-
-  if (cantShowRequirements) return null;
-
   return (
     <FormAccordion
       title="نیازمندی‌ها"
       description="موارد مورد نیاز برای ساخت تابلو"
       icon={<IconBox width={18} height={18} />}
+      // ماژول رنگ هنگام تغییر جنس در فرم می‌ماند تا مقادیر قبلی را پاک کند.
       defaultOpen
     >
       <div className="gap-16x flex flex-col">
-        <PvcModule category={category} layerMode={layerMode} />
+        {!isCut && (
+          <>
+            <PvcModule category={category} layerMode={layerMode} />
+            <SmdModule
+              smdAllowsFront={smdAllowsFront ?? false}
+              category={category}
+            />
 
-        <SmdModule
-          smdAllowsFront={smdAllowsFront ?? false}
-          category={category}
-        />
+            <PvcBackLightFields category={category} layerMode={layerMode} />
 
-        <PvcBackLightFields category={category} layerMode={layerMode} />
-
-        {category !== "SimpleIron" && category !== "SimpleSteel" && (
-          <CrystalModule />
+            {category !== "SimpleIron" && category !== "SimpleSteel" && (
+              <CrystalModule />
+            )}
+            {!isCut &&
+              (category.includes("Iron") || category.includes("Steel")) && (
+                <RField
+                  name="punchInsteadOfScrew"
+                  label="جای پیچ پانچ شود؟"
+                  Component={Checkbox}
+                />
+              )}
+          </>
         )}
+
         <PaintModule />
-        <MetalBaseModule />
-        {category !== "Cut" && <PowerModule />}
+
+        {!isCut && (
+          <>
+            <MetalBaseModule />
+            <PowerModule />
+          </>
+        )}
       </div>
+      {isCut && (
+        <RField
+          name="enableCutGlue"
+          label="چسب شود؟"
+          Component={Checkbox}
+          size="sm"
+          className="py-16x"
+        />
+      )}
     </FormAccordion>
   );
 };

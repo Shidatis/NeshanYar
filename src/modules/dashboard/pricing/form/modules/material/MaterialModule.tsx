@@ -1,10 +1,14 @@
-
 "use client";
 
 import { useEffect } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
+import RField from "st/components/Form/RField";
+import ComboboxById from "st/components/Form/Combobox/ComboboxById";
+import { validators } from "st/constants/validators";
+
 import type {
+  LayerMode,
   LayerModeOption,
   PricingFormValues,
   PunchOption,
@@ -12,7 +16,9 @@ import type {
 
 import MaterialLayerFields from "./MaterialLayerFields";
 import { getMaterialCategoryRule } from "./MaterialRules";
-import WoodModule from "../wood/WoodModule";
+import { useMaterialOptions } from "./useMaterialOptions";
+
+import WoodModule from "@/modules/dashboard/pricing/form/modules/wood/WoodModule";
 
 type Props = {
   category: string;
@@ -23,13 +29,43 @@ type Props = {
   };
 };
 
-const MaterialModule = ({
-  category,
-  layerModes,
-  punches,
-}: Props) => {
-  const { control, getValues, setValue } =
-    useFormContext<PricingFormValues>();
+// -----------------------------------------
+// نوع برش مشترک برای هر دو لایه
+// -----------------------------------------
+
+const CutMaterialTypeField = ({ layerMode }: { layerMode: LayerMode }) => {
+  const { data } = useMaterialOptions({
+    category: "Cut",
+    layer: "layer1",
+    layerMode,
+  });
+
+  const materialNames = data?.data?.materialNames ?? [];
+
+  const items = materialNames.map((name) => ({
+    id: name,
+    label: name,
+  }));
+
+  return (
+    <RField
+      name="modules.material.layer1.material.materialName"
+      label="نوع برش"
+      Component={ComboboxById}
+      items={items}
+      validate={validators.required}
+      portal
+      size="sm"
+    />
+  );
+};
+
+// -----------------------------------------
+// Material Module
+// -----------------------------------------
+
+const MaterialModule = ({ category, layerModes, punches }: Props) => {
+  const { control, getValues, setValue } = useFormContext<PricingFormValues>();
 
   const layerMode = useWatch({
     control,
@@ -39,6 +75,14 @@ const MaterialModule = ({
   const rule = getMaterialCategoryRule(category);
 
   const fixedLayerMode = rule?.fixedLayerMode;
+
+  const isCut = category === "Cut";
+
+  const canUseWood = ["VacuumIronRing", "VacuumSteelRing"].includes(category);
+
+  // -----------------------------------------
+  // اعمال حالت اجباری لایه‌ها
+  // -----------------------------------------
 
   useEffect(() => {
     if (!fixedLayerMode) return;
@@ -51,106 +95,98 @@ const MaterialModule = ({
     }
   }, [fixedLayerMode, getValues, setValue]);
 
-  const isValidLayerMode = layerModes.some(
-    (item) => item.value === layerMode
-  );
+  const isValidLayerMode = layerModes.some((item) => item.value === layerMode);
 
   const selectedLayerMode =
-    fixedLayerMode ??
-    (isValidLayerMode ? layerMode : null);
+    fixedLayerMode ?? (isValidLayerMode ? layerMode : null);
+
+  // -----------------------------------------
+  // جنس مشترک برش
+  // -----------------------------------------
+
+  const cutMaterialName = useWatch({
+    control,
+    name: "modules.material.layer1.material.materialName",
+  });
+
+  // -----------------------------------------
+  // هماهنگ‌سازی جنس لایه دوم در Cut
+  // -----------------------------------------
 
   useEffect(() => {
-    if (selectedLayerMode !== "Single") return;
-
-    const materialPath =
-      "modules.material.layer2.material" as const;
-
-    const current = getValues(materialPath);
-
-    const hasMaterialValues =
-      current?.materialName != null ||
-      current?.brandName != null ||
-      current?.materialColor != null ||
-      current?.materialThickness != null;
-
-    if (hasMaterialValues) {
-      setValue(
-        materialPath,
-        {
-          materialName: null,
-          brandName: null,
-          materialColor: null,
-          materialThickness: null,
-        },
-        {
-          shouldValidate: false,
-          shouldDirty: false,
-        }
-      );
+    if (!isCut || selectedLayerMode !== "Double") {
+      return;
     }
 
-    if (
-      getValues("modules.material.layer2.enablePunch")
-    ) {
-      setValue(
-        "modules.material.layer2.enablePunch",
-        false,
-        {
-          shouldValidate: false,
-          shouldDirty: false,
-        }
-      );
+    const path = "modules.material.layer2.material" as const;
+
+    const secondMaterial = getValues(path);
+
+    const sharedName = cutMaterialName ?? null;
+
+    if (secondMaterial.materialName === sharedName) {
+      return;
     }
 
-    if (
-      getValues("modules.material.layer2.punchId") != null
-    ) {
-      setValue(
-        "modules.material.layer2.punchId",
-        null,
-        {
-          shouldValidate: false,
-          shouldDirty: false,
-        }
-      );
-    }
-  }, [selectedLayerMode, getValues, setValue]);
-  const canUseWood = [
-    "VacuumIronRing",
-    "VacuumSteelRing",
-  ].includes(category);
+    setValue(
+      path,
+      {
+        ...secondMaterial,
+
+        materialName: sharedName,
+
+        // مشخصات مستقل لایه دوم
+        // فقط هنگام تغییر جنس پاک می‌شوند
+        brandName: null,
+        materialColor: null,
+        materialThickness: null,
+      },
+      {
+        shouldDirty: true,
+        shouldValidate: false,
+      },
+    );
+  }, [isCut, selectedLayerMode, cutMaterialName, getValues, setValue]);
+
+  // -----------------------------------------
+  // Render
+  // -----------------------------------------
+
   return (
-    <div className="flex flex-col gap-24x">
-      <div className="grid grid-cols-1 gap-24x">
+    <div className="gap-24x flex flex-col">
+      {/* انتخاب مشترک نوع برش */}
+      {isCut && selectedLayerMode && (
+        <CutMaterialTypeField layerMode={selectedLayerMode} />
+      )}
+
+      <div className="gap-24x grid grid-cols-1">
+        {/* لایه اول */}
         {selectedLayerMode && (
           <MaterialLayerFields
             category={category}
             layer="layer1"
             layerMode={selectedLayerMode}
-            fixedMaterialName={
-              rule?.fixedMaterialNames.layer1
-            }
+            fixedMaterialName={rule?.fixedMaterialNames.layer1}
             punches={punches.layer1}
+            hideMaterialName={isCut}
           />
         )}
 
+        {/* لایه دوم */}
         {selectedLayerMode === "Double" && (
           <MaterialLayerFields
             category={category}
             layer="layer2"
             layerMode={selectedLayerMode}
-            fixedMaterialName={
-              rule?.fixedMaterialNames.layer2
-            }
+            fixedMaterialName={rule?.fixedMaterialNames.layer2}
             punches={punches.layer2}
+            hideMaterialName={isCut}
           />
         )}
       </div>
 
-      {/* چوب فقط برای دسته‌های مجاز */}
-      {canUseWood && selectedLayerMode && (
-        <WoodModule />
-      )}
+      {/* چوب فقط برای دسته‌های وکیوم رینگ */}
+      {canUseWood && selectedLayerMode && <WoodModule />}
     </div>
   );
 };
