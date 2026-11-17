@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useFormContext, useWatch } from "react-hook-form";
@@ -16,10 +15,8 @@ type Props = {
 };
 const hasValue = (v: unknown) => v != null && v !== "";
 
-
 const EdgeSummary = ({ config }: Props) => {
-  const { control } =
-    useFormContext<PricingFormValues>();
+  const { control } = useFormContext<PricingFormValues>();
 
   const boardType = useWatch({
     control,
@@ -30,7 +27,10 @@ const EdgeSummary = ({ config }: Props) => {
     control,
     name: "modules.edge",
   });
-
+  const punchInsteadOfScrew = useWatch({
+    control,
+    name: "punchInsteadOfScrew",
+  });
   const category = boardType?.id;
   const rule = getMaterialCategoryRule(category);
 
@@ -40,17 +40,14 @@ const EdgeSummary = ({ config }: Props) => {
   }
 
   // ضخامت لبه فقط برای فلزات
-  const showEdgeThickness =
-    rule?.showEdgeThickness === true;
+  const showEdgeThickness = rule?.showEdgeThickness === true;
 
   // پانچ لبه برای دسته‌های مجاز
   const canEdgePunch =
-    rule?.canEdgePunch !== false &&
-    (config.edgePunches?.length ?? 0) > 0;
+    rule?.canEdgePunch !== false && (config.edgePunches?.length ?? 0) > 0;
 
   const punch = config.edgePunches?.find(
-    (item) =>
-      String(item.id) === String(edge.punchId)
+    (item) => String(item.id) === String(edge.punchId),
   );
 
   const punchLabel =
@@ -59,9 +56,7 @@ const EdgeSummary = ({ config }: Props) => {
       : null;
 
   const edgeSize =
-    edge.edgeSize != null && edge.edgeSize !== ""
-      ? edge.edgeSize
-      : null;
+    edge.edgeSize != null && edge.edgeSize !== "" ? edge.edgeSize : null;
 
   const hasEdgeSelection =
     [
@@ -70,6 +65,7 @@ const EdgeSummary = ({ config }: Props) => {
       edge.secondEdgeColor,
       edge.edgeThickness,
       edgeSize,
+      // punchInsteadOfScrew,
     ].some(hasValue) ||
     (edge.enablePunch && !!punch);
 
@@ -78,34 +74,20 @@ const EdgeSummary = ({ config }: Props) => {
   }
 
   return (
-    <div className="flex flex-col gap-16x border-t border-border-subtle pt-16x">
+    <div className="gap-16x border-border-subtle pt-16x flex flex-col border-t">
+      <h6 className="heading-b6 text-font-default">مشخصات لبه</h6>
 
-      <h6 className="heading-b6 text-font-default">
-        مشخصات لبه
-      </h6>
-
-      <div className="flex flex-col gap-12x">
+      <div className="gap-12x flex flex-col">
+        <SummaryRow label="برند لبه" value={edge.brandName} />
 
         <SummaryRow
-          label="برند لبه"
-          value={edge.brandName}
-        />
-
-        <SummaryRow
-          label={
-            config.edgeRequiresSecondColor
-              ? "رنگ اول لبه"
-              : "رنگ لبه"
-          }
+          label={config.edgeRequiresSecondColor ? "رنگ اول لبه" : "رنگ لبه"}
           value={edge.edgeColor}
         />
 
         {/* رنگ دوم فقط در صورت نیاز */}
         {config.edgeRequiresSecondColor && (
-          <SummaryRow
-            label="رنگ دوم لبه"
-            value={edge.secondEdgeColor}
-          />
+          <SummaryRow label="رنگ دوم لبه" value={edge.secondEdgeColor} />
         )}
 
         {/* ضخامت فقط برای دسته‌های فلزی */}
@@ -116,19 +98,16 @@ const EdgeSummary = ({ config }: Props) => {
           />
         )}
 
-        <SummaryRow
-          label="سایز لبه"
-          value={`${edgeSize} میلی‌متر`}
-        />
+        <SummaryRow label="سایز لبه" value={`${edgeSize} میلی‌متر`} />
 
         {/* پانچ لبه */}
+        {canEdgePunch && <SummaryRow label="پانچ لبه" value={punchLabel} />}
         {canEdgePunch && (
           <SummaryRow
-            label="پانچ لبه"
-            value={punchLabel}
+            label="جای پیچ پانچ شود"
+            value={punchInsteadOfScrew ? "بله" : "خیر"}
           />
         )}
-
       </div>
     </div>
   );

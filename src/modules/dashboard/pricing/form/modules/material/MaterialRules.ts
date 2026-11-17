@@ -9,18 +9,15 @@ export type MaterialCategoryRule = {
     layer1?: string;
     layer2?: string;
   };
-  showLayer1Thickness?:boolean;
-  showWoodThickness?:boolean;
-  canMaterialPunch?:boolean;
-  canEdgePunch?:boolean;
+  showLayer1Thickness?: boolean;
+  showWoodThickness?: boolean;
+  canMaterialPunch?: boolean;
+  canEdgePunch?: boolean;
   showLayer2Thickness?: boolean;
   showEdgeThickness?: boolean;
 };
 
-export const materialCategoryRules: Record<
-  string,
-  MaterialCategoryRule
-> = {
+export const materialCategoryRules: Record<string, MaterialCategoryRule> = {
   // چنلیوم
   Chanelium: {
     defaultLayerMode: "Double",
@@ -112,7 +109,7 @@ export const materialCategoryRules: Record<
     },
     showLayer1Thickness: true,
     showWoodThickness: true,
-    canMaterialPunch:false,
+    canMaterialPunch: false,
     showEdgeThickness: true,
   },
 
@@ -125,21 +122,21 @@ export const materialCategoryRules: Record<
     },
     showLayer1Thickness: true,
     showWoodThickness: true,
-    canMaterialPunch:false,
+    canMaterialPunch: false,
     showEdgeThickness: true,
   },
   Cut: {
     defaultLayerMode: "Double",
     fixedMaterialNames: {},
-    canMaterialPunch:false,
-    canEdgePunch:false,
+    canMaterialPunch: false,
+    canEdgePunch: false,
     showLayer1Thickness: true,
     showLayer2Thickness: true,
   },
 };
 
 export const getMaterialCategoryRule = (
-  category: string | null | undefined
+  category: string | null | undefined,
 ): MaterialCategoryRule | undefined => {
   if (!category) return undefined;
 

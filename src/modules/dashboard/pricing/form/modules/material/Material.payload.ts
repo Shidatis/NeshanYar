@@ -1,4 +1,3 @@
-
 import type {
   LayerMode,
   PricingFormValues,
@@ -6,11 +5,9 @@ import type {
 
 import { getMaterialCategoryRule } from "./MaterialRules";
 
-// اطلاعات فرم یک لایه
 type MaterialLayerFormValues =
   PricingFormValues["modules"]["material"]["layer1"];
 
-// اطلاعات متریال در Payload
 type MaterialDataPayload = {
   materialName: string | null;
   brandName: string | null;
@@ -18,7 +15,6 @@ type MaterialDataPayload = {
   materialThickness: number | null;
 };
 
-// خروجی هر لایه شامل متریال و پانچ
 type MaterialLayerPayload = {
   material: MaterialDataPayload;
   enablePunch: boolean;
@@ -34,14 +30,11 @@ export type MaterialPayload = {
   woodThickness?: number | null;
 };
 
-
 // -----------------------------------------
 // تبدیل مقدار Combobox به عدد
 // -----------------------------------------
 
-const toNumber = (
-  value: string | null | undefined
-): number | null => {
+const toNumber = (value: string | null | undefined): number | null => {
   if (value == null || value.trim() === "") {
     return null;
   }
@@ -62,38 +55,28 @@ const toNumber = (
 const buildLayerPayload = (
   values: MaterialLayerFormValues,
   category: string,
-  layer: "layer1" | "layer2"
+  layer: "layer1" | "layer2",
 ): MaterialLayerPayload => {
   const rule = getMaterialCategoryRule(category);
 
   const material = values.material;
 
-  // جنس ثابت یا انتخاب‌شده
-  const materialName =
-    rule?.fixedMaterialNames[layer] ??
-    material.materialName;
+  const materialName = rule?.fixedMaterialNames[layer] ?? material.materialName;
 
   const isPlexi = materialName === "پلکسی";
   const isIron = materialName === "آهن";
 
-  // بررسی امکان انتخاب ضخامت
   const canHaveThickness =
     layer === "layer1"
       ? rule?.showLayer1Thickness === true
       : rule?.showLayer2Thickness === true;
 
-  // بررسی مجاز بودن پانچ متریال
-  const canMaterialPunch =
-    rule?.canMaterialPunch !== false;
+  const canMaterialPunch = rule?.canMaterialPunch !== false;
 
-  // پانچ فقط در صورت مجاز بودن و فعال بودن
-    const enablePunch =
-    canMaterialPunch && values.enablePunch === true;
-  
-  const punchId = enablePunch
-    ? toNumber(values.punchId)
-    : null;
-  
+  const enablePunch = canMaterialPunch && values.enablePunch === true;
+
+  const punchId = enablePunch ? toNumber(values.punchId) : null;
+
   if (enablePunch && punchId === null) {
     throw new Error(`نوع پانچ ${layer} انتخاب نشده است.`);
   }
@@ -104,24 +87,24 @@ const buildLayerPayload = (
     material: {
       materialName,
 
+      // برند هر لایه مستقل است
       brandName: material.brandName,
 
-      materialColor: isPlexi || isIron
-        ? null
-        : material.materialColor,
+      // رنگ هر لایه مستقل است
+      materialColor: isPlexi || isIron ? null : material.materialColor,
 
-      materialThickness: isPlexi
-        ? null
-        : canHaveThickness
-          ? toNumber(material.materialThickness)
-          : null,
+      // ضخامت هر لایه مستقل است
+      materialThickness:
+        isPlexi && category !== "Cut"
+          ? null
+          : canHaveThickness
+            ? toNumber(material.materialThickness)
+            : null,
     },
 
-    // پانچ مستقل هر لایه
     enablePunch,
-
     punchId,
-    khash:khash,
+    khash,
   };
 };
 
@@ -130,7 +113,7 @@ const buildLayerPayload = (
 // -----------------------------------------
 
 export const buildMaterialPayload = (
-  values: PricingFormValues
+  values: PricingFormValues,
 ): MaterialPayload => {
   const category = values.boardType?.id;
   const layerMode = values.layerMode;
@@ -147,34 +130,54 @@ export const buildMaterialPayload = (
 
   const material = values.modules.material;
 
-  const effectiveLayerMode =
-    rule?.fixedLayerMode ?? layerMode;
+  const effectiveLayerMode = rule?.fixedLayerMode ?? layerMode;
+
+  // -----------------------------------------
+  // جنس مشترک در دسته Cut
+  // -----------------------------------------
+
+  const isCut = category === "Cut";
+
+  const cutMaterialName = material.layer1.material.materialName;
+
+  if (isCut && !cutMaterialName) {
+    throw new Error("نوع برش انتخاب نشده است.");
+  }
+
+  // -----------------------------------------
+  // لایه دوم:
+  // در Cut فقط جنس از لایه اول گرفته می‌شود
+  // سایر مشخصات مستقل باقی می‌مانند
+  // -----------------------------------------
+
+  const layer2Values: MaterialLayerFormValues = isCut
+    ? {
+        ...material.layer2,
+
+        material: {
+          ...material.layer2.material,
+
+          materialName: cutMaterialName,
+        },
+      }
+    : material.layer2;
+
+  // -----------------------------------------
+  // ساخت Payload
+  // -----------------------------------------
 
   return {
     category,
     layerMode: effectiveLayerMode,
 
-    // لایه اول
-    layer1: buildLayerPayload(
-      material.layer1,
-      category,
-      "layer1"
-    ),
+    layer1: buildLayerPayload(material.layer1, category, "layer1"),
 
-    // لایه دوم فقط در حالت Double
     ...(effectiveLayerMode === "Double" && {
-      layer2: buildLayerPayload(
-        material.layer2,
-        category,
-        "layer2"
-      ),
+      layer2: buildLayerPayload(layer2Values, category, "layer2"),
     }),
 
-    // ضخامت چوب فقط برای دسته‌های مجاز
     ...(rule?.showWoodThickness && {
-      woodThickness: toNumber(
-        material.woodThickness
-      ),
+      woodThickness: toNumber(material.woodThickness),
     }),
   };
 };

@@ -7,11 +7,7 @@ import type { PricingFormValues } from "@/modules/dashboard/pricing/form/Pricing
 
 import { SummaryRow } from "@/modules/dashboard/pricing/form/components/SummaryRow";
 
-const IRON_CATEGORIES = [
-  "SimpleIron",
-  "RingIron",
-  "VacuumIronRing",
-];
+import { canUsePaint } from "./Paint.payload";
 
 const PaintSummary = () => {
   const { control } = useFormContext<PricingFormValues>();
@@ -21,6 +17,10 @@ const PaintSummary = () => {
     name: "boardType",
   });
 
+  const cutMaterialName = useWatch({
+    control,
+    name: "modules.material.layer1.material.materialName",
+  });
   const paint = useWatch({
     control,
     name: "modules.paint",
@@ -28,11 +28,9 @@ const PaintSummary = () => {
 
   const category = boardType?.id;
 
-  // فقط برای دسته‌های آهنی
   if (
-    !category ||
-    !IRON_CATEGORIES.includes(category) ||
-    !paint?.enabled ||
+    !canUsePaint(category, cutMaterialName) ||
+    paint?.enabled !== true ||
     !paint.color
   ) {
     return null;

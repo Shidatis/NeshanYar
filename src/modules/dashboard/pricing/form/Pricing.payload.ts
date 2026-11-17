@@ -53,5 +53,7 @@ export const buildPricingPayload = (
     metalPlastic: buildMetalPlasticPayload(values),
     power: buildPowerPayload(values),
     ...saveFields,
+    enableCutGlue: values.enableCutGlue,
+    punchInsteadOfScrew: values.punchInsteadOfScrew,
   };
 };

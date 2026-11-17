@@ -38,6 +38,7 @@ const defaults: PricingFormValues = {
     wood: getWoodDefaults(),
     power: getPowerDefaults(),
   },
+  enableCutGlue: false,
 };
 
 describe("PricingForm hydration", () => {
@@ -46,7 +47,7 @@ describe("PricingForm hydration", () => {
       {
         category: "Chanelium",
         layerMode: "Double",
-
+        enableCutGlue: true,
         layer1: {
           material: {
             materialName: "پلکسی",
@@ -146,7 +147,8 @@ describe("PricingForm hydration", () => {
       {
         category: "RingIron",
         layerMode: "Double",
-
+        enableCutGlue: false,
+        punchInsteadOfScrew: false,
         layer1: {
           material: {
             materialName: "آهن",
