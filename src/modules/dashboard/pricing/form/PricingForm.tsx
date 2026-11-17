@@ -120,6 +120,7 @@ const PricingForm = ({
         isPending={isPending}
         submitBlockReason={submitBlockReason}
         onClearForm={clearForm}
+        isEditMode={source === "performa" && !!proformaId && !!itemId}
       />
     </RForm>
   );
