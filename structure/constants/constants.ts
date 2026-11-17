@@ -46,9 +46,9 @@ export const isActiveCombo = [
   },
 ];
 
-export const REVALIDATE_TIME = 60 * 5; /* 5 minutes in seconds */
+export const REVALIDATE_TIME = 60 * 1; /* 1 minutes in seconds */
 
-export const statusOptions=[
+export const statusOptions = [
   {
     id: "all",
     label: "همه",
@@ -65,8 +65,8 @@ export const statusOptions=[
     id: "new",
     label: "جدید",
   },
-]
-export const accountTypeOptions=[
+];
+export const accountTypeOptions = [
   {
     id: "customer",
     label: "مشتری عادی",
@@ -79,8 +79,8 @@ export const accountTypeOptions=[
     id: "artisan",
     label: "مغازه‌دار",
   },
-]
-export const viewOptions=[
+];
+export const viewOptions = [
   {
     id: "all",
     label: "همه",
@@ -101,9 +101,9 @@ export const viewOptions=[
     id: "high_precision",
     label: "دقیق",
   },
-]
+];
 
-export const sortItems=[
+export const sortItems = [
   {
     id: "newest",
     label: "جدید به قدیم",
@@ -112,7 +112,7 @@ export const sortItems=[
     id: "oldest",
     label: "قدیمی به جدید",
   },
-]
+];
 
 export const BLOG_PAGE_SIZE = 9;
 
@@ -133,14 +133,13 @@ export const ProjectUsageOptions = [
     id: "heavy_industry",
     label: "صنایع سنگین",
   },
-]
+];
 
-export const ProductSortOptions=[
+export const ProductSortOptions = [
   {
     id: "bestsellers",
     label: "پرفروش‌ترین‌ها",
     type: "filter",
-    
   },
   {
     id: "newest",
@@ -159,12 +158,11 @@ export const ProductSortOptions=[
   },
 ] as const;
 
-export const ProductFiltereOptions=[
+export const ProductFiltereOptions = [
   {
     id: "bestsellers",
     label: "پرفروش",
     type: "filter",
-    
   },
   {
     id: "ready_to_ship",
@@ -196,9 +194,8 @@ export const FaqCategoryItems = [
     id: "faq",
     label: "سواالات متداول",
   },
-]
-export const recieptStatusOptions=[
-
+];
+export const recieptStatusOptions = [
   {
     id: "pending",
     label: "فعال",
@@ -211,4 +208,4 @@ export const recieptStatusOptions=[
     id: "rejected",
     label: "رد شده",
   },
-]
+];

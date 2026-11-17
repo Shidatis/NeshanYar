@@ -163,8 +163,10 @@ export const validators = {
   },
   slug: (v?: string) => {
     if (!v) return;
-    const cleanSlug = v.replace(/[\s\-]/g, "");
-    if (!/^[a-z0-9\-]+$/.test(cleanSlug.toLowerCase())) return "لینک باید فقط حروف لاتین و اعداد و خط تیره باشد";
+    const slug = String(v).trim();
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug)) {
+      return "نامک باید فقط شامل حروف لاتین، اعداد و خط تیره باشد و با حرف یا عدد شروع و پایان یابد";
+    }
     return;
   },
   maxWords: (maxWords: number) => {

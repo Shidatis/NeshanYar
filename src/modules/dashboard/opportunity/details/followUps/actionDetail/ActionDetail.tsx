@@ -58,12 +58,14 @@ const InfoCard = ({
   children,
   footer,
   className,
+  footerClassName,
 }: {
   title: string;
   icon?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
+  footerClassName?: string;
 }) => (
   <div
     className={cn(
@@ -79,7 +81,12 @@ const InfoCard = ({
       {children}
     </div>
     {footer ? (
-      <div className="border-border-subtle p-16x border-t border-dashed">
+      <div
+        className={cn(
+          "border-border-subtle p-16x border-t border-dashed",
+          footerClassName,
+        )}
+      >
         {footer}
       </div>
     ) : null}
@@ -288,6 +295,7 @@ const ActionDetail = () => {
     <InfoCard
       title="اطلاعات پیگیری"
       icon={<IconBillList />}
+      footerClassName=" lg:hidden lg:border-none! lg:p-0!"
       footer={
         <div className="gap-8x flex flex-col sm:flex-row sm:justify-end">
           <Button

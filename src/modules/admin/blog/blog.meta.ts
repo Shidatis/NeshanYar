@@ -50,4 +50,26 @@ export type IBlogForm = {
   status?: ComboOption;
   scheduledAt?: string;
   category?: ComboOption;
+  isFeatured?: boolean;
+};
+
+export type IBlogDetailBase = {
+  id: string;
+  featuredImageUrl: string;
+  title: string;
+  shortDescription?: string;
+  category: {
+    id: string;
+    title: string;
+    slug: string;
+  };
+  author: {
+    fullName: string;
+    avatarUrl?: string;
+  };
+  slug: string;
+  imageAlt: string;
+  readingTimeMinutes: number;
+  publishedAt: string;
+  tags: string[];
 };

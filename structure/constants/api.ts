@@ -358,4 +358,20 @@ export const GetApi = {
     url: "/admin/blog/summary",
     key: ["/admin/blog/summary"],
   },
+  publicBlog: {
+    url: "/blog/articles",
+    key: ["/blog/articles"],
+  },
+  publicFeaturedBlog: {
+    url: "/blog/articles/featured",
+    key: ["/blog/articles/featured"],
+  },
+  publicBlogCategories: {
+    url: "/blog/categories",
+    key: ["/blog/categories"],
+  },
+  publicBlogDetail: {
+    url: (slug: string) => `/blog/articles/${slug}`,
+    key: (slug: string) => [`/blog/articles/${slug}`],
+  },
 } as const satisfies Record<string, GetApiItem>;
