@@ -116,7 +116,7 @@ const Checkbox: React.FC<ICheckbox> = ({
       >
         <div>
           {hasTopSpace && <div className="body-base mb-4x">&nbsp;</div>}
-          <CheckboxButton className="relative flex h-full items-center gap-8x outline-none">
+          <CheckboxButton className="relative flex h-full items-start gap-8x outline-none">
             {({ isSelected: selected, isFocusVisible }) => (
               <>
                 <div

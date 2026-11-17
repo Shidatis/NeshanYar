@@ -1,3 +1,4 @@
+import type { IBlogArticleDetail } from "@/SSRFetchs/blog.service";
 import SectionTitle from "@/components/SectionTitle";
 import BlogCard from "@/modules/public/home/blog/BlogCard";
 import { IconArrowLeft, IconClockCircle } from "icons";
@@ -5,51 +6,63 @@ import Image from "next/image";
 import Link from "next/link";
 import Button from "st/components/Button";
 import { AllTab } from "st/constants/tabular";
+import { toJalali, toPersianDateFull } from "st/utils/utils";
 import { blogArticleHref } from "../blogLinks";
-import {
-  BLOG_ARTICLES,
-  BLOG_IMAGE,
-  BLOG_MOCK_CONTENT,
-  type BlogArticle,
-  type BlogContentBlock,
-} from "../blogMock";
 import BlogShare from "./BlogShare";
-import BlogToc from "./BlogToc";
+import BlogToc, { type BlogTocItem } from "./BlogToc";
 
-const SIMILAR_LIMIT = 3;
-
-/**
- * Print only the article: everything that is not a printable block, inside one,
- * or an ancestor of one is hidden (navbar, footer, breadcrumb, sidebar, similar).
- * Scoped with :has() so it only applies on pages that render this component.
- */
 const PRINT_CSS = `@media print {
   body:has([data-blog-print]) :not([data-blog-print], [data-blog-print] *, :has([data-blog-print])) {
     display: none !important;
   }
 }`;
 
-const Paragraphs = ({ block }: { block: BlogContentBlock }) => (
-  <>
-    {block.paragraphs.map((paragraph) => (
-      <p key={paragraph} className="body-base text-font-default leading-8">
-        {paragraph}
-      </p>
-    ))}
-    {block.bullets?.length ? (
-      <ul className="body-base text-font-default ps-24x gap-4x flex list-disc flex-col">
-        {block.bullets.map((bullet) => (
-          <li key={bullet}>{bullet}</li>
-        ))}
-      </ul>
-    ) : null}
-  </>
-);
+const decodeHeadingText = (value: string) =>
+  value
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .trim();
 
-const BlogDetail = ({ article }: { article: BlogArticle }) => {
-  const similar = BLOG_ARTICLES.filter((item) => item.id !== article.id).slice(
-    0,
-    SIMILAR_LIMIT,
+const prepareArticleContent = (content: string) => {
+  const items: BlogTocItem[] = [];
+  let headingIndex = 0;
+  let currentParent: BlogTocItem | undefined;
+
+  const html = content.replace(
+    /<h([23])([^>]*)>([\s\S]*?)<\/h\1>/gi,
+    (_match, level: string, attributes: string, innerHtml: string) => {
+      headingIndex += 1;
+      const existingId = attributes.match(/\sid=["']([^"']+)["']/i)?.[1];
+      const id = existingId || `article-heading-${headingIndex}`;
+      const title = decodeHeadingText(innerHtml);
+      const attributesWithId = existingId
+        ? attributes
+        : `${attributes} id="${id}"`;
+      const item: BlogTocItem = { id, title };
+
+      if (level === "2" || !currentParent) {
+        items.push(item);
+        currentParent = item;
+      } else {
+        currentParent.children ??= [];
+        currentParent.children.push(item);
+      }
+
+      return `<h${level}${attributesWithId}>${innerHtml}</h${level}>`;
+    },
+  );
+
+  return { html, items };
+};
+
+const BlogDetail = ({ article }: { article: IBlogArticleDetail }) => {
+  const { html: articleContent, items: tocItems } = prepareArticleContent(
+    article.content,
   );
 
   return (
@@ -89,10 +102,10 @@ const BlogDetail = ({ article }: { article: BlogArticle }) => {
       </div>
 
       <div className="gap-24x lg:gap-32x flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start print:block">
-        {/* Sidebar first in DOM so it sits above the article on mobile; left column on desktop. */}
-        <aside className="gap-16x flex flex-col lg:sticky lg:top-[calc(var(--navbar-height-scrolled)+16px)] lg:col-start-2 lg:row-start-1">
-          <BlogToc items={BLOG_MOCK_CONTENT} />
+        <aside className="gap-16x flex flex-col lg:sticky lg:top-[calc(var(--navbar-height-scrolled)+16px)] lg:col-start-2 lg:row-start-1 print:hidden">
+          {tocItems.length ? <BlogToc items={tocItems} /> : null}
           <BlogShare />
+
           <div className="bg-primary-50 border-border-brandSubtle rounded-16r gap-12x p-16x flex flex-col border">
             <h2 className="heading-6 text-font-brand">
               مدیریت فروش را ساده‌تر کن
@@ -108,74 +121,66 @@ const BlogDetail = ({ article }: { article: BlogArticle }) => {
         </aside>
 
         <div className="gap-32x flex min-w-0 flex-col lg:col-start-1 lg:row-start-1">
-          <div data-blog-print className="flex flex-col">
+          <header data-blog-print className="flex flex-col">
             <div className="rounded-16r relative h-[260px] overflow-hidden lg:h-[420px]">
               <Image
-                src={BLOG_IMAGE}
-                alt=""
+                src={article.featuredImageUrl}
+                alt={article.imageAlt || article.title}
                 fill
                 priority
                 sizes="(min-width: 1024px) 800px, 100vw"
                 className="object-cover"
               />
             </div>
+
             <div className="border-border-subtle bg-surface-defaultWhite rounded-16r gap-16x p-24x mx-16x lg:mx-40x print:mt-16x relative z-10 -mt-20 flex flex-col border shadow-[0_8px_24px_rgba(178,178,178,0.35)] lg:-mt-32 print:mx-0 print:shadow-none">
               <span className="rounded-6r bg-accent-50 text-font-accent body-base px-8x py-8x self-start">
-                {article.category}
+                {article.category.title}
               </span>
               <h1 className="heading-b4 text-font-default">{article.title}</h1>
-              <p className="body-base text-font-default">
-                {article.description}
-              </p>
+              {article.shortDescription ? (
+                <p className="body-base text-font-default">
+                  {article.shortDescription}
+                </p>
+              ) : null}
+
               <div className="body-base text-font-neutral gap-x-16x gap-y-8x flex flex-wrap items-center">
                 <span className="gap-4x flex items-center">
                   <IconClockCircle width={20} height={20} />
-                  {article.readingTime}
+                  {article.readingTimeMinutes} دقیقه
                 </span>
-                <span>تاریخ: {article.publishedAt}</span>
-                <span>نویسنده: {article.author}</span>
+                <time dateTime={article.publishedAt}>
+                  تاریخ: {toPersianDateFull(article.publishedAt)}
+                </time>
+                <span>نویسنده: {article.author.fullName}</span>
               </div>
             </div>
-          </div>
+          </header>
 
-          <article data-blog-print className="gap-16x flex flex-col">
-            {BLOG_MOCK_CONTENT.map((block) => (
-              <section key={block.id} className="gap-12x flex flex-col">
-                <h2
-                  id={block.id}
-                  className="heading-b5 text-font-default scroll-mt-32"
-                >
-                  {block.title}
-                </h2>
-                <Paragraphs block={block} />
-                {block.children?.map((child) => (
-                  <section key={child.id} className="gap-8x flex flex-col">
-                    <h3
-                      id={child.id}
-                      className="heading-b6 text-font-default scroll-mt-32"
-                    >
-                      {child.title}
-                    </h3>
-                    <Paragraphs block={child} />
-                  </section>
-                ))}
-              </section>
-            ))}
-          </article>
+          <article
+            data-blog-print
+            className="body-base text-font-default [&_a]:text-font-brand [&_blockquote]:border-border-brand [&_blockquote]:pr-16x [&_h2]:heading-b5 [&_h2]:mt-24x [&_h3]:heading-b6 [&_h3]:mt-16x [&_img]:rounded-12r [&_li]:mr-20x [&_p]:mb-16x leading-8 [&_a]:underline [&_blockquote]:border-r-4 [&_h2]:scroll-mt-32 [&_h3]:scroll-mt-32 [&_img]:h-auto [&_img]:max-w-full [&_ol]:list-decimal [&_ul]:list-disc"
+            dangerouslySetInnerHTML={{ __html: articleContent }}
+          />
 
-          {similar.length ? (
-            <section className="gap-16x flex flex-col items-start">
+          {article.relatedArticles?.length ? (
+            <section className="gap-16x flex flex-col items-start print:hidden">
               <SectionTitle className="flex-row-reverse! items-center">
                 مقالات مشابه
               </SectionTitle>
-              {/* Below lg: one swipeable row (gentle snap); lg+: the grid. */}
               <div className="gap-16x no-scrollbar flex w-full snap-x snap-proximity overflow-x-auto pb-4 lg:grid lg:grid-cols-2 lg:overflow-visible lg:pb-0 xl:grid-cols-3">
-                {similar.map((item) => (
+                {article.relatedArticles.map((item) => (
                   <BlogCard
                     key={item.id}
-                    {...item}
-                    imageSrc={BLOG_IMAGE}
-                    href={blogArticleHref(item.id)}
+                    title={item.title}
+                    description={item.shortDescription ?? ""}
+                    category={item.category.title}
+                    publishedAt={item.publishedAt}
+                    readingTime={item.readingTimeMinutes}
+                    author={item.author.fullName}
+                    authorImageSrc={item.author.avatarUrl}
+                    imageSrc={item.featuredImageUrl}
+                    href={blogArticleHref(item.slug)}
                     className="w-[80%] min-w-[300px] shrink-0 snap-start sm:w-[45%] sm:min-w-[340px] lg:w-full lg:max-w-none lg:min-w-0"
                   />
                 ))}

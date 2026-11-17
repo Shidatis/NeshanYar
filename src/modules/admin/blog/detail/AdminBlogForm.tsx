@@ -22,20 +22,30 @@ import {
   IBlogForm,
   IBlogStatus,
   BlogStatusCombo,
+  BlogStatus,
 } from "../blog.meta";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { GetApi, SendApi } from "st/constants/api";
 import ComboboxData from "st/components/Form/ComboboxData";
 import LoadingSpinner from "st/components/LoadingSpinner";
+import { multiplyValidator } from "st/utils/utils";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import Checkbox from "st/components/Form/Checkbox";
 
 const AdminBlogForm = ({ id }: { id: string }) => {
+  const { push } = useRouter();
+
   const isEdit = !!id;
 
-  const { data, isLoading, isSuccess } = useApiQuery({
+  const { data, isSuccess } = useApiQuery<any>({
     url: GetApi.adminBlogDetail.url(id),
     queryKey: GetApi.adminBlogDetail.key(id),
     queryOptions: {
       enabled: isEdit,
+    },
+    onError: () => {
+      push(AllTab.adminBlog.link);
     },
   });
 
@@ -48,6 +58,14 @@ const AdminBlogForm = ({ id }: { id: string }) => {
   const { mutate, isPending } = useApiMutation({
     url: isEdit ? SendApi.adminEditOrDeleteBlog(id) : SendApi.adminCreateBlog,
     method: isEdit ? "PATCH" : "POST",
+    onSuccess: () => {
+      push(AllTab.adminBlog.link);
+    },
+    invalidateQueries: [
+      GetApi.adminBlogs.key,
+      GetApi.adminBlogDetail.key(id),
+      GetApi.adminBlogCategories.key,
+    ],
   });
 
   const handleSubmit = (values: IBlogForm) => {
@@ -64,6 +82,7 @@ const AdminBlogForm = ({ id }: { id: string }) => {
       tags: values?.tags,
       featuredImageUrl: values?.featuredImageUrl,
       imageAlt: values?.imageAlt,
+      isFeatured: values?.isFeatured,
     };
     mutate(BlogDTO);
   };
@@ -81,7 +100,36 @@ const AdminBlogForm = ({ id }: { id: string }) => {
     name: "featuredImageUrl",
   });
 
-  if (isEdit && isLoading) return <LoadingSpinner />;
+  useEffect(() => {
+    if (!isSuccess) return;
+    const blogData = data?.data;
+    methods.reset({
+      title: blogData?.title,
+      shortDescription: blogData?.shortDescription,
+      seoTitle: blogData?.seoTitle,
+      metaDescription: blogData?.metaDescription,
+      slug: blogData?.slug,
+      content: blogData?.content,
+      status: {
+        id: blogData?.status,
+        label: BlogStatus[blogData?.status],
+      },
+      scheduledAt: blogData?.scheduledAt,
+      category: blogData?.category?.id
+        ? {
+            id: blogData?.category?.id,
+            label: blogData?.category?.title,
+          }
+        : null,
+      tags: blogData?.tags,
+      featuredImageUrl: blogData?.featuredImageUrl,
+      imageAlt: blogData?.imageAlt,
+      isFeatured: blogData?.isFeatured,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSuccess]);
+
+  if (isEdit && !isSuccess) return <LoadingSpinner />;
 
   return (
     <RForm
@@ -117,6 +165,7 @@ const AdminBlogForm = ({ id }: { id: string }) => {
               label="عنوان مقاله"
               Component={TextInput}
               placeholder="عنوان مقاله را وارد کنید"
+              maxLength={120}
               validate={validators.required}
             />
             <RField
@@ -124,6 +173,7 @@ const AdminBlogForm = ({ id }: { id: string }) => {
               label="توضیح کوتاه"
               Component={TextAreaInput}
               placeholder="توضیح کوتاه برای کارت مقاله‌ها"
+              maxLength={300}
               validate={validators.required}
             />
           </FormAccordion>
@@ -138,6 +188,7 @@ const AdminBlogForm = ({ id }: { id: string }) => {
               label="عنوان سئو"
               Component={TextInput}
               placeholder="عنوان سئو را وارد کنید"
+              maxLength={60}
               validate={validators.required}
             />
             <RField
@@ -145,14 +196,19 @@ const AdminBlogForm = ({ id }: { id: string }) => {
               label="توضیحات متا"
               placeholder="توضیح کوتاه برای نمایش در موتورهای جستجو"
               Component={TextAreaInput}
+              maxLength={160}
               validate={validators.required}
             />
             <RField
               name="slug"
               label="نامک"
               Component={TextInput}
-              placeholder="نام انگلیسی مقاله را وارد کنید"
-              validate={validators.required}
+              placeholder="مثال: business-management"
+              maxLength={100}
+              validate={multiplyValidator([
+                validators.required,
+                validators.slug,
+              ])}
             />
           </FormAccordion>
           <FormAccordion defaultOpen title="توضیحات مقاله" variant="admin">
@@ -164,8 +220,7 @@ const AdminBlogForm = ({ id }: { id: string }) => {
             />
           </FormAccordion>
         </div>
-        {/* TODO: Make Sticky */}
-        <div className="gap-16x sticky top-0 flex w-full  shrink-0 flex-col-reverse sm:flex-col xl:w-[400px]">
+        <div className="gap-16x xl:top-16x flex w-full shrink-0 flex-col-reverse sm:flex-col xl:sticky xl:h-fit xl:w-[400px] xl:self-start">
           <div className="rounded-12r p-24x gap-16x bg-surface-default grid">
             <h6 className="pb-4x border-border-subtle heading-b6 border-b">
               تنظیمات انتشار
@@ -211,6 +266,12 @@ const AdminBlogForm = ({ id }: { id: string }) => {
                 />
               </ComboboxData>
               <RField name="tags" label="برچسب‌ها" Component={TagInput} />
+              <RField
+                name="isFeatured"
+                label="مقاله منتخب"
+                Component={Checkbox}
+                description="با انتخاب این گزینه این مقاله به عنوان مقاله منتخب در سایت نمایش داده می‌شود."
+              />
             </div>
           </div>
 
@@ -267,8 +328,10 @@ const AdminBlogForm = ({ id }: { id: string }) => {
               Component={TextInput}
               label="متن جایگزین تصویر"
               placeholder="مثال: ساخت تابلو"
+              maxLength={120}
               description="ترجیحا کلمه کلیدی مقاله را برای متن جایگزین تصویر انتخاب کنید."
               descriptionClassName="text-font-accent"
+              validate={validators.maxChar(120)}
               hasSub
             />
           </div>

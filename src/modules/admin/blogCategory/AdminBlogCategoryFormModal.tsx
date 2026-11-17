@@ -14,6 +14,7 @@ import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
+import { multiplyValidator } from "st/utils/utils";
 
 const AdminBlogCategoryFormModal = ({ ref }: { ref: ModalRefType }) => {
   const { isOpen, setIsOpen, payload } = useModalController<any>({ ref });
@@ -111,7 +112,11 @@ const AdminBlogCategoryFormModal = ({ ref }: { ref: ModalRefType }) => {
               label="نامک (slug)"
               Component={TextInput}
               placeholder="مثال: business-management"
-              validate={validators.required}
+              validate={multiplyValidator([
+                validators.required,
+                validators.slug,
+              ])}
+              maxLength={100}
             />
             <RField
               name="description"

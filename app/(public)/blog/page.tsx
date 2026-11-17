@@ -5,6 +5,21 @@ import BlogHero from "@/modules/public/blog/BlogHero";
 import BlogTags from "@/modules/public/blog/BlogTags";
 import FeaturedBlog from "@/modules/public/blog/FeaturedBlog";
 import { publicMetadata } from "@/constants/publicSeo";
+import { Suspense } from "react";
+import {
+  AllBlogsSkeleton,
+  BlogTagsSkeleton,
+  FeaturedBlogsSkeleton,
+} from "@/modules/public/blog/BlogLoading";
+
+type BlogPageProps = {
+  searchParams: Promise<{
+    page?: string;
+    search?: string;
+    categorySlug?: string;
+    sort?: string;
+  }>;
+};
 
 export const metadata = publicMetadata({
   title: "مقالات",
@@ -13,7 +28,17 @@ export const metadata = publicMetadata({
   path: "/blog",
 });
 
-const BlogPage = () => {
+const BlogPage = async ({ searchParams }: BlogPageProps) => {
+  const {
+    page: pageParam,
+    search,
+    categorySlug,
+    sort: sortParam,
+  } = await searchParams;
+  const parsedPage = Number(pageParam);
+  const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+  const sort = sortParam === "oldest" ? "oldest" : "newest";
+
   return (
     <main className="w-full">
       <BlogHero />
@@ -26,9 +51,23 @@ const BlogPage = () => {
           </p>
         </div>
         <BlogFilter />
-        <BlogTags />
-        <FeaturedBlog />
-        <AllBlogs />
+        <Suspense fallback={<BlogTagsSkeleton />}>
+          <BlogTags />
+        </Suspense>
+        <Suspense fallback={<FeaturedBlogsSkeleton />}>
+          <FeaturedBlog />
+        </Suspense>
+        <Suspense
+          key={`${page}-${search}-${categorySlug}-${sort}`}
+          fallback={<AllBlogsSkeleton />}
+        >
+          <AllBlogs
+            page={page}
+            search={search?.trim() || undefined}
+            categorySlug={categorySlug || undefined}
+            sort={sort}
+          />
+        </Suspense>
       </div>
     </main>
   );
