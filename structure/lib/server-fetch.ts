@@ -23,7 +23,14 @@ export async function serverFetch<T>(
   url: string,
   options: ServerFetchOptions = {},
   params = {},
-): Promise<T> {
+): Promise<T | undefined> {
+  if (!API) {
+    console.warn(
+      `serverFetch skipped: NEXT_PUBLIC_API_URL is not set (${url})`,
+    );
+    return undefined;
+  }
+
   const { token, timeout = 10000, headers, cache, ...rest } = options;
 
   const controller = new AbortController();
@@ -67,14 +74,14 @@ export async function serverFetch<T>(
     );
 
     if (!response.ok) {
-      const errorBody = await response.text();
-      return;
-      throw new Error(
-        `Request failed: ${response.status} ${response.statusText}\n${errorBody}`,
-      );
+      await response.text();
+      return undefined;
     }
 
     return response.json();
+  } catch (error) {
+    console.warn(`serverFetch failed for ${url}`, error);
+    return undefined;
   } finally {
     clearTimeout(timer);
   }
