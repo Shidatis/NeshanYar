@@ -2,8 +2,8 @@
 import { IconShieldCheck, IconUser } from "icons";
 import { usePathname } from "next/navigation";
 import { SidebarNavItem } from "st/components/Navigation";
+import { useUserStore } from "st/store/user";
 
-/** Switches between the user dashboard and the admin dashboard (/admin). No role check. */
 const DashboardSwitchNavItem = ({
   collapsed,
   onNavigate,
@@ -12,11 +12,16 @@ const DashboardSwitchNavItem = ({
   onNavigate?: () => void;
 }) => {
   const pathname = usePathname();
-  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
+  const role = useUserStore((s) => s.user?.role);
+  const isAdminUser = role === "admin";
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+
+  if (!isAdminUser) return null;
+
   return (
     <SidebarNavItem
-      itemKey={isAdmin ? "switchToUser" : "switchToAdmin"}
-      icon={isAdmin ? IconUser : IconShieldCheck}
+      itemKey={isAdminRoute ? "switchToUser" : "switchToAdmin"}
+      icon={isAdminRoute ? IconUser : IconShieldCheck}
       selected={false}
       collapsed={collapsed}
       onNavigate={onNavigate}

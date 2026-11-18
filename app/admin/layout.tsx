@@ -12,18 +12,19 @@ export const metadata: Metadata = {
 
 const layout = ({ children }: PropsWithChildren) => {
   return (
-    // <AuthGuard>
-    <div className="flex h-dvh overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
-      <AdminSidebar />
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <AdminHeader />
-        <DashboardMainArea>
-          <AdminMobileToolbar />
-          <Suspense fallback={null}>{children}</Suspense>
-        </DashboardMainArea>
+    <AuthGuard>
+      <div className="flex h-dvh overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
+        <AdminSidebar />
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <AdminHeader />
+          <DashboardMainArea>
+            <AdminMobileToolbar />
+            <Suspense fallback={null}>{children}</Suspense>
+          </DashboardMainArea>
+          <div id="dashboard-pinned-footer" className="px-16x shrink-0" />
+        </div>
       </div>
-    </div>
-    // </AuthGuard>
+    </AuthGuard>
   );
 };
 

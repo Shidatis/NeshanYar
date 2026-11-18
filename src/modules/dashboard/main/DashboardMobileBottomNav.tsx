@@ -24,7 +24,7 @@ import type { SvgIcon } from "st/icons/icon.types";
 import { cn } from "st/utils/utils";
 import { ACCOUNT_MENU_ITEMS } from "./AccountMenu";
 
-type NavVisualState = "idle" | "activePage" | "dashboard" | "dashboardActive";
+type NavVisualState = "idle" | "activePage";
 
 type BottomNavItem = {
   id: string;
@@ -32,7 +32,7 @@ type BottomNavItem = {
   icon: ComponentType<SvgIcon>;
   href?: string;
   matchPrefixes?: string[];
-  kind: "link" | "dashboard" | "sales" | "workspace" | "disabled";
+  kind: "link" | "sales" | "workspace" | "disabled";
 };
 
 const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
@@ -58,7 +58,7 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
     label: "داشبورد",
     icon: IconHome,
     href: "/dashboard",
-    kind: "dashboard",
+    kind: "link",
     matchPrefixes: ["/dashboard"],
   },
   {
@@ -78,7 +78,11 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
 ];
 
 const SALES_MENU_ITEMS = [
-  { id: "opportunities", label: "فرصت‌های فروش", href: "/dashboard/opportunity" },
+  {
+    id: "opportunities",
+    label: "فرصت‌های فروش",
+    href: "/dashboard/opportunity",
+  },
   { id: "pricing", label: "قیمت‌گذاری", href: "/dashboard/pricing" },
   {
     id: "proformas",
@@ -91,8 +95,7 @@ const WORKSPACE_MENU_ITEMS = ACCOUNT_MENU_ITEMS.filter((item) =>
   ["upgrade", "profile", "workspace"].includes(item.id),
 ).map((item) => ({
   id: item.id,
-  label:
-    item.id === "workspace" ? "تغییر - افزودن میزکار" : item.label,
+  label: item.id === "workspace" ? "تغییر - افزودن میزکار" : item.label,
   onAction: item.onAction,
 }));
 
@@ -110,12 +113,9 @@ const itemClassName = (state: NavVisualState) =>
   cn(
     "flex size-[52px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-full px-8x py-4x outline-none transition-[background-color,box-shadow,color,border-color]",
     "notif-sm leading-[18px]",
-    state === "idle" && "bg-surface-subtle text-font-default",
+    state === "idle" && "bg-surface-default text-font-default",
     state === "activePage" &&
-      "bg-surface-default text-font-brand border-border-brand border",
-    state === "dashboard" && "bg-primary-500 text-font-inverse",
-    state === "dashboardActive" &&
-      "bg-primary-700 text-font-inverse shadow-[0_0_2px_2px_var(--color-primary-100)]",
+      "bg-surface-brandMuted text-font-brand border-border-brand border",
   );
 
 type NavCircleProps = {
@@ -165,19 +165,23 @@ const BottomSheetMenu = ({
       {trigger}
       <Popover
         placement="top"
-        offset={8}
-        containerPadding={8}
+        offset={18}
         dir="rtl"
-        className="entering:animate-in entering:fade-in entering:zoom-in-95 entering:duration-200 exiting:animate-out exiting:fade-out exiting:zoom-out-95 exiting:duration-150 z-50 w-[calc(100vw-16px)] overflow-visible bg-transparent p-0 shadow-none outline-none"
+        className="entering:animate-in entering:fade-in entering:zoom-in-95 entering:duration-200 exiting:animate-out exiting:fade-out exiting:zoom-out-95 exiting:duration-150  z-50 w-[calc(100vw-16px)] overflow-visible bg-transparent p-0 shadow-none outline-none"
       >
-        <div className="border-border-brand bg-surface-defaultWhite rounded-6r flex w-full flex-col overflow-hidden border">
-          <div className="border-border-brand px-12x py-8x border-b">
-            <p className="body-base text-font-default">{title}</p>
+        <div className=" bg-surface-defaultWhite rounded-12r p-8x flex w-full flex-col overflow-hidden shadow-sm">
+          <div
+            className="border-border-brand px-12x py-8x gap-8x flex "
+            dir="rtl"
+          >
+            <div className="bg-primary-500 h-[22px] w-[8px] rounded-full" />
+            <p className="heading-6 text-font-brand text-right">{title}</p>
           </div>
           <Menu
             aria-label={ariaLabel}
             onAction={onAction}
-            className="flex w-full items-stretch outline-none"
+            className="flex w-full flex-col items-stretch outline-none"
+            dir="rtl"
           >
             {items.map((item, index) => (
               <MenuItem
@@ -186,10 +190,9 @@ const BottomSheetMenu = ({
                 textValue={item.label}
                 isDisabled={item.isDisabled}
                 className={cn(
-                  "body-base text-font-neutral px-12x py-12x flex min-h-[46px] flex-1 cursor-pointer items-center justify-center text-center outline-none",
+                  "body-base text-font-neutral px-12x py-12x flex min-h-[46px] flex-1 cursor-pointer  text-right  outline-none",
                   "data-[focused]:bg-surface-brandSubtle data-[hovered]:bg-surface-brandSubtle",
                   "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40",
-                  index > 0 && "border-border-subtle border-s",
                 )}
               >
                 {item.label}
@@ -213,18 +216,12 @@ const DashboardMobileBottomNav = () => {
   );
 
   const activeId =
-    BOTTOM_NAV_ITEMS.find(
-      (item) =>
-        item.kind !== "dashboard" && isPrefixActive(pathname, item.matchPrefixes),
-    )?.id ??
-    (isPrefixActive(pathname, ["/dashboard"]) ? "dashboard" : null);
+    BOTTOM_NAV_ITEMS.find((item) =>
+      isPrefixActive(pathname, item.matchPrefixes),
+    )?.id ?? null;
 
-  const getState = (item: BottomNavItem): NavVisualState => {
-    if (item.kind === "dashboard") {
-      return activeId === "dashboard" ? "dashboardActive" : "dashboard";
-    }
-    return activeId === item.id ? "activePage" : "idle";
-  };
+  const getState = (item: BottomNavItem): NavVisualState =>
+    activeId === item.id ? "activePage" : "idle";
 
   return (
     <nav
@@ -299,11 +296,7 @@ const DashboardMobileBottomNav = () => {
               <Link
                 href={item.href}
                 aria-label={item.label}
-                aria-current={
-                  state === "activePage" || state === "dashboardActive"
-                    ? "page"
-                    : undefined
-                }
+                aria-current={state === "activePage" ? "page" : undefined}
                 className="outline-none"
               >
                 {circle}

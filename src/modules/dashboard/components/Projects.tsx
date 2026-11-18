@@ -30,7 +30,7 @@ const ProjectsCard = ({
   onManage,
 }: ProjectsCardProps) => {
   return (
-    <div className="gap-12x shadow-md hover:border-border-brandSubtle rounded-6r p-12x flex flex-col border border-transparent bg-surface-defaultWhite transition-all duration-400 ease-in-out">
+    <div className="gap-12x hover:border-border-brandSubtle rounded-6r p-12x bg-surface-defaultWhite flex flex-col border border-transparent shadow-md transition-all duration-400 ease-in-out">
       <div className="gap-12x border-border-subtle pb-12x flex flex-col border-b">
         <div className="gap-8x flex items-center justify-between">
           <h6 className="heading-b6 text-font-default">{title}</h6>
@@ -93,7 +93,7 @@ const ProjectsCard = ({
           className="w-full"
           onPress={onManage}
         >
-          مدیریت فرصت
+          ثبت پیگیری
         </Button>
       </div>
     </div>

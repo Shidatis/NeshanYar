@@ -1,12 +1,15 @@
 "use client";
 
-import { IconClose } from "icons";
+import { IconClose, IconLogout } from "icons";
 import { usePathname } from "next/navigation";
 import Button from "st/components/Button";
 import { LeftSheet } from "st/components/Modal";
 import { SidebarNavGroup, SidebarNavItem } from "st/components/Navigation";
+import { sidebarNavItem } from "st/components/Navigation/sidebar/styles";
 import { type NavItemConfig, UserNavConfig } from "st/constants/Sidebar";
 import { getSelectedNavKey } from "st/utils/navigation";
+import { cn } from "st/utils/utils";
+import { logout } from "./AccountMenu";
 import DashboardSwitchNavItem from "./DashboardSwitchNavItem";
 
 type MobileNavDrawerProps = {
@@ -79,6 +82,20 @@ const MobileNavDrawer = ({
             </li>
           </ul>
         </nav>
+        <button
+          type="button"
+          className={cn(
+            sidebarNavItem({ collapsed: false }),
+            "text-font-error hover:bg-surface-errorSubtle hover:text-font-error",
+          )}
+          onClick={() => {
+            onOpenChange(false);
+            void logout();
+          }}
+        >
+          <IconLogout width={20} height={20} className="shrink-0" color="" aria-hidden />
+          <span className="truncate">خروج از حساب</span>
+        </button>
       </div>
     </LeftSheet>
   );

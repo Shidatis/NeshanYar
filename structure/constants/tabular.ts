@@ -32,6 +32,10 @@ export const AllTab = {
     label: "مشتریان",
     link: "/dashboard/customers",
   },
+  customerDetail: {
+    label: "جزئیات مشتری",
+    link: (id: string) => `/dashboard/customers/${id}`,
+  },
   registerOrder: {
     label: "فروش",
   },
