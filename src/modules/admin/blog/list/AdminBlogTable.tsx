@@ -10,6 +10,8 @@ import { useModalRef } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
 import { BlogStatus } from "../blog.meta";
 import Button from "st/components/Button";
+import Badge from "st/components/Badge";
+import Image from "next/image";
 
 const AdminBlogTable = () => {
   const deleteBlogRef = useModalRef();
@@ -31,13 +33,30 @@ const AdminBlogTable = () => {
   };
 
   const mobileCard: MobileCardConfig<any> = {
+    badge: (row) => (
+      <Badge variant="outlined" className="w-full shrink-0">
+        {row.category?.title}
+      </Badge>
+    ),
     title: {
       field: "title",
-      render: ({ rowData, value }) => <h1>{value}</h1>,
+      render: ({ value, rowData }) => (
+        <div className="gap-16x flex items-center">
+          <div className="rounded-8r relative h-10 w-10 overflow-hidden">
+            <Image
+              src={rowData?.featuredImageUrl}
+              alt="featuredImageUrl"
+              fill
+              className="object-cover"
+            />
+          </div>
+          <h1 className="heading-6 text-font-brand">{value}</h1>
+        </div>
+      ),
     },
     summary: [
       {
-        field: "scheduledAt",
+        field: "publishedAt",
         label: "تاریخ",
         hasDateFormatter: true,
       },
@@ -97,7 +116,7 @@ const AdminBlogTable = () => {
     },
     {
       title: "تاریخ",
-      field: "scheduledAt",
+      field: "publishedAt",
       hasDateFormatter: true,
     },
     {

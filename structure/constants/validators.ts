@@ -16,7 +16,6 @@ export const validators = {
       value !== "" &&
       value !== false &&
       (!Array.isArray(value) || value.length > 0);
-
     if (!hasValue) {
       if (isCustomMessage) return fieldName;
       return `${fieldName} نمی‌تواند خالی باشد`;
@@ -51,7 +50,10 @@ export const validators = {
     if (!password) return;
     if (password.length < 6) return "حداقل کارکتر رمز باید 6 رقم باشه";
   },
-  confirmPassword: (confirmPasswordValue: string, values: { password?: string }) => {
+  confirmPassword: (
+    confirmPasswordValue: string,
+    values: { password?: string },
+  ) => {
     if (!confirmPasswordValue) return;
     if (confirmPasswordValue !== values.password) return "رمز ها یکسان نیستند";
   },
@@ -177,7 +179,8 @@ export const validators = {
   },
   url: (v?: string) => {
     if (!v) return;
-    const urlRegex = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
+    const urlRegex =
+      /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
     if (!urlRegex.test(v)) return "آدرس اینترنتی نامعتبر است";
     return;
   },

@@ -32,6 +32,10 @@ export interface UserProgress {
 
 export type UserProgressKey = keyof UserProgress;
 
+export type UserRole = "user" | "admin";
+
+export const ADMIN_USER_ROLES = ["admin"] as const satisfies readonly UserRole[];
+
 const EMPTY_PROGRESS: UserProgress = {
   hasCustomer: false,
   hasSalesOpportunity: false,
@@ -39,7 +43,7 @@ const EMPTY_PROGRESS: UserProgress = {
 
 export interface User {
   id: string;
-  role: WorkspaceRole | "USER";
+  role: UserRole;
   fullName: string;
   phone: string;
   companyName: string;
@@ -58,6 +62,7 @@ export interface AuthUserDto {
   activeWorkspace: ActiveWorkspace | null;
   needsWorkspaceSelection: boolean;
   progress?: Partial<UserProgress> | null;
+  role: UserRole;
 }
 
 export type AuthApiResponse = {
@@ -187,7 +192,6 @@ function toUser(dto: AuthUserDto): User {
   return {
     ...dto,
     id: dto.id,
-    role: activeWorkspace?.role ?? "USER",
     fullName: dto.fullName,
     phone: dto.phone,
     companyName: dto.companyName || activeWorkspace?.name || "",

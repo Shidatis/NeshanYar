@@ -80,7 +80,11 @@ const SignUpForm = ({
           name="acceptedTerms"
           label="با قوانین استفاده و حریم خصوصی موافقم."
           Component={Checkbox}
-          validate={validators.required}
+          validate={validators.required2(
+            "پذیرش قوانین استفاده و حریم خصوصی الزامی است",
+            true,
+          )}
+          showError
         />
       </div>
 

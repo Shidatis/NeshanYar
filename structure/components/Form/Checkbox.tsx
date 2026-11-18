@@ -11,7 +11,8 @@ export const checkBoxStyle = tv({
     state: {
       default:
         "border-border-subtle hover:border-border-strong! cursor-pointer hover:text-font-brand! bg-surface-defaultWhite",
-      disabled: "opacity-50 cursor-no-drop pointer-events-none hover:border-border-subtle!",
+      disabled:
+        "opacity-50 cursor-no-drop pointer-events-none hover:border-border-subtle!",
       withValue: "border-border-brand! cursor-pointer",
     },
     size: {
@@ -108,7 +109,10 @@ const Checkbox: React.FC<ICheckbox> = ({
     >
       <FieldFrame
         groupOnClick={groupOnClick}
-        groupClassName={cn("border-none! p-0! h-auto! bg-transparent!", labelClassName)}
+        groupClassName={cn(
+          "border-none! p-0! h-auto! bg-transparent!",
+          labelClassName,
+        )}
         description={description}
         state={isEffectivelyDisabled ? "disabled" : state}
         errorMessage={showError && errorMessage}
@@ -116,7 +120,7 @@ const Checkbox: React.FC<ICheckbox> = ({
       >
         <div>
           {hasTopSpace && <div className="body-base mb-4x">&nbsp;</div>}
-          <CheckboxButton className="relative flex h-full items-start gap-8x outline-none">
+          <CheckboxButton className="gap-8x relative flex h-full items-start outline-none">
             {({ isSelected: selected, isFocusVisible }) => (
               <>
                 <div
@@ -130,10 +134,10 @@ const Checkbox: React.FC<ICheckbox> = ({
                     isFocusVisible && "shadow-focus",
                   )}
                 />
-                <div className="flex flex-col gap-2x">
+                <div className="gap-2x flex flex-col">
                   <span
                     className={cn(
-                      "animate-in checkbox-label duration-300 hover:text-font-brand! text-font-default",
+                      "animate-in checkbox-label hover:text-font-brand! text-font-default duration-300",
                       !isEffectivelyDisabled && "cursor-pointer",
                     )}
                     data-hasvalue={selected}
@@ -143,7 +147,7 @@ const Checkbox: React.FC<ICheckbox> = ({
                   {description ? (
                     <span
                       className={cn(
-                        "animate-in text-font-neutral duration-300 hover:text-font-brand!",
+                        "animate-in text-font-neutral hover:text-font-brand! duration-300",
                         !isEffectivelyDisabled && "cursor-pointer",
                       )}
                       data-hasvalue={selected}

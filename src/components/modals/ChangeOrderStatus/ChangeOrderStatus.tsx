@@ -27,6 +27,7 @@ const ChangeOrderStatus = ({ ref }: { ref: ModalRefType }) => {
         value={status}
         onChange={setStatus}
         portal
+        hasClear={false}
       />
       <ModalFooter onOpenChange={setIsOpen} submitButtonText="ذخیره تغییرات" />
     </ResponsiveModal>
