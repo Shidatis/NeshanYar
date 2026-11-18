@@ -115,6 +115,18 @@ const SORT_LABELS: Partial<Record<SortOption, string>> = {
   oldest: "قدیمی‌ترین",
 };
 
+const parsePaymentTerm = (term?: string | null) => {
+  const value = term?.trim();
+  if (!value) return null;
+  const [advance, remain] = value.split("_");
+  const advancePercent = Number(advance);
+  const remainPercent = Number(remain);
+  if (!Number.isFinite(advancePercent) || !Number.isFinite(remainPercent)) {
+    return { label: value };
+  }
+  return { advancePercent, remainPercent };
+};
+
 const InfoRow = ({ label, value }: { label: string; value: ReactNode }) => (
   <div className="gap-8x flex items-center justify-between">
     <span className="body-base text-font-neutral">{label}</span>
@@ -392,37 +404,45 @@ const ActionDetail = () => {
     </InfoCard>
   );
 
-  // const paymentCard = (
-  //   <InfoCard title="شرایط پرداخت">
-  //     <div className="gap-12x flex flex-col">
-  //       <InfoRow
-  //         label="پیش‌پرداخت"
-  //         value={`${String(extras.payment.advancePercent)}٪`}
-  //       />
-  //       <InfoRow
-  //         label="باقی‌مانده"
-  //         value={`${String(extras.payment.remainPercent)}٪`}
-  //       />
-  //       <InfoRow
-  //         label="اعتبار"
-  //         value={`${String(extras.payment.validityDays)} روز`}
-  //       />
-  //     </div>
-  //   </InfoCard>
-  // );
+  const paymentTerm = parsePaymentTerm(action.relatedPaymentTerm);
+  const paymentCard = paymentTerm ? (
+    <InfoCard title="شرایط پرداخت">
+      <div className="gap-12x flex flex-col">
+        {"label" in paymentTerm ? (
+          <InfoRow label="شرایط پیش‌پرداخت" value={paymentTerm.label} />
+        ) : (
+          <>
+            <InfoRow
+              label="پیش‌پرداخت"
+              value={`${formatNumber(paymentTerm.advancePercent)}٪`}
+            />
+            <InfoRow
+              label="باقی‌مانده"
+              value={`${formatNumber(paymentTerm.remainPercent)}٪`}
+            />
+          </>
+        )}
+      </div>
+    </InfoCard>
+  ) : null;
 
   const historySection = (
     <div className="gap-16x flex flex-col">
-      <div className="gap-8x flex items-center justify-between">
+      <div className="gap-8x flex flex-wrap items-center justify-between">
         <h6 className="heading-b6 text-font-default">
           لیست پیگیری‌های انجام شده
         </h6>
-        <SortToggle
-          sort={historySort}
-          onChange={setHistorySort}
-          SortItems={["newest", "oldest"]}
-          SortLabels={SORT_LABELS}
-        />
+        <div className="gap-8x flex items-center">
+          {history.length ? (
+            <Button onPress={openFollowUp}>انجام پیگیری</Button>
+          ) : null}
+          <SortToggle
+            sort={historySort}
+            onChange={setHistorySort}
+            SortItems={["newest", "oldest"]}
+            SortLabels={SORT_LABELS}
+          />
+        </div>
       </div>
       {history.length ? (
         <TableResponsiveOffline
@@ -480,10 +500,7 @@ const ActionDetail = () => {
         <aside className="gap-16x grid grid-cols-1 md:grid-cols-2 xl:col-start-2 xl:grid-cols-1">
           {customerCard}
           {saleOpCard}
-          {/* 
-          TODO: paymentCard Need FromBackend
-          */}
-          {/* {paymentCard} */}
+          {paymentTerm ? paymentCard : null}
         </aside>
         <section className="gap-16x flex min-w-0 flex-col xl:col-start-1 xl:row-start-1">
           {infoCard}

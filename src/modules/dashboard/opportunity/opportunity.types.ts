@@ -205,6 +205,7 @@ export type SalesOpAction = {
   typeLabel?: string | null;
   relatedId?: string | null;
   relatedTitle?: string | null;
+  relatedPaymentTerm?: string | null;
   dueAt: string;
   reminderMinutes: number;
   note?: string | null;
