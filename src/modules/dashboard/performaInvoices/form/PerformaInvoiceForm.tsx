@@ -26,6 +26,11 @@ import {
   type ProformaDetail,
   type ProformaDetailResponse,
 } from "../proforma.types";
+import {
+  FOLLOW_UP_RETURN_PARAM,
+  hrefWithFollowUpReturn,
+  readFollowUpReturn,
+} from "@/components/modals/FollowUpModal/followUpReturn";
 import { readProformaItemPricing } from "@/modules/dashboard/pricing/form/result/toPricingResultView";
 import PerformaInvoiceItemsTable, {
   type PerformaInvoiceItem,
@@ -364,10 +369,17 @@ const PerformaInvoiceForm = () => {
 
   const handleSubmit = async (values: PerformaInvoiceFormValues) => {
     if (isPending) return;
+    const returnHref =
+      searchParams.get(FOLLOW_UP_RETURN_PARAM) === "1"
+        ? readFollowUpReturn()?.href
+        : null;
     try {
       await saveProforma(values);
-      // Both create and edit return to the proforma list after a successful save
-      router.push(AllTab.performaInvoices.link);
+      router.push(
+        returnHref
+          ? hrefWithFollowUpReturn(returnHref)
+          : AllTab.performaInvoices.link,
+      );
     } catch {
       /* toast from useApiMutation */
     }
@@ -384,13 +396,21 @@ const PerformaInvoiceForm = () => {
     try {
       const savedId = await saveProforma(values);
       if (!savedId) return;
-      const pricingHref = `/dashboard/pricing?source=performa&id=${encodeURIComponent(savedId)}`;
+      const keepReturn = searchParams.get(FOLLOW_UP_RETURN_PARAM) === "1";
+      const pricingParams = new URLSearchParams({
+        source: "performa",
+        id: savedId,
+      });
+      if (keepReturn) pricingParams.set(FOLLOW_UP_RETURN_PARAM, "1");
+      const pricingHref = `/dashboard/pricing?${pricingParams}`;
       if (isEdit) {
         router.push(pricingHref);
         return;
       }
+      const formParams = new URLSearchParams({ id: savedId });
+      if (keepReturn) formParams.set(FOLLOW_UP_RETURN_PARAM, "1");
       router.replace(
-        `${AllTab.performaInvoicesForm.link}?id=${encodeURIComponent(savedId)}`,
+        `${AllTab.performaInvoicesForm.link}?${formParams}`,
       );
       setTimeout(() => router.push(pricingHref), 150);
     } catch {

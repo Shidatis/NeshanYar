@@ -7,7 +7,7 @@ import {
   type RecordActionResultBody,
 } from "@/modules/dashboard/opportunity/useSalesOpportunities";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 import { ResponsiveModal } from "st/components/Modal";
 import { SendApi } from "st/constants/api";
@@ -18,6 +18,11 @@ import ModalHeader from "../ModalHeader";
 import { FollowUpSteps } from "./FollowUpModalParts";
 import { SCREEN_STEPS, SCREEN_TITLES } from "./followUpModal.constants";
 import { useFollowUpProformas } from "./followUpProformas";
+import {
+  claimFollowUpReturn,
+  FOLLOW_UP_RETURN_PARAM,
+  saveFollowUpReturn,
+} from "./followUpReturn";
 import type {
   FollowUpCallbacks,
   FollowUpPayload,
@@ -64,23 +69,39 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   const { mutateAsync: changeOwner } = useChangeSalesOpOwner();
   const { showToast } = useToast();
 
-  const { isOpen, close } = useModalController<FollowUpPayload>({
+  const {
+    isOpen,
+    close,
+    setIsOpen: setModalOpen,
+  } = useModalController<FollowUpPayload>({
     ref,
     onOpen: (data) => {
       setTask(data ?? null);
       setCustomerPhone(data?.customerPhone);
       setOwner(data?.owner);
-      setHistory(["detail"]);
-      setProformaId(undefined);
+      setHistory(data?.resumeHistory?.length ? data.resumeHistory : ["detail"]);
+      setProformaId(data?.resumeProformaId);
       setSendChannel("sms");
     },
   });
+
+  useEffect(() => {
+    const state = claimFollowUpReturn(window.location.pathname);
+    if (!state) return;
+    setTask(state.payload);
+    setCustomerPhone(state.payload.customerPhone);
+    setOwner(state.payload.owner);
+    setHistory(state.history.length ? state.history : ["detail"]);
+    setProformaId(state.proformaId);
+    setSendChannel("sms");
+    setModalOpen(true);
+  }, [setModalOpen]);
 
   const { proformas } = useFollowUpProformas(
     isOpen ? task?.opportunityId : undefined,
   );
 
-  const setIsOpen = (open: boolean) => {
+  const handleOpenChange = (open: boolean) => {
     if (!open) close();
   };
 
@@ -126,6 +147,15 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   };
 
   const goToProformaForm = (params: URLSearchParams) => {
+    if (task) {
+      saveFollowUpReturn({
+        href: `${window.location.pathname}${window.location.search}`,
+        history,
+        payload: task,
+        proformaId: params.get("id") ?? proformaId,
+      });
+    }
+    params.set(FOLLOW_UP_RETURN_PARAM, "1");
     close();
     router.push(`${AllTab.performaInvoicesForm.link}?${params}`);
   };
@@ -344,7 +374,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   return (
     <ResponsiveModal
       isOpen={isOpen}
-      onOpenChange={setIsOpen}
+      onOpenChange={handleOpenChange}
       desktopModalClassName="w-[480px] max-w-[92vw]"
       modalName="follow-up"
     >
@@ -353,7 +383,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
           <ModalHeader
             title={title}
             description={description}
-            onOpenChange={setIsOpen}
+            onOpenChange={handleOpenChange}
           />
         )}
         {steps && <FollowUpSteps {...steps} />}

@@ -1,5 +1,6 @@
 "use client";
 
+import { FOLLOW_UP_RETURN_PARAM } from "@/components/modals/FollowUpModal/followUpReturn";
 import PricingResultModal from "@/modules/dashboard/pricing/form/result/PricingResultModal";
 import {
   canShowProductPricing,
@@ -132,7 +133,8 @@ const useRowFields = (index: number, includeEye = true) => {
   const row = useWatch({ control, name: `items.${index}` });
   const openPricing = useContext(OpenPricingContext);
   const router = useRouter();
-  const proformaId = useSearchParams().get("id") ?? "";
+  const searchParams = useSearchParams();
+  const proformaId = searchParams.get("id") ?? "";
   const pricingEditHref =
     proformaId && row?.itemId && row?.priceCalculationId
       ? `${AllTab.pricing.link}?${new URLSearchParams({
@@ -140,6 +142,9 @@ const useRowFields = (index: number, includeEye = true) => {
           id: proformaId,
           ItemId: row.itemId,
           priceCalculationId: row.priceCalculationId,
+          ...(searchParams.get(FOLLOW_UP_RETURN_PARAM) === "1"
+            ? { [FOLLOW_UP_RETURN_PARAM]: "1" }
+            : {}),
         }).toString()}`
       : "";
   const savedRow = row?.itemId

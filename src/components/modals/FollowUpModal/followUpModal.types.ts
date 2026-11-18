@@ -13,6 +13,9 @@ export type FollowUpPayload = {
   customerPhone?: string;
   stage?: SalesOpStage;
   owner?: ComboOption;
+  /** Restores the modal after leaving for the proforma form. */
+  resumeHistory?: FollowUpScreen[];
+  resumeProformaId?: string;
 };
 
 export type FollowUpScreen =
