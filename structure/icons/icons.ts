@@ -49,6 +49,7 @@ export { default as IconHamburgerMenu } from './src/HamburgerMenu';
 export { default as IconHand } from './src/Hand';
 export { default as IconHandShake } from './src/HandShake';
 export { default as IconHeart } from './src/Heart';
+export { default as IconHelpIcon } from './src/HelpIcon';
 export { default as IconHome } from './src/Home';
 export { default as IconIcClose } from './src/IcClose';
 export { default as IconImport } from './src/Import';

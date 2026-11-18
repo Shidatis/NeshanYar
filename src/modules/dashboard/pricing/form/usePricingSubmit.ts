@@ -5,6 +5,7 @@ import { GetApi, SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
 import { useToast } from "st/hooks/useToast";
 
+import { FOLLOW_UP_RETURN_PARAM } from "@/components/modals/FollowUpModal/followUpReturn";
 import { buildPricingPayload } from "./Pricing.payload";
 import type { PricingConfigData, PricingFormValues } from "./PricingForm.types";
 import {
@@ -24,8 +25,17 @@ function getRedirectRoute(source: PricingSource, id: string): string {
       return `/dashboard/projects/${id}`; // adjust to your actual route
     case "opportunity":
       return `/dashboard/opportunity/${id}?tab=proformas`;
-    case "performa":
-      return `/dashboard/performa-invoices/form?id=${id}`;
+    case "performa": {
+      const params = new URLSearchParams({ id });
+      if (
+        new URLSearchParams(window.location.search).get(
+          FOLLOW_UP_RETURN_PARAM,
+        ) === "1"
+      ) {
+        params.set(FOLLOW_UP_RETURN_PARAM, "1");
+      }
+      return `/dashboard/performa-invoices/form?${params}`;
+    }
     default: {
       const _exhaustive: never = source;
       throw new Error(`Unhandled redirect source: ${_exhaustive}`);

@@ -1,3 +1,4 @@
+"use client";
 import { cn } from "st/utils/utils";
 import TextInput, { ITextInputProps } from "st/components/Form/TextInput";
 // import { IconIcMagnifer } from "icons";
@@ -11,7 +12,7 @@ interface ISearchBarProps extends Omit<ITextInputProps, "onChange" | "value"> {
   onSearchChange?: (search?: string) => void;
   searchPlaceHolder?: string;
   className?: string;
-  clear?:boolean;
+  clear?: boolean;
 }
 
 const SearchBar: React.FC<ISearchBarProps> = ({
@@ -47,7 +48,14 @@ const SearchBar: React.FC<ISearchBarProps> = ({
       placeholder={searchPlaceHolder}
       className={cn("min-w-[180px] flex-1", className)}
       Right={<IconMagnifer className="text-font-neutral me-4x" />}
-      Left={(clear && innerSearch) ? <IconClose className="text-font-error cursor-pointer" onClick={() => handleChange(undefined)} /> : undefined}
+      Left={
+        clear && innerSearch ? (
+          <IconClose
+            className="text-font-error cursor-pointer"
+            onClick={() => handleChange(undefined)}
+          />
+        ) : undefined
+      }
       hasSub={false}
       size="sm"
       {...rest}
