@@ -1,4 +1,5 @@
 import { BlogService } from "@/SSRFetchs/blog.service";
+import { blogArticleHref } from "@/modules/public/blog/blogLinks";
 import BlogDetail from "@/modules/public/blog/detail/BlogDetail";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -22,7 +23,7 @@ export const generateMetadata = async ({
     title: article.seoTitle || article.title,
     description: article.metaDescription || article.shortDescription,
     keywords: article.tags,
-    alternates: { canonical: `/blog/articles/${article.slug}` },
+    alternates: { canonical: blogArticleHref(article.slug) },
     openGraph: {
       type: "article",
       title: article.seoTitle || article.title,

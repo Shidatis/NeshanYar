@@ -1,10 +1,17 @@
 import SectionTitle from "@/components/SectionTitle";
+import { BLOGS_PER_PAGE, BlogService } from "@/SSRFetchs/blog.service";
 import AllBlogs from "@/modules/public/blog/AllBlogs";
 import BlogFilter from "@/modules/public/blog/BlogFilter";
 import BlogHero from "@/modules/public/blog/BlogHero";
 import BlogTags from "@/modules/public/blog/BlogTags";
 import FeaturedBlog from "@/modules/public/blog/FeaturedBlog";
 import { publicMetadata } from "@/constants/publicSeo";
+import {
+  blogListHref,
+  getBlogListQuery,
+  type BlogListSearchParams,
+} from "@/modules/public/blog/blogLinks";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import {
   AllBlogsSkeleton,
@@ -13,31 +20,34 @@ import {
 } from "@/modules/public/blog/BlogLoading";
 
 type BlogPageProps = {
-  searchParams: Promise<{
-    page?: string;
-    search?: string;
-    categorySlug?: string;
-    sort?: string;
-  }>;
+  searchParams: Promise<BlogListSearchParams>;
 };
 
-export const metadata = publicMetadata({
-  title: "مقالات",
-  description:
-    "مقالات و راهنماهای کاربردی تابلویار درباره مدیریت مشتری، پیگیری فروش و ساماندهی پروژه‌های تابلوسازی.",
-  path: "/blog",
-});
+export async function generateMetadata({ searchParams }: BlogPageProps) {
+  const query = getBlogListQuery(await searchParams);
+  const isFiltered = query.search || query.categorySlug || query.sort === "oldest";
+
+  return {
+    ...publicMetadata({
+      title: query.page === 1 ? "مقالات" : `مقالات، صفحهٔ ${query.page}`,
+      description:
+        "مقالات و راهنماهای کاربردی تابلویار درباره مدیریت مشتری، پیگیری فروش و ساماندهی پروژه‌های تابلوسازی.",
+      path: blogListHref(query),
+    }),
+    ...(isFiltered && { robots: { index: false, follow: true } }),
+  };
+}
 
 const BlogPage = async ({ searchParams }: BlogPageProps) => {
-  const {
-    page: pageParam,
-    search,
-    categorySlug,
-    sort: sortParam,
-  } = await searchParams;
-  const parsedPage = Number(pageParam);
-  const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
-  const sort = sortParam === "oldest" ? "oldest" : "newest";
+  const query = getBlogListQuery(await searchParams);
+  const listing = BlogService.GetAll(query);
+
+  if (query.page > 1) {
+    const result = await listing;
+    if (result && query.page > Math.ceil(result.data.total / BLOGS_PER_PAGE)) {
+      notFound();
+    }
+  }
 
   return (
     <main className="w-full">
@@ -57,17 +67,11 @@ const BlogPage = async ({ searchParams }: BlogPageProps) => {
         <Suspense fallback={<FeaturedBlogsSkeleton />}>
           <FeaturedBlog />
         </Suspense>
-        <Suspense
-          key={`${page}-${search}-${categorySlug}-${sort}`}
-          fallback={<AllBlogsSkeleton />}
-        >
-          <AllBlogs
-            page={page}
-            search={search?.trim() || undefined}
-            categorySlug={categorySlug || undefined}
-            sort={sort}
-          />
-        </Suspense>
+        <div id="all-blogs" className="scroll-mt-24">
+          <Suspense key={blogListHref(query)} fallback={<AllBlogsSkeleton />}>
+            <AllBlogs query={query} listing={listing} />
+          </Suspense>
+        </div>
       </div>
     </main>
   );
