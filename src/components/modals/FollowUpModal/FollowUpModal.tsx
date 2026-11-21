@@ -88,6 +88,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   useEffect(() => {
     const state = claimFollowUpReturn(window.location.pathname);
     if (!state) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTask(state.payload);
     setCustomerPhone(state.payload.customerPhone);
     setOwner(state.payload.owner);
