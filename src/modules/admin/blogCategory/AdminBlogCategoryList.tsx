@@ -29,7 +29,12 @@ const AdminBlogCategoryList = () => {
     );
 
   const mobileCard: MobileCardConfig<any> = {
-    badge: (row) => <Badge>فعال</Badge>,
+    badge: (row) =>
+      row?.isActive ? (
+        <Badge color="success">فعال</Badge>
+      ) : (
+        <Badge color="neutral">غیرفعال</Badge>
+      ),
     title: {
       field: "title",
     },
@@ -41,10 +46,11 @@ const AdminBlogCategoryList = () => {
       {
         field: "articleCount",
         label: "مقالات",
-        hasDateFormatter: true,
       },
       {
         label: "تاریخ انتشار",
+        field: "createdAt",
+        hasDateFormatter: true,
       },
       {
         type: "divider",
@@ -83,19 +89,19 @@ const AdminBlogCategoryList = () => {
       title: "مقالات",
     },
     {
-      // field:"createdAt"
-      field: "",
+      field: "createdAt",
       title: "تاریخ انتشار",
       hasDateFormatter: true,
     },
     {
       field: "isActive",
       title: "وضعیت",
-      render: ({ value }) => (
-        <Badge color={value ? "primary" : "error"}>
-          {value ? "فعال" : "غیرفعال"}
-        </Badge>
-      ),
+      render: ({ value }) =>
+        value ? (
+          <Badge color="success">فعال</Badge>
+        ) : (
+          <Badge color="neutral">غیرفعال</Badge>
+        ),
     },
     {
       field: "ac",

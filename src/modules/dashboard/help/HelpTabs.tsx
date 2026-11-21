@@ -1,5 +1,7 @@
 "use client";
 
+import HelpVideoPlayerModal from "@/components/modals/HelpVideoPlayerModal";
+import { StepTransition } from "@/modules/auth/StepTransition";
 import Image from "next/image";
 import React, { useMemo, useState } from "react";
 import type { Key } from "react-aria-components";
@@ -8,124 +10,30 @@ import "keen-slider/keen-slider.min.css";
 import { IconPlay } from "icons";
 import { resizeObserverPlugin } from "st/components/Slider/resizeObserverPlugin";
 import RSegmentedTabs from "st/components/Tab/RSegmentedTabs";
+import { useModalRef } from "st/hooks/ModalRef";
 import { cn } from "st/utils/utils";
-import { StepTransition } from "@/modules/auth/StepTransition";
+import { HELP_TABS, HELP_TUTORIALS } from "./helpData";
+import type { HelpTutorial } from "./help.types";
 
-type HelpCategoryId =
-  | "all"
-  | "customers"
-  | "sales"
-  | "projects"
-  | "invoices"
-  | "followups"
-  | "workspace";
-
-type HelpTutorial = {
-  id: string;
-  title: string;
-  categoryId: Exclude<HelpCategoryId, "all">;
-  categoryLabel: string;
-  typeLabel: string;
-  duration: string;
-  imageSrc: string;
-  imageAlt: string;
-};
-
-const HELP_TABS: { id: HelpCategoryId; label: string }[] = [
-  { id: "all", label: "همه آموزش‌ها" },
-  { id: "customers", label: "مشتریان" },
-  { id: "sales", label: "فرصت‌های فروش" },
-  { id: "projects", label: "پروژه‌ها و سفارش‌ها" },
-  { id: "invoices", label: "فاکتورها و قیمت‌گذاری" },
-  { id: "followups", label: "پیگیری و کارهای امروز" },
-  { id: "workspace", label: "میزکار و تنظیمات" },
-];
-
-const HELP_TUTORIALS: HelpTutorial[] = [
-  {
-    id: "1",
-    title: "چگونه اولین مشتری را ثبت کنیم؟",
-    categoryId: "customers",
-    categoryLabel: "مشتریان",
-    typeLabel: "آموزش کوتاه",
-    duration: "۸:۱۲",
-    imageSrc: "/images/public/features/feature-step-1.webp",
-    imageAlt: "ثبت اولین مشتری",
-  },
-  {
-    id: "2",
-    title: "ساخت فرصت فروش در کمتر از ۱ دقیقه",
-    categoryId: "sales",
-    categoryLabel: "فرصت‌های فروش",
-    typeLabel: "آموزش کوتاه",
-    duration: "۵:۴۰",
-    imageSrc: "/images/public/home/sale-roadmap/sales-opp.webp",
-    imageAlt: "ساخت فرصت فروش",
-  },
-  {
-    id: "3",
-    title: "مسیر مشتری از فرصت فروش تا تبدیل به پروژه",
-    categoryId: "projects",
-    categoryLabel: "پروژه‌ها و سفارش‌ها",
-    typeLabel: "آموزش کوتاه",
-    duration: "۹:۱۸",
-    imageSrc: "/images/public/features/feature-step-3.webp",
-    imageAlt: "تبدیل فرصت فروش به پروژه",
-  },
-  {
-    id: "4",
-    title: "ساخت و ارسال پیش‌فاکتور برای مشتریان",
-    categoryId: "invoices",
-    categoryLabel: "فاکتورها و قیمت‌گذاری",
-    typeLabel: "آموزش کوتاه",
-    duration: "۷:۰۵",
-    imageSrc: "/images/public/home/sale-roadmap/project-performa.webp",
-    imageAlt: "ساخت پیش‌فاکتور",
-  },
-  {
-    id: "5",
-    title: "مدیریت اعضای میزکار و دسترسی‌ها",
-    categoryId: "workspace",
-    categoryLabel: "میزکار و تنظیمات",
-    typeLabel: "آموزش کوتاه",
-    duration: "۶:۲۲",
-    imageSrc: "/images/public/home/sale-roadmap/profile-info.webp",
-    imageAlt: "مدیریت اعضای میزکار",
-  },
-  {
-    id: "6",
-    title: "برنامه‌ریزی پیگیری‌های روزانه",
-    categoryId: "followups",
-    categoryLabel: "پیگیری و کارهای امروز",
-    typeLabel: "آموزش کوتاه",
-    duration: "۴:۵۵",
-    imageSrc: "/images/public/features/feature-step-2.webp",
-    imageAlt: "پیگیری‌های روزانه",
-  },
-  {
-    id: "7",
-    title: "ویرایش و تکمیل پروفایل مشتری",
-    categoryId: "customers",
-    categoryLabel: "مشتریان",
-    typeLabel: "آموزش کوتاه",
-    duration: "۳:۴۸",
-    imageSrc: "/images/public/features/feature-step-4.webp",
-    imageAlt: "ویرایش پروفایل مشتری",
-  },
-  {
-    id: "8",
-    title: "تنظیم وضعیت‌های فرصت فروش",
-    categoryId: "sales",
-    categoryLabel: "فرصت‌های فروش",
-    typeLabel: "آموزش کوتاه",
-    duration: "۵:۱۰",
-    imageSrc: "/images/public/features/feature-step-5.webp",
-    imageAlt: "وضعیت‌های فرصت فروش",
-  },
-];
-
-const TutorialCard = ({ tutorial }: { tutorial: HelpTutorial }) => (
-  <article className="gap-12x group flex h-full cursor-pointer flex-col">
+const TutorialCard = ({
+  tutorial,
+  onSelect,
+}: {
+  tutorial: HelpTutorial;
+  onSelect: (tutorial: HelpTutorial) => void;
+}) => (
+  <article
+    role="button"
+    tabIndex={0}
+    onClick={() => onSelect(tutorial)}
+    onKeyDown={(event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        onSelect(tutorial);
+      }
+    }}
+    className="gap-12x group flex h-full cursor-pointer flex-col"
+  >
     <div className="rounded-12r relative aspect-204/250 w-full overflow-hidden">
       <Image
         src={tutorial.imageSrc}
@@ -167,7 +75,13 @@ const syncSliderState = (
   setDotCount(slider.track.details.maxIdx + 1);
 };
 
-const TutorialsSlider = ({ items }: { items: HelpTutorial[] }) => {
+const TutorialsSlider = ({
+  items,
+  onSelect,
+}: {
+  items: HelpTutorial[];
+  onSelect: (tutorial: HelpTutorial) => void;
+}) => {
   const [currentPage, setCurrentPage] = useState(0);
   const [dotCount, setDotCount] = useState(1);
   const [sliderRef, instanceRef] = useKeenSlider<HTMLDivElement>(
@@ -206,7 +120,7 @@ const TutorialsSlider = ({ items }: { items: HelpTutorial[] }) => {
       <div ref={sliderRef} dir="rtl" className="keen-slider w-full">
         {items.map((tutorial) => (
           <div key={tutorial.id} className="keen-slider__slide min-w-0">
-            <TutorialCard tutorial={tutorial} />
+            <TutorialCard tutorial={tutorial} onSelect={onSelect} />
           </div>
         ))}
       </div>
@@ -236,11 +150,19 @@ const TutorialsSlider = ({ items }: { items: HelpTutorial[] }) => {
 
 const HelpTabs = () => {
   const [tab, setTab] = useState<Key>("all");
+  const playerRef = useModalRef();
 
   const tutorials = useMemo(() => {
     if (tab === "all") return HELP_TUTORIALS;
     return HELP_TUTORIALS.filter((item) => item.categoryId === tab);
   }, [tab]);
+
+  const openTutorial = (tutorial: HelpTutorial) => {
+    playerRef.current.open({
+      tutorialId: tutorial.id,
+      playlist: tutorials,
+    });
+  };
 
   return (
     <div className="gap-24x flex w-full min-w-0 flex-col">
@@ -256,8 +178,13 @@ const HelpTabs = () => {
         tabClassName="body-base text-font-default px-16x py-8x flex-none 2xl:flex-1 rounded-8r! border-0 whitespace-nowrap hover:bg-transparent hover:text-font-brand data-[selected=true]:text-font-inverse data-[selected=true]:shadow-none data-[selected=true]:hover:text-font-inverse"
       />
       <StepTransition stepKey={tab}>
-        <TutorialsSlider key={String(tab)} items={tutorials} />
+        <TutorialsSlider
+          key={String(tab)}
+          items={tutorials}
+          onSelect={openTutorial}
+        />
       </StepTransition>
+      <HelpVideoPlayerModal ref={playerRef} />
     </div>
   );
 };
