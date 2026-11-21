@@ -1,31 +1,26 @@
 import FrequentlyAskedQuestions from "@/modules/dashboard/help/FrequentlyAskedQuestions";
 import HelpTabs from "@/modules/dashboard/help/HelpTabs";
-import { IconHelpIcon, IconInfoCircle } from "icons";
+import { IconInfoCircle } from "icons";
 import Link from "next/link";
 import React from "react";
 import Button from "st/components/Button";
-import { SearchBar } from "st/components/Table";
 import { AllTab } from "st/constants/tabular";
 
 const page = () => {
   return (
     <>
       <div className="gap-16x p-16x flex flex-col">
-        <div className="bg-surface-brandSubtle rounded-10r p-16x gap-16x flex justify-between">
-          <div className="gap-28x flex flex-col">
-            <div className="gap-8x flex flex-col">
-              <div className="gap-8x flex items-center">
-                <IconInfoCircle className="text-font-neutral" />
-                <h2 className="heading-b5">چطور می‌تونیم کمکت کنیم؟</h2>
-              </div>
-              <p className="body-base">
-                آموزش‌های کاربردی نشانیار رو اینجا پیدا کن؛ از ثبت اولین مشتری
-                تا مدیریت فرصت‌های فروش، پروژه‌ها و گزارش‌ها.
-              </p>
+        <div className="bg-surface-default rounded-10r p-16x gap-16x flex justify-between">
+          <div className="gap-8x flex flex-col">
+            <div className="gap-8x flex items-center">
+              <IconInfoCircle className="text-font-neutral" />
+              <h2 className="heading-b5">چطور می‌تونیم کمکت کنیم؟</h2>
             </div>
-            {/* <SearchBar /> */}
+            <p className="body-base">
+              آموزش‌های کاربردی نشانیار رو اینجا پیدا کن؛ از ثبت اولین مشتری تا
+              مدیریت فرصت‌های فروش، پروژه‌ها و گزارش‌ها.
+            </p>
           </div>
-          <IconHelpIcon width={69} height={132} className="h-full" />
         </div>
 
         <div className="py-16x gap-16x flex flex-col">

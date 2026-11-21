@@ -11,6 +11,7 @@ const AdminCategoryBlogPage = () => {
       url={GetApi.adminBlogCategories.url}
       queryKey={GetApi.adminBlogCategories.key}
       defaultFilters={{ isActive: true }}
+      hasPagination={false}
     >
       <div className="gap-16x flex flex-col">
         <div className="flex justify-between">
