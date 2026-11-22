@@ -2,15 +2,14 @@
 
 import Badge from "st/components/Badge";
 import Button from "st/components/Button";
-import { formatCompactPrice } from "st/utils/unitDisplay";
 import { toPersianDateFull } from "st/utils/utils";
 
 interface ProjectsCardProps {
   title: string;
   customer: string;
   phone?: string;
-  price: number;
   sellerName: string;
+  lastFollowUpAt?: string;
   status?: string;
   nextStep: string;
   onChangeStatus?: () => void;
@@ -24,7 +23,7 @@ const ProjectsCard = ({
   title,
   customer,
   phone,
-  price,
+  lastFollowUpAt,
   sellerName,
   status,
   nextStep,
@@ -42,10 +41,11 @@ const ProjectsCard = ({
       <div className="gap-12x border-border-subtle pb-12x flex flex-col border-b">
         <div className="gap-8x flex items-center justify-between">
           <h6 className="heading-b6 text-font-default">{title}</h6>
-          <h6 className="body-base text-font-neutral whitespace-pre-wrap">
-            {/* TODO: Add Real Date */}
-            آخرین نتیجه پیگیری: {toPersianDateFull("2026")}
-          </h6>
+          {lastFollowUpAt && (
+            <h6 className="body-base text-font-neutral whitespace-pre-wrap">
+              آخرین نتیجه پیگیری: {toPersianDateFull(lastFollowUpAt)}
+            </h6>
+          )}
         </div>
         <div className="gap-8x flex items-center justify-between">
           <p className="body-base text-font-neutral">{customer}</p>

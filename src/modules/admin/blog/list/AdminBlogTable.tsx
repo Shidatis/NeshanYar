@@ -100,32 +100,40 @@ const AdminBlogTable = () => {
     {
       title: "عنوان مقاله",
       field: "title",
+      hasTruncate: true,
+      minWidth: 100,
     },
     {
       title: "دسته‌بندی",
       field: "category.title",
+      maxWidth: 130,
     },
     {
       title: "نویسنده",
       field: "author.fullName",
+      maxWidth: 130,
     },
     {
       title: "وضعیت",
       field: "status",
       render: ({ value }) => BlogStatus[value],
+      maxWidth: 120,
     },
     {
       title: "تاریخ",
       field: "publishedAt",
       hasDateFormatter: true,
+      maxWidth: 110,
     },
     {
       title: "بازدید",
       field: "viewsCount",
+      maxWidth: 100,
     },
     {
       title: "عملیات",
       field: "ac",
+      maxWidth: 70,
       render: ({ rowData }) => (
         <TableMenuAction
           items={[

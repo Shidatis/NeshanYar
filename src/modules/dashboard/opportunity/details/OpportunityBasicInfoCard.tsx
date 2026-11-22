@@ -13,6 +13,7 @@ import {
   IconPen,
   IconPhone,
   IconUser,
+  IconUserPlus,
 } from "icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -180,9 +181,8 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
             validate={validators.required}
             emptyAction={{
               title: "مشتری پیدا نشد!",
-              description: "برای افزودن مشتری، روی دکمه زیر کلیک کنید.",
-              actionLabel: "افزودن مشتری",
-              icon: <IconUser />,
+              description: "برای افزودن مشتری، روی دکمه + کلیک کنید.",
+              icon: <IconUserPlus width={16} height={16} />,
               onAction: () => addCustomerRef.current.open(),
             }}
             onChange={(value) => {

@@ -14,10 +14,9 @@ const controlClass =
 const BlogPagination = ({ query, totalItems }: BlogPaginationProps) => {
   const { page } = query;
   const totalPages = Math.ceil(totalItems / BLOGS_PER_PAGE);
-  const itemsOnPage = Math.min(
-    BLOGS_PER_PAGE,
-    totalItems - (page - 1) * BLOGS_PER_PAGE,
-  );
+  const startItem = (page - 1) * BLOGS_PER_PAGE + 1;
+  const endItem = Math.min(page * BLOGS_PER_PAGE, totalItems);
+  const itemRange = startItem <= endItem ? `${startItem} تا ${endItem}` : "0";
   const pageHref = (target: number) =>
     `${blogListHref({ ...query, page: target })}#all-blogs`;
 
@@ -27,7 +26,7 @@ const BlogPagination = ({ query, totalItems }: BlogPaginationProps) => {
       className="mt-16x px-16x py-12x flex w-full items-center justify-center gap-16x sm:justify-between"
     >
       <p className="body-base text-font-default hidden sm:block">
-        نمایش مقاله: {itemsOnPage} از {totalItems}
+        نمایش مقاله: {itemRange} از {totalItems}
       </p>
       <div className="gap-8x flex items-center">
         {page > 1 ? (

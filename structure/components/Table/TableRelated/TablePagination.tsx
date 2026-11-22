@@ -91,7 +91,7 @@ const TablePagination = ({
 
   const startItem = (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalItems);
-  const itemsOnCurrentPage = Math.max(0, endItem - startItem + 1);
+  const itemRange = startItem <= endItem ? `${startItem} تا ${endItem}` : "0";
   const label = title ? `نمایش ${title}` : "نمایش";
 
   const bar = isMobile ? (
@@ -144,7 +144,7 @@ const TablePagination = ({
       )}
     >
       <p className="body-base text-font-default">
-        {label}: {String(itemsOnCurrentPage)} از {String(totalItems)}
+        {label}: {itemRange} از {totalItems}
       </p>
       <div className="gap-8x flex items-center">
         <Button

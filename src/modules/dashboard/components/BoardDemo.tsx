@@ -63,6 +63,7 @@ export type OpportunityBoardItem = BoardItemBase & {
   sellerName: string;
   status: string;
   nextStep: string;
+  lastFollowUpAt: string;
 };
 
 export type BoardDemoColumn = { id: string; title: string };
@@ -521,7 +522,7 @@ const BoardDemoView = ({
                   title={item.title}
                   customer={item.customer}
                   phone={item.phone}
-                  price={item.price}
+                  lastFollowUpAt={item.lastFollowUpAt}
                   sellerName={item.sellerName}
                   status={item.status}
                   nextStep={item.nextStep}
@@ -534,7 +535,10 @@ const BoardDemoView = ({
                   }
                   onLostOpportunity={() => openLostConfirm(item)}
                   onFollowUp={() => openFollowUp(item)}
-                  isFollowUpPending={isCreatingFollowUp && followUpOpportunityId === String(item.id)}
+                  isFollowUpPending={
+                    isCreatingFollowUp &&
+                    followUpOpportunityId === String(item.id)
+                  }
                   onManage={() => openOpportunityDetail(item.id)}
                 />
               )}

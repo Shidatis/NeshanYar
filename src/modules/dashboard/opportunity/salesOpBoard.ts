@@ -15,6 +15,7 @@ export function toBoardItem(item: SalesOpListItem): OpportunityBoardItem {
     sellerName: item.ownerName ?? "—",
     status: "",
     nextStep: item.nextAction?.trim() || "—",
+    lastFollowUpAt: item?.lastFollowUpAt,
   };
 }
 
