@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
-    "@next/third-parties": "^16.4.6",
     "@react-aria/overlays": "^3.32.0",
     "@react-aria/utils": "^3.34.0",
     "@tanstack/eslint-plugin-query": "^5.99.1",
