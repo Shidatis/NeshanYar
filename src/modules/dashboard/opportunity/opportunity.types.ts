@@ -40,6 +40,7 @@ export type SalesOpListItem = {
   nextAction: string | null;
   stage: SalesOpStage | string;
   createdAt: string;
+  lastFollowUpAt: string;
 };
 
 export type SalesOpColumn = {
@@ -219,8 +220,7 @@ export type SalesOpAction = {
 };
 
 export type SalesOpActionsResponse =
-  | SalesOpAction[]
-  | { data?: SalesOpAction[] | { items?: SalesOpAction[] } };
+  SalesOpAction[] | { data?: SalesOpAction[] | { items?: SalesOpAction[] } };
 
 export const unwrapSalesOpActions = (
   response?: SalesOpActionsResponse,
@@ -263,8 +263,7 @@ export type SalesOpActionRelatedOptionsResponse =
   | SalesOpActionRelatedOption[]
   | {
       data?:
-        | SalesOpActionRelatedOption[]
-        | { items?: SalesOpActionRelatedOption[] };
+        SalesOpActionRelatedOption[] | { items?: SalesOpActionRelatedOption[] };
     };
 
 export const unwrapSalesOpActionRelatedOptions = (
@@ -315,7 +314,7 @@ export const unwrapSalesOpDesignsByCustomer = (
   response?: SalesOpDesignsByCustomerResponse,
 ): SalesOpDesign[] => {
   if (!response?.data?.items) return [];
-  
+
   const allDesigns: SalesOpDesign[] = [];
   response.data.items.forEach((customerItem) => {
     customerItem.opportunities.forEach((opportunity) => {
@@ -327,6 +326,6 @@ export const unwrapSalesOpDesignsByCustomer = (
       );
     });
   });
-  
+
   return allDesigns;
 };

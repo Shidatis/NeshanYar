@@ -9,7 +9,7 @@ const items = [
   },
   {
     title: "مدیریت پروژه",
-    description: "اقدامات و وضعیت اجرا",
+    description: "پیگیری‌ها و وضعیت اجرا",
   },
   {
     title: "وفادارسازی",

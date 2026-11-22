@@ -5,7 +5,7 @@ import {
   unwrapSalesOpList,
   type SalesOpListResponse,
 } from "@/modules/dashboard/opportunity/opportunity.types";
-import { IconAdd, IconUser } from "icons";
+import { IconAdd, IconUser, IconUserPlus } from "icons";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useForm, useWatch } from "react-hook-form";
@@ -467,9 +467,8 @@ const PerformaInvoiceForm = () => {
             canSearch
             emptyAction={{
               title: "مشتری پیدا نشد!",
-              description: "برای افزودن مشتری، روی دکمه زیر کلیک کنید.",
-              actionLabel: "افزودن مشتری",
-              icon: <IconUser />,
+              description: "برای افزودن مشتری، روی دکمه + کلیک کنید.",
+              icon: <IconUserPlus width={16} height={16} />,
               onAction: () => addCustomerRef.current.open(),
             }}
             onChange={() => methods.setValue("saleOp", null)}
@@ -503,8 +502,7 @@ const PerformaInvoiceForm = () => {
             canSearch
             emptyAction={{
               title: "فرصت فروشی پیدا نشد!",
-              description: "برای افزودن فرصت فروش، روی دکمه زیر کلیک کنید.",
-              actionLabel: "افزودن فرصت فروش",
+              description: "برای افزودن فرصت فروش، روی دکمه + کلیک کنید.",
               icon: <IconAdd />,
               onAction: () => addSaleOpRef.current.open(),
             }}

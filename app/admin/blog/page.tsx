@@ -18,7 +18,7 @@ const AdminBlogPage = () => {
           </Button>
         </Link>
       </div>
-      <div className="gap-16x p-16x grid ">
+      <div className="gap-16x p-16x grid md:p-0 ">
         <div className="gap-16x flex flex-col flex-wrap justify-between sm:flex-row sm:items-center">
           <div className="gap-8x flex flex-col">
             <div className="gap-8x flex items-center">

@@ -21,7 +21,7 @@ const DESKTOP_SIZE_CLASS: Record<DashboardChildLayerSize, string> = {
   lg: "w-[960px] max-w-[94vw]",
 };
 
-// دسکتاپ: همه لایه‌ها در یک Modal | موبایل: صفحه‌ها در اسلات، اقدام‌ها در DownSheet/Modal
+// دسکتاپ: همه لایه‌ها در یک Modal | موبایل: صفحه‌ها در اسلات، پیگیری‌ها در DownSheet/Modal
 const DashboardChildLayerHost = ({ slotEl }: DashboardChildLayerHostProps) => {
   const pathname = usePathname();
   const isMobile = useIsChildLayerMobile();
@@ -86,7 +86,7 @@ const DashboardChildLayerHost = ({ slotEl }: DashboardChildLayerHostProps) => {
                 isOpen
                 onOpenChange={onOpenChange}
                 isDismissable
-                modalName={entry.title ?? "اقدام"}
+                modalName={entry.title ?? "پیگیری"}
                 modalClassName="p-24x w-[580px] max-w-[90vw]"
               >
                 {renderEntry(entry)}
@@ -99,7 +99,7 @@ const DashboardChildLayerHost = ({ slotEl }: DashboardChildLayerHostProps) => {
               key={entry.id}
               isOpen
               onOpenChange={onOpenChange}
-              modalName={entry.title ?? "اقدام"}
+              modalName={entry.title ?? "پیگیری"}
             >
               {renderEntry(entry)}
             </DownSheet>

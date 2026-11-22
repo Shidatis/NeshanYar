@@ -2,7 +2,7 @@ import ActionDetail from "@/modules/dashboard/opportunity/details/followUps/acti
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "جزئیات اقدام",
+  title: "جزئیات پیگیری",
 };
 
 const page = () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { IconClose, IconUser } from "icons";
+import { IconClose, IconUserPlus } from "icons";
 import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import Button from "st/components/Button";
@@ -154,9 +154,8 @@ export function AddSaleChanceFormContent({
             hasClear={!isCustomerLocked}
             emptyAction={{
               title: "مشتری پیدا نشد!",
-              description: "برای افزودن مشتری، روی دکمه زیر کلیک کنید.",
-              actionLabel: "افزودن مشتری",
-              icon: <IconUser />,
+              description: "برای افزودن مشتری، روی دکمه + کلیک کنید.",
+              icon: <IconUserPlus width={16} height={16} />,
               onAction: () => addCustomerRef.current.open(),
             }}
           />
@@ -177,7 +176,6 @@ export function AddSaleChanceFormContent({
           number
           hasSeparator
           className="md:col-span-2"
-          validate={validators.required}
         />
         <RField
           name="chanceDescription"

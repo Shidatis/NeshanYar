@@ -275,7 +275,7 @@ const PerformaInvoiceDetail = () => {
 
   const statusCard = (
     <InfoCard
-      title="وضعیت و اقدام بعدی"
+      title="وضعیت و پیگیری بعدی"
       footer={
         <Button
           color="ghost"

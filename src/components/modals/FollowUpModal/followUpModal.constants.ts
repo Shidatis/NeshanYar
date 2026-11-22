@@ -6,7 +6,7 @@ const SEND_PROFORMA_TITLE = "ارسال نسخه نهایی پیش‌فاکتو�
 
 /** Header title of each screen; the detail screen uses the action title instead. */
 export const SCREEN_TITLES: Partial<Record<FollowUpScreen, string>> = {
-  result: "پیگیری انجام شد",
+  result: "ثبت نتیجه پیگیری",
   nextAction: NEXT_STEP_TITLE,
   reschedule: NEXT_STEP_TITLE,
   awaitCustomer: NEXT_STEP_TITLE,
@@ -21,7 +21,6 @@ export const SCREEN_TITLES: Partial<Record<FollowUpScreen, string>> = {
 export type FollowUpStepsState = { current: 1 | 2; nextLabel: string };
 
 const NEXT_FOLLOW_UP = "پیگیری بعدی";
-const NEXT_ACTION = "اقدام بعدی";
 
 /** Screens that show the two-step header. */
 export const SCREEN_STEPS: Partial<Record<FollowUpScreen, FollowUpStepsState>> =
@@ -29,9 +28,9 @@ export const SCREEN_STEPS: Partial<Record<FollowUpScreen, FollowUpStepsState>> =
     result: { current: 1, nextLabel: NEXT_FOLLOW_UP },
     nextAction: { current: 2, nextLabel: NEXT_FOLLOW_UP },
     awaitCustomer: { current: 2, nextLabel: NEXT_FOLLOW_UP },
-    reschedule: { current: 2, nextLabel: NEXT_ACTION },
-    convert: { current: 2, nextLabel: NEXT_ACTION },
-    closeOpportunity: { current: 2, nextLabel: NEXT_ACTION },
+    reschedule: { current: 2, nextLabel: NEXT_FOLLOW_UP },
+    convert: { current: 2, nextLabel: NEXT_FOLLOW_UP },
+    closeOpportunity: { current: 2, nextLabel: NEXT_FOLLOW_UP },
   };
 
 export const STAGE_LABELS: Record<SalesOpStage, string> = {

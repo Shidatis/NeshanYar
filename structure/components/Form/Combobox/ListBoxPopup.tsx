@@ -11,7 +11,6 @@ import { useListBox } from "react-aria";
 import { ComboEmptyAction, ComboOption } from "./Combobox";
 import Option from "./Option";
 import Spinner from "st/components/Spinner";
-import Button from "st/components/Button";
 import { cn } from "st/utils/utils";
 import { LoadMoreTrigger } from "st/components/Table";
 
@@ -32,10 +31,8 @@ export default function ListBoxPopup({
   needFetchMore,
   portal,
   emptyAction,
-  onEmptyAction,
 }: {
   emptyAction?: ComboEmptyAction;
-  onEmptyAction?: VoidFunction;
   [key: string]: any;
 }) {
   const ref = useRef(null);
@@ -232,7 +229,7 @@ export default function ListBoxPopup({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="جستجو..."
-              className="outline-none"
+              className="w-full outline-none"
               onKeyDown={(e) => {
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
@@ -318,15 +315,6 @@ export default function ListBoxPopup({
                 </p>
               )}
             </div>
-            <Button
-              className="w-full"
-              iconLeft={emptyAction.icon}
-              onPress={onEmptyAction}
-            >
-              {typeof emptyAction.actionLabel === "function"
-                ? emptyAction.actionLabel(search)
-                : emptyAction.actionLabel}
-            </Button>
           </div>
         )}
       </div>

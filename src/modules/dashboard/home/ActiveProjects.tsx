@@ -180,7 +180,7 @@ const ProjectRow = ({ item }: { item: IProjectItem }) => (
         trackClassName="bg-surface-default md:bg-surface-defaultWhite"
       />
       <p className="body-base text-font-neutral text-start">
-        اقدام بعدی:{" "}
+        پیگیری بعدی:{" "}
         <span className="text-font-default">{item.nextAction}</span>
       </p>
     </div>

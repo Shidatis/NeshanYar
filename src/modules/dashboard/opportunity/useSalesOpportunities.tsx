@@ -237,7 +237,7 @@ export function useCreateSalesOpAction(
     invalidateQueries: id
       ? [GetApi.salesOpActions.key(id), GetApi.dashboard.key]
       : [],
-    successMessage: "اقدام با موفقیت ثبت شد",
+    successMessage: "پیگیری با موفقیت ثبت شد",
     onSuccess: () => {
       invalidateCustomerActions();
       options?.onSuccess?.();
@@ -289,7 +289,7 @@ export function useDeleteSalesOpAction(
     invalidateQueries: id
       ? [GetApi.salesOpActions.key(id), GetApi.dashboard.key]
       : [],
-    successMessage: "اقدام حذف شد",
+    successMessage: "پیگیری حذف شد",
     onSuccess: () => {
       invalidateCustomerActions();
       options?.onSuccess?.();
