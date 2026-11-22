@@ -44,7 +44,7 @@ const ProjectsCard = ({
           <h6 className="heading-b6 text-font-default">{title}</h6>
           <h6 className="body-base text-font-neutral whitespace-pre-wrap">
             {/* TODO: Add Real Date */}
-            آخرین پیگیری: {toPersianDateFull("2026")}
+            آخرین نتیجه پیگیری: {toPersianDateFull("2026")}
           </h6>
         </div>
         <div className="gap-8x flex items-center justify-between">
@@ -69,7 +69,7 @@ const ProjectsCard = ({
       </div>
 
       <p className="body-base bg-surface-brandSubtle text-font-default rounded-8r p-8x">
-        اقدام بعدی: <span>{nextStep}</span>
+        پیگیری بعدی: <span>{nextStep}</span>
       </p>
 
       <div

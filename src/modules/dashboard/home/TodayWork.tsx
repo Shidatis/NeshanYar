@@ -54,7 +54,7 @@ const EMPTY_STATE_CONTENT = {
   empty: {
     title: "هنوز کاری برای امروز ندارید",
     description:
-      "با ثبت پیگیری یا تعیین اقدام بعدی برای مشتری‌ها و پروژه‌ها، کارهای مهم شما در اینجا نمایش داده می‌شوند.",
+      "با ثبت نتیجه پیگیری یا تعیین پیگیری بعدی برای مشتری‌ها و پروژه‌ها، کارهای مهم شما در اینجا نمایش داده می‌شوند.",
   },
 } as const;
 
@@ -130,7 +130,7 @@ const TaskCard = ({
           className="px-16x flex-1 shrink-0 xl:flex-none"
           onPress={() => onFollowUp(task)}
         >
-          پیگیری
+          ثبت نتیجه پیگیری
         </Button>
         <Button
           size="md"
@@ -252,7 +252,7 @@ const TodayWork = () => {
           isFirst ? openAddCustomer : () => router.push(AllTab.Opportunity.link)
         }
       >
-        {isFirst ? "ثبت مشتری" : "ثبت پیگیری"}
+        {isFirst ? "ثبت مشتری" : "ثبت نتیجه پیگیری"}
       </Button>
       {isFirst && (
         <Button

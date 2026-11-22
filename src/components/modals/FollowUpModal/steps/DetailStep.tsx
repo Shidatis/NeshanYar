@@ -35,7 +35,7 @@ type Props = {
   onSubmit: () => void;
 };
 
-/** جزئیات اقدام + انتخاب مسئول پرونده (اعضای میزکار) */
+/** جزئیات پیگیری + انتخاب مسئول پرونده (اعضای میزکار) */
 const DetailStep = ({
   dueAt,
   phone,
@@ -165,7 +165,7 @@ const DetailStep = ({
             کپی شماره تماس
           </Button>
         )}
-        <Button onPress={onSubmit}>ثبت پیگیری</Button>
+        <Button onPress={onSubmit}>ثبت نتیجه پیگیری</Button>
       </div>
     </div>
   );

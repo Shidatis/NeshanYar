@@ -78,7 +78,7 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
                 className=" shrink-0"
                 onPress={onFollowUp}
               >
-                پیگیری
+                نتیجه پیگیری
               </Button>
             )}
             <Button

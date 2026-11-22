@@ -20,13 +20,13 @@ const VALUES = [
     icon: <IconCalendarAdd width={32} height={32} />,
     title: "پیگیری به‌موقع",
     description:
-      "زمان و اقدام بعدی هر پیگیری را مشخص کنید تا فرصت‌ها به دلیل فراموشی یا بی‌نظمی رها نشوند.",
+      "بعد از ثبت نتیجه پیگیری، زمان پیگیری بعدی را مشخص کنید تا فرصت‌ها به دلیل فراموشی یا بی‌نظمی رها نشوند.",
   },
   {
     icon: <IconRouting width={32} height={32} color="" />,
     title: "شفافیت در مسیر فروش",
     description:
-      "ببینید هر فرصت در چه مرحله‌ای است، کدام پیشنهاد هنوز نتیجه نگرفته و کدام مورد به اقدام نیاز دارد.",
+      "ببینید هر فرصت در چه مرحله‌ای است، کدام پیشنهاد هنوز نتیجه نگرفته و کدام مورد به پیگیری نیاز دارد.",
   },
   {
     icon: <IconCase width={32} height={32} color="" />,
@@ -54,7 +54,7 @@ const TabloyarValue = () => {
       <div className="home-section-x gap-40x flex flex-col">
         <div className="gap-24x flex flex-col">
           <p className="heading-b6 text-font-brand">ارزش کاربردی تابلویار</p>
-          <SectionTitle>از اطلاعات پراکنده تا اقدام‌های روشن</SectionTitle>
+          <SectionTitle>از اطلاعات پراکنده تا پیگیری‌های روشن</SectionTitle>
           <p className="body-base">
             مدیریت بهتر فقط به معنای ثبت اطلاعات بیشتر نیست؛ مهم این است که
             بدانید هر مشتری کجای مسیر قرار دارد و قدم بعدی چیست.

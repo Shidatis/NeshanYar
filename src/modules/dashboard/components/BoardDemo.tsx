@@ -1,20 +1,16 @@
 "use client";
 
-import type { FollowUpPayload } from "@/components/modals/FollowUpModal/followUpModal.types";
-import { toFollowUpStage } from "@/components/modals/FollowUpModal/followUpModal.constants";
+import AddFollowUpModal, {
+  toCreateSalesOpActionBody,
+  type AddFollowUpForm,
+} from "@/components/modals/AddFollowUpModal/AddFollowUpModal";
+import { useUserStore } from "st/store/user";
 import LostOpportunities from "@/modules/dashboard/customers/details/components/LostOpportunities";
-import {
-  unwrapSalesOpActions,
-  unwrapSalesOpDetail,
-  type SalesOpAction,
-  type SalesOpActionsResponse,
-  type SalesOpColumn,
-  type SalesOpDetail,
-  type SalesOpDetailResponse,
-  type SalesOpStage,
+import type {
+  SalesOpColumn,
+  SalesOpStage,
 } from "@/modules/dashboard/opportunity/opportunity.types";
-import { useQueryClient, type QueryClient } from "@tanstack/react-query";
-import dynamic from "next/dynamic";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   useEffect,
   useImperativeHandle,
@@ -38,10 +34,9 @@ import Button from "st/components/Button";
 import { ConfirmationModal } from "st/components/Modal";
 import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
-import { useToast } from "st/hooks/useToast";
-import { api } from "st/lib/api";
 import {
   useChangeSalesOpStage,
+  useCreateSalesOpAction,
   useMarkLostSalesOp,
   useSalesOpportunities,
   type ChangeSalesOpStageBody,
@@ -55,89 +50,6 @@ import { GetApi, SendApi } from "st/constants/api";
 import Spinner from "st/components/Spinner";
 import ChangeStatusModal from "./ChangeStatusModal";
 import ProjectsCard from "./Projects";
-import SelectFollowUpActionModal from "./SelectFollowUpActionModal";
-
-const FollowUpModal = dynamic(
-  () => import("@/components/modals/FollowUpModal/FollowUpModal"),
-  { ssr: false },
-);
-
-const FOLLOW_UP_ACTIONS_PARAMS = { page: 1, limit: 50 };
-
-type FollowUpChoice = {
-  item: OpportunityBoardItem;
-  actions: SalesOpAction[];
-  detail?: SalesOpDetail;
-};
-
-const fetchFollowUpChoice = async (
-  item: OpportunityBoardItem,
-  queryClient: QueryClient,
-): Promise<FollowUpChoice | null> => {
-  const opportunityId = String(item.id);
-  const actionsUrl = GetApi.salesOpActions.url(opportunityId);
-  const detailUrl = GetApi.salesOpDetail.url(opportunityId);
-
-  const actionsResponse = await queryClient.fetchQuery({
-    queryKey: [
-      ...GetApi.salesOpActions.key(opportunityId),
-      actionsUrl,
-      FOLLOW_UP_ACTIONS_PARAMS,
-    ],
-    queryFn: ({ signal }) =>
-      api<SalesOpActionsResponse>(actionsUrl, {
-        method: "GET",
-        params: FOLLOW_UP_ACTIONS_PARAMS,
-        signal,
-      }),
-  });
-
-  const actions = unwrapSalesOpActions(actionsResponse);
-  if (!actions.length) return null;
-
-  let detail: SalesOpDetail | undefined;
-  try {
-    const detailResponse = await queryClient.fetchQuery({
-      queryKey: [
-        ...GetApi.salesOpDetail.key(opportunityId),
-        detailUrl,
-        undefined,
-      ],
-      queryFn: ({ signal }) =>
-        api<SalesOpDetailResponse>(detailUrl, { method: "GET", signal }),
-    });
-    detail = unwrapSalesOpDetail(detailResponse);
-  } catch {
-    detail = undefined;
-  }
-
-  return { item, actions, detail };
-};
-
-const toFollowUpPayload = (
-  choice: FollowUpChoice,
-  action: SalesOpAction,
-): FollowUpPayload => {
-  const { item, detail } = choice;
-  const customerName = detail?.customerName || item.customer;
-
-  return {
-    actionTitle: action.title,
-    actionId: action.id,
-    opportunityId: String(item.id),
-    opportunityTitle: detail?.title || item.title,
-    dueAt: action.dueAt,
-    customerId: detail?.customerId || undefined,
-    customerName:
-      customerName && customerName !== "—" ? customerName : undefined,
-    customerPhone: detail?.customerPhone || item.phone || undefined,
-    stage: toFollowUpStage(detail?.stage ?? String(item.columnId)),
-    owner: detail?.ownerUserId
-      ? { id: detail.ownerUserId, label: detail.ownerName }
-      : undefined,
-  };
-};
-
 export type BoardDemoHandle = {
   openLost: () => void;
   closeLost: () => void;
@@ -395,15 +307,15 @@ const BoardDemoView = ({
 }: BoardDemoProps) => {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { showToast } = useToast();
   const followUpRef = useModalRef();
-  const followUpRequestRef = useRef<string | null>(null);
-  const [followUpPendingId, setFollowUpPendingId] = useState<string | null>(
-    null,
-  );
-  const [followUpChoice, setFollowUpChoice] = useState<FollowUpChoice | null>(
-    null,
-  );
+  const [followUpOpportunityId, setFollowUpOpportunityId] = useState("");
+  const { mutate: createFollowUp, isPending: isCreatingFollowUp } =
+    useCreateSalesOpAction(followUpOpportunityId, {
+      onSuccess: () => {
+        followUpRef.current?.close();
+        void queryClient.invalidateQueries({ queryKey: GetApi.salesOp.key });
+      },
+    });
   const { mutateAsync: changeStageAsync } = useChangeSalesOpStage();
   const { mutateAsync: markLostAsync, isPending: isMarkingLost } =
     useMarkLostSalesOp();
@@ -514,51 +426,17 @@ const BoardDemoView = ({
   };
 
   const openFollowUp = (item: OpportunityBoardItem) => {
-    const opportunityId = String(item.id);
-    if (followUpRequestRef.current) return;
-    followUpRequestRef.current = opportunityId;
-    setFollowUpPendingId(opportunityId);
-    void fetchFollowUpChoice(item, queryClient)
-      .then((choice) => {
-        if (!choice) {
-          showToast({
-            type: "warning",
-            content: "برای این فرصت هنوز پیگیری‌ای ثبت نشده",
-            hasClose: true,
-            duration: 2000,
-          });
-          return;
-        }
-        setFollowUpChoice(choice);
-      })
-      .catch((error: unknown) => {
-        showToast({
-          type: "error",
-          content:
-            error instanceof Error
-              ? error.message
-              : "دریافت اطلاعات پیگیری انجام نشد",
-          hasClose: true,
-          duration: 2000,
-        });
-      })
-      .finally(() => {
-        followUpRequestRef.current = null;
-        setFollowUpPendingId(null);
-      });
+    if (isCreatingFollowUp) return;
+    setFollowUpOpportunityId(String(item.id));
+    followUpRef.current?.open();
   };
 
-  const confirmFollowUpAction = (actionId: string) => {
-    if (!followUpChoice) return;
-    const action = followUpChoice.actions.find(
-      (entry) => entry.id === actionId,
-    );
-    if (!action) return;
-    const payload = toFollowUpPayload(followUpChoice, action);
-    setFollowUpChoice(null);
-    followUpRef.current.open(payload);
+  const handleFollowUpSubmit = (values: AddFollowUpForm) => {
+    const userId = useUserStore.getState().user?.id;
+    if (!userId || isCreatingFollowUp) return;
+    const body = toCreateSalesOpActionBody(values, userId);
+    if (body) createFollowUp(body);
   };
-
   const handleConfirmLost = () => {
     if (!lostTarget || isMarkingLost) return;
     const target = lostTarget;
@@ -656,7 +534,7 @@ const BoardDemoView = ({
                   }
                   onLostOpportunity={() => openLostConfirm(item)}
                   onFollowUp={() => openFollowUp(item)}
-                  isFollowUpPending={followUpPendingId === String(item.id)}
+                  isFollowUpPending={isCreatingFollowUp && followUpOpportunityId === String(item.id)}
                   onManage={() => openOpportunityDetail(item.id)}
                 />
               )}
@@ -691,18 +569,12 @@ const BoardDemoView = ({
         itemLabel={moveTarget?.label}
         onConfirm={handleConfirmMove}
       />
-      <SelectFollowUpActionModal
-        isOpen={followUpChoice != null}
-        onOpenChange={(open) => {
-          if (!open) setFollowUpChoice(null);
-        }}
-        opportunityTitle={
-          followUpChoice?.detail?.title || followUpChoice?.item.title || ""
-        }
-        actions={followUpChoice?.actions ?? []}
-        onConfirm={confirmFollowUpAction}
+      <AddFollowUpModal
+        ref={followUpRef}
+        opportunityId={followUpOpportunityId}
+        isPending={isCreatingFollowUp}
+        onSubmit={handleFollowUpSubmit}
       />
-      <FollowUpModal ref={followUpRef} />
       <ConfirmationModal
         ref={lostConfirmModalRef}
         modalClassName="w-[500px] max-w-[90vw]"

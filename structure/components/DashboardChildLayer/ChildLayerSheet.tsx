@@ -15,13 +15,13 @@ type ChildLayerSheetProps = {
   modalName?: string;
 };
 
-// نسخه اعلانی اقدام کوتاه: موبایل DownSheet، دسکتاپ داخل همان Modal
+// نسخه اعلانی پیگیری کوتاه: موبایل DownSheet، دسکتاپ داخل همان Modal
 const ChildLayerSheet = ({
   isOpen,
   onOpenChange,
   children,
   sheetId,
-  modalName = "اقدام",
+  modalName = "پیگیری",
 }: ChildLayerSheetProps) => {
   const reactId = useId();
   const id = sheetId ?? `child-sheet-${reactId}`;
