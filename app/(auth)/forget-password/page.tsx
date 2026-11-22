@@ -10,17 +10,20 @@ import { useCallback, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import RForm from "st/components/Form/RForm";
 import { SendApi } from "st/constants/api";
+import { useWebOtp } from "st/hooks/otpWebhook";
 import { useApiMutation } from "st/hooks/useApi";
 
 const ForgetPasswordPage = () => {
   const methods = useForm();
   const router = useRouter();
+  const { listen, cancel } = useWebOtp(methods.setValue);
   const [step, setStep] = useState<IForgetStep>("step1");
 
   const { mutate: requestOtp, isPending: isRequestingOtp } = useApiMutation({
     url: SendApi.forgetPasswordOtp,
     successMessage: "کد تایید ارسال شد",
     successVariant: "info",
+    onError: cancel,
     onSuccess: () => setStep("otp"),
   });
 
@@ -38,14 +41,16 @@ const ForgetPasswordPage = () => {
   });
 
   const handleResend = useCallback(() => {
+    listen();
     requestOtp({
       phone: methods.getValues("phone"),
     });
-  }, [methods, requestOtp]);
+  }, [listen, methods, requestOtp]);
 
   const handleSubmit = useCallback(
     (values: Record<string, unknown>) => {
       if (step === "step1") {
+        listen();
         requestOtp({
           phone: values?.phone,
         });
@@ -53,6 +58,7 @@ const ForgetPasswordPage = () => {
       }
 
       if (step === "otp") {
+        cancel();
         verifyOtp({
           phone: values?.phone,
           code: values?.otpCode,
@@ -65,7 +71,7 @@ const ForgetPasswordPage = () => {
         confirmPassword: values?.rePassword,
       });
     },
-    [requestOtp, resetPassword, step, verifyOtp],
+    [cancel, listen, requestOtp, resetPassword, step, verifyOtp],
   );
 
   const renderComponent = useMemo(() => {
@@ -74,6 +80,7 @@ const ForgetPasswordPage = () => {
         <ForgetStepOtp
           handleResend={handleResend}
           handleBack={() => {
+            cancel();
             setStep("step1");
             methods.setValue("otpCode", "");
           }}
@@ -97,6 +104,7 @@ const ForgetPasswordPage = () => {
 
     return <ForgetStep1 isPending={isRequestingOtp} />;
   }, [
+    cancel,
     handleResend,
     isRequestingOtp,
     isResetting,
