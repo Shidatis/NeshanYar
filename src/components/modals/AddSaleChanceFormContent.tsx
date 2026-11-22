@@ -1,6 +1,6 @@
 "use client";
 
-import { IconClose } from "icons";
+import { IconClose, IconUser } from "icons";
 import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import Button from "st/components/Button";
@@ -15,8 +15,10 @@ import TextInput from "st/components/Form/TextInput";
 import { SALES_OP_CHECKLIST_KEY } from "@/modules/dashboard/opportunity/useOpportunityChecklist";
 import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
+import { useModalRef } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
 import { useUserStore } from "st/store/user";
+import AddCustomerModal from "./AddCustomerModal";
 
 type AddSaleChanceForm = {
   customer: ComboOption | null;
@@ -48,6 +50,7 @@ export function AddSaleChanceFormContent({
   customerName,
 }: Props) {
   const isCustomerLocked = Boolean(customerId);
+  const addCustomerRef = useModalRef();
 
   const lockedCustomer = useMemo<ComboOption | null>(
     () => (customerId ? { id: customerId, label: customerName ?? "" } : null),
@@ -109,7 +112,7 @@ export function AddSaleChanceFormContent({
     });
   };
 
-  return (
+  const form = (
     <RForm
       className="gap-24x flex flex-col items-start"
       methods={methods}
@@ -149,6 +152,13 @@ export function AddSaleChanceFormContent({
             portal
             isDisabled={isCustomerLocked}
             hasClear={!isCustomerLocked}
+            emptyAction={{
+              title: "مشتری پیدا نشد!",
+              description: "برای افزودن مشتری، روی دکمه زیر کلیک کنید.",
+              actionLabel: "افزودن مشتری",
+              icon: <IconUser />,
+              onAction: () => addCustomerRef.current.open(),
+            }}
           />
         </ComboboxData>
         <RField
@@ -200,5 +210,12 @@ export function AddSaleChanceFormContent({
         </Button>
       </div>
     </RForm>
+  );
+
+  return (
+    <>
+      {form}
+      {!isCustomerLocked && <AddCustomerModal ref={addCustomerRef} />}
+    </>
   );
 }
