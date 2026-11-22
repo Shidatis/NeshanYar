@@ -24,6 +24,8 @@ const otpCellVariants = tv({
 });
 
 function OtpCell({
+  index,
+  length,
   value,
   disabled,
   inputRef,
@@ -42,7 +44,7 @@ function OtpCell({
     {
       "aria-label": ariaLabel,
       inputMode: "numeric",
-      autoComplete: "one-time-code",
+      autoComplete: index === 0 ? "one-time-code" : "off",
       isDisabled: disabled,
       value,
       onChange: (v) => onChange(v),
@@ -55,7 +57,7 @@ function OtpCell({
       {...inputProps}
       ref={ref}
       type="text"
-      maxLength={1}
+      maxLength={index === 0 ? length : 1}
       onKeyDown={onKeyDown}
       onPaste={onPaste}
       className={cn(otpCellVariants({ filled: !!value }))}

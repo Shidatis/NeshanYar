@@ -184,6 +184,7 @@ interface IPillProps extends Omit<TabProps, "children" | "className"> {
 
 type OtpCellProps = {
   index: number;
+  length: number;
   value: string;
   disabled: boolean;
   inputRef: (el: HTMLInputElement | null) => void;
