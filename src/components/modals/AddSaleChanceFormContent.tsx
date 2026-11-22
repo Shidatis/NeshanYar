@@ -36,9 +36,15 @@ type CreateSalesOpBody = {
   stage: "awareness";
 };
 
+type CreateSalesOpResponse = {
+  id?: string | number;
+  data?: { id?: string | number };
+};
+
 type Props = {
   onCancel: () => void;
   onSuccess?: () => void;
+  onCreated?: (opportunity: ComboOption) => void;
   customerId?: string;
   customerName?: string;
 };
@@ -46,6 +52,7 @@ type Props = {
 export function AddSaleChanceFormContent({
   onCancel,
   onSuccess,
+  onCreated,
   customerId,
   customerName,
 }: Props) {
@@ -72,7 +79,10 @@ export function AddSaleChanceFormContent({
     if (lockedCustomer) methods.setValue("customer", lockedCustomer);
   }, [lockedCustomer, methods]);
 
-  const { mutate, isPending } = useApiMutation<unknown, CreateSalesOpBody>({
+  const { mutate, isPending } = useApiMutation<
+    CreateSalesOpResponse,
+    CreateSalesOpBody
+  >({
     url: SendApi.salesOp,
     invalidateQueries: [
       GetApi.salesOp.key,
@@ -83,8 +93,12 @@ export function AddSaleChanceFormContent({
       ...(customerId ? [GetApi.customer.key(customerId)] : []),
     ],
     successMessage: "فرصت فروش با موفقیت ثبت شد",
-    onSuccess: () => {
+    onSuccess: (response, body) => {
       useUserStore.getState().markProgress("hasSalesOpportunity");
+      const id = response?.data?.id ?? response?.id;
+      if (id != null) {
+        onCreated?.({ id, label: body.title });
+      }
       methods.reset(getDefaultValues());
       onSuccess?.();
       onCancel();
@@ -213,7 +227,17 @@ export function AddSaleChanceFormContent({
   return (
     <>
       {form}
-      {!isCustomerLocked && <AddCustomerModal ref={addCustomerRef} />}
+      {!isCustomerLocked && (
+        <AddCustomerModal
+          ref={addCustomerRef}
+          onCreated={(customer) =>
+            methods.setValue("customer", customer, {
+              shouldDirty: true,
+              shouldValidate: true,
+            })
+          }
+        />
+      )}
     </>
   );
 }

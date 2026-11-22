@@ -2,9 +2,18 @@
 
 import { ResponsiveModal } from "st/components/Modal";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
-import { AddCustomerFormContent } from "./AddCustomerFormContent";
+import {
+  AddCustomerFormContent,
+  type CreatedCustomerOption,
+} from "./AddCustomerFormContent";
 
-const AddCustomerModal = ({ ref }: { ref: ModalRefType }) => {
+const AddCustomerModal = ({
+  ref,
+  onCreated,
+}: {
+  ref: ModalRefType;
+  onCreated?: (customer: CreatedCustomerOption) => void;
+}) => {
   const { isOpen, setIsOpen } = useModalController({ ref });
 
   return (
@@ -13,7 +22,10 @@ const AddCustomerModal = ({ ref }: { ref: ModalRefType }) => {
       onOpenChange={setIsOpen}
       desktopModalClassName="w-[550px]"
     >
-      <AddCustomerFormContent onCancel={() => setIsOpen(false)} />
+      <AddCustomerFormContent
+        onCancel={() => setIsOpen(false)}
+        onCreated={onCreated}
+      />
     </ResponsiveModal>
   );
 };
