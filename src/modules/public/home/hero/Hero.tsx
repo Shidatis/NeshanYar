@@ -107,7 +107,7 @@ function HeroCopy() {
             هیچ فرصتی را
           </span>
           <span className="heading-b3 font-kahroba! text-primary-700 font-medium!">
-            از دست نده.
+           از دست نده !
           </span>
           <span
             aria-hidden
@@ -152,7 +152,7 @@ function HeroCopy() {
 export default function Hero() {
   return (
     <section className="home-screen from-surface-defaultWhite via-primary-50 to-surface-defaultWhite relative flex flex-col justify-center overflow-hidden bg-linear-to-b via-50% sm:max-lg:min-h-0">
-      <div className="lg:gap-24x flex min-h-0 flex-1 flex-col-reverse lg:flex-row lg:items-center">
+      <div className="lg:gap-24x flex min-h-0 flex-1 flex-col lg:flex-row lg:items-center">
         <div className="z-1 w-full flex-1">
           <HeroCopy />
         </div>

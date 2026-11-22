@@ -77,7 +77,7 @@ export type MobileCardConfig<T> = {
   };
   /** خط دوم کنار عنوان: Label + Value در یک سطر */
   subtitle?: ValueFormatOptions & {
-    label: string;
+    label?: string;
     field?: keyof T & string;
     render?: (params: MobileFieldParams<T>) => ReactNode;
   };

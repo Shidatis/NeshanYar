@@ -5,6 +5,7 @@ import { SearchBar, SortToggle } from "st/components/Table";
 
 const AdminFaqFilter = () => {
   const { filters, setFilters } = useListContainer();
+
   return (
     <div className="gap-16x flex flex-col justify-between lg:flex-row ">
       <div className="gap-16x flex flex-1 flex-col sm:flex-row">
@@ -17,7 +18,7 @@ const AdminFaqFilter = () => {
         <FilterDropDown
           title="دسته‌بندی: همه موارد"
           //   items={BlogStatusCombo}
-          className="w-[170px] "
+          className="sm:w-[170px] "
           onChange={(v) => setFilters({ category: v?.id }, "add")}
         />
       </div>
