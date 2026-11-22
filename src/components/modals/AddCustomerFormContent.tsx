@@ -4,7 +4,9 @@ import { PERSON_TYPE_ITEMS } from "@/constants/constants";
 import { IconClose } from "icons";
 import { useForm, useWatch } from "react-hook-form";
 import Button from "st/components/Button";
-import Combobox from "st/components/Form/Combobox/Combobox";
+import Combobox, {
+  type ComboOption,
+} from "st/components/Form/Combobox/Combobox";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import ComboboxData from "st/components/Form/ComboboxData";
 import RField from "st/components/Form/RField";
@@ -17,12 +19,35 @@ import { useApiMutation } from "st/hooks/useApi";
 import { useUserStore } from "st/store/user";
 import { multiplyValidator } from "st/utils/utils";
 
+export type CreatedCustomerOption = ComboOption & {
+  type: string;
+  primaryPhone: string;
+};
+
+type CreateCustomerResponse = {
+  id?: string | number;
+  data?: { id?: string | number };
+};
+
+type CreateCustomerBody = {
+  type: string;
+  fullName: string;
+  primaryPhone: string;
+  jobCategoryId?: ComboOption["id"];
+  provinceId?: ComboOption["id"];
+  referralSourceId?: ComboOption["id"];
+  cityId?: ComboOption["id"];
+  description?: string;
+};
+
 type AddCustomerFormContentProps = {
   onCancel: () => void;
+  onCreated?: (customer: CreatedCustomerOption) => void;
 };
 
 export function AddCustomerFormContent({
   onCancel,
+  onCreated,
 }: AddCustomerFormContentProps) {
   const methods = useForm<any>({
     defaultValues: {
@@ -32,11 +57,23 @@ export function AddCustomerFormContent({
 
   const provinceId = useWatch({ control: methods.control, name: "province" })?.id;
 
-  const { mutate, isPending } = useApiMutation({
+  const { mutate, isPending } = useApiMutation<
+    CreateCustomerResponse,
+    CreateCustomerBody
+  >({
     url: SendApi.createCustomer,
     successMessage: "مشتری جدید ثبت شد",
-    onSuccess: () => {
+    onSuccess: (response, body) => {
       useUserStore.getState().markProgress("hasCustomer");
+      const id = response?.data?.id ?? response?.id;
+      if (id != null) {
+        onCreated?.({
+          id,
+          label: body.fullName,
+          type: body.type,
+          primaryPhone: body.primaryPhone,
+        });
+      }
       methods.reset();
       onCancel();
     },

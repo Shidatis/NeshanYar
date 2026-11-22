@@ -151,7 +151,10 @@ function MobileConfigCard<T extends Record<string, any>>({
                     )}
                     {config.subtitle && subtitleValue != null && (
                       <span className="body-base text-font-neutral truncate">
-                        {config.subtitle.label}: {subtitleValue}
+                        {config.subtitle.label
+                          ? `${config.subtitle.label}:`
+                          : null}
+                        {subtitleValue}
                       </span>
                     )}
                   </div>

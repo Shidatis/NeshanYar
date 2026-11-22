@@ -390,7 +390,17 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
           />
         </div>
       </RForm>
-      <AddCustomerModal ref={addCustomerRef} />
+      <AddCustomerModal
+        ref={addCustomerRef}
+        onCreated={(customer) => {
+          methods.setValue("customer", customer, {
+            shouldDirty: true,
+            shouldValidate: true,
+          });
+          methods.setValue("customerType", customer.type, { shouldDirty: true });
+          methods.setValue("phone", customer.primaryPhone, { shouldDirty: true });
+        }}
+      />
     </>
   );
 };

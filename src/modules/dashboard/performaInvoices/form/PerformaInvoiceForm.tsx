@@ -623,11 +623,26 @@ const PerformaInvoiceForm = () => {
           </div>,
           pinnedFooterEl,
         )}
-      <AddCustomerModal ref={addCustomerRef} />
+      <AddCustomerModal
+        ref={addCustomerRef}
+        onCreated={(customer) => {
+          methods.setValue("customer", customer, {
+            shouldDirty: true,
+            shouldValidate: true,
+          });
+          methods.setValue("saleOp", null, { shouldDirty: true });
+        }}
+      />
       <AddSaleChanceModal
         ref={addSaleOpRef}
         customerId={customerId}
         customerName={customer?.label}
+        onCreated={(opportunity) =>
+          methods.setValue("saleOp", opportunity, {
+            shouldDirty: true,
+            shouldValidate: true,
+          })
+        }
       />
     </>
   );
