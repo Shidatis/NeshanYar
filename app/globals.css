@@ -1458,6 +1458,15 @@ h3 {
   scrollbar-gutter: stable;
 }
 
+[data-dashboard-scroll] {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+[data-dashboard-scroll] :where(div) {
+  min-width: 0;
+}
+
 @layer base {
   html {
     scrollbar-gutter: stable;

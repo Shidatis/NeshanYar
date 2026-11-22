@@ -313,6 +313,7 @@ export type RecordActionResultBody = {
   note?: string;
   dueAt?: string;
   proformaId?: string;
+  phone?: string;
 };
 
 const OPPORTUNITY_CHANGING_STEPS: readonly SalesOpActionNextStep[] = [

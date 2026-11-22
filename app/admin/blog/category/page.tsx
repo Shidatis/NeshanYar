@@ -13,7 +13,7 @@ const AdminCategoryBlogPage = () => {
       defaultFilters={{ isActive: true }}
       hasPagination={false}
     >
-      <div className="gap-16x flex flex-col">
+      <div className="gap-16x p-16x flex flex-col">
         <div className="flex justify-between">
           <div className="gap-8x flex flex-col">
             <div className="gap-8x flex items-center">

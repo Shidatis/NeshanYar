@@ -19,23 +19,8 @@ export default function OtpInput({
   framed = false,
   handleResend,
 }: OtpInputProps) {
-  const isControlled = true;
-  const [internal, setInternal] = useState<string>(() =>
-    onlyDigits(value ?? "").slice(0, length),
-  );
-
-  useEffect(() => {
-    if (isControlled) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setInternal(onlyDigits(value ?? "").slice(0, length));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, length]);
-
-  const otp = (isControlled ? onlyDigits(value ?? "") : internal).slice(
-    0,
-    length,
-  );
+  const [internal, setInternal] = useState("");
+  const otp = onlyDigits(value ?? internal).slice(0, length);
 
   const chars = useMemo(() => {
     return Array.from({ length }, (_, i) => otp[i] ?? "");
@@ -46,22 +31,14 @@ export default function OtpInput({
   const setOtp = useCallback(
     (next: string) => {
       const cleaned = onlyDigits(next).slice(0, length);
-      if (!isControlled) setInternal(cleaned);
+      if (value === undefined) setInternal(cleaned);
       onChange?.(cleaned);
       if (cleaned.length === length) onComplete?.(cleaned);
     },
-    [length, isControlled, onChange, onComplete],
+    [length, value, onChange, onComplete],
   );
 
-  useWebOtp({
-    disabled,
-    length,
-    setOtp,
-    onComplete: (code) => {
-      onChange?.(code);
-      onComplete?.(code);
-    },
-  });
+  useWebOtp({ disabled, onCode: setOtp });
 
   const focusIndex = (i: number) => {
     const el = inputsRef.current[i];
@@ -179,6 +156,7 @@ export default function OtpInput({
           <OtpCell
             key={i}
             index={i}
+            length={length}
             value={ch}
             disabled={disabled}
             inputRef={(el) => (inputsRef.current[i] = el)}

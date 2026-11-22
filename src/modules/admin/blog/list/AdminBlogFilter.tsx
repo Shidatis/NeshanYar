@@ -9,14 +9,14 @@ import { GetApi } from "st/constants/api";
 const AdminBlogFilter = () => {
   const { filters, setFilters } = useListContainer();
   return (
-    <div className="justift-between gap-16x flex flex-col justify-between lg:flex-row ">
+    <div className="gap-16x flex flex-col justify-between lg:flex-row ">
       <SearchBar
         placeholder="جستجو در عنوان مقالات ..."
-        className=" max-w-[550px]"
+        className="max-w-[550px]"
         search={filters["search"]}
         onSearchChange={(search) => setFilters({ search }, "add")}
       />
-      <div className=" gap-8x flex flex-col  sm:flex-row">
+      <div className=" gap-8x flex flex-col   sm:flex-row">
         <FilterDropDown
           title="وضعیت‌: همه موارد"
           items={BlogStatusCombo}

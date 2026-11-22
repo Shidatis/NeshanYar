@@ -106,11 +106,11 @@ const DetailStep = ({
               }}
             >
               <Combobox
-                label="انتخاب مسئول پرونده"
+                label="انتخاب مسئول پیگیری"
                 value={selectedOwner}
                 onChange={setSelectedOwner}
                 state={selectedOwner ? "withValue" : "default"}
-                placeholder="مسئول پرونده را انتخاب کنید"
+                placeholder="مسئول پیگیری را انتخاب کنید"
                 className="min-w-0 md:flex-1"
                 canSearch
                 portal

@@ -4,9 +4,14 @@ import {
   unwrapPublicProforma,
   type PublicProformaResponse,
 } from "@/modules/public/pr-view/prView.types";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GetApi } from "st/constants/api";
 import { serverFetch } from "st/lib/server-fetch";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 const page = async ({ params }: { params: Promise<{ slug: string }> }) => {
   const { slug } = await params;

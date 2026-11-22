@@ -160,7 +160,11 @@ export const AllTab = {
   },
   blog: {
     label: "مقالات",
-    link: "/blog",
+    link: "/blogs",
+  },
+  faq: {
+    label: "سوالات متداول",
+    link: "/faq",
   },
   buySubscription: {
     label: "خرید اشتراک",

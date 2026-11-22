@@ -1,28 +1,21 @@
 import SectionTitle from "@/components/SectionTitle";
 import BlogCard from "@/modules/public/home/blog/BlogCard";
-import { blogArticleHref } from "./blogLinks";
-import { BlogService, IGetAllParams } from "@/SSRFetchs/blog.service";
+import { blogArticleHref, type BlogListQuery } from "./blogLinks";
+import { BLOGS_PER_PAGE, type BlogService } from "@/SSRFetchs/blog.service";
 import BlogPagination from "./BlogPagination";
 
-const BLOGS_PER_PAGE = 6;
+type AllBlogsProps = {
+  query: BlogListQuery;
+  listing: ReturnType<typeof BlogService.GetAll>;
+};
 
-const AllBlogs = async (getAllParams: IGetAllParams) => {
-  const page = getAllParams.page ?? 1;
-  const allBlogData = (
-    await BlogService.GetAll({
-      ...getAllParams,
-      page,
-      limit: BLOGS_PER_PAGE,
-    })
-  )?.data;
+const AllBlogs = async ({ query, listing }: AllBlogsProps) => {
+  const allBlogData = (await listing)?.data;
   const allBlog = allBlogData?.items ?? [];
   const total = allBlogData?.total ?? 0;
 
   return (
-    <section
-      id="all-blogs"
-      className="gap-16x scroll-mt-24 flex flex-col items-start"
-    >
+    <section className="gap-16x flex flex-col items-start">
       <SectionTitle className="flex-row-reverse! items-center">
         همه مقالات{" "}
         <span className="body-base text-font-neutral">({total} مقاله)</span>
@@ -45,11 +38,7 @@ const AllBlogs = async (getAllParams: IGetAllParams) => {
         ))}
       </div>
       {total > BLOGS_PER_PAGE && (
-        <BlogPagination
-          currentPage={page}
-          totalItems={total}
-          itemsPerPage={BLOGS_PER_PAGE}
-        />
+        <BlogPagination query={query} totalItems={total} />
       )}
     </section>
   );

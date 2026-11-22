@@ -7,7 +7,7 @@ import type { SortOption } from "st/components/Table/TableRelated/SortToggle";
 import { PROFORMA_STATUS_LABELS, type ProformaSort } from "../proforma.types";
 
 const ALL_STATUSES = "all";
-const STATUS_TITLE = "وضعیت: همه وضعیت‌ها";
+const STATUS_TITLE = "وضعیت:همه وضعیت‌ها";
 const STATUS_ITEMS = [
   { id: ALL_STATUSES, label: STATUS_TITLE },
   ...Object.entries(PROFORMA_STATUS_LABELS).map(([id, label]) => ({
@@ -40,7 +40,7 @@ const PerformaInvoicesFilter = () => {
         onSearchChange={(search) => setFilters({ search }, "add")}
         clear
       />
-      <div className="gap-8x flex flex-col-reverse items-center sm:flex-row sm:self-start">
+      <div className="gap-8x flex flex-col-reverse items-center sm:flex-row ">
         <FilterDropDown
           title={STATUS_TITLE}
           items={STATUS_ITEMS}
@@ -56,7 +56,7 @@ const PerformaInvoicesFilter = () => {
               "add",
             )
           }
-          className="w-full sm:w-auto sm:max-w-[200px] min-w-[200px]"
+          className="min-w-[150px]!"
         />
         <SortToggle
           sort={SORT_OPTIONS[sort]}
@@ -68,7 +68,7 @@ const PerformaInvoicesFilter = () => {
               "add",
             )
           }
-          className="sm:w-ft w-full"
+          className="w-full sm:w-fit"
         />
       </div>
     </div>

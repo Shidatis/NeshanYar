@@ -61,6 +61,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   const router = useRouter();
   const [task, setTask] = useState<FollowUpPayload | null>(null);
   const [customerPhone, setCustomerPhone] = useState<string>();
+  const [nextPhone, setNextPhone] = useState<string>();
   const [owner, setOwner] = useState<ComboOption>();
   const [history, setHistory] = useState<FollowUpScreen[]>(["detail"]);
   const [proformaId, setProformaId] = useState<string>();
@@ -78,6 +79,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
     onOpen: (data) => {
       setTask(data ?? null);
       setCustomerPhone(data?.customerPhone);
+      setNextPhone(undefined);
       setOwner(data?.owner);
       setHistory(data?.resumeHistory?.length ? data.resumeHistory : ["detail"]);
       setProformaId(data?.resumeProformaId);
@@ -91,6 +93,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setTask(state.payload);
     setCustomerPhone(state.payload.customerPhone);
+    setNextPhone(undefined);
     setOwner(state.payload.owner);
     setHistory(state.history.length ? state.history : ["detail"]);
     setProformaId(state.proformaId);
@@ -174,6 +177,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
       result: "customer_answered",
       nextStep: "send_final_proforma",
       proformaId: proforma.id,
+      ...(nextPhone ? { phone: nextPhone } : {}),
     });
   };
 
@@ -313,8 +317,9 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
             stage={task.stage}
             phone={sendPhone}
             onSave={(phone) => {
-              callbacks.onChangePhone?.(phone);
+              setNextPhone(phone);
               setCustomerPhone(phone);
+              callbacks.onChangePhone?.(phone);
               back();
             }}
             onCancel={back}

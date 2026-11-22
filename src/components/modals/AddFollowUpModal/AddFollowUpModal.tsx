@@ -26,6 +26,9 @@ import {
   type CreateSalesOpActionBody,
 } from "@/modules/dashboard/opportunity/opportunity.types";
 import { useSalesOpActionRelatedOptions } from "@/modules/dashboard/opportunity/useSalesOpportunities";
+import ComboboxById from "st/components/Form/Combobox/ComboboxById";
+import ComboboxData from "st/components/Form/ComboboxData";
+import { GetApi } from "st/constants/api";
 
 export type AddFollowUpForm = {
   title: string;
@@ -90,6 +93,8 @@ const AddFollowUpModal = ({
   const workspaceReminderMinutes = useUserStore(
     (s) => s.user?.activeWorkspace?.actionReminderMinutes,
   );
+  const workspaceId = useUserStore((s) => s.user?.activeWorkspace?.id);
+
   const reminderOptions = getReminderOptions(workspaceReminderMinutes);
   const defaultReminder = reminderOptions.find((o) => o.isDefault) ?? null;
 
@@ -201,6 +206,24 @@ const AddFollowUpModal = ({
             description={`${String(NOTE_MAX)} / ${String(noteLength)}`}
             className="sm:col-span-2"
           />
+          <ComboboxData
+            url={GetApi.workspaceMembers.url(workspaceId)}
+            queryKey={GetApi.workspaceMembers.key(workspaceId)}
+            datakey="data"
+            id="userId"
+            label="fullName"
+            params={{
+              joined: true,
+            }}
+          >
+            <RField
+              name="responsibleUserId"
+              label="مسئول پیگیری"
+              Component={ComboboxById}
+              className="sm:col-span-2"
+              canSearch
+            />
+          </ComboboxData>
           <RField
             name="reminder"
             label="چند دقیقه قبل از سررسید اقدام یادآوری فرستاده شود؟"

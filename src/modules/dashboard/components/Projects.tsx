@@ -3,6 +3,7 @@
 import Badge from "st/components/Badge";
 import Button from "st/components/Button";
 import { formatCompactPrice } from "st/utils/unitDisplay";
+import { toPersianDateFull } from "st/utils/utils";
 
 interface ProjectsCardProps {
   title: string;
@@ -14,6 +15,8 @@ interface ProjectsCardProps {
   nextStep: string;
   onChangeStatus?: () => void;
   onLostOpportunity?: () => void;
+  onFollowUp?: () => void;
+  isFollowUpPending?: boolean;
   onManage?: () => void;
 }
 
@@ -27,15 +30,21 @@ const ProjectsCard = ({
   nextStep,
   onChangeStatus,
   onLostOpportunity,
+  onFollowUp,
+  isFollowUpPending,
   onManage,
 }: ProjectsCardProps) => {
   return (
-    <div className="gap-12x hover:border-border-brandSubtle rounded-6r p-12x bg-surface-defaultWhite flex flex-col border border-transparent shadow-md transition-all duration-400 ease-in-out">
+    <div
+      className="gap-12x hover:border-border-brandSubtle rounded-6r p-12x bg-surface-defaultWhite flex cursor-pointer flex-col border border-transparent shadow-md transition-all duration-400 ease-in-out"
+      onClick={() => onManage()}
+    >
       <div className="gap-12x border-border-subtle pb-12x flex flex-col border-b">
         <div className="gap-8x flex items-center justify-between">
           <h6 className="heading-b6 text-font-default">{title}</h6>
-          <h6 className="heading-b6 text-font-default shrink-0">
-            {formatCompactPrice(price)}
+          <h6 className="body-base text-font-neutral whitespace-pre-wrap">
+            {/* TODO: Add Real Date */}
+            آخرین پیگیری: {toPersianDateFull("2026")}
           </h6>
         </div>
         <div className="gap-8x flex items-center justify-between">
@@ -65,6 +74,7 @@ const ProjectsCard = ({
 
       <div
         className="gap-8x flex flex-col"
+        onClick={(event) => event.stopPropagation()}
         onPointerDown={(event) => event.stopPropagation()}
       >
         <div className="gap-8x flex min-w-0 flex-wrap items-center">
@@ -91,7 +101,8 @@ const ProjectsCard = ({
           variant="outlined"
           color="ghost"
           className="w-full"
-          onPress={onManage}
+          onPress={onFollowUp}
+          isPending={isFollowUpPending}
         >
           ثبت پیگیری
         </Button>
