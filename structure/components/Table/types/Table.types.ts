@@ -100,6 +100,7 @@ export interface ITableProps<T> {
   rowKey?: keyof T;
   api?: TableApi<T>;
   onRowClick?: (item: T) => void;
+  canClickRow?: (item: T) => boolean;
   className?: string;
   renderEmptyState?: (props: TableBodyRenderProps) => ReactNode;
   hasEmptyLogo?: boolean;

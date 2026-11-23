@@ -446,6 +446,8 @@ const ActionDetail = () => {
       </div>
       {history.length ? (
         <TableResponsiveOffline
+          onRowClick={openHistory}
+          canClickRow={hasHistoryDetails}
           columns={historyColumns}
           data={history}
           rowKey="id"

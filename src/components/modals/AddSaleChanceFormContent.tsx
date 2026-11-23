@@ -1,6 +1,7 @@
 "use client";
 
 import { IconClose, IconUserPlus } from "icons";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import Button from "st/components/Button";
@@ -14,6 +15,7 @@ import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
 import { SALES_OP_CHECKLIST_KEY } from "@/modules/dashboard/opportunity/useOpportunityChecklist";
 import { GetApi, SendApi } from "st/constants/api";
+import { AllTab } from "st/constants/tabular";
 import { validators } from "st/constants/validators";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
@@ -56,6 +58,8 @@ export function AddSaleChanceFormContent({
   customerId,
   customerName,
 }: Props) {
+  const router = useRouter();
+  const pathname = usePathname();
   const isCustomerLocked = Boolean(customerId);
   const addCustomerRef = useModalRef();
 
@@ -102,6 +106,9 @@ export function AddSaleChanceFormContent({
       methods.reset(getDefaultValues());
       onSuccess?.();
       onCancel();
+      if (!onCreated && !onSuccess && pathname !== AllTab.Opportunity.link) {
+        router.push(AllTab.Opportunity.link);
+      }
     },
   });
 

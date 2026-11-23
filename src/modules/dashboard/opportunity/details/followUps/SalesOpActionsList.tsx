@@ -398,6 +398,7 @@ type Props =
           <h6 className="heading-b6 text-font-default sm:hidden">لیست پیگیری‌ها</h6>
 
           <TableResponsive
+            onRowClick={openView}
             title="پیگیری‌ها"
             columns={columns}
             rowKey="id"

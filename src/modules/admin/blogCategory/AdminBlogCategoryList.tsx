@@ -130,7 +130,12 @@ const AdminBlogCategoryList = () => {
 
   return (
     <>
-      <TableResponsive columns={columns} datakey="data" mobile={mobileCard} />
+      <TableResponsive
+        columns={columns}
+        datakey="data"
+        mobile={mobileCard}
+        onRowClick={(row) => editModalRef.current.open(row.id)}
+      />
       <ConfirmationModal
         description="آیا از حذف این دسته‌بندی اطمینان دارید؟ با حذف آن، دسته‌بندی از سیستم حذف شده و در صورت وجود مقالات مرتبط، لازم است پیش از ادامه وضعیت آن‌ها تعیین شود."
         confirmButtonText="حذف دسته‌بندی"

@@ -263,6 +263,7 @@ const CustomerTable = () => {
   return (
     <>
       <TableResponsive
+        onRowClick={handleViewProfile}
         columns={columns}
         className="min-h-0 min-w-0 flex-1"
         emptyState={{

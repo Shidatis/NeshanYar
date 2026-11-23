@@ -158,7 +158,11 @@ const AdminBlogTable = () => {
 
   return (
     <>
-      <TableResponsive columns={columns} mobile={mobileCard} />
+      <TableResponsive
+        columns={columns}
+        mobile={mobileCard}
+        onRowClick={(row) => handleGotoBlog(row.id)}
+      />
       <ConfirmationModal
         ref={deleteBlogRef}
         title="حذف مقاله"

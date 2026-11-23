@@ -41,7 +41,7 @@ type CreateTicketValues = {
 const DEFAULT_VALUES: CreateTicketValues = {
   subject: "",
   category: null,
-  priority: null,
+  priority: "normal",
   body: "",
 };
 

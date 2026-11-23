@@ -285,6 +285,8 @@ const UserManagement = ({
       />
 
       <TableResponsiveOffline
+        onRowClick={openEditUser}
+        canClickRow={(row) => Boolean(row.userId)}
         columns={columns}
         data={rows}
         rowKey="id"
