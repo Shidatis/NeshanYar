@@ -1,0 +1,204 @@
+"use client";
+
+import { useId } from "react";
+
+import {
+  getParagraphFrame,
+  layoutText,
+  measureTextLocalBounds,
+  resolveTextFontFamilyCss,
+  type TextItem,
+} from "@/modules/dashboard/sketch/domain/text/textMetrics";
+import { buildFillRuns } from "@/modules/dashboard/sketch/domain/text/charFills";
+
+type Layer = "fill" | "glyph" | "stroke";
+
+const SketchTextGraphic = ({
+  item,
+  zoom = 1,
+}: {
+  item: TextItem;
+  zoom?: number;
+}) => {
+  const uid = useId().replace(/:/g, "");
+
+  if (!item.text.trim()) return null;
+
+  const layout = layoutText(item);
+  const frame = getParagraphFrame(item);
+  const fontFamily = resolveTextFontFamilyCss(item.fontFamily);
+  const { a, b, c, d, e, f } = item.transform;
+
+  const stroke =
+    item.stroke &&
+    item.stroke.color.toLowerCase() !== "none" &&
+    item.stroke.width > 0
+      ? item.stroke
+      : null;
+
+  const frameClipId = `text-frame-${uid}`;
+  const glyphClipId = `text-glyph-${uid}`;
+  const outsideMaskId = `text-outside-${uid}`;
+
+  const localBounds = measureTextLocalBounds(item) ?? {
+    x: 0,
+    y: 0,
+    width: layout.width,
+    height: layout.height,
+  };
+
+  const safeZoom = Math.max(zoom, 0.001);
+
+  const sumSquares = a * a + b * b + c * c + d * d;
+  const determinant = a * d - b * c;
+
+  const discriminant = Math.sqrt(
+    Math.max(0, sumSquares ** 2 - 4 * determinant ** 2),
+  );
+
+  const minimumScale = Math.sqrt(Math.max(0, (sumSquares - discriminant) / 2));
+
+  const isHairline = stroke?.mode === "hairline";
+
+  const documentWidth = stroke ? (isHairline ? 1 / safeZoom : stroke.width) : 0;
+
+  const screenStrokeWidth = stroke
+    ? isHairline
+      ? 2
+      : stroke.width * 2 * safeZoom
+    : 0;
+
+  const localReach = documentWidth / Math.max(minimumScale, 1e-6);
+
+  const padding = stroke ? localReach * Math.max(2, stroke.miterLimit) + 4 : 0;
+
+  const maskBounds = {
+    x: localBounds.x - padding,
+    y: localBounds.y - padding,
+    width: localBounds.width + padding * 2,
+    height: localBounds.height + padding * 2,
+  };
+
+  const renderLines = (layer: Layer) =>
+    layout.entries.map((line, index) => {
+      const text = frame ? line.text.replace(/[ \t\u00a0]+$/, "") : line.text;
+
+      if (!line.visible || !text.trim()) return null;
+
+      const rtl = line.direction === "rtl";
+
+      const runs =
+        layer === "fill"
+          ? buildFillRuns(text, line.start, item.charFills, item.fill)
+          : [];
+
+      const strokeProps =
+        layer === "stroke" && stroke
+          ? {
+              stroke: stroke.color,
+              strokeWidth: screenStrokeWidth,
+              strokeLinejoin: stroke.join,
+              strokeMiterlimit: stroke.miterLimit,
+              vectorEffect: "non-scaling-stroke" as const,
+            }
+          : { stroke: "none" as const };
+
+      return (
+        <text
+          key={index}
+          x={layout.anchorX}
+          y={line.baseline}
+          direction={rtl ? "rtl" : "ltr"}
+          textAnchor={rtl ? "start" : "end"}
+          fontFamily={fontFamily}
+          fontSize={item.fontSize}
+          letterSpacing={item.letterSpacing}
+          textRendering="geometricPrecision"
+          xmlSpace="preserve"
+          style={{ whiteSpace: "pre" }}
+          fill={
+            layer === "fill"
+              ? (item.fill ?? "none")
+              : layer === "glyph"
+                ? "#000"
+                : "none"
+          }
+          {...strokeProps}
+        >
+          {layer !== "fill"
+            ? text
+            : runs.length === 1 && runs[0].fill === item.fill
+              ? runs[0].text
+              : runs.map((run) => (
+                  <tspan key={run.start} fill={run.fill ?? "none"}>
+                    {run.text}
+                  </tspan>
+                ))}
+        </text>
+      );
+    });
+
+  return (
+    <g
+      data-sketch-text-item={item.id}
+      data-text-mode={layout.mode}
+      data-text-overflow={layout.overflow ? "" : undefined}
+      transform={`matrix(${a} ${b} ${c} ${d} ${e} ${f})`}
+      style={{
+        userSelect: "none",
+        WebkitUserSelect: "none",
+      }}
+    >
+      <defs>
+        {frame && (
+          <clipPath id={frameClipId}>
+            <rect x={0} y={0} width={frame.width} height={frame.height} />
+          </clipPath>
+        )}
+
+        {stroke?.position === "inside" && (
+          <clipPath id={glyphClipId}>{renderLines("glyph")}</clipPath>
+        )}
+
+        {stroke?.position === "outside" && (
+          <mask
+            id={outsideMaskId}
+            maskUnits="userSpaceOnUse"
+            maskContentUnits="userSpaceOnUse"
+            x={maskBounds.x}
+            y={maskBounds.y}
+            width={maskBounds.width}
+            height={maskBounds.height}
+            style={{ maskType: "luminance" }}
+          >
+            <rect {...maskBounds} fill="white" />
+            {renderLines("glyph")}
+          </mask>
+        )}
+      </defs>
+
+      <g clipPath={frame ? `url(#${frameClipId})` : undefined}>
+        {/* Fill is below the outline. Otherwise it hides inside stroke. */}
+        <g data-text-paint-layer="fill">{renderLines("fill")}</g>
+
+        {stroke && (
+          <g
+            data-text-paint-layer="stroke"
+            clipPath={
+              stroke.position === "inside" ? `url(#${glyphClipId})` : undefined
+            }
+            mask={
+              stroke.position === "outside"
+                ? `url(#${outsideMaskId})`
+                : undefined
+            }
+          >
+            {renderLines("stroke")}
+          </g>
+        )}
+      </g>
+    </g>
+  );
+};
+
+export default SketchTextGraphic;

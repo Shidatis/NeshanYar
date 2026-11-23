@@ -44,8 +44,8 @@ const PlatformAdvantage = () => {
           </p>
           <div className="gap-24x flex flex-col">
             <SectionTitle reveal>
-                به‌جای مدیریت پراکنده، با دید روشن‌تری کار کن
-              </SectionTitle>
+              به‌جای مدیریت پراکنده، با دید روشن‌تری کار کن
+            </SectionTitle>
             <p className="body-base max-w-sm">
               تابلویار فرایندهای روزمره فروش و مدیریت مشتری را منظم‌تر می‌کند تا
               بدانـی چه چیزی در جریان است و چه کاری باید انجام شود.

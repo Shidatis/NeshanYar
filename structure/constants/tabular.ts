@@ -85,7 +85,7 @@ export const AllTab = {
   },
   design: {
     label: "صفحه طراحی",
-    link: "/dashboard/design",
+    link: "/dashboard/designStudio",
   },
 
   adminDashboard: {

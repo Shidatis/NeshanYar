@@ -1,0 +1,2401 @@
+/* Family names = internal name-table family of each file (shown in the Corel-style font picker). */
+
+@font-face {
+    font-family: Vazirmatn;
+    src: url("/lib/vazirmatn/fonts/ttf/Vazirmatn-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Samim;
+    src: url("/lib/samim-font/Samim.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Sahel;
+    src: url("/lib/sahel-font/Sahel.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Tanha;
+    src: url("/lib/tanha-font/Tanha.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Titr";
+    src: url("/lib/persian-fonts/BTitrBd.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Legacy short key (Titr) for designs saved before internal family names. */
+@font-face {
+    font-family: Titr;
+    src: url("/lib/persian-fonts/BTitrBd.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Yekan";
+    src: url("/lib/persian-fonts/BYekan.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Legacy short key (Yekan) for designs saved before internal family names. */
+@font-face {
+    font-family: Yekan;
+    src: url("/lib/persian-fonts/BYekan.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Rokh;
+    src: url("/lib/persian-fonts/Rokh-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "IranNastaliq 3.04";
+    src: url("/lib/persian-fonts/IranNastaliq-v304-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Legacy short key (Nastaliq) for designs saved before internal family names. */
+@font-face {
+    font-family: Nastaliq;
+    src: url("/lib/persian-fonts/IranNastaliq-v304-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Kalameh;
+    src: url("/lib/persian-fonts/Kalameh-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Pinar;
+    src: url("/lib/persian-fonts/Pinar-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Morabba;
+    src: url("/lib/persian-fonts/Morabba-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dima Esfahan";
+    src: url("/lib/persian-fonts/DimaEsfahan.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Legacy short key (Esfahan) for designs saved before internal family names. */
+@font-face {
+    font-family: Esfahan;
+    src: url("/lib/persian-fonts/DimaEsfahan.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dima Classic";
+    src: url("/lib/persian-fonts/Dima-Classic-Medium.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Legacy short key (Classic) for designs saved before internal family names. */
+@font-face {
+    font-family: Classic;
+    src: url("/lib/persian-fonts/Dima-Classic-Medium.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Farnaz";
+    src: url("/lib/persian-fonts/BFarnaz.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Legacy short key (Farnaz) for designs saved before internal family names. */
+@font-face {
+    font-family: Farnaz;
+    src: url("/lib/persian-fonts/BFarnaz.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Zemestan;
+    src: url("/lib/persian-fonts/Zemestan.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "IR Luxury";
+    src: url("/lib/persian-fonts/IR-Luxury.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Legacy short key (Luxury) for designs saved before internal family names. */
+@font-face {
+    font-family: Luxury;
+    src: url("/lib/persian-fonts/IR-Luxury.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* B-series Persian fonts - one face per family (Regular, or Bold when only Bold exists). */
+@font-face {
+    font-family: "B Arabic Style";
+    src: url("/lib/persian-fonts/BArabics.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Arash";
+    src: url("/lib/persian-fonts/BArash.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Aria";
+    src: url("/lib/persian-fonts/BAria.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Arshia";
+    src: url("/lib/persian-fonts/BArshia.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Aseman";
+    src: url("/lib/persian-fonts/B Aseman.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Badkonak";
+    src: url("/lib/persian-fonts/BBadkonk.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Badr";
+    src: url("/lib/persian-fonts/BBadr.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Bardiya";
+    src: url("/lib/persian-fonts/B Bardiya Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Cheshmeh";
+    src: url("/lib/persian-fonts/BChshmeh.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Compset";
+    src: url("/lib/persian-fonts/BCompset.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Davat";
+    src: url("/lib/persian-fonts/BDavat.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Elham";
+    src: url("/lib/persian-fonts/BElham.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Fantezy";
+    src: url("/lib/persian-fonts/B Fantezy.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Ferdosi";
+    src: url("/lib/persian-fonts/BFerdosi.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Haleh";
+    src: url("/lib/persian-fonts/BHaleh.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Homa";
+    src: url("/lib/persian-fonts/B Homa.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Jadid";
+    src: url("/lib/persian-fonts/BJADIDBD.TTF") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Jalal";
+    src: url("/lib/persian-fonts/BJalal.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Johar";
+    src: url("/lib/persian-fonts/BJohar.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Kamran";
+    src: url("/lib/persian-fonts/BKamran.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Kaveh";
+    src: url("/lib/persian-fonts/BKaveh.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Koodak";
+    src: url("/lib/persian-fonts/BKoodkBd.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Kourosh";
+    src: url("/lib/persian-fonts/BKourosh.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Lotus";
+    src: url("/lib/persian-fonts/BLotus.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Mahsa";
+    src: url("/lib/persian-fonts/BMahsa.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Majid Shadow";
+    src: url("/lib/persian-fonts/BMajidSh.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Masjed";
+    src: url("/lib/persian-fonts/BMasjed.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Medad";
+    src: url("/lib/persian-fonts/BMedad.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Mitra";
+    src: url("/lib/persian-fonts/BMitra.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Moj";
+    src: url("/lib/persian-fonts/BMoj.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Morvarid";
+    src: url("/lib/persian-fonts/BMorvard.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Narenj";
+    src: url("/lib/persian-fonts/B Narenj Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Narm";
+    src: url("/lib/persian-fonts/BNarm.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Nasim";
+    src: url("/lib/persian-fonts/BNasimBd.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Nazanin";
+    src: url("/lib/persian-fonts/BNazanin.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Paatch";
+    src: url("/lib/persian-fonts/BPaatch.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Persian Gulf";
+    src: url("/lib/persian-fonts/B PERSIAN GULF.TTF") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Roya";
+    src: url("/lib/persian-fonts/BRoya.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Sahra";
+    src: url("/lib/persian-fonts/BSahra.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Salam";
+    src: url("/lib/persian-fonts/B Salam Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Siavash";
+    src: url("/lib/persian-fonts/BSiavash.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Sina";
+    src: url("/lib/persian-fonts/BSINABD.TTF") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Sooreh";
+    src: url("/lib/persian-fonts/BSooreh.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Sorkhpust";
+    src: url("/lib/persian-fonts/BSorkhpu.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Tabassom";
+    src: url("/lib/persian-fonts/BTabssom.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Tanab";
+    src: url("/lib/persian-fonts/BTanab.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Tawfig Outline";
+    src: url("/lib/persian-fonts/BTawfigO.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Tir";
+    src: url("/lib/persian-fonts/BTir.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Traffic";
+    src: url("/lib/persian-fonts/BTraffic.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Vahid";
+    src: url("/lib/persian-fonts/BVahidBd.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Vosta";
+    src: url("/lib/persian-fonts/BVosta.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Yagut";
+    src: url("/lib/persian-fonts/BYagut.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Yas";
+    src: url("/lib/persian-fonts/BYas.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Yekan+";
+    src: url("/lib/persian-fonts/BYekan+.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Zar";
+    src: url("/lib/persian-fonts/BZar.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "B Ziba";
+    src: url("/lib/persian-fonts/BZiba.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* MJ (Mj_*) Persian fonts — one main face per family; Titr/Naskh-Titr skipped (B Titr already present). */
+@font-face {
+    font-family: Mj_Abasan;
+    src: url("/lib/persian-fonts/mj/Mj_Abasan.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Abdoullah;
+    src: url("/lib/persian-fonts/mj/Mj_Abdoullah.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Adell;
+    src: url("/lib/persian-fonts/mj/Mj_Adell.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Advertising Medium";
+    src: url("/lib/persian-fonts/mj/Mj_Advertising Medium.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Afaaq;
+    src: url("/lib/persian-fonts/mj/Mj_Afaaq.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Afrigha;
+    src: url("/lib/persian-fonts/mj/Mj_Afrigha.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Afsoon;
+    src: url("/lib/persian-fonts/mj/Mj_Afsoon.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Akbar;
+    src: url("/lib/persian-fonts/mj/Mj_Akbar.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Alex;
+    src: url("/lib/persian-fonts/mj/Mj_Alex.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Alphabet;
+    src: url("/lib/persian-fonts/mj/Mj_Alphabet.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Aman;
+    src: url("/lib/persian-fonts/mj/Mj_Aman.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_AMina;
+    src: url("/lib/persian-fonts/mj/Mj_AMina Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Annab;
+    src: url("/lib/persian-fonts/mj/Mj_Annab.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Anoosh;
+    src: url("/lib/persian-fonts/mj/Mj_Anoosh.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Aramco Bold";
+    src: url("/lib/persian-fonts/mj/Mj_Aramco Bold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Aref;
+    src: url("/lib/persian-fonts/mj/Mj_Aref.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_AridiKoufi;
+    src: url("/lib/persian-fonts/mj/Mj_AridiKoufi.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_AridiNaskh Plain";
+    src: url("/lib/persian-fonts/mj/Mj_AridiNaskh Plain.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Art;
+    src: url("/lib/persian-fonts/mj/Mj_Art Bold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Ashgar;
+    src: url("/lib/persian-fonts/mj/Mj_Ashgar.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Asifa Bold";
+    src: url("/lib/persian-fonts/mj/Mj_Asifa Bold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_AUres;
+    src: url("/lib/persian-fonts/mj/Mj_AUres.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Badr Point";
+    src: url("/lib/persian-fonts/mj/Mj_Badr Point.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Bamshad;
+    src: url("/lib/persian-fonts/mj/Mj_Bamshad.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Barik;
+    src: url("/lib/persian-fonts/mj/Mj_Barik.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Baseet;
+    src: url("/lib/persian-fonts/mj/Mj_Baseet.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Bassam;
+    src: url("/lib/persian-fonts/mj/Mj_Bassam.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Beirut;
+    src: url("/lib/persian-fonts/mj/Mj_Beirut.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Bist;
+    src: url("/lib/persian-fonts/mj/Mj_Bist.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Bita;
+    src: url("/lib/persian-fonts/mj/Mj_Bita.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Black;
+    src: url("/lib/persian-fonts/mj/Mj_Black.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Bold;
+    src: url("/lib/persian-fonts/mj/Mj_Bold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Bomba;
+    src: url("/lib/persian-fonts/mj/Mj_Bomba.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Box;
+    src: url("/lib/persian-fonts/mj/Mj_Box.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Cairo;
+    src: url("/lib/persian-fonts/mj/Mj_Cairo.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Calligraph;
+    src: url("/lib/persian-fonts/mj/Mj_Calligraph.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Cap Medium";
+    src: url("/lib/persian-fonts/mj/Mj_Cap Medium.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Casablanca;
+    src: url("/lib/persian-fonts/mj/Mj_Casablanca.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Classic;
+    src: url("/lib/persian-fonts/mj/Mj_Classic.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_colors'";
+    src: url("/lib/persian-fonts/mj/Mj_colors.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Contrast;
+    src: url("/lib/persian-fonts/mj/Mj_Contrast.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Cordoba;
+    src: url("/lib/persian-fonts/mj/Mj_Cordoba.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Curves;
+    src: url("/lib/persian-fonts/mj/Mj_Curves.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Dalal;
+    src: url("/lib/persian-fonts/mj/Mj_Dalal.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Dalghak;
+    src: url("/lib/persian-fonts/mj/Mj_Dalghak.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Damaa Light";
+    src: url("/lib/persian-fonts/mj/Mj_Damaa Light.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Damas;
+    src: url("/lib/persian-fonts/mj/Mj_Damas.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Decorative Bold";
+    src: url("/lib/persian-fonts/mj/Mj_Decorative Bold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Diala;
+    src: url("/lib/persian-fonts/mj/Mj_Diala.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Digital Arabia";
+    src: url("/lib/persian-fonts/mj/Mj_Digital Arabia.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Dimona;
+    src: url("/lib/persian-fonts/mj/Mj_Dimona.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Dinar One Medium";
+    src: url("/lib/persian-fonts/mj/Mj_Dinar One Medium.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Dinar Two Medium";
+    src: url("/lib/persian-fonts/mj/Mj_Dinar Two Medium.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Diwani Normal";
+    src: url("/lib/persian-fonts/mj/Mj_Diwani Normal.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Domrol;
+    src: url("/lib/persian-fonts/mj/Mj_Domrol.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Donia;
+    src: url("/lib/persian-fonts/mj/Mj_Donia.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_East Extra Mediom";
+    src: url("/lib/persian-fonts/mj/Mj_East Extra Mediom.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Ebrahim;
+    src: url("/lib/persian-fonts/mj/Mj_Ebrahim.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Egypt;
+    src: url("/lib/persian-fonts/mj/Mj_Egypt.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Ekhlass;
+    src: url("/lib/persian-fonts/mj/Mj_Ekhlass.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Elegant Medium";
+    src: url("/lib/persian-fonts/mj/Mj_Elegant Medium.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Elit;
+    src: url("/lib/persian-fonts/mj/Mj_Elit.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Extender;
+    src: url("/lib/persian-fonts/mj/Mj_Extender.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Extender X-Slant";
+    src: url("/lib/persian-fonts/mj/Mj_Extender X-Slant.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Extender X4";
+    src: url("/lib/persian-fonts/mj/Mj_Extender X4.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Extender X4 Deeper";
+    src: url("/lib/persian-fonts/mj/Mj_Extender X4 Deeper.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Extender X4 Super Fit";
+    src: url("/lib/persian-fonts/mj/Mj_Extender X4 Super Fit.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Fantezy;
+    src: url("/lib/persian-fonts/mj/Mj_Fantezy.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Farah;
+    src: url("/lib/persian-fonts/mj/Mj_Farah.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Faraj;
+    src: url("/lib/persian-fonts/mj/Mj_Faraj.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Farasha Mediom";
+    src: url("/lib/persian-fonts/mj/Mj_Farasha Mediom.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Faraz;
+    src: url("/lib/persian-fonts/mj/Mj_Faraz.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Fares Medium";
+    src: url("/lib/persian-fonts/mj/Mj_Fares Medium.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Farsi Simple Normal";
+    src: url("/lib/persian-fonts/mj/Mj_Farsi Simple Normal.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Faten;
+    src: url("/lib/persian-fonts/mj/Mj_Faten.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Fikrah Light";
+    src: url("/lib/persian-fonts/mj/Mj_Fikrah Light.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Flow;
+    src: url("/lib/persian-fonts/mj/Mj_Flow Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Fonoon;
+    src: url("/lib/persian-fonts/mj/Mj_Fonoon.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Fossil;
+    src: url("/lib/persian-fonts/mj/Mj_Fossil.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Free;
+    src: url("/lib/persian-fonts/mj/Mj_Free.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Freehand;
+    src: url("/lib/persian-fonts/mj/Mj_Freehand.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Furat;
+    src: url("/lib/persian-fonts/mj/Mj_Furat.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Future;
+    src: url("/lib/persian-fonts/mj/Mj_Future.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Ghafeleh;
+    src: url("/lib/persian-fonts/mj/Mj_Ghafeleh.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Ghalam-1";
+    src: url("/lib/persian-fonts/mj/Mj_Ghalam-1.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Ghalam-2";
+    src: url("/lib/persian-fonts/mj/Mj_Ghalam-2.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Ghods;
+    src: url("/lib/persian-fonts/mj/Mj_Ghods.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Ghriba;
+    src: url("/lib/persian-fonts/mj/Mj_Ghriba.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Granada;
+    src: url("/lib/persian-fonts/mj/Mj_Granada.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Graphic;
+    src: url("/lib/persian-fonts/mj/Mj_Graphic.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Hajar;
+    src: url("/lib/persian-fonts/mj/Mj_Hajar.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Hammed;
+    src: url("/lib/persian-fonts/mj/Mj_Hammed.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Hasoneh;
+    src: url("/lib/persian-fonts/mj/Mj_Hasoneh.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Heritage One Bold";
+    src: url("/lib/persian-fonts/mj/Mj_Heritage One Bold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Heritage Two Bold";
+    src: url("/lib/persian-fonts/mj/Mj_Heritage Two Bold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Hesham Kufi";
+    src: url("/lib/persian-fonts/mj/Mj_Hesham Kufi.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Hili Book";
+    src: url("/lib/persian-fonts/mj/Mj_Hili Book.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Holool;
+    src: url("/lib/persian-fonts/mj/Mj_Holool Bold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Hoor;
+    src: url("/lib/persian-fonts/mj/Mj_Hoor.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_ichbilia;
+    src: url("/lib/persian-fonts/mj/Mj_Ichbilia.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Jaleh;
+    src: url("/lib/persian-fonts/mj/Mj_Jaleh.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Jamshid;
+    src: url("/lib/persian-fonts/mj/Mj_Jamshid.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Jarida;
+    src: url("/lib/persian-fonts/mj/Mj_Jarida.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Jordan;
+    src: url("/lib/persian-fonts/mj/Mj_Jordan.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Joude;
+    src: url("/lib/persian-fonts/mj/Mj_Joude.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Kaman;
+    src: url("/lib/persian-fonts/mj/Mj_Kaman.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Karwad;
+    src: url("/lib/persian-fonts/mj/Mj_Karwad.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Kayrawan;
+    src: url("/lib/persian-fonts/mj/Mj_Kayrawan.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Khateeb;
+    src: url("/lib/persian-fonts/mj/Mj_Khateeb.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Kids;
+    src: url("/lib/persian-fonts/mj/Mj_Kids.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_King 1";
+    src: url("/lib/persian-fonts/mj/Mj_King 1.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_King 2";
+    src: url("/lib/persian-fonts/mj/Mj_King 2.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Kofi_Ahram;
+    src: url("/lib/persian-fonts/mj/Mj_Kofi_Ahram.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Kofi_Modern;
+    src: url("/lib/persian-fonts/mj/Mj_Kofi_Modern.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Koufiya;
+    src: url("/lib/persian-fonts/mj/Mj_Koufiya.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Lab;
+    src: url("/lib/persian-fonts/mj/Mj_Lab.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Lady Medium";
+    src: url("/lib/persian-fonts/mj/Mj_Lady Medium.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Large;
+    src: url("/lib/persian-fonts/mj/Mj_Large.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Lebanon;
+    src: url("/lib/persian-fonts/mj/Mj_Lebanon.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Liner XL";
+    src: url("/lib/persian-fonts/mj/Mj_Liner XL.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Liner Print-out";
+    src: url("/lib/persian-fonts/mj/Mj_Liner Print-out.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Liner Screen";
+    src: url("/lib/persian-fonts/mj/Mj_Liner Screen.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Lithium;
+    src: url("/lib/persian-fonts/mj/Mj_Lithium.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Mahla;
+    src: url("/lib/persian-fonts/mj/Mj_Mahla.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Mahsoon;
+    src: url("/lib/persian-fonts/mj/Mj_Mahsoon.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Majd;
+    src: url("/lib/persian-fonts/mj/Mj_Majd.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Majed;
+    src: url("/lib/persian-fonts/mj/Mj_Majed.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Mandana;
+    src: url("/lib/persian-fonts/mj/Mj_Mandana.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Mani;
+    src: url("/lib/persian-fonts/mj/Mj_Mani.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Marpich;
+    src: url("/lib/persian-fonts/mj/Mj_Marpich.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Mashtour;
+    src: url("/lib/persian-fonts/mj/Mj_Mashtour.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Matin;
+    src: url("/lib/persian-fonts/mj/Mj_Matin.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Mavaheb;
+    src: url("/lib/persian-fonts/mj/Mj_Mavaheb.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Maveddat;
+    src: url("/lib/persian-fonts/mj/Mj_Maveddat.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Mazen;
+    src: url("/lib/persian-fonts/mj/Mj_Mazen.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Meem Medium";
+    src: url("/lib/persian-fonts/mj/Mj_Meem Medium.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Meghdad;
+    src: url("/lib/persian-fonts/mj/Mj_Meghdad.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Melika;
+    src: url("/lib/persian-fonts/mj/Mj_Melika.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Metal;
+    src: url("/lib/persian-fonts/mj/Mj_Metal.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Minaret;
+    src: url("/lib/persian-fonts/mj/Mj_Minaret.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Modern;
+    src: url("/lib/persian-fonts/mj/Mj_Modern.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Modern_1;
+    src: url("/lib/persian-fonts/mj/Mj_Modern_0.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Modern_2;
+    src: url("/lib/persian-fonts/mj/Mj_Modern_1.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Modern_3;
+    src: url("/lib/persian-fonts/mj/Mj_Modern_2.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Moez;
+    src: url("/lib/persian-fonts/mj/Mj_Moez .ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Mohammad;
+    src: url("/lib/persian-fonts/mj/Mj_Mohammad.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Moharram Bold";
+    src: url("/lib/persian-fonts/mj/Mj_Moharram Bold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Mokhtar;
+    src: url("/lib/persian-fonts/mj/Mj_Mokhtar.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Moshfegh;
+    src: url("/lib/persian-fonts/mj/Mj_Moshfegh.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Mousa;
+    src: url("/lib/persian-fonts/mj/Mj_Mousa.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Nabigha Light";
+    src: url("/lib/persian-fonts/mj/Mj_Nabigha Light.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Nadine;
+    src: url("/lib/persian-fonts/mj/Mj_Nadine.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Najah 3D";
+    src: url("/lib/persian-fonts/mj/Mj_Najah 3D.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Najm Medium";
+    src: url("/lib/persian-fonts/mj/Mj_Najm Medium.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Nami;
+    src: url("/lib/persian-fonts/mj/Mj_Nami.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Narrow Bold";
+    src: url("/lib/persian-fonts/mj/Mj_Narrow Bold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Naskhi;
+    src: url("/lib/persian-fonts/mj/Mj_Naskhi.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Nasr;
+    src: url("/lib/persian-fonts/mj/Mj_Nasr.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Nawal;
+    src: url("/lib/persian-fonts/mj/Mj_Nawal.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Nawress;
+    src: url("/lib/persian-fonts/mj/Mj_Nawress.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Nazila;
+    src: url("/lib/persian-fonts/mj/Mj_Nazila.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Nazila 2";
+    src: url("/lib/persian-fonts/mj/Mj_Nazila 2.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Neda;
+    src: url("/lib/persian-fonts/mj/Mj_Neda.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Net;
+    src: url("/lib/persian-fonts/mj/Mj_Net.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_New Bold";
+    src: url("/lib/persian-fonts/mj/Mj_New Bold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Newspaper;
+    src: url("/lib/persian-fonts/mj/Mj_Newspaper.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Nidal;
+    src: url("/lib/persian-fonts/mj/Mj_Nidal.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Nil 1";
+    src: url("/lib/persian-fonts/mj/Mj_Nil 1.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Nil 2";
+    src: url("/lib/persian-fonts/mj/Mj_Nil 2.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Nil 3";
+    src: url("/lib/persian-fonts/mj/Mj_Nil 3.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Nissabouri;
+    src: url("/lib/persian-fonts/mj/Mj_Nissabouri.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Noor;
+    src: url("/lib/persian-fonts/mj/Mj_Noor.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Normal;
+    src: url("/lib/persian-fonts/mj/Mj_Normal.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Nova;
+    src: url("/lib/persian-fonts/mj/Mj_Nova.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Ojan;
+    src: url("/lib/persian-fonts/mj/Mj_Ojan.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Old;
+    src: url("/lib/persian-fonts/mj/Mj_Old.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Omid;
+    src: url("/lib/persian-fonts/mj/Mj_Omid.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Pakestan 1";
+    src: url("/lib/persian-fonts/mj/Mj_Pakestan.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Parand;
+    src: url("/lib/persian-fonts/mj/Mj_Parand.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Pashtu Bold";
+    src: url("/lib/persian-fonts/mj/Mj_Pashtu Bold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Pashtu Digital";
+    src: url("/lib/persian-fonts/mj/Mj_Pashtu Digital.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Pashtu Star";
+    src: url("/lib/persian-fonts/mj/Mj_Pashtu Star.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Petra;
+    src: url("/lib/persian-fonts/mj/Mj_Petra.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Point;
+    src: url("/lib/persian-fonts/mj/Mj_Point.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Promoter;
+    src: url("/lib/persian-fonts/mj/Mj_Promoter.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Qantarat Extra Bold";
+    src: url("/lib/persian-fonts/mj/Mj_Qantarat Extra Bold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Qatar;
+    src: url("/lib/persian-fonts/mj/Mj_Qatar.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Qertaj;
+    src: url("/lib/persian-fonts/mj/Mj_Qertaj.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Rabie;
+    src: url("/lib/persian-fonts/mj/Mj_Rabie.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Rafie;
+    src: url("/lib/persian-fonts/mj/Mj_Rafie.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Rajab;
+    src: url("/lib/persian-fonts/mj/Mj_Rajab.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Ramollah;
+    src: url("/lib/persian-fonts/mj/Mj_Ramollah.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Rana;
+    src: url("/lib/persian-fonts/mj/Mj_Rana.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Rashid;
+    src: url("/lib/persian-fonts/mj/Mj_Rashid.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Saadi;
+    src: url("/lib/persian-fonts/mj/Mj_Saadi.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Saeed;
+    src: url("/lib/persian-fonts/mj/Mj_Saeed.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Sahafa;
+    src: url("/lib/persian-fonts/mj/Mj_Sahafa.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Salem;
+    src: url("/lib/persian-fonts/mj/Mj_Salem.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Samra;
+    src: url("/lib/persian-fonts/mj/Mj_Samra.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Sanaa;
+    src: url("/lib/persian-fonts/mj/Mj_Sanaa.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Sandbad;
+    src: url("/lib/persian-fonts/mj/Mj_Sandbad.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Sattar;
+    src: url("/lib/persian-fonts/mj/Mj_Sattar.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Saudi Arabia";
+    src: url("/lib/persian-fonts/mj/Mj_Saudi Arabia.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Sayeh-1";
+    src: url("/lib/persian-fonts/mj/Mj_Sayeh-1.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Sayeh-2";
+    src: url("/lib/persian-fonts/mj/Mj_Sayeh-2.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Sazeh Bold";
+    src: url("/lib/persian-fonts/mj/Mj_Sazeh Bold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Serif;
+    src: url("/lib/persian-fonts/mj/Mj_Serif.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Shablon;
+    src: url("/lib/persian-fonts/mj/Mj_Shablon.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Shadow;
+    src: url("/lib/persian-fonts/mj/Mj_Shadow.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Shafigh;
+    src: url("/lib/persian-fonts/mj/Mj_Shafigh.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Shafigh 2";
+    src: url("/lib/persian-fonts/mj/Mj_Shafigh 2.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Shafigh Mangle";
+    src: url("/lib/persian-fonts/mj/Mj_Shafigh Mangle.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Shehab;
+    src: url("/lib/persian-fonts/mj/Mj_Shehab.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Silicon;
+    src: url("/lib/persian-fonts/mj/Mj_Silicon.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Sima;
+    src: url("/lib/persian-fonts/mj/Mj_Sima.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Sina Drip";
+    src: url("/lib/persian-fonts/mj/MJ_SINA DRIP.TTF") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Slim High";
+    src: url("/lib/persian-fonts/mj/Mj_Slim High.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Smooth Light";
+    src: url("/lib/persian-fonts/mj/Mj_Smooth Light.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Soumer;
+    src: url("/lib/persian-fonts/mj/Mj_Soumer.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Sozar;
+    src: url("/lib/persian-fonts/mj/Mj_Sozar.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_SS Three";
+    src: url("/lib/persian-fonts/mj/Mj_SS Three Light.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Striked;
+    src: url("/lib/persian-fonts/mj/Mj_Strike.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Sudan;
+    src: url("/lib/persian-fonts/mj/Mj_Sudan Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Sudan Bold";
+    src: url("/lib/persian-fonts/mj/Mj_Sudan Bold Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Susan;
+    src: url("/lib/persian-fonts/mj/Mj_Susan.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Tafseer;
+    src: url("/lib/persian-fonts/mj/Mj_Tafseer.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Tail Mediom";
+    src: url("/lib/persian-fonts/mj/Mj_Tail Mediom.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Takhteh;
+    src: url("/lib/persian-fonts/mj/Mj_Takhteh.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Talat;
+    src: url("/lib/persian-fonts/mj/Mj_Talat.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Tasmeem;
+    src: url("/lib/persian-fonts/mj/Mj_Tasmeem.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Tehran;
+    src: url("/lib/persian-fonts/mj/Mj_Tehran.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Text Medium";
+    src: url("/lib/persian-fonts/mj/Mj_Text Medium.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Thameen DemiBold";
+    src: url("/lib/persian-fonts/mj/Mj_Thameen DemiBold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj __ Tikeh";
+    src: url("/lib/persian-fonts/mj/Mj_Tikeh.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Tunisia;
+    src: url("/lib/persian-fonts/mj/Mj_Tunisia.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_TV Medium";
+    src: url("/lib/persian-fonts/mj/Mj_TV Medium.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Two Medium";
+    src: url("/lib/persian-fonts/mj/Mj_Two Medium.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Tye;
+    src: url("/lib/persian-fonts/mj/Mj_Tye.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Typographer;
+    src: url("/lib/persian-fonts/mj/Mj_Typographer.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Unique Bold";
+    src: url("/lib/persian-fonts/mj/Mj_Unique Bold.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Unique Bold Expanded";
+    src: url("/lib/persian-fonts/mj/Mj_Unique Bold Expanded.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Vafa;
+    src: url("/lib/persian-fonts/mj/Mj_Vafa.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Vanilla;
+    src: url("/lib/persian-fonts/mj/Mj_Vanilla.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Wafi;
+    src: url("/lib/persian-fonts/mj/Mj_Wafi.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Wide Extra Italic";
+    src: url("/lib/persian-fonts/mj/Mj_Wide Extra Italic.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Mj_Wide Extra";
+    src: url("/lib/persian-fonts/mj/Mj_Wide Extra.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Wood;
+    src: url("/lib/persian-fonts/mj/Mj_Wood.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Yalda;
+    src: url("/lib/persian-fonts/mj/Mj_Yalda.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Zobeir;
+    src: url("/lib/persian-fonts/mj/Mj_Zobeir.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Zohal;
+    src: url("/lib/persian-fonts/mj/Mj_Zohal.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: Mj_Zoheir;
+    src: url("/lib/persian-fonts/mj/Mj_Zoheir.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+

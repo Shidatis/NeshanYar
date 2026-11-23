@@ -13,6 +13,7 @@ import Option from "./Option";
 import Spinner from "st/components/Spinner";
 import { cn } from "st/utils/utils";
 import { LoadMoreTrigger } from "st/components/Table";
+import { ColorSwatch } from "../ColorPicker/model1/ColorSwatch";
 
 export default function ListBoxPopup({
   state,
@@ -31,6 +32,8 @@ export default function ListBoxPopup({
   needFetchMore,
   portal,
   emptyAction,
+  colorOnly,
+  onPreview,
 }: {
   emptyAction?: ComboEmptyAction;
   [key: string]: any;
@@ -55,7 +58,14 @@ export default function ListBoxPopup({
     },
     children: (item: ComboOption) => (
       <Item key={String(item.id)} textValue={item.label}>
-        {item.label}
+        {colorOnly && typeof item.color === "string" ? (
+          <ColorSwatch
+            color={item.color}
+            className="h-32x rounded-8r w-full! border"
+          />
+        ) : (
+          item.label
+        )}
       </Item>
     ),
   });
@@ -183,14 +193,14 @@ export default function ListBoxPopup({
     if (isTypingKey) {
       e.preventDefault();
       inputRef.current?.focus();
-      setSearch((prev) => prev + e.key);
+      setSearch(search + e.key);
     }
     if (e.key === "Backspace") {
       e.preventDefault();
 
       inputRef.current?.focus();
 
-      setSearch((prev) => prev.slice(0, -1));
+      setSearch(search.slice(0, -1));
     }
   };
 
@@ -206,6 +216,55 @@ export default function ListBoxPopup({
 
   const Container = portal ? Overlay : Fragment;
 
+  // Only a real keyboard navigation event can enable focused-option Preview.
+  // Opening the popup and restoring selectedKeys must never preview a font.
+  const keyboardPreviewEnabledRef = React.useRef(false);
+  const hoveredKeyRef = React.useRef<string | null>(null);
+  const previewRef = React.useRef(onPreview);
+  const itemsRef = React.useRef(items);
+
+  React.useEffect(() => {
+    previewRef.current = onPreview;
+    itemsRef.current = items;
+  }, [onPreview, items]);
+
+  React.useEffect(() => {
+    if (!state.isOpen) {
+      keyboardPreviewEnabledRef.current = false;
+      hoveredKeyRef.current = null;
+    }
+  }, [state.isOpen]);
+
+  React.useEffect(() => {
+    if (!state.isOpen || !keyboardPreviewEnabledRef.current) return;
+
+    const key = manager.focusedKey;
+    if (key == null) return;
+
+    const option = itemsRef.current.find(
+      (item) => String(item.id) === String(key),
+    );
+    if (option && !option.isDisabled) {
+      previewRef.current?.(option);
+    }
+  }, [manager.focusedKey, state.isOpen]);
+
+  const handleOptionHover = (option: ComboOption) => {
+    if (!state.isOpen || option.isDisabled) return;
+    keyboardPreviewEnabledRef.current = false;
+
+    const key = String(option.id);
+    if (hoveredKeyRef.current === key) return;
+    hoveredKeyRef.current = key;
+    onPreview?.(option);
+  };
+
+  const clearPreview = () => {
+    keyboardPreviewEnabledRef.current = false;
+    hoveredKeyRef.current = null;
+    onPreview?.(null);
+  };
+
   return (
     <Container>
       <div
@@ -216,6 +275,12 @@ export default function ListBoxPopup({
         {...(portal ? { "data-react-aria-top-layer": true } : null)}
         style={{ ...positionProps.style, minWidth: width }}
         onWheel={(e) => e.stopPropagation()}
+        onKeyDownCapture={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            keyboardPreviewEnabledRef.current = true;
+            hoveredKeyRef.current = null;
+          }
+        }}
         className={`
         fancy-scrollbar scroll-stable rounded-8r bg-surface-defaultWhite p-8x hover:border-border-subtle z-[9999] max-h-56! origin-top overflow-y-auto border
     border-transparent shadow transition-opacity duration-150 ease-out hover:border
@@ -262,10 +327,26 @@ export default function ListBoxPopup({
                 "overflow-x-hidden outline-none",
                 listBoxProps.className,
               )}
+              onMouseLeave={clearPreview}
             >
-              {collections.map((item) => (
-                <Option key={item.key} item={item} state={listState} />
-              ))}
+              {collections.map((item) => {
+                const option = items.find(
+                  (candidate) => String(candidate.id) === String(item.key),
+                );
+
+                return (
+                  <Option
+                    key={item.key}
+                    item={item}
+                    state={listState}
+                    onHover={() => {
+                      if (option && !option.isDisabled) {
+                        handleOptionHover(option);
+                      }
+                    }}
+                  />
+                );
+              })}
             </ul>
             {isLoading && (
               <div className="flex h-8 items-center justify-center">

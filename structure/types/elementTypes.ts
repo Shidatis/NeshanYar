@@ -264,6 +264,7 @@ type IFieldFrameProps = DefaultFieldProps &
     onLabelClick?: (e: any) => void;
     labelProps?: LabelProps;
     clearValue?: VoidFunction;
+    labelClassName?: string;
   };
 
 type RFieldType = DefaultFieldProps & {

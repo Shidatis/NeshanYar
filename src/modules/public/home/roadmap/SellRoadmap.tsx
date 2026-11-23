@@ -33,8 +33,8 @@ const SellRoadmap = () => {
         <div className="gap-16x flex w-full flex-col md:flex-row md:items-end">
           <div className="gap-24x flex grow flex-col">
             <SectionTitle reveal>
-                تمام مسیر فروش و اجرای سفارش، یک‌جا
-              </SectionTitle>
+              تمام مسیر فروش و اجرای سفارش، یک‌جا
+            </SectionTitle>
             <p className="body-base max-w-md">
               تابلویار کمک می‌کند ارتباط بین مشتری، فرصت فروش و پروژه را حفظ کنی
               و برای هر مرحله، دید روشن‌تری داشته باشی.
@@ -50,7 +50,10 @@ const SellRoadmap = () => {
             مشاهده همه امکانات
           </Button>
         </div>
-        <div data-reveal="roadmap" className="gap-16x flex flex-col md:flex-row">
+        <div
+          data-reveal="roadmap"
+          className="gap-16x flex flex-col md:flex-row"
+        >
           {items.map((item, index) => (
             <TemplateCard
               key={index}

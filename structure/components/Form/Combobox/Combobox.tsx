@@ -3,7 +3,7 @@
 import React, { useRef } from "react";
 import { useOverlayTriggerState } from "react-stately";
 import { useOverlayTrigger, Key } from "react-aria";
-import { Input } from "react-aria-components";
+import { Input, ColorSwatch } from "react-aria-components";
 import ListBoxPopup from "./ListBoxPopup";
 import FieldFrame from "../FieldFrame";
 import Button from "st/components/Button";
@@ -43,6 +43,12 @@ interface IComboBoxProps extends DefaultFieldProps {
   needFetchMore?: boolean;
   portal?: boolean;
   emptyAction?: ComboEmptyAction;
+  onPreview?: (option: ComboOption | null) => void;
+  allowCustomValue?: boolean;
+  parseCustomValue?: (input: string) => ComboOption | null;
+  colorOnly?: boolean;
+  labelClassName?: string;
+  Left?: React.ReactNode;
 }
 
 export default function Combobox({
@@ -70,20 +76,36 @@ export default function Combobox({
   onSearch,
   needFetchMore,
   portal,
+  Left,
   emptyAction,
-  groupClassName,
+  onPreview,
+  allowCustomValue = false,
+  parseCustomValue,
+  colorOnly = false,
+  labelClassName,
 }: IComboBoxProps) {
   const [search, setSearch] = React.useState("");
+  const [draft, setDraft] = React.useState(value?.label ?? "");
+
+  // Sync typed value with external changes, including Clear and Reset.
+  React.useEffect(() => {
+    const timer = setTimeout(() => setDraft(value?.label ?? ""), 0);
+    return () => clearTimeout(timer);
+  }, [value?.id, value?.label]);
   const triggerRef = useRef<HTMLDivElement>(null);
 
   const handleChangeSearch = (search: string) => {
-    if (hasPagination) onSearch(search);
+    if (hasPagination) onSearch?.(search);
     setSearch(search);
   };
 
   const ComboState = useOverlayTriggerState({
     onOpenChange: (isOpen) => {
-      if (!isOpen) setTimeout(() => handleChangeSearch(""), 150);
+      if (!isOpen) {
+        onPreview?.(null);
+        setDraft(value?.label ?? "");
+        setTimeout(() => handleChangeSearch(""), 150);
+      }
       if (isOpen) onOpen?.();
     },
   });
@@ -100,10 +122,36 @@ export default function Combobox({
 
   const disabled = state === "disabled" || isDisabled;
 
+  const commitDraft = () => {
+    const option = parseCustomValue?.(draft.trim()) ?? null;
+    if (!option) {
+      setDraft(value?.label ?? "");
+      onPreview?.(null);
+      return;
+    }
+    onPreview?.(null);
+    onChange(option);
+    setDraft(option.label);
+    ComboState.close();
+  };
+
+  const handleDraftChange = (text: string) => {
+    setDraft(text);
+    onPreview?.(parseCustomValue?.(text) ?? null);
+  };
+
+  const clearValue = () => {
+    onPreview?.(null);
+    setDraft("");
+    onChange(null);
+    if (ComboState.isOpen) ComboState.close();
+  };
+
   return (
     <div className={cn("w-full", className)}>
       <FieldFrame
         label={label}
+        labelClassName={labelClassName}
         Right={Right}
         Left={
           <>
@@ -142,7 +190,6 @@ export default function Combobox({
         }
         state={state}
         size={size}
-        groupClassName={groupClassName}
         groupOnClick={() => !disabled && ComboState.toggle()}
         description={description}
         errorMessage={errorMessage}
@@ -154,15 +201,48 @@ export default function Combobox({
           e.preventDefault();
           if (!disabled) ComboState.toggle();
         }}
-        clearValue={() => onChange(null)}
+        clearValue={clearValue}
         hasClear={hasClear && value?.id != null}
       >
         <div className="gap-2x flex h-full w-full items-center select-none">
-          <Input
-            placeholder={placeholder}
-            readOnly
-            value={value?.label ?? ""}
-          />
+          {colorOnly && typeof value?.color === "string" && (
+            <ColorSwatch
+              color={value.color}
+              className="h-24x rounded-4r border-border-subtle w-full shrink-0 border"
+            />
+          )}
+          {!colorOnly && (
+            <Input
+              placeholder={placeholder}
+              readOnly={!allowCustomValue}
+              inputMode={allowCustomValue ? "decimal" : undefined}
+              value={allowCustomValue ? draft : (value?.label ?? "")}
+              onChange={(event) => {
+                if (allowCustomValue) handleDraftChange(event.target.value);
+              }}
+              onFocus={() => {
+                if (allowCustomValue && !disabled) ComboState.open();
+              }}
+              onClick={(event) => {
+                if (allowCustomValue) event.stopPropagation();
+              }}
+              onKeyDown={(event) => {
+                if (!allowCustomValue) return;
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  commitDraft();
+                }
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setDraft(value?.label ?? "");
+                  onPreview?.(null);
+                  ComboState.close();
+                }
+              }}
+            />
+          )}
         </div>
       </FieldFrame>
 
@@ -172,6 +252,7 @@ export default function Combobox({
         triggerRef={triggerRef}
         items={filtered}
         onSelect={(item) => {
+          onPreview?.(null);
           onChange(item);
           ComboState.close();
         }}

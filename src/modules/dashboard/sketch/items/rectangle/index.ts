@@ -1,0 +1,1 @@
+export { rectangleDefinition } from "./definition";

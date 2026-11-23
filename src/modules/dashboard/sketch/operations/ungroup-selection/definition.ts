@@ -1,0 +1,71 @@
+import type {
+  SketchDocumentChange,
+  SketchItem,
+} from "@/modules/dashboard/sketch/domain/documents";
+
+import type {
+  OperationContext,
+  OperationDefinition,
+} from "@/modules/dashboard/sketch/registry/OperationRegistry.types";
+
+function buildUngroupChange(
+  context: OperationContext,
+): SketchDocumentChange | null {
+  const items = context.document.items;
+  const selectedIds = new Set(context.selectedIds);
+
+  const groups = items.filter(
+    (item) => selectedIds.has(item.id) && item.type === "group",
+  );
+
+  if (groups.length === 0) {
+    return null;
+  }
+
+  const removedIds = new Set(groups.map((group) => group.id));
+
+  const byId = new Map(items.map((item) => [item.id, item] as const));
+
+  // Find the first parent that is not being removed.
+  const resolveParent = (
+    parentId: string | null | undefined,
+  ): string | null => {
+    let current = parentId ?? null;
+
+    while (current && removedIds.has(current)) {
+      current = byId.get(current)?.parentId ?? null;
+    }
+
+    return current;
+  };
+
+  const updates: SketchItem[] = items
+    .filter(
+      (item) =>
+        !removedIds.has(item.id) &&
+        item.parentId != null &&
+        removedIds.has(item.parentId),
+    )
+    .map((item) => ({
+      ...item,
+      parentId: resolveParent(item.parentId),
+    }));
+
+  return {
+    remove: [...removedIds],
+    update: updates,
+  };
+}
+
+export const ungroupSelectionOperation: OperationDefinition = {
+  id: "ungroup-selection",
+  label: "خارج کردن از گروه",
+
+  canExecute(context) {
+    return buildUngroupChange(context) !== null;
+  },
+
+  buildChange(context) {
+    return buildUngroupChange(context);
+  },
+};

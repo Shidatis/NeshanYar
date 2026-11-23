@@ -388,20 +388,34 @@
 
   /* shadows — --shadow-rgb / --shadow-strength are only set by the dark theme; light keeps the fallbacks */
   --shadow:
-    0 1px 3px 0 rgb(var(--shadow-rgb, 0 0 0) / calc(0.1 * var(--shadow-strength, 1))),
-    0 1px 2px -1px rgb(var(--shadow-rgb, 0 0 0) / calc(0.1 * var(--shadow-strength, 1)));
-  --shadow-xs: 0 1px 3px rgb(var(--shadow-rgb, 178 178 178) / calc(0.25 * var(--shadow-strength, 1)));
-  --shadow-sm: 0 2px 6px rgb(var(--shadow-rgb, 178 178 178) / calc(0.3 * var(--shadow-strength, 1)));
-  --shadow-md: 0 4px 12px rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
-  --shadow-lg: 0 8px 24px rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
-  --shadow-xl: 0 16px 48px rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
-  --show-modal: 0 0 48px rgb(var(--shadow-rgb, 77 77 77) / calc(0.2 * var(--shadow-strength, 1)));
-  --shadow-cDefault: 0 4px 32px rgb(var(--shadow-rgb, 128 128 128) / calc(0.2 * var(--shadow-strength, 1)));
-  --shadow-cHover: 2 4px 32px rgb(var(--shadow-rgb, 102 102 102) / calc(0.15 * var(--shadow-strength, 1)));
-  --shadow-bDefault1: 0 2px 4px 16px rgb(var(--shadow-rgb, 204 204 204) / calc(0.2 * var(--shadow-strength, 1)));
-  --shadow-bDefault2: 0 0 16px -1px rgb(var(--shadow-rgb, 191 191 191) / calc(0.2 * var(--shadow-strength, 1)));
-  --shadow-bHover1: 0 0 32px rgb(var(--shadow-rgb, 178 178 178) / calc(0.2 * var(--shadow-strength, 1)));
-  --shadow-bHover2: 6px 6px 16px -1px rgb(var(--shadow-rgb, 153 153 153) / calc(0.2 * var(--shadow-strength, 1)));
+    0 1px 3px 0
+      rgb(var(--shadow-rgb, 0 0 0) / calc(0.1 * var(--shadow-strength, 1))),
+    0 1px 2px -1px
+      rgb(var(--shadow-rgb, 0 0 0) / calc(0.1 * var(--shadow-strength, 1)));
+  --shadow-xs: 0 1px 3px
+    rgb(var(--shadow-rgb, 178 178 178) / calc(0.25 * var(--shadow-strength, 1)));
+  --shadow-sm: 0 2px 6px
+    rgb(var(--shadow-rgb, 178 178 178) / calc(0.3 * var(--shadow-strength, 1)));
+  --shadow-md: 0 4px 12px
+    rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
+  --shadow-lg: 0 8px 24px
+    rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
+  --shadow-xl: 0 16px 48px
+    rgb(var(--shadow-rgb, 178 178 178) / calc(0.35 * var(--shadow-strength, 1)));
+  --show-modal: 0 0 48px
+    rgb(var(--shadow-rgb, 77 77 77) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-cDefault: 0 4px 32px
+    rgb(var(--shadow-rgb, 128 128 128) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-cHover: 2 4px 32px
+    rgb(var(--shadow-rgb, 102 102 102) / calc(0.15 * var(--shadow-strength, 1)));
+  --shadow-bDefault1: 0 2px 4px 16px
+    rgb(var(--shadow-rgb, 204 204 204) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-bDefault2: 0 0 16px -1px
+    rgb(var(--shadow-rgb, 191 191 191) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-bHover1: 0 0 32px
+    rgb(var(--shadow-rgb, 178 178 178) / calc(0.2 * var(--shadow-strength, 1)));
+  --shadow-bHover2: 6px 6px 16px -1px
+    rgb(var(--shadow-rgb, 153 153 153) / calc(0.2 * var(--shadow-strength, 1)));
   --shadow-bFocus: 0 0 2px 2px #000000;
   --shadow-focus-primary: 0 0 2px 2px var(--primary-100);
   --shadow-focus-secondary: 0 0 2px 2px var(--secondary-100);
@@ -431,7 +445,6 @@
 /* regular heading */
 /* Shared keyboard focus ring (react-aria sets data-focus-visible; native elements use :focus-visible) */
 @utility focus-ring {
-
   &[data-focus-visible],
   &:focus-visible {
     outline: 2px solid var(--color-border-brand);
@@ -445,7 +458,6 @@ a:focus-visible {
 }
 
 @keyframes bell-hop {
-
   0%,
   72%,
   100% {
@@ -589,7 +601,8 @@ html {
 }
 
 .hero-rise {
-  animation: hero-rise var(--hero-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
+  animation: hero-rise var(--hero-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1)
+    var(--hero-delay, 0ms) backwards;
 }
 
 .hero-fade {
@@ -618,7 +631,8 @@ html {
 .hero-slide-up,
 .hero-slide-in,
 .hero-zoom-settle {
-  animation: hero-slide-up var(--hero-duration, 900ms) cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
+  animation: hero-slide-up var(--hero-duration, 900ms)
+    cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
 }
 
 .hero-slide-in {
@@ -643,7 +657,8 @@ html {
 
 .hero-rise-in,
 .hero-drop-settle {
-  animation: hero-rise-in var(--hero-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
+  animation: hero-rise-in var(--hero-duration, 800ms)
+    cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
 }
 
 .hero-drop-settle {
@@ -664,7 +679,8 @@ html {
 
 .hero-pop-settle,
 .hero-sweep-in {
-  animation: hero-pop-settle var(--hero-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
+  animation: hero-pop-settle var(--hero-duration, 800ms)
+    cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
 }
 
 .hero-sweep-in {
@@ -743,13 +759,14 @@ html {
     will-change: transform;
   }
 
-  .hero-hover:hover>.hero-lift {
+  .hero-hover:hover > .hero-lift {
     transform: translateY(-4px) scale(1.02);
     border-color: var(--color-border-brand);
-    box-shadow: 0 12px 24px -10px rgb(var(--shadow-rgb, 0 0 0) / calc(0.12 * var(--shadow-strength, 1)));
+    box-shadow: 0 12px 24px -10px
+      rgb(var(--shadow-rgb, 0 0 0) / calc(0.12 * var(--shadow-strength, 1)));
   }
 
-  .hero-hover:hover>.hero-lift.hero-tilt {
+  .hero-hover:hover > .hero-lift.hero-tilt {
     rotate: 3deg;
   }
 
@@ -766,7 +783,7 @@ html {
     opacity: 1;
   }
 
-  :hover>.nav-underline::after {
+  :hover > .nav-underline::after {
     transform: scaleX(1);
   }
 }
@@ -805,7 +822,10 @@ html {
 @media (hover: hover) {
   .quote-box:hover .quote-lift {
     translate: 0 -4px;
-    box-shadow: 0 20px 56px rgb(var(--shadow-rgb, 178 178 178) / calc(0.55 * var(--shadow-strength, 1)));
+    box-shadow: 0 20px 56px
+      rgb(
+        var(--shadow-rgb, 178 178 178) / calc(0.55 * var(--shadow-strength, 1))
+      );
   }
 
   .quote-box:hover .quote-part {
@@ -819,7 +839,6 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .quote-lift,
   .quote-part {
     transition: none;
@@ -836,7 +855,6 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .bell-hop,
   .badge-pop,
   .page-enter,
@@ -858,7 +876,7 @@ html {
   }
 
   .hero-lift,
-  .hero-hover:hover>.hero-lift {
+  .hero-hover:hover > .hero-lift {
     transition: none;
     transform: none;
     rotate: none;
@@ -1170,20 +1188,21 @@ html {
 }
 
 .table-shimmer {
-  background-image: linear-gradient(90deg,
-      var(--color-surface-subtle) 25%,
-      var(--color-surface-brandSubtle) 42%,
-      var(--color-surface-default) 50%,
-      var(--color-surface-brandSubtle) 58%,
-      var(--color-surface-subtle) 75%);
+  background-image: linear-gradient(
+    90deg,
+    var(--color-surface-subtle) 25%,
+    var(--color-surface-brandSubtle) 42%,
+    var(--color-surface-default) 50%,
+    var(--color-surface-brandSubtle) 58%,
+    var(--color-surface-subtle) 75%
+  );
   background-size: 220% 100%;
   animation: table-shimmer 1.35s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .dashboard-grid>*,
-  .dashboard-grid>.contents>* {
+  .dashboard-grid > *,
+  .dashboard-grid > .contents > * {
     animation: none;
   }
 
@@ -1192,28 +1211,28 @@ html {
   }
 }
 
-.dashboard-grid>*,
-.dashboard-grid>.contents>* {
+.dashboard-grid > *,
+.dashboard-grid > .contents > * {
   animation: dashboard-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.dashboard-grid>*:nth-child(2) {
+.dashboard-grid > *:nth-child(2) {
   animation-delay: 70ms;
 }
 
-.dashboard-grid>*:nth-child(3) {
+.dashboard-grid > *:nth-child(3) {
   animation-delay: 140ms;
 }
 
-.dashboard-grid>*:nth-child(4) {
+.dashboard-grid > *:nth-child(4) {
   animation-delay: 210ms;
 }
 
-.dashboard-grid>*:nth-child(5) {
+.dashboard-grid > *:nth-child(5) {
   animation-delay: 280ms;
 }
 
-.dashboard-grid>*:nth-child(6) {
+.dashboard-grid > *:nth-child(6) {
   animation-delay: 350ms;
 }
 
@@ -1363,7 +1382,6 @@ h3 {
   color: #666;
 } */
 
-
 @utility motion {
   transition-property: all;
 }
@@ -1442,9 +1460,11 @@ h3 {
 
 :root {
   --scrollbar-size: 10px;
-  --scrollbar-thumb: color-mix(in srgb,
-      var(--color-font-neutral) 55%,
-      transparent);
+  --scrollbar-thumb: color-mix(
+    in srgb,
+    var(--color-font-neutral) 55%,
+    transparent
+  );
   --scrollbar-thumb-hover: var(--color-primary-500);
   --scrollbar-thumb-active: var(--color-primary-600);
   --scrollbar-fade-out: 600ms;
@@ -1494,9 +1514,12 @@ h3 {
     @supports not selector(::-webkit-scrollbar) {
       * {
         scrollbar-width: thin;
-        scrollbar-color: color-mix(in srgb,
+        scrollbar-color: color-mix(
+            in srgb,
             var(--scrollbar-thumb) calc(var(--scrollbar-alpha) * 100%),
-            transparent) transparent;
+            transparent
+          )
+          transparent;
       }
     }
 
@@ -1516,9 +1539,11 @@ h3 {
 
     ::-webkit-scrollbar-thumb {
       --scrollbar-alpha: inherit;
-      background-color: color-mix(in srgb,
-          var(--scrollbar-thumb) calc(var(--scrollbar-alpha) * 100%),
-          transparent);
+      background-color: color-mix(
+        in srgb,
+        var(--scrollbar-thumb) calc(var(--scrollbar-alpha) * 100%),
+        transparent
+      );
       background-clip: padding-box;
       border: 2px solid transparent;
       border-radius: 999px;
@@ -1564,7 +1589,6 @@ h3 {
   @apply px-16x md:px-24x lg:px-32x xl:px-96x mx-auto w-full max-w-[1800px];
 }
 
-
 @keyframes reveal-in {
   from {
     transform: var(--reveal-from);
@@ -1587,93 +1611,99 @@ h3 {
     --reveal-start: -1;
   }
 
-  html.reveal-ready [data-reveal]>* {
+  html.reveal-ready [data-reveal] > * {
     --reveal-y: 1;
     --reveal-from: translateY(calc(var(--reveal-y) * 56px));
   }
 
   /* Re-entering from the top (scrolling up): vertical moves come from above */
-  html.reveal-ready [data-reveal]>[data-reveal-dir="down"] {
+  html.reveal-ready [data-reveal] > [data-reveal-dir="down"] {
     --reveal-y: -1;
   }
 
-  html.reveal-ready [data-reveal]> :not([data-revealed]) {
+  html.reveal-ready [data-reveal] > :not([data-revealed]) {
     transform: var(--reveal-from);
   }
 
-  html.reveal-ready [data-reveal]>[data-revealed="true"] {
-    animation: reveal-in 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
+  html.reveal-ready [data-reveal] > [data-revealed="true"] {
+    animation: reveal-in 0.95s cubic-bezier(0.22, 1, 0.36, 1)
+      var(--reveal-delay, 0ms) both;
   }
 
   /* ProblemsSection: cards rise and settle; photos slide in from alternate sides while zooming out */
-  html.reveal-ready [data-reveal="problems"]>* {
+  html.reveal-ready [data-reveal="problems"] > * {
     --reveal-from: translateY(calc(var(--reveal-y) * 56px)) scale(0.96);
   }
 
-  html.reveal-ready [data-reveal="problems"]>.reveal-media {
+  html.reveal-ready [data-reveal="problems"] > .reveal-media {
     --reveal-from: translateX(calc(var(--reveal-start) * 40px));
   }
 
-  html.reveal-ready [data-reveal="problems"]>.reveal-media~.reveal-media {
+  html.reveal-ready [data-reveal="problems"] > .reveal-media ~ .reveal-media {
     --reveal-from: translateX(calc(var(--reveal-start) * -40px));
   }
 
-  html.reveal-ready [data-reveal]>.reveal-media:not([data-revealed]) img {
+  html.reveal-ready [data-reveal] > .reveal-media:not([data-revealed]) img {
     opacity: 0.6;
     transform: scale(1.08);
   }
 
-  html.reveal-ready [data-reveal]>.reveal-media[data-revealed="true"] img {
-    animation: reveal-zoom 1.1s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
+  html.reveal-ready [data-reveal] > .reveal-media[data-revealed="true"] img {
+    animation: reveal-zoom 1.1s cubic-bezier(0.22, 1, 0.36, 1)
+      var(--reveal-delay, 0ms) both;
   }
 
   /* SellRoadmap: cards rise in sequence and settle from a slight tilt */
-  html.reveal-ready [data-reveal="roadmap"]>* {
-    --reveal-from: translateY(calc(var(--reveal-y) * 64px)) rotate(calc(var(--reveal-start) * 3deg));
+  html.reveal-ready [data-reveal="roadmap"] > * {
+    --reveal-from: translateY(calc(var(--reveal-y) * 64px))
+      rotate(calc(var(--reveal-start) * 3deg));
   }
 
-  html.reveal-ready [data-reveal="roadmap"]> :nth-child(even) {
-    --reveal-from: translateY(calc(var(--reveal-y) * 64px)) rotate(calc(var(--reveal-start) * -3deg));
+  html.reveal-ready [data-reveal="roadmap"] > :nth-child(even) {
+    --reveal-from: translateY(calc(var(--reveal-y) * 64px))
+      rotate(calc(var(--reveal-start) * -3deg));
   }
 
   /* PlatformAdvantage: cards scale in and rise, in grid order */
-  html.reveal-ready [data-reveal="advantages"]>* {
+  html.reveal-ready [data-reveal="advantages"] > * {
     --reveal-from: translateY(calc(var(--reveal-y) * 40px)) scale(0.92);
   }
 
   /* Pricing: plans rise; the last (featured) one arrives last, from a little further */
-  html.reveal-ready [data-reveal="pricing"]>* {
+  html.reveal-ready [data-reveal="pricing"] > * {
     --reveal-from: translateY(calc(var(--reveal-y) * 72px)) scale(0.94);
   }
 
-  html.reveal-ready [data-reveal="pricing"]> :last-child:not(:only-child) {
+  html.reveal-ready [data-reveal="pricing"] > :last-child:not(:only-child) {
     --reveal-from: translateY(calc(var(--reveal-y) * 88px)) scale(0.9);
   }
 
-  html.reveal-ready [data-reveal="pricing"]> :last-child:not(:only-child)[data-revealed="true"] {
+  html.reveal-ready
+    [data-reveal="pricing"]
+    > :last-child:not(:only-child)[data-revealed="true"] {
     animation-delay: calc(var(--reveal-delay, 0ms) + 220ms);
   }
 
   /* WorkingMethod steps: slide in from the start side, one after another */
-  html.reveal-ready [data-reveal="steps"]>* {
+  html.reveal-ready [data-reveal="steps"] > * {
     --reveal-from: translateX(calc(var(--reveal-start) * 72px));
   }
 
   /* SectionTitle: heading lifts in, then the bar draws from the start side */
-  html.reveal-ready [data-reveal="title"]>* {
+  html.reveal-ready [data-reveal="title"] > * {
     --reveal-from: translateY(calc(var(--reveal-y) * 24px));
   }
 
-  html.reveal-ready [data-reveal="title"]> :last-child {
+  html.reveal-ready [data-reveal="title"] > :last-child {
     --reveal-from: scaleX(0);
     transform-origin: right;
   }
 
-  [dir="ltr"] [data-reveal="title"]> :last-child {
+  [dir="ltr"] [data-reveal="title"] > :last-child {
     transform-origin: left;
   }
 
-  html.reveal-ready [data-reveal="title"]> :last-child[data-revealed="true"] {
+  html.reveal-ready [data-reveal="title"] > :last-child[data-revealed="true"] {
     animation-duration: 0.8s;
     animation-delay: calc(var(--reveal-delay, 0ms) + 300ms);
   }
@@ -1752,14 +1782,26 @@ h3 {
 
 @utility bg-surface-brand-gradient {
   background:
-    linear-gradient(113.05deg, color-mix(in srgb, var(--color-surface-defaultWhite) 20%, transparent) 78.65%, color-mix(in srgb, var(--color-surface-brandMuted) 20%, transparent) 100%),
-    linear-gradient(112.92deg, color-mix(in srgb, var(--color-surface-brandMuted) 20%, transparent) 0%, color-mix(in srgb, var(--color-surface-defaultWhite) 20%, transparent) 39.07%),
+    linear-gradient(
+      113.05deg,
+      color-mix(in srgb, var(--color-surface-defaultWhite) 20%, transparent)
+        78.65%,
+      color-mix(in srgb, var(--color-surface-brandMuted) 20%, transparent) 100%
+    ),
+    linear-gradient(
+      112.92deg,
+      color-mix(in srgb, var(--color-surface-brandMuted) 20%, transparent) 0%,
+      color-mix(in srgb, var(--color-surface-defaultWhite) 20%, transparent)
+        39.07%
+    ),
     var(--color-surface-default);
 }
 
 @utility home-screen {
   @variant lg {
-    min-height: calc(100svh - var(--navbar-height-scrolled, var(--navbar-height)));
+    min-height: calc(
+      100svh - var(--navbar-height-scrolled, var(--navbar-height))
+    );
 
     &:first-child {
       min-height: calc(100svh - var(--navbar-height));
@@ -1767,9 +1809,7 @@ h3 {
   }
 }
 
-
 @media (width >=64rem) {
-
   html:has(main[data-snap-page]) {
     scroll-snap-type: y proximity;
   }
@@ -1783,7 +1823,7 @@ h3 {
     scroll-margin-top: var(--navbar-height);
   }
 
-  main[data-snap-page]~footer {
+  main[data-snap-page] ~ footer {
     scroll-snap-align: end;
   }
 }

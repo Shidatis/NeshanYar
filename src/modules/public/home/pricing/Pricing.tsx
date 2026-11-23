@@ -11,7 +11,7 @@ export const PLAN_FEATURES = [
   "ثبت فرصت‌های فروش در جریان",
 ];
 
-export  const PLANS = [
+export const PLANS = [
   { title: "شروع", price: 3_000_000 },
   { title: "حرفه‌ای", price: 6_000_000 },
 ];
@@ -54,8 +54,8 @@ const Pricing = () => {
           <p className="text-font-brand heading-b6">تعرفه‌ها و اشتراک</p>
           <div className="gap-24x flex flex-col">
             <SectionTitle reveal>
-                پلن متناسب با نیاز کسب‌وکارت انتخاب کن
-              </SectionTitle>
+              پلن متناسب با نیاز کسب‌وکارت انتخاب کن
+            </SectionTitle>
             <p className="body-base">
               امکانات و محدودیت‌های هر اشتراک را مقایسه کن و متناسب با شیوه کار
               و نیازهای کارگاهت تصمیم بگیر.

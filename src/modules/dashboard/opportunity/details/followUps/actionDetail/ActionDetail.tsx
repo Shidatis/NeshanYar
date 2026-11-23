@@ -429,9 +429,7 @@ const ActionDetail = () => {
   const historySection = (
     <div className="gap-16x flex flex-col">
       <div className="gap-8x flex flex-wrap items-center justify-between">
-        <h6 className="heading-b6 text-font-default">
-          نتایج پیگیری
-        </h6>
+        <h6 className="heading-b6 text-font-default">نتایج پیگیری</h6>
         <div className="gap-8x flex items-center">
           {history.length ? (
             <Button onPress={openFollowUp}>ثبت نتیجه پیگیری</Button>

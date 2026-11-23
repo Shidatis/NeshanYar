@@ -1,0 +1,1 @@
+export { deleteSelectionOperation } from "./definition";

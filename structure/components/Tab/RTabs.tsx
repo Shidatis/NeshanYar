@@ -24,10 +24,12 @@ export type RtabItemType = {
   label?: string;
   render: ReactNode | ReactElement;
   isDisabled?: boolean;
+  icon?: ReactNode;
 };
 
 export interface IRTabs {
   items: RtabItemType[];
+  value?: Key;
   defaultValue?: Key;
   onSelectChange?: (value: Key) => void;
   ariaLabel?: string;
@@ -41,6 +43,7 @@ export interface IRTabs {
 const RTabs: React.FC<IRTabs> = ({
   items,
   defaultValue,
+  value,
   onSelectChange,
   ariaLabel,
   variant = "outlined",
@@ -57,10 +60,10 @@ const RTabs: React.FC<IRTabs> = ({
 
   // Until the user picks a tab, follow defaultValue → matching hash → first item.
   const [pickedKey, onKeyChange] = useState<Key | undefined>(undefined);
-  const selectedKey = pickedKey ?? defaultValue ?? hash ?? items?.[0]?.id;
+  const selectedKey = value ?? pickedKey ?? defaultValue ?? hash ?? items?.[0]?.id;
 
   const onSelectionChange = (key) => {
-    onKeyChange(key);
+    if (value === undefined) onKeyChange(key);
     onSelectChange?.(key);
   };
   return (
@@ -76,15 +79,23 @@ const RTabs: React.FC<IRTabs> = ({
       >
         {items.map((tab) => (
           <Tab
-            key={"header" + tab.id}
-            id={tab.id}
-            disabled={tab.isDisabled}
-            variant={variant}
-            shape={shape}
-            className="h-11 min-w-fit select-none"
-          >
-            {tab.label ?? tab.id}
-          </Tab>
+          key={"header" + tab.id}
+          id={tab.id}
+          disabled={tab.isDisabled}
+          variant={variant}
+          shape={shape}
+          className="h-11 min-w-fit select-none"
+        >
+          <span className="flex items-center justify-center gap-8x">
+            {tab.icon && (
+              <span className="flex shrink-0 items-center justify-center">
+                {tab.icon}
+              </span>
+            )}
+        
+            <span>{tab.label ?? tab.id}</span>
+          </span>
+        </Tab>
         ))}
       </TabList>
       <TabPanels className={tabPanelClassName}>
