@@ -104,6 +104,10 @@ export const SendApi = {
   adminEditOrDeleteBlog: (id: string) => `/admin/blog/articles/${id}`,
   adminCreateBlogCategory: "/admin/blog/categories",
   adminEditOrDeleteBlogCategory: (id: string) => `/admin/blog/categories/${id}`,
+
+  // adminFaq
+  createAdminFaq: "/admin/faqs",
+  editOrDeleteFaq: (id: string) => `/admin/faqs/${id}`,
 } as const;
 
 type GetApiItem<TKey extends string = string> = {
@@ -358,6 +362,14 @@ export const GetApi = {
     url: "/admin/blog/summary",
     key: ["/admin/blog/summary"],
   },
+  adminFaqs: {
+    url: "/admin/faqs",
+    key: ["/admin/faqs"],
+  },
+  adminFaqDetail: {
+    url: (id: string) => `/admin/faqs/${id}`,
+    key: (id: string) => [`/admin/faqs/${id}`],
+  },
   publicBlog: {
     url: "/blog/articles",
     key: ["/blog/articles"],
@@ -373,5 +385,9 @@ export const GetApi = {
   publicBlogDetail: {
     url: (slug: string) => `/blog/articles/${slug}`,
     key: (slug: string) => [`/blog/articles/${slug}`],
+  },
+  publicFaq: {
+    url: "/faqs",
+    key: ["/faqs"],
   },
 } as const satisfies Record<string, GetApiItem>;
