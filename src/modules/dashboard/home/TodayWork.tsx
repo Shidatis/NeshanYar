@@ -130,7 +130,7 @@ const TaskCard = ({
           className="px-16x flex-1 shrink-0 xl:flex-none"
           onPress={() => onFollowUp(task)}
         >
-          ثبت نتیجه پیگیری
+          ثبت نتیجه
         </Button>
         <Button
           size="md"
@@ -219,7 +219,11 @@ const TodayWork = () => {
   const followUpRef = useModalRef();
   const { hasCustomer, hasSalesOpportunity } = useUserProgress();
   const [showAllTasks, setShowAllTasks] = useState(false);
-  const { todayTasks, isLoading, dataUpdatedAt: todayTaskUpdatedAt } = useDashboard();
+  const {
+    todayTasks,
+    isLoading,
+    dataUpdatedAt: todayTaskUpdatedAt,
+  } = useDashboard();
   const openAddCustomer = () =>
     (hasCustomer ? customerRef : customerTutorialRef).current.open();
   const openAddSaleChance = () =>

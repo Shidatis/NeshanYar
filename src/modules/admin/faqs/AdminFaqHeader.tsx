@@ -11,7 +11,7 @@ const AdminFaqHeader = () => {
 
   return (
     <>
-      <div className="p-16x bg-surface-defaultWhite sticky top-0 z-50 flex shadow-sm sm:hidden">
+      <div className="-m-16x p-16x bg-surface-defaultWhite sticky top-0 z-50 flex shadow-sm sm:hidden">
         <Button
           iconLeft={<IconAdd />}
           className="w-full"
@@ -20,7 +20,7 @@ const AdminFaqHeader = () => {
           افزودن سوال جدید
         </Button>
       </div>
-      <div className="gap-16x flex flex-col flex-wrap justify-between sm:flex-row sm:items-center">
+      <div className="gap-16x flex flex-col flex-wrap justify-between sm:flex-row sm:items-center pt-16x sm:pt-0">
         <div className="gap-8x flex flex-col">
           <div className="gap-8x flex items-center">
             <IconDocuments />

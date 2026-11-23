@@ -106,7 +106,12 @@ const Navbar = () => {
           <span className="heading-b4 text-font-default flex-1 origin-right text-right transition-transform duration-300 ease-out motion-reduce:transition-none">
             تابلویار
           </span>
-          <HambugerMenu />
+          <div className="gap-8x flex items-center">
+            <Link href={AllTab.buySubscription.link}>
+              <Button shape="rounded">{AllTab.buySubscription.label}</Button>
+            </Link>
+            <HambugerMenu />
+          </div>
         </div>
 
         {/* Desktop */}
