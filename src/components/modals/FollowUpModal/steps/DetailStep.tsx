@@ -5,10 +5,12 @@ import Combobox, {
   type ComboOption,
 } from "st/components/Form/Combobox/Combobox";
 import ComboboxData from "st/components/Form/ComboboxData";
+import { useBreakpoint } from "st/components/Table/hook/tableHook";
 import { GetApi } from "st/constants/api";
+import { useToast } from "st/hooks/useToast";
 import { useUserStore } from "st/store/user";
 import { formatNumber } from "st/utils/parser";
-import { toJalali } from "st/utils/utils";
+import { cn, toJalali } from "st/utils/utils";
 import type { FollowUpProforma } from "../followUpModal.types";
 
 const formatDueAt = (dueAt: string) => {
@@ -33,7 +35,7 @@ type Props = {
   onSubmit: () => void;
 };
 
-/** جزئیات اقدام + انتخاب مسئول پرونده (اعضای میزکار) */
+/** جزئیات پیگیری + انتخاب مسئول پرونده (اعضای میزکار) */
 const DetailStep = ({
   dueAt,
   phone,
@@ -45,6 +47,19 @@ const DetailStep = ({
   const workspaceId = useUserStore((s) => s.user?.activeWorkspace?.id);
   const [selectedOwner, setSelectedOwner] = useState<ComboOption | null>(null);
   const canSaveOwner = !!selectedOwner && selectedOwner.id !== owner?.id;
+  const breakpoint = useBreakpoint();
+  const isPhone = breakpoint === "xs" || breakpoint === "sm";
+  const { showToast } = useToast();
+
+  const copyPhone = async () => {
+    if (!phone) return;
+    try {
+      await navigator.clipboard.writeText(phone);
+      showToast({ content: "شماره تماس کپی شد", type: "success" });
+    } catch {
+      showToast({ content: "کپی شماره تماس انجام نشد", type: "error" });
+    }
+  };
 
   return (
     <div className="gap-24x flex flex-col">
@@ -91,11 +106,11 @@ const DetailStep = ({
               }}
             >
               <Combobox
-                label="انتخاب مسئول پرونده"
+                label="انتخاب مسئول پیگیری"
                 value={selectedOwner}
                 onChange={setSelectedOwner}
                 state={selectedOwner ? "withValue" : "default"}
-                placeholder="مسئول پرونده را انتخاب کنید"
+                placeholder="مسئول پیگیری را انتخاب کنید"
                 className="min-w-0 md:flex-1"
                 canSearch
                 portal
@@ -118,26 +133,39 @@ const DetailStep = ({
         </div>
       )}
 
-      <div className="border-border-subtle pt-12x gap-8x flex flex-col-reverse border-t border-dashed md:grid md:grid-cols-3">
-        <Button
-          color="ghost"
-          isDisabled={!phone}
-          onPress={() => {
-            window.location.href = `tel:${phone}`;
-          }}
-        >
-          تماس
-        </Button>
-        <Button
-          color="ghost"
-          isDisabled={!phone}
-          onPress={() => {
-            window.location.href = `sms:${phone}`;
-          }}
-        >
-          پیامک
-        </Button>
-        <Button onPress={onSubmit}>ثبت پیگیری</Button>
+      <div
+        className={cn(
+          "border-border-subtle pt-12x gap-8x border-t border-dashed",
+          isPhone ? "flex flex-col-reverse" : "grid grid-cols-2",
+        )}
+      >
+        {isPhone ? (
+          <>
+            <Button
+              color="ghost"
+              isDisabled={!phone}
+              onPress={() => {
+                window.location.href = `tel:${phone}`;
+              }}
+            >
+              تماس
+            </Button>
+            <Button
+              color="ghost"
+              isDisabled={!phone}
+              onPress={() => {
+                window.location.href = `sms:${phone}`;
+              }}
+            >
+              پیامک
+            </Button>
+          </>
+        ) : (
+          <Button color="ghost" isDisabled={!phone} onPress={copyPhone}>
+            کپی شماره تماس
+          </Button>
+        )}
+        <Button onPress={onSubmit}>ثبت نتیجه پیگیری</Button>
       </div>
     </div>
   );

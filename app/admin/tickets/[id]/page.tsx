@@ -5,8 +5,9 @@ export const metadata: Metadata = {
   title: "جزئیات تیکت",
 };
 
-const page = () => {
-  return <AdminTicketDetail />;
+const page = async ({ params }: PageProps<any>) => {
+  const ticketId = (await params)?.id;
+  return <AdminTicketDetail ticketId={ticketId} />;
 };
 
 export default page;

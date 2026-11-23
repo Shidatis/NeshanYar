@@ -13,7 +13,6 @@ const validStroke: Stroke = {
   join: "miter",
   miterLimit: 4,
   position: "outside",
-  scaleWithObject: true,
   mode: "normal",
 };
 
@@ -40,15 +39,17 @@ describe("Sketch Appearance", () => {
     ).toBe(false);
   });
 
-  it("accepts all stroke positions", () => {
-    for (const position of ["inside", "outside", "center"] as const) {
-      expect(
-        isValidStroke({
-          ...validStroke,
-          position,
-        }),
-      ).toBe(true);
+  it("accepts only inside and outside", () => {
+    for (const position of ["inside", "outside"] as const) {
+      expect(isValidStroke({ ...validStroke, position })).toBe(true);
     }
+
+    expect(
+      isValidStroke({
+        ...validStroke,
+        position: "center" as Stroke["position"],
+      }),
+    ).toBe(false);
   });
 
   it("accepts fill without stroke", () => {

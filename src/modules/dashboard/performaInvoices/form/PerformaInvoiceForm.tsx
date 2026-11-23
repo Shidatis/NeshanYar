@@ -5,7 +5,7 @@ import {
   unwrapSalesOpList,
   type SalesOpListResponse,
 } from "@/modules/dashboard/opportunity/opportunity.types";
-import { IconAdd, IconUser } from "icons";
+import { IconAdd, IconUser, IconUserPlus } from "icons";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useForm, useWatch } from "react-hook-form";
@@ -26,6 +26,11 @@ import {
   type ProformaDetail,
   type ProformaDetailResponse,
 } from "../proforma.types";
+import {
+  FOLLOW_UP_RETURN_PARAM,
+  hrefWithFollowUpReturn,
+  readFollowUpReturn,
+} from "@/components/modals/FollowUpModal/followUpReturn";
 import { readProformaItemPricing } from "@/modules/dashboard/pricing/form/result/toPricingResultView";
 import PerformaInvoiceItemsTable, {
   type PerformaInvoiceItem,
@@ -364,10 +369,17 @@ const PerformaInvoiceForm = () => {
 
   const handleSubmit = async (values: PerformaInvoiceFormValues) => {
     if (isPending) return;
+    const returnHref =
+      searchParams.get(FOLLOW_UP_RETURN_PARAM) === "1"
+        ? readFollowUpReturn()?.href
+        : null;
     try {
       await saveProforma(values);
-      // Both create and edit return to the proforma list after a successful save
-      router.push(AllTab.performaInvoices.link);
+      router.push(
+        returnHref
+          ? hrefWithFollowUpReturn(returnHref)
+          : AllTab.performaInvoices.link,
+      );
     } catch {
       /* toast from useApiMutation */
     }
@@ -384,13 +396,21 @@ const PerformaInvoiceForm = () => {
     try {
       const savedId = await saveProforma(values);
       if (!savedId) return;
-      const pricingHref = `/dashboard/pricing?source=performa&id=${encodeURIComponent(savedId)}`;
+      const keepReturn = searchParams.get(FOLLOW_UP_RETURN_PARAM) === "1";
+      const pricingParams = new URLSearchParams({
+        source: "performa",
+        id: savedId,
+      });
+      if (keepReturn) pricingParams.set(FOLLOW_UP_RETURN_PARAM, "1");
+      const pricingHref = `/dashboard/pricing?${pricingParams}`;
       if (isEdit) {
         router.push(pricingHref);
         return;
       }
+      const formParams = new URLSearchParams({ id: savedId });
+      if (keepReturn) formParams.set(FOLLOW_UP_RETURN_PARAM, "1");
       router.replace(
-        `${AllTab.performaInvoicesForm.link}?id=${encodeURIComponent(savedId)}`,
+        `${AllTab.performaInvoicesForm.link}?${formParams}`,
       );
       setTimeout(() => router.push(pricingHref), 150);
     } catch {
@@ -447,9 +467,8 @@ const PerformaInvoiceForm = () => {
             canSearch
             emptyAction={{
               title: "مشتری پیدا نشد!",
-              description: "برای افزودن مشتری، روی دکمه زیر کلیک کنید.",
-              actionLabel: "افزودن مشتری",
-              icon: <IconUser />,
+              description: "برای افزودن مشتری، روی دکمه + کلیک کنید.",
+              icon: <IconUserPlus width={16} height={16} />,
               onAction: () => addCustomerRef.current.open(),
             }}
             onChange={() => methods.setValue("saleOp", null)}
@@ -483,8 +502,7 @@ const PerformaInvoiceForm = () => {
             canSearch
             emptyAction={{
               title: "فرصت فروشی پیدا نشد!",
-              description: "برای افزودن فرصت فروش، روی دکمه زیر کلیک کنید.",
-              actionLabel: "افزودن فرصت فروش",
+              description: "برای افزودن فرصت فروش، روی دکمه + کلیک کنید.",
               icon: <IconAdd />,
               onAction: () => addSaleOpRef.current.open(),
             }}
@@ -605,11 +623,26 @@ const PerformaInvoiceForm = () => {
           </div>,
           pinnedFooterEl,
         )}
-      <AddCustomerModal ref={addCustomerRef} />
+      <AddCustomerModal
+        ref={addCustomerRef}
+        onCreated={(customer) => {
+          methods.setValue("customer", customer, {
+            shouldDirty: true,
+            shouldValidate: true,
+          });
+          methods.setValue("saleOp", null, { shouldDirty: true });
+        }}
+      />
       <AddSaleChanceModal
         ref={addSaleOpRef}
         customerId={customerId}
         customerName={customer?.label}
+        onCreated={(opportunity) =>
+          methods.setValue("saleOp", opportunity, {
+            shouldDirty: true,
+            shouldValidate: true,
+          })
+        }
       />
     </>
   );

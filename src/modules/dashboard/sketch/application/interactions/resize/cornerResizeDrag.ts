@@ -5,23 +5,25 @@ import type {
   SketchDocument,
   SketchDocumentChange,
 } from "@/modules/dashboard/sketch/domain/documents";
-
 import { applyDocumentChange } from "@/modules/dashboard/sketch/domain/documents";
-
-import { getSelectionGeometryBounds } from "@/modules/dashboard/sketch/domain/transform/bounds";
-
+import {
+  getSelectionGeometryBounds,
+  type GeometryBoundsResolver,
+} from "@/modules/dashboard/sketch/domain/transform/bounds";
+import { buildVisualResizeChange } from "./visualResize";
+import {
+  getResizeAnchorPoint,
+  type ResizeAnchor,
+} from "@/modules/dashboard/sketch/operations/resize-selection/definition";
 import { resolveSketchGeometryBounds } from "@/modules/dashboard/sketch/domain/transform/sketchBoundsResolver";
-
 import { createSketchOperationRegistry } from "@/modules/dashboard/sketch/operations/createSketchOperationRegistry";
-
 import {
   calculateCornerResize,
   type CornerResizeOptions,
 } from "./cornerResize";
-
 import { isSideResizeHandle, type ResizeHandle } from "./resizeHandle";
-
 import { calculateSideResize } from "./sideResize";
+import { getRenderableSelectionIds } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 
 const registry = createSketchOperationRegistry();
 
@@ -30,6 +32,10 @@ export interface CornerResizeDrag {
   readonly selectedIds: readonly ItemId[];
   readonly initialBounds: Rect;
   readonly handle: ResizeHandle;
+  readonly visualResolver?: GeometryBoundsResolver;
+  readonly pointerOffset?: Point;
+  /** Stop fitting once the error is below the measurement's pixel precision. */
+  readonly visualTolerance?: number;
 }
 
 /**
@@ -42,26 +48,46 @@ export function beginCornerResizeDrag(
   document: SketchDocument,
   selectedIds: readonly ItemId[],
   handle: ResizeHandle,
+  visualResolver?: GeometryBoundsResolver,
+  startPoint?: Point,
+  visualTolerance?: number,
 ): CornerResizeDrag | null {
-  if (selectedIds.length === 0) {
+  const effectiveIds = getRenderableSelectionIds(document.items, selectedIds);
+
+  if (effectiveIds.length === 0) {
     return null;
   }
 
   const bounds = getSelectionGeometryBounds(
     document,
-    selectedIds,
-    resolveSketchGeometryBounds,
+    effectiveIds,
+    visualResolver ?? resolveSketchGeometryBounds,
   );
 
   if (!bounds || bounds.width <= 0 || bounds.height <= 0) {
     return null;
   }
 
+  const sideAnchors: Partial<Record<ResizeHandle, ResizeAnchor>> = {
+    top: "top-center",
+    bottom: "bottom-center",
+    left: "middle-left",
+    right: "middle-right",
+  };
+  const handlePoint = getResizeAnchorPoint(
+    bounds,
+    sideAnchors[handle] ?? (handle as ResizeAnchor),
+  );
   return {
     initialDocument: document,
-    selectedIds: [...selectedIds],
+    selectedIds: [...effectiveIds],
     initialBounds: { ...bounds },
     handle,
+    visualResolver,
+    visualTolerance,
+    pointerOffset: startPoint
+      ? { x: startPoint.x - handlePoint.x, y: startPoint.y - handlePoint.y }
+      : undefined,
   };
 }
 
@@ -76,12 +102,27 @@ export function getCornerResizeDragChange(
   pointer: Point,
   options: CornerResizeOptions = {},
 ): SketchDocumentChange | null {
+  pointer = {
+    x: pointer.x - (drag.pointerOffset?.x ?? 0),
+    y: pointer.y - (drag.pointerOffset?.y ?? 0),
+  };
   const payload = isSideResizeHandle(drag.handle)
     ? calculateSideResize(drag.initialBounds, drag.handle, pointer, options)
     : calculateCornerResize(drag.initialBounds, drag.handle, pointer, options);
 
   if (!payload) {
     return null;
+  }
+
+  if (drag.visualResolver) {
+    return buildVisualResizeChange(
+      drag.initialDocument,
+      drag.selectedIds,
+      drag.initialBounds,
+      drag.visualResolver,
+      payload,
+      drag.visualTolerance,
+    );
   }
 
   return registry.buildChange(

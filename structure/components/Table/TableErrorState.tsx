@@ -12,8 +12,7 @@ interface ITableErrorStateProps {
 }
 
 const DEFAULT_TITLE = "خطا در دریافت اطلاعات";
-const DEFAULT_DESCRIPTION =
-  "متأسفانه در بارگذاری داده‌ها مشکلی پیش آمده است. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.";
+const DEFAULT_DESCRIPTION = "متأسفانه در بارگذاری داده‌ها مشکلی پیش آمده است.";
 
 const ErrorIcon = () => (
   <div className="rounded-12r border-border-error bg-surface-errorSubtle p-8x flex size-[50px] shrink-0 items-center justify-center border border-dashed">

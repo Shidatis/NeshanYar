@@ -26,6 +26,9 @@ import {
   type CreateSalesOpActionBody,
 } from "@/modules/dashboard/opportunity/opportunity.types";
 import { useSalesOpActionRelatedOptions } from "@/modules/dashboard/opportunity/useSalesOpportunities";
+import ComboboxById from "st/components/Form/Combobox/ComboboxById";
+import ComboboxData from "st/components/Form/ComboboxData";
+import { GetApi } from "st/constants/api";
 
 export type AddFollowUpForm = {
   title: string;
@@ -80,7 +83,7 @@ const getDefaults = (reminder: ComboOption | null): AddFollowUpForm => ({
   reminder,
 });
 
-/** مدال ثبت اقدام (پیگیری) */
+/** مدال ثبت پیگیری */
 const AddFollowUpModal = ({
   ref,
   opportunityId,
@@ -90,6 +93,8 @@ const AddFollowUpModal = ({
   const workspaceReminderMinutes = useUserStore(
     (s) => s.user?.activeWorkspace?.actionReminderMinutes,
   );
+  const workspaceId = useUserStore((s) => s.user?.activeWorkspace?.id);
+
   const reminderOptions = getReminderOptions(workspaceReminderMinutes);
   const defaultReminder = reminderOptions.find((o) => o.isDefault) ?? null;
 
@@ -146,8 +151,8 @@ const AddFollowUpModal = ({
         className="gap-24x flex flex-col"
       >
         <ModalHeader
-          title="ثبت اقدام جدید"
-          description="اقدام جدید را اضافه کنید."
+          title="ثبت پیگیری جدید"
+          description="پیگیری جدید را اضافه کنید."
           onOpenChange={setIsOpen}
         />
 
@@ -201,9 +206,27 @@ const AddFollowUpModal = ({
             description={`${String(NOTE_MAX)} / ${String(noteLength)}`}
             className="sm:col-span-2"
           />
+          <ComboboxData
+            url={GetApi.workspaceMembers.url(workspaceId)}
+            queryKey={GetApi.workspaceMembers.key(workspaceId)}
+            datakey="data"
+            id="userId"
+            label="fullName"
+            params={{
+              joined: true,
+            }}
+          >
+            <RField
+              name="responsibleUserId"
+              label="مسئول پیگیری"
+              Component={ComboboxById}
+              className="sm:col-span-2"
+              canSearch
+            />
+          </ComboboxData>
           <RField
             name="reminder"
-            label="چند دقیقه قبل از سررسید اقدام یادآوری فرستاده شود؟"
+            label="چند دقیقه قبل از سررسید پیگیری یادآوری فرستاده شود؟"
             Component={Combobox}
             items={reminderOptions}
             hasClear={false}
@@ -214,7 +237,7 @@ const AddFollowUpModal = ({
 
         <ModalFooter
           onOpenChange={setIsOpen}
-          submitButtonText="ثبت اقدام"
+          submitButtonText="ثبت پیگیری"
           cancelButtonText="لغو و بازگشت"
           isPending={isPending}
         />

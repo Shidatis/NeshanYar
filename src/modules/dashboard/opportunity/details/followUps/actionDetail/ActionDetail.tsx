@@ -58,12 +58,14 @@ const InfoCard = ({
   children,
   footer,
   className,
+  footerClassName,
 }: {
   title: string;
   icon?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
+  footerClassName?: string;
 }) => (
   <div
     className={cn(
@@ -79,7 +81,12 @@ const InfoCard = ({
       {children}
     </div>
     {footer ? (
-      <div className="border-border-subtle p-16x border-t border-dashed">
+      <div
+        className={cn(
+          "border-border-subtle p-16x border-t border-dashed",
+          footerClassName,
+        )}
+      >
         {footer}
       </div>
     ) : null}
@@ -106,6 +113,18 @@ const hasHistoryDetails = (row: ActionHistoryRow) => Boolean(row.note);
 const SORT_LABELS: Partial<Record<SortOption, string>> = {
   newest: "جدیدترین",
   oldest: "قدیمی‌ترین",
+};
+
+const parsePaymentTerm = (term?: string | null) => {
+  const value = term?.trim();
+  if (!value) return null;
+  const [advance, remain] = value.split("_");
+  const advancePercent = Number(advance);
+  const remainPercent = Number(remain);
+  if (!Number.isFinite(advancePercent) || !Number.isFinite(remainPercent)) {
+    return { label: value };
+  }
+  return { advancePercent, remainPercent };
 };
 
 const InfoRow = ({ label, value }: { label: string; value: ReactNode }) => (
@@ -163,7 +182,7 @@ const ActionDetail = () => {
   if (isError || !action) {
     return (
       <div className="p-16x gap-16x flex flex-col items-start">
-        <p className="body-base">اقدام یافت نشد.</p>
+        <p className="body-base">پیگیری یافت نشد.</p>
         {backButton}
       </div>
     );
@@ -270,7 +289,7 @@ const ActionDetail = () => {
       <div className="gap-8x flex min-w-0 flex-col">
         <h5 className="heading-b5 text-font-default">{action.title}</h5>
         <p className="body-base text-font-neutral">
-          جزئیات اقدام، سابقه تعامل و وضعیت پیگیری مرتبط با مشتری
+          جزئیات پیگیری و نتایج ثبت‌شده برای مشتری
         </p>
         <div className="gap-8x flex flex-wrap items-center">
           {actionType ? (
@@ -288,6 +307,7 @@ const ActionDetail = () => {
     <InfoCard
       title="اطلاعات پیگیری"
       icon={<IconBillList />}
+      footerClassName=" lg:hidden lg:border-none! lg:p-0!"
       footer={
         <div className="gap-8x flex flex-col sm:flex-row sm:justify-end">
           <Button
@@ -384,40 +404,48 @@ const ActionDetail = () => {
     </InfoCard>
   );
 
-  // const paymentCard = (
-  //   <InfoCard title="شرایط پرداخت">
-  //     <div className="gap-12x flex flex-col">
-  //       <InfoRow
-  //         label="پیش‌پرداخت"
-  //         value={`${String(extras.payment.advancePercent)}٪`}
-  //       />
-  //       <InfoRow
-  //         label="باقی‌مانده"
-  //         value={`${String(extras.payment.remainPercent)}٪`}
-  //       />
-  //       <InfoRow
-  //         label="اعتبار"
-  //         value={`${String(extras.payment.validityDays)} روز`}
-  //       />
-  //     </div>
-  //   </InfoCard>
-  // );
+  const paymentTerm = parsePaymentTerm(action.relatedPaymentTerm);
+  const paymentCard = paymentTerm ? (
+    <InfoCard title="شرایط پرداخت">
+      <div className="gap-12x flex flex-col">
+        {"label" in paymentTerm ? (
+          <InfoRow label="شرایط پیش‌پرداخت" value={paymentTerm.label} />
+        ) : (
+          <>
+            <InfoRow
+              label="پیش‌پرداخت"
+              value={`${formatNumber(paymentTerm.advancePercent)}٪`}
+            />
+            <InfoRow
+              label="باقی‌مانده"
+              value={`${formatNumber(paymentTerm.remainPercent)}٪`}
+            />
+          </>
+        )}
+      </div>
+    </InfoCard>
+  ) : null;
 
   const historySection = (
     <div className="gap-16x flex flex-col">
-      <div className="gap-8x flex items-center justify-between">
-        <h6 className="heading-b6 text-font-default">
-          لیست پیگیری‌های انجام شده
-        </h6>
-        <SortToggle
-          sort={historySort}
-          onChange={setHistorySort}
-          SortItems={["newest", "oldest"]}
-          SortLabels={SORT_LABELS}
-        />
+      <div className="gap-8x flex flex-wrap items-center justify-between">
+        <h6 className="heading-b6 text-font-default">نتایج پیگیری</h6>
+        <div className="gap-8x flex items-center">
+          {history.length ? (
+            <Button onPress={openFollowUp}>ثبت نتیجه پیگیری</Button>
+          ) : null}
+          <SortToggle
+            sort={historySort}
+            onChange={setHistorySort}
+            SortItems={["newest", "oldest"]}
+            SortLabels={SORT_LABELS}
+          />
+        </div>
       </div>
       {history.length ? (
         <TableResponsiveOffline
+          onRowClick={openHistory}
+          canClickRow={hasHistoryDetails}
           columns={historyColumns}
           data={history}
           rowKey="id"
@@ -427,16 +455,16 @@ const ActionDetail = () => {
         />
       ) : (
         <EmptyCard
-          title="هنوز پیگیری‌ای انجام نشده است"
-          description="پیگیری‌های انجام‌شده برای مشتریان در این بخش نمایش داده می‌شوند تا بتوانید سوابق ارتباطات، نتایج پیگیری‌ها و روند پیشرفت هر فرصت فروش را بررسی کنید."
-          action={<Button onPress={openFollowUp}>انجام پیگیری</Button>}
+          title="هنوز نتیجه‌ای برای این پیگیری ثبت نشده است"
+          description="نتایج ثبت‌شده برای این پیگیری را به ترتیب تاریخ در این بخش می‌بینید."
+          action={<Button onPress={openFollowUp}>ثبت نتیجه پیگیری</Button>}
         />
       )}
     </div>
   );
 
   const notesCard = (
-    <InfoCard title="یادداشت‌های اقدام" icon={<IconNotebook />}>
+    <InfoCard title="یادداشت‌های پیگیری" icon={<IconNotebook />}>
       {notes.length ? (
         <div className="gap-8x flex flex-col">
           {notes.map((note, index) => (
@@ -472,10 +500,7 @@ const ActionDetail = () => {
         <aside className="gap-16x grid grid-cols-1 md:grid-cols-2 xl:col-start-2 xl:grid-cols-1">
           {customerCard}
           {saleOpCard}
-          {/* 
-          //TODO: paymentCard Need FromBackend
-          */}
-          {/* {paymentCard} */}
+          {paymentTerm ? paymentCard : null}
         </aside>
         <section className="gap-16x flex min-w-0 flex-col xl:col-start-1 xl:row-start-1">
           {infoCard}
@@ -492,7 +517,7 @@ const ActionDetail = () => {
       >
         <div className="gap-24x flex flex-col">
           <ModalHeader
-            title="توضیحات پیگیری"
+            title="توضیحات نتیجه پیگیری"
             description={historyItem?.result || undefined}
             onOpenChange={setIsHistoryOpen}
           />

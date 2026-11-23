@@ -26,7 +26,7 @@ export type Fill = string | null;
 
 export type StrokeJoin = "miter" | "round" | "bevel";
 
-export type StrokePosition = "inside" | "outside" | "center";
+export type StrokePosition = "inside" | "outside";
 
 export type StrokeMode = "normal" | "hairline";
 
@@ -65,7 +65,6 @@ export interface Stroke {
    * آیا ضخامت Stroke همراه شیء
    * تغییر مقیاس پیدا کند؟
    */
-  scaleWithObject: boolean;
   mode: StrokeMode;
 }
 
@@ -103,10 +102,8 @@ export function isValidStroke(stroke: Stroke): boolean {
       stroke.join === "bevel") &&
     Number.isFinite(stroke.miterLimit) &&
     stroke.miterLimit >= 1 &&
-    (stroke.position === "inside" ||
-      stroke.position === "outside" ||
-      stroke.position === "center") &&
-    typeof stroke.scaleWithObject === "boolean"
+    (stroke.position === "inside" || stroke.position === "outside") &&
+    (stroke.mode === "normal" || stroke.mode === "hairline")
   );
 }
 

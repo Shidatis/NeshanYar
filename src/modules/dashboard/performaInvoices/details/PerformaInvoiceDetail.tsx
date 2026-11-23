@@ -275,7 +275,7 @@ const PerformaInvoiceDetail = () => {
 
   const statusCard = (
     <InfoCard
-      title="وضعیت و اقدام بعدی"
+      title="وضعیت و پیگیری بعدی"
       footer={
         <Button
           color="ghost"
@@ -439,6 +439,10 @@ const PerformaInvoiceDetail = () => {
       </div>
 
       <TableResponsiveOffline
+        onRowClick={viewProductPricing}
+        canClickRow={(row) =>
+          isProformaProductItem(row.kind) && canShowProductPricing(row)
+        }
         columns={itemColumns}
         data={invoice.items}
         rowKey="id"

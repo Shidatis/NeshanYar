@@ -21,6 +21,12 @@ import {
   type TextVerticalMetrics,
 } from "@/modules/dashboard/sketch/domain/text/textMetrics";
 
+import { createTextPaintBoundsMeasurer } from "./textPaintBounds";
+import { setTextPaintBoundsMeasurer } from "@/modules/dashboard/sketch/domain/transform/sketchVisualBoundsResolver";
+import { setTextStrokeHitTester } from "@/modules/dashboard/sketch/domain/hitTesting/text";
+
+import { createTextStrokeHitTester } from "./textStrokeHitTest";
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 export function createSvgTextMeasurer(doc: Document): TextLineMeasurer {
@@ -64,7 +70,10 @@ export function createSvgTextMeasurer(doc: Document): TextLineMeasurer {
     if (!text) return 0;
 
     // Same CSS family string as the renderer and the editor.
-    text.setAttribute("font-family", resolveTextFontFamilyCss(request.fontFamily));
+    text.setAttribute(
+      "font-family",
+      resolveTextFontFamilyCss(request.fontFamily),
+    );
     text.setAttribute("font-size", String(request.fontSize));
     text.setAttribute("letter-spacing", String(request.letterSpacing));
     text.textContent = request.text;
@@ -112,7 +121,10 @@ export function createCanvasVerticalMeasurer(
       requested.add(font);
       try {
         if (!fonts.check(font)) {
-          fonts.load(font).then(onFontLoaded).catch(() => undefined);
+          fonts
+            .load(font)
+            .then(onFontLoaded)
+            .catch(() => undefined);
         }
       } catch {
         // Invalid font shorthand: keep the fallback metrics.
@@ -146,7 +158,11 @@ let installed = false;
 
 /** Idempotent; no-op outside the browser. */
 export function installSvgTextMeasurer(): void {
-  if (installed || typeof window === "undefined" || typeof document === "undefined") {
+  if (
+    installed ||
+    typeof window === "undefined" ||
+    typeof document === "undefined"
+  ) {
     return;
   }
 
@@ -157,12 +173,18 @@ export function installSvgTextMeasurer(): void {
   setTextLineMeasurer(measurer);
 
   const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
+  const strokeHitTester = createTextStrokeHitTester(document);
   const refresh = () => {
     measurer.clear?.();
     vertical.clear();
+    paint.clear();
     notifyTextMetricsChanged();
+    strokeHitTester.clear();
   };
   const vertical = createCanvasVerticalMeasurer(document, refresh);
+  const paint = createTextPaintBoundsMeasurer(document);
+  setTextPaintBoundsMeasurer(paint);
+  setTextStrokeHitTester(strokeHitTester);
   setTextVerticalMeasurer(vertical);
 
   if (fonts) {

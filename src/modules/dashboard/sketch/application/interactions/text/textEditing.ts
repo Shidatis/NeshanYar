@@ -127,8 +127,7 @@ export function createParagraphDraft(
 }
 
 export type TextCreateDecision =
-  | { kind: "artistic"; point: Point }
-  | { kind: "paragraph"; rect: Rect };
+  { kind: "artistic"; point: Point } | { kind: "paragraph"; rect: Rect };
 
 /**
  * DesignNext finishTextCreate: moved = |dx| + |dy| > 4 CSS px (zoom
@@ -147,14 +146,24 @@ export function resolveTextCreate(
   const valid = Number.isFinite(end.x) && Number.isFinite(end.y);
   const dx = valid ? end.x - start.x : 0;
   const dy = valid ? end.y - start.y : 0;
-  const moved = Math.abs(dx) + Math.abs(dy) > TEXT_CREATE_DRAG_THRESHOLD_CSS_PX * units;
+  const moved =
+    Math.abs(dx) + Math.abs(dy) > TEXT_CREATE_DRAG_THRESHOLD_CSS_PX * units;
   const width = Math.abs(dx);
   const height = Math.abs(dy);
 
-  if (moved && width >= TEXT_PARAGRAPH_MIN_SIZE && height >= TEXT_PARAGRAPH_MIN_SIZE) {
+  if (
+    moved &&
+    width >= TEXT_PARAGRAPH_MIN_SIZE &&
+    height >= TEXT_PARAGRAPH_MIN_SIZE
+  ) {
     return {
       kind: "paragraph",
-      rect: { x: Math.min(start.x, end.x), y: Math.min(start.y, end.y), width, height },
+      rect: {
+        x: Math.min(start.x, end.x),
+        y: Math.min(start.y, end.y),
+        width,
+        height,
+      },
     };
   }
   return { kind: "artistic", point: { ...start } };
@@ -211,7 +220,10 @@ export function isTextDraftEmpty(draft: Pick<TextDraftItem, "text">): boolean {
 }
 
 /** Typing: new content + DesignNext charFills remap. */
-export function applyTextInput(draft: TextDraftItem, text: string): TextDraftItem {
+export function applyTextInput(
+  draft: TextDraftItem,
+  text: string,
+): TextDraftItem {
   if (text === draft.text) return draft;
   return {
     ...draft,
@@ -260,7 +272,6 @@ function sameStroke(a: TextDraftItem["stroke"], b: TextDraftItem["stroke"]) {
     a.join === b.join &&
     a.miterLimit === b.miterLimit &&
     a.position === b.position &&
-    a.scaleWithObject === b.scaleWithObject &&
     a.mode === b.mode
   );
 }

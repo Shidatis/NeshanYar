@@ -10,6 +10,7 @@ import {
   getRotationDragPreview,
   type RotationDrag,
 } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationDrag";
+import type { DocumentPoint } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationPivot";
 
 /**
  * Manages a single rotation pointer session.
@@ -31,12 +32,18 @@ export function createRotationPointerController() {
       selectedIds: readonly string[],
       startPoint: Point,
       pointerId: number,
+      options?: { readonly pivotDoc: DocumentPoint },
     ): boolean {
       if (active) {
         return false;
       }
 
-      const drag = beginRotationDrag(document, selectedIds, startPoint);
+      const drag = beginRotationDrag(
+        document,
+        selectedIds,
+        startPoint,
+        options,
+      );
 
       if (!drag) {
         return false;
@@ -85,6 +92,11 @@ export function createRotationPointerController() {
 
     isActive(): boolean {
       return active !== null;
+    },
+
+    /** T-151: the pivot captured at rotate start (fixed for the drag). */
+    getPivot(): DocumentPoint | null {
+      return active ? active.drag.center : null;
     },
   };
 }

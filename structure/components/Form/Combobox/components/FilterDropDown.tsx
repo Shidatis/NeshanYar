@@ -1,5 +1,11 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ListBox, ListBoxItem, Popover, Key, Selection } from "react-aria-components";
+import {
+  ListBox,
+  ListBoxItem,
+  Popover,
+  Key,
+  Selection,
+} from "react-aria-components";
 import { useOverlayTriggerState } from "react-stately";
 import { cn } from "st/utils/utils";
 import { ComboOption } from "../Combobox";
@@ -23,8 +29,10 @@ interface IFilterDropDownProps {
   // value?: ComboOption[] | Key[] | null;
 }
 
-interface IFilterDropDownMultiProps
-  extends Omit<IFilterDropDownProps, "multiple" | "onChange" | "value"> {
+interface IFilterDropDownMultiProps extends Omit<
+  IFilterDropDownProps,
+  "multiple" | "onChange" | "value"
+> {
   multiple: true;
   onChange: (value: ComboOption[]) => void;
   value?: ComboOption[] | Key[] | null;
@@ -52,7 +60,7 @@ const resolveMultiValue = (
     .map((v) =>
       typeof v === "object" && v !== null && "id" in v
         ? (v as ComboOption)
-        : items.find((i) => String(i.id) === String(v)) ?? null,
+        : (items.find((i) => String(i.id) === String(v)) ?? null),
     )
     .filter((v): v is ComboOption => v != null);
 };
@@ -69,21 +77,35 @@ const FilterDropDown: React.FC<Props> = ({
 }) => {
   // single-select state
   const [value, setValue] = useState<ComboOption | null>(() =>
-    multiple ? null : resolveValue(controlledValue as ComboOption | Key | null, items),
+    multiple
+      ? null
+      : resolveValue(controlledValue as ComboOption | Key | null, items),
   );
 
   // multi-select state
   const [values, setValues] = useState<ComboOption[]>(() =>
-    multiple ? resolveMultiValue(controlledValue as ComboOption[] | Key[] | null, items) : [],
+    multiple
+      ? resolveMultiValue(
+          controlledValue as ComboOption[] | Key[] | null,
+          items,
+        )
+      : [],
   );
 
   useEffect(() => {
     if (controlledValue === undefined) return;
     if (multiple) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setValues(resolveMultiValue(controlledValue as ComboOption[] | Key[] | null, items));
+      setValues(
+        resolveMultiValue(
+          controlledValue as ComboOption[] | Key[] | null,
+          items,
+        ),
+      );
     } else {
-      setValue(resolveValue(controlledValue as ComboOption | Key | null, items));
+      setValue(
+        resolveValue(controlledValue as ComboOption | Key | null, items),
+      );
     }
   }, [controlledValue, items, multiple]);
 
@@ -181,7 +203,7 @@ const FilterDropDown: React.FC<Props> = ({
           className,
         )}
       >
-        <span className="flex items-center gap-2x text-font-neutral">
+        <span className="gap-2x text-font-neutral flex items-center">
           {label}
           {iconLeft}
         </span>
@@ -198,7 +220,7 @@ const FilterDropDown: React.FC<Props> = ({
           )}
           <IconAltArrowDown
             className={cn(
-              "animate-in text-font-neutral cursor-pointer duration-300 ease-in-out",
+              "animate-in text-font-neutral shrink-0 cursor-pointer duration-300 ease-in-out",
               state.isOpen ? "rotate-180" : "",
             )}
           />

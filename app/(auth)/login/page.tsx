@@ -14,27 +14,31 @@ import { useForm } from "react-hook-form";
 import RForm from "st/components/Form/RForm";
 import RSegmentedTabs from "st/components/Tab/RSegmentedTabs";
 import { SendApi } from "st/constants/api";
+import { useWebOtp } from "st/hooks/otpWebhook";
 import { useApiMutation } from "st/hooks/useApi";
 import { applyAuthResponse, type AuthApiResponse } from "st/store/user";
 
 const LoginPage = () => {
   const methods = useForm();
   const loginType = useLoginType();
+  const { listen, cancel } = useWebOtp(methods.setValue);
   const [step, setStep] = useState<ILoginStep>("step1");
 
   const handleLoginTypeChange = useCallback(
     (key: ILoginType) => {
       saveLoginType(key);
+      cancel();
       setStep("step1");
       methods.setValue("otpCode", "");
     },
-    [methods],
+    [cancel, methods],
   );
 
   const { mutate: loginOtp, isPending: isSendingOtp } = useApiMutation({
     url: SendApi.loginOtp,
     successMessage: "کد تایید ارسال شد",
     successVariant: "info",
+    onError: cancel,
     onSuccess: () => setStep("otp-2"),
   });
 
@@ -59,14 +63,16 @@ const LoginPage = () => {
     });
 
   const handleResend = useCallback(() => {
+    listen();
     loginOtp({
       phone: methods.getValues("phone"),
     });
-  }, [loginOtp, methods]);
+  }, [listen, loginOtp, methods]);
 
   const handleSubmit = useCallback(
     (values: Record<string, unknown>) => {
       if (step === "otp-2") {
+        cancel();
         loginVerify({
           phone: values?.phone,
           code: values?.otpCode,
@@ -75,6 +81,7 @@ const LoginPage = () => {
       }
 
       if (loginType === "otp") {
+        listen();
         loginOtp({ phone: values?.phone });
         return;
       }
@@ -84,7 +91,7 @@ const LoginPage = () => {
         password: values?.password,
       });
     },
-    [loginOtp, loginPassword, loginType, loginVerify, step],
+    [cancel, listen, loginOtp, loginPassword, loginType, loginVerify, step],
   );
 
   const renderComponent = useMemo(() => {
@@ -93,6 +100,7 @@ const LoginPage = () => {
         <LoginStepOtp
           handleResend={handleResend}
           handleBack={() => {
+            cancel();
             setStep("step1");
             methods.setValue("otpCode", "");
           }}
@@ -108,6 +116,7 @@ const LoginPage = () => {
       />
     );
   }, [
+    cancel,
     handleResend,
     isLoggingInPassword,
     isSendingOtp,

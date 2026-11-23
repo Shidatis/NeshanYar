@@ -1,4 +1,5 @@
 "use client";
+import { memo } from "react";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 
@@ -22,7 +23,7 @@ type Props = {
   session: SketchSession;
 };
 
-export default function SketchLayers({ session }: Props) {
+function SketchLayers({ session }: Props) {
   // Same subscription pattern as SketchWorkspace.
   // Snapshots are stable references owned by the stores.
   const document = useSyncExternalStore(
@@ -149,3 +150,5 @@ export default function SketchLayers({ session }: Props) {
     </div>
   );
 }
+
+export default memo(SketchLayers);

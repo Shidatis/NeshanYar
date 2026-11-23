@@ -3,6 +3,7 @@ import { SketchDocument } from "@/modules/dashboard/sketch/domain/documents";
 import { createSketchEditorStore } from "@/modules/dashboard/sketch/store/Editor.store";
 import { createSketchDocumentStore } from "@/modules/dashboard/sketch/store/Document.store";
 import { createSelectionRotationState } from "@/modules/dashboard/sketch/application/interactions/rotation/selectionRotationState";
+import { createSelectionPivotState } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationPivot";
 import {
   createTextEditSession,
   createTextPropertyPreview,
@@ -61,6 +62,28 @@ export function createSketchSession(initialDocument: SketchDocument) {
     );
   };
 
+  /**
+   * E-41-E-1: the one page-fit contract shared by the initial fit (first
+   * valid canvas measurement) and the user Fit to Page command. Reads the
+   * page from the Document and changes only the viewport (no Document
+   * change, no History, Selection untouched). Invalid sizes: safe no-op.
+   */
+  const fitPageToCanvas = (size: ViewportSize): boolean => {
+    const page = documentStore.getState().getDocument().page;
+    if (!isValidCanvasSize(size) || !isValidCanvasSize(page)) return false;
+
+    viewportStore.setViewport(fitPageToViewport(page, size));
+    return true;
+  };
+
+  /**
+   * E-41-E-1 Fit to Page command: fits the page into the latest measured
+   * canvas size (kept current by updateCanvasSize / ResizeObserver).
+   * No-op (false) before the first valid measurement.
+   */
+  const fitToPage = (): boolean =>
+    lastCanvasSize ? fitPageToCanvas(lastCanvasSize) : false;
+
   const updateCanvasSize = (size: ViewportSize) => {
     if (!isValidCanvasSize(size)) return;
 
@@ -80,11 +103,7 @@ export function createSketchSession(initialDocument: SketchDocument) {
      * fit the entire drawing page into the viewport.
      */
     if (!previousSize) {
-      const page = documentStore.getState().getDocument().page;
-
-      const initialViewport = fitPageToViewport(page, size);
-
-      viewportStore.setViewport(initialViewport);
+      fitPageToCanvas(size);
       return;
     }
 
@@ -100,6 +119,8 @@ export function createSketchSession(initialDocument: SketchDocument) {
 
   const editorStore = createSketchEditorStore();
   const rotationState = createSelectionRotationState();
+  // T-151: shared rotation pivot (drag, overlay, numeric).
+  const pivotState = createSelectionPivotState();
   // Stage 40-D: the one text being edited (committed as one change).
   const textEdit = createTextEditSession();
   // Stage 40-E: panel font family / size preview (render only, no History).
@@ -155,6 +176,7 @@ export function createSketchSession(initialDocument: SketchDocument) {
 
     if (!restoredFromHistory) {
       rotationState.preserve(before, after, editorStore.getState().selectedIds);
+      pivotState.preserve(before, after, editorStore.getState().selectedIds);
     }
 
     reconcileSelection();
@@ -163,6 +185,7 @@ export function createSketchSession(initialDocument: SketchDocument) {
   const unsubscribeSelection = editorStore.subscribe((state, previousState) => {
     if (state.selectedIds !== previousState.selectedIds) {
       rotationState.syncSelection(state.selectedIds);
+      pivotState.syncSelection(state.selectedIds);
     }
   });
 
@@ -191,10 +214,12 @@ export function createSketchSession(initialDocument: SketchDocument) {
       documentStore.getState().applyChange({ page: { width, height } });
     },
     centerPage,
+    fitToPage,
     updateCanvasSize,
     documentStore,
     editorStore,
     rotationState,
+    pivotState,
     textEdit,
     textPreview,
     dispose,

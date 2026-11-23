@@ -6,9 +6,10 @@ import { useOverlayTrigger, Key } from "react-aria";
 import { Input, ColorSwatch } from "react-aria-components";
 import ListBoxPopup from "./ListBoxPopup";
 import FieldFrame from "../FieldFrame";
+import Button from "st/components/Button";
 import { DefaultFieldProps } from "st/types/elementTypes";
 import { cn } from "st/utils/utils";
-import { IconAltArrowDown } from "icons";
+import { IconAdd, IconAltArrowDown } from "icons";
 
 export type ComboOption = {
   id: Key;
@@ -21,7 +22,6 @@ export type ComboOption = {
 export type ComboEmptyAction = {
   title?: React.ReactNode | ((search: string) => React.ReactNode);
   description?: React.ReactNode | ((search: string) => React.ReactNode);
-  actionLabel: React.ReactNode | ((search: string) => React.ReactNode);
   onAction: (search: string) => void;
   icon?: React.ReactNode;
   closeOnAction?: boolean;
@@ -155,7 +155,24 @@ export default function Combobox({
         Right={Right}
         Left={
           <>
-            {Left}
+            {emptyAction && !disabled && (
+              <Button
+                color="ghost"
+                size="sm"
+                className="h-7 w-7 shrink-0 !p-0"
+                icon={emptyAction.icon ?? <IconAdd width={16} height={16} />}
+                iconOnly
+                aria-label="افزودن"
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                }}
+                onPress={() => {
+                  emptyAction.onAction(search);
+                  if (emptyAction.closeOnAction !== false) ComboState.close();
+                }}
+              />
+            )}
             {!isDisabled && (
               <button
                 type="button"
@@ -251,12 +268,6 @@ export default function Combobox({
         needFetchMore={needFetchMore}
         portal={portal}
         emptyAction={emptyAction}
-        onEmptyAction={() => {
-          emptyAction?.onAction(search);
-          if (emptyAction?.closeOnAction !== false) ComboState.close();
-        }}
-        onPreview={onPreview}
-        colorOnly={colorOnly}
       />
     </div>
   );

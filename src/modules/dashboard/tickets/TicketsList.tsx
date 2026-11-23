@@ -257,6 +257,7 @@ const TicketsList = () => {
     <>
       <TicketsListContent>
         <TableResponsive
+          onRowClick={openDetails}
           columns={columns}
           rowKey="id"
           mobile={mobileCard}

@@ -17,6 +17,8 @@ export interface FontSizeComboboxProps {
   className?: string;
   min?: number;
   max?: number;
+  /** Decimals kept for a typed size (default 0 = whole numbers, as before). */
+  decimals?: number;
 }
 
 // Convert Persian and Arabic digits to English
@@ -26,16 +28,21 @@ const normalizeDigits = (value: string) =>
     .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 1632))
     .replace(/[٫,]/g, ".");
 
-// Validate custom font size
+// Validate custom font size: out-of-range / invalid input is rejected
+// (null), never clamped to min / max.
 const parseFontSize = (
   input: string,
   min: number,
   max: number,
+  decimals = 0,
 ): ComboOption | null => {
   const normalized = normalizeDigits(input.trim());
   if (!/^\d+(\.\d+)?$/.test(normalized)) return null;
-  const size = Math.round(Number(normalized));
-  if (!Number.isFinite(size) || size < min || size > max) return null;
+  const factor = 10 ** Math.max(0, Math.floor(decimals));
+  const size = Math.round(Number(normalized) * factor) / factor;
+  if (!Number.isFinite(size) || size <= 0 || size < min || size > max) {
+    return null;
+  }
   return { id: size, label: String(size) };
 };
 
@@ -49,6 +56,7 @@ export default function FontSizeCombobox({
   className,
   min = MIN_FONT_SIZE,
   max = MAX_FONT_SIZE,
+  decimals = 0,
 }: FontSizeComboboxProps) {
   const items = useMemo<ComboOption[]>(
     () =>
@@ -99,7 +107,12 @@ export default function FontSizeCombobox({
       className={className}
       allowCustomValue
       parseCustomValue={(input) =>
-        parseFontSize(input, min ?? MIN_FONT_SIZE, max ?? MAX_FONT_SIZE)
+        parseFontSize(
+          input,
+          min ?? MIN_FONT_SIZE,
+          max ?? MAX_FONT_SIZE,
+          decimals,
+        )
       }
       canSearch={false}
       Left={<span className="text-font-neutral">pt</span>}

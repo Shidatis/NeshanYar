@@ -26,7 +26,8 @@ export type TextGeometryItem = Extract<SketchItem, { type: "text" }>;
 
 /**
  * Stage 40-B: measured local box of an Artistic text item
- * ([0,width] x [0,height], see domain/text/textMetrics). Null = empty text.
+ * (see domain/text/textMetrics). Null = empty text. E-42-B-Fix: x / y are
+ * the real origin (Artistic ink can start above the first line box, y < 0).
  */
 export type TextLocalBoundsProvider = (item: TextGeometryItem) => Rect | null;
 
@@ -76,6 +77,24 @@ export function transformedVertexBounds(
   return bounds;
 }
 
+/**
+ * E-42-B-Fix: axis-aligned bounds of a local rect with ANY origin after the
+ * full affine transform (translation, rotation, scale, shear).
+ */
+export function transformedLocalRectBounds(
+  rect: Rect,
+  transform: Matrix2D,
+): Rect {
+  return boundsFromPoints(
+    [
+      { x: rect.x, y: rect.y },
+      { x: rect.x + rect.width, y: rect.y },
+      { x: rect.x + rect.width, y: rect.y + rect.height },
+      { x: rect.x, y: rect.y + rect.height },
+    ].map((point) => transformPoint(transform, point)),
+  );
+}
+
 // ============================================
 // Geometry Bounds Resolver
 // ============================================
@@ -116,10 +135,9 @@ export function createShapeBoundsResolver(
           throw new Error(`Unsupported geometry: ${item.type}`);
         }
 
-        return transformedRectangleBounds(
-          { width: local.width, height: local.height },
-          item.transform,
-        );
+        // E-42-B-Fix: keep the measured origin (same local box as the
+        // Renderer's layoutText and the rotation pivot). Paragraph = frame.
+        return transformedLocalRectBounds(local, item.transform);
       }
 
       default:

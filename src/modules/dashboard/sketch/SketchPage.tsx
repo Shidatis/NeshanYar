@@ -1,31 +1,29 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useContext, useCallback, memo } from "react";
 import SketchToolbar from "@/modules/dashboard/sketch/SketchToolbar";
 import SketchWorkspace, {
-  type SketchTransformPreview,
+  type SketchWorkspaceHandle,
 } from "@/modules/dashboard/sketch/workspace/SketchWorkspace";
+import {
+  createTransformPreviewStore,
+  TransformPreviewContext,
+} from "./workspace/transformPreview";
+import { createSelectionPropertiesReader } from "./workspace/selectionPropertiesSnapshot";
+import type { SketchSession } from "./application/editor/SketchSession";
 import { useState } from "react";
 import { createSketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import {
   SKETCH_SCHEMA_VERSION,
   type SketchDocument,
-  fromDocumentUnit,
   toDocumentUnit,
 } from "@/modules/dashboard/sketch/domain/documents";
 import { useSyncExternalStore } from "react";
 import { createSketchOperationRegistry } from "@/modules/dashboard/sketch/operations/createSketchOperationRegistry";
-import {
-  getShapeProperties,
-  type ShapeProperty,
-} from "@/modules/dashboard/sketch/operations/set-shape-property/definition";
-import { getGroupSelectionProperties } from "@/modules/dashboard/sketch/operations/set-shape-property/groupSelectionProperties";
-import { getSelectionGeometryBounds } from "@/modules/dashboard/sketch/domain/transform/bounds";
-import { resolveSketchGeometryBounds } from "@/modules/dashboard/sketch/domain/transform/sketchBoundsResolver";
-import {
-  editorDeltaToSvgDelta,
-  normalizeEditorAngle,
-} from "@/modules/dashboard/sketch/application/interactions/rotation/rotationAngle";
+import { type ShapeProperty } from "@/modules/dashboard/sketch/operations/set-shape-property/definition";
+import { commitNumericRotation } from "./application/interactions/rotation/commitNumericRotation";
+import Button from "st/components/Button";
+import Modal from "st/components/Modal/Modal";
 import TextInput from "st/components/Form/TextInput";
 
 const initialDocument: SketchDocument = {
@@ -49,13 +47,13 @@ type PropertyInputProps = {
   onCommit: (value: number) => void;
 };
 
-const PropertyInput = ({
+const PropertyInput = memo(function PropertyInput({
   property,
   value,
   unit,
   disabled,
   onCommit,
-}: PropertyInputProps) => {
+}: PropertyInputProps) {
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState(false);
   const cancelRef = useRef(false);
@@ -122,12 +120,14 @@ const PropertyInput = ({
       />
     </div>
   );
-};
+});
 
-const SketchPage = () => {
-  const [session] = useState(() => createSketchSession(initialDocument));
-  const [transformPreview, setTransformPreview] =
-    useState<SketchTransformPreview | null>(null);
+const SelectionProperties = memo(function SelectionProperties({
+  session,
+}: {
+  session: SketchSession;
+}) {
+  const previewStore = useContext(TransformPreviewContext);
   const [operationRegistry] = useState(createSketchOperationRegistry);
 
   const document = useSyncExternalStore(
@@ -142,125 +142,111 @@ const SketchPage = () => {
     () => session.editorStore.getState().selectedIds,
   );
 
-  const propertyDocument = transformPreview?.document ?? document;
+  // T-150: W / H / Rotation stay live during a gesture preview, but from a
+  // value-stable snapshot: a preview that leaves them unchanged (Move) does
+  // not re-render this bar.
+  const [propertiesReader] = useState(() =>
+    createSelectionPropertiesReader(session, previewStore),
+  );
+  const propertyValues = useSyncExternalStore(
+    propertiesReader.subscribe,
+    propertiesReader.getSnapshot,
+    propertiesReader.getSnapshot,
+  );
 
-  const selectedItem =
-    selectedIds.length === 1
-      ? propertyDocument.items.find((item) => item.id === selectedIds[0])
-      : undefined;
-
-  const properties =
-    selectedIds.length > 1
-      ? (() => {
-          const group = getGroupSelectionProperties(
-            propertyDocument,
-            selectedIds,
-          );
-
-          if (!group) return null;
-
-          const committedAngle = session.rotationState.getAngle(
-            document,
-            selectedIds,
-          );
-
-          if (committedAngle === null) return null;
-
-          return {
-            ...group,
-            rotation: normalizeEditorAngle(
-              committedAngle + (transformPreview?.rotationDeltaDegrees ?? 0),
-            ),
-          };
-        })()
-      : selectedItem
-        ? getShapeProperties(selectedItem)
-        : null;
-
-  const propertyValues = properties
-    ? {
-        id: selectedIds.join("|"),
-        width: fromDocumentUnit(properties.width, document.displayUnit),
-        height: fromDocumentUnit(properties.height, document.displayUnit),
-        rotation: properties.rotation,
+  const canRotate = propertyValues?.rotation !== undefined;
+  const canResize =
+    propertyValues?.width !== undefined && propertyValues.height !== undefined;
+  const handlePropertyCommit = useCallback(
+    (property: ShapeProperty, value: number) => {
+      if (!Number.isFinite(value)) return;
+      if (property === "rotation") {
+        if (canRotate) commitNumericRotation(session, value);
+        return;
       }
-    : null;
-
-  const handlePropertyCommit = (property: ShapeProperty, value: number) => {
-    if (!properties || !Number.isFinite(value)) return;
-
-    if (property === "rotation" && selectedIds.length > 1) {
-      const currentAngle = session.rotationState.getAngle(
-        document,
-        selectedIds,
-      );
-
-      if (currentAngle === null) return;
-
-      // Shortest relative rotation.
-      const delta = ((((value - currentAngle + 180) % 360) + 360) % 360) - 180;
-
-      if (Math.abs(delta) < 1e-10) return;
-
-      const bounds = getSelectionGeometryBounds(
-        document,
-        selectedIds,
-        resolveSketchGeometryBounds,
-      );
-
-      if (!bounds) return;
-
-      const center = {
-        x: bounds.x + bounds.width / 2,
-        y: bounds.y + bounds.height / 2,
-      };
+      if (!canResize) return;
+      const documentValue = toDocumentUnit(value, document.displayUnit);
 
       const change = operationRegistry.buildChange(
-        "rotate-selection",
+        "set-shape-property",
         { document, selectedIds },
         {
-          center,
-          angleDegrees: editorDeltaToSvgDelta(delta),
+          property,
+          value: documentValue,
         },
       );
 
-      if (!change) return;
+      if (change) {
+        session.documentStore.getState().applyChange(change);
+      }
+    },
+    [canRotate, canResize, document, selectedIds, operationRegistry, session],
+  );
+  const commitWidth = useCallback(
+    (value: number) => handlePropertyCommit("width", value),
+    [handlePropertyCommit],
+  );
+  const commitHeight = useCallback(
+    (value: number) => handlePropertyCommit("height", value),
+    [handlePropertyCommit],
+  );
+  const commitRotation = useCallback(
+    (value: number) => handlePropertyCommit("rotation", value),
+    [handlePropertyCommit],
+  );
 
-      const documentStore = session.documentStore.getState();
+  return (
+    <div className="px-16x py-8x border-border-subtle bg-surface-subtle flex flex-row items-center justify-between  border">
+      <div className="gap-8x flex flex-row items-center">
+        <PropertyInput
+          key={`${propertyValues?.id ?? "none"}-rotation`}
+          property="rotation"
+          value={propertyValues?.rotation}
+          unit="°"
+          disabled={!canRotate}
+          onCommit={commitRotation}
+        />
+        <PropertyInput
+          key={`${propertyValues?.id ?? "none"}-height`}
+          property="height"
+          value={propertyValues?.height}
+          unit={document.displayUnit}
+          disabled={!canResize}
+          onCommit={commitHeight}
+        />
+        <span className="text-font-neutral">x</span>
+        <PropertyInput
+          key={`${propertyValues?.id ?? "none"}-width`}
+          property="width"
+          value={propertyValues?.width}
+          unit={document.displayUnit}
+          disabled={!canResize}
+          onCommit={commitWidth}
+        />
+      </div>
+      <p className=" text-font-default caption-md ">
+        مقادیر نسبت به مرکز صفحه محاسبه می‌شوند. برای اندازه‌گیری تولیدی، ابعاد
+        نهایی را در خروجی بررسی کنید.
+      </p>
+    </div>
+  );
+});
 
-      documentStore.applyChange(change);
-
-      const nextDocument = session.documentStore.getState().getDocument();
-
-      session.rotationState.recordRotation(
-        document,
-        nextDocument,
-        selectedIds,
-        delta,
-      );
-
-      return;
-    }
-
-    const documentValue =
-      property === "rotation"
-        ? value
-        : toDocumentUnit(value, document.displayUnit);
-
-    const change = operationRegistry.buildChange(
-      "set-shape-property",
-      { document, selectedIds },
-      {
-        property,
-        value: documentValue,
-      },
-    );
-
-    if (change) {
-      session.documentStore.getState().applyChange(change);
-    }
+const SketchPage = () => {
+  const [session] = useState(() => createSketchSession(initialDocument));
+  const [previewStore] = useState(createTransformPreviewStore);
+  const workspaceRef = useRef<SketchWorkspaceHandle>(null);
+  const [clearOpen, setClearOpen] = useState(false);
+  const canClearPage = useSyncExternalStore(
+    session.documentStore.subscribe,
+    () => session.documentStore.getState().getDocument().items.length > 0,
+    () => false,
+  );
+  const openClearDialog = useCallback(() => setClearOpen(true), []);
+  const confirmClearPage = () => {
+    workspaceRef.current?.clearPage();
+    setClearOpen(false);
   };
-
   const canUndo = useSyncExternalStore(
     session.documentStore.subscribe,
     () => session.documentStore.getState().history.past.length > 0,
@@ -273,17 +259,13 @@ const SketchPage = () => {
     () => false,
   );
 
-  const handleUndo = () => {
-    if (!canUndo) return;
-
+  const handleUndo = useCallback(() => {
     session.documentStore.getState().undo();
-  };
+  }, [session]);
 
-  const handleRedo = () => {
-    if (!canRedo) return;
-
+  const handleRedo = useCallback(() => {
     session.documentStore.getState().redo();
-  };
+  }, [session]);
 
   const sessionDisposeTimer = useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -300,67 +282,62 @@ const SketchPage = () => {
     };
   }, [session]);
 
+  const handleToolChange = useCallback(
+    (toolId: string) => session.editorStore.getState().setActiveTool(toolId),
+    [session],
+  );
   const activeToolId = useSyncExternalStore(
     session.editorStore.subscribe,
     () => session.editorStore.getState().activeToolId,
     () => "select",
   );
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">
-      {/* نوار ابزار اصلی */}
-      <div className="min-w-0 shrink-0 overflow-x-auto">
-        <SketchToolbar
-          canUndo={canUndo}
-          canRedo={canRedo}
-          handleUndo={handleUndo}
-          handleRedo={handleRedo}
-          activeToolId={activeToolId}
-          onToolChange={(toolId) => {
-            session.editorStore.getState().setActiveTool(toolId);
-          }}
-        />
-      </div>
-      <div className="px-16x py-8x border-border-subtle bg-surface-subtle flex flex-row items-center justify-between  border">
-        <div className="gap-8x flex flex-row items-center">
-          <PropertyInput
-            key={`${propertyValues?.id ?? "none"}-rotation`}
-            property="rotation"
-            value={propertyValues?.rotation}
-            unit="°"
-            disabled={!propertyValues}
-            onCommit={(value) => handlePropertyCommit("rotation", value)}
-          />
-          <PropertyInput
-            key={`${propertyValues?.id ?? "none"}-height`}
-            property="height"
-            value={propertyValues?.height}
-            unit={document.displayUnit}
-            disabled={!propertyValues}
-            onCommit={(value) => handlePropertyCommit("height", value)}
-          />
-          <span className="text-font-neutral">x</span>
-          <PropertyInput
-            key={`${propertyValues?.id ?? "none"}-width`}
-            property="width"
-            value={propertyValues?.width}
-            unit={document.displayUnit}
-            disabled={!propertyValues}
-            onCommit={(value) => handlePropertyCommit("width", value)}
+    <TransformPreviewContext.Provider value={previewStore}>
+      <div
+        data-sketch-root=""
+        className="flex h-full min-h-0 w-full flex-col overflow-hidden"
+      >
+        {/* نوار ابزار اصلی */}
+        <div className="min-w-0 shrink-0 overflow-x-auto">
+          <SketchToolbar
+            canUndo={canUndo}
+            canRedo={canRedo}
+            canClearPage={canClearPage}
+            onClearPage={openClearDialog}
+            handleUndo={handleUndo}
+            handleRedo={handleRedo}
+            activeToolId={activeToolId}
+            onToolChange={handleToolChange}
           />
         </div>
-        <p className=" text-font-default caption-md ">
-          مقادیر نسبت به مرکز صفحه محاسبه می‌شوند. برای اندازه‌گیری تولیدی،
-          ابعاد نهایی را در خروجی بررسی کنید.
-        </p>
+        <SelectionProperties session={session} />
+        {/* محیط اصلی طراحی */}
+        <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
+          <SketchWorkspace ref={workspaceRef} session={session} />
+        </div>
       </div>
-      {/* محیط اصلی طراحی */}
-      <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-        <SketchWorkspace
-          session={session}
-          onPreviewChange={setTransformPreview}
-        />
-      </div>
-    </div>
+      <Modal
+        isOpen={clearOpen}
+        onOpenChange={setClearOpen}
+        modalName="تمام اشیای صفحه حذف شوند؟"
+        modalClassName="max-w-sm"
+        isDismissable
+      >
+        <p className="heading-4 text-font-error">تمام اشیای صفحه حذف شوند؟</p>
+        <div className="flex justify-end gap-2">
+          <Button
+            autoFocus
+            variant="outlined"
+            onPress={() => setClearOpen(false)}
+          >
+            انصراف
+          </Button>
+          <Button color="error" onPress={confirmClearPage}>
+            حذف همه
+          </Button>
+        </div>
+      </Modal>
+    </TransformPreviewContext.Provider>
   );
 };
 

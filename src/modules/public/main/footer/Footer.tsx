@@ -36,7 +36,7 @@ const Footer = () => {
               <div className="gap-8x text-font-neutral body-base flex flex-col">
                 <Link href="/">دموی محصول</Link>
                 <TabLink tab={AllTab.blog} />
-                <Link href="/">سوالات متداول</Link>
+                <TabLink tab={AllTab.faq} />
               </div>
             </div>
             <div className="gap-16x flex flex-col">

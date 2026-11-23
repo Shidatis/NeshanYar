@@ -5,7 +5,7 @@ import type { OperationDefinition } from "@/modules/dashboard/sketch/registry/Op
 import type { RotationResult } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationGeometry";
 
 import { previewRotateSelection } from "@/modules/dashboard/sketch/application/interactions/rotation/rotateSelectionGeomtry";
-
+import { getRenderableSelectionIds } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 function parseRotationPayload(payload: unknown): RotationResult | null {
   if (!payload || typeof payload !== "object") {
     return null;
@@ -66,13 +66,14 @@ export const rotateSelectionOperation: OperationDefinition = {
       return false;
     }
 
-    const selectedIds = new Set(context.selectedIds);
+    const selectedIds = new Set(
+      getRenderableSelectionIds(context.document.items, context.selectedIds),
+    );
 
     return context.document.items.some(
       (item) =>
         selectedIds.has(item.id) &&
-        item.visible !== false &&
-        Object.values(item.transform).every((value) => Number.isFinite(value)),
+        Object.values(item.transform).every(Number.isFinite),
     );
   },
 

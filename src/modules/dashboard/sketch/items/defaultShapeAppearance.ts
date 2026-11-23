@@ -3,13 +3,11 @@ import type { Appearance } from "@/modules/dashboard/sketch/domain/documents/app
 /**
  * Default appearance for newly created shapes.
  *
- * Corel-like behavior:
  * - No fill
  * - Thin black outline
- * - Centered stroke
- * - Stroke does not scale with the object
- *
- * Width 1px is an approximation of hairline.
+ * - Outside-aligned stroke
+ * - Normal stroke width is fixed in document units
+ * - Hairline is one CSS pixel
  */
 export function createDefaultShapeAppearance(): Appearance {
   return {
@@ -20,8 +18,7 @@ export function createDefaultShapeAppearance(): Appearance {
       width: 0.288,
       join: "miter",
       miterLimit: 4,
-      position: "center",
-      scaleWithObject: false,
+      position: "outside",
       mode: "hairline",
     },
   };

@@ -279,3 +279,101 @@ describe("E-41-C-2 — Relative Zoom Store", () => {
     store.dispose();
   });
 });
+
+describe("E-41-D-3 — Viewport integration", () => {
+  const ZOOMS = [0.5, 1, 2, 4];
+
+  it("pan moves only the offset, in CSS px, independent of zoom (50/100/200/400%)", () => {
+    for (const zoom of ZOOMS) {
+      const store = createViewportStore();
+      store.setViewport({ zoom, offsetX: 13.25, offsetY: -7.5 });
+      const doc = { x: 120, y: 80 };
+      const before = documentToScreen(store.getState(), doc);
+      store.pan(37, -19);
+      const after = documentToScreen(store.getState(), doc);
+      expect(store.getState().zoom).toBe(zoom);
+      expect(after.x - before.x).toBeCloseTo(37, 9);
+      expect(after.y - before.y).toBeCloseTo(-19, 9);
+      store.dispose();
+    }
+  });
+
+  it("zoom keeps the anchor fixed at every zoom level, before and after a pan", () => {
+    for (const zoom of ZOOMS) {
+      const store = createViewportStore();
+      store.setViewport({ zoom, offsetX: 40, offsetY: 25 });
+      store.pan(-63, 41);
+      const anchor = { x: 311, y: 207 };
+      const docUnderAnchor = screenToDocument(store.getState(), anchor);
+      store.scaleAt(1.2, anchor);
+      store.zoomAt(zoom * 1.7, anchor);
+      const back = documentToScreen(store.getState(), docUnderAnchor);
+      expect(back.x).toBeCloseTo(anchor.x, 9);
+      expect(back.y).toBeCloseTo(anchor.y, 9);
+      store.dispose();
+    }
+  });
+
+  it("many mixed pans leave no cumulative error (sum of deltas)", () => {
+    const store = createViewportStore();
+    store.setViewport({ zoom: 0.508, offsetX: 259.4, offsetY: 74.88 });
+    const deltas = [
+      [30, 10], [-50, 20], [17, -33], [0.5, 0.25], [-0.75, 1.5],
+    ];
+    let sx = 0;
+    let sy = 0;
+    for (let i = 0; i < 40; i++) {
+      for (const [dx, dy] of deltas) {
+        store.pan(dx, dy);
+        sx += dx;
+        sy += dy;
+      }
+    }
+    expect(store.getState().offsetX).toBeCloseTo(259.4 + sx, 9);
+    expect(store.getState().offsetY).toBeCloseTo(74.88 + sy, 9);
+    expect(store.getState().zoom).toBe(0.508);
+    store.dispose();
+  });
+
+  it("the store never accepts NaN / Infinity / non-positive zoom and keeps its state", () => {
+    const store = createViewportStore();
+    store.setViewport({ zoom: 2, offsetX: 10, offsetY: 20 });
+    const before = store.getState();
+    const bad = [
+      { zoom: Number.NaN, offsetX: 0, offsetY: 0 },
+      { zoom: 1, offsetX: Number.POSITIVE_INFINITY, offsetY: 0 },
+      { zoom: 1, offsetX: 0, offsetY: Number.NaN },
+      { zoom: 0, offsetX: 0, offsetY: 0 },
+      { zoom: -1, offsetX: 0, offsetY: 0 },
+    ];
+    for (const next of bad) {
+      expect(() => store.setViewport(next)).toThrow();
+      expect(store.getState()).toBe(before);
+    }
+    expect(() => store.pan(Number.NaN, 0)).toThrow();
+    expect(() => store.zoomAt(Number.POSITIVE_INFINITY, { x: 0, y: 0 })).toThrow();
+    expect(() => store.scaleAt(1.2, { x: Number.NaN, y: 0 })).toThrow();
+    expect(store.getState()).toBe(before);
+    store.dispose();
+  });
+
+  it("setViewport clamps zoom to the min / max limits", () => {
+    const store = createViewportStore();
+    store.setViewport({ zoom: 1000, offsetX: 0, offsetY: 0 });
+    expect(store.getState().zoom).toBe(MAX_ZOOM);
+    store.setViewport({ zoom: 0.0001, offsetX: 0, offsetY: 0 });
+    expect(store.getState().zoom).toBe(MIN_ZOOM);
+    store.dispose();
+  });
+
+  it("a pan restore (cancel) returns exactly to the captured viewport", () => {
+    const store = createViewportStore();
+    store.setViewport({ zoom: 1.44, offsetX: 3.3, offsetY: 4.4 });
+    const initial = { ...store.getState() };
+    store.pan(12.5, -8);
+    store.pan(-3, 30);
+    store.setViewport(initial);
+    expect(store.getState()).toEqual(initial);
+    store.dispose();
+  });
+});

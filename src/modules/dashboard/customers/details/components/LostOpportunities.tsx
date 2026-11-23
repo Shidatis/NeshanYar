@@ -8,6 +8,7 @@ import {
   useRestoreSalesOp,
 } from "@/modules/dashboard/opportunity/useSalesOpportunities";
 import { IconArrowLeft, IconRefresh, IconTrashBin } from "icons";
+import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import Button from "st/components/Button";
 import { ListContainer, useListContainer } from "st/components/ListContainer";
@@ -21,6 +22,7 @@ import {
 } from "st/components/Table";
 import type { SortOption } from "st/components/Table/TableRelated/SortToggle";
 import { GetApi, SendApi } from "st/constants/api";
+import { AllTab } from "st/constants/tabular";
 import { formatCompactPrice } from "st/utils/unitDisplay";
 
 type FiltersProps = {
@@ -127,6 +129,9 @@ const LostOpportunitiesFilters = ({ onBack }: FiltersProps) => {
 };
 
 const LostOpportunities = ({ onBack, customerId }: Props) => {
+  const router = useRouter();
+  const openDetails = (row: SalesOpLostItem) =>
+    router.push(AllTab.opportunityDetail.link(row.id));
   const params = useMemo(
     () => (customerId ? { customerId } : undefined),
     [customerId],
@@ -212,6 +217,11 @@ const LostOpportunities = ({ onBack, customerId }: Props) => {
         <TableMenuAction
           items={[
             {
+              id: "view",
+              label: "مشاهده فرصت فروش",
+              onAction: () => openDetails(rowData),
+            },
+            {
               id: "restore",
               label: "بازگردانی به لیست فرصت‌های فروش",
               icon: IconRefresh,
@@ -267,6 +277,7 @@ const LostOpportunities = ({ onBack, customerId }: Props) => {
         <div className="gap-16x flex w-full max-w-full min-w-0 flex-col overflow-x-hidden">
           <LostOpportunitiesFilters onBack={onBack} />
           <TableResponsive
+            onRowClick={openDetails}
             columns={columns}
             className="w-full max-w-full min-w-0"
             title="فرصت‌های از دست‌رفته"

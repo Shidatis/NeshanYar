@@ -5,7 +5,10 @@ import {
   type TextPropertyTarget,
 } from "@/modules/dashboard/sketch/operations/set-text-property/definition";
 import { applyTextInput } from "@/modules/dashboard/sketch/application/interactions/text/textEditing";
-import { clampTextFontSize } from "@/modules/dashboard/sketch/domain/text/textMetrics";
+import {
+  resolveTextFontSizeInput,
+  type TextItem,
+} from "@/modules/dashboard/sketch/domain/text/textMetrics";
 
 // Same module-level registry pattern as Settings and Layers.
 const registry = createSketchOperationRegistry();
@@ -72,8 +75,23 @@ export function previewTextProperty(
   }
 
   if (target === "font-size") {
-    const fontSize = clampTextFontSize(value);
-    if (fontSize === null) return;
+    // Same rule as the commit (Artistic / Paragraph); invalid => no preview.
+    const edit = session.textEdit?.getSnapshot();
+    const item: TextItem | undefined =
+      edit && edit.draft.id === itemId
+        ? edit.draft
+        : (session.documentStore
+            .getState()
+            .getDocument()
+            .items.find(
+              (candidate): candidate is TextItem =>
+                candidate.id === itemId && candidate.type === "text",
+            ) ?? undefined);
+    const fontSize = resolveTextFontSizeInput(item ?? {}, value);
+    if (fontSize === null) {
+      if (current?.id === itemId) preview.set(null);
+      return;
+    }
     preview.set({ id: itemId, fontSize });
     return;
   }

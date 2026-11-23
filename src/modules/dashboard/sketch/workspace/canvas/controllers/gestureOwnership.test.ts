@@ -6,7 +6,7 @@ import {
 } from "./gestureOwnership";
 
 const ok = () => true;
-const KINDS: CanvasGestureKind[] = ["move", "resize", "rotate", "marquee", "draw"];
+const KINDS: CanvasGestureKind[] = ["pan", "move", "resize", "rotate", "marquee", "draw"];
 
 describe("gestureOwnership — required scenarios", () => {
   it("1. starts with no active gesture", () => {

@@ -2,8 +2,7 @@ import OtpCell from "./OtpCell";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import ResendCode from "./ResendCode";
 import { OtpInputProps } from "st/types/elementTypes";
-import { onlyDigits } from "st/utils/parser";
-import { useWebOtp } from "st/hooks/otpWebhook";
+import { normalizeDigits } from "st/utils/parser";
 import { cn } from "st/utils/utils";
 
 export default function OtpInput({
@@ -19,23 +18,8 @@ export default function OtpInput({
   framed = false,
   handleResend,
 }: OtpInputProps) {
-  const isControlled = true;
-  const [internal, setInternal] = useState<string>(() =>
-    onlyDigits(value ?? "").slice(0, length),
-  );
-
-  useEffect(() => {
-    if (isControlled) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setInternal(onlyDigits(value ?? "").slice(0, length));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, length]);
-
-  const otp = (isControlled ? onlyDigits(value ?? "") : internal).slice(
-    0,
-    length,
-  );
+  const [internal, setInternal] = useState("");
+  const otp = normalizeDigits(value ?? internal).slice(0, length);
 
   const chars = useMemo(() => {
     return Array.from({ length }, (_, i) => otp[i] ?? "");
@@ -45,23 +29,13 @@ export default function OtpInput({
 
   const setOtp = useCallback(
     (next: string) => {
-      const cleaned = onlyDigits(next).slice(0, length);
-      if (!isControlled) setInternal(cleaned);
+      const cleaned = normalizeDigits(next).slice(0, length);
+      if (value === undefined) setInternal(cleaned);
       onChange?.(cleaned);
       if (cleaned.length === length) onComplete?.(cleaned);
     },
-    [length, isControlled, onChange, onComplete],
+    [length, value, onChange, onComplete],
   );
-
-  useWebOtp({
-    disabled,
-    length,
-    setOtp,
-    onComplete: (code) => {
-      onChange?.(code);
-      onComplete?.(code);
-    },
-  });
 
   const focusIndex = (i: number) => {
     const el = inputsRef.current[i];
@@ -77,7 +51,7 @@ export default function OtpInput({
   }, []);
 
   const handleInputChange = (i: number, raw: string) => {
-    const digits = onlyDigits(raw);
+    const digits = normalizeDigits(raw);
 
     if (digits.length === 0) {
       const next = otp.slice(0, i) + "" + otp.slice(i + 1);
@@ -145,7 +119,7 @@ export default function OtpInput({
       return;
     }
 
-    if (key.length === 1 && /\D/.test(key)) {
+    if (key.length === 1 && !normalizeDigits(key)) {
       e.preventDefault();
     }
   };
@@ -153,7 +127,7 @@ export default function OtpInput({
   const handlePaste = (i: number, e: React.ClipboardEvent<HTMLInputElement>) => {
     if (disabled) return;
     const text = e.clipboardData.getData("text");
-    const digits = onlyDigits(text);
+    const digits = normalizeDigits(text);
     if (!digits) return;
 
     e.preventDefault();
@@ -179,6 +153,7 @@ export default function OtpInput({
           <OtpCell
             key={i}
             index={i}
+            length={length}
             value={ch}
             disabled={disabled}
             inputRef={(el) => (inputsRef.current[i] = el)}

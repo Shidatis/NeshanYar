@@ -24,10 +24,35 @@ export function calculateRotation(
     return null;
   }
 
-  const center = {
-    x: bounds.x + bounds.width / 2,
-    y: bounds.y + bounds.height / 2,
-  };
+  return calculateRotationAroundPivot(
+    {
+      x: bounds.x + bounds.width / 2,
+      y: bounds.y + bounds.height / 2,
+    },
+    start,
+    current,
+  );
+}
+
+/**
+ * T-151: rotation angle around an explicit, fixed pivot (document coords).
+ * The pivot is captured once at rotate start (see rotationPivot.ts) and is
+ * never re-derived from a live preview bounding box.
+ */
+export function calculateRotationAroundPivot(
+  pivot: Point,
+  start: Point,
+  current: Point,
+): RotationResult | null {
+  if (
+    !isFinitePoint(pivot) ||
+    !isFinitePoint(start) ||
+    !isFinitePoint(current)
+  ) {
+    return null;
+  }
+
+  const center = { x: pivot.x, y: pivot.y };
 
   const startX = start.x - center.x;
   const startY = start.y - center.y;

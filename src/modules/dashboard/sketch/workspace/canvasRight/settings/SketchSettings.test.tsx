@@ -49,7 +49,6 @@ const textItem: SketchItem = {
     join: "round",
     miterLimit: 4,
     position: "outside",
-    scaleWithObject: true,
     mode: "hairline",
   },
   text: "Hello",
@@ -239,9 +238,16 @@ describe("SketchSettings (SketchSession)", () => {
       const index = html.indexOf(`>${label}</label>`);
       expect(index).toBeGreaterThan(-1);
       const open = html.lastIndexOf('class="field-frame ', index);
-      return html.slice(open, html.indexOf('"', open + 7)).includes("opacity-55!");
+      return html
+        .slice(open, html.indexOf('"', open + 7))
+        .includes("opacity-55!");
     };
-    const enabled = ["رنگ داخلی", "رنگ حاشیه", "ضخامت حاشیه (px)", "گوشه حاشیه"];
+    const enabled = [
+      "رنگ داخلی",
+      "رنگ حاشیه",
+      "ضخامت حاشیه (px)",
+      "گوشه حاشیه",
+    ];
 
     const session = createSession([textItem]);
     session.editorStore.getState().selectItems(["T"], "replace");

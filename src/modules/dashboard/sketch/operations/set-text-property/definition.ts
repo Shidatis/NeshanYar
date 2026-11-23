@@ -4,8 +4,8 @@ import type {
 } from "@/modules/dashboard/sketch/domain/documents";
 import { remapCharFills } from "@/modules/dashboard/sketch/domain/text/charFills";
 import {
-  clampTextFontSize,
   clampTextLetterSpacing,
+  resolveTextFontSizeInput,
   type TextItem,
 } from "@/modules/dashboard/sketch/domain/text/textMetrics";
 import type {
@@ -20,7 +20,13 @@ import type {
  * (describeFont), clampFontSize(6..200) and stroke to the selected text, then
  * fitBoxToText (artistic box follows the content; paragraph frame stays);
  * render/designs-chrome.js input handler remaps charFills on a text change.
- * fontSize is never written by resize (textScale / transform does that).
+ * Stage E-40-F: Artistic font size = any valid typed size
+ * (normalizeTextFontSize, invalid => no change, never clamped); Paragraph
+ * keeps the previous 6..1000 rule. Only fontSize changes (no transform),
+ * so the box is re-measured from the real metrics at the same position /
+ * rotation. A proportional Artistic resize also writes fontSize
+ * (operations/resize-selection); a non-proportional one writes only the
+ * transform.
  */
 export type TextPropertyTarget =
   | "font-family"
@@ -52,7 +58,7 @@ export function nextTextProperty(
       return { ...item, fontFamily: family };
     }
     case "font-size": {
-      const size = clampTextFontSize(value);
+      const size = resolveTextFontSizeInput(item, value);
       if (size === null || size === item.fontSize) return undefined;
       return { ...item, fontSize: size };
     }

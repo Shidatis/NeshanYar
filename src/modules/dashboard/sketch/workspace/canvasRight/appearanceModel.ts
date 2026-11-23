@@ -1,6 +1,9 @@
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
-import type { StrokeJoin } from "@/modules/dashboard/sketch/domain/documents/appearance";
+import type {
+  StrokeJoin,
+  StrokePosition,
+} from "@/modules/dashboard/sketch/domain/documents/appearance";
 import { createSketchOperationRegistry } from "@/modules/dashboard/sketch/operations/createSketchOperationRegistry";
 import {
   normalizeHexColor,
@@ -17,7 +20,9 @@ export type AppearanceTarget =
   | { target: "fill"; value: string | null }
   | { target: "stroke-color"; value: string | null }
   | { target: "stroke-width"; value: number }
-  | { target: "stroke-join"; value: StrokeJoin };
+  | { target: "stroke-join"; value: StrokeJoin }
+  | { target: "stroke-position"; value: StrokePosition }
+  | { target: "stroke-mode"; value: "hairline" | "normal" };
 
 export type AppearanceResult = "applied" | "noop" | "empty" | "unsupported";
 
@@ -71,7 +76,8 @@ export function applyAppearanceToTextEdit(
   let next = draft;
 
   if (change.target === "fill") {
-    if (change.value !== null && !isValidHexColor(change.value)) return "unsupported";
+    if (change.value !== null && !isValidHexColor(change.value))
+      return "unsupported";
     const result = applyFillToText(
       draft.text,
       draft.charFills,
@@ -89,7 +95,11 @@ export function applyAppearanceToTextEdit(
       next = { ...draft, fill: result.fill, charFills: result.charFills };
     }
   } else {
-    if (change.target === "stroke-color" && change.value !== null && !isValidHexColor(change.value)) {
+    if (
+      change.target === "stroke-color" &&
+      change.value !== null &&
+      !isValidHexColor(change.value)
+    ) {
       return "unsupported";
     }
     if (

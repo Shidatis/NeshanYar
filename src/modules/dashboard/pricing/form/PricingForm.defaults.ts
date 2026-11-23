@@ -7,6 +7,7 @@ import { getCrystalDefaults } from "./modules/crystal/Crystal.defaults";
 import { getPaintDefaults } from "./modules/paint/Paint.default";
 import { getMetalBaseDefaults } from "./modules/metalBase/MetalBase.defaults";
 import { getWoodDefaults } from "./modules/wood/Wood.defaults";
+import { getPowerDefaults } from "./modules/power/Power.default";
 
 // مقادیر اولیه فرم جدید؛ هر بار یک شیء تازه (برای فرم جدید و پاک کردن اطلاعات)
 export const getPricingInitialValues = (): PricingFormValues => ({
@@ -30,5 +31,8 @@ export const getPricingInitialValues = (): PricingFormValues => ({
     paint: getPaintDefaults(),
     metalBase: getMetalBaseDefaults(),
     wood: getWoodDefaults(),
+    power: getPowerDefaults(),
   },
+  enableCutGlue: false,
+  punchInsteadOfScrew: false,
 });

@@ -1,3 +1,4 @@
+import { STROKE_POSITIONS } from "@/constants/constants";
 import type {
   SketchDocumentChange,
   SketchItem,
@@ -6,6 +7,7 @@ import type {
   Fill,
   Stroke,
   StrokeJoin,
+  StrokePosition,
 } from "@/modules/dashboard/sketch/domain/documents/appearance";
 import { createDefaultShapeAppearance } from "@/modules/dashboard/sketch/items/defaultShapeAppearance";
 
@@ -18,8 +20,9 @@ export type SetItemAppearancePayload =
   | { ids: string[]; target: "fill"; value: string | null }
   | { ids: string[]; target: "stroke-color"; value: string | null }
   | { ids: string[]; target: "stroke-width"; value: number }
-  | { ids: string[]; target: "stroke-join"; value: StrokeJoin };
-
+  | { ids: string[]; target: "stroke-join"; value: StrokeJoin }
+  | { ids: string[]; target: "stroke-position"; value: StrokePosition }
+  | { ids: string[]; target: "stroke-mode"; value: "hairline" | "normal" };
 /**
  * Item types whose fill/stroke the Canvas renderer draws today.
  * Stage 40-D: text (whole-item fill clears charFills, DesignNext
@@ -105,6 +108,22 @@ function parsePayload(payload: unknown): SetItemAppearancePayload | null {
       if (!JOINS.includes(value as StrokeJoin)) return null;
       return { ids: list, target, value: value as StrokeJoin };
 
+    case "stroke-position":
+      if (!STROKE_POSITIONS.some((position) => position.id === value)) {
+        return null as unknown as SetItemAppearancePayload;
+      }
+
+      return {
+        ids: list,
+        target,
+        value: value as StrokePosition,
+      };
+    case "stroke-mode":
+      if (value !== "hairline" && value !== "normal") {
+        return null;
+      }
+      return { ids: list, target, value };
+
     default:
       return null;
   }
@@ -163,6 +182,21 @@ export function nextStroke(
       if (stroke === null || stroke.join === payload.value) return undefined;
       return { ...stroke, join: payload.value };
     }
+    case "stroke-position": {
+      if (stroke === null || stroke.position === payload.value) {
+        return undefined;
+      }
+
+      return {
+        ...stroke,
+        position: payload.value,
+      };
+    }
+    case "stroke-mode":
+      if (!stroke || stroke.mode === payload.value) {
+        return undefined;
+      }
+      return { ...stroke, mode: payload.value };
   }
 }
 

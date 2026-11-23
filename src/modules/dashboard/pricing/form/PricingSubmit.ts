@@ -39,39 +39,50 @@ const clean = (value: string | null | undefined): string | null => {
 };
 
 /**
- * itemId خالی: مسیر ایجاد فعلی بدون تغییر.
+ * ساخت پیش‌فاکتور جدید به شناسه فرصت فروش نیاز دارد.
  * itemId دارای مقدار: ویرایش آیتم موجود پیش‌فاکتور؛ شناسه پیش‌فاکتور الزامی است.
  */
 export const resolvePricingSubmitMode = ({
   source,
   proformaId,
   itemId,
+  salesOpportunityId,
 }: {
   source?: string | null;
   proformaId?: string | null;
+  salesOpportunityId?: string | null;
   itemId?: string | null;
 }): PricingSubmitMode => {
   const item = clean(itemId);
 
-  if (!item) return { kind: "create" };
-
   const proforma = clean(proformaId);
 
-  if (source !== "performa" || !proforma) {
+  if ((item || source === "performa") && (source !== "performa" || !proforma)) {
     return {
       kind: "invalid",
       reason: "شناسه پیش‌فاکتور برای ویرایش آیتم مشخص نیست.",
     };
   }
 
-  return { kind: "update", proformaId: proforma, itemId: item };
+  if (source !== "project" && !clean(salesOpportunityId)) {
+    return {
+      kind: "invalid",
+      reason: "برای ثبت در پیش‌فاکتور، ابتدا یک فرصت فروش انتخاب کنید.",
+    };
+  }
+
+  return item && proforma
+    ? { kind: "update", proformaId: proforma, itemId: item }
+    : { kind: "create" };
 };
 
 export class MissingCalculationIdError extends Error {
   readonly kind = "missing-calculation-id";
 
   constructor() {
-    super("شناسه محاسبه جدید از پاسخ دریافت نشد؛ آیتم پیش‌فاکتور به‌روزرسانی نشد.");
+    super(
+      "شناسه محاسبه جدید از پاسخ دریافت نشد؛ آیتم پیش‌فاکتور به‌روزرسانی نشد.",
+    );
   }
 }
 

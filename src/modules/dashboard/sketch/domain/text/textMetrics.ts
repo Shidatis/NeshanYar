@@ -26,10 +26,16 @@
  * - every visual line is RIGHT aligned in the box (DesignNext
  *   designs-vector-textpath.js: startX = rightEdge - lineWidth).
  *
- * Resize never touches fontSize: the item transform carries the stretch
- * (= DesignNext textScaleX / textScaleY, see getTextScale), the unscaled box
- * (base size) comes from this layout. Widths come from a pluggable measurer
- * (svgTextMeasurer in the browser). No React / DOM dependency here.
+ * Resize (Stage E-40-F): a truly PROPORTIONAL resize of an Artistic text
+ * changes its real fontSize (fontSize x s, operations/resize-selection),
+ * the linear part of the transform is kept and only the translation moves
+ * to hold the anchor. A non-proportional resize (side handle, free corner)
+ * and every Paragraph resize leave fontSize alone: the item transform
+ * carries that stretch (= DesignNext textScaleX / textScaleY, see
+ * getTextScale). The unscaled box (base size) always comes from this
+ * layout, so bounds follow the real font metrics of the new size. Widths
+ * come from a pluggable measurer (svgTextMeasurer in the browser). No
+ * React / DOM dependency here.
  */
 
 import type {
@@ -51,7 +57,7 @@ export const TEXT_LINE_HEIGHT = 1.35;
 export const TEXT_DEFAULT_FONT_FAMILY = "Vazir";
 export const TEXT_DEFAULT_FONT_SIZE = 24;
 export const TEXT_ARTISTIC_FONT_SIZE = TEXT_DEFAULT_FONT_SIZE;
-export const TEXT_PARAGRAPH_FONT_SIZE = 12;
+export const TEXT_PARAGRAPH_FONT_SIZE = 24;
 
 /**
  * DesignNext core/designs-selection.js beginTextCreate / finishTextCreate:
@@ -61,17 +67,61 @@ export const TEXT_PARAGRAPH_FONT_SIZE = 12;
 export const TEXT_CREATE_DRAG_THRESHOLD_CSS_PX = 4;
 export const TEXT_PARAGRAPH_MIN_SIZE = 8;
 
-/** Rounded, 6..1000 (Corel behaviour). The size list stops at 200; larger sizes are typed. */
-export const TEXT_MIN_FONT_SIZE = 6;
-export const TEXT_MAX_FONT_SIZE = 1000;
+/**
+ * Artistic font size (Stage E-40-F): any positive finite size typed in the
+ * panel or produced by a proportional resize, kept to
+ * TEXT_FONT_SIZE_DECIMALS decimals. The range below is an explicit
+ * TECHNICAL limit (SVG / canvas measurement and the inline textarea stay
+ * numerically safe), not a design cap: a value outside it, 0, a negative
+ * number, NaN or Infinity is REJECTED (null, the caller keeps the previous
+ * size); it is never silently changed to another size. The size list stops
+ * at 200; larger sizes are typed.
+ */
+export const TEXT_MIN_FONT_SIZE = 0.1;
+export const TEXT_MAX_FONT_SIZE = 10000;
+export const TEXT_FONT_SIZE_DECIMALS = 2;
 
+const FONT_SIZE_FACTOR = 10 ** TEXT_FONT_SIZE_DECIMALS;
+
+/** Valid Artistic font size (rounded to 2 decimals) or null. Never clamps. */
+export function normalizeTextFontSize(value: unknown): number | null {
+  if (typeof value !== "number" && typeof value !== "string") return null;
+  if (typeof value === "string" && value.trim() === "") return null;
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  const size = Math.round(n * FONT_SIZE_FACTOR) / FONT_SIZE_FACTOR;
+  if (size < TEXT_MIN_FONT_SIZE || size > TEXT_MAX_FONT_SIZE) return null;
+  return size;
+}
+
+/**
+ * Paragraph text keeps its previous panel contract until its own stage:
+ * whole numbers, clamped to 6..1000 (Corel behaviour).
+ */
+export const TEXT_PARAGRAPH_MIN_FONT_SIZE = 6;
+export const TEXT_PARAGRAPH_MAX_FONT_SIZE = 1000;
+
+/** Previous (Paragraph) font size rule: rounded and clamped to 6..1000. */
 export function clampTextFontSize(value: unknown): number | null {
   const n = Number(value);
   if (!Number.isFinite(n) || n <= 0) return null;
   return Math.min(
-    TEXT_MAX_FONT_SIZE,
-    Math.max(TEXT_MIN_FONT_SIZE, Math.round(n)),
+    TEXT_PARAGRAPH_MAX_FONT_SIZE,
+    Math.max(TEXT_PARAGRAPH_MIN_FONT_SIZE, Math.round(n)),
   );
+}
+
+/**
+ * Font size of a panel / preview input for this item: Artistic uses
+ * normalizeTextFontSize, Paragraph the previous clampTextFontSize.
+ */
+export function resolveTextFontSizeInput(
+  item: Partial<Pick<TextItem, "mode" | "frame">>,
+  value: unknown,
+): number | null {
+  return getParagraphFrame(item)
+    ? clampTextFontSize(value)
+    : normalizeTextFontSize(value);
 }
 
 /** Letter spacing in document px (DesignNext keeps it a plain number). */
@@ -545,8 +595,9 @@ export function measureTextLocalBounds(
 
 /**
  * DesignNext textScaleX / textScaleY of a Sketch text item: the stretch
- * carried by item.transform (resize writes only the transform, never
- * fontSize). Base size x scale = on-page size.
+ * carried by item.transform (non-proportional / Paragraph resize; a
+ * proportional Artistic resize changes fontSize instead and keeps this
+ * stretch, Stage E-40-F). Base size x scale = on-page size.
  */
 export function getTextScale(item: Pick<TextItem, "transform">): {
   x: number;

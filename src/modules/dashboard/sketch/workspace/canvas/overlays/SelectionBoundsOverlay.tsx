@@ -1,4 +1,4 @@
-import type { Rect } from "@/modules/dashboard/sketch/domain/documents";
+import type { Point, Rect } from "@/modules/dashboard/sketch/domain/documents";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import type { ResizeHandle } from "@/modules/dashboard/sketch/application/interactions/resize/resizeHandle";
 import { getResizeHandlePoints } from "./resizeHandleGeometry";
@@ -7,6 +7,12 @@ import { getHandleDocumentSize } from "./handleScreenGeometry";
 
 interface SelectionBoundsOverlayProps {
   bounds: Rect | null;
+  /**
+   * T-151: rotation pivot in document coordinates, supplied independently
+   * of `bounds` (the bbox may change while rotating; the pivot must not).
+   * Falls back to the bbox center only when no pivot is supplied.
+   */
+  pivot?: Point | null;
   onHandlePointerDown?: (
     handle: ResizeHandle,
     event: ReactPointerEvent<SVGRectElement>,
@@ -16,6 +22,11 @@ interface SelectionBoundsOverlayProps {
     event: ReactPointerEvent<SVGCircleElement>,
   ) => void;
   screenScale?: number;
+  /**
+   * E-41-D-2-Fix: Hand / Space / quick pan. Handles show the canvas pan
+   * cursor (inherited grab / grabbing) instead of resize / rotate cursors.
+   */
+  panMode?: boolean;
 }
 
 const HANDLE_SIZE = 8;
@@ -47,10 +58,12 @@ export function getResizeCursor(
 
 export default function SelectionBoundsOverlay({
   bounds,
+  pivot = null,
   onHandlePointerDown,
   mode = "resize",
   onRotationHandlePointerDown,
   screenScale = 1,
+  panMode = false,
 }: SelectionBoundsOverlayProps) {
   if (!bounds) {
     return null;
@@ -66,6 +79,8 @@ export default function SelectionBoundsOverlay({
 
   const { x, y, width, height } = bounds;
   const handles = getResizeHandlePoints(bounds);
+  const pivotX = pivot ? pivot.x : x + width / 2;
+  const pivotY = pivot ? pivot.y : y + height / 2;
   const cornerHandles = handles.filter(
     (handle) =>
       handle.id === "top-left" ||
@@ -102,7 +117,7 @@ export default function SelectionBoundsOverlay({
             vectorEffect="non-scaling-stroke"
             pointerEvents="all"
             style={{
-              cursor: getResizeCursor(handle.id),
+              cursor: panMode ? "inherit" : getResizeCursor(handle.id),
             }}
             onPointerDown={(event) => {
               if (event.button !== 0) return;
@@ -153,7 +168,7 @@ export default function SelectionBoundsOverlay({
                   r={13}
                   fill="transparent"
                   pointerEvents="all"
-                  style={{ cursor: "grab" }}
+                  style={{ cursor: panMode ? "inherit" : "grab" }}
                   onPointerDown={(event) => {
                     if (event.button !== 0) return;
 
@@ -170,8 +185,8 @@ export default function SelectionBoundsOverlay({
             {/* Outer pivot circle */}
             <circle
               data-rotation-pivot
-              cx={x + width / 2}
-              cy={y + height / 2}
+              cx={pivotX}
+              cy={pivotY}
               r={pivotOuterRadius}
               fill="#FFFFFF"
               stroke="#1F2937"
@@ -181,8 +196,8 @@ export default function SelectionBoundsOverlay({
 
             {/* Inner pivot dot */}
             <circle
-              cx={x + width / 2}
-              cy={y + height / 2}
+              cx={pivotX}
+              cy={pivotY}
               r={pivotInnerRadius}
               fill="#1F2937"
             />

@@ -17,10 +17,12 @@ import {
 } from "./modules/metalBase/MetalBase.payload";
 import { buildWoodPayload } from "./modules/wood/Wood.payload";
 import { buildPricingSaveFields } from "./PricingSaveTarget.payload";
+import { buildPowerPayload } from "./modules/power/Power.payload";
 
 export type PricingPayloadContext = {
   source?: string | null;
   id?: string | null;
+  salesOpportunityId?: string | null;
 };
 
 export const buildPricingPayload = (
@@ -29,7 +31,11 @@ export const buildPricingPayload = (
   context: PricingPayloadContext = {},
 ) => {
   const material = buildMaterialPayload(values);
-  const saveFields = buildPricingSaveFields(context.source, context.id);
+  const saveFields = buildPricingSaveFields(
+    context.source,
+    context.id,
+    context.salesOpportunityId,
+  );
   return {
     fileAddress: values.fileAddress,
     title: values.title,
@@ -45,6 +51,9 @@ export const buildPricingPayload = (
     doubleEdgeRing: buildDoubleEdgeRingPayload(values),
     wood: buildWoodPayload(values),
     metalPlastic: buildMetalPlasticPayload(values),
+    power: buildPowerPayload(values),
     ...saveFields,
+    enableCutGlue: values.enableCutGlue,
+    punchInsteadOfScrew: values.punchInsteadOfScrew,
   };
 };

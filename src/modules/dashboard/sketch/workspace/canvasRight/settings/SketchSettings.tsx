@@ -1,18 +1,26 @@
 "use client";
+import { memo } from "react";
 import { useSyncExternalStore } from "react";
 import Button from "st/components/Button";
 import { IconRefresh } from "icons";
 import DesignTab from "./tabs/DesignTab";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import { getSettingsItem } from "./settingsModel";
+import type { SketchDocument } from "@/modules/dashboard/sketch/domain/documents";
 
 type Props = {
   session: SketchSession;
+  /**
+   * Stage E-40-F: the workspace's render-only gesture preview (move /
+   * resize / rotate), so a proportional text resize shows its live font
+   * size in the panel. Never written anywhere; null = committed document.
+   */
+  previewDocument?: SketchDocument | null;
 };
 
 const noopSubscribe = () => () => {};
 
-const SketchSettings = ({ session }: Props) => {
+const SketchSettings = ({ session, previewDocument = null }: Props) => {
   // Same subscription pattern as SketchWorkspace / SketchLayers.
   // Snapshots are stable references owned by the stores.
   const document = useSyncExternalStore(
@@ -37,7 +45,9 @@ const SketchSettings = ({ session }: Props) => {
 
   const selectedItem = textEdit
     ? textEdit.draft
-    : getSettingsItem(document, selectedIds);
+    : getSettingsItem(previewDocument ?? document, selectedIds);
+
+  const displayUnit = document.displayUnit;
 
   return (
     <aside
@@ -61,10 +71,11 @@ const SketchSettings = ({ session }: Props) => {
           session={session}
           selectedItem={selectedItem}
           selectionCount={selectedIds.length}
+          displayUnit={displayUnit}
         />
       </div>
     </aside>
   );
 };
 
-export default SketchSettings;
+export default memo(SketchSettings);

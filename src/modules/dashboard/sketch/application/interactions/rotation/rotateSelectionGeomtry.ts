@@ -6,6 +6,7 @@ import type {
 
 import type { RotationResult } from "./rotationGeometry";
 import { getItemEditorRotation, normalizeEditorAngle } from "./rotationAngle";
+import { getRenderableSelectionIds } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 
 type ItemTransform = SketchItem["transform"];
 
@@ -70,7 +71,7 @@ export function previewRotateSelection(
     return document;
   }
 
-  const ids = new Set(selectedIds);
+  const ids = new Set(getRenderableSelectionIds(document.items, selectedIds));
   let changed = false;
 
   const items = document.items.map((item) => {

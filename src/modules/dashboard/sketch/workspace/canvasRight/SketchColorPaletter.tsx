@@ -1,4 +1,5 @@
 "use client";
+import { memo } from "react";
 
 import { useSyncExternalStore, type MouseEvent } from "react";
 import { ColorSwatch } from "react-aria-components";
@@ -66,7 +67,7 @@ const sameKey = (a: string | null | undefined, b: string | null) =>
  * Left click: fill. Right click: stroke color only.
  * The first "no color" button removes fill (left) / stroke (right).
  */
-export default function SketchColorPalette({ session, colors }: Props) {
+function SketchColorPalette({ session, colors }: Props) {
   const document = useSyncExternalStore(
     session.documentStore.subscribe,
     () => session.documentStore.getState().getDocument(),
@@ -188,3 +189,5 @@ export default function SketchColorPalette({ session, colors }: Props) {
     </div>
   );
 }
+
+export default memo(SketchColorPalette);

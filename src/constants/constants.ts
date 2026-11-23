@@ -29,11 +29,11 @@ export const BACK_LIGHT_MARGIN_ITEMS: ComboOption[] = [
   },
 ];
 export const FONT_SIZES = [
-  6, 7, 8, 9, 10, 11, 12, 14, 16, 18,
-  24, 36, 48, 64, 72, 96, 100, 120, 150, 200
+  6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 24, 36, 48, 64, 72, 96, 100, 120, 150,
+  200,
 ];
-export const STROKE_SIZES=[
-  0.1, 0.5, 0.75, 1, 1.5, 2, 3, 4, 8, 10, 12, 16, 20, 24, 32, 36,40
+export const STROKE_SIZES = [
+  0.1, 0.5, 0.75, 1, 1.5, 2, 3, 4, 8, 10, 12, 16, 20, 24, 32, 36, 40,
 ];
 export const COLORS = [
   "#f81c99",
@@ -69,46 +69,42 @@ export const COLORS = [
   "#bfaa99",
   "#a4908c",
 ];
-export const STROKE_TYPES:ComboOption[]=[
+export const STROKE_TYPES: ComboOption[] = [
   {
-    id:"miter",
-    label:"تیز",
+    id: "miter",
+    label: "تیز",
   },
   {
-    id:"round",
-    label:"منحنی"
+    id: "round",
+    label: "منحنی",
   },
   {
-    id:"bevel",
-    label:"مورب"
-  }
-]
-export const STROKE_POSITIONS:ComboOption[]=[
+    id: "bevel",
+    label: "مورب",
+  },
+];
+export const STROKE_POSITIONS: ComboOption[] = [
   {
-    id:"outside",
-    label:"بیرون",
+    id: "outside",
+    label: "بیرون",
   },
   {
-    id:"center",
-    label:"مرکز"
+    id: "inside",
+    label: "درون",
   },
-  {
-    id:"inside",
-    label:"درون"
-  }
-]
+];
 
-export const SKETCH_UNITS:ComboOption[]=[
+export const SKETCH_UNITS: ComboOption[] = [
   {
-    id:"mm",
-    label:"میلیمتر (mm)"
+    id: "mm",
+    label: "میلیمتر (mm)",
   },
   {
-    id:"cm",
-    label:"سانتیمتر (cm)"
+    id: "cm",
+    label: "سانتیمتر (cm)",
   },
   {
-    id:"in",
-      label:"اینچ (in)"
+    id: "in",
+    label: "اینچ (in)",
   },
-]
+];

@@ -16,7 +16,6 @@ export const validators = {
       value !== "" &&
       value !== false &&
       (!Array.isArray(value) || value.length > 0);
-
     if (!hasValue) {
       if (isCustomMessage) return fieldName;
       return `${fieldName} نمی‌تواند خالی باشد`;
@@ -51,7 +50,10 @@ export const validators = {
     if (!password) return;
     if (password.length < 6) return "حداقل کارکتر رمز باید 6 رقم باشه";
   },
-  confirmPassword: (confirmPasswordValue: string, values: { password?: string }) => {
+  confirmPassword: (
+    confirmPasswordValue: string,
+    values: { password?: string },
+  ) => {
     if (!confirmPasswordValue) return;
     if (confirmPasswordValue !== values.password) return "رمز ها یکسان نیستند";
   },
@@ -163,8 +165,10 @@ export const validators = {
   },
   slug: (v?: string) => {
     if (!v) return;
-    const cleanSlug = v.replace(/[\s\-]/g, "");
-    if (!/^[a-z0-9\-]+$/.test(cleanSlug.toLowerCase())) return "لینک باید فقط حروف لاتین و اعداد و خط تیره باشد";
+    const slug = String(v).trim();
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug)) {
+      return "نامک باید فقط شامل حروف لاتین، اعداد و خط تیره باشد و با حرف یا عدد شروع و پایان یابد";
+    }
     return;
   },
   maxWords: (maxWords: number) => {
@@ -175,7 +179,8 @@ export const validators = {
   },
   url: (v?: string) => {
     if (!v) return;
-    const urlRegex = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
+    const urlRegex =
+      /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
     if (!urlRegex.test(v)) return "آدرس اینترنتی نامعتبر است";
     return;
   },

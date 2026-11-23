@@ -4,10 +4,10 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { evaluateAccess } from "st/access";
 import { ACCESS_CONFIG } from "st/constants/access";
-import { useUserStore } from "st/store/user";
+import { ADMIN_USER_ROLES, useUserStore } from "st/store/user";
 import TruckLoader from "st/components/TruckLoader";
 
-export const ADMIN_ROLES = ["ADMIN", "SUPER_ADMIN"] as const;
+export const ADMIN_ROLES = ADMIN_USER_ROLES;
 
 interface AuthGuardProps {
   children: React.ReactNode;

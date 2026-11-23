@@ -9,6 +9,7 @@ import {
   type MoveDelta,
 } from "./moveSelectionGeometry";
 
+import { getRenderableSelectionIds } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 export interface MoveSelectionDrag {
   readonly initialDocument: SketchDocument;
   readonly selectedIds: readonly string[];
@@ -33,11 +34,7 @@ export function beginMoveSelectionDrag(
     return null;
   }
 
-  const selectedSet = new Set(selectedIds);
-
-  const existingIds = document.items
-    .filter((item) => selectedSet.has(item.id) && item.visible !== false)
-    .map((item) => item.id);
+  const existingIds = getRenderableSelectionIds(document.items, selectedIds);
 
   if (existingIds.length === 0) {
     return null;

@@ -3,6 +3,12 @@ import { selectAtDocumentPoint } from "../../workspace/canvas/canvasSelection";
 import { describe, expect, it } from "vitest";
 
 import { createSketchSession } from "./SketchSession";
+import {
+  fitPageToViewport,
+  MAX_ZOOM,
+  MIN_ZOOM,
+  type ViewportSize,
+} from "../viewport/viewport";
 
 import {
   SKETCH_SCHEMA_VERSION,
@@ -522,6 +528,203 @@ describe("E-41-B-1 viewport resize and center preservation", () => {
 
     expect(session.documentStore.getState().history.past).toHaveLength(0);
 
+    session.dispose();
+  });
+});
+
+describe("E-41-E-1 Fit to Page", () => {
+  const A4 = { width: 210, height: 297 };
+
+  function docWith(page: ViewportSize, items = createTestDocument().items): SketchDocument {
+    return { ...createTestDocument(), page: { ...page }, items };
+  }
+
+  function offPage(id: string): ItemOf<"rectangle"> {
+    const item = rectangle(id);
+    return { ...item, transform: { ...item.transform, e: -5000, f: 9000 } };
+  }
+
+  /** Page rect on screen for the current viewport. */
+  function pageOnScreen(session: ReturnType<typeof createSketchSession>) {
+    const { zoom, offsetX, offsetY } = session.viewportStore.getState();
+    const { page } = session.documentStore.getState().getDocument();
+    return {
+      left: offsetX,
+      top: offsetY,
+      right: offsetX + page.width * zoom,
+      bottom: offsetY + page.height * zoom,
+    };
+  }
+
+  function expectCenteredAndInside(
+    session: ReturnType<typeof createSketchSession>,
+    size: ViewportSize,
+  ) {
+    const rect = pageOnScreen(session);
+    expect((rect.left + rect.right) / 2).toBeCloseTo(size.width / 2, 9);
+    expect((rect.top + rect.bottom) / 2).toBeCloseTo(size.height / 2, 9);
+    // The shared contract reserves 72 CSS px (36 per side) at minimum.
+    expect(rect.left).toBeGreaterThanOrEqual(36 - 1e-9);
+    expect(rect.top).toBeGreaterThanOrEqual(36 - 1e-9);
+    expect(rect.right).toBeLessThanOrEqual(size.width - 36 + 1e-9);
+    expect(rect.bottom).toBeLessThanOrEqual(size.height - 36 + 1e-9);
+  }
+
+  it("initial fit and the Fit to Page command share one contract", () => {
+    const session = createSketchSession(docWith(A4));
+    const size = { width: 1200, height: 800 };
+    session.updateCanvasSize(size);
+    const initial = session.viewportStore.getState();
+    expect(initial).toEqual(fitPageToViewport(A4, size));
+    session.viewportStore.pan(123, -45);
+    expect(session.fitToPage()).toBe(true);
+    expect(session.viewportStore.getState()).toEqual(initial);
+    session.dispose();
+  });
+
+  it("fits an A4 page centered with the initial padding", () => {
+    const session = createSketchSession(docWith(A4));
+    const size = { width: 900, height: 700 };
+    session.updateCanvasSize(size);
+    session.viewportStore.zoomAt(5, { x: 10, y: 10 });
+    session.fitToPage();
+    const fitZoom = Math.min(1, (900 - 72) / 210, (700 - 72) / 297);
+    expect(session.viewportStore.getState().zoom).toBeCloseTo(fitZoom * 0.88, 12);
+    expectCenteredAndInside(session, size);
+    session.dispose();
+  });
+
+  it.each([
+    ["landscape canvas (height limits)", { width: 2400, height: 500 }, "height"],
+    ["portrait canvas (width limits)", { width: 500, height: 2400 }, "width"],
+  ] as const)("fits in a %s", (_name, size, limit) => {
+    const page = { width: 800, height: 600 };
+    const session = createSketchSession(docWith(page));
+    session.updateCanvasSize(size);
+    session.viewportStore.pan(-300, 200);
+    session.fitToPage();
+    const expected =
+      (limit === "height"
+        ? (size.height - 72) / page.height
+        : (size.width - 72) / page.width) * 0.88;
+    expect(session.viewportStore.getState().zoom).toBeCloseTo(expected, 12);
+    expectCenteredAndInside(session, size);
+    session.dispose();
+  });
+
+  it("re-centres the whole page after pan, zoom and pan + zoom", () => {
+    const session = createSketchSession(docWith({ width: 800, height: 600 }));
+    const size = { width: 1280, height: 720 };
+    session.updateCanvasSize(size);
+    const fitted = session.viewportStore.getState();
+    const scenarios: Array<() => void> = [
+      () => session.viewportStore.pan(400, -250),
+      () => session.viewportStore.scaleAt(1.2 ** 6, { x: 100, y: 600 }),
+      () => {
+        session.viewportStore.pan(-90, 33);
+        session.viewportStore.zoomAt(0.07, { x: 900, y: 20 });
+        session.viewportStore.pan(1000, 1000);
+        session.viewportStore.scaleAt(1.2, { x: 5, y: 5 });
+      },
+    ];
+    for (const disturb of scenarios) {
+      disturb();
+      expect(session.viewportStore.getState()).not.toEqual(fitted);
+      expect(session.fitToPage()).toBe(true);
+      expect(session.viewportStore.getState()).toEqual(fitted);
+      expectCenteredAndInside(session, size);
+    }
+    session.dispose();
+  });
+
+  it("ignores objects outside the page and keeps the selection", () => {
+    const page = { width: 800, height: 600 };
+    const items = [...createTestDocument().items, offPage("OFF")];
+    const session = createSketchSession(docWith(page, items));
+    const size = { width: 1000, height: 900 };
+    session.updateCanvasSize(size);
+    session.editorStore.getState().selectItems(["A", "OFF"]);
+    const selected = session.editorStore.getState().selectedIds;
+    session.viewportStore.pan(700, 700);
+    session.fitToPage();
+    expect(session.viewportStore.getState()).toEqual(fitPageToViewport(page, size));
+    expect(session.editorStore.getState().selectedIds).toBe(selected);
+    expect(selected).toEqual(["A", "OFF"]);
+    session.dispose();
+  });
+
+  it("uses the new canvas size after a viewport resize", () => {
+    const page = { width: 800, height: 600 };
+    const session = createSketchSession(docWith(page));
+    session.updateCanvasSize({ width: 1400, height: 900 });
+    const resized = { width: 640, height: 1100 };
+    session.updateCanvasSize(resized);
+    session.fitToPage();
+    expect(session.viewportStore.getState()).toEqual(fitPageToViewport(page, resized));
+    expectCenteredAndInside(session, resized);
+    session.dispose();
+  });
+
+  it("clamps to the ViewportStore limits and centres with the final zoom", () => {
+    const huge = { width: 1_000_000, height: 800_000 };
+    const big = createSketchSession(docWith(huge));
+    const size = { width: 400, height: 300 };
+    big.updateCanvasSize(size);
+    big.viewportStore.zoomAt(3, { x: 0, y: 0 });
+    big.fitToPage();
+    const state = big.viewportStore.getState();
+    expect(state.zoom).toBe(MIN_ZOOM);
+    expect(state.offsetX).toBeCloseTo((size.width - huge.width * MIN_ZOOM) / 2, 9);
+    expect(state.offsetY).toBeCloseTo((size.height - huge.height * MIN_ZOOM) / 2, 9);
+    big.dispose();
+
+    // The shared contract never enlarges past 100% before the 0.88 factor,
+    // so a tiny page stays at 88% (well inside MAX_ZOOM).
+    const tiny = createSketchSession(docWith({ width: 0.5, height: 0.25 }));
+    tiny.updateCanvasSize(size);
+    tiny.viewportStore.zoomAt(MAX_ZOOM, { x: 1, y: 1 });
+    tiny.fitToPage();
+    expect(tiny.viewportStore.getState().zoom).toBeCloseTo(0.88, 12);
+    expect(tiny.viewportStore.getState().zoom).toBeLessThanOrEqual(MAX_ZOOM);
+    tiny.dispose();
+  });
+
+  it("changes neither Document, History nor the active tool", () => {
+    const document = docWith({ width: 800, height: 600 });
+    const session = createSketchSession(document);
+    session.updateCanvasSize({ width: 1000, height: 800 });
+    session.editorStore.getState().setActiveTool("hand");
+    const before = session.documentStore.getState().history;
+    session.viewportStore.pan(55, 66);
+    session.fitToPage();
+    session.fitToPage();
+    const state = session.documentStore.getState();
+    expect(state.getDocument()).toBe(document);
+    expect(state.history).toBe(before);
+    expect(state.history.past).toHaveLength(0);
+    expect(state.history.future).toHaveLength(0);
+    expect(session.editorStore.getState().activeToolId).toBe("hand");
+    session.dispose();
+  });
+
+  it("is a safe no-op without a valid canvas size (never NaN / Infinity)", () => {
+    const session = createSketchSession(docWith(A4));
+    const initial = session.viewportStore.getState();
+    expect(session.fitToPage()).toBe(false);
+    for (const size of [
+      { width: 0, height: 0 },
+      { width: -10, height: 500 },
+      { width: Number.NaN, height: 500 },
+      { width: 500, height: Number.POSITIVE_INFINITY },
+    ]) {
+      session.updateCanvasSize(size);
+      expect(session.fitToPage()).toBe(false);
+    }
+    expect(session.viewportStore.getState()).toBe(initial);
+    session.updateCanvasSize({ width: 800, height: 600 });
+    expect(session.fitToPage()).toBe(true);
+    const { zoom, offsetX, offsetY } = session.viewportStore.getState();
+    for (const value of [zoom, offsetX, offsetY]) expect(Number.isFinite(value)).toBe(true);
     session.dispose();
   });
 });

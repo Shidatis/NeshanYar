@@ -1,4 +1,5 @@
 "use client";
+import { memo } from "react";
 
 import {
   IconDownload,
@@ -28,6 +29,8 @@ export type SketchToolbarToolId =
 interface SketchToolbarProps {
   canUndo: boolean;
   canRedo: boolean;
+  canClearPage?: boolean;
+  onClearPage?: () => void;
   handleUndo: () => void;
   handleRedo: () => void;
   activeToolId?: string;
@@ -37,6 +40,8 @@ interface SketchToolbarProps {
 const SketchToolbar = ({
   canUndo,
   canRedo,
+  canClearPage,
+  onClearPage,
   handleUndo,
   handleRedo,
   activeToolId = "select",
@@ -148,7 +153,8 @@ const SketchToolbar = ({
             بازگردانی
           </Button>
         </div>
-        <Button size="lg" variant="outlined" color="error" className="shrink-0">
+        <Button size="lg" variant="outlined" color="error" className="shrink-0"
+          isDisabled={!canClearPage} onPress={onClearPage}>
           پاکسازی صفحه
         </Button>
         <Button
@@ -165,4 +171,4 @@ const SketchToolbar = ({
   );
 };
 
-export default SketchToolbar;
+export default memo(SketchToolbar);

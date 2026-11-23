@@ -13,8 +13,14 @@ import { resolveSketchGeometryBounds } from "@/modules/dashboard/sketch/domain/t
 
 import { createSketchOperationRegistry } from "@/modules/dashboard/sketch/operations/createSketchOperationRegistry";
 
-import { calculateRotation } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationGeometry";
+import { calculateRotationAroundPivot } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationGeometry";
 
+import {
+  computeSelectionPivot,
+  toDocumentPoint,
+  type DocumentPoint,
+} from "@/modules/dashboard/sketch/application/interactions/rotation/rotationPivot";
+import { getRenderableSelectionIds } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 const registry = createSketchOperationRegistry();
 
 export interface RotationDrag {
@@ -22,7 +28,7 @@ export interface RotationDrag {
   readonly selectedIds: readonly ItemId[];
   readonly initialBounds: Rect;
   readonly startPoint: Point;
-  readonly center: Point;
+  readonly center: DocumentPoint;
 }
 
 function isValidPoint(point: Point): boolean {
@@ -34,19 +40,28 @@ function isValidPoint(point: Point): boolean {
  *
  * The pivot and bounds stay fixed
  * throughout the entire drag.
+ *
+ * T-151: `pivot` is the shared selection pivot (rotationPivot.ts, document
+ * coordinates). It is never derived from visual / outline bounds.
  */
 export function beginRotationDrag(
   document: SketchDocument,
   selectedIds: readonly ItemId[],
   startPoint: Point,
+  // T-151b: named, branded pivot — a bbox / Rect cannot be passed here.
+  // Omitted → the shared selection pivot (computeSelectionPivot).
+  options?: { readonly pivotDoc: DocumentPoint },
 ): RotationDrag | null {
   if (selectedIds.length === 0 || !isValidPoint(startPoint)) {
     return null;
   }
+  const effectiveIds = getRenderableSelectionIds(document.items, selectedIds);
+
+  if (effectiveIds.length === 0) return null;
 
   const bounds = getSelectionGeometryBounds(
     document,
-    selectedIds,
+    effectiveIds,
     resolveSketchGeometryBounds,
   );
 
@@ -54,10 +69,13 @@ export function beginRotationDrag(
     return null;
   }
 
-  const center = {
-    x: bounds.x + bounds.width / 2,
-    y: bounds.y + bounds.height / 2,
-  };
+  const center = options
+    ? toDocumentPoint(options.pivotDoc)
+    : computeSelectionPivot(document, effectiveIds);
+
+  if (!center) {
+    return null;
+  }
 
   // Rotation is undefined when the
   // starting pointer is at the pivot.
@@ -67,7 +85,7 @@ export function beginRotationDrag(
 
   return {
     initialDocument: document,
-    selectedIds: [...selectedIds],
+    selectedIds: [...effectiveIds],
     initialBounds: { ...bounds },
     startPoint: { ...startPoint },
     center,
@@ -84,8 +102,8 @@ export function getRotationDragChange(
   drag: RotationDrag,
   currentPoint: Point,
 ): SketchDocumentChange | null {
-  const rotation = calculateRotation(
-    drag.initialBounds,
+  const rotation = calculateRotationAroundPivot(
+    drag.center,
     drag.startPoint,
     currentPoint,
   );

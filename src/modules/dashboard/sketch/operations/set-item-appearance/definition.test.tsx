@@ -29,7 +29,6 @@ const normalStroke: Stroke = {
   join: "round",
   miterLimit: 7,
   position: "outside",
-  scaleWithObject: true,
   mode: "normal",
 };
 
@@ -119,15 +118,24 @@ describe("set-item-appearance: common validation", () => {
     ];
     for (const payload of invalid) {
       expect(build(document, payload)).toBeNull();
-      expect(setItemAppearanceOperation.canExecute(ctx(document), payload)).toBe(
-        false,
-      );
+      expect(
+        setItemAppearanceOperation.canExecute(ctx(document), payload),
+      ).toBe(false);
     }
   });
 
   it("rejects missing, hidden and unsupported items atomically", () => {
     const document = createDocument();
-    for (const ids of [["X"], ["A", "X"], ["H"], ["A", "H"], ["T"], ["A", "T"], ["S"], ["A", "S"]]) {
+    for (const ids of [
+      ["X"],
+      ["A", "X"],
+      ["H"],
+      ["A", "H"],
+      ["T"],
+      ["A", "T"],
+      ["S"],
+      ["A", "S"],
+    ]) {
       expect(build(document, { ids, target: "fill", value: "#3d56a0" })).toBe(
         null,
       );
@@ -168,9 +176,19 @@ describe("set-item-appearance: fill (A)", () => {
     for (const color of COLORS) {
       expect(isValidHexColor(color)).toBe(true);
       expect(isValidHexColor(color.toUpperCase())).toBe(true);
-      const document = createDocument([rect("A", { fill: null, stroke: null })]);
-      expect(get(apply(document, { ids: ["A"], target: "fill", value: color }), "A").fill).toBe(color);
-      expect(get(apply(document, { ids: ["A"], target: "stroke-color", value: color }), "A").stroke?.color).toBe(color);
+      const document = createDocument([
+        rect("A", { fill: null, stroke: null }),
+      ]);
+      expect(
+        get(apply(document, { ids: ["A"], target: "fill", value: color }), "A")
+          .fill,
+      ).toBe(color);
+      expect(
+        get(
+          apply(document, { ids: ["A"], target: "stroke-color", value: color }),
+          "A",
+        ).stroke?.color,
+      ).toBe(color);
     }
   });
 
@@ -183,12 +201,12 @@ describe("set-item-appearance: fill (A)", () => {
 
   it("no-op (also case-insensitive hex and #rgb vs #rrggbb) returns null", () => {
     const document = createDocument();
-    expect(build(document, { ids: ["A"], target: "fill", value: "#d4000f" })).toBe(
-      null,
-    );
-    expect(build(document, { ids: ["E"], target: "fill", value: "#FFFFFF" })).toBe(
-      null,
-    );
+    expect(
+      build(document, { ids: ["A"], target: "fill", value: "#d4000f" }),
+    ).toBe(null);
+    expect(
+      build(document, { ids: ["E"], target: "fill", value: "#FFFFFF" }),
+    ).toBe(null);
     expect(build(document, { ids: ["B"], target: "fill", value: null })).toBe(
       null,
     );
@@ -239,61 +257,127 @@ describe("set-item-appearance: fill (A)", () => {
   });
 });
 
-
 describe("set-item-appearance: stroke (B)", () => {
   it("stroke-color keeps every other stroke field (hairline too)", () => {
     const hair: Stroke = { ...normalStroke, mode: "hairline" };
     const document = createDocument([rect("A", { stroke: hair })]);
-    const nextDocument = apply(document, { ids: ["A"], target: "stroke-color", value: "#3D56A0" });
-    expect(get(nextDocument, "A").stroke).toEqual({ ...hair, color: "#3D56A0" });
+    const nextDocument = apply(document, {
+      ids: ["A"],
+      target: "stroke-color",
+      value: "#3D56A0",
+    });
+    expect(get(nextDocument, "A").stroke).toEqual({
+      ...hair,
+      color: "#3D56A0",
+    });
     // Case-insensitive no-op.
-    expect(build(nextDocument, { ids: ["A"], target: "stroke-color", value: "#3d56a0" })).toBeNull();
+    expect(
+      build(nextDocument, {
+        ids: ["A"],
+        target: "stroke-color",
+        value: "#3d56a0",
+      }),
+    ).toBeNull();
   });
 
   it("stroke-color null removes the stroke; on null stroke recreates from default", () => {
     const document = createDocument();
-    expect(get(apply(document, { ids: ["A"], target: "stroke-color", value: null }), "A").stroke).toBeNull();
-    expect(build(document, { ids: ["B"], target: "stroke-color", value: null })).toBeNull();
+    expect(
+      get(
+        apply(document, { ids: ["A"], target: "stroke-color", value: null }),
+        "A",
+      ).stroke,
+    ).toBeNull();
+    expect(
+      build(document, { ids: ["B"], target: "stroke-color", value: null }),
+    ).toBeNull();
 
-    const recreated = get(apply(document, { ids: ["B"], target: "stroke-color", value: "#3d56a0" }), "B");
-    expect(recreated.stroke).toEqual({ ...createDefaultShapeAppearance().stroke!, color: "#3d56a0" });
-    expect(build(document, { ids: ["A"], target: "stroke-color", value: "nope" })).toBeNull();
+    const recreated = get(
+      apply(document, { ids: ["B"], target: "stroke-color", value: "#3d56a0" }),
+      "B",
+    );
+    expect(recreated.stroke).toEqual({
+      ...createDefaultShapeAppearance().stroke!,
+      color: "#3d56a0",
+    });
+    expect(
+      build(document, { ids: ["A"], target: "stroke-color", value: "nope" }),
+    ).toBeNull();
   });
 
   it("stroke-width: finite > 0, hairline -> normal, keeps other fields", () => {
     const hair: Stroke = { ...normalStroke, mode: "hairline" };
-    const document = createDocument([rect("A", { stroke: hair }), rect("B", { stroke: null })]);
+    const document = createDocument([
+      rect("A", { stroke: hair }),
+      rect("B", { stroke: null }),
+    ]);
     for (const value of [0, -1, NaN, Infinity, "2"]) {
-      expect(build(document, { ids: ["A"], target: "stroke-width", value })).toBeNull();
+      expect(
+        build(document, { ids: ["A"], target: "stroke-width", value }),
+      ).toBeNull();
     }
-    const next = get(apply(document, { ids: ["A"], target: "stroke-width", value: 3 }), "A");
+    const next = get(
+      apply(document, { ids: ["A"], target: "stroke-width", value: 3 }),
+      "A",
+    );
     // Same width as before but hairline -> normal is a real change.
     expect(next.stroke).toEqual({ ...hair, mode: "normal", width: 3 });
-    expect(build(createDocument(), { ids: ["A"], target: "stroke-width", value: 3 })).toBeNull();
+    expect(
+      build(createDocument(), { ids: ["A"], target: "stroke-width", value: 3 }),
+    ).toBeNull();
     // A null stroke cannot get a width.
-    expect(build(document, { ids: ["B"], target: "stroke-width", value: 2 })).toBeNull();
+    expect(
+      build(document, { ids: ["B"], target: "stroke-width", value: 2 }),
+    ).toBeNull();
   });
 
   it("stroke-join accepts only miter / round / bevel", () => {
     const document = createDocument();
     for (const value of ["arcs", "", null, 1]) {
-      expect(build(document, { ids: ["A"], target: "stroke-join", value })).toBeNull();
+      expect(
+        build(document, { ids: ["A"], target: "stroke-join", value }),
+      ).toBeNull();
     }
-    expect(build(document, { ids: ["A"], target: "stroke-join", value: "round" })).toBeNull();
-    const next = get(apply(document, { ids: ["A"], target: "stroke-join", value: "bevel" }), "A");
+    expect(
+      build(document, { ids: ["A"], target: "stroke-join", value: "round" }),
+    ).toBeNull();
+    const next = get(
+      apply(document, { ids: ["A"], target: "stroke-join", value: "bevel" }),
+      "A",
+    );
     expect(next.stroke).toEqual({ ...normalStroke, join: "bevel" });
   });
 
   it("SVG output reflects stroke width / join; undo restores", () => {
     const store = createSketchDocumentStore(createDocument());
-    store.getState().applyChange(build(store.getState().getDocument(), { ids: ["A"], target: "stroke-width", value: 5 })!);
-    store.getState().applyChange(build(store.getState().getDocument(), { ids: ["A"], target: "stroke-join", value: "bevel" })!);
+    store
+      .getState()
+      .applyChange(
+        build(store.getState().getDocument(), {
+          ids: ["A"],
+          target: "stroke-width",
+          value: 5,
+        })!,
+      );
+    store
+      .getState()
+      .applyChange(
+        build(store.getState().getDocument(), {
+          ids: ["A"],
+          target: "stroke-join",
+          value: "bevel",
+        })!,
+      );
     expect(store.getState().history.past).toHaveLength(2);
-    const svg = renderToStaticMarkup(<SketchCanvas document={store.getState().getDocument()} />);
+    const svg = renderToStaticMarkup(
+      <SketchCanvas document={store.getState().getDocument()} />,
+    );
     expect(svg).toContain('stroke-width="5"');
     expect(svg).toContain('stroke-linejoin="bevel"');
     store.getState().undo();
     store.getState().undo();
-    expect(get(store.getState().getDocument(), "A").stroke).toEqual(normalStroke);
+    expect(get(store.getState().getDocument(), "A").stroke).toEqual(
+      normalStroke,
+    );
   });
 });

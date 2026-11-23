@@ -9,14 +9,18 @@ import {
 import Combobox, {
   type ComboOption,
 } from "st/components/Form/Combobox/Combobox";
-import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
+import type {
+  DisplayUnit,
+  SketchItem,
+} from "@/modules/dashboard/sketch/domain/documents";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import { isAppearanceEditable } from "@/modules/dashboard/sketch/operations/set-item-appearance/definition";
-import { applyAppearance, getSharedColor, readFill } from "../appearanceModel";
+import { applyAppearance } from "../appearanceModel";
 import type { Stroke } from "@/modules/dashboard/sketch/domain/documents/appearance";
 import Button from "st/components/Button";
 import { IconLinkRoundAngle, IconPills2, IconPulse } from "icons";
 import FormAccordion from "st/components/Accordion/FormAccordion";
+import StrokeWidthCombobox from "st/components/Form/Combobox/StrokeWidthCombobox";
 
 const colorOptions: ComboOption[] = COLORS.map((hex) => ({
   id: hex,
@@ -29,14 +33,18 @@ const strokeSizeOptions: ComboOption[] = STROKE_SIZES.map((size) => ({
   label: size.toString(),
 }));
 
+const strokePositionOptions: ComboOption[] = STROKE_POSITIONS.map(
+  (position) => ({
+    id: position.id,
+    label: position.label,
+  }),
+);
 const NO_COLOR_ID = "none";
 
 /** Explicit "no color" option; maps to null in the model. */
 const noColorOption: ComboOption = { id: NO_COLOR_ID, label: "بدون رنگ" };
 
 const fillOptions: ComboOption[] = [noColorOption, ...colorOptions];
-
-const noop = () => {};
 
 /** Combobox option for a model color (null => "no color"). */
 export function colorToOption(color: string | null): ComboOption {
@@ -81,6 +89,7 @@ export function optionToStrokeWidth(option: ComboOption | null): number | null {
 type Props = {
   session: SketchSession;
   item: SketchItem;
+  displayUnit: DisplayUnit;
 };
 
 /**
@@ -88,11 +97,10 @@ type Props = {
  * Edits go through the "set-item-appearance" operation (stage 38-R-4)
  * for rectangle / ellipse / polygon / star only.
  */
-const SketchAppearanceSettings = ({ session, item }: Props) => {
+const SketchAppearanceSettings = ({ session, item, displayUnit }: Props) => {
   const stroke = "stroke" in item ? item.stroke : null;
   const hasStroke = stroke !== null && stroke.width > 0;
   const editable = isAppearanceEditable(item);
-  const fill = getSharedColor([item], [item.id], readFill);
 
   return (
     <FormAccordion
@@ -102,39 +110,22 @@ const SketchAppearanceSettings = ({ session, item }: Props) => {
     >
       <div className="gap-16x p-16x flex flex-col ">
         <div className="gap-16x grid grid-cols-2">
-          {/* رنگ داخلی */}
-          {fill !== undefined && fill !== "mixed" && (
-            <Combobox
-              label="رنگ داخلی"
-              labelClassName="text-font-neutral"
-              items={fillOptions}
-              colorOnly
-              isDisabled={!editable}
-              value={colorToOption(fill)}
-              onChange={(option) => {
-                applyAppearance(session, [item.id], {
-                  target: "fill",
-                  value: optionToColor(option),
-                });
-              }}
-              className="col-span-2"
-            />
-          )}
           {/* عرض حاشیه (document px, see STROKE_WIDTH_UNIT_LABEL) */}
-          <Combobox
-            label={`ضخامت حاشیه (${STROKE_WIDTH_UNIT_LABEL})`}
-            items={strokeSizeOptions}
-            labelClassName="text-font-neutral"
-            isDisabled={!editable || stroke === null}
-            // hasClear={false}
-            value={strokeWidthOption(stroke)}
-            onChange={(option) => {
-              // Clearing is not a removal; only explicit sizes apply.
-              const width = optionToStrokeWidth(option);
-              if (width === null) return;
+          <StrokeWidthCombobox
+            value={stroke?.width ?? null}
+            mode={stroke?.mode ?? "normal"}
+            displayUnit={displayUnit}
+            isDisabled={!editable || !stroke}
+            onChange={(widthPx) => {
               applyAppearance(session, [item.id], {
                 target: "stroke-width",
-                value: width,
+                value: widthPx,
+              });
+            }}
+            onHairlineChange={() => {
+              applyAppearance(session, [item.id], {
+                target: "stroke-mode",
+                value: "hairline",
               });
             }}
           />
@@ -160,17 +151,29 @@ const SketchAppearanceSettings = ({ session, item }: Props) => {
             <Combobox
               label="موقعیت حاشیه"
               labelClassName="text-font-neutral"
-              items={STROKE_POSITIONS}
-              isDisabled
+              items={strokePositionOptions}
+              hasClear={false}
+              isDisabled={!editable}
               value={
-                STROKE_POSITIONS.find(
+                strokePositionOptions.find(
                   (option) => option.id === stroke.position,
                 ) ?? null
               }
-              onChange={noop}
+              onChange={(option) => {
+                const position = option?.id;
+
+                if (position !== "inside" && position !== "outside") {
+                  return;
+                }
+
+                applyAppearance(session, [item.id], {
+                  target: "stroke-position",
+                  value: position,
+                });
+              }}
             />
           )}
-          <div className="gap-8x col-span-2 flex flex-col">
+          <div className="gap-8x col-span-1 flex flex-col">
             {/* گوشه حاشیه (stroke.join) */}
             {item.type !== "ellipse" && hasStroke && (
               <Combobox
@@ -199,24 +202,16 @@ const SketchAppearanceSettings = ({ session, item }: Props) => {
                 }}
               />
             )}
-            {stroke && (
-              <p className="caption-sm text-font-neutral">
-                {`حالت: ${stroke.mode === "hairline" ? "خط مویی" : "عادی"} · Miter: ${stroke.miterLimit} · مقیاس با شیء: ${stroke.scaleWithObject ? "بله" : "خیر"}`}
-              </p>
-            )}
-            <p className="caption-sm text-font-neutral">
-              موقعیت حاشیه، Miter، مقیاس با شیء و تبدیل حاشیه فعلاً فقط‌خواندنی
-              هستند.
-            </p>
-            <Button
-              variant="outlined"
-              size="lg"
-              iconLeft={<IconPulse />}
-              isDisabled
-            >
-              تبدیل حاشیه به شکل
-            </Button>
           </div>
+          <Button
+            variant="outlined"
+            size="lg"
+            iconLeft={<IconPulse />}
+            isDisabled
+            className="col-span-2"
+          >
+            تبدیل حاشیه به شکل
+          </Button>
         </div>
 
         <div className="gap-8x flex flex-col">

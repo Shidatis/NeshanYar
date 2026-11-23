@@ -1,6 +1,7 @@
 import PhoneLink from "@/components/PhoneLink";
 import TableMenuAction from "@/components/TableMenuAction";
 import { IconTrashBin } from "icons";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useRef, useState } from "react";
 import Button from "st/components/Button";
@@ -9,8 +10,10 @@ import { Column, MobileCardConfig, TableResponsive } from "st/components/Table";
 import { GetApi, SendApi } from "st/constants/api";
 import { AllTab } from "st/constants/tabular";
 import { useApiMutation } from "st/hooks/useApi";
+import { toSearchParamsFull } from "st/lib/api";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
+import { cn } from "tailwind-variants";
 
 type CustomerRow = {
   id: string;
@@ -43,20 +46,28 @@ const ProjectOpportunityCell = ({ row }: { row: CustomerRow }) => {
         {projectCountLabel(projects)}
       </span>
       <span className="text-font-neutral">/</span>
-      <span
-        className={
-          opportunities > 0 ? "text-font-success" : "text-font-neutral"
+      <Link
+        className={cn(
+          "hover:underline",
+          opportunities > 0 ? "text-font-success" : "text-font-neutral",
+        )}
+        href={
+          AllTab.customerDetail.link(row.id) +
+          toSearchParamsFull({ tab: "sales" })
         }
       >
         {opportunityCountLabel(opportunities)}
-      </span>
+      </Link>
     </div>
   );
 };
 
 const CustomerIdentityCell = ({ row }: { row: CustomerRow }) => (
   <div className="flex min-w-0 flex-col text-start">
-    <span className="body-base text-font-brand truncate" title={row.fullName || undefined}>
+    <span
+      className="body-base text-font-brand truncate"
+      title={row.fullName || undefined}
+    >
       {row.fullName || "—"}
     </span>
     <span className="body-xs text-font-neutral truncate">
@@ -73,7 +84,9 @@ const LastInteractionCell = ({ row }: { row: CustomerRow }) => {
     <div className="flex min-w-0 flex-col text-start">
       <span className="body-base text-font-brand">{date}</span>
       {note ? (
-        <span className="body-xs text-font-neutral truncate" title={note}>{note}</span>
+        <span className="body-xs text-font-neutral truncate" title={note}>
+          {note}
+        </span>
       ) : null}
     </div>
   );
@@ -250,6 +263,7 @@ const CustomerTable = () => {
   return (
     <>
       <TableResponsive
+        onRowClick={handleViewProfile}
         columns={columns}
         className="min-h-0 min-w-0 flex-1"
         emptyState={{

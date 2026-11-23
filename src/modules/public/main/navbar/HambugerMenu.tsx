@@ -85,9 +85,6 @@ const HambugerMenu = () => {
         </nav>
 
         <div className="p-24x gap-8x flex flex-col">
-          <Link href={AllTab.buySubscription.link} onClick={closeMenu}>
-            <Button className="w-full">{AllTab.buySubscription.label}</Button>
-          </Link>
           <Link href={AllTab.enterPlatform.link} onClick={closeMenu}>
             <Button variant="outlined" className="w-full">
               {AllTab.enterPlatform.label}

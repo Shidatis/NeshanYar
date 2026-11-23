@@ -16,6 +16,7 @@ const MIN_DRAG_DISTANCE = 4;
 export interface MarqueeStartOptions {
   /** Pointer travel (document units) at which the press becomes a drag. */
   dragThreshold?: number;
+  zoom?: number;
 }
 
 export type MarqueeSelectionMode = "replace" | "add";
@@ -74,13 +75,13 @@ export function createMarqueePointerController() {
       options: MarqueeStartOptions = {},
     ): boolean {
       const dragThreshold = options.dragThreshold ?? MIN_DRAG_DISTANCE;
-
+      const zoom = options.zoom ?? 1;
       if (
         active ||
         !isValidPoint(point) ||
         !Number.isFinite(dragThreshold) ||
         dragThreshold < 0 ||
-        hitTestDocument(document, point)
+        hitTestDocument(document, point, zoom)
       ) {
         return false;
       }

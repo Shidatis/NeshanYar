@@ -40,7 +40,7 @@ export interface TableApi<T> {
 }
 
 export type MobileFieldParams<T> = {
-  value: unknown;
+  value: any;
   rowData: T;
   rowIndex: number;
 };
@@ -66,9 +66,7 @@ export type MobileCustomItem<T> = {
 };
 
 export type MobileLayoutItem<T> =
-  | MobileFieldItem<T>
-  | MobileDividerItem
-  | MobileCustomItem<T>;
+  MobileFieldItem<T> | MobileDividerItem | MobileCustomItem<T>;
 
 export type MobileCardConfig<T> = {
   badge?: string | ((row: T, index: number) => ReactNode);
@@ -79,7 +77,7 @@ export type MobileCardConfig<T> = {
   };
   /** خط دوم کنار عنوان: Label + Value در یک سطر */
   subtitle?: ValueFormatOptions & {
-    label: string;
+    label?: string;
     field?: keyof T & string;
     render?: (params: MobileFieldParams<T>) => ReactNode;
   };
@@ -102,6 +100,7 @@ export interface ITableProps<T> {
   rowKey?: keyof T;
   api?: TableApi<T>;
   onRowClick?: (item: T) => void;
+  canClickRow?: (item: T) => boolean;
   className?: string;
   renderEmptyState?: (props: TableBodyRenderProps) => ReactNode;
   hasEmptyLogo?: boolean;

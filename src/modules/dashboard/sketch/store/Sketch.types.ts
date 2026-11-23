@@ -42,8 +42,8 @@ export type SketchCommand =
 
 export type StrokeJoin = "miter" | "round" | "bevel";
 
-export type StrokePosition = "inside" | "outside" | "center";
-
+export type StrokePosition =
+  import("@/modules/dashboard/sketch/domain/documents/appearance").StrokePosition;
 export type Stroke = {
   color: string;
   width: number;

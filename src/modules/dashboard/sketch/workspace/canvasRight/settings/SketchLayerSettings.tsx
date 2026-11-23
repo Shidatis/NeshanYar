@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useState, useContext, useSyncExternalStore } from "react";
 import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import { IconLinkRoundAngle, IconUpload } from "icons";
@@ -19,9 +19,15 @@ import {
 } from "./textPanelModel";
 import {
   type TextItem,
+  getParagraphFrame,
+  TEXT_FONT_SIZE_DECIMALS,
   TEXT_MIN_FONT_SIZE,
   TEXT_MAX_FONT_SIZE,
+  TEXT_PARAGRAPH_MIN_FONT_SIZE,
+  TEXT_PARAGRAPH_MAX_FONT_SIZE,
 } from "@/modules/dashboard/sketch/domain/text/textMetrics";
+
+import { TransformPreviewContext, noopPreviewSubscribe } from "../../transformPreview";
 
 type Props = {
   session: SketchSession;
@@ -74,7 +80,35 @@ const commitOnFocusLeave =
  * session.textPreview, no History; onChange: the one commit). Stage 40-E
  * removed the letter-spacing field and the Artistic / Paragraph caption:
  * the mode stays automatic (click = Artistic, drag = Paragraph).
+ * Stage E-40-F: the size field shows item.fontSize (a proportional resize
+ * changes it); Artistic accepts any valid typed size (decimals, > 1000, up
+ * to the technical limit), Paragraph keeps 6..1000 whole numbers. A typed
+ * value only previews until Enter commits it (Combobox commitDraft).
  */
+const LiveFontSizeField = ({ session, item }: { session: SketchSession; item: TextItem }) => {
+  const previewStore = useContext(TransformPreviewContext);
+  const fontSize = useSyncExternalStore(previewStore?.subscribe ?? noopPreviewSubscribe,
+    () => {
+      const previewItem = previewStore?.getSnapshot()?.document.items.find(candidate => candidate.id === item.id);
+      return previewItem?.type === "text" ? previewItem.fontSize : item.fontSize;
+    }, () => item.fontSize);
+  const paragraph = getParagraphFrame(item) !== null;
+  return (<FontSizeCombobox
+        value={fontSize ?? null}
+        onPreview={(value) =>
+          previewTextProperty(session, item.id, "font-size", value)
+        }
+        onChange={(value) => {
+          clearTextPropertyPreview(session, item.id);
+          if (value != null)
+            applyTextProperty(session, item.id, "font-size", value);
+        }}
+        min={paragraph ? TEXT_PARAGRAPH_MIN_FONT_SIZE : TEXT_MIN_FONT_SIZE}
+        max={paragraph ? TEXT_PARAGRAPH_MAX_FONT_SIZE : TEXT_MAX_FONT_SIZE}
+        decimals={paragraph ? 0 : TEXT_FONT_SIZE_DECIMALS}
+      />);
+};
+
 const TextSettingsFields = ({
   session,
   item,
@@ -126,19 +160,7 @@ const TextSettingsFields = ({
           if (value) applyTextProperty(session, item.id, "font-family", value);
         }}
       />
-      <FontSizeCombobox
-        value={item.fontSize ?? null}
-        onPreview={(value) =>
-          previewTextProperty(session, item.id, "font-size", value)
-        }
-        onChange={(value) => {
-          clearTextPropertyPreview(session, item.id);
-          if (value != null)
-            applyTextProperty(session, item.id, "font-size", value);
-        }}
-        min={TEXT_MIN_FONT_SIZE}
-        max={TEXT_MAX_FONT_SIZE}
-      />
+      <LiveFontSizeField session={session} item={item} />
       {Array.isArray(item.charFills) && (
         <p className="caption-sm text-font-neutral col-span-2">رنگ چندگانه</p>
       )}

@@ -1,12 +1,25 @@
 "use client";
-import { useSyncExternalStore, useRef, useEffect, useState } from "react";
+import {
+  useSyncExternalStore,
+  useCallback,
+  useContext,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+  useImperativeHandle,
+  type Ref,
+  useState,
+} from "react";
 import {
   applyTextPropertyPreview,
   withTextPropertyPreview,
 } from "@/modules/dashboard/sketch/application/interactions/text/textEditSession";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import SketchLayers from "./layers/SketchLayers";
-import SketchCanvas from "./canvas/render/SketchCanvas";
+import SketchCanvas, {
+  type SketchCanvasHandle,
+} from "./canvas/render/SketchCanvas";
+import { removeSketchItems } from "../application/editor/removeSketchItems";
 import SketchSettings from "@/modules/dashboard/sketch/workspace/canvasRight/settings/SketchSettings";
 import SketchColorPalette from "./canvasRight/SketchColorPaletter";
 import { COLORS } from "@/constants/constants";
@@ -19,6 +32,7 @@ import { selectAtDocumentPoint } from "@/modules/dashboard/sketch/workspace/canv
 // TEMPORARY 39-B-2 bridge: finish-error cleanup (removable with the router).
 import { runFinishWithCleanup } from "@/modules/dashboard/sketch/workspace/canvas/controllers/gestureOwnershipBridge";
 import { getSelectionGeometryBounds } from "../domain/transform";
+import { resolveSketchVisualBounds } from "../domain/transform/sketchVisualBoundsResolver";
 import {
   isGeometryBoundsSupported,
   resolveSketchGeometryBounds,
@@ -41,7 +55,8 @@ import {
   type SelectionTransformMode,
 } from "@/modules/dashboard/sketch/application/interactions/rotation/selectionTransformMode";
 import { createRotationPointerController } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationPointer";
-import { calculateRotation } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationGeometry";
+import { calculateRotationAroundPivot } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationGeometry";
+import { getItemGeometryCenter } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationPivot";
 import { createShapeDrawPointerController } from "@/modules/dashboard/sketch/application/interactions/draw/shapeDrawPointer";
 import {
   CLICK_DRAG_THRESHOLD_CSS_PX,
@@ -66,6 +81,50 @@ import {
 } from "@/modules/dashboard/sketch/domain/text/textMetrics";
 import type { TextRange } from "@/modules/dashboard/sketch/domain/text/charFills";
 import type { TextOverflowFrame } from "./canvas/render/SketchCanvas";
+import Button from "st/components/Button";
+import { IconClose } from "icons";
+import { Sheet } from "st/components/Modal/Sheet/Sheet";
+import { LeftSheet } from "st/components/Modal/Sheet/LeftSheet";
+import {
+  isPanelInLayout,
+  resolveWorkspaceLayoutMode,
+  type WorkspaceLayoutMode,
+  type WorkspacePanel,
+} from "./layout/workspaceLayout";
+import {
+  getRenderableSelectionIds,
+  getOutermostGroupId,
+} from "@/modules/dashboard/sketch/domain/groups/groupTree";
+
+const PANEL_TITLE: Record<WorkspacePanel, string> = {
+  settings: "تنظیمات",
+  palette: "پالت رنگ",
+  layers: "لایه‌ها",
+};
+
+/** E-41-F-1: title + close button of a workspace drawer. */
+const WorkspaceDrawerHeader = ({
+  panel,
+  onClose,
+}: {
+  panel: WorkspacePanel;
+  onClose: () => void;
+}) => (
+  <div className="gap-8x p-8x border-border-subtle bg-surface-subtle flex shrink-0 flex-row items-center justify-between border-b">
+    <span className="body-base text-font-default whitespace-nowrap">
+      {PANEL_TITLE[panel]}
+    </span>
+    <Button
+      color="ghost"
+      size="sm"
+      iconOnly
+      icon={<IconClose width={20} height={20} />}
+      aria-label={`بستن ${PANEL_TITLE[panel]}`}
+      data-workspace-drawer-close={panel}
+      onPress={onClose}
+    />
+  </div>
+);
 
 /** Fallback when the canvas cannot report the zoom (1 unit = 1 CSS px). */
 function clickThresholdInDocumentUnits(documentUnitsPerCssPixel?: number) {
@@ -78,26 +137,46 @@ function clickThresholdInDocumentUnits(documentUnitsPerCssPixel?: number) {
   return { units, threshold: CLICK_DRAG_THRESHOLD_CSS_PX * units };
 }
 
-export type SketchTransformPreview = {
-  document: SketchDocument;
+export type { SketchTransformPreview } from "./transformPreview";
 
-  // Positive = counterclockwise.
-  // This is relative to the start of the current drag.
-  rotationDeltaDegrees: number;
-};
+import {
+  TransformPreviewContext,
+  type SketchTransformPreview,
+} from "./transformPreview";
+import { createPreviewFrameScheduler } from "./previewFrameScheduler";
+
+export interface SketchWorkspaceHandle {
+  clearPage(): boolean;
+}
 
 interface SketchWorkspaceProps {
+  ref?: Ref<SketchWorkspaceHandle>;
   session: SketchSession;
   onPreviewChange?: (preview: SketchTransformPreview | null) => void;
 }
 
 const SketchWorkspace = ({
+  ref,
   session,
   onPreviewChange,
 }: SketchWorkspaceProps) => {
   // ---------------------------------------------------------------------------
   // Store subscriptions
   // ---------------------------------------------------------------------------
+  const previewStore = useContext(TransformPreviewContext);
+  const publishTransformPreview = useCallback(
+    (preview: SketchTransformPreview | null) => {
+      previewStore?.set(preview);
+      onPreviewChange?.(preview);
+    },
+    [previewStore, onPreviewChange],
+  );
+  const handleActiveToolChange = useCallback(
+    (toolId: string) => {
+      session.editorStore.getState().setActiveTool(toolId);
+    },
+    [session],
+  );
   const viewport = useSyncExternalStore(
     session.viewportStore.subscribe,
     session.viewportStore.getState,
@@ -132,9 +211,19 @@ const SketchWorkspace = ({
   // ---------------------------------------------------------------------------
   // Local UI state
   // ---------------------------------------------------------------------------
-  const [previewDocument, setPreviewDocument] = useState<SketchDocument | null>(
-    null,
-  );
+  const [previewDocument, setPreviewDocumentState] =
+    useState<SketchDocument | null>(null);
+  // T-150: Move / Resize / Rotate previews run once per animation frame with
+  // the latest pointer position. Clearing the preview (every finish / cancel
+  // / Escape / lost-capture path) first drops a pending frame, so no stale
+  // preview can come back after the gesture ended.
+  const [previewFrames] = useState(() => createPreviewFrameScheduler());
+  useEffect(() => () => previewFrames.cancel(), [previewFrames]);
+  const setPreviewDocument = (next: SketchDocument | null) => {
+    if (next === null) previewFrames.cancel();
+    setPreviewDocumentState(next);
+    if (next === null) publishTransformPreview(null);
+  };
   // Stage 40-E: panel font family / size preview (render only, no History).
   const textPreview = useSyncExternalStore(
     session.textPreview.subscribe,
@@ -160,6 +249,7 @@ const SketchWorkspace = ({
     : null;
   // Artistic anchor of a NEW text (click point), kept while typing.
   const textAnchorRef = useRef<Point | null>(null);
+  const canvasRef = useRef<SketchCanvasHandle>(null);
   // Text tool press in progress (owned "draw" gesture).
   const textCreateRef = useRef<{
     pointerId: number;
@@ -172,6 +262,15 @@ const SketchWorkspace = ({
   useSyncExternalStore(subscribeTextMetrics, getTextMetricsVersion, () => 0);
   const [transformMode, setTransformMode] =
     useState<SelectionTransformMode>("resize");
+  useImperativeHandle(ref, () => ({
+    clearPage: () =>
+      removeSketchItems(session, "page", () => {
+        canvasRef.current?.endGestureForClear();
+        textAnchorRef.current = null;
+        setPreviewDocument(null);
+        setTransformMode("resize");
+      }),
+  }));
 
   // ---------------------------------------------------------------------------
   // Pointer interaction refs
@@ -190,7 +289,7 @@ const SketchWorkspace = ({
   const rotatePointerRef = useRef<{
     pointerId: number;
     startPoint: Point;
-    bounds: Rect;
+    pivot: Point;
     selectedIds: string[];
   } | null>(null);
 
@@ -203,15 +302,19 @@ const SketchWorkspace = ({
       return null;
     }
 
-    const selectedItems = document.items.filter((item) =>
-      selectedIds.includes(item.id),
+    const effectiveIds = getRenderableSelectionIds(
+      renderDocument.items,
+      selectedIds,
     );
 
-    if (selectedItems.length !== selectedIds.length) {
+    if (effectiveIds.length === 0) {
       return null;
     }
 
-    // Stage 40-B: shapes + measurable Artistic text.
+    const selectedItems = renderDocument.items.filter((item) =>
+      effectiveIds.includes(item.id),
+    );
+
     if (
       selectedItems.some(
         (item) => !item.visible || !isGeometryBoundsSupported(item),
@@ -219,11 +322,47 @@ const SketchWorkspace = ({
     ) {
       return null;
     }
+
     return getSelectionGeometryBounds(
       renderDocument,
-      selectedIds,
+      effectiveIds,
       resolveSketchGeometryBounds,
     );
+  })();
+
+  // T-151: the rotation pivot is an independent overlay input; it is never
+  // the center of the live preview bbox.
+  // - Rotate drag: the pivot captured at rotate start (fixed).
+  // - Single item: its true geometric center (rotation-invariant).
+  // - Multi: shared pivot kept across rotations; during a Move / Resize
+  //   preview it follows the moved geometry (recomputed, as after commit).
+  const rotationPivot: Point | null = (() => {
+    if (!selectionBounds) return null;
+
+    if (rotateController.isActive()) {
+      return rotateController.getPivot();
+    }
+
+    if (selectedIds.length === 1) {
+      const item = renderDocument.items.find(
+        (candidate) => candidate.id === selectedIds[0],
+      );
+
+      if (item?.type === "group") {
+        return session.pivotState.getPivot(renderDocument, selectedIds);
+      }
+
+      return item ? getItemGeometryCenter(item) : null;
+    }
+
+    if (previewDocument) {
+      return {
+        x: selectionBounds.x + selectionBounds.width / 2,
+        y: selectionBounds.y + selectionBounds.height / 2,
+      };
+    }
+
+    return session.pivotState.getPivot(document, selectedIds);
   })();
 
   // Stage 40-D: overflowing Paragraph frames (edited or selected) get a UI
@@ -231,7 +370,9 @@ const SketchWorkspace = ({
   // lines whose top is below the frame).
   const textOverflowFrames: TextOverflowFrame[] = (() => {
     const frames: TextOverflowFrame[] = [];
-    const consider = (item: (typeof renderDocument.items)[number] | undefined) => {
+    const consider = (
+      item: (typeof renderDocument.items)[number] | undefined,
+    ) => {
       if (!item || item.type !== "text" || item.visible === false) return;
       const frame = getParagraphFrame(item);
       if (!frame || item.text.trim().length === 0) return;
@@ -256,13 +397,19 @@ const SketchWorkspace = ({
   // ---------------------------------------------------------------------------
   // Selection handlers
   // ---------------------------------------------------------------------------
-  const handleDocumentPointerDown = (point: Point, shiftKey: boolean) => {
+  const handleDocumentPointerDown = (
+    point: Point,
+    shiftKey: boolean,
+    deepSelect = false,
+  ) => {
     selectAtDocumentPoint(
       // Fresh: a text commit in the same press may have just changed it.
       session.documentStore.getState().getDocument(),
       point,
       session.editorStore.getState(),
       shiftKey,
+      viewport.zoom,
+      deepSelect,
     );
     setTransformMode("resize");
   };
@@ -273,6 +420,8 @@ const SketchWorkspace = ({
   const handleResizeStart = (
     handle: ResizeHandle,
     pointerId: number,
+    point?: Point,
+    screenScale = viewport.zoom,
   ): boolean => {
     if (
       moveController.isActive() ||
@@ -281,7 +430,15 @@ const SketchWorkspace = ({
     ) {
       return false;
     }
-    return resizeController.start(document, selectedIds, handle, pointerId);
+    return resizeController.start(
+      document,
+      selectedIds,
+      handle,
+      pointerId,
+      (item) => resolveSketchVisualBounds(item, { zoom: screenScale }),
+      point,
+      0.5 / screenScale,
+    );
   };
 
   const handleResizeMove = (
@@ -289,15 +446,17 @@ const SketchWorkspace = ({
     point: Point,
     modifiers: ResizePointerModifiers,
   ) => {
-    const preview = resizeController.preview(pointerId, point, modifiers);
+    previewFrames.schedule(() => {
+      const preview = resizeController.preview(pointerId, point, modifiers);
 
-    if (!preview) return;
+      if (!preview) return;
 
-    setPreviewDocument(preview);
+      setPreviewDocument(preview);
 
-    onPreviewChange?.({
-      document: preview,
-      rotationDeltaDegrees: 0,
+      publishTransformPreview({
+        document: preview,
+        rotationDeltaDegrees: 0,
+      });
     });
   };
 
@@ -311,11 +470,11 @@ const SketchWorkspace = ({
       [
         () => resizeController.cancel(pointerId),
         () => setPreviewDocument(null),
-        () => onPreviewChange?.(null),
+        () => publishTransformPreview(null),
       ],
     );
     setPreviewDocument(null);
-    onPreviewChange?.(null);
+    publishTransformPreview(null);
     if (change) {
       session.documentStore.getState().applyChange(change);
     }
@@ -324,7 +483,7 @@ const SketchWorkspace = ({
   const handleResizeCancel = (pointerId: number) => {
     if (resizeController.cancel(pointerId)) {
       setPreviewDocument(null);
-      onPreviewChange?.(null);
+      publishTransformPreview(null);
     }
   };
 
@@ -359,8 +518,9 @@ const SketchWorkspace = ({
             dragThreshold: clickThresholdInDocumentUnits(
               documentUnitsPerCssPixel,
             ).threshold,
+            zoom: viewport.zoom,
           }
-        : {},
+        : { zoom: viewport.zoom },
     );
 
     if (started) {
@@ -422,23 +582,34 @@ const SketchWorkspace = ({
   // ---------------------------------------------------------------------------
   // Move handlers
   // ---------------------------------------------------------------------------
-  const handleMoveStart = (point: Point, pointerId: number, documentUnitsPerCssPixel?: number): boolean => {
+  const handleMoveStart = (
+    point: Point,
+    pointerId: number,
+    documentUnitsPerCssPixel?: number,
+  ): boolean => {
     if (resizeController.isActive() || marqueeController.isActive()) {
       return false;
     }
 
     // Fresh: a text commit in the same press may have just changed it.
     const committed = session.documentStore.getState().getDocument();
-    const hit = hitTestDocument(committed, point);
+    const hit = hitTestDocument(committed, point, viewport.zoom);
 
     if (!hit) return false;
 
     const editor = session.editorStore.getState();
 
-    const ids = resolveMoveSelectionIds(hit.id, editor.selectedIds);
+    const clickedId = editor.selectedIds.includes(hit.id)
+      ? hit.id
+      : getOutermostGroupId(committed.items, hit.id);
+
+    const ids = resolveMoveSelectionIds(clickedId, editor.selectedIds);
 
     const started = moveController.start(
-      committed, ids, point, pointerId,
+      committed,
+      ids,
+      point,
+      pointerId,
       clickThresholdInDocumentUnits(documentUnitsPerCssPixel).threshold,
     );
 
@@ -446,25 +617,28 @@ const SketchWorkspace = ({
 
     movePointerRef.current = {
       pointerId,
-      clickedId: hit.id,
+      clickedId,
       selectedIdsBeforePointerDown: [...editor.selectedIds],
     };
 
     // If a new object was clicked,
     // select it before dragging.
-    if (!editor.selectedIds.includes(hit.id)) {
-      editor.selectItems([hit.id], "replace");
+    if (!editor.selectedIds.includes(clickedId)) {
+      editor.selectItems([clickedId], "replace");
     }
 
     return true;
   };
 
   const handleMoveMove = (pointerId: number, point: Point) => {
-    const preview = moveController.preview(pointerId, point);
+    previewFrames.schedule(() => {
+      const preview = moveController.preview(pointerId, point);
 
-    if (preview) {
-      setPreviewDocument(preview);
-    }
+      if (preview) {
+        setPreviewDocument(preview);
+        publishTransformPreview({ document: preview, rotationDeltaDegrees: 0 });
+      }
+    });
   };
 
   const handleMoveEnd = (pointerId: number, point: Point) => {
@@ -538,11 +712,18 @@ const SketchWorkspace = ({
       return false;
     }
 
+    // T-151: one pivot for drag, overlay and numeric rotation, captured once
+    // here (document coordinates, GeometryBounds only — no outline).
+    const pivot = session.pivotState.getPivot(document, selectedIds);
+
+    if (!pivot) return false;
+
     const started = rotateController.start(
       document,
       selectedIds,
       point,
       pointerId,
+      { pivotDoc: pivot },
     );
 
     if (!started) return false;
@@ -550,43 +731,37 @@ const SketchWorkspace = ({
     rotatePointerRef.current = null;
 
     if (selectedIds.length > 1) {
-      const bounds = getSelectionGeometryBounds(
-        document,
-        selectedIds,
-        resolveSketchGeometryBounds,
-      );
-
-      if (bounds) {
-        rotatePointerRef.current = {
-          pointerId,
-          startPoint: { ...point },
-          bounds: { ...bounds },
-          selectedIds: [...selectedIds],
-        };
-      }
+      rotatePointerRef.current = {
+        pointerId,
+        startPoint: { ...point },
+        pivot: { ...pivot },
+        selectedIds: [...selectedIds],
+      };
     }
 
     return true;
   };
 
   const handleRotateMove = (pointerId: number, point: Point) => {
-    const preview = rotateController.preview(pointerId, point);
+    previewFrames.schedule(() => {
+      const preview = rotateController.preview(pointerId, point);
 
-    if (!preview) return;
+      if (!preview) return;
 
-    setPreviewDocument(preview);
+      setPreviewDocument(preview);
 
-    const drag = rotatePointerRef.current;
+      const drag = rotatePointerRef.current;
 
-    const svgDelta =
-      drag?.pointerId === pointerId
-        ? (calculateRotation(drag.bounds, drag.startPoint, point)
-            ?.angleDegrees ?? 0)
-        : 0;
+      const svgDelta =
+        drag?.pointerId === pointerId
+          ? (calculateRotationAroundPivot(drag.pivot, drag.startPoint, point)
+              ?.angleDegrees ?? 0)
+          : 0;
 
-    onPreviewChange?.({
-      document: preview,
-      rotationDeltaDegrees: -svgDelta,
+      publishTransformPreview({
+        document: preview,
+        rotationDeltaDegrees: -svgDelta,
+      });
     });
   };
 
@@ -594,10 +769,13 @@ const SketchWorkspace = ({
     if (!rotateController.isActive()) return;
 
     const drag = rotatePointerRef.current;
+    const pivot = rotateController.getPivot();
+    const rotatedIds = drag?.selectedIds ?? [...selectedIds];
 
     const delta =
       drag?.pointerId === pointerId
-        ? calculateRotation(drag.bounds, drag.startPoint, point)?.angleDegrees
+        ? calculateRotationAroundPivot(drag.pivot, drag.startPoint, point)
+            ?.angleDegrees
         : undefined;
 
     const change = runFinishWithCleanup(
@@ -608,14 +786,14 @@ const SketchWorkspace = ({
           rotatePointerRef.current = null;
         },
         () => setPreviewDocument(null),
-        () => onPreviewChange?.(null),
+        () => publishTransformPreview(null),
       ],
     );
 
     rotatePointerRef.current = null;
 
     setPreviewDocument(null);
-    onPreviewChange?.(null);
+    publishTransformPreview(null);
 
     if (!change) return;
 
@@ -633,6 +811,11 @@ const SketchWorkspace = ({
 
     const after = session.documentStore.getState().getDocument();
 
+    // T-151: the rotated result keeps the same pivot.
+    if (pivot && after !== before) {
+      session.pivotState.recordRotation(after, rotatedIds, pivot);
+    }
+
     if (drag && delta !== undefined && delta !== null) {
       session.rotationState.recordRotation(
         before,
@@ -647,7 +830,7 @@ const SketchWorkspace = ({
     if (rotateController.cancel(pointerId)) {
       setPreviewDocument(null);
       rotatePointerRef.current = null;
-      onPreviewChange?.(null);
+      publishTransformPreview(null);
     }
   };
   // ---------------------------------------------------------------------------
@@ -682,8 +865,9 @@ const SketchWorkspace = ({
     }
 
     // Stage 40-B: click (< 4 CSS px) = DesignNext default size at this zoom.
-    const { units, threshold } =
-      clickThresholdInDocumentUnits(documentUnitsPerCssPixel);
+    const { units, threshold } = clickThresholdInDocumentUnits(
+      documentUnitsPerCssPixel,
+    );
 
     const started = drawController.start(
       document,
@@ -713,7 +897,11 @@ const SketchWorkspace = ({
     if (textCreateRef.current?.pointerId === pointerId) {
       // Text tool: only the would-be Paragraph frame is previewed.
       const create = textCreateRef.current;
-      const decision = resolveTextCreate(create.start, point, create.unitsPerCssPixel);
+      const decision = resolveTextCreate(
+        create.start,
+        point,
+        create.unitsPerCssPixel,
+      );
       setTextFramePreview(decision.kind === "paragraph" ? decision.rect : null);
       return;
     }
@@ -731,10 +919,7 @@ const SketchWorkspace = ({
 
     const result = runFinishWithCleanup(
       () => drawController.finish(pointerId, point),
-      [
-        () => drawController.cancel(pointerId),
-        () => setPreviewDocument(null),
-      ],
+      [() => drawController.cancel(pointerId), () => setPreviewDocument(null)],
     );
 
     // Preview is never committed directly.
@@ -846,7 +1031,7 @@ const SketchWorkspace = ({
     if (gestureBusy()) return false;
 
     const committed = session.documentStore.getState().getDocument();
-    const hit = hitTestDocument(committed, point);
+    const hit = hitTestDocument(committed, point, viewport.zoom);
     const item = hit
       ? committed.items.find((candidate) => candidate.id === hit.id)
       : undefined;
@@ -883,7 +1068,11 @@ const SketchWorkspace = ({
 
     if (!started) return false;
 
-    textCreateRef.current = { pointerId, start: { ...point }, unitsPerCssPixel: units };
+    textCreateRef.current = {
+      pointerId,
+      start: { ...point },
+      unitsPerCssPixel: units,
+    };
     setTextFramePreview(null);
     return true;
   };
@@ -897,7 +1086,9 @@ const SketchWorkspace = ({
 
     if (!create) return;
 
-    beginNewText(resolveTextCreate(create.start, point, create.unitsPerCssPixel));
+    beginNewText(
+      resolveTextCreate(create.start, point, create.unitsPerCssPixel),
+    );
   }
 
   const handleTextDraftChange = (text: string) => {
@@ -944,7 +1135,10 @@ const SketchWorkspace = ({
         const edit = session.textEdit.getSnapshot();
         if (!edit) return;
         const ids = state.selectedIds;
-        if (ids.length === 0 || (ids.length === 1 && ids[0] === edit.draft.id)) {
+        if (
+          ids.length === 0 ||
+          (ids.length === 1 && ids[0] === edit.draft.id)
+        ) {
           return;
         }
         latestCommitTextDraftRef.current();
@@ -956,7 +1150,9 @@ const SketchWorkspace = ({
       const exists = session.documentStore
         .getState()
         .getDocument()
-        .items.some((item) => item.id === edit.baseId && item.visible !== false);
+        .items.some(
+          (item) => item.id === edit.baseId && item.visible !== false,
+        );
       if (!exists) {
         session.textEdit.end();
         textAnchorRef.current = null;
@@ -1063,25 +1259,126 @@ const SketchWorkspace = ({
   ]);
 
   // ---------------------------------------------------------------------------
+  // E-41-F-1 responsive layout
+  // ---------------------------------------------------------------------------
+  // The mode follows the workspace <section> width (ResizeObserver). Drawers
+  // overlay the page (fixed), so they never change that width: no loop.
+  // The canvas reports its size only once the first mode is known, so the
+  // initial Fit uses the final layout.
+  const sectionRef = useRef<HTMLElement>(null);
+  const [layout, setLayout] = useState<{
+    mode: WorkspaceLayoutMode;
+    ready: boolean;
+  }>({ mode: "desktop", ready: false });
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const measure = () => {
+      const width = section.getBoundingClientRect().width;
+      setLayout((previous) => {
+        const mode =
+          resolveWorkspaceLayoutMode(
+            width,
+            previous.ready ? previous.mode : null,
+          ) ?? previous.mode;
+        return previous.ready && mode === previous.mode
+          ? previous
+          : { mode, ready: true };
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+  const layoutMode = layout.mode;
+  const [openPanel, setOpenPanel] = useState<WorkspacePanel | null>(null);
+  // A panel back in the layout closes its drawer (no surprise reopen);
+  // adjusted during render on a mode change (no effect, no extra commit).
+  const [drawerLayoutMode, setDrawerLayoutMode] = useState(layoutMode);
+  if (drawerLayoutMode !== layoutMode) {
+    setDrawerLayoutMode(layoutMode);
+    if (openPanel && isPanelInLayout(openPanel, layoutMode)) {
+      setOpenPanel(null);
+    }
+  }
+  const drawerPanel =
+    openPanel && !isPanelInLayout(openPanel, layoutMode) ? openPanel : null;
+  const closeDrawer = () => setOpenPanel(null);
+  const drawerOpenChange = (open: boolean) => {
+    if (!open) closeDrawer();
+  };
+  const drawerPanels = (["settings", "palette", "layers"] as const).filter(
+    (panel) => !isPanelInLayout(panel, layoutMode),
+  );
+
+  // ---------------------------------------------------------------------------
   // Render
   // ---------------------------------------------------------------------------
   return (
     <section
+      ref={sectionRef}
       dir="rtl"
+      data-layout-mode={layoutMode}
       className="flex h-full min-h-0 min-w-0 flex-1 overflow-hidden"
     >
       {/* پنل تنظیمات - سمت راست */}
-      <SketchColorPalette session={session} colors={COLORS} />
-      <SketchSettings session={session} /> {/* </aside> */}
+      {isPanelInLayout("palette", layoutMode) && (
+        <SketchColorPalette session={session} colors={COLORS} />
+      )}
+      {isPanelInLayout("settings", layoutMode) && (
+        <SketchSettings
+          session={session}
+          previewDocument={previewStore ? null : previewDocument}
+        />
+      )}{" "}
+      {/* </aside> */}
       {/* محیط طراحی - وسط */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        {drawerPanels.length > 0 && (
+          <div
+            data-workspace-panel-bar=""
+            className="gap-8x px-8x py-8x border-border-subtle bg-surface-subtle flex shrink-0 flex-row items-center overflow-x-auto border-b"
+          >
+            {drawerPanels.map((panel) => (
+              <Button
+                key={panel}
+                color="ghost"
+                variant="outlined"
+                size="sm"
+                data-workspace-panel-open={panel}
+                aria-haspopup="dialog"
+                aria-expanded={drawerPanel === panel}
+                className="shrink-0"
+                onPress={() => setOpenPanel(panel)}
+              >
+                {PANEL_TITLE[panel]}
+              </Button>
+            ))}
+          </div>
+        )}
         <SketchCanvas
+          ref={canvasRef}
+          onDeleteSelection={() =>
+            removeSketchItems(session, "selection", () => {
+              setPreviewDocument(null);
+              setTransformMode("resize");
+            })
+          }
           viewport={viewport}
           onZoomAt={session.viewportStore.zoomAt}
-          onCanvasSizeChange={session.updateCanvasSize}
+          onScaleAt={session.viewportStore.scaleAt}
+          onPan={session.viewportStore.pan}
+          onViewportRestore={session.viewportStore.setViewport}
+          onFitToPage={session.fitToPage}
+          onCanvasSizeChange={
+            layout.ready ? session.updateCanvasSize : undefined
+          }
           onPageOrientationChange={session.setPageOrientation}
           document={renderDocument}
+          selectedIds={selectedIds}
           selectionBounds={selectionBounds}
+          rotationPivot={rotationPivot}
           marqueeBounds={marqueeBounds}
           onDocumentPointerDown={handleDocumentPointerDown}
           onResizeStart={handleResizeStart}
@@ -1102,9 +1399,7 @@ const SketchWorkspace = ({
           onRotateEnd={handleRotateEnd}
           onRotateCancel={handleRotateCancel}
           activeToolId={activeToolId}
-          onActiveToolChange={(toolId) =>
-            session.editorStore.getState().setActiveTool(toolId)
-          }
+          onActiveToolChange={handleActiveToolChange}
           onDrawStart={handleDrawStart}
           onDrawMove={handleDrawMove}
           onDrawEnd={handleDrawEnd}
@@ -1121,7 +1416,52 @@ const SketchWorkspace = ({
         />
       </div>
       {/* پنل لایه‌ها - سمت چپ */}
-      <SketchLayers session={session} />
+      {isPanelInLayout("layers", layoutMode) && (
+        <SketchLayers session={session} />
+      )}
+      {/* E-41-F-1 drawers: the same components, mounted only while open. */}
+      <Sheet
+        isOpen={drawerPanel === "settings"}
+        onOpenChange={drawerOpenChange}
+        isDismissable
+        SheetName={PANEL_TITLE.settings}
+        sheetClassName="w-[328px]! max-w-[100vw]! overflow-hidden"
+        dialogClassName="flex flex-col"
+      >
+        <WorkspaceDrawerHeader panel="settings" onClose={closeDrawer} />
+        <div className="flex min-h-0 flex-1 *:w-full!">
+          <SketchSettings
+            session={session}
+            previewDocument={previewStore ? null : previewDocument}
+          />
+        </div>
+      </Sheet>
+      <Sheet
+        isOpen={drawerPanel === "palette"}
+        onOpenChange={drawerOpenChange}
+        isDismissable
+        SheetName={PANEL_TITLE.palette}
+        sheetClassName="w-auto! max-w-[100vw]!"
+        dialogClassName="flex flex-col"
+      >
+        <WorkspaceDrawerHeader panel="palette" onClose={closeDrawer} />
+        <div className="flex min-h-0 flex-1 justify-start">
+          <SketchColorPalette session={session} colors={COLORS} />
+        </div>
+      </Sheet>
+      <LeftSheet
+        isOpen={drawerPanel === "layers"}
+        onOpenChange={drawerOpenChange}
+        isDismissable
+        modalName={PANEL_TITLE.layers}
+        modalClassName="p-0! w-[300px]! max-w-[100vw]!"
+        dialogClassName="gap-0!"
+      >
+        <WorkspaceDrawerHeader panel="layers" onClose={closeDrawer} />
+        <div className="flex min-h-0 flex-1 *:w-full!">
+          <SketchLayers session={session} />
+        </div>
+      </LeftSheet>
     </section>
   );
 };

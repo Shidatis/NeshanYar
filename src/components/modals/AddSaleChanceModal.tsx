@@ -2,6 +2,7 @@
 
 import { ResponsiveModal } from "st/components/Modal";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
+import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 import { AddSaleChanceFormContent } from "./AddSaleChanceFormContent";
 
 type Props = {
@@ -9,6 +10,7 @@ type Props = {
   customerId?: string;
   customerName?: string;
   onSuccess?: () => void;
+  onCreated?: (opportunity: ComboOption) => void;
 };
 
 const AddSaleChanceModal = ({
@@ -16,6 +18,7 @@ const AddSaleChanceModal = ({
   customerId,
   customerName,
   onSuccess,
+  onCreated,
 }: Props) => {
   const { isOpen, setIsOpen } = useModalController({ ref });
 
@@ -29,6 +32,7 @@ const AddSaleChanceModal = ({
       <AddSaleChanceFormContent
         onCancel={() => setIsOpen(false)}
         onSuccess={onSuccess}
+        onCreated={onCreated}
         customerId={customerId}
         customerName={customerName}
       />

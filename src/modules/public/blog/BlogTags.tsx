@@ -1,22 +1,9 @@
-import React from "react";
-import Tag from "st/components/Tag";
+import { BlogService } from "@/SSRFetchs/blog.service";
+import BlogTagsFilter from "./BlogTagsFilter";
 
-const items = [
-  "همه مطالب",
-  "فروش و مشتریان",
-  "مدیریت کسب‌وکار",
-  "صنعت تابلوسازی",
-  "ابزارها و فناوری",
-];
-
-const BlogTags = () => {
-  return (
-    <div className="gap-16x flex flex-wrap">
-      {items.map((it) => (
-        <Tag key={it}>{it}</Tag>
-      ))}
-    </div>
-  );
+const BlogTags = async () => {
+  const items = (await BlogService.GetAllCategories())?.data;
+  return <BlogTagsFilter items={items ?? []} />;
 };
 
 export default BlogTags;

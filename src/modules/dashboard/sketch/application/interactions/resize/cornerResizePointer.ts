@@ -13,6 +13,7 @@ import {
 
 import type { CornerResizeOptions } from "@/modules/dashboard/sketch/application/interactions/resize/cornerResize";
 import type { ResizeHandle } from "./resizeHandle";
+import type { GeometryBoundsResolver } from "../../../domain/transform/bounds";
 export interface ResizePointerModifiers {
   shiftKey: boolean;
   altKey: boolean;
@@ -39,10 +40,20 @@ export function createCornerResizePointerController() {
       selectedIds: readonly string[],
       handle: ResizeHandle,
       pointerId: number,
+      visualResolver?: GeometryBoundsResolver,
+      startPoint?: Point,
+      visualTolerance?: number,
     ): boolean {
       if (active) return false;
 
-      const drag = beginCornerResizeDrag(document, selectedIds, handle);
+      const drag = beginCornerResizeDrag(
+        document,
+        selectedIds,
+        handle,
+        visualResolver,
+        startPoint,
+        visualTolerance,
+      );
 
       if (!drag) return false;
 

@@ -1,4 +1,5 @@
 "use client";
+import { memo } from "react";
 
 import { SKETCH_UNITS } from "@/constants/constants";
 import {
@@ -132,10 +133,10 @@ const SketchCanvasToolbar = ({
   const setUnit = useSketchStore((state) => state.setUnit);
 
   return (
-    <div className="gap-16x px-16x py-16x sticky top-0 z-10 flex w-full flex-row items-center justify-center border-transparent bg-conic-0">
+    <div className="gap-16x px-16x py-16x sticky top-0 z-10 flex w-full flex-row items-center justify-center-safe overflow-x-auto border-transparent bg-conic-0">
       <Tabs
         selectedKey={resolveCanvasInteractionSelectedKey(activeToolId)}
-        className="overflow-hidden"
+        className="shrink-0 overflow-hidden"
       >
         <TabList
           aria-label="canvas-interaction-tools"
@@ -182,7 +183,7 @@ const SketchCanvasToolbar = ({
           })}
         </TabList>
       </Tabs>
-      <div className="gap-8x p-8x rounded-12r bg-surface-defaultWhite border-border-subtle flex flex-row items-center border">
+      <div className="gap-8x p-8x rounded-12r bg-surface-defaultWhite border-border-subtle flex shrink-0 flex-row items-center border">
         <RTabs
           items={paperTabs}
           variant="filled"
@@ -194,6 +195,7 @@ const SketchCanvasToolbar = ({
           }}
         />
         <Combobox
+          portal
           items={SKETCH_UNITS}
           placeholder="انتخاب واحد: mm"
           className="w-[150px]"
@@ -207,4 +209,4 @@ const SketchCanvasToolbar = ({
   );
 };
 
-export default SketchCanvasToolbar;
+export default memo(SketchCanvasToolbar);

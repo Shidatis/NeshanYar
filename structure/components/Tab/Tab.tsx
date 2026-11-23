@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  I18nProvider,
   Tab as RACTab,
   TabList as RACTabList,
   TabPanel as RACTabPanel,
@@ -70,11 +71,28 @@ const tabListVariants = tv({
   variants: {},
 });
 
+/**
+ * React Aria maps ArrowLeft / ArrowRight from the LOCALE direction, not from
+ * the DOM: without an I18nProvider it uses navigator.language. The app is RTL
+ * (html dir="rtl"), so an LTR browser locale (e.g. en-US) reversed the arrow
+ * keys. The provider is scoped to the tab list only (its keyboard delegate);
+ * tab panels and formatting elsewhere keep the default locale.
+ */
+const TAB_LIST_DIRECTION_LOCALE = { rtl: "fa-IR", ltr: "en-US" } as const;
+
 function TabList({
   className,
+  direction = "rtl",
   ...props
-}: React.ComponentProps<typeof RACTabList>) {
-  return <RACTabList className={cn(tabListVariants(), className)} {...props} />;
+}: React.ComponentProps<typeof RACTabList> & {
+  /** Visual direction of the tab row (default: the app's RTL). */
+  direction?: "rtl" | "ltr";
+}) {
+  return (
+    <I18nProvider locale={TAB_LIST_DIRECTION_LOCALE[direction]}>
+      <RACTabList className={cn(tabListVariants(), className)} {...props} />
+    </I18nProvider>
+  );
 }
 
 function TabPanel({

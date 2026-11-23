@@ -1,5 +1,6 @@
 "use client";
 
+import { FOLLOW_UP_RETURN_PARAM } from "@/components/modals/FollowUpModal/followUpReturn";
 import PricingResultModal from "@/modules/dashboard/pricing/form/result/PricingResultModal";
 import {
   canShowProductPricing,
@@ -40,6 +41,7 @@ import {
 } from "st/components/Table/EditableTable";
 import ComboboxData from "st/components/Form/ComboboxData";
 import EmptyStateDefault from "st/components/Table/EmptyStateDefault";
+import { renderRowAction } from "st/components/Table/shared/renderRowAction";
 import { GetApi } from "st/constants/api";
 import { formatNumber } from "st/utils/parser";
 import { cn } from "st/utils/utils";
@@ -132,7 +134,8 @@ const useRowFields = (index: number, includeEye = true) => {
   const row = useWatch({ control, name: `items.${index}` });
   const openPricing = useContext(OpenPricingContext);
   const router = useRouter();
-  const proformaId = useSearchParams().get("id") ?? "";
+  const searchParams = useSearchParams();
+  const proformaId = searchParams.get("id") ?? "";
   const pricingEditHref =
     proformaId && row?.itemId && row?.priceCalculationId
       ? `${AllTab.pricing.link}?${new URLSearchParams({
@@ -140,6 +143,9 @@ const useRowFields = (index: number, includeEye = true) => {
           id: proformaId,
           ItemId: row.itemId,
           priceCalculationId: row.priceCalculationId,
+          ...(searchParams.get(FOLLOW_UP_RETURN_PARAM) === "1"
+            ? { [FOLLOW_UP_RETURN_PARAM]: "1" }
+            : {}),
         }).toString()}`
       : "";
   const savedRow = row?.itemId
@@ -335,7 +341,15 @@ const useRowFields = (index: number, includeEye = true) => {
     }
   };
 
-  return { field, count, unitPrice, pricingEye };
+  const rowAction = isProductRow && row
+    ? canViewPricing
+      ? () => openPricing(row)
+      : pricingEditHref
+        ? () => router.push(pricingEditHref)
+        : undefined
+    : undefined;
+
+  return { field, count, unitPrice, pricingEye, rowAction };
 };
 
 const columns: ShellColumn<PerformaInvoiceItem>[] = [
@@ -353,13 +367,18 @@ const columns: ShellColumn<PerformaInvoiceItem>[] = [
 }));
 
 const ItemRow = ({ rowIndex, row }: EditRowFormProps<PerformaInvoiceItem>) => {
-  const { field } = useRowFields(rowIndex);
+  const { field, rowAction } = useRowFields(rowIndex);
   return (
-    <TableGridRow id={row.key} className="hover:bg-transparent">
+    <TableGridRow
+      id={row.key}
+      className={rowAction ? "cursor-pointer" : undefined}
+      render={rowAction ? renderRowAction(rowAction) : undefined}
+    >
       {columns.map((col, i) => (
         <TableGridCell
           key={col.id}
           column={col}
+          ignoreRowClick={col.id !== "total" && col.id !== "actions"}
           columnIndex={i}
           totalColumns={columns.length}
         >

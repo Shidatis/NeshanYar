@@ -31,7 +31,9 @@ describe("Footer Zoom integration", () => {
         onZoomChange={value=>session.viewportStore.zoomAt(value/100,anchor)} />);
       capture.props!.onChange(percent);
       expect(session.viewportStore.getState().zoom).toBe(percent/100);
-      expect(screenToDocument(session.viewportStore.getState(),anchor)).toEqual(center);
+      const actualCenter = screenToDocument(session.viewportStore.getState(), anchor);
+      expect(actualCenter.x).toBeCloseTo(center.x, 10);
+      expect(actualCenter.y).toBeCloseTo(center.y, 10);
       const html=renderToStaticMarkup(<CanvasFooter zoomPercent={percent}/>);
       expect(html).toContain(percent+"%");
       expect(capture.props!.value).toBe(percent);

@@ -10,7 +10,7 @@ import {
 } from "./gesturePointerRouting";
 
 // Integration logic of the real SketchCanvas routing helpers (no DOM, not browser verification).
-const KINDS: CanvasGestureKind[] = ["move", "resize", "rotate", "marquee", "draw"];
+const KINDS: CanvasGestureKind[] = ["pan", "move", "resize", "rotate", "marquee", "draw"];
 const handlers = () =>
   Object.fromEntries(KINDS.map((k) => [k, vi.fn<() => void>()])) as Record<CanvasGestureKind, ReturnType<typeof vi.fn<() => void>>>;
 const owned = (kind: CanvasGestureKind, id = 1) => {

@@ -221,7 +221,12 @@ const PerformaInvoicesTable = () => {
 
   return (
     <div className="px-16x">
-      <TableResponsive columns={columns} rowKey="id" mobile={mobile} />
+      <TableResponsive
+        columns={columns}
+        rowKey="id"
+        mobile={mobile}
+        onRowClick={(row) => router.push(AllTab.performaInvoiceDetail.link(row.id))}
+      />
       <ConfirmationModal
         ref={deleteRef}
         title={`شما در حال حذف پیش‌فاکتور ( ${proformaToDelete?.codeLabel ?? ""} ) هستید.`}

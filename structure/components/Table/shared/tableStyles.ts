@@ -56,11 +56,11 @@ export const tableBodyStyle = tv({
 });
 
 export const tableRowStyle = tv({
-  base: "group duration-100 transition-colors ease-in-out outline-none data-[focus-visible]:bg-surface-brandSubtle",
+  base: "table-data-row group duration-100 transition-colors ease-in-out outline-none data-[focus-visible]:bg-surface-brandSubtle",
   variants: {
     variant: {
-      primary: "hover:bg-surface-brandSubtle text-font-brand",
-      secondary: "hover:bg-surface-brandSubtle text-font-brand",
+      primary: "text-font-brand",
+      secondary: "text-font-brand",
     },
     isOdd: {
       true: "",

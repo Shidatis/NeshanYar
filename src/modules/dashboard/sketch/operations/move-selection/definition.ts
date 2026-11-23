@@ -6,6 +6,7 @@ import {
   previewMoveSelection,
   type MoveDelta,
 } from "@/modules/dashboard/sketch/application/interactions/move/moveSelectionGeometry";
+import { getRenderableSelectionIds } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 
 function parseMovePayload(payload: unknown): MoveDelta | null {
   if (payload === null || typeof payload !== "object") {
@@ -41,10 +42,9 @@ export const moveSelectionOperation: OperationDefinition = {
       return false;
     }
 
-    const selectedIds = new Set(context.selectedIds);
-
-    return context.document.items.some(
-      (item) => selectedIds.has(item.id) && item.visible !== false,
+    return (
+      getRenderableSelectionIds(context.document.items, context.selectedIds)
+        .length > 0
     );
   },
 
@@ -59,11 +59,10 @@ export const moveSelectionOperation: OperationDefinition = {
       return null;
     }
 
-    const selectedIds = new Set(context.selectedIds);
-
-    const movableIds = context.document.items
-      .filter((item) => selectedIds.has(item.id) && item.visible !== false)
-      .map((item) => item.id);
+    const movableIds = getRenderableSelectionIds(
+      context.document.items,
+      context.selectedIds,
+    );
 
     const preview = previewMoveSelection(context.document, movableIds, delta);
 

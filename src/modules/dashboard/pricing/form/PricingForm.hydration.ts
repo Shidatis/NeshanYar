@@ -30,6 +30,10 @@ type SavedSmdLight = {
   color2?: string | null;
 };
 
+type SavedPower = {
+  enabled?: boolean;
+  qualityFactor?: string | null;
+};
 export type PricingSavedInput = {
   category?: string | null;
   layerMode?: "Single" | "Double" | null;
@@ -37,7 +41,8 @@ export type PricingSavedInput = {
   fileAddress?: string | null;
   title?: string | null;
   description?: string | null;
-
+  enableCutGlue?: boolean | null;
+  punchInsteadOfScrew?: boolean | null;
   layer1?: SavedLayer | null;
   layer2?: SavedLayer | null;
 
@@ -113,6 +118,7 @@ export type PricingSavedInput = {
 
   // فقط در دسته‌هایی که showWoodThickness دارند در payload ارسال می‌شود.
   woodThickness?: SavedNumber;
+  power?: SavedPower;
 };
 
 type MaterialFormLayer = PricingFormValues["modules"]["material"]["layer1"];
@@ -197,7 +203,9 @@ export const mapPricingInputToFormValues = (
     title: input.title ?? defaults.title,
 
     description: input.description ?? defaults.description,
-
+    enableCutGlue: input.enableCutGlue ?? defaults.enableCutGlue,
+    punchInsteadOfScrew:
+      input.punchInsteadOfScrew ?? defaults.punchInsteadOfScrew,
     boardType: categoryOption
       ? {
           id: categoryOption.value,
@@ -369,6 +377,15 @@ export const mapPricingInputToFormValues = (
 
         thickness: woodEnabled ? asString(input.wood?.materialThickness) : null,
       },
+      // -------------------------
+      // Power
+      // -------------------------
+      power: {
+        ...defaults.modules.power,
+
+        enabled: input.power != null,
+        qualityFactor: input.power?.qualityFactor ?? null,
+      },
     },
   };
 };
@@ -506,7 +523,10 @@ export const getPricingOptionIssues = (
   const pvc = values.modules.pvc;
 
   if (pvc.needPVC && config.pvc) {
-    if (pvc.brandName != null && !hasOption(config.pvc.brandNames, pvc.brandName)) {
+    if (
+      pvc.brandName != null &&
+      !hasOption(config.pvc.brandNames, pvc.brandName)
+    ) {
       issues.push(`PVC: برند «${pvc.brandName}» در گزینه‌ها نیست.`);
     }
 

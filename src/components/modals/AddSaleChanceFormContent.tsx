@@ -1,6 +1,7 @@
 "use client";
 
-import { IconClose } from "icons";
+import { IconClose, IconUserPlus } from "icons";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import Button from "st/components/Button";
@@ -14,9 +15,12 @@ import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
 import { SALES_OP_CHECKLIST_KEY } from "@/modules/dashboard/opportunity/useOpportunityChecklist";
 import { GetApi, SendApi } from "st/constants/api";
+import { AllTab } from "st/constants/tabular";
 import { validators } from "st/constants/validators";
+import { useModalRef } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
 import { useUserStore } from "st/store/user";
+import AddCustomerModal from "./AddCustomerModal";
 
 type AddSaleChanceForm = {
   customer: ComboOption | null;
@@ -34,9 +38,15 @@ type CreateSalesOpBody = {
   stage: "awareness";
 };
 
+type CreateSalesOpResponse = {
+  id?: string | number;
+  data?: { id?: string | number };
+};
+
 type Props = {
   onCancel: () => void;
   onSuccess?: () => void;
+  onCreated?: (opportunity: ComboOption) => void;
   customerId?: string;
   customerName?: string;
 };
@@ -44,10 +54,14 @@ type Props = {
 export function AddSaleChanceFormContent({
   onCancel,
   onSuccess,
+  onCreated,
   customerId,
   customerName,
 }: Props) {
+  const router = useRouter();
+  const pathname = usePathname();
   const isCustomerLocked = Boolean(customerId);
+  const addCustomerRef = useModalRef();
 
   const lockedCustomer = useMemo<ComboOption | null>(
     () => (customerId ? { id: customerId, label: customerName ?? "" } : null),
@@ -69,7 +83,10 @@ export function AddSaleChanceFormContent({
     if (lockedCustomer) methods.setValue("customer", lockedCustomer);
   }, [lockedCustomer, methods]);
 
-  const { mutate, isPending } = useApiMutation<unknown, CreateSalesOpBody>({
+  const { mutate, isPending } = useApiMutation<
+    CreateSalesOpResponse,
+    CreateSalesOpBody
+  >({
     url: SendApi.salesOp,
     invalidateQueries: [
       GetApi.salesOp.key,
@@ -80,11 +97,18 @@ export function AddSaleChanceFormContent({
       ...(customerId ? [GetApi.customer.key(customerId)] : []),
     ],
     successMessage: "فرصت فروش با موفقیت ثبت شد",
-    onSuccess: () => {
+    onSuccess: (response, body) => {
       useUserStore.getState().markProgress("hasSalesOpportunity");
+      const id = response?.data?.id ?? response?.id;
+      if (id != null) {
+        onCreated?.({ id, label: body.title });
+      }
       methods.reset(getDefaultValues());
       onSuccess?.();
       onCancel();
+      if (!onCreated && !onSuccess && pathname !== AllTab.Opportunity.link) {
+        router.push(AllTab.Opportunity.link);
+      }
     },
   });
 
@@ -109,7 +133,7 @@ export function AddSaleChanceFormContent({
     });
   };
 
-  return (
+  const form = (
     <RForm
       className="gap-24x flex flex-col items-start"
       methods={methods}
@@ -149,6 +173,12 @@ export function AddSaleChanceFormContent({
             portal
             isDisabled={isCustomerLocked}
             hasClear={!isCustomerLocked}
+            emptyAction={{
+              title: "مشتری پیدا نشد!",
+              description: "برای افزودن مشتری، روی دکمه + کلیک کنید.",
+              icon: <IconUserPlus width={16} height={16} />,
+              onAction: () => addCustomerRef.current.open(),
+            }}
           />
         </ComboboxData>
         <RField
@@ -167,7 +197,6 @@ export function AddSaleChanceFormContent({
           number
           hasSeparator
           className="md:col-span-2"
-          validate={validators.required}
         />
         <RField
           name="chanceDescription"
@@ -200,5 +229,22 @@ export function AddSaleChanceFormContent({
         </Button>
       </div>
     </RForm>
+  );
+
+  return (
+    <>
+      {form}
+      {!isCustomerLocked && (
+        <AddCustomerModal
+          ref={addCustomerRef}
+          onCreated={(customer) =>
+            methods.setValue("customer", customer, {
+              shouldDirty: true,
+              shouldValidate: true,
+            })
+          }
+        />
+      )}
+    </>
   );
 }

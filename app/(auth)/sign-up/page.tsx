@@ -7,6 +7,7 @@ import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import RForm from "st/components/Form/RForm";
 import { SendApi } from "st/constants/api";
+import { useWebOtp } from "st/hooks/otpWebhook";
 import { useApiMutation } from "st/hooks/useApi";
 import { applyAuthResponse, type AuthApiResponse } from "st/store/user";
 
@@ -16,12 +17,14 @@ const SignUpPage = () => {
       acceptTerms: false,
     },
   });
+  const { listen, cancel } = useWebOtp(methods.setValue);
   const [step, setStep] = useState<ISignUpStep>("step1");
 
   const { mutate: SendingOtp, isPending: isSendingOtp } = useApiMutation({
     url: SendApi.registerOtp,
     successMessage: "کد تایید ارسال شد",
     successVariant: "info",
+    onError: cancel,
     onSuccess: () => setStep("otp"),
   });
   const { mutate: registerVerify, isPending: isRegistering } =
@@ -36,22 +39,25 @@ const SignUpPage = () => {
 
   const handleResend = useCallback(() => {
     const values = methods.getValues();
+    listen();
     SendingOtp({
       fullName: values?.fullName,
       phone: values?.phone,
       companyName: values?.companyName,
       acceptTerms: values?.acceptTerms,
     });
-  }, [methods, SendingOtp]);
+  }, [listen, methods, SendingOtp]);
 
   const handleBack = useCallback(() => {
+    cancel();
     setStep("step1");
     methods.setValue("otpCode", "");
-  }, [methods]);
+  }, [cancel, methods]);
 
   const handleSubmit = useCallback(
     (values: Record<string, unknown>) => {
       if (step === "step1") {
+        listen();
         SendingOtp({
           fullName: values?.fullName,
           phone: values?.phone,
@@ -61,13 +67,14 @@ const SignUpPage = () => {
         return;
       }
       if (step === "otp") {
+        cancel();
         registerVerify({
           phone: values?.phone,
           code: values?.otpCode,
         });
       }
     },
-    [SendingOtp, registerVerify, step],
+    [cancel, listen, SendingOtp, registerVerify, step],
   );
 
   return (

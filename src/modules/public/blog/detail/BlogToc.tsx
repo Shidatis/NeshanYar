@@ -3,9 +3,14 @@
 import { IconAltArrowUp } from "icons";
 import { useEffect, useState } from "react";
 import { cn } from "st/utils/utils";
-import type { BlogContentBlock } from "../blogMock";
 
-type Props = { items: BlogContentBlock[] };
+export type BlogTocItem = {
+  id: string;
+  title: string;
+  children?: BlogTocItem[];
+};
+
+type Props = { items: BlogTocItem[] };
 
 const TOC_CONTENT_ID = "blog-toc-content";
 
@@ -77,9 +82,9 @@ const BlogToc = ({ items }: Props) => {
       >
         <div className="min-h-0 overflow-hidden">
           <div className="border-border-subtle mt-12x border-t" />
-          <ol className="gap-8x body-base mt-12x flex flex-col">
+          <ol className="gap-12x body-base mt-12x flex flex-col">
             {items.map((item, index) => (
-              <li key={item.id} className="gap-4x  flex flex-col ">
+              <li key={item.id} className="gap-4x flex flex-col">
                 <a
                   href={`#${item.id}`}
                   aria-current={item.id === activeId ? "location" : undefined}
@@ -88,7 +93,7 @@ const BlogToc = ({ items }: Props) => {
                   {index + 1}. {item.title}
                 </a>
                 {item.children?.length ? (
-                  <ul className="gap-4x ps-16x flex list-disc flex-col ">
+                  <ul className="gap-4x ps-16x flex list-disc flex-col">
                     {item.children.map((child) => (
                       <li key={child.id}>
                         <a

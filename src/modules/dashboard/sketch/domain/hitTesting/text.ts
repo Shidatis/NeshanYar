@@ -49,3 +49,37 @@ export function hitTestText(
     localPoint.y <= local.y + local.height
   );
 }
+/**
+ * Browser implementation for accurate text stroke hit testing.
+ * Registered by the canvas layer.
+ */
+export type TextStrokeHitTester = (
+  item: TextItem,
+  point: Point,
+  zoom: number,
+) => boolean;
+
+let textStrokeHitTester: TextStrokeHitTester | null = null;
+
+export function setTextStrokeHitTester(
+  tester: TextStrokeHitTester | null,
+): void {
+  textStrokeHitTester = tester;
+}
+
+export function hitTestTextOutsideStroke(
+  item: TextItem,
+  point: Point,
+  zoom: number,
+): boolean {
+  if (
+    !item.stroke ||
+    item.stroke.position !== "outside" ||
+    !Number.isFinite(zoom) ||
+    zoom <= 0
+  ) {
+    return false;
+  }
+
+  return textStrokeHitTester?.(item, point, zoom) ?? false;
+}

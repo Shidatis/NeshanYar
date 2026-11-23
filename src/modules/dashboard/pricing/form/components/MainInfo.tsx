@@ -8,43 +8,43 @@ import { GetApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 
 const MainInfo = () => {
-    return (
-        <FormAccordion
-            title="اطلاعات اصلی"
-            description="مشخصات پایه تابلو"
-            icon={<IconDatabase width={20} height={20} />}
-            defaultOpen
+  return (
+    <FormAccordion
+      title="اطلاعات اصلی"
+      description="مشخصات پایه تابلو"
+      icon={<IconDatabase width={20} height={20} />}
+      defaultOpen
+    >
+      <div className="gap-24x grid grid-cols-1 md:grid-cols-2">
+        <RField
+          name="title"
+          label="عنوان محصول"
+          Component={TextInput}
+          placeholder="مثال: پیش‌فاکتور شرکت آریا"
+          size="sm"
+          // validate={validators.required}
+        />
+        <ComboboxData
+          url={GetApi.options.url}
+          datakey="data.categories"
+          id="value"
+          // params={{category: useWatch({name: "boardType"})?.id || ""}}
+          queryKey={GetApi.options.key}
+          fetchFirst
         >
-            <div className="grid grid-cols-1 gap-24x md:grid-cols-2">
-            <RField
-                name="title"
-                label="عنوان پیش‌فاکتور"
-                Component={TextInput}
-                placeholder="مثال: پیش‌فاکتور شرکت آریا"
-                size="sm"
-                // validate={validators.required}
-            />
-                <ComboboxData
-                    url={GetApi.options.url}
-                    datakey="data.categories"
-                    id="value"
-                    // params={{category: useWatch({name: "boardType"})?.id || ""}}
-                    queryKey={GetApi.options.key}
-                    fetchFirst
-                >
-                    <RField
-                        name="boardType"
-                        label="نوع تابلو"
-                        Component={Combobox}
-                        placeholder="انتخاب نوع تابلو"
-                        canSearch
-                        validate={validators.required}
-                        size="sm"
-                    />
-                </ComboboxData>
-            </div>
-        </FormAccordion>
-    );
-}
+          <RField
+            name="boardType"
+            label="نوع تابلو"
+            Component={Combobox}
+            placeholder="انتخاب نوع تابلو"
+            canSearch
+            validate={validators.required}
+            size="sm"
+          />
+        </ComboboxData>
+      </div>
+    </FormAccordion>
+  );
+};
 
 export default MainInfo;

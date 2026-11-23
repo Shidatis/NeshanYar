@@ -2,13 +2,10 @@ import type {
   OperationContext,
   OperationDefinition,
 } from "@/modules/dashboard/sketch/registry/OperationRegistry.types";
+import { expandGroupSelection } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 
 function getSelectedExistingIds(context: OperationContext): string[] {
-  const selected = new Set(context.selectedIds);
-
-  return context.document.items
-    .filter((item) => selected.has(item.id))
-    .map((item) => item.id);
+  return expandGroupSelection(context.document.items, context.selectedIds);
 }
 
 export const deleteSelectionOperation: OperationDefinition = {

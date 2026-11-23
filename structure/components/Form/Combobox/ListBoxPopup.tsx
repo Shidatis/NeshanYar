@@ -11,7 +11,6 @@ import { useListBox } from "react-aria";
 import { ComboEmptyAction, ComboOption } from "./Combobox";
 import Option from "./Option";
 import Spinner from "st/components/Spinner";
-import Button from "st/components/Button";
 import { cn } from "st/utils/utils";
 import { LoadMoreTrigger } from "st/components/Table";
 import { ColorSwatch } from "../ColorPicker/model1/ColorSwatch";
@@ -33,14 +32,10 @@ export default function ListBoxPopup({
   needFetchMore,
   portal,
   emptyAction,
-  onEmptyAction,
+  colorOnly,
   onPreview,
-  colorOnly = false,
 }: {
   emptyAction?: ComboEmptyAction;
-  onEmptyAction?: VoidFunction;
-  onPreview?: (item: ComboOption | null) => void;
-  colorOnly?: boolean;
   [key: string]: any;
 }) {
   const ref = useRef(null);
@@ -66,7 +61,7 @@ export default function ListBoxPopup({
         {colorOnly && typeof item.color === "string" ? (
           <ColorSwatch
             color={item.color}
-            className="h-32x rounded-8r border w-full!"
+            className="h-32x rounded-8r w-full! border"
           />
         ) : (
           item.label
@@ -247,7 +242,7 @@ export default function ListBoxPopup({
     if (key == null) return;
 
     const option = itemsRef.current.find(
-      (item) => String(item.id) === String(key)
+      (item) => String(item.id) === String(key),
     );
     if (option && !option.isDisabled) {
       previewRef.current?.(option);
@@ -299,7 +294,7 @@ export default function ListBoxPopup({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="جستجو..."
-              className="outline-none"
+              className="w-full outline-none"
               onKeyDown={(e) => {
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
@@ -336,7 +331,7 @@ export default function ListBoxPopup({
             >
               {collections.map((item) => {
                 const option = items.find(
-                  (candidate) => String(candidate.id) === String(item.key)
+                  (candidate) => String(candidate.id) === String(item.key),
                 );
 
                 return (
@@ -359,7 +354,7 @@ export default function ListBoxPopup({
               </div>
             )}
             {isError && (
-              <div className="text-font-erroDark body-base flex h-8 items-center justify-center">
+              <div className="text-font-error body-base flex h-8 items-center justify-center">
                 خطایی رخ داده است
               </div>
             )}
@@ -401,15 +396,6 @@ export default function ListBoxPopup({
                 </p>
               )}
             </div>
-            <Button
-              className="w-full"
-              iconLeft={emptyAction.icon}
-              onPress={onEmptyAction}
-            >
-              {typeof emptyAction.actionLabel === "function"
-                ? emptyAction.actionLabel(search)
-                : emptyAction.actionLabel}
-            </Button>
           </div>
         )}
       </div>

@@ -16,6 +16,7 @@ import {
   valueConvertor,
 } from "./utils/tableUtils";
 import { useBreakpoint, useDeferredLoading } from "./hook/tableHook";
+import { renderRowAction } from "./shared/renderRowAction";
 import { Column, ITableProps, Breakpoint } from "./types/Table.types";
 import { cn } from "st/utils/utils";
 import EmptyStateDefault from "./EmptyStateDefault";
@@ -86,6 +87,7 @@ export function Table<T extends Record<string, any>>({
   filteredEmptyDescription = "با فیلترهای فعلی نتیجه‌ای پیدا نشد.",
   className,
   onRowClick,
+  canClickRow,
   api,
   hasDetailRow,
   selectionMode = "none",
@@ -163,11 +165,8 @@ export function Table<T extends Record<string, any>>({
 
   const dataTable = isError || isLoading ? [] : flattenedRows;
 
-  const isRowClickable =
-    useDetailRow ||
-    (!!onRowClick &&
-      (onRowClickOnBreakpoint?.includes(breakpoint) ||
-        !onRowClickOnBreakpoint));
+  const isRowClickEnabled =
+    onRowClickOnBreakpoint?.includes(breakpoint) ?? true;
 
   const OtherMode = data.length === 0 || isLoading || isError;
 
@@ -353,6 +352,14 @@ export function Table<T extends Record<string, any>>({
                 const isActionRow = item.type === "action";
                 const rowId = String(rowData[rowKey]);
                 const isExpanded = !isActionRow && expandedKey === rowId;
+                const rowAction =
+                  !isActionRow &&
+                  isRowClickEnabled &&
+                  onRowClick &&
+                  (canClickRow?.(rowData) ?? true)
+                    ? () => onRowClick(rowData)
+                    : undefined;
+                const canExpand = !isActionRow && useDetailRow ;
 
                 return (
                   <Row
@@ -364,25 +371,14 @@ export function Table<T extends Record<string, any>>({
                         variant,
                       }),
                       isActionRow ? "action-row" : "",
-                      isRowClickable && !isActionRow ? "cursor-pointer" : "",
+                      (rowAction || canExpand) && "cursor-pointer",
                     )}
-                    onAction={() => {
-                      if (isActionRow) return;
-
-                      if (useDetailRow) {
-                        setExpandedKey((prev) =>
-                          prev === rowId ? null : rowId,
-                        );
-                      }
-
-                      if (
-                        onRowClick &&
-                        (onRowClickOnBreakpoint?.includes(breakpoint) ||
-                          !onRowClickOnBreakpoint)
-                      ) {
-                        onRowClick(item.data);
-                      }
-                    }}
+                    onAction={
+                      canExpand
+                        ? () => setExpandedKey((prev) => prev === rowId ? null : rowId)
+                        : undefined
+                    }
+                    render={rowAction ? renderRowAction(rowAction) : undefined}
                   >
                     {isActionRow && useDetailRow ? (
                       <Cell

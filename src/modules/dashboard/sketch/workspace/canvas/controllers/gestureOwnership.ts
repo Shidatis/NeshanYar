@@ -9,6 +9,7 @@
  */
 
 export type CanvasGestureKind =
+  | "pan"
   | "move"
   | "resize"
   | "rotate"
@@ -37,6 +38,7 @@ export interface GestureOwnership {
 }
 
 const GESTURE_KINDS: readonly CanvasGestureKind[] = [
+  "pan",
   "move",
   "resize",
   "rotate",

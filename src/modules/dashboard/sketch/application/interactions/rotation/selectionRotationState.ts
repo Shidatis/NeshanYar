@@ -64,6 +64,7 @@ function getSelectionKey(selectedIds: readonly string[]): string | null {
 
 export function createSelectionRotationState() {
   const snapshots = new WeakMap<SketchDocument, RotationSnapshot>();
+  const listeners = new Set<() => void>();
 
   let activeSelectionKey: string | null = null;
   let selectionVersion = 0;
@@ -154,6 +155,7 @@ export function createSelectionRotationState() {
       selectionVersion,
       angle: normalizeAngle(previousAngle + deltaDegrees),
     });
+    for (const listener of listeners) listener();
 
     return true;
   }
@@ -163,5 +165,9 @@ export function createSelectionRotationState() {
     getAngle,
     preserve,
     recordRotation,
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => { listeners.delete(listener); };
+    },
   };
 }

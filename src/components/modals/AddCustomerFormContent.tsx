@@ -2,9 +2,12 @@
 
 import { PERSON_TYPE_ITEMS } from "@/constants/constants";
 import { IconClose } from "icons";
+import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import Button from "st/components/Button";
-import Combobox from "st/components/Form/Combobox/Combobox";
+import Combobox, {
+  type ComboOption,
+} from "st/components/Form/Combobox/Combobox";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import ComboboxData from "st/components/Form/ComboboxData";
 import RField from "st/components/Form/RField";
@@ -13,16 +16,152 @@ import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
 import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
-import { useApiMutation } from "st/hooks/useApi";
+import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { useUserStore } from "st/store/user";
 import { multiplyValidator } from "st/utils/utils";
 
+export type CreatedCustomerOption = ComboOption & {
+  type: string;
+  primaryPhone: string;
+};
+
+type CreateCustomerResponse = {
+  id?: string | number;
+  data?: { id?: string | number };
+};
+
+type CreateCustomerBody = {
+  type: string;
+  fullName: string;
+  primaryPhone: string;
+  jobCategoryId?: ComboOption["id"];
+  provinceId?: ComboOption["id"];
+  referralSourceId?: ComboOption["id"];
+  cityId?: ComboOption["id"];
+  description?: string;
+};
+
 type AddCustomerFormContentProps = {
   onCancel: () => void;
+  onCreated?: (customer: CreatedCustomerOption) => void;
 };
+
+const MIN_CUSTOMER_NAME_LENGTH = 3;
+const CUSTOMER_NAME_DEBOUNCE_MS = 350;
+const CUSTOMER_NAME_RESULT_LIMIT = 5;
+
+type CustomerNameMatch = {
+  id: string | number;
+  fullName: string;
+};
+
+type CustomerNameSearchResponse = {
+  data?: CustomerNameMatch[] | { items?: CustomerNameMatch[] };
+};
+
+function CustomerNameField() {
+  const name = useWatch({ name: "customerName" })?.trim() ?? "";
+  const [debouncedName, setDebouncedName] = useState("");
+  const [isFocused, setIsFocused] = useState(false);
+  const [isDismissed, setIsDismissed] = useState(false);
+  const canSearch = name.length >= MIN_CUSTOMER_NAME_LENGTH;
+
+  useEffect(() => {
+    if (!canSearch) return;
+
+    const timeout = window.setTimeout(
+      () => setDebouncedName(name),
+      CUSTOMER_NAME_DEBOUNCE_MS,
+    );
+    return () => window.clearTimeout(timeout);
+  }, [canSearch, name]);
+
+  const search = canSearch && name === debouncedName ? debouncedName : "";
+  const { data, isError } = useApiQuery<CustomerNameSearchResponse>({
+    url: GetApi.customers.url,
+    queryKey: [...GetApi.customers.key, "similar-names"],
+    params: { search, limit: CUSTOMER_NAME_RESULT_LIMIT },
+    queryOptions: {
+      enabled: Boolean(search),
+      staleTime: 30_000,
+      retry: false,
+      refetchOnWindowFocus: false,
+    },
+    hasToast: false,
+  });
+
+  const matches = Array.isArray(data?.data) ? data.data : data?.data?.items;
+  const showPanel =
+    isFocused &&
+    !isDismissed &&
+    Boolean(search) &&
+    (isError || Boolean(matches?.length));
+
+  return (
+    <div
+      className="relative w-full self-start"
+      onFocusCapture={(event) => {
+        // TextInput stops the focus event from bubbling.
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setIsFocused(true);
+          setIsDismissed(false);
+        }
+      }}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setIsFocused(false);
+        }
+      }}
+      onKeyDownCapture={(event) => {
+        if (event.key !== "Escape" || !showPanel) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setIsDismissed(true);
+      }}
+    >
+      <RField
+        name="customerName"
+        label="نام مشتری"
+        Component={TextInput}
+        validate={validators.required}
+        onChange={() => setIsDismissed(false)}
+      />
+      <div aria-live="polite" className="absolute inset-x-0 top-full z-20">
+        {showPanel && (
+          <div
+            tabIndex={-1}
+            className="bg-surface-defaultWhite border-border-subtle mt-4x max-h-48 overflow-y-auto rounded-lg border shadow-md"
+          >
+            {isError ? (
+              <p className="body-sm text-font-secondary px-3 py-2">
+                بررسی نام‌های مشابه انجام نشد
+              </p>
+            ) : (
+              <>
+                <p className="body-xs text-font-secondary px-3 pt-2 pb-1">
+                  مشتری‌های ثبت‌شده با نام مشابه
+                </p>
+                <ul className="body-base pb-1">
+                  {matches
+                    ?.slice(0, CUSTOMER_NAME_RESULT_LIMIT)
+                    .map((customer) => (
+                      <li key={customer.id} className="px-3 py-1 break-words">
+                        {customer.fullName}
+                      </li>
+                    ))}
+                </ul>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export function AddCustomerFormContent({
   onCancel,
+  onCreated,
 }: AddCustomerFormContentProps) {
   const methods = useForm<any>({
     defaultValues: {
@@ -30,13 +169,28 @@ export function AddCustomerFormContent({
     },
   });
 
-  const provinceId = useWatch({ control: methods.control, name: "province" })?.id;
+  const provinceId = useWatch({
+    control: methods.control,
+    name: "province",
+  })?.id;
 
-  const { mutate, isPending } = useApiMutation({
+  const { mutate, isPending } = useApiMutation<
+    CreateCustomerResponse,
+    CreateCustomerBody
+  >({
     url: SendApi.createCustomer,
     successMessage: "مشتری جدید ثبت شد",
-    onSuccess: () => {
+    onSuccess: (response, body) => {
       useUserStore.getState().markProgress("hasCustomer");
+      const id = response?.data?.id ?? response?.id;
+      if (id != null) {
+        onCreated?.({
+          id,
+          label: body.fullName,
+          type: body.type,
+          primaryPhone: body.primaryPhone,
+        });
+      }
       methods.reset();
       onCancel();
     },
@@ -86,12 +240,7 @@ export function AddCustomerFormContent({
           hasClear={false}
           portal
         />
-        <RField
-          name="customerName"
-          label="نام مشتری"
-          Component={TextInput}
-          validate={validators.required}
-        />
+        <CustomerNameField />
         <RField
           name="phone"
           label="شماره تماس"

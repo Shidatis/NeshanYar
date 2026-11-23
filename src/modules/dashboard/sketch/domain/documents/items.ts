@@ -35,7 +35,7 @@ export interface ItemBase {
   /**
    * null = شیء در ریشه سند قرار دارد.
    */
-  // parentId: ItemId | null;
+  parentId?: ItemId | null;
 
   /**
    * تبدیل از فضای محلی شیء
@@ -143,10 +143,9 @@ export interface TextItem extends StyledItem {
  *
  * مختصات هر فرزند نسبت به والد است.
  */
-//   export interface GroupItem
-//     extends ItemBase {
-//     type: "group";
-//   }
+export interface GroupItem extends ItemBase {
+  type: "group";
+}
 
 // ============================================
 // Imported SVG
@@ -187,7 +186,7 @@ export interface ItemTypeMap {
   star: StarItem;
   path: PathItem;
   text: TextItem;
-  // group: GroupItem;
+  group: GroupItem;
   svg: ImportedSvgItem;
 }
 

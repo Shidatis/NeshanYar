@@ -112,6 +112,52 @@ export function isValidDocument(document: SketchDocument): boolean {
 
     ids.add(item.id);
   }
+  // Validate group parent-child relationships.
+  const itemsById = new Map(
+    document.items.map((item) => [item.id, item] as const),
+  );
+
+  for (const item of document.items) {
+    const parentId = item.parentId;
+
+    // Root-level items have no parent.
+    if (parentId == null) continue;
+
+    // An item cannot be its own parent.
+    if (parentId === item.id) return false;
+
+    // Parent must exist and must be a group.
+    const parent = itemsById.get(parentId);
+
+    if (!parent || parent.type !== "group") {
+      return false;
+    }
+
+    // Detect circular group references.
+    const visited = new Set<string>([item.id]);
+
+    let current: SketchItem | undefined = parent;
+
+    while (current) {
+      if (visited.has(current.id)) {
+        return false;
+      }
+
+      visited.add(current.id);
+
+      const nextId = current.parentId;
+
+      if (nextId == null) break;
+
+      const next = itemsById.get(nextId);
+
+      if (!next || next.type !== "group") {
+        return false;
+      }
+
+      current = next;
+    }
+  }
 
   return document.customFonts.every(
     (font) =>

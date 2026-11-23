@@ -6,7 +6,7 @@ import { cn } from "st/utils/utils";
 
 const formAccordionStyle = tv({
   slots: {
-    base: "rounded-12r p-24x border border-border-subtle bg-surface-default flex flex-col w-full h-fit select-none transition-all duration-300 text-font-default",
+    base: "rounded-12r  border  flex flex-col w-full h-fit select-none transition-all duration-300 text-font-default",
     header:
       "flex cursor-pointer justify-between items-center select-none gap-12x transition-all duration-500 ease-in-out focus-ring",
     titleWrapper: "flex flex-row items-center gap-8x body-base rounded-6r",
@@ -18,9 +18,13 @@ const formAccordionStyle = tv({
   },
   variants: {
     variant: {
-      default: {},
+      default: {
+        base: "border-border-subtle bg-surface-default p-24x",
+      },
       admin: {
-        header: "bg-surface-default p-12x! rounded-6r",
+        base: "border-border-subtle",
+        header: "bg-surface-brandSubtle p-12x!",
+        contentWrapper: "p-16x",
       },
     },
     isOpen: {
@@ -31,7 +35,7 @@ const formAccordionStyle = tv({
       },
       false: {
         base: "gap-0",
-        contentWrapper: "grid-rows-[0fr] opacity-0",
+        contentWrapper: "grid-rows-[0fr] opacity-0 p-0!",
         content: "p-0",
         header: "border-b border-b-transparent",
       },

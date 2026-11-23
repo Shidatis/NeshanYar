@@ -118,8 +118,7 @@ describe("Sketch Shape Modules", () => {
 
     it("uses a centered, non-scaling outline", () => {
       for (const item of createShapes()) {
-        expect(item.stroke?.position).toBe("center");
-        expect(item.stroke?.scaleWithObject).toBe(false);
+        expect(item.stroke?.position).toBe("outside");
         expect(item.stroke?.width).toBe(0.288);
       }
     });

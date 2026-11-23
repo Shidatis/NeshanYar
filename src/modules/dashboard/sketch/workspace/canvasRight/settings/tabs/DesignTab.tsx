@@ -1,6 +1,9 @@
 "use client";
 
-import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
+import type {
+  DisplayUnit,
+  SketchItem,
+} from "@/modules/dashboard/sketch/domain/documents";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import SketchAppearanceSettings from "../SketchAppearanceSettings";
 import SketchLayerSettings from "../SketchLayerSettings";
@@ -11,9 +14,15 @@ type Props = {
   session: SketchSession;
   selectedItem: SketchItem | undefined;
   selectionCount?: number;
+  displayUnit: DisplayUnit;
 };
 
-const DesignTab = ({ session, selectedItem, selectionCount = 0 }: Props) => {
+const DesignTab = ({
+  session,
+  selectedItem,
+  selectionCount = 0,
+  displayUnit,
+}: Props) => {
   if (selectedItem === undefined) {
     return (
       <div className="p-16x flex items-center justify-center">
@@ -54,7 +63,11 @@ const DesignTab = ({ session, selectedItem, selectionCount = 0 }: Props) => {
           آینه عمودی
         </Button>
       </div>
-      <SketchAppearanceSettings session={session} item={selectedItem} />
+      <SketchAppearanceSettings
+        session={session}
+        item={selectedItem}
+        displayUnit={displayUnit}
+      />
     </div>
   );
 };

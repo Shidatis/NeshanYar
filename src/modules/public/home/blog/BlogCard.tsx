@@ -1,18 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import Button from "st/components/Button";
-import { cn } from "st/utils/utils";
+import { cn, toPersianDateFull } from "st/utils/utils";
 
 type BlogCardProps = {
   title: string;
   description: string;
   category: string;
   publishedAt: string;
-  readingTime: string;
+  readingTime: number | string;
   author: string;
+  authorImageSrc?: string;
   imageSrc: string;
   variant?: "vertical" | "horizontal";
-  /** Detail page; when set, «مطالعه» links there. */
   href?: string;
   className?: string;
 };
@@ -25,6 +25,7 @@ const BlogCard = ({
   readingTime,
   author,
   imageSrc,
+  authorImageSrc,
   variant = "vertical",
   href,
   className,
@@ -53,7 +54,7 @@ const BlogCard = ({
         {category}
       </span>
 
-      <button
+      {/* <button
         type="button"
         aria-label="ذخیره مقاله"
         className="rounded-8r relative z-10 flex size-[42px] cursor-pointer items-center justify-center bg-neutral-50 transition-colors hover:bg-white"
@@ -64,7 +65,7 @@ const BlogCard = ({
           width={24}
           height={24}
         />
-      </button>
+      </button> */}
     </div>
   );
 
@@ -77,9 +78,9 @@ const BlogCard = ({
           width={20}
           height={20}
         />
-        {readingTime}
+        {typeof readingTime === "number" ? `${readingTime} دقیقه` : readingTime}
       </span>
-      <time>{publishedAt}</time>
+      <time>{toPersianDateFull(publishedAt)}</time>
     </div>
   );
 
@@ -110,10 +111,23 @@ const BlogCard = ({
   const footer = (
     <div className="gap-16x flex items-center justify-between">
       <div className="gap-8x flex min-w-0 flex-1 items-center ">
-        <span
-          aria-hidden
-          className="bg-surface-subtle size-8 shrink-0 rounded-full"
-        />
+        {authorImageSrc ? (
+          <span className="relative size-8 shrink-0 overflow-hidden rounded-full">
+            <Image
+              src={authorImageSrc}
+              alt={author}
+              fill
+              sizes="64px"
+              className="object-cover"
+            />
+          </span>
+        ) : (
+          <span
+            aria-hidden
+            className="bg-surface-subtle size-8 shrink-0 rounded-full"
+          />
+        )}
+
         <span className="body-base text-font-default truncate">{author}</span>
       </div>
 

@@ -25,15 +25,9 @@ describe("Default Shape Appearance", () => {
   it("centers the outline on the path", () => {
     const appearance = createDefaultShapeAppearance();
 
-    expect(appearance.stroke?.position).toBe("center");
+    expect(appearance.stroke?.position).toBe("outside");
     expect(appearance.stroke?.join).toBe("miter");
     expect(appearance.stroke?.miterLimit).toBe(4);
-  });
-
-  it("does not scale outline width with object", () => {
-    const appearance = createDefaultShapeAppearance();
-
-    expect(appearance.stroke?.scaleWithObject).toBe(false);
   });
 
   it("creates a valid appearance", () => {

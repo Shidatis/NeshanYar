@@ -32,6 +32,10 @@ export const AllTab = {
     label: "مشتریان",
     link: "/dashboard/customers",
   },
+  customerDetail: {
+    label: "جزئیات مشتری",
+    link: (id: string) => `/dashboard/customers/${id}`,
+  },
   registerOrder: {
     label: "فروش",
   },
@@ -44,7 +48,7 @@ export const AllTab = {
     link: (id: string | number) => `/dashboard/opportunity/${id}`,
   },
   opportunityActionDetail: {
-    label: "جزئیات اقدام",
+    label: "جزئیات پیگیری",
     link: (id: string | number, actionId: string | number) =>
       `/dashboard/opportunity/${id}/actions/${actionId}`,
   },
@@ -81,7 +85,7 @@ export const AllTab = {
   },
   design: {
     label: "صفحه طراحی",
-    link: "/dashboard/design",
+    link: "/dashboard/designStudio",
   },
 
   adminDashboard: {
@@ -92,9 +96,25 @@ export const AllTab = {
     label: "کاربران",
     link: "/admin/users",
   },
+  siteContent: {
+    label: "محتوای سایت",
+  },
   adminBlog: {
     label: "مدیریت مقالات",
     link: "/admin/blog",
+  },
+  adminBlogForm: {
+    label: "جزئیات مقاله",
+    link: (id?: string) =>
+      id ? `/admin/blog/form?id=${id}` : `/admin/blog/form`,
+  },
+  adminBlogCategory: {
+    label: "دسته‌بندی مقالات",
+    link: "/admin/blog/category",
+  },
+  adminFaqs: {
+    label: "سوالات متداول",
+    link: "/admin/faqs",
   },
   adminTickets: {
     label: "تیکت‌ها",
@@ -103,6 +123,13 @@ export const AllTab = {
   adminTicketDetail: {
     label: "جزئیات تیکت",
     link: (id: string | number) => `/admin/tickets/${id}`,
+  },
+  adminConnect: {
+    label: "ارتباط",
+  },
+  adminSmsPanel: {
+    label: "پنل پیامکی",
+    link: "/admin/sms",
   },
   // Sidebar switch between the user and admin dashboards
   switchToAdmin: {
@@ -133,7 +160,11 @@ export const AllTab = {
   },
   blog: {
     label: "مقالات",
-    link: "/blog",
+    link: "/blogs",
+  },
+  faq: {
+    label: "سوالات متداول",
+    link: "/faq",
   },
   buySubscription: {
     label: "خرید اشتراک",

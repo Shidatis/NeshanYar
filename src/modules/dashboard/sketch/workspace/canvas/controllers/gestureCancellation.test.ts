@@ -65,7 +65,7 @@ describe("PointerCancel / LostPointerCapture", () => {
     const o = owned("move", 1);
     const cancel = vi.fn();
     const finish = vi.fn();
-    routeOwnedPointerUp(o, 1, { move: finish, resize: vi.fn(), rotate: vi.fn(), marquee: vi.fn(), draw: vi.fn() }, cancel, () => {});
+    routeOwnedPointerUp(o, 1, { pan: vi.fn(), move: finish, resize: vi.fn(), rotate: vi.fn(), marquee: vi.fn(), draw: vi.fn() }, cancel, () => {});
     expect(routeOwnedCancel(o, { pointerId: 1, captureStillHeld: false }, cancel, vi.fn())).toBeNull();
     expect(finish).toHaveBeenCalledTimes(1);
     expect(cancel).not.toHaveBeenCalled();
@@ -73,7 +73,7 @@ describe("PointerCancel / LostPointerCapture", () => {
 
   it("18a. delayed old lostpointercapture while a NEW same-pointer gesture holds capture is ignored", () => {
     const o = owned("move", 1);
-    routeOwnedPointerUp(o, 1, { move: vi.fn(), resize: vi.fn(), rotate: vi.fn(), marquee: vi.fn(), draw: vi.fn() }, vi.fn(), () => {});
+    routeOwnedPointerUp(o, 1, { pan: vi.fn(), move: vi.fn(), resize: vi.fn(), rotate: vi.fn(), marquee: vi.fn(), draw: vi.fn() }, vi.fn(), () => {});
     o.begin("draw", 1, () => true); // new gesture re-captured pointer 1
     const cancel = vi.fn();
     expect(routeOwnedCancel(o, { pointerId: 1, captureStillHeld: true }, cancel, vi.fn())).toBeNull();

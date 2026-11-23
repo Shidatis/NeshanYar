@@ -1,6 +1,16 @@
 "use client";
 
+import AddFollowUpModal, {
+  toCreateSalesOpActionBody,
+  type AddFollowUpForm,
+} from "@/components/modals/AddFollowUpModal/AddFollowUpModal";
+import { useUserStore } from "st/store/user";
 import LostOpportunities from "@/modules/dashboard/customers/details/components/LostOpportunities";
+import type {
+  SalesOpColumn,
+  SalesOpStage,
+} from "@/modules/dashboard/opportunity/opportunity.types";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   useEffect,
   useImperativeHandle,
@@ -26,24 +36,20 @@ import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import {
   useChangeSalesOpStage,
+  useCreateSalesOpAction,
   useMarkLostSalesOp,
   useSalesOpportunities,
   type ChangeSalesOpStageBody,
 } from "@/modules/dashboard/opportunity/useSalesOpportunities";
-import type {
-  SalesOpColumn,
-  SalesOpStage,
-} from "@/modules/dashboard/opportunity/opportunity.types";
 import {
   toBoardColumns,
   toBoardItems,
 } from "@/modules/dashboard/opportunity/salesOpBoard";
 import { cn } from "st/utils/utils";
-import { SendApi } from "st/constants/api";
+import { GetApi, SendApi } from "st/constants/api";
 import Spinner from "st/components/Spinner";
 import ChangeStatusModal from "./ChangeStatusModal";
 import ProjectsCard from "./Projects";
-
 export type BoardDemoHandle = {
   openLost: () => void;
   closeLost: () => void;
@@ -57,6 +63,7 @@ export type OpportunityBoardItem = BoardItemBase & {
   sellerName: string;
   status: string;
   nextStep: string;
+  lastFollowUpAt: string;
 };
 
 export type BoardDemoColumn = { id: string; title: string };
@@ -300,6 +307,16 @@ const BoardDemoView = ({
   customerId,
 }: BoardDemoProps) => {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const followUpRef = useModalRef();
+  const [followUpOpportunityId, setFollowUpOpportunityId] = useState("");
+  const { mutate: createFollowUp, isPending: isCreatingFollowUp } =
+    useCreateSalesOpAction(followUpOpportunityId, {
+      onSuccess: () => {
+        followUpRef.current?.close();
+        void queryClient.invalidateQueries({ queryKey: GetApi.salesOp.key });
+      },
+    });
   const { mutateAsync: changeStageAsync } = useChangeSalesOpStage();
   const { mutateAsync: markLostAsync, isPending: isMarkingLost } =
     useMarkLostSalesOp();
@@ -390,8 +407,6 @@ const BoardDemoView = ({
       .then(endStagePending)
       .catch(() => {
         endStagePending();
-        // همین حالا به ستون‌های سرور برگرد؛ invalidate در onError هم
-        // دوباره از طریق syncKey همگام می‌کند.
         requestResync();
       });
   };
@@ -411,6 +426,18 @@ const BoardDemoView = ({
     lostConfirmModalRef.current?.open();
   };
 
+  const openFollowUp = (item: OpportunityBoardItem) => {
+    if (isCreatingFollowUp) return;
+    setFollowUpOpportunityId(String(item.id));
+    followUpRef.current?.open();
+  };
+
+  const handleFollowUpSubmit = (values: AddFollowUpForm) => {
+    const userId = useUserStore.getState().user?.id;
+    if (!userId || isCreatingFollowUp) return;
+    const body = toCreateSalesOpActionBody(values, userId);
+    if (body) createFollowUp(body);
+  };
   const handleConfirmLost = () => {
     if (!lostTarget || isMarkingLost) return;
     const target = lostTarget;
@@ -495,7 +522,7 @@ const BoardDemoView = ({
                   title={item.title}
                   customer={item.customer}
                   phone={item.phone}
-                  price={item.price}
+                  lastFollowUpAt={item.lastFollowUpAt}
                   sellerName={item.sellerName}
                   status={item.status}
                   nextStep={item.nextStep}
@@ -507,6 +534,11 @@ const BoardDemoView = ({
                     })
                   }
                   onLostOpportunity={() => openLostConfirm(item)}
+                  onFollowUp={() => openFollowUp(item)}
+                  isFollowUpPending={
+                    isCreatingFollowUp &&
+                    followUpOpportunityId === String(item.id)
+                  }
                   onManage={() => openOpportunityDetail(item.id)}
                 />
               )}
@@ -540,6 +572,12 @@ const BoardDemoView = ({
         currentColumnId={moveTarget?.columnId ?? ""}
         itemLabel={moveTarget?.label}
         onConfirm={handleConfirmMove}
+      />
+      <AddFollowUpModal
+        ref={followUpRef}
+        opportunityId={followUpOpportunityId}
+        isPending={isCreatingFollowUp}
+        onSubmit={handleFollowUpSubmit}
       />
       <ConfirmationModal
         ref={lostConfirmModalRef}

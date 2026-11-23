@@ -285,6 +285,8 @@ const UserManagement = ({
       />
 
       <TableResponsiveOffline
+        onRowClick={openEditUser}
+        canClickRow={(row) => Boolean(row.userId)}
         columns={columns}
         data={rows}
         rowKey="id"
@@ -296,7 +298,7 @@ const UserManagement = ({
         filteredEmptyTitle="کاربری یافت نشد"
         emptyState={{
           title: "هنوز هیچ کاربری اضافه نشده است",
-          subtitle: "از دکمه افزودن کاربر اقدام کنید.",
+          subtitle: "دکمه افزودن کاربر را بزنید.",
         }}
         mobile={mobileCard}
       />

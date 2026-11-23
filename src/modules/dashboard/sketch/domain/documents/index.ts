@@ -1,4 +1,3 @@
-
 /**
  * Sketch Document — Public API
  *
@@ -11,4 +10,5 @@ export * from "./appearance";
 export * from "./items";
 export * from "./document";
 export * from "./changes";
+export * from "./strokeWidthUnits";
 export { applyDocumentChange } from "./applyDocumentChange";
