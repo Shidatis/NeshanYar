@@ -134,7 +134,11 @@ const AdminTicketList = () => {
 
   return (
     <>
-      <TableResponsive columns={columns} mobile={mobileCard} />
+      <TableResponsive
+        columns={columns}
+        mobile={mobileCard}
+        onRowClick={(row) => push(AllTab.adminTicketDetail.link(row.id))}
+      />
       <ConfirmationModal
         ref={closeTicketRef}
         title="آیا از بستن این تیکت مطمئن هستید؟"

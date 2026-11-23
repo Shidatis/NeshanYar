@@ -8,6 +8,7 @@ import {
   TableBody,
   Row,
   Cell,
+  type RowProps,
 } from "react-aria-components";
 import { cn } from "st/utils/utils";
 import {
@@ -149,6 +150,7 @@ interface TableGridRowProps extends PropsWithChildren {
   id?: string;
   isOdd?: boolean;
   className?: string;
+  render?: RowProps<unknown>["render"];
 }
 
 export function TableGridRow({
@@ -156,10 +158,12 @@ export function TableGridRow({
   id,
   isOdd,
   className,
+  render,
 }: TableGridRowProps) {
   return (
     <Row
       id={id}
+      render={render}
       className={cn(
         tableRowStyle({ isOdd: !!isOdd, isExpanded: false }),
         className,
@@ -172,6 +176,7 @@ export function TableGridRow({
 
 interface TableGridCellProps<T> extends PropsWithChildren {
   column: ShellColumn<T>;
+  ignoreRowClick?: boolean;
   columnGroups?: ColumnGroup[];
   columnIndex?: number;
   totalColumns?: number;
@@ -181,6 +186,7 @@ interface TableGridCellProps<T> extends PropsWithChildren {
 export function TableGridCell<T>({
   children,
   column,
+  ignoreRowClick,
   columnGroups,
   columnIndex = 0,
   totalColumns = 1,
@@ -191,6 +197,7 @@ export function TableGridCell<T>({
 
   return (
     <Cell
+      data-row-click-ignore={ignoreRowClick || undefined}
       className={cn(
         tableBodyCellStyle(),
         tableBodyCellClassName,

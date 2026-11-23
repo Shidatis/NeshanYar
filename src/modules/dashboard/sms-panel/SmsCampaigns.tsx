@@ -255,6 +255,7 @@ const SmsCampaigns = () => {
       >
         <CampaignsListContent>
           <TableResponsive
+            onRowClick={openDetails}
             columns={columns}
             rowKey="id"
             mobile={mobileCard}

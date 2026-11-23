@@ -439,6 +439,10 @@ const PerformaInvoiceDetail = () => {
       </div>
 
       <TableResponsiveOffline
+        onRowClick={viewProductPricing}
+        canClickRow={(row) =>
+          isProformaProductItem(row.kind) && canShowProductPricing(row)
+        }
         columns={itemColumns}
         data={invoice.items}
         rowKey="id"
