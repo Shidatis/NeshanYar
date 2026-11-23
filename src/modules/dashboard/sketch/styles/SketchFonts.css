@@ -1,5 +1,5 @@
-/* DesignNext built-in families, plus picker names that differ from those @font-face (font name-table). */
-@import "../../design/styles/designs-fonts.css";
+/* Sketch font families, plus picker aliases for internal font names. */
+@import "./SketchFontFaces.css";
 
 @font-face {
     font-family: "Rokh Normal";

@@ -366,6 +366,12 @@ const MaterialLayerFields = ({
 
   const isMetal = materialName === "آهن" || materialName === "استیل";
 
+  const isDoubleCut = category === "Cut" && layerMode === "Double";
+  const materialLabel =
+    isDoubleCut && materialName
+      ? `${materialName} ${layerLabel}`
+      : materialName || layerLabel;
+
   const isKhash =
     selection?.materialColor?.includes("خش") && category !== "Cut";
 
@@ -389,7 +395,7 @@ const MaterialLayerFields = ({
         {/* برند متریال */}
         <RField
           name={`${fieldName}.brandName`}
-          label={`${materialName === "استیل" ? "گرید " : "برند"} ${materialName || layerLabel}`}
+          label={`${materialName === "استیل" ? "گرید " : "برند"} ${materialLabel}`}
           Component={ComboboxById}
           items={toItems(brandNames)}
           validate={validators.required}
@@ -403,7 +409,7 @@ const MaterialLayerFields = ({
         {showColor && (
           <RField
             name={`${fieldName}.materialColor`}
-            label={`رنگ ${materialName || layerLabel}`}
+            label={`رنگ ${materialLabel}`}
             Component={ComboboxById}
             items={toItems(materialColors)}
             validate={validators.required}
@@ -417,7 +423,7 @@ const MaterialLayerFields = ({
         {showThickness && materialThicknesses.length > 0 && (
           <RField
             name={`${fieldName}.materialThickness`}
-            label={`ضخامت ${isMetal ? materialName : layerLabel}`}
+            label={`ضخامت ${isDoubleCut ? materialLabel : isMetal ? materialName : layerLabel}`}
             Component={ComboboxById}
             items={toItems(materialThicknesses)}
             isDisabled={
@@ -449,7 +455,7 @@ const MaterialLayerFields = ({
           {/* فعال‌سازی پانچ */}
           <RField
             name={enablePunchPath}
-            label={`آیا نیاز به پانچ ${materialName || layerLabel} دارید؟`}
+            label={`آیا نیاز به پانچ ${materialLabel} دارید؟`}
             Component={Checkbox}
           />
 
@@ -457,7 +463,7 @@ const MaterialLayerFields = ({
           {isPunchEnabled && (
             <RField
               name={punchIdPath}
-              label={`نوع پانچ ${materialName || layerLabel}`}
+              label={`نوع پانچ ${materialLabel}`}
               Component={ComboboxById}
               items={punchItems}
               validate={validators.required}
