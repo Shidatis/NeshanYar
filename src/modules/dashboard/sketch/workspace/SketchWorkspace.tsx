@@ -15,13 +15,13 @@ import {
   withTextPropertyPreview,
 } from "@/modules/dashboard/sketch/application/interactions/text/textEditSession";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
-import SketchLayers from "./layers/SketchLayers";
+import SketchLayers from "@/modules/dashboard/sketch/workspace/layers/SketchLayers";
 import SketchCanvas, {
   type SketchCanvasHandle,
-} from "./canvas/render/SketchCanvas";
-import { removeSketchItems } from "../application/editor/removeSketchItems";
+} from "@/modules/dashboard/sketch/workspace/canvas/render/SketchCanvas";
+import { removeSketchItems } from "@/modules/dashboard/sketch/application/editor/removeSketchItems";
 import SketchSettings from "@/modules/dashboard/sketch/workspace/canvasRight/settings/SketchSettings";
-import SketchColorPalette from "./canvasRight/SketchColorPaletter";
+import SketchColorPalette from "@/modules/dashboard/sketch/workspace/canvasRight/SketchColorPaletter";
 import { COLORS } from "@/constants/constants";
 import type {
   SketchDocument,
@@ -31,18 +31,18 @@ import type {
 import { selectAtDocumentPoint } from "@/modules/dashboard/sketch/workspace/canvas/canvasSelection";
 // TEMPORARY 39-B-2 bridge: finish-error cleanup (removable with the router).
 import { runFinishWithCleanup } from "@/modules/dashboard/sketch/workspace/canvas/controllers/gestureOwnershipBridge";
-import { getSelectionGeometryBounds } from "../domain/transform";
-import { resolveSketchVisualBounds } from "../domain/transform/sketchVisualBoundsResolver";
+import { getSelectionGeometryBounds } from "@/modules/dashboard/sketch/domain/transform";
+import { resolveSketchVisualBounds } from "@/modules/dashboard/sketch/domain/transform/sketchVisualBoundsResolver";
 import {
   isGeometryBoundsSupported,
   resolveSketchGeometryBounds,
-} from "../domain/transform/sketchBoundsResolver";
+} from "@/modules/dashboard/sketch/domain/transform/sketchBoundsResolver";
 import type { ResizeHandle } from "@/modules/dashboard/sketch/application/interactions/resize/resizeHandle";
 import {
   createCornerResizePointerController,
   type ResizePointerModifiers,
 } from "@/modules/dashboard/sketch/application/interactions/resize/cornerResizePointer";
-import { resolveHistoryShortcut } from "./history/historyShortcuts";
+import { resolveHistoryShortcut } from "@/modules/dashboard/sketch/workspace/history/historyShortcuts";
 import { createMarqueePointerController } from "@/modules/dashboard/sketch/application/interactions/marquee/marqueePointer";
 import { completeMarqueeSelection } from "@/modules/dashboard/sketch/application/interactions/marquee/completeMarqueeSelection";
 import { hitTestDocument } from "@/modules/dashboard/sketch/domain/hitTesting/hitTestDocument";
@@ -93,7 +93,7 @@ import {
 } from "./layout/workspaceLayout";
 import {
   getRenderableSelectionIds,
-  getOutermostGroupId,
+  // getOutermostGroupId,
 } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 
 const PANEL_TITLE: Record<WorkspacePanel, string> = {
@@ -400,7 +400,7 @@ const SketchWorkspace = ({
   const handleDocumentPointerDown = (
     point: Point,
     shiftKey: boolean,
-    deepSelect = false,
+    // deepSelect = false,
   ) => {
     selectAtDocumentPoint(
       // Fresh: a text commit in the same press may have just changed it.
@@ -409,7 +409,7 @@ const SketchWorkspace = ({
       session.editorStore.getState(),
       shiftKey,
       viewport.zoom,
-      deepSelect,
+      // deepSelect,
     );
     setTransformMode("resize");
   };
@@ -599,10 +599,10 @@ const SketchWorkspace = ({
 
     const editor = session.editorStore.getState();
 
-    const clickedId = editor.selectedIds.includes(hit.id)
-      ? hit.id
-      : getOutermostGroupId(committed.items, hit.id);
-
+    // const clickedId = editor.selectedIds.includes(hit.id)
+    //   ? hit.id
+    //   : getOutermostGroupId(committed.items, hit.id);
+    const clickedId = hit.id;
     const ids = resolveMoveSelectionIds(clickedId, editor.selectedIds);
 
     const started = moveController.start(

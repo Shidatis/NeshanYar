@@ -18,9 +18,9 @@ import { reorderItemsOperation } from "@/modules/dashboard/sketch/operations/reo
 import { setItemNameOperation } from "@/modules/dashboard/sketch/operations/set-item-name/definition";
 import { setItemAppearanceOperation } from "@/modules/dashboard/sketch/operations/set-item-appearance/definition";
 import { setTextPropertyOperation } from "@/modules/dashboard/sketch/operations/set-text-property/definition";
-import { groupSelectionOperation } from "@/modules/dashboard/sketch/operations/group-selection/definition";
-import { ungroupSelectionOperation } from "@/modules/dashboard/sketch/operations/ungroup-selection/definition";
-import { ungroupAllSelectionOperation } from "@/modules/dashboard/sketch/operations/ungroup-all-selection/definition";
+// import { groupSelectionOperation } from "@/modules/dashboard/sketch/operations/group-selection/definition";
+// import { ungroupSelectionOperation } from "@/modules/dashboard/sketch/operations/ungroup-selection/definition";
+// import { ungroupAllSelectionOperation } from "@/modules/dashboard/sketch/operations/ungroup-all-selection/definition";
 
 export function createSketchOperationRegistry(): OperationRegistry {
   return createOperationRegistry([
@@ -29,9 +29,9 @@ export function createSketchOperationRegistry(): OperationRegistry {
     moveSelectionOperation,
     rotateSelectionOperation,
     duplicateSelectionOperation,
-    groupSelectionOperation,
-    ungroupSelectionOperation,
-    ungroupAllSelectionOperation,
+    // groupSelectionOperation,
+    // ungroupSelectionOperation,
+    // ungroupAllSelectionOperation,
     setShapePropertyOperation,
     setItemVisibilityOperation,
     reorderItemsOperation,

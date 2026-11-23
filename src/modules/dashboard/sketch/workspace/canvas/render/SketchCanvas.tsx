@@ -1,7 +1,7 @@
 import {
   INITIAL_VIEWPORT,
   type ViewportState,
-} from "../../../application/viewport/viewport";
+} from "@/modules/dashboard/sketch/application/viewport/viewport";
 import {
   useCallback,
   useRef,
@@ -23,9 +23,9 @@ import {
 } from "@/modules/dashboard/sketch/domain/text/textMetrics";
 import type { TextDraftItem } from "@/modules/dashboard/sketch/application/interactions/text/textEditing";
 import type { TextRange } from "@/modules/dashboard/sketch/domain/text/charFills";
-import { installSvgTextMeasurer } from "./svgTextMeasurer";
-import SketchTextEditor from "./SketchTextEditor";
-import SketchTextGraphic from "./SketchTextGraphic";
+import { installSvgTextMeasurer } from "@/modules/dashboard/sketch/workspace/canvas/render/svgTextMeasurer";
+import SketchTextEditor from "@/modules/dashboard/sketch/workspace/canvas/render/SketchTextEditor";
+import SketchTextGraphic from "@/modules/dashboard/sketch/workspace/canvas/render/SketchTextGraphic";
 import {
   getPolygonVertices,
   getStarVertices,
@@ -39,22 +39,22 @@ import type {
 
 import SelectionBoundsOverlay, {
   getResizeCursor,
-} from "../overlays/SelectionBoundsOverlay";
+} from "@/modules/dashboard/sketch/workspace/canvas/overlays/SelectionBoundsOverlay";
 import type { ResizePointerModifiers } from "@/modules/dashboard/sketch/application/interactions/resize/cornerResizePointer";
 import type { ResizeHandle } from "@/modules/dashboard/sketch/application/interactions/resize/resizeHandle";
 import { hitTestDocument } from "@/modules/dashboard/sketch/domain/hitTesting/hitTestDocument";
 import type { SelectionTransformMode } from "@/modules/dashboard/sketch/application/interactions/rotation/selectionTransformMode";
-import CanvasFooter from "../../canvasBottom/CanvasFooter";
+import CanvasFooter from "@/modules/dashboard/sketch/workspace/canvasBottom/CanvasFooter";
 import { isShapeDrawToolId } from "@/modules/dashboard/sketch/tools/shapeDrawTools";
 import {
   createGestureOwnership,
   type ActiveCanvasGesture,
   type CanvasGestureKind,
-} from "../controllers/gestureOwnership";
+} from "@/modules/dashboard/sketch/workspace/canvas/controllers/gestureOwnership";
 import {
   beginOwnedGesture,
   routeCanvasPointerDown,
-} from "../controllers/gestureStartRouter";
+} from "@/modules/dashboard/sketch/workspace/canvas/controllers/gestureStartRouter";
 import {
   getOwnerFor,
   isTextEditingEscapeTarget,
@@ -63,8 +63,8 @@ import {
   routeOwnedPointerUp,
   routeOwnedCancel,
   shouldCancelOwnerOnEscape,
-} from "../controllers/gesturePointerRouting";
-import { captureOrRollback } from "../controllers/gestureOwnershipBridge";
+} from "@/modules/dashboard/sketch/workspace/canvas/controllers/gesturePointerRouting";
+import { captureOrRollback } from "@/modules/dashboard/sketch/workspace/canvas/controllers/gestureOwnershipBridge";
 import {
   finishOwnedPan,
   canvasOwnsKeyEvent,
@@ -77,11 +77,12 @@ import {
   shouldFitPageOnKey,
   shouldSelectHandOnKey,
   type PanStartRoute,
-} from "../controllers/quickPan";
-import SketchCanvasToolbar from "../chrome/SketchCanvasToolbar";
-import { getSelectionVisualBounds } from "../selectionVisualBounds";
-import { shouldDeleteCanvasSelection } from "../controllers/deleteShortcut";
-import SketchAlignedShape from "./SketchAlignedShape";
+} from "@/modules/dashboard/sketch/workspace/canvas/controllers/quickPan";
+import SketchCanvasToolbar from "@/modules/dashboard/sketch/workspace/canvas/chrome/SketchCanvasToolbar";
+import { getSelectionVisualBounds } from "@/modules/dashboard/sketch/workspace/canvas/selectionVisualBounds";
+import { shouldDeleteCanvasSelection } from "@/modules/dashboard/sketch/workspace/canvas/controllers/deleteShortcut";
+import SketchAlignedShape from "@/modules/dashboard/sketch/workspace/canvas/render/SketchAlignedShape";
+import { isItemEffectivelyVisible } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 // Stage 40-B: real (browser) text measurement for Artistic text geometry.
 installSvgTextMeasurer();
 
@@ -110,7 +111,7 @@ interface SketchCanvasProps {
   onDocumentPointerDown?: (
     point: Point,
     shiftKey: boolean,
-    deepSelect?: boolean,
+    // deepSelect?: boolean,
   ) => void;
   onResizeStart?: (
     handle: ResizeHandle,
@@ -735,16 +736,16 @@ const SketchCanvas = ({
     }
     // Ctrl+Click: select a group member directly.
     // Do not start Move or Marquee for this press.
-    if (
-      activeToolId === "select" &&
-      event.ctrlKey &&
-      ownership.getActive() === null
-    ) {
-      onDocumentPointerDown?.(point, event.shiftKey, true);
+    // if (
+    //   activeToolId === "select" &&
+    //   event.ctrlKey &&
+    //   ownership.getActive() === null
+    // ) {
+    //   onDocumentPointerDown?.(point, event.shiftKey, true);
 
-      event.preventDefault();
-      return;
-    }
+    //   event.preventDefault();
+    //   return;
+    // }
 
     const result = routeCanvasPointerDown({
       ownership,
@@ -1340,10 +1341,11 @@ const SketchCanvas = ({
           style={{ filter: "drop-shadow(0 2px 4px rgb(0 0 0 / 0.15))" }}
         />
         {document.items.map((item) =>
-          // The edited item is drawn by its editor (working copy).
-          textDraft && item.id === textDraft.id
+          !isItemEffectivelyVisible(document.items, item.id)
             ? null
-            : renderItem(item, viewport.zoom),
+            : textDraft && item.id === textDraft.id
+              ? null
+              : renderItem(item, viewport.zoom),
         )}
         {textDraft && (
           <SketchTextEditor
