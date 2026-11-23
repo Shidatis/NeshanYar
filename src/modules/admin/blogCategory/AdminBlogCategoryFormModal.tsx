@@ -36,7 +36,7 @@ const AdminBlogCategoryFormModal = ({ ref }: { ref: ModalRefType }) => {
   });
 
   useEffect(() => {
-    if (!isSuccess) return;
+    if (!isSuccess || !isOpen) return;
 
     const category = data?.data;
     methods.reset({
@@ -47,7 +47,7 @@ const AdminBlogCategoryFormModal = ({ ref }: { ref: ModalRefType }) => {
     });
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSuccess]);
+  }, [isSuccess, isOpen]);
 
   const { mutate, isPending } = useApiMutation({
     url: isEdit
