@@ -9,10 +9,15 @@ import PwaInstallPrompt from "@/modules/pwa/PwaInstallPrompt";
 import { usePathname } from "next/navigation";
 import { PropsWithChildren, useEffect } from "react";
 import { DashboardMainArea } from "st/components/DashboardChildLayer";
+import { AccountingNavConfig } from "st/constants/Sidebar";
 import AuthGuard from "st/provider/AuthGuard";
 
-export default function DashboardLayoutClient({ children }: PropsWithChildren) {
+export default function DashboardLayoutClient({
+  children,
+  accounting = false,
+}: PropsWithChildren<{ accounting?: boolean }>) {
   const pathname = usePathname();
+  const navItems = accounting ? AccountingNavConfig : undefined;
 
   const isDesignPage =
     pathname === "/dashboard/designStudio" ||
@@ -29,10 +34,10 @@ export default function DashboardLayoutClient({ children }: PropsWithChildren) {
   return (
     <AuthGuard>
       <div className="flex h-dvh overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
-        {!isDesignPage && <DashboardSidebar />}
+        {!isDesignPage && <DashboardSidebar items={navItems} />}
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {!isDesignPage && <DashboardHeader />}
+          {!isDesignPage && <DashboardHeader navItems={navItems} />}
 
           {isDesignPage ? (
             <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
@@ -45,7 +50,7 @@ export default function DashboardLayoutClient({ children }: PropsWithChildren) {
 
               <div id="dashboard-pinned-footer" className="px-16x shrink-0" />
 
-              <DashboardMobileBottomNav />
+              <DashboardMobileBottomNav items={navItems} />
             </>
           )}
         </div>

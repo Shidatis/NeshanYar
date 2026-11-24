@@ -16,6 +16,8 @@ export function isPrivateAppearancePath(pathname: string) {
   return (
     path === "/dashboard" ||
     path.startsWith("/dashboard/") ||
+    path === "/accounting" ||
+    path.startsWith("/accounting/") ||
     path === "/admin" ||
     path.startsWith("/admin/")
   );
@@ -32,7 +34,7 @@ var themes=${JSON.stringify(THEMES)};
 var brands=${JSON.stringify(BRANDS)};
 var colors=${JSON.stringify(THEME_BROWSER_COLORS)};
 var path=location.pathname||"/";
-var priv=path==="/dashboard"||path.indexOf("/dashboard/")===0||path==="/admin"||path.indexOf("/admin/")===0;
+var priv=path==="/dashboard"||path.indexOf("/dashboard/")===0||path==="/accounting"||path.indexOf("/accounting/")===0||path==="/admin"||path.indexOf("/admin/")===0;
 var theme=${JSON.stringify(PUBLIC_THEME)};
 var brand=${JSON.stringify(PUBLIC_BRAND)};
 if(priv){

@@ -19,6 +19,8 @@ import {
   Button as AriaButton,
 } from "react-aria-components";
 import type { Key } from "react-aria-components";
+import type { NavItemConfig } from "st/constants/Sidebar";
+import { AllTab, getTabLink } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import type { SvgIcon } from "st/icons/icon.types";
 import { cn } from "st/utils/utils";
@@ -183,7 +185,7 @@ const BottomSheetMenu = ({
             className="flex w-full flex-col items-stretch outline-none"
             dir="rtl"
           >
-            {items.map((item, index) => (
+            {items.map((item) => (
               <MenuItem
                 key={item.id}
                 id={item.id}
@@ -205,9 +207,19 @@ const BottomSheetMenu = ({
   );
 };
 
-const DashboardMobileBottomNav = () => {
+const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
   const pathname = usePathname();
   const profileRef = useModalRef();
+  const navItems: BottomNavItem[] = items
+    ? items.flatMap(({ key, icon }) => {
+        const href = getTabLink(key);
+        if (!href || !icon) return [];
+        const label = key === "switchToUser" ? "بازگشت" : AllTab[key].label;
+        return [
+          { id: key, label, icon, href, kind: "link", matchPrefixes: [href] },
+        ];
+      })
+    : BOTTOM_NAV_ITEMS;
 
   const workspaceItems = WORKSPACE_MENU_ITEMS.map((item) =>
     item.id === "profile"
@@ -216,7 +228,7 @@ const DashboardMobileBottomNav = () => {
   );
 
   const activeId =
-    BOTTOM_NAV_ITEMS.find((item) =>
+    navItems.find((item) =>
       isPrefixActive(pathname, item.matchPrefixes),
     )?.id ?? null;
 
@@ -230,7 +242,7 @@ const DashboardMobileBottomNav = () => {
       className="border-border-subtle bg-surface-defaultWhite shrink-0 border-t md:hidden"
     >
       <ul className="px-16x py-12x flex items-center justify-between">
-        {BOTTOM_NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const state = getState(item);
           const circle = (
             <NavCircle icon={item.icon} label={item.label} state={state} />

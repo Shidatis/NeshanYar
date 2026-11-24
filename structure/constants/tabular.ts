@@ -20,6 +20,14 @@ export const AllTab = {
     label: "داشبورد",
     link: "/dashboard",
   },
+  accountingDashboard: {
+    label: "حسابداری",
+    link: "/accounting",
+  },
+  accountingHome: {
+    label: "داشبورد",
+    link: "/accounting",
+  },
   settings: {
     label: "تنظیمات",
     link: "/dashboard/settings",

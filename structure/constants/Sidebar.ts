@@ -3,11 +3,11 @@ import {
   IconDocuments,
   IconHome,
   IconPen,
-  // IconInfoCircle,
-  // IconSettings,
+  IconInfoCircle,
   IconTarget,
   IconUsersGroupRounded,
   IconUsersGroupTwoRounded,
+  IconWalletMoney,
 } from "icons";
 import type { ComponentType } from "react";
 import type { TabKey } from "st/constants/tabular";
@@ -59,16 +59,24 @@ export const UserNavConfig: NavItemConfig[] = [
     icon: IconCallChatRounded,
     children: ["smsPanel", "tickets"],
   },
-  // {
-  //   key: "settings",
-  //   icon: IconSettings,
-  // },
-  // {
-  //   key: "help",
-  //   icon: IconInfoCircle,
-  // },
   {
     key: "design",
     icon: IconPen,
+  },
+];
+
+export const UserSupportNavConfig: NavItemConfig[] = [
+  { key: "help", icon: IconInfoCircle },
+  { key: "accountingDashboard", icon: IconWalletMoney },
+];
+
+export const AccountingNavConfig: NavItemConfig[] = [
+  {
+    key: "accountingHome",
+    icon: IconHome,
+  },
+  {
+    key: "switchToUser",
+    icon: IconHome,
   },
 ];
