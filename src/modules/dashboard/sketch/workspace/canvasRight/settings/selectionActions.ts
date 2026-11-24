@@ -77,3 +77,32 @@ export function duplicateSelectedItems(
 
   return true;
 }
+export function canResetSelectedAppearance(session: SketchSession): boolean {
+  if (session.textEdit.getSnapshot()) return false;
+
+  const document = session.documentStore.getState().getDocument();
+  const selectedIds = session.editorStore.getState().selectedIds;
+
+  return registry.canExecute("reset-appearance", {
+    document,
+    selectedIds,
+  });
+}
+
+export function resetSelectedAppearance(session: SketchSession): boolean {
+  if (session.textEdit.getSnapshot()) return false;
+
+  const document = session.documentStore.getState().getDocument();
+  const selectedIds = session.editorStore.getState().selectedIds;
+
+  const change = registry.buildChange("reset-appearance", {
+    document,
+    selectedIds,
+  });
+
+  if (!change) return false;
+
+  session.documentStore.getState().applyChange(change);
+
+  return true;
+}

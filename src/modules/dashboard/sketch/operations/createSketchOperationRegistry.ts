@@ -22,6 +22,7 @@ import { setTextPropertyOperation } from "@/modules/dashboard/sketch/operations/
 // import { ungroupSelectionOperation } from "@/modules/dashboard/sketch/operations/ungroup-selection/definition";
 // import { ungroupAllSelectionOperation } from "@/modules/dashboard/sketch/operations/ungroup-all-selection/definition";
 import { mirrorSelectionOperation } from "@/modules/dashboard/sketch/operations/mirror-selection/definition";
+import { resetAppearanceOperation } from "@/modules/dashboard/sketch/operations/reset-appearance/definition";
 
 export function createSketchOperationRegistry(): OperationRegistry {
   return createOperationRegistry([
@@ -39,6 +40,7 @@ export function createSketchOperationRegistry(): OperationRegistry {
     reorderItemsOperation,
     setItemNameOperation,
     setItemAppearanceOperation,
+    resetAppearanceOperation,
     setTextPropertyOperation,
   ]);
 }

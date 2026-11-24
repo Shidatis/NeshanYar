@@ -8,6 +8,10 @@ import DesignTab from "./tabs/DesignTab";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import { getSettingsItem } from "./settingsModel";
 import type { SketchDocument } from "@/modules/dashboard/sketch/domain/documents";
+import {
+  canResetSelectedAppearance,
+  resetSelectedAppearance,
+} from "./selectionActions";
 
 type Props = {
   session: SketchSession;
@@ -49,6 +53,8 @@ const SketchSettings = ({ session, previewDocument = null }: Props) => {
     : getSettingsItem(previewDocument ?? document, selectedIds);
 
   const displayUnit = document.displayUnit;
+  const canReset =
+    !textEdit && !previewDocument && canResetSelectedAppearance(session);
 
   return (
     <SketchCollapsiblePanel
@@ -60,8 +66,13 @@ const SketchSettings = ({ session, previewDocument = null }: Props) => {
           iconOnly
           icon={<IconRefresh width={20} height={20} />}
           size="sm"
-          aria-label="بازنشانی (فعلاً در دسترس نیست)"
-          isDisabled
+          aria-label="بازنشانی ظاهر"
+          isDisabled={!canReset}
+          onClick={() => {
+            if (canReset) {
+              resetSelectedAppearance(session);
+            }
+          }}
         />
       }
     >

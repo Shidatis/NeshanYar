@@ -48,7 +48,7 @@ interface IComboBoxProps extends DefaultFieldProps {
   parseCustomValue?: (input: string) => ComboOption | null;
   colorOnly?: boolean;
   labelClassName?: string;
-  Left?: React.ReactNode;
+  // Left?: React.ReactNode;
 }
 
 export default function Combobox({
@@ -76,7 +76,7 @@ export default function Combobox({
   onSearch,
   needFetchMore,
   portal,
-  Left,
+  // Left,
   emptyAction,
   onPreview,
   allowCustomValue = false,
@@ -256,6 +256,7 @@ export default function Combobox({
           onChange(item);
           ComboState.close();
         }}
+        colorOnly={colorOnly}
         search={search}
         setSearch={handleChangeSearch}
         isLoading={isLoading}
