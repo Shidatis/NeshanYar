@@ -2,7 +2,6 @@
 
 import { StepTransition } from "@/modules/auth/StepTransition";
 import {
-  useChangeSalesOpOwner,
   useRecordSalesOpActionResult,
   type RecordActionResultBody,
 } from "@/modules/dashboard/opportunity/useSalesOpportunities";
@@ -10,7 +9,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 import { ResponsiveModal } from "st/components/Modal";
-import { SendApi } from "st/constants/api";
 import { AllTab } from "st/constants/tabular";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useToast } from "st/hooks/useToast";
@@ -62,12 +60,12 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   const [task, setTask] = useState<FollowUpPayload | null>(null);
   const [customerPhone, setCustomerPhone] = useState<string>();
   const [nextPhone, setNextPhone] = useState<string>();
-  const [owner, setOwner] = useState<ComboOption>();
+  const [proformaOwner, setProformaOwner] = useState<ComboOption>();
+  const [proformaDueAt, setProformaDueAt] = useState<string>();
   const [history, setHistory] = useState<FollowUpScreen[]>(["detail"]);
   const [proformaId, setProformaId] = useState<string>();
   const [sendChannel, setSendChannel] = useState<ProformaSendChannel>("sms");
   const shareProforma = useShareProforma();
-  const { mutateAsync: changeOwner } = useChangeSalesOpOwner();
   const { showToast } = useToast();
 
   const {
@@ -80,7 +78,8 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
       setTask(data ?? null);
       setCustomerPhone(data?.customerPhone);
       setNextPhone(undefined);
-      setOwner(data?.owner);
+      setProformaOwner(undefined);
+      setProformaDueAt(undefined);
       setHistory(data?.resumeHistory?.length ? data.resumeHistory : ["detail"]);
       setProformaId(data?.resumeProformaId);
       setSendChannel("sms");
@@ -94,7 +93,6 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
     setTask(state.payload);
     setCustomerPhone(state.payload.customerPhone);
     setNextPhone(undefined);
-    setOwner(state.payload.owner);
     setHistory(state.history.length ? state.history : ["detail"]);
     setProformaId(state.proformaId);
     setSendChannel("sms");
@@ -136,8 +134,12 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
     task?.actionId,
     { onSuccess: handleRecorded },
   );
-  const recordResult = (body: RecordActionResultBody) =>
-    recordAction.mutate(body);
+  const recordResult = (body: RecordActionResultBody, owner?: ComboOption) =>
+    recordAction.mutate(
+      owner && String(owner.id) !== String(task?.owner?.id)
+        ? { ...body, responsibleUserId: String(owner.id) }
+        : body,
+    );
   const isRecording = recordAction.isPending;
 
   const proforma = proformas.find((p) => p.id === proformaId);
@@ -146,6 +148,8 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   const sendPhone = customerPhone ?? proforma?.customerPhone;
 
   const openProforma = (id: string, next: FollowUpScreen) => {
+    setProformaOwner(undefined);
+    setProformaDueAt(undefined);
     setProformaId(id);
     go(next);
   };
@@ -173,12 +177,16 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
       customerName: proforma.customerName,
     });
     if (!isShared) return;
-    recordResult({
-      result: "customer_answered",
-      nextStep: "send_final_proforma",
-      proformaId: proforma.id,
-      ...(nextPhone ? { phone: nextPhone } : {}),
-    });
+    recordResult(
+      {
+        result: "customer_answered",
+        nextStep: "send_final_proforma",
+        proformaId: proforma.id,
+        ...(proformaDueAt ? { dueAt: proformaDueAt } : {}),
+        ...(nextPhone ? { phone: nextPhone } : {}),
+      },
+      proformaOwner,
+    );
   };
 
   if (!task) return null;
@@ -191,16 +199,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
             dueAt={task.dueAt}
             phone={customerPhone}
             proforma={finalProforma}
-            owner={owner}
-            onSaveOwner={(nextOwner) => {
-              changeOwner({
-                body: { ownerUserId: String(nextOwner.id) },
-                url: SendApi.changeOwnerSalesOp(task.opportunityId),
-              }).then(
-                () => setOwner(nextOwner),
-                () => {},
-              );
-            }}
+            owner={task.owner}
             onSubmit={() => go("result")}
           />
         );
@@ -242,7 +241,10 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
           <FollowUpDateStep
             hintTitle="هنوز پاسخی دریافت نشد"
             hintDescription="زمان پیگیری بعدی را برای یادآوری مشخص کنید."
-            onSubmit={(dueAt) => recordResult({ result: "no_response", dueAt })}
+            owner={task.owner}
+            onSubmit={(dueAt, owner) =>
+              recordResult({ result: "no_response", dueAt }, owner)
+            }
             isSubmitting={isRecording}
             onBack={back}
           />
@@ -252,12 +254,16 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
           <FollowUpDateStep
             hintTitle="منتظر پاسخ مشتری"
             hintDescription="یک تاریخ برای پیگیری بعدی با مشتری مشخص کنید"
-            onSubmit={(dueAt) =>
-              recordResult({
-                result: "customer_answered",
-                nextStep: "wait_for_customer",
-                dueAt,
-              })
+            owner={task.owner}
+            onSubmit={(dueAt, owner) =>
+              recordResult(
+                {
+                  result: "customer_answered",
+                  nextStep: "wait_for_customer",
+                  dueAt,
+                },
+                owner,
+              )
             }
             isSubmitting={isRecording}
             onBack={back}
@@ -304,6 +310,10 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
           <SendProformaStep
             stage={task.stage}
             phone={sendPhone}
+            owner={proformaOwner ?? task.owner}
+            onChangeOwner={(owner) => setProformaOwner(owner ?? undefined)}
+            dueAt={proformaDueAt}
+            onChangeDueAt={setProformaDueAt}
             onChangePhone={() => go("changePhone")}
             onShare={() => void sendProforma("social")}
             onSend={() => void sendProforma("sms")}
