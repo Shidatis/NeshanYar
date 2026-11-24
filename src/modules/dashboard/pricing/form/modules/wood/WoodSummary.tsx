@@ -1,10 +1,9 @@
-
 "use client";
 
 import { useFormContext, useWatch } from "react-hook-form";
 
-import type { PricingFormValues } from "../../PricingForm.types";
-import { SummaryRow } from "../../components/SummaryRow";
+import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
+import { SummaryRow } from "@/modules/dashboard/pricing/form/components/SummaryRow";
 
 const WoodSummary = () => {
   const { control } = useFormContext<PricingFormValues>();
@@ -18,21 +17,18 @@ const WoodSummary = () => {
     control,
     name: "boardType",
   });
-  
-  const canUseWood = [
-    "VacuumIronRing",
-    "VacuumSteelRing",
-  ].includes(boardType?.id ?? "");
-  
+
+  const canUseWood = ["VacuumIronRing", "VacuumSteelRing"].includes(
+    boardType?.id ?? "",
+  );
+
   if (!canUseWood || !wood?.thickness) return null;
 
   return (
-    <div className="flex flex-col gap-16x border-t border-border-subtle pt-16x">
-      <h6 className="heading-b6 text-font-default">
-        مشخصات چوب
-      </h6>
+    <div className="gap-16x border-border-subtle pt-16x flex flex-col border-t">
+      <h6 className="heading-b6 text-font-default">مشخصات چوب</h6>
 
-      <div className="flex flex-col gap-12x">
+      <div className="gap-12x flex flex-col">
         {/* <SummaryRow
           label="برند چوب"
           value={wood.brandName}
@@ -40,11 +36,7 @@ const WoodSummary = () => {
 
         <SummaryRow
           label="ضخامت چوب"
-          value={
-            wood.thickness
-              ? `${wood.thickness} میلی‌متر`
-              : null
-          }
+          value={wood.thickness ? `${wood.thickness} میلی‌متر` : null}
         />
       </div>
     </div>

@@ -8,13 +8,13 @@ import FormAccordion from "st/components/Accordion/FormAccordion";
 
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
 import type { PricingConfigData } from "@/modules/dashboard/pricing/form/PricingForm.types";
-import PvcModule from "../modules/pvc/PvcModule";
-import PvcBackLightFields from "../modules/pvc/PvcBackLightFields";
-import SmdModule from "../modules/smd/SmdModules";
-import CrystalModule from "../modules/crystal/CrystalModule";
-import PaintModule from "../modules/paint/PaintModule";
-import MetalBaseModule from "../modules/metalBase/MetalBaseModule";
-import PowerModule from "../modules/power/PowerModule";
+import PvcModule from "@/modules/dashboard/pricing/form/modules/pvc/PvcModule";
+import PvcBackLightFields from "@/modules/dashboard/pricing/form/modules/pvc/PvcBackLightFields";
+import SmdModule from "@/modules/dashboard/pricing/form/modules/smd/SmdModules";
+import CrystalModule from "@/modules/dashboard/pricing/form/modules/crystal/CrystalModule";
+import PaintModule from "@/modules/dashboard/pricing/form/modules/paint/PaintModule";
+import MetalBaseModule from "@/modules/dashboard/pricing/form/modules/metalBase/MetalBaseModule";
+import PowerModule from "@/modules/dashboard/pricing/form/modules/power/PowerModule";
 import Checkbox from "st/components/Form/Checkbox";
 import RField from "st/components/Form/RField";
 

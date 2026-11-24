@@ -1,8 +1,9 @@
 "use client";
 import { memo } from "react";
+import type { SketchSession } from "./application/editor/SketchSession";
+import SketchSelectionProperties from "./SketchSelectionProperties";
 
 import {
-  IconDownload,
   IconEllipse,
   IconEllipsePill,
   IconPolygon,
@@ -27,10 +28,9 @@ export type SketchToolbarToolId =
   | "star";
 
 interface SketchToolbarProps {
+  session: SketchSession;
   canUndo: boolean;
   canRedo: boolean;
-  canClearPage?: boolean;
-  onClearPage?: () => void;
   handleUndo: () => void;
   handleRedo: () => void;
   activeToolId?: string;
@@ -38,10 +38,9 @@ interface SketchToolbarProps {
 }
 
 const SketchToolbar = ({
+  session,
   canUndo,
   canRedo,
-  canClearPage,
-  onClearPage,
   handleUndo,
   handleRedo,
   activeToolId = "select",
@@ -51,7 +50,7 @@ const SketchToolbar = ({
     activeToolId === id ? ("primary" as const) : ("ghost" as const);
 
   return (
-    <div className="py-8x px-16x gap-16x bg-surface-defaultWhite border-border-subtle flex items-center border">
+    <div className="p-16x gap-16x bg-surface-defaultWhite border-border-subtle flex items-center border">
       <div className="gap-8x flex w-full flex-row items-center">
         <Button
           color={toolColor("text")}
@@ -131,6 +130,8 @@ const SketchToolbar = ({
         </Button>
       </div>
 
+      <SketchSelectionProperties session={session} />
+
       <div className="gap-16x flex shrink-0 flex-row flex-wrap items-center ">
         <div className="gap-8x flex flex-row items-center">
           <Button
@@ -153,19 +154,6 @@ const SketchToolbar = ({
             بازگردانی
           </Button>
         </div>
-        <Button size="lg" variant="outlined" color="error" className="shrink-0"
-          isDisabled={!canClearPage} onPress={onClearPage}>
-          پاکسازی صفحه
-        </Button>
-        <Button
-          size="lg"
-          iconRight={
-            <IconDownload width={24} height={24} className="shrink-0" />
-          }
-          className="shrink-0"
-        >
-          خروجی نهایی
-        </Button>
       </div>
     </div>
   );

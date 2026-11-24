@@ -16,6 +16,7 @@ import type { Point } from "@/modules/dashboard/sketch/domain/documents";
 import {
   clientPointToDocument,
   getDocumentUnitsPerCssPixel,
+  resolvePasteTarget,
 } from "@/modules/dashboard/sketch/workspace/canvas/pointerCoordinates";
 import {
   getTextMetricsVersion,
@@ -83,6 +84,7 @@ import { getSelectionVisualBounds } from "@/modules/dashboard/sketch/workspace/c
 import { shouldDeleteCanvasSelection } from "@/modules/dashboard/sketch/workspace/canvas/controllers/deleteShortcut";
 import SketchAlignedShape from "@/modules/dashboard/sketch/workspace/canvas/render/SketchAlignedShape";
 import { isItemEffectivelyVisible } from "@/modules/dashboard/sketch/domain/groups/groupTree";
+import { resolveClipboardShortcut } from "@/modules/dashboard/sketch/workspace/canvas/controllers/clipboardShortcuts";
 // Stage 40-B: real (browser) text measurement for Artistic text geometry.
 installSvgTextMeasurer();
 
@@ -93,6 +95,9 @@ export interface SketchCanvasHandle {
 interface SketchCanvasProps {
   ref?: Ref<SketchCanvasHandle>;
   onDeleteSelection?: () => boolean;
+  onCopySelection?: () => boolean;
+  onPasteSelection?: (target: Point) => boolean;
+  onDuplicateSelection?: () => boolean;
   viewport?: Readonly<ViewportState>;
   onZoomAt?: (zoom: number, anchor: Point) => void;
   onScaleAt?: (factor: number, anchor: Point) => void;
@@ -331,6 +336,9 @@ function renderItem(item: SketchItem, zoom: number) {
 const SketchCanvas = ({
   ref,
   onDeleteSelection,
+  onCopySelection,
+  onPasteSelection,
+  onDuplicateSelection,
   document,
   viewport = INITIAL_VIEWPORT,
   onZoomAt,
@@ -816,12 +824,19 @@ const SketchCanvas = ({
     activeToolId,
     onActiveToolChange,
     onDeleteSelection,
+    onCopySelection,
+    onPasteSelection,
+    onDuplicateSelection,
   });
+
   useEffect(() => {
     latestKeyToolRef.current = {
       activeToolId,
       onActiveToolChange,
       onDeleteSelection,
+      onCopySelection,
+      onPasteSelection,
+      onDuplicateSelection,
     };
   });
   // E-41-E-1: Fit to Page never runs during an owned gesture (move, resize,
@@ -858,6 +873,20 @@ const SketchCanvas = ({
         svg?.closest("[data-sketch-root]") ?? svg?.parentElement ?? null;
       return root !== null && target instanceof Node && root.contains(target);
     };
+    let pointerClient: Point | null = null;
+    const trackPointer = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      pointerClient = { x: event.clientX, y: event.clientY };
+    };
+    const clearPointer = () => { pointerClient = null; };
+    const handlePointerOut = (event: PointerEvent) => {
+      if (event.relatedTarget === null) clearPointer();
+    };
+    const pasteAtPointer = () => {
+      const svg = svgRef.current;
+      const target = svg ? resolvePasteTarget(svg, pointerClient) : null;
+      return target ? latestKeyToolRef.current.onPasteSelection?.(target) : false;
+    };
     const clearSpace = () => {
       if (!spaceHeldRef.current) return;
       spaceHeldRef.current = false;
@@ -868,6 +897,7 @@ const SketchCanvas = ({
     // (non-typing) control, as a native click would, even when the pan /
     // draw / resize start prevented the default focus change.
     const handlePointerDownOwnership = (event: PointerEvent) => {
+      trackPointer(event);
       const inCanvas = isInCanvas(event.target);
       canvasKeyOwnerRef.current = inCanvas;
       sketchKeyOwnerRef.current =
@@ -886,6 +916,39 @@ const SketchCanvas = ({
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       const active = window.document.activeElement;
+
+      const sketchOwnsClipboardKeys =
+        isInSketch(event.target) &&
+        isInSketch(active) &&
+        (sketchKeyOwnerRef.current ||
+          !isDocumentLevel(event.target) ||
+          !isDocumentLevel(active));
+
+      const shortcut = resolveClipboardShortcut(
+        event,
+        active,
+        sketchOwnsClipboardKeys,
+        ownership.getActive() !== null,
+      );
+
+      if (shortcut !== null) {
+        const callbacks = latestKeyToolRef.current;
+
+        const handled =
+          shortcut === "copy"
+            ? callbacks.onCopySelection?.()
+            : shortcut === "paste"
+              ? pasteAtPointer()
+              : callbacks.onDuplicateSelection?.();
+
+        if (handled) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+
+        return;
+      }
+
       if (event.key === "Delete") {
         const sketchOwnsKeys =
           isInSketch(event.target) &&
@@ -989,6 +1052,9 @@ const SketchCanvas = ({
       event.preventDefault();
       event.stopPropagation();
     };
+    window.addEventListener("pointermove", trackPointer, true);
+    window.addEventListener("pointerout", handlePointerOut, true);
+    window.addEventListener("blur", clearPointer);
     window.addEventListener("pointerdown", handlePointerDownOwnership, true);
     window.addEventListener("keydown", handleKeyDown, true);
     window.addEventListener("keyup", handleKeyUp, true);
@@ -999,6 +1065,9 @@ const SketchCanvas = ({
         handlePointerDownOwnership,
         true,
       );
+      window.removeEventListener("pointermove", trackPointer, true);
+      window.removeEventListener("pointerout", handlePointerOut, true);
+      window.removeEventListener("blur", clearPointer);
       window.removeEventListener("keydown", handleKeyDown, true);
       window.removeEventListener("keyup", handleKeyUp, true);
       window.removeEventListener("blur", clearSpace);

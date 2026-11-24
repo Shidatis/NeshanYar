@@ -95,6 +95,11 @@ import {
   getRenderableSelectionIds,
   // getOutermostGroupId,
 } from "@/modules/dashboard/sketch/domain/groups/groupTree";
+import {
+  copySketchSelection,
+  pasteSketchClipboard,
+  duplicateSketchSelection,
+} from "@/modules/dashboard/sketch/application/clipboard/clipboardActions";
 
 const PANEL_TITLE: Record<WorkspacePanel, string> = {
   settings: "تنظیمات",
@@ -1365,6 +1370,29 @@ const SketchWorkspace = ({
               setTransformMode("resize");
             })
           }
+          onCopySelection={() => copySketchSelection(session)}
+
+          onPasteSelection={(target) => {
+            const result = pasteSketchClipboard(session, target);
+
+            if (result) {
+              setPreviewDocument(null);
+              setTransformMode("resize");
+            }
+
+            return result;
+          }}
+
+          onDuplicateSelection={() => {
+            const result = duplicateSketchSelection(session);
+
+            if (result) {
+              setPreviewDocument(null);
+              setTransformMode("resize");
+            }
+
+            return result;
+          }}
           viewport={viewport}
           onZoomAt={session.viewportStore.zoomAt}
           onScaleAt={session.viewportStore.scaleAt}

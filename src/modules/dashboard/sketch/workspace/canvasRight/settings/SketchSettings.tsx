@@ -1,5 +1,6 @@
 "use client";
 import { memo } from "react";
+import SketchCollapsiblePanel from "@/modules/dashboard/sketch/workspace/SketchCollapsiblePanel";
 import { useSyncExternalStore } from "react";
 import Button from "st/components/Button";
 import { IconRefresh } from "icons";
@@ -50,13 +51,10 @@ const SketchSettings = ({ session, previewDocument = null }: Props) => {
   const displayUnit = document.displayUnit;
 
   return (
-    <aside
-      dir="rtl"
-      className="bg-surface-defaultWhite border-border-subtle flex h-full min-h-0 w-[328px] shrink-0 flex-col overflow-hidden border-l"
-    >
-      <div className="gap-16x bg-surface-inverse p-16x flex items-center justify-between border-b">
-        <h6 className="heading-b6 text-font-inverse">تنظیمات</h6>
-        {/* Reset has no defined baseline in the new model yet: disabled. */}
+    <SketchCollapsiblePanel
+      title="تنظیمات"
+      width={328}
+      headerExtra={
         <Button
           color="ghost"
           iconOnly
@@ -65,8 +63,9 @@ const SketchSettings = ({ session, previewDocument = null }: Props) => {
           aria-label="بازنشانی (فعلاً در دسترس نیست)"
           isDisabled
         />
-      </div>
-      <div className="scrollbar-none overflow-y-auto">
+      }
+    >
+      <div className="min-h-0 flex-1 scrollbar-none overflow-y-auto">
         <DesignTab
           session={session}
           selectedItem={selectedItem}
@@ -74,7 +73,7 @@ const SketchSettings = ({ session, previewDocument = null }: Props) => {
           displayUnit={displayUnit}
         />
       </div>
-    </aside>
+    </SketchCollapsiblePanel>
   );
 };
 

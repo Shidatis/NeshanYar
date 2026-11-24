@@ -21,6 +21,7 @@ import { setTextPropertyOperation } from "@/modules/dashboard/sketch/operations/
 // import { groupSelectionOperation } from "@/modules/dashboard/sketch/operations/group-selection/definition";
 // import { ungroupSelectionOperation } from "@/modules/dashboard/sketch/operations/ungroup-selection/definition";
 // import { ungroupAllSelectionOperation } from "@/modules/dashboard/sketch/operations/ungroup-all-selection/definition";
+import { mirrorSelectionOperation } from "@/modules/dashboard/sketch/operations/mirror-selection/definition";
 
 export function createSketchOperationRegistry(): OperationRegistry {
   return createOperationRegistry([
@@ -29,6 +30,7 @@ export function createSketchOperationRegistry(): OperationRegistry {
     moveSelectionOperation,
     rotateSelectionOperation,
     duplicateSelectionOperation,
+    mirrorSelectionOperation,
     // groupSelectionOperation,
     // ungroupSelectionOperation,
     // ungroupAllSelectionOperation,

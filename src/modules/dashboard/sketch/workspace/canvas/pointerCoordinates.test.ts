@@ -131,3 +131,21 @@ describe("clientPointToDocument", () => {
     ).toBeNull();
   });
 });
+
+import { resolvePasteTarget } from "./pointerCoordinates";
+
+describe("resolvePasteTarget", () => {
+  const svg = {
+    getBoundingClientRect: () => ({ left: 100, top: 50, right: 500, bottom: 250, width: 400, height: 200 }),
+    getScreenCTM: () => ({ a: 2, b: 0, c: 0, d: 2, e: 120, f: 70 }),
+    ownerDocument: { elementFromPoint: () => ({}) },
+    contains: () => true,
+  } as unknown as SVGSVGElement;
+  it("converts pointer using current zoom and pan", () => {
+    expect(resolvePasteTarget(svg, { x: 220, y: 110 })).toEqual({ x: 50, y: 20 });
+  });
+  it("uses viewport center for outside or missing pointer", () => {
+    expect(resolvePasteTarget(svg, { x: 700, y: 0 })).toEqual({ x: 90, y: 40 });
+    expect(resolvePasteTarget(svg, null)).toEqual({ x: 90, y: 40 });
+  });
+});

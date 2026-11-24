@@ -1,4 +1,3 @@
-import SketchHeader from "@/modules/dashboard/sketch/SketchHeader";
 import "@/modules/dashboard/sketch/styles/SketchFonts.css";
 
 const layout = ({ children }: { children: React.ReactNode }) => {
@@ -9,9 +8,6 @@ const layout = ({ children }: { children: React.ReactNode }) => {
       {/* DesignNext families are loaded via SketchFonts.css. */}
       {/* eslint-disable-next-line @next/next/no-css-tags -- mirrors the design route Vazir link */}
       <link rel="stylesheet" href="/lib/vazir-font/dist/font-face.css" />
-      <div className="shrink-0">
-        <SketchHeader />
-      </div>
       <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
     </div>
   );

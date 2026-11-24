@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
@@ -11,9 +10,9 @@ import { validators } from "st/constants/validators";
 
 import type { PricingConfigData } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
-import MaterialModule from "../modules/material/MaterialModule";
-import { getMaterialCategoryRule } from "../modules/material/MaterialRules";
-import EdgeModule from "../modules/edge/EdgeModule";
+import MaterialModule from "@/modules/dashboard/pricing/form/modules/material/MaterialModule";
+import { getMaterialCategoryRule } from "@/modules/dashboard/pricing/form/modules/material/MaterialRules";
+import EdgeModule from "@/modules/dashboard/pricing/form/modules/edge/EdgeModule";
 
 type Props = {
   currentConfig: PricingConfigData | null;
@@ -41,7 +40,7 @@ const BuildDetails = ({ currentConfig }: Props) => {
   return (
     <div ref={wrapperRef} className="flex flex-col">
       {!category || !currentConfig ? (
-        <div className="rounded-12r border border-border-subtle bg-surface-default flex min-h-40 flex-1 items-center justify-center">
+        <div className="rounded-12r border-border-subtle bg-surface-default flex min-h-40 flex-1 items-center justify-center border">
           <Spinner size={32} />
         </div>
       ) : (
@@ -65,8 +64,6 @@ const BuildDetailsContent = ({
 
   const materialRule = getMaterialCategoryRule(category);
 
-
-
   return (
     <FormAccordion
       title="جزئیات ساخت"
@@ -74,16 +71,13 @@ const BuildDetailsContent = ({
       icon={<IconWidget3 width={20} height={20} />}
       defaultOpen
     >
-      <div className="flex flex-col gap-24x">
-
+      <div className="gap-24x flex flex-col">
         {currentConfig.edge && (
           <EdgeModule
             category={category}
             // brandNames={currentConfig.edge.brandNames ?? []}
             punches={currentConfig.edgePunches ?? []}
-            requiresSecondColor={
-              currentConfig.edgeRequiresSecondColor
-            }
+            requiresSecondColor={currentConfig.edgeRequiresSecondColor}
           />
         )}
         {/* مدل اجرای لبه روی حروف */}
@@ -95,9 +89,7 @@ const BuildDetailsContent = ({
             id: item.value,
             label: item.label,
           }))}
-          isDisabled={Boolean(
-            materialRule?.fixedLayerMode
-          )}
+          isDisabled={Boolean(materialRule?.fixedLayerMode)}
           validate={validators.required}
           portal
           size="sm"
@@ -112,7 +104,6 @@ const BuildDetailsContent = ({
             layer2: currentConfig.layer2?.punches ?? [],
           }}
         />
-
       </div>
     </FormAccordion>
   );

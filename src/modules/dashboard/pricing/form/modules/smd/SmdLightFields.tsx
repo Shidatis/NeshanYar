@@ -7,10 +7,9 @@ import RField from "st/components/Form/RField";
 import Checkbox from "st/components/Form/Checkbox";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 
-import type { PricingFormValues } from "../../PricingForm.types";
-
 import { useSmdOptions } from "./useSmdOptions";
 import { validators } from "st/constants/validators";
+import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
 type Props = {
   side: "front" | "back";

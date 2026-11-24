@@ -12,7 +12,7 @@ import type {
   OperationContext,
   OperationDefinition,
 } from "@/modules/dashboard/sketch/registry/OperationRegistry.types";
-
+import { cloneItems } from "@/modules/dashboard/sketch/domain/documents/cloneItems";
 interface DuplicatePayload {
   /** One new ID for each copied item, in document order. */
   ids: string[];
@@ -75,32 +75,13 @@ function buildDuplicateChange(
     return null;
   }
 
-  const idMap = new Map(
-    originals.map((item, index) => [item.id, payload.ids[index]] as const),
+  const copies = cloneItems(
+    originals,
+    payload.ids,
+    payload.dx,
+    payload.dy,
+    true,
   );
-
-  const copies = originals.map((item) => {
-    const copy: SketchItem = structuredClone(item);
-
-    copy.id = idMap.get(item.id)!;
-    copy.name = item.name ? `${item.name} Copy` : undefined;
-
-    // Preserve existing hierarchy outside the copied subtree.
-    // Remap only references to copied parents.
-    copy.parentId =
-      (item.parentId != null ? idMap.get(item.parentId) : undefined) ??
-      item.parentId ??
-      null;
-
-    // E-44: group containers do not transform children.
-    // Translate the actual renderable items only.
-    if (copy.type !== "group") {
-      copy.transform.e += payload.dx;
-      copy.transform.f += payload.dy;
-    }
-
-    return copy;
-  });
 
   const sourceIds = new Set(originals.map((item) => item.id));
 

@@ -9,7 +9,7 @@ import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 
 import { validators } from "st/constants/validators";
 
-import type { PricingFormValues } from "../../PricingForm.types";
+import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
 import { useMetalBaseOptions } from "./useMetalBaseOptions";
 
 const METAL_BASE_CATEGORIES = [
@@ -284,7 +284,14 @@ const MetalBaseModule = () => {
     }
 
     clearErrors([enabledPath, sizePath]);
-  }, [isDoubleEdgeRingEnabled, isRingCategory, options, getValues, setValue, clearErrors]);
+  }, [
+    isDoubleEdgeRingEnabled,
+    isRingCategory,
+    options,
+    getValues,
+    setValue,
+    clearErrors,
+  ]);
   // -----------------------------------------
   // مقداردهی پیش‌فرض نوع و ارتفاع پایه
   // -----------------------------------------

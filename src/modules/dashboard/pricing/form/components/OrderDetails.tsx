@@ -10,13 +10,13 @@ import type { PricingFormValues } from "@/modules/dashboard/pricing/form/Pricing
 import MaterialSummary from "@/modules/dashboard/pricing/form/modules/material/MaterialSummary";
 import EdgeSummary from "@/modules/dashboard/pricing/form/modules/edge/EdgeSummary";
 import type { PricingConfigData } from "@/modules/dashboard/pricing/form/PricingForm.types";
-import PvcSummary from "../modules/pvc/PvcSummary";
-import SmdSummary from "../modules/smd/SmdSummary";
-import CrystalSummary from "../modules/crystal/CrystalSummary";
-import MetalBaseSummary from "../modules/metalBase/MetalBaseSummary";
-import PaintSummary from "../modules/paint/PaintSummary";
+import PvcSummary from "@/modules/dashboard/pricing/form/modules/pvc/PvcSummary";
+import SmdSummary from "@/modules/dashboard/pricing/form/modules/smd/SmdSummary";
+import CrystalSummary from "@/modules/dashboard/pricing/form/modules/crystal/CrystalSummary";
+import MetalBaseSummary from "@/modules/dashboard/pricing/form/modules/metalBase/MetalBaseSummary";
+import PaintSummary from "@/modules/dashboard/pricing/form/modules/paint/PaintSummary";
 import { cn } from "st/utils/utils";
-import PowerSummary from "../modules/power/PowerSummary";
+import PowerSummary from "@/modules/dashboard/pricing/form/modules/power/PowerSummary";
 import { SummaryRow } from "./SummaryRow";
 
 type Props = {

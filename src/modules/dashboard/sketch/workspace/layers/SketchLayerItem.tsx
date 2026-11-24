@@ -4,7 +4,7 @@ import { GridListItem } from "react-aria-components";
 
 import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 import { cn } from "st/utils/utils";
-import { getSketchElementMeta } from "../../utils/SketchElementMeta";
+import { getSketchElementMeta } from "@/modules/dashboard/sketch/utils/SketchElementMeta";
 import Button from "st/components/Button";
 import { IconEye, IconEyeClosed } from "icons";
 import { getLayerName } from "./layersModel";

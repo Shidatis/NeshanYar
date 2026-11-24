@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useFormContext, useWatch } from "react-hook-form";
@@ -11,28 +10,23 @@ import type {
 
 import { getMaterialCategoryRule } from "@/modules/dashboard/pricing/form/modules/material/MaterialRules";
 import { SummaryRow } from "@/modules/dashboard/pricing/form/components/SummaryRow";
-import WoodSummary from "../wood/WoodSummary";
+import WoodSummary from "@/modules/dashboard/pricing/form/modules/wood/WoodSummary";
 
 type Props = {
   config: PricingConfigData | null;
 };
 
-type LayerValues =
-  PricingFormValues["modules"]["material"]["layer1"];
+type LayerValues = PricingFormValues["modules"]["material"]["layer1"];
 
 const getPunchLabel = (
   punchId: string | null,
-  punches: PunchOption[]
+  punches: PunchOption[],
 ): string | null => {
   if (!punchId) return null;
 
-  const punch = punches.find(
-    (item) => String(item.id) === String(punchId)
-  );
+  const punch = punches.find((item) => String(item.id) === String(punchId));
 
-  return punch
-    ? `${punch.materialName} - ${punch.punchModel}`
-    : null;
+  return punch ? `${punch.materialName} - ${punch.punchModel}` : null;
 };
 
 const isLayerSelected = (values?: LayerValues) =>
@@ -42,8 +36,6 @@ const isLayerSelected = (values?: LayerValues) =>
     !!values.material?.materialColor ||
     !!values.material?.materialThickness ||
     (values.enablePunch && !!values.punchId));
-
-
 
 const LayerSummary = ({
   title,
@@ -67,47 +59,29 @@ const LayerSummary = ({
     : null;
 
   return (
-    <div className="flex flex-col gap-12x">
-      <h6 className="heading-b6 text-font-default">
-        مشخصات {title}
-      </h6>
+    <div className="gap-12x flex flex-col">
+      <h6 className="heading-b6 text-font-default">مشخصات {title}</h6>
 
-      <SummaryRow
-        label="جنس"
-        value={material.materialName}
-      />
+      <SummaryRow label="جنس" value={material.materialName} />
 
-      <SummaryRow
-        label="برند"
-        value={material.brandName}
-      />
+      <SummaryRow label="برند" value={material.brandName} />
 
-      <SummaryRow
-        label="رنگ"
-        value={material.materialColor
-        }
-      />
+      <SummaryRow label="رنگ" value={material.materialColor} />
 
-      {(showThickness && material.materialThickness) && (
+      {showThickness && material.materialThickness && (
         <SummaryRow
           label="ضخامت"
           value={`${material.materialThickness} میلی‌متر`}
         />
       )}
 
-      {canPunch && (
-        <SummaryRow
-          label="پانچ"
-          value={punchLabel}
-        />
-      )}
+      {canPunch && <SummaryRow label="پانچ" value={punchLabel} />}
     </div>
   );
 };
 
 const MaterialSummary = ({ config }: Props) => {
-  const { control } =
-    useFormContext<PricingFormValues>();
+  const { control } = useFormContext<PricingFormValues>();
 
   const boardType = useWatch({
     control,
@@ -126,45 +100,36 @@ const MaterialSummary = ({ config }: Props) => {
 
   const category = boardType?.id;
   const rule = getMaterialCategoryRule(category);
-  const effectiveLayerMode =
-    rule?.fixedLayerMode ?? layerMode;
+  const effectiveLayerMode = rule?.fixedLayerMode ?? layerMode;
 
   if (!material || !category) return null;
 
-  const canMaterialPunch =
-    rule?.canMaterialPunch !== false;
+  const canMaterialPunch = rule?.canMaterialPunch !== false;
 
-  const layer1Punches =
-    config?.layer1?.punches ?? [];
+  const layer1Punches = config?.layer1?.punches ?? [];
 
-  const layer2Punches =
-    config?.layer2?.punches ?? [];
+  const layer2Punches = config?.layer2?.punches ?? [];
 
   const layer1Selected = isLayerSelected(material.layer1);
   const layer2Selected =
-    effectiveLayerMode === "Double" &&
-    isLayerSelected(material.layer2);
-  const hasWood =
-    rule?.showWoodThickness === true
+    effectiveLayerMode === "Double" && isLayerSelected(material.layer2);
+  const hasWood = rule?.showWoodThickness === true;
 
-    if (!layer1Selected && !layer2Selected && !hasWood) {
+  if (!layer1Selected && !layer2Selected && !hasWood) {
     return null;
   }
   return (
-    <div className="flex flex-col gap-16x border-t border-border-subtle pt-16x">
-
+    <div className="gap-16x border-border-subtle pt-16x flex flex-col border-t">
       <LayerSummary
         title="لایه اول"
         values={material.layer1}
         punches={layer1Punches}
         canPunch={canMaterialPunch}
-        showThickness={
-          rule?.showLayer1Thickness === true
-        }
+        showThickness={rule?.showLayer1Thickness === true}
       />
 
       {layer1Selected && layer2Selected && (
-        <div className="border-t border-border-subtle border-dashed" />
+        <div className="border-border-subtle border-t border-dashed" />
       )}
 
       {effectiveLayerMode === "Double" && (
@@ -174,14 +139,11 @@ const MaterialSummary = ({ config }: Props) => {
             values={material.layer2}
             punches={layer2Punches}
             canPunch={canMaterialPunch}
-            showThickness={
-              rule?.showLayer2Thickness === true
-            }
+            showThickness={rule?.showLayer2Thickness === true}
           />
           {hasWood && <WoodSummary />}
         </>
       )}
-
     </div>
   );
 };

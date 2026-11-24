@@ -15,7 +15,7 @@ import type {
 } from "@/modules/dashboard/sketch/domain/documents";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import { isAppearanceEditable } from "@/modules/dashboard/sketch/operations/set-item-appearance/definition";
-import { applyAppearance } from "../appearanceModel";
+import { applyAppearance } from "@/modules/dashboard/sketch/workspace/canvasRight/appearanceModel";
 import type { Stroke } from "@/modules/dashboard/sketch/domain/documents/appearance";
 import Button from "st/components/Button";
 import { IconLinkRoundAngle, IconPills2, IconPulse } from "icons";

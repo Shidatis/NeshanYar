@@ -1,4 +1,4 @@
-import { createViewportStore } from "../viewport/ViewportStore";
+import { createViewportStore } from "@/modules/dashboard/sketch/application/viewport/ViewportStore";
 import { SketchDocument } from "@/modules/dashboard/sketch/domain/documents";
 import { createSketchEditorStore } from "@/modules/dashboard/sketch/store/Editor.store";
 import { createSketchDocumentStore } from "@/modules/dashboard/sketch/store/Document.store";
@@ -13,6 +13,7 @@ import {
   resizeViewportKeepingCenter,
   type ViewportSize,
 } from "@/modules/dashboard/sketch/application/viewport/viewport";
+import { createSketchClipboard } from "@/modules/dashboard/sketch/application/clipboard/createSketchClipboard";
 /**
  * Sketch Session
  *
@@ -118,6 +119,7 @@ export function createSketchSession(initialDocument: SketchDocument) {
   };
 
   const editorStore = createSketchEditorStore();
+  const clipboard = createSketchClipboard();
   const rotationState = createSelectionRotationState();
   // T-151: shared rotation pivot (drag, overlay, numeric).
   const pivotState = createSelectionPivotState();
@@ -196,6 +198,7 @@ export function createSketchSession(initialDocument: SketchDocument) {
     unsubscribe();
     unsubscribeSelection();
     viewportStore.dispose();
+    clipboard.clear();
   };
 
   return {
@@ -218,6 +221,7 @@ export function createSketchSession(initialDocument: SketchDocument) {
     updateCanvasSize,
     documentStore,
     editorStore,
+    clipboard,
     rotationState,
     pivotState,
     textEdit,
