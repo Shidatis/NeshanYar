@@ -1,8 +1,7 @@
 import AllFaqs from "@/modules/public/faq/AllFaqs";
-import FaqCategory from "@/modules/public/faq/FaqCategory";
 import FaqHero from "@/modules/public/faq/FaqHero";
-import React from "react";
 import { publicMetadata } from "@/constants/publicSeo";
+import { FaqService } from "@/SSRFetchs/faq.service";
 
 export const metadata = publicMetadata({
   title: "سوالات متداول",
@@ -11,12 +10,13 @@ export const metadata = publicMetadata({
   path: "/faq",
 });
 
-const page = () => {
+const page = async () => {
+  const faqs = await FaqService.GetAll({ displayLocation: "faq" });
+
   return (
     <main className="w-full">
       <FaqHero />
-      <FaqCategory />
-      <AllFaqs />
+      <AllFaqs items={faqs} />
     </main>
   );
 };

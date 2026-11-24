@@ -1,14 +1,9 @@
 import PhoneLink from "@/components/PhoneLink";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Button from "st/components/Button";
-import Combobox, {
-  type ComboOption,
-} from "st/components/Form/Combobox/Combobox";
-import ComboboxData from "st/components/Form/ComboboxData";
+import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 import { useBreakpoint } from "st/components/Table/hook/tableHook";
-import { GetApi } from "st/constants/api";
 import { useToast } from "st/hooks/useToast";
-import { useUserStore } from "st/store/user";
 import { formatNumber } from "st/utils/parser";
 import { cn, toJalali } from "st/utils/utils";
 import type { FollowUpProforma } from "../followUpModal.types";
@@ -31,22 +26,10 @@ type Props = {
   phone?: string;
   proforma?: FollowUpProforma;
   owner?: ComboOption;
-  onSaveOwner: (owner: ComboOption) => void;
   onSubmit: () => void;
 };
 
-/** جزئیات پیگیری + انتخاب مسئول پرونده (اعضای میزکار) */
-const DetailStep = ({
-  dueAt,
-  phone,
-  proforma,
-  owner,
-  onSaveOwner,
-  onSubmit,
-}: Props) => {
-  const workspaceId = useUserStore((s) => s.user?.activeWorkspace?.id);
-  const [selectedOwner, setSelectedOwner] = useState<ComboOption | null>(null);
-  const canSaveOwner = !!selectedOwner && selectedOwner.id !== owner?.id;
+const DetailStep = ({ dueAt, phone, proforma, owner, onSubmit }: Props) => {
   const breakpoint = useBreakpoint();
   const isPhone = breakpoint === "xs" || breakpoint === "sm";
   const { showToast } = useToast();
@@ -85,53 +68,8 @@ const DetailStep = ({
             )
           }
         />
+        <InfoRow label="مسئول فعلی پرونده" value={owner?.label ?? "—"} />
       </div>
-
-      {workspaceId && (
-        <div className="bg-surface-default rounded-12r p-16x gap-12x flex flex-col">
-          {owner && (
-            <p className="body-base text-font-neutral">
-              مسئول فعلی پرونده: {owner.label}
-            </p>
-          )}
-          <div className="gap-12x flex flex-col md:flex-row md:items-end">
-            <ComboboxData
-              url={GetApi.workspaceMembers.url(workspaceId)}
-              queryKey={GetApi.workspaceMembers.key(workspaceId)}
-              datakey="data"
-              id="userId"
-              label="fullName"
-              params={{
-                joined: true,
-              }}
-            >
-              <Combobox
-                label="انتخاب مسئول پیگیری"
-                value={selectedOwner}
-                onChange={setSelectedOwner}
-                state={selectedOwner ? "withValue" : "default"}
-                placeholder="مسئول پیگیری را انتخاب کنید"
-                className="min-w-0 md:flex-1"
-                canSearch
-                portal
-              />
-            </ComboboxData>
-            <Button
-              variant="outlined"
-              color="primary"
-              className="w-full shrink-0 md:w-auto"
-              isDisabled={!canSaveOwner}
-              onPress={() => {
-                if (!selectedOwner) return;
-                onSaveOwner(selectedOwner);
-                setSelectedOwner(null);
-              }}
-            >
-              ذخیره تغییرات
-            </Button>
-          </div>
-        </div>
-      )}
 
       <div
         className={cn(

@@ -80,7 +80,7 @@ function CustomerNameField() {
   const { data, isError } = useApiQuery<CustomerNameSearchResponse>({
     url: GetApi.customers.url,
     queryKey: [...GetApi.customers.key, "similar-names"],
-    params: { search, limit: CUSTOMER_NAME_RESULT_LIMIT },
+    params: { name: search, limit: CUSTOMER_NAME_RESULT_LIMIT },
     queryOptions: {
       enabled: Boolean(search),
       staleTime: 30_000,

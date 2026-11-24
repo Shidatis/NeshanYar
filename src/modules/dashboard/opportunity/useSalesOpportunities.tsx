@@ -314,6 +314,7 @@ export type RecordActionResultBody = {
   dueAt?: string;
   proformaId?: string;
   phone?: string;
+  responsibleUserId?: string;
 };
 
 const OPPORTUNITY_CHANGING_STEPS: readonly SalesOpActionNextStep[] = [
@@ -345,8 +346,8 @@ export function useRecordSalesOpActionResult(
       invalidateCustomerActions();
       if (
         id &&
-        body.nextStep &&
-        OPPORTUNITY_CHANGING_STEPS.includes(body.nextStep)
+        (body.responsibleUserId ||
+          (body.nextStep && OPPORTUNITY_CHANGING_STEPS.includes(body.nextStep)))
       ) {
         [
           ...SALES_OP_MUTATION_INVALIDATE_KEYS,

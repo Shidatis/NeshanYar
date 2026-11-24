@@ -30,7 +30,7 @@ import {
 } from "react";
 import { ResponsiveModal } from "st/components/Modal/ResponsiveModal";
 import Spinner from "st/components/Spinner";
-import { UserNavConfig } from "st/constants/Sidebar";
+import { UserNavConfig, UserSupportNavConfig } from "st/constants/Sidebar";
 import { GetApi } from "st/constants/api";
 import { AllTab, type TabKey } from "st/constants/tabular";
 import { useApiQuery } from "st/hooks/useApi";
@@ -231,7 +231,8 @@ function useNavEntries() {
     const keys = new Set<TabKey>();
     const pages: PaletteItem[] = [];
 
-    filterNavByAccess(UserNavConfig, AllTab, user).forEach((item) => {
+    const navItems = [...UserNavConfig, ...UserSupportNavConfig];
+    filterNavByAccess(navItems, AllTab, user).forEach((item) => {
       [item.key, ...(item.children ?? [])].forEach((key) => {
         keys.add(key);
         const href = getNavLink(key);

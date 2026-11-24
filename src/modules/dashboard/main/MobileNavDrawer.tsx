@@ -1,16 +1,18 @@
 "use client";
 
-import { IconClose, IconLogout } from "icons";
+import { IconClose } from "icons";
 import { usePathname } from "next/navigation";
 import Button from "st/components/Button";
 import { LeftSheet } from "st/components/Modal";
 import { SidebarNavGroup, SidebarNavItem } from "st/components/Navigation";
-import { sidebarNavItem } from "st/components/Navigation/sidebar/styles";
-import { type NavItemConfig, UserNavConfig } from "st/constants/Sidebar";
+import {
+  type NavItemConfig,
+  UserNavConfig,
+  UserSupportNavConfig,
+} from "st/constants/Sidebar";
 import { getSelectedNavKey } from "st/utils/navigation";
-import { cn } from "st/utils/utils";
-import { logout } from "./AccountMenu";
 import DashboardSwitchNavItem from "./DashboardSwitchNavItem";
+import LogoutNavButton from "./LogoutNavButton";
 
 type MobileNavDrawerProps = {
   isOpen: boolean;
@@ -19,13 +21,16 @@ type MobileNavDrawerProps = {
   items?: NavItemConfig[];
 };
 
+const userMobileNavItems = [...UserNavConfig, ...UserSupportNavConfig];
+
 const MobileNavDrawer = ({
   isOpen,
   onOpenChange,
-  items = UserNavConfig,
+  items = userMobileNavItems,
 }: MobileNavDrawerProps) => {
   const pathname = usePathname();
   const selectedKey = getSelectedNavKey(pathname, items);
+  const returnItem = items.find(({ key }) => key === "switchToUser");
 
   return (
     <LeftSheet
@@ -54,7 +59,7 @@ const MobileNavDrawer = ({
           className="min-h-0 flex-1 overflow-y-auto"
         >
           <ul className="gap-12x flex flex-col">
-            {items.map((item) => (
+            {items.filter((item) => item !== returnItem).map((item) => (
               <li key={item.key}>
                 {item.children?.length ? (
                   <SidebarNavGroup
@@ -82,20 +87,18 @@ const MobileNavDrawer = ({
             </li>
           </ul>
         </nav>
-        <button
-          type="button"
-          className={cn(
-            sidebarNavItem({ collapsed: false }),
-            "text-font-error hover:bg-surface-errorSubtle hover:text-font-error",
+        <div className="gap-8x flex shrink-0 flex-col">
+          {returnItem && (
+            <SidebarNavItem
+              itemKey={returnItem.key}
+              icon={returnItem.icon}
+              selected={false}
+              collapsed={false}
+              onNavigate={() => onOpenChange(false)}
+            />
           )}
-          onClick={() => {
-            onOpenChange(false);
-            void logout();
-          }}
-        >
-          <IconLogout width={20} height={20} className="shrink-0" color="" aria-hidden />
-          <span className="truncate">خروج از حساب</span>
-        </button>
+          <LogoutNavButton onPress={() => onOpenChange(false)} />
+        </div>
       </div>
     </LeftSheet>
   );

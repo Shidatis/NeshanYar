@@ -1,21 +1,26 @@
 "use client";
-import { IconInfoCircle, IconSettings } from "icons";
+import { IconSettings } from "icons";
 import { usePathname } from "next/navigation";
 import { Sidebar, SidebarNavItem } from "st/components/Navigation";
-import { UserNavConfig } from "st/constants/Sidebar";
+import {
+  type NavItemConfig,
+  UserNavConfig,
+  UserSupportNavConfig,
+} from "st/constants/Sidebar";
 import { TabKey } from "st/constants/tabular";
 import { getSelectedNavKey } from "st/utils/navigation";
 import DashboardSwitchNavItem from "./DashboardSwitchNavItem";
+import LogoutNavButton from "./LogoutNavButton";
 
-const footerKeys = [
-  { key: "settings" as TabKey, icon: IconSettings },
-  { key: "help" as TabKey, icon: IconInfoCircle },
+const footerItems: NavItemConfig[] = [
+  { key: "settings", icon: IconSettings },
+  ...UserSupportNavConfig,
 ];
 
 const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
   return (
     <ul className="gap-12x border-border-subtle p-12x lg:p-16x flex flex-col border-t border-dashed">
-      {footerKeys.map(({ key, icon }) => (
+      {footerItems.map(({ key, icon }) => (
         <li key={key}>
           <SidebarNavItem
             itemKey={key}
@@ -28,17 +33,41 @@ const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
       <li>
         <DashboardSwitchNavItem collapsed={collapsed} />
       </li>
+      <li>
+        <LogoutNavButton collapsed={collapsed} />
+      </li>
     </ul>
   );
 };
 
-const DashboardSidebar = () => {
+const DashboardSidebar = ({ items }: { items?: NavItemConfig[] }) => {
   const pathname = usePathname();
-  const selectedKey = getSelectedNavKey(pathname, UserNavConfig);
+  const returnItem = items?.find(({ key }) => key === "switchToUser");
+  const navItems = items?.filter((item) => item !== returnItem) ?? UserNavConfig;
+  const selectedKey = getSelectedNavKey(
+    pathname,
+    items ?? [...navItems, ...footerItems],
+  );
   return (
     <Sidebar
-      items={UserNavConfig}
-      footer={(collapsed) => DashboardFooter(collapsed, selectedKey)}
+      items={navItems}
+      footer={
+        items
+          ? (collapsed) => (
+              <div className="gap-12x border-border-subtle p-12x lg:p-16x flex flex-col border-t border-dashed">
+                {returnItem && (
+                  <SidebarNavItem
+                    itemKey={returnItem.key}
+                    icon={returnItem.icon}
+                    selected={false}
+                    collapsed={collapsed}
+                  />
+                )}
+                <LogoutNavButton collapsed={collapsed} />
+              </div>
+            )
+          : (collapsed) => DashboardFooter(collapsed, selectedKey)
+      }
       selectedKey={selectedKey}
     />
   );
