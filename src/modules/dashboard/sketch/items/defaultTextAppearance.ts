@@ -18,7 +18,14 @@ export function createDefaultTextAppearance(
 ): TextAppearance {
   return {
     fill: "#111",
-    stroke: null,
+    stroke: {
+      color: "#111",
+      width: 0.288,
+      join: "miter",
+      miterLimit: 4,
+      position: "outside",
+      mode: "hairline",
+    },
 
     fontFamily: TEXT_DEFAULT_FONT_FAMILY,
 

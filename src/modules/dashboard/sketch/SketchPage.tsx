@@ -38,6 +38,7 @@ const SketchPage = () => {
   const [session] = useState(() => createSketchSession(initialDocument));
   const [previewStore] = useState(createTransformPreviewStore);
   const workspaceRef = useRef<SketchWorkspaceHandle>(null);
+  const exportInProgressRef = useRef(false);
   const [clearOpen, setClearOpen] = useState(false);
   const canClearPage = useSyncExternalStore(
     session.documentStore.subscribe,
@@ -93,6 +94,36 @@ const SketchPage = () => {
     () => session.editorStore.getState().activeToolId,
     () => "select",
   );
+  const handleExport = async (): Promise<void> => {
+    if (exportInProgressRef.current) return;
+
+    exportInProgressRef.current = true;
+
+    try {
+      if (session.textEdit.getSnapshot()) {
+        throw new Error(
+          "ابتدا ویرایش متن را به پایان برسانید و آن را به منحنی تبدیل کنید.",
+        );
+      }
+
+      // Capture the document before waiting for lazy imports.
+      const document = session.documentStore.getState().getDocument();
+
+      const selectedIds = session.editorStore.getState().selectedIds.slice();
+      const { exportAndDownload } = await import("./commands/export/exportDocumentToSvg");
+      await exportAndDownload(document, selectedIds, "Tabloyar-design");
+
+    } catch (error) {
+      console.error("SVG export failed:", error);
+
+      window.alert(
+        error instanceof Error ? error.message : "خطا در تولید خروجی SVG",
+      );
+    } finally {
+      exportInProgressRef.current = false;
+    }
+  };
+
   return (
     <TransformPreviewContext.Provider value={previewStore}>
       <div
@@ -103,6 +134,7 @@ const SketchPage = () => {
           <SketchHeader
             canClearPage={canClearPage}
             onClearPage={openClearDialog}
+            onExport={handleExport}
           />
         </div>
         {/* نوار ابزار اصلی */}

@@ -1,11 +1,10 @@
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
-
 import { createSketchOperationRegistry } from "@/modules/dashboard/sketch/operations/createSketchOperationRegistry";
-
 import {
   expandGroupSelection,
   getSelectionRoots,
 } from "@/modules/dashboard/sketch/domain/groups/groupTree";
+import { textToVectorItem } from "@/modules/dashboard/sketch/domain/text/curves/textToVectorItem";
 
 const registry = createSketchOperationRegistry();
 
@@ -103,6 +102,58 @@ export function resetSelectedAppearance(session: SketchSession): boolean {
   if (!change) return false;
 
   session.documentStore.getState().applyChange(change);
+
+  return true;
+}
+export async function convertSelectedTextToCurves(
+  session: SketchSession,
+): Promise<boolean> {
+  if (session.textEdit.getSnapshot()) return false;
+
+  const document = session.documentStore.getState().getDocument();
+
+  const selectedIds = session.editorStore.getState().selectedIds;
+
+  const selected = new Set(selectedIds);
+
+  const targets = document.items.filter(
+    (item) => item.type === "text" && selected.has(item.id),
+  );
+
+  if (!targets.length) return false;
+
+  const converted = await Promise.all(
+    targets.map(async (item) => {
+      if (item.type !== "text") {
+        throw new Error("Invalid text item.");
+      }
+
+      return {
+        item: await textToVectorItem(item),
+        index: document.items.indexOf(item),
+      };
+    }),
+  );
+
+  const currentDocument = session.documentStore.getState().getDocument();
+
+  const currentSelection = session.editorStore.getState().selectedIds;
+
+  if (
+    currentDocument !== document ||
+    session.textEdit.getSnapshot() ||
+    currentSelection.length !== selectedIds.length ||
+    !currentSelection.every((id) => selected.has(id))
+  ) {
+    return false;
+  }
+
+  session.documentStore.getState().applyChange({
+    remove: targets.map((item) => item.id),
+    add: converted,
+  });
+
+  session.editorStore.getState().selectItems(selectedIds, "replace");
 
   return true;
 }

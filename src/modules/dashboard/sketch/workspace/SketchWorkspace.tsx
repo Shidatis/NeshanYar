@@ -72,6 +72,7 @@ import {
   createTextFrameTool,
   resolveTextCreate,
   resolveTextEditCommit,
+  resolveInitialTextFontSize,
 } from "@/modules/dashboard/sketch/application/interactions/text/textEditing";
 import {
   getParagraphFrame,
@@ -100,6 +101,12 @@ import {
   pasteSketchClipboard,
   duplicateSketchSelection,
 } from "@/modules/dashboard/sketch/application/clipboard/clipboardActions";
+import {
+  TransformPreviewContext,
+  type SketchTransformPreview,
+} from "./transformPreview";
+import { createPreviewFrameScheduler } from "./previewFrameScheduler";
+export type { SketchTransformPreview } from "./transformPreview";
 
 const PANEL_TITLE: Record<WorkspacePanel, string> = {
   settings: "تنظیمات",
@@ -141,14 +148,6 @@ function clickThresholdInDocumentUnits(documentUnitsPerCssPixel?: number) {
       : 1;
   return { units, threshold: CLICK_DRAG_THRESHOLD_CSS_PX * units };
 }
-
-export type { SketchTransformPreview } from "./transformPreview";
-
-import {
-  TransformPreviewContext,
-  type SketchTransformPreview,
-} from "./transformPreview";
-import { createPreviewFrameScheduler } from "./previewFrameScheduler";
 
 export interface SketchWorkspaceHandle {
   clearPage(): boolean;
@@ -1009,7 +1008,11 @@ const SketchWorkspace = ({
         : createTextDraft(textTool, id, decision.point);
 
     if (!draft) return false;
+    draft = {
+      ...draft,
 
+      fontSize: resolveInitialTextFontSize(draft.fontSize, viewport.zoom),
+    };
     if (decision.kind === "artistic") {
       draft = anchorTextDraft(draft, decision.point, layoutText(draft));
       textAnchorRef.current = { ...decision.point };
@@ -1316,7 +1319,6 @@ const SketchWorkspace = ({
   const drawerPanels = (["settings", "palette", "layers"] as const).filter(
     (panel) => !isPanelInLayout(panel, layoutMode),
   );
-
   // ---------------------------------------------------------------------------
   // Render
   // ---------------------------------------------------------------------------
@@ -1335,6 +1337,7 @@ const SketchWorkspace = ({
         <SketchSettings
           session={session}
           previewDocument={previewStore ? null : previewDocument}
+          onCommitText={commitTextDraft}
         />
       )}{" "}
       {/* </aside> */}
@@ -1461,6 +1464,7 @@ const SketchWorkspace = ({
           <SketchSettings
             session={session}
             previewDocument={previewStore ? null : previewDocument}
+            onCommitText={commitTextDraft}
           />
         </div>
       </Sheet>

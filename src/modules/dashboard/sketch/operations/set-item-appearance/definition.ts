@@ -1,3 +1,4 @@
+import { isEditableVectorItem, type EditableVectorItem } from "@/modules/dashboard/sketch/domain/documents";
 import { STROKE_POSITIONS } from "@/constants/constants";
 import type {
   SketchDocumentChange,
@@ -36,13 +37,23 @@ export const APPEARANCE_EDITABLE_TYPES = [
   "text",
 ] as const;
 
-type EditableShape = Extract<
-  SketchItem,
-  { type: (typeof APPEARANCE_EDITABLE_TYPES)[number] }
->;
+type EditableShape =
+  | Extract<
+      SketchItem,
+      {
+        type: (typeof APPEARANCE_EDITABLE_TYPES)[number];
+      }
+    >
+  | EditableVectorItem;
 
-export function isAppearanceEditable(item: SketchItem): item is EditableShape {
-  return (APPEARANCE_EDITABLE_TYPES as readonly string[]).includes(item.type);
+export function isAppearanceEditable(
+  item: SketchItem,
+): item is EditableShape {
+  return (
+    isEditableVectorItem(item) ||
+    (APPEARANCE_EDITABLE_TYPES as readonly string[])
+      .includes(item.type)
+  );
 }
 
 /**
@@ -138,11 +149,41 @@ function nextItemWithFill(
   item: EditableShape,
   value: Fill,
 ): EditableShape | undefined {
-  if (item.type === "text" && Array.isArray(item.charFills)) {
-    return { ...item, fill: value, charFills: null };
+  if (isEditableVectorItem(item)) {
+    const unchanged =
+      sameColor(item.fill, value) &&
+      item.vectorPaths.every((path) =>
+        sameColor(path.fill, value),
+      );
+
+    if (unchanged) return undefined;
+
+    return {
+      ...item,
+      fill: value,
+      vectorPaths: item.vectorPaths.map((path) => ({
+        ...path,
+        fill: value,
+      })),
+    };
   }
+
+  if (
+    item.type === "text" &&
+    Array.isArray(item.charFills)
+  ) {
+    return {
+      ...item,
+      fill: value,
+      charFills: null,
+    };
+  }
+
   const fill = nextFill(item, value);
-  return fill !== undefined ? { ...item, fill } : undefined;
+
+  return fill !== undefined
+    ? { ...item, fill }
+    : undefined;
 }
 
 /**

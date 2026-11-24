@@ -15,6 +15,7 @@ type Props = {
   selectedItem: SketchItem | undefined;
   selectionCount?: number;
   displayUnit: DisplayUnit;
+  onCommitText?: () => void;
 };
 
 const DesignTab = ({
@@ -22,6 +23,7 @@ const DesignTab = ({
   selectedItem,
   selectionCount = 0,
   displayUnit,
+  onCommitText,
 }: Props) => {
   if (selectedItem === undefined) {
     return (
@@ -41,6 +43,7 @@ const DesignTab = ({
         key={selectedItem.id}
         session={session}
         item={selectedItem}
+        onCommitText={onCommitText}
       />
       <div className="border-border-subtle gap-8x p-8x flex flex-row items-center border-y">
         <Button

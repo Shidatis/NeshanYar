@@ -37,10 +37,12 @@ import {
   TransformPreviewContext,
   noopPreviewSubscribe,
 } from "@/modules/dashboard/sketch/workspace/transformPreview";
+import { convertSelectedTextToCurves } from "./selectionActions";
 
 type Props = {
   session: SketchSession;
   item: SketchItem;
+  onCommitText?: () => void;
 };
 
 /**
@@ -233,9 +235,31 @@ const LayerNameField = ({ session, item }: Props) => {
   );
 };
 
-const SketchLayerSettings = ({ session, item }: Props) => {
+const SketchLayerSettings = ({ session, item, onCommitText }: Props) => {
   const { label, icon } = getSketchElementMeta(String(item.type), "settings");
+  const [isConverting, setIsConverting] = useState(false);
 
+  const handleConvertToCurves = async () => {
+    if (isConverting) return;
+
+    setIsConverting(true);
+
+    try {
+      if (session.textEdit.getSnapshot()) {
+        onCommitText?.();
+      }
+
+      await convertSelectedTextToCurves(session);
+    } catch (error) {
+      console.error("Convert to curves failed:", error);
+
+      window.alert(
+        error instanceof Error ? error.message : "خطا در تبدیل متن به منحنی",
+      );
+    } finally {
+      setIsConverting(false);
+    }
+  };
   return (
     <div className="">
       <div className="py-12x px-16x gap-8x bg-surface-default flex flex-row items-center">
@@ -278,14 +302,13 @@ const SketchLayerSettings = ({ session, item }: Props) => {
                       viewBox="0 0 24 24"
                     />
                   }
-                  isDisabled
+                  isDisabled={isConverting}
+                  onPress={handleConvertToCurves}
                 >
                   تبدیل به منحنی
                 </Button>
                 <p className="caption-sm text-font-neutral">
-                  بعد از تبدیل، فونت و ویرایش متن در دسترس نیست. تبدیل به منحنی
-                  به موتور گلیف DesignNext وابسته است و هنوز در Sketch متصل نشده
-                  است.
+                  بعد از تبدیل، فونت و ویرایش متن در دسترس نیست.{" "}
                 </p>
               </div>
             </div>

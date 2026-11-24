@@ -1,46 +1,56 @@
 /* Sketch font families, plus picker aliases for internal font names. */
 @import "./SketchFontFaces.css";
-
 @font-face {
-    font-family: "Rokh Normal";
-    src: url("/lib/persian-fonts/Rokh-Regular.ttf") format("truetype");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
+  font-family: "Vazir";
+  src: url("/lib/vazir-font/dist/Vazir-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Rokh Normal";
+  src: url("/lib/persian-fonts/Rokh-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: "Vazir Thin";
-    src: url("/lib/vazir-font/dist/Vazir-Thin.woff2") format("woff2"),
-        url("/lib/vazir-font/dist/Vazir-Thin.woff") format("woff");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
+  font-family: "Vazir Thin";
+  src:
+    url("/lib/vazir-font/dist/Vazir-Thin.woff2") format("woff2"),
+    url("/lib/vazir-font/dist/Vazir-Thin.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: "Vazir Light";
-    src: url("/lib/vazir-font/dist/Vazir-Light.woff2") format("woff2"),
-        url("/lib/vazir-font/dist/Vazir-Light.woff") format("woff");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
+  font-family: "Vazir Light";
+  src:
+    url("/lib/vazir-font/dist/Vazir-Light.woff2") format("woff2"),
+    url("/lib/vazir-font/dist/Vazir-Light.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: "Vazir Medium";
-    src: url("/lib/vazir-font/dist/Vazir-Medium.woff2") format("woff2"),
-        url("/lib/vazir-font/dist/Vazir-Medium.woff") format("woff");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
+  font-family: "Vazir Medium";
+  src:
+    url("/lib/vazir-font/dist/Vazir-Medium.woff2") format("woff2"),
+    url("/lib/vazir-font/dist/Vazir-Medium.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: "Vazir Black";
-    src: url("/lib/vazir-font/dist/Vazir-Black.woff2") format("woff2"),
-        url("/lib/vazir-font/dist/Vazir-Black.woff") format("woff");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
+  font-family: "Vazir Black";
+  src:
+    url("/lib/vazir-font/dist/Vazir-Black.woff2") format("woff2"),
+    url("/lib/vazir-font/dist/Vazir-Black.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }

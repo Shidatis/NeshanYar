@@ -69,6 +69,19 @@ export function resolveTextEditorKey(
  * comes from the text item definition (Tool Registry); size = DesignNext
  * ARTISTIC_CLICK_FONT_SIZE.
  */
+const MIN_VISIBLE_TEXT_SIZE = 16;
+
+export function resolveInitialTextFontSize(
+  defaultFontSize: number,
+  zoom: number,
+): number {
+  if (!Number.isFinite(zoom) || zoom <= 0) {
+    return defaultFontSize;
+  }
+
+  return Math.max(defaultFontSize, Math.ceil(MIN_VISIBLE_TEXT_SIZE / zoom));
+}
+
 export function createTextDraft(
   tool: CreateItemToolDefinition,
   id: string,

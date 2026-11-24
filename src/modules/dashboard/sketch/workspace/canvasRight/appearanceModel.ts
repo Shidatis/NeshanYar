@@ -1,3 +1,4 @@
+import { isAppearanceEditable } from "@/modules/dashboard/sketch/operations/set-item-appearance/definition";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 import type {
@@ -157,7 +158,11 @@ export function getSharedColor(
 }
 
 export const readFill = (item: SketchItem) =>
-  "fill" in item ? item.fill : undefined;
+  isAppearanceEditable(item)
+    ? item.fill
+    : undefined;
 
 export const readStrokeColor = (item: SketchItem) =>
-  "stroke" in item ? (item.stroke?.color ?? null) : undefined;
+  isAppearanceEditable(item)
+    ? (item.stroke?.color ?? null)
+    : undefined;

@@ -1,3 +1,4 @@
+import { isEditableVectorItem } from "@/modules/dashboard/sketch/domain/documents";
 import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 import type { Stroke } from "@/modules/dashboard/sketch/domain/documents/appearance";
 
@@ -34,6 +35,29 @@ function resetItemAppearance(item: SketchItem): SketchItem | null {
   if (!isAppearanceEditable(item)) {
     return null;
   }
+
+if (isEditableVectorItem(item)) {
+  const defaults = createDefaultShapeAppearance();
+
+  const unchanged =
+    sameColor(item.fill, defaults.fill) &&
+    sameStroke(item.stroke, defaults.stroke) &&
+    item.vectorPaths.every((path) =>
+      sameColor(path.fill, defaults.fill),
+    );
+
+  if (unchanged) return null;
+
+  return {
+    ...item,
+    ...defaults,
+
+    vectorPaths: item.vectorPaths.map((path) => ({
+      ...path,
+      fill: defaults.fill,
+    })),
+  };
+}
 
   if (item.type === "text") {
     const defaults = createDefaultTextAppearance(item.mode);

@@ -1,6 +1,6 @@
 import type { ItemId, Matrix2D, Size } from "./primitives";
 
-import type { Appearance } from "./appearance";
+import type { Appearance, Fill } from "./appearance";
 
 import type { PathGeometry, ViewBox } from "./geometry";
 
@@ -160,12 +160,18 @@ export interface GroupItem extends ItemBase {
  * markup باید در مرز Import
  * اعتبارسنجی و پاک‌سازی شود.
  */
+export interface VectorPath {
+  d: string;
+  fill: Fill;
+}
+
 export interface ImportedSvgItem extends ItemBase {
   type: "svg";
 
   markup: string;
 
   viewBox: ViewBox;
+  geometryPaths?: string[];
 }
 
 // ============================================
@@ -187,7 +193,7 @@ export interface ItemTypeMap {
   path: PathItem;
   text: TextItem;
   group: GroupItem;
-  svg: ImportedSvgItem;
+  svg: ImportedSvgItem | EditableVectorItem;
 }
 
 export type ItemType = keyof ItemTypeMap & string;
@@ -195,3 +201,22 @@ export type ItemType = keyof ItemTypeMap & string;
 export type SketchItem = ItemTypeMap[ItemType];
 
 export type ItemOf<T extends ItemType> = ItemTypeMap[T];
+
+export interface EditableVectorItem
+  extends ImportedSvgItem, Appearance {
+  vectorPaths: VectorPath[];
+  clipFrame?: Size | null;
+}
+
+export function isEditableVectorItem(
+  item: SketchItem,
+): item is EditableVectorItem {
+  return (
+    item.type === "svg" &&
+    "vectorPaths" in item &&
+    Array.isArray(item.vectorPaths) &&
+    item.vectorPaths.length > 0 &&
+    "fill" in item &&
+    "stroke" in item
+  );
+}

@@ -207,3 +207,22 @@ export function getSelectionGeometryBounds(
 
   return unionBounds(bounds);
 }
+
+/**
+ * E-42-B-Fix: axis-aligned bounds of a local rect with ANY origin after the
+ * full affine transform (translation, rotation, scale, shear).
+ */
+export function transformedLocalRectBounds(
+  rect: Rect,
+  transform: Matrix2D,
+): Rect {
+  return boundsFromPoints(
+    [
+      { x: rect.x, y: rect.y },
+      { x: rect.x + rect.width, y: rect.y },
+      { x: rect.x + rect.width, y: rect.y + rect.height },
+      { x: rect.x, y: rect.y + rect.height },
+    ].map((point) => transformPoint(transform, point)),
+  );
+}
+

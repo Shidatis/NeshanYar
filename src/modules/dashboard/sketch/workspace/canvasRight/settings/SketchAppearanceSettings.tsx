@@ -98,9 +98,9 @@ type Props = {
  * for rectangle / ellipse / polygon / star only.
  */
 const SketchAppearanceSettings = ({ session, item, displayUnit }: Props) => {
-  const stroke = "stroke" in item ? item.stroke : null;
-  const hasStroke = stroke !== null && stroke.width > 0;
   const editable = isAppearanceEditable(item);
+  const stroke = editable ? item.stroke : null;
+  const hasStroke = stroke !== null && stroke.width > 0;
 
   return (
     <FormAccordion

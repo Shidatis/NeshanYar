@@ -7,9 +7,11 @@ import Button from "st/components/Button";
 const SketchHeader = ({
   canClearPage,
   onClearPage,
+  onExport,
 }: {
   canClearPage: boolean;
   onClearPage: () => void;
+  onExport: () => void;
 }) => {
   const router = useRouter();
   return (
@@ -41,7 +43,8 @@ const SketchHeader = ({
             <IconDownload width={24} height={24} className="shrink-0" />
           }
           className="shrink-0"
-          isDisabled
+          isDisabled={!onExport}
+          onPress={onExport}
         >
           خروجی نهایی
         </Button>

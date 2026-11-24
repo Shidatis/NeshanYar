@@ -1,3 +1,5 @@
+import SketchVectorGraphic from "./SketchVectorGraphic";
+import { isEditableVectorItem } from "@/modules/dashboard/sketch/domain/documents";
 import {
   INITIAL_VIEWPORT,
   type ViewportState,
@@ -327,6 +329,28 @@ function renderItem(item: SketchItem, zoom: number) {
       // Stage 40-D: Artistic + Paragraph text, charFills, outside stroke.
       // Same layout as hit test / bounds (domain/text/textMetrics).
       return <SketchTextGraphic key={item.id} item={item} zoom={zoom} />;
+case "svg":
+  if (isEditableVectorItem(item)) {
+    return (
+      <SketchVectorGraphic
+        key={item.id}
+        item={item}
+        zoom={zoom}
+      />
+    );
+  }
+
+  return (
+    <g key={item.id} transform={transform}>
+      <image
+        x={item.viewBox.x}
+        y={item.viewBox.y}
+        width={item.viewBox.width}
+        height={item.viewBox.height}
+        href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(item.markup)}`}
+      />
+    </g>
+  );
 
     default:
       return null;
@@ -878,14 +902,18 @@ const SketchCanvas = ({
       if (event.pointerType === "touch") return;
       pointerClient = { x: event.clientX, y: event.clientY };
     };
-    const clearPointer = () => { pointerClient = null; };
+    const clearPointer = () => {
+      pointerClient = null;
+    };
     const handlePointerOut = (event: PointerEvent) => {
       if (event.relatedTarget === null) clearPointer();
     };
     const pasteAtPointer = () => {
       const svg = svgRef.current;
       const target = svg ? resolvePasteTarget(svg, pointerClient) : null;
-      return target ? latestKeyToolRef.current.onPasteSelection?.(target) : false;
+      return target
+        ? latestKeyToolRef.current.onPasteSelection?.(target)
+        : false;
     };
     const clearSpace = () => {
       if (!spaceHeldRef.current) return;

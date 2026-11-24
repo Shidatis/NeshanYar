@@ -21,11 +21,16 @@ type Props = {
    * size in the panel. Never written anywhere; null = committed document.
    */
   previewDocument?: SketchDocument | null;
+  onCommitText?: () => void;
 };
 
 const noopSubscribe = () => () => {};
 
-const SketchSettings = ({ session, previewDocument = null }: Props) => {
+const SketchSettings = ({
+  session,
+  previewDocument = null,
+  onCommitText,
+}: Props) => {
   // Same subscription pattern as SketchWorkspace / SketchLayers.
   // Snapshots are stable references owned by the stores.
   const document = useSyncExternalStore(
@@ -82,6 +87,7 @@ const SketchSettings = ({ session, previewDocument = null }: Props) => {
           selectedItem={selectedItem}
           selectionCount={selectedIds.length}
           displayUnit={displayUnit}
+          onCommitText={onCommitText}
         />
       </div>
     </SketchCollapsiblePanel>
