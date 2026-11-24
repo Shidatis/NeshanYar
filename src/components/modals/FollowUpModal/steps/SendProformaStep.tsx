@@ -1,6 +1,9 @@
 import type { SalesOpStage } from "@/modules/dashboard/opportunity/opportunity.types";
 import Button from "st/components/Button";
+import type { ComboOption } from "st/components/Form/Combobox/Combobox";
+import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { cn } from "st/utils/utils";
+import FollowUpOwnerField from "../FollowUpOwnerField";
 import { StageBadge, StepFooter } from "../FollowUpModalParts";
 
 const choiceClassName = (isSelected: boolean) =>
@@ -14,6 +17,10 @@ const choiceClassName = (isSelected: boolean) =>
 type Props = {
   stage?: SalesOpStage;
   phone?: string;
+  owner?: ComboOption;
+  onChangeOwner: (owner: ComboOption | null) => void;
+  dueAt?: string;
+  onChangeDueAt: (dueAt?: string) => void;
   onChangePhone: () => void;
   onShare: () => void;
   onSend: () => void;
@@ -25,6 +32,10 @@ type Props = {
 const SendProformaStep = ({
   stage,
   phone,
+  owner,
+  onChangeOwner,
+  dueAt,
+  onChangeDueAt,
   onChangePhone,
   onShare,
   onSend,
@@ -33,6 +44,15 @@ const SendProformaStep = ({
 }: Props) => (
   <div className="gap-24x flex flex-col">
     <StageBadge stage={stage} />
+    <FollowUpOwnerField owner={owner} onChange={onChangeOwner} />
+    <CustomDatePicker
+      label="تاریخ و ساعت پیگیری بعدی"
+      placeholder="تاریخ و ساعت را انتخاب کنید"
+      value={dueAt}
+      onChange={onChangeDueAt}
+      withTime
+      isDisabled={isSubmitting}
+    />
 
     <div className="gap-12x flex flex-col">
       <p className="heading-b6 text-font-default">اشتراک‌گذاری پیش‌فاکتور</p>
@@ -52,7 +72,7 @@ const SendProformaStep = ({
       <div
         className={cn(
           choiceClassName(false),
-          "p-16x gap-8x cursor-default flex flex-col text-start",
+          "p-16x gap-8x flex cursor-default flex-col text-start",
         )}
       >
         <span className="heading-b6 text-font-default">
