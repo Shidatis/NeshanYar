@@ -12,8 +12,8 @@ import {
 import Combobox from "st/components/Form/Combobox/Combobox";
 import RTabs from "st/components/Tab/RTabs";
 import { Tab, TabList, Tabs } from "st/components/Tab/Tab";
-import { useSketchStore } from "../../../store/Sketch.store";
-import { SketchUnit } from "../../../store/Sketch.types";
+import { useSketchStore } from "@/modules/dashboard/sketch/store/Sketch.store";
+import { SketchUnit } from "@/modules/dashboard/sketch/store/Sketch.types";
 
 const toolbarTabs = [
   {

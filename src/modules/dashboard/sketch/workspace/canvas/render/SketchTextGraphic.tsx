@@ -35,7 +35,18 @@ const SketchTextGraphic = ({
     item.stroke.width > 0
       ? item.stroke
       : null;
+  const isOpaqueFill = (fill: string | null | undefined) =>
+    typeof fill === "string" && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(fill);
 
+  const hasOpaqueFill =
+    isOpaqueFill(item.fill) &&
+    (item.charFills?.every((fill) => isOpaqueFill(fill ?? item.fill)) ?? true);
+
+  const isOutsideStroke = stroke?.position === "outside";
+
+  const needsOutsideMask = isOutsideStroke && !hasOpaqueFill;
+
+  const renderStrokeBehindFill = isOutsideStroke && hasOpaqueFill;
   const frameClipId = `text-frame-${uid}`;
   const glyphClipId = `text-glyph-${uid}`;
   const outsideMaskId = `text-outside-${uid}`;
@@ -160,7 +171,7 @@ const SketchTextGraphic = ({
           <clipPath id={glyphClipId}>{renderLines("glyph")}</clipPath>
         )}
 
-        {stroke?.position === "outside" && (
+        {needsOutsideMask && (
           <mask
             id={outsideMaskId}
             maskUnits="userSpaceOnUse"
@@ -178,20 +189,19 @@ const SketchTextGraphic = ({
       </defs>
 
       <g clipPath={frame ? `url(#${frameClipId})` : undefined}>
-        {/* Fill is below the outline. Otherwise it hides inside stroke. */}
+        {stroke && renderStrokeBehindFill && (
+          <g data-text-paint-layer="stroke">{renderLines("stroke")}</g>
+        )}
+
         <g data-text-paint-layer="fill">{renderLines("fill")}</g>
 
-        {stroke && (
+        {stroke && !renderStrokeBehindFill && (
           <g
             data-text-paint-layer="stroke"
             clipPath={
               stroke.position === "inside" ? `url(#${glyphClipId})` : undefined
             }
-            mask={
-              stroke.position === "outside"
-                ? `url(#${outsideMaskId})`
-                : undefined
-            }
+            mask={needsOutsideMask ? `url(#${outsideMaskId})` : undefined}
           >
             {renderLines("stroke")}
           </g>

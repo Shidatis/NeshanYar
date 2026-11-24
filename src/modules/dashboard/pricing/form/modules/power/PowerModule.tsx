@@ -7,7 +7,7 @@ import RField from "st/components/Form/RField";
 import Checkbox from "st/components/Form/Checkbox";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 
-import type { PricingFormValues } from "../../PricingForm.types";
+import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
 import { usePowerOption } from "./usePowerOption";
 
 const PowerModule = () => {

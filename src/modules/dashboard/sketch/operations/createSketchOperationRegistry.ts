@@ -18,9 +18,11 @@ import { reorderItemsOperation } from "@/modules/dashboard/sketch/operations/reo
 import { setItemNameOperation } from "@/modules/dashboard/sketch/operations/set-item-name/definition";
 import { setItemAppearanceOperation } from "@/modules/dashboard/sketch/operations/set-item-appearance/definition";
 import { setTextPropertyOperation } from "@/modules/dashboard/sketch/operations/set-text-property/definition";
-import { groupSelectionOperation } from "@/modules/dashboard/sketch/operations/group-selection/definition";
-import { ungroupSelectionOperation } from "@/modules/dashboard/sketch/operations/ungroup-selection/definition";
-import { ungroupAllSelectionOperation } from "@/modules/dashboard/sketch/operations/ungroup-all-selection/definition";
+// import { groupSelectionOperation } from "@/modules/dashboard/sketch/operations/group-selection/definition";
+// import { ungroupSelectionOperation } from "@/modules/dashboard/sketch/operations/ungroup-selection/definition";
+// import { ungroupAllSelectionOperation } from "@/modules/dashboard/sketch/operations/ungroup-all-selection/definition";
+import { mirrorSelectionOperation } from "@/modules/dashboard/sketch/operations/mirror-selection/definition";
+import { resetAppearanceOperation } from "@/modules/dashboard/sketch/operations/reset-appearance/definition";
 
 export function createSketchOperationRegistry(): OperationRegistry {
   return createOperationRegistry([
@@ -29,14 +31,16 @@ export function createSketchOperationRegistry(): OperationRegistry {
     moveSelectionOperation,
     rotateSelectionOperation,
     duplicateSelectionOperation,
-    groupSelectionOperation,
-    ungroupSelectionOperation,
-    ungroupAllSelectionOperation,
+    mirrorSelectionOperation,
+    // groupSelectionOperation,
+    // ungroupSelectionOperation,
+    // ungroupAllSelectionOperation,
     setShapePropertyOperation,
     setItemVisibilityOperation,
     reorderItemsOperation,
     setItemNameOperation,
     setItemAppearanceOperation,
+    resetAppearanceOperation,
     setTextPropertyOperation,
   ]);
 }

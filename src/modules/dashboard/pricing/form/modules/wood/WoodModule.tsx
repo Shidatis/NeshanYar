@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect } from "react";
@@ -9,22 +8,18 @@ import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 
 import { validators } from "st/constants/validators";
 
-import type { PricingFormValues } from "../../PricingForm.types";
+import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
 import { useWoodOptions } from "./useWoodOptions";
 
 const WoodModule = () => {
-  const {
-    control,
-    getValues,
-    setValue,
-    clearErrors,
-  } = useFormContext<PricingFormValues>();
+  const { control, getValues, setValue, clearErrors } =
+    useFormContext<PricingFormValues>();
 
   const enabled = useWatch({
     control,
     name: "modules.wood.enabled",
   });
-  
+
   const category = useWatch({
     control,
     name: "boardType.id",
@@ -41,12 +36,12 @@ const WoodModule = () => {
   //   })
   // );
 
-  const thicknessItems = (
-    options?.materialThicknesses ?? []
-  ).map((thickness) => ({
-    id: String(thickness),
-    label: String(thickness),
-  }));
+  const thicknessItems = (options?.materialThicknesses ?? []).map(
+    (thickness) => ({
+      id: String(thickness),
+      label: String(thickness),
+    }),
+  );
 
   // پاک‌سازی اطلاعات هنگام غیرفعال‌شدن چوب
   useEffect(() => {
@@ -67,16 +62,11 @@ const WoodModule = () => {
     }
 
     clearErrors([...fields]);
-  }, [
-    enabled,
-    getValues,
-    setValue,
-    clearErrors,
-  ]);
+  }, [enabled, getValues, setValue, clearErrors]);
 
   return (
-    <div className="flex flex-col gap-16x">
-        {/* <div className="grid grid-cols-1 gap-16x md:grid-cols-2">
+    <div className="gap-16x flex flex-col">
+      {/* <div className="grid grid-cols-1 gap-16x md:grid-cols-2">
           <RField
             name="modules.wood.brandName"
             label="برند چوب"
@@ -87,16 +77,16 @@ const WoodModule = () => {
             size="sm"
           /> */}
 
-          <RField
-            name="modules.wood.thickness"
-            label="ضخامت چوب"
-            Component={ComboboxById}
-            items={thicknessItems}
-            validate={validators.required}
-            portal
-            size="sm"
-          />
-        {/* </div> */}
+      <RField
+        name="modules.wood.thickness"
+        label="ضخامت چوب"
+        Component={ComboboxById}
+        items={thicknessItems}
+        validate={validators.required}
+        portal
+        size="sm"
+      />
+      {/* </div> */}
     </div>
   );
 };

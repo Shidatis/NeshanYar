@@ -1,5 +1,6 @@
 "use client";
 import { memo } from "react";
+import SketchCollapsiblePanel from "@/modules/dashboard/sketch/workspace/SketchCollapsiblePanel";
 import { useSyncExternalStore } from "react";
 import Button from "st/components/Button";
 import { IconRefresh } from "icons";
@@ -7,6 +8,10 @@ import DesignTab from "./tabs/DesignTab";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import { getSettingsItem } from "./settingsModel";
 import type { SketchDocument } from "@/modules/dashboard/sketch/domain/documents";
+import {
+  canResetSelectedAppearance,
+  resetSelectedAppearance,
+} from "./selectionActions";
 
 type Props = {
   session: SketchSession;
@@ -16,11 +21,16 @@ type Props = {
    * size in the panel. Never written anywhere; null = committed document.
    */
   previewDocument?: SketchDocument | null;
+  onCommitText?: () => void;
 };
 
 const noopSubscribe = () => () => {};
 
-const SketchSettings = ({ session, previewDocument = null }: Props) => {
+const SketchSettings = ({
+  session,
+  previewDocument = null,
+  onCommitText,
+}: Props) => {
   // Same subscription pattern as SketchWorkspace / SketchLayers.
   // Snapshots are stable references owned by the stores.
   const document = useSyncExternalStore(
@@ -48,33 +58,39 @@ const SketchSettings = ({ session, previewDocument = null }: Props) => {
     : getSettingsItem(previewDocument ?? document, selectedIds);
 
   const displayUnit = document.displayUnit;
+  const canReset =
+    !textEdit && !previewDocument && canResetSelectedAppearance(session);
 
   return (
-    <aside
-      dir="rtl"
-      className="bg-surface-defaultWhite border-border-subtle flex h-full min-h-0 w-[328px] shrink-0 flex-col overflow-hidden border-l"
-    >
-      <div className="gap-16x bg-surface-inverse p-16x flex items-center justify-between border-b">
-        <h6 className="heading-b6 text-font-inverse">تنظیمات</h6>
-        {/* Reset has no defined baseline in the new model yet: disabled. */}
+    <SketchCollapsiblePanel
+      title="تنظیمات"
+      width={328}
+      headerExtra={
         <Button
           color="ghost"
           iconOnly
           icon={<IconRefresh width={20} height={20} />}
           size="sm"
-          aria-label="بازنشانی (فعلاً در دسترس نیست)"
-          isDisabled
+          aria-label="بازنشانی ظاهر"
+          isDisabled={!canReset}
+          onClick={() => {
+            if (canReset) {
+              resetSelectedAppearance(session);
+            }
+          }}
         />
-      </div>
-      <div className="scrollbar-none overflow-y-auto">
+      }
+    >
+      <div className="min-h-0 flex-1 scrollbar-none overflow-y-auto">
         <DesignTab
           session={session}
           selectedItem={selectedItem}
           selectionCount={selectedIds.length}
           displayUnit={displayUnit}
+          onCommitText={onCommitText}
         />
       </div>
-    </aside>
+    </SketchCollapsiblePanel>
   );
 };
 

@@ -9,6 +9,7 @@ import { getSelectionGeometryBounds } from "@/modules/dashboard/sketch/domain/tr
 import { transformPoint } from "@/modules/dashboard/sketch/domain/transform/matrix";
 import { resolveSketchGeometryBounds } from "@/modules/dashboard/sketch/domain/transform/sketchBoundsResolver";
 import { getRenderableSelectionIds } from "@/modules/dashboard/sketch/domain/groups/groupTree";
+import { resolveSvgLocalBounds } from "@/modules/dashboard/sketch/domain/transform/svgBounds";
 /**
  * T-151 — single source of the rotation pivot (document coordinates).
  *
@@ -68,7 +69,16 @@ export function getItemGeometryCenter(item: SketchItem): DocumentPoint | null {
     case "star":
       local = { x: item.size.width / 2, y: item.size.height / 2 };
       break;
+    case "svg": {
+      const bounds = resolveSvgLocalBounds(item);
 
+      local = {
+        x: bounds.x + bounds.width / 2,
+        y: bounds.y + bounds.height / 2,
+      };
+
+      break;
+    }
     case "text": {
       // E-42-B-Fix: one source of truth — the center of the text's
       // GeometryBounds (measured local box with its real origin, mapped by

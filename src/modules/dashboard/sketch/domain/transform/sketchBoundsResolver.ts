@@ -21,11 +21,11 @@ export function isGeometryBoundsSupported(item: SketchItem): boolean {
     case "ellipse":
     case "polygon":
     case "star":
+    case "svg":
       return true;
 
     case "text":
       return measureTextLocalBounds(item) !== null;
-
     default:
       return false;
   }

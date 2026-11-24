@@ -1,9 +1,5 @@
 import { IDENTITY_MATRIX } from "@/modules/dashboard/sketch/domain/documents";
-import {
-  TEXT_DEFAULT_FONT_FAMILY,
-  TEXT_DEFAULT_FONT_SIZE,
-} from "@/modules/dashboard/sketch/domain/text/textMetrics";
-
+import { createDefaultTextAppearance } from "@/modules/dashboard/sketch/items/defaultTextAppearance";
 import type { ItemDefinition } from "@/modules/dashboard/sketch/registry/ItemRegistry.types";
 
 export const textDefinition: ItemDefinition<"text"> = {
@@ -23,8 +19,6 @@ export const textDefinition: ItemDefinition<"text"> = {
       mode: "artistic",
 
       // Stage 40-C: DesignNext defaults (new items only).
-      fontFamily: TEXT_DEFAULT_FONT_FAMILY,
-      fontSize: TEXT_DEFAULT_FONT_SIZE,
       letterSpacing: 0,
 
       transform: {
@@ -33,8 +27,7 @@ export const textDefinition: ItemDefinition<"text"> = {
         f: center.y,
       },
 
-      fill: "#111",
-      stroke: null,
+      ...createDefaultTextAppearance("artistic"),
     };
   },
 };

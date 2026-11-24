@@ -1,0 +1,64 @@
+function normalizeFamily(value: string): string {
+  return value
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .toLowerCase();
+}
+
+function findFontSource(
+  rules: CSSRuleList,
+  family: string,
+  baseUrl: string,
+): string | null {
+  for (const rule of Array.from(rules)) {
+    if (rule instanceof CSSFontFaceRule) {
+      const name = normalizeFamily(rule.style.getPropertyValue("font-family"));
+
+      if (name !== family) continue;
+
+      const src = rule.style.getPropertyValue("src");
+
+      const matches = src.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi);
+
+      for (const match of matches) {
+        const url = new URL(match[1], baseUrl);
+
+        if (/\.(ttf|otf)$/i.test(url.pathname)) {
+          return url.href;
+        }
+      }
+    }
+
+    if (rule instanceof CSSImportRule && rule.styleSheet) {
+      const result = findInStyleSheet(rule.styleSheet, family);
+
+      if (result) return result;
+    }
+  }
+
+  return null;
+}
+
+function findInStyleSheet(sheet: CSSStyleSheet, family: string): string | null {
+  try {
+    return findFontSource(
+      sheet.cssRules,
+      family,
+      sheet.href ?? document.baseURI,
+    );
+  } catch {
+    return null;
+  }
+}
+
+export function resolveFontSource(fontFamily: string): string {
+  const family = normalizeFamily(fontFamily);
+
+  for (const sheet of Array.from(document.styleSheets)) {
+    const source = findInStyleSheet(sheet, family);
+
+    if (source) return source;
+  }
+
+  throw new Error(`فایل TTF/OTF برای فونت «${fontFamily}» یافت نشد.`);
+}

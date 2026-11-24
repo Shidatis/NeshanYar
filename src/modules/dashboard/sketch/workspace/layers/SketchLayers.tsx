@@ -1,5 +1,6 @@
 "use client";
 import { memo } from "react";
+import SketchCollapsiblePanel from "@/modules/dashboard/sketch/workspace/SketchCollapsiblePanel";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 
@@ -7,7 +8,7 @@ import { GridList, useDragAndDrop } from "react-aria-components";
 
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 
-import SketchLayerItem from "./SketchLayerItem";
+import SketchLayerItem from "@/modules/dashboard/sketch/workspace/layers/SketchLayerItem";
 import { SearchBar } from "st/components/Table";
 import {
   applyLayerSelectionChange,
@@ -17,7 +18,7 @@ import {
   isReorderEnabled,
   reorderLayers,
   setLayerVisibility,
-} from "./layersModel";
+} from "@/modules/dashboard/sketch/workspace/layers/layersModel";
 
 type Props = {
   session: SketchSession;
@@ -74,17 +75,14 @@ function SketchLayers({ session }: Props) {
   });
 
   return (
-    <div
-      dir="rtl"
-      className="border-border-subtle flex h-full min-h-0 w-[300px] flex-col border-r"
+    <SketchCollapsiblePanel
+      title="لایه‌ها"
+      width={300}
+      headerExtra={
+        <span className="body-base text-font-inverse">{items.length} لایه</span>
+      }
     >
-      <div className="gap-16x flex flex-col">
-        <div className="gap-16x bg-surface-inverse p-16x flex items-center justify-between">
-          <span className="heading-b6 text-font-inverse">لایه‌ها</span>
-          <span className="body-base text-font-inverse">
-            {items.length} لایه
-          </span>
-        </div>
+      <div className="gap-16x flex shrink-0 flex-col pt-4">
         <div className="px-16x gap-8x flex flex-col">
           <SearchBar
             placeholder="جستجو بین لایه‌ها"
@@ -147,7 +145,7 @@ function SketchLayers({ session }: Props) {
           />
         )}
       </GridList>
-    </div>
+    </SketchCollapsiblePanel>
   );
 }
 

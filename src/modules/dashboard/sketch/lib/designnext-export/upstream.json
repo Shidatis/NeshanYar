@@ -1,0 +1,95 @@
+{
+  "source": "DesignNext/public/js/designnext",
+  "files": [
+    {
+      "source": "io/designs-export.js",
+      "file": "designs-export.js",
+      "sha256": "933b33d4cfa1c573f1fa5b6a7130ed0c4e0e129412f7652f30a58eee92467f32"
+    },
+    {
+      "source": "io/designs-export-svg.js",
+      "file": "designs-export-svg.js",
+      "sha256": "149ff7fe0e15a5d872ed9f7564451b3b85b7fb093af78aa88dcce18d5863787a"
+    },
+    {
+      "source": "io/designs-svgmount.js",
+      "file": "designs-svgmount.js",
+      "sha256": "47028f52de706db4e21672fc56877de6a731a1c5bfc53b228d4ab65d05bc863e"
+    },
+    {
+      "source": "io/designs-svgscope.js",
+      "file": "designs-svgscope.js",
+      "sha256": "00295c965af4a637f1836863d5c418b8e6921ed7596497ccf3942ec515334288"
+    },
+    {
+      "source": "render/designs-paint.js",
+      "file": "designs-paint.js",
+      "sha256": "1e900964a3640e26ac9423504058412f1986e0ecc80dcf74ad539b287e4422d7"
+    },
+    {
+      "source": "render/designs-text.js",
+      "file": "designs-text.js",
+      "sha256": "72460dfa4a2e5ef840c8a1413a37d177fe675f366ce6a2cfeff8c617cd1826fc"
+    },
+    {
+      "source": "core/designs-boxes.js",
+      "file": "designs-boxes.js",
+      "sha256": "059ac178b89e059d3a1c4255dd399acaf511a6d543f4b7c0fdb7d84b85d0c99a"
+    },
+    {
+      "source": "core/designs-view.js",
+      "file": "designs-view.js",
+      "sha256": "30955c8ce87fc4b6704bd1547639fa313eb2ed0389ed779bb9ca2375001cdbdc"
+    },
+    {
+      "source": "ui/designs-color.js",
+      "file": "designs-color.js",
+      "sha256": "7312b6acdb49af7aae6063bdda418f79a207596c81adf5808eec701ba4417f16"
+    },
+    {
+      "source": "geometry/designs-geometry.js",
+      "file": "designs-geometry.js",
+      "sha256": "704636b3190f624a7d7cf79ea935ae839f7df7e1126454418be976192625493e"
+    },
+    {
+      "source": "geometry/designs-vector-fonts.js",
+      "file": "designs-vector-fonts.js",
+      "sha256": "c0895f60d29a112b43c508be1f7ab30cd2308ab43d322dee691f4f372e3162c8"
+    },
+    {
+      "source": "geometry/designs-vector-shaping.js",
+      "file": "designs-vector-shaping.js",
+      "sha256": "a212304d2b45f9c11abdc17c4551f49c07c7c32e3bcc3d1b733e00b47c9b6f51"
+    },
+    {
+      "source": "geometry/designs-vector-path.js",
+      "file": "designs-vector-path.js",
+      "sha256": "b6c84b9c0b773150b2d2c3ffa6e9931449debdde3284bbe782fcfed4f5ac77b8"
+    },
+    {
+      "source": "geometry/designs-vector-boolean.js",
+      "file": "designs-vector-boolean.js",
+      "sha256": "1070ddb9a087a8d1b972b15dcb4eb3faba636da31060f58a58b800d4934c995b"
+    },
+    {
+      "source": "geometry/designs-vector-stroke.js",
+      "file": "designs-vector-stroke.js",
+      "sha256": "94f062f7cc502243157087b16f79d935ea41033a711c003f252f3355dcd5ce37"
+    },
+    {
+      "source": "geometry/designs-vector-weld.js",
+      "file": "designs-vector-weld.js",
+      "sha256": "53fd9176f90ab6e167239570c0f03f48d045e4c8d3c117933d96301cddfcd2be"
+    },
+    {
+      "source": "geometry/designs-vector-textpath.js",
+      "file": "designs-vector-textpath.js",
+      "sha256": "c8038ce65f918f248e39ab885358f11144148719816435eff522df1df52e9054"
+    },
+    {
+      "source": "geometry/designs-vector.js",
+      "file": "designs-vector.js",
+      "sha256": "a726cc8ed7803397d78b1f85f9a084b2eda521a366e703a46b4b48b043a27ffb"
+    }
+  ]
+}

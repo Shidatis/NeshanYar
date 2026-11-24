@@ -7,21 +7,21 @@ import {
   type SketchDocument,
   type SketchItem,
   type Stroke,
-} from "../../domain/documents";
-import { getSelectionGeometryBounds } from "../../domain/transform/bounds";
-import { resolveSketchGeometryBounds } from "../../domain/transform/sketchBoundsResolver";
+} from "@/modules/dashboard/sketch/domain/documents";
+import { getSelectionGeometryBounds } from "@/modules/dashboard/sketch/domain/transform/bounds";
+import { resolveSketchGeometryBounds } from "@/modules/dashboard/sketch/domain/transform/sketchBoundsResolver";
 import {
   beginCornerResizeDrag,
   getCornerResizeDragChange,
   getCornerResizeDragPreview,
-} from "../../application/interactions/resize/cornerResizeDrag";
+} from "@/modules/dashboard/sketch/application/interactions/resize/cornerResizeDrag";
 import {
   beginRotationDrag,
   getRotationDragChange,
   getRotationDragPreview,
-} from "../../application/interactions/rotation/rotationDrag";
-import { computeSelectionPivot } from "../../application/interactions/rotation/rotationPivot";
-import { createSketchDocumentStore } from "../../store/Document.store";
+} from "@/modules/dashboard/sketch/application/interactions/rotation/rotationDrag";
+import { computeSelectionPivot } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationPivot";
+import { createSketchDocumentStore } from "@/modules/dashboard/sketch/store/Document.store";
 import SelectionBoundsOverlay from "./overlays/SelectionBoundsOverlay";
 import { getSelectionVisualBounds } from "./selectionVisualBounds";
 import SketchCanvas from "./render/SketchCanvas";

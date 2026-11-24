@@ -8,11 +8,13 @@ import type {
 import {
   boundsFromPoints,
   transformedRectangleBounds,
+  transformedLocalRectBounds,
   transformedEllipseBounds,
   type GeometryBoundsResolver,
 } from "@/modules/dashboard/sketch/domain/transform/bounds";
 
 import { transformPoint } from "@/modules/dashboard/sketch/domain/transform/matrix";
+import { resolveSvgBounds } from "./svgBounds";
 
 // ============================================
 // Types
@@ -77,24 +79,6 @@ export function transformedVertexBounds(
   return bounds;
 }
 
-/**
- * E-42-B-Fix: axis-aligned bounds of a local rect with ANY origin after the
- * full affine transform (translation, rotation, scale, shear).
- */
-export function transformedLocalRectBounds(
-  rect: Rect,
-  transform: Matrix2D,
-): Rect {
-  return boundsFromPoints(
-    [
-      { x: rect.x, y: rect.y },
-      { x: rect.x + rect.width, y: rect.y },
-      { x: rect.x + rect.width, y: rect.y + rect.height },
-      { x: rect.x, y: rect.y + rect.height },
-    ].map((point) => transformPoint(transform, point)),
-  );
-}
-
 // ============================================
 // Geometry Bounds Resolver
 // ============================================
@@ -128,6 +112,8 @@ export function createShapeBoundsResolver(
       case "star":
         return transformedVertexBounds(providers.star(item), item.transform);
 
+      case "svg":
+        return resolveSvgBounds(item);
       case "text": {
         const local = textLocalBounds ? textLocalBounds(item) : null;
 
@@ -139,7 +125,6 @@ export function createShapeBoundsResolver(
         // Renderer's layoutText and the rotation pivot). Paragraph = frame.
         return transformedLocalRectBounds(local, item.transform);
       }
-
       default:
         throw new Error(`Unsupported geometry: ${item.type}`);
     }

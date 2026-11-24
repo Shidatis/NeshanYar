@@ -11,7 +11,7 @@ import { validators } from "st/constants/validators";
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
 import type { EdgePunchDto } from "./Edge.types";
 
-import { getMaterialCategoryRule } from "../material/MaterialRules";
+import { getMaterialCategoryRule } from "@/modules/dashboard/pricing/form/modules/material/MaterialRules";
 import { useEdgeOptions } from "./useEdgeOptions";
 
 type EdgeModuleProps = {
@@ -119,7 +119,7 @@ const EdgeModule = ({
   useEffect(() => {
     const currentColors = {
       edgeColor: edgeColor ?? null,
-      secondEdgeColor: requiresSecondColor ? secondEdgeColor ?? null : null,
+      secondEdgeColor: requiresSecondColor ? (secondEdgeColor ?? null) : null,
     };
 
     const previous = previousColors.current;
@@ -129,7 +129,8 @@ const EdgeModule = ({
     if (
       previous.edgeColor === currentColors.edgeColor &&
       previous.secondEdgeColor === currentColors.secondEdgeColor
-    ) return;
+    )
+      return;
 
     const dependentFields = [
       "modules.edge.edgeThickness",
@@ -144,21 +145,26 @@ const EdgeModule = ({
       }
     }
     clearErrors(dependentFields);
-  }, [edgeColor, secondEdgeColor, requiresSecondColor, getValues, setValue, clearErrors]);
+  }, [
+    edgeColor,
+    secondEdgeColor,
+    requiresSecondColor,
+    getValues,
+    setValue,
+    clearErrors,
+  ]);
 
   // دریافت گزینه‌های لبه از API
-  const {
-    data: edgeOptionsResponse,
-    isFetching: isEdgeOptionsFetching,
-  } = useEdgeOptions({
-    category,
-    brandName,
-    edgeColor,
-    edgeColor2: requiresSecondColor ? secondEdgeColor : null,
-    edgeThickness:
-      showEdgeThickness && edgeThickness ? Number(edgeThickness) : null,
-    edgeSize: edgeSize ? Number(edgeSize) : null,
-  });
+  const { data: edgeOptionsResponse, isFetching: isEdgeOptionsFetching } =
+    useEdgeOptions({
+      category,
+      brandName,
+      edgeColor,
+      edgeColor2: requiresSecondColor ? secondEdgeColor : null,
+      edgeThickness:
+        showEdgeThickness && edgeThickness ? Number(edgeThickness) : null,
+      edgeSize: edgeSize ? Number(edgeSize) : null,
+    });
 
   const options = edgeOptionsResponse?.data;
   const brandNames = options?.brandNames ?? [];
@@ -206,14 +212,14 @@ const EdgeModule = ({
         | "secondEdgeColor"
         | "edgeThickness"
         | "edgeSize",
-      availableValues: (string | number)[]
+      availableValues: (string | number)[],
     ) => {
       const path = `modules.edge.${field}` as const;
       const currentValue = getValues(path);
       if (currentValue == null || currentValue === "") return;
 
       const isValid = availableValues.some(
-        (value) => String(value) === String(currentValue)
+        (value) => String(value) === String(currentValue),
       );
       if (!isValid) {
         setValue(path, null, {
@@ -276,9 +282,7 @@ const EdgeModule = ({
       return;
     }
 
-    const isValid = punches.some(
-      (item) => String(item.id) === String(punchId)
-    );
+    const isValid = punches.some((item) => String(item.id) === String(punchId));
     if (isValid) return;
 
     const defaultPunch = punches.find((item) => item.isDefault);
@@ -306,8 +310,8 @@ const EdgeModule = ({
   }));
 
   return (
-    <div className="flex flex-col gap-16x">
-      <div className="grid grid-cols-1 gap-16x md:grid-cols-2">
+    <div className="gap-16x flex flex-col">
+      <div className="gap-16x grid grid-cols-1 md:grid-cols-2">
         {/* برند لبه */}
         <RField
           name="modules.edge.brandName"
@@ -357,7 +361,11 @@ const EdgeModule = ({
             validate={validators.required}
             portal
             size="sm"
-            isDisabled={brandName === null || edgeThicknesses.length === 0 || (!category.includes("Iron") && edgeColor === null)}
+            isDisabled={
+              brandName === null ||
+              edgeThicknesses.length === 0 ||
+              (!category.includes("Iron") && edgeColor === null)
+            }
           />
         )}
 
@@ -370,13 +378,18 @@ const EdgeModule = ({
           validate={validators.required}
           portal
           size="sm"
-          isDisabled={(!category.includes("Iron") && edgeColor === null) || edgeSizes.length === 0 || ((category.includes("Iron") || category.includes("Steel")) && edgeThickness === null)}
+          isDisabled={
+            (!category.includes("Iron") && edgeColor === null) ||
+            edgeSizes.length === 0 ||
+            ((category.includes("Iron") || category.includes("Steel")) &&
+              edgeThickness === null)
+          }
         />
       </div>
 
       {/* فعال‌سازی پانچ لبه */}
       {canEdgePunch && (
-        <div className="flex flex-col gap-8x">
+        <div className="gap-8x flex flex-col">
           <RField
             name="modules.edge.enablePunch"
             label="آیا نیاز به پانچ لبه دارید؟"

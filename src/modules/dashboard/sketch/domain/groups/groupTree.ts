@@ -131,7 +131,39 @@ export function getRenderableSelectionIds(
       (item) =>
         expanded.has(item.id) &&
         item.type !== "group" &&
-        item.visible !== false,
+        isItemEffectivelyVisible(items, item.id),
     )
     .map((item) => item.id);
+}
+/**
+ * An item is effectively visible only when it and
+ * all its ancestor groups are visible.
+ */
+export function isItemEffectivelyVisible(
+  items: readonly SketchItem[],
+  itemId: string,
+): boolean {
+  const byId = new Map(items.map((item) => [item.id, item] as const));
+
+  const visited = new Set<string>();
+  let current = byId.get(itemId);
+
+  if (!current) return false;
+
+  while (current) {
+    if (visited.has(current.id)) return false;
+    visited.add(current.id);
+
+    if (current.visible === false) return false;
+
+    const parentId = current.parentId;
+    if (parentId == null) return true;
+
+    const parent = byId.get(parentId);
+    if (!parent || parent.type !== "group") return false;
+
+    current = parent;
+  }
+
+  return false;
 }

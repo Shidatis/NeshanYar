@@ -13,7 +13,7 @@ import type {
   PricingFormValues,
 } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
-import { useMaterialOptions } from "../material/useMaterialOptions";
+import { useMaterialOptions } from "@/modules/dashboard/pricing/form/modules/material/useMaterialOptions";
 
 type Props = {
   category: string;
@@ -27,12 +27,8 @@ const toItems = (values: (string | number)[]) =>
   }));
 
 const PvcModule = ({ category, layerMode }: Props) => {
-  const {
-    control,
-    getValues,
-    setValue,
-    clearErrors,
-  } = useFormContext<PricingFormValues>();
+  const { control, getValues, setValue, clearErrors } =
+    useFormContext<PricingFormValues>();
 
   const wantsPvc = useWatch({
     control,
@@ -46,8 +42,7 @@ const PvcModule = ({ category, layerMode }: Props) => {
 
   const canUsePvc = !!category;
 
-  const isPvcEnabled =
-    canUsePvc && wantsPvc === true;
+  const isPvcEnabled = canUsePvc && wantsPvc === true;
 
   const brandsQuery = useMaterialOptions(
     {
@@ -55,7 +50,7 @@ const PvcModule = ({ category, layerMode }: Props) => {
       layer: "pvc",
       layerMode,
     },
-    isPvcEnabled
+    isPvcEnabled,
   );
 
   const thicknessQuery = useMaterialOptions(
@@ -65,24 +60,20 @@ const PvcModule = ({ category, layerMode }: Props) => {
       layerMode,
       brandName: brandName ?? undefined,
     },
-    isPvcEnabled && !!brandName
+    isPvcEnabled && !!brandName,
   );
 
-  const brandNames =
-    brandsQuery.data?.data?.brandNames ?? [];
+  const brandNames = brandsQuery.data?.data?.brandNames ?? [];
 
   const materialThicknesses =
     isPvcEnabled && brandName
-      ? thicknessQuery.data?.data?.materialThicknesses ?? []
+      ? (thicknessQuery.data?.data?.materialThicknesses ?? [])
       : [];
 
   useEffect(() => {
     if (isPvcEnabled) return;
 
-    const fields = [
-      "modules.pvc.brandName",
-      "modules.pvc.thickness",
-    ] as const;
+    const fields = ["modules.pvc.brandName", "modules.pvc.thickness"] as const;
 
     for (const path of fields) {
       if (getValues(path) != null) {
@@ -107,9 +98,7 @@ const PvcModule = ({ category, layerMode }: Props) => {
     }
   }, [canUsePvc, getValues, setValue]);
 
-  const previousBrand = useRef<
-    string | null | undefined
-  >(undefined);
+  const previousBrand = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     const currentBrand = brandName ?? null;
@@ -138,7 +127,7 @@ const PvcModule = ({ category, layerMode }: Props) => {
   if (!canUsePvc) return null;
 
   return (
-    <div className="flex flex-col gap-16x">
+    <div className="gap-16x flex flex-col">
       <RField
         name="modules.pvc.needPVC"
         label="به PVC نیاز دارم"
@@ -146,7 +135,7 @@ const PvcModule = ({ category, layerMode }: Props) => {
       />
 
       {isPvcEnabled && (
-        <div className="grid grid-cols-1 gap-16x md:grid-cols-2">
+        <div className="gap-16x grid grid-cols-1 md:grid-cols-2">
           <RField
             name="modules.pvc.brandName"
             label="برند PVC"

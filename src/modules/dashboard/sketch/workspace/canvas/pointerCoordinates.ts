@@ -91,3 +91,15 @@ export function getDocumentUnitsPerCssPixel(
 
   return 1 / scale;
 }
+
+/** Resolve at keydown using current viewport, not a stale document point. */
+export function resolvePasteTarget(svg: SVGSVGElement, pointer: Point | null): Point | null {
+  const rect = svg.getBoundingClientRect();
+  if (!(rect.width > 0 && rect.height > 0)) return null;
+  const inside = pointer !== null && pointer.x >= rect.left && pointer.x < rect.right &&
+    pointer.y >= rect.top && pointer.y < rect.bottom &&
+    (typeof svg.ownerDocument.elementFromPoint !== "function" ||
+      svg.contains(svg.ownerDocument.elementFromPoint(pointer.x, pointer.y)));
+  const client = inside ? pointer : { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  return clientPointToDocument(svg, client);
+}

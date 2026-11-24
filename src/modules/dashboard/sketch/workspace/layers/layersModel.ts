@@ -1,3 +1,8 @@
+// import {
+//   getGroupDescendantIds,
+//   getSelectionRoots,
+//   isItemEffectivelyVisible,
+// } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import { getSketchElementMeta } from "@/modules/dashboard/sketch/utils/SketchElementMeta";

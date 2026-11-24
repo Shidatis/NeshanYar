@@ -1,5 +1,11 @@
 "use client";
-import { useEffect, useReducer, useState, useContext, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useReducer,
+  useState,
+  useContext,
+  useSyncExternalStore,
+} from "react";
 import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import { IconLinkRoundAngle, IconUpload } from "icons";
@@ -27,11 +33,16 @@ import {
   TEXT_PARAGRAPH_MAX_FONT_SIZE,
 } from "@/modules/dashboard/sketch/domain/text/textMetrics";
 
-import { TransformPreviewContext, noopPreviewSubscribe } from "../../transformPreview";
+import {
+  TransformPreviewContext,
+  noopPreviewSubscribe,
+} from "@/modules/dashboard/sketch/workspace/transformPreview";
+import { convertSelectedTextToCurves } from "./selectionActions";
 
 type Props = {
   session: SketchSession;
   item: SketchItem;
+  onCommitText?: () => void;
 };
 
 /**
@@ -85,28 +96,43 @@ const commitOnFocusLeave =
  * to the technical limit), Paragraph keeps 6..1000 whole numbers. A typed
  * value only previews until Enter commits it (Combobox commitDraft).
  */
-const LiveFontSizeField = ({ session, item }: { session: SketchSession; item: TextItem }) => {
+const LiveFontSizeField = ({
+  session,
+  item,
+}: {
+  session: SketchSession;
+  item: TextItem;
+}) => {
   const previewStore = useContext(TransformPreviewContext);
-  const fontSize = useSyncExternalStore(previewStore?.subscribe ?? noopPreviewSubscribe,
+  const fontSize = useSyncExternalStore(
+    previewStore?.subscribe ?? noopPreviewSubscribe,
     () => {
-      const previewItem = previewStore?.getSnapshot()?.document.items.find(candidate => candidate.id === item.id);
-      return previewItem?.type === "text" ? previewItem.fontSize : item.fontSize;
-    }, () => item.fontSize);
+      const previewItem = previewStore
+        ?.getSnapshot()
+        ?.document.items.find((candidate) => candidate.id === item.id);
+      return previewItem?.type === "text"
+        ? previewItem.fontSize
+        : item.fontSize;
+    },
+    () => item.fontSize,
+  );
   const paragraph = getParagraphFrame(item) !== null;
-  return (<FontSizeCombobox
-        value={fontSize ?? null}
-        onPreview={(value) =>
-          previewTextProperty(session, item.id, "font-size", value)
-        }
-        onChange={(value) => {
-          clearTextPropertyPreview(session, item.id);
-          if (value != null)
-            applyTextProperty(session, item.id, "font-size", value);
-        }}
-        min={paragraph ? TEXT_PARAGRAPH_MIN_FONT_SIZE : TEXT_MIN_FONT_SIZE}
-        max={paragraph ? TEXT_PARAGRAPH_MAX_FONT_SIZE : TEXT_MAX_FONT_SIZE}
-        decimals={paragraph ? 0 : TEXT_FONT_SIZE_DECIMALS}
-      />);
+  return (
+    <FontSizeCombobox
+      value={fontSize ?? null}
+      onPreview={(value) =>
+        previewTextProperty(session, item.id, "font-size", value)
+      }
+      onChange={(value) => {
+        clearTextPropertyPreview(session, item.id);
+        if (value != null)
+          applyTextProperty(session, item.id, "font-size", value);
+      }}
+      min={paragraph ? TEXT_PARAGRAPH_MIN_FONT_SIZE : TEXT_MIN_FONT_SIZE}
+      max={paragraph ? TEXT_PARAGRAPH_MAX_FONT_SIZE : TEXT_MAX_FONT_SIZE}
+      decimals={paragraph ? 0 : TEXT_FONT_SIZE_DECIMALS}
+    />
+  );
 };
 
 const TextSettingsFields = ({
@@ -209,9 +235,31 @@ const LayerNameField = ({ session, item }: Props) => {
   );
 };
 
-const SketchLayerSettings = ({ session, item }: Props) => {
+const SketchLayerSettings = ({ session, item, onCommitText }: Props) => {
   const { label, icon } = getSketchElementMeta(String(item.type), "settings");
+  const [isConverting, setIsConverting] = useState(false);
 
+  const handleConvertToCurves = async () => {
+    if (isConverting) return;
+
+    setIsConverting(true);
+
+    try {
+      if (session.textEdit.getSnapshot()) {
+        onCommitText?.();
+      }
+
+      await convertSelectedTextToCurves(session);
+    } catch (error) {
+      console.error("Convert to curves failed:", error);
+
+      window.alert(
+        error instanceof Error ? error.message : "خطا در تبدیل متن به منحنی",
+      );
+    } finally {
+      setIsConverting(false);
+    }
+  };
   return (
     <div className="">
       <div className="py-12x px-16x gap-8x bg-surface-default flex flex-row items-center">
@@ -254,14 +302,13 @@ const SketchLayerSettings = ({ session, item }: Props) => {
                       viewBox="0 0 24 24"
                     />
                   }
-                  isDisabled
+                  isDisabled={isConverting}
+                  onPress={handleConvertToCurves}
                 >
                   تبدیل به منحنی
                 </Button>
                 <p className="caption-sm text-font-neutral">
-                  بعد از تبدیل، فونت و ویرایش متن در دسترس نیست. تبدیل به منحنی
-                  به موتور گلیف DesignNext وابسته است و هنوز در Sketch متصل نشده
-                  است.
+                  بعد از تبدیل، فونت و ویرایش متن در دسترس نیست.{" "}
                 </p>
               </div>
             </div>
