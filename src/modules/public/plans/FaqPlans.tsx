@@ -1,30 +1,13 @@
 import SectionTitle from "@/components/SectionTitle";
+import { FaqService } from "@/SSRFetchs/faq.service";
 import FaqItem from "st/components/Accordion/FaqItem";
 
-const items = [
-  {
-    title: "کدام پلن برای کارگاه من مناسب‌تر است؟",
-    answer: "هرچقدر پول بدی همونقدر آش میخوری",
-  },
-  {
-    title: "آیا می‌توانم بعداً اشتراک خود را ارتقا دهم؟",
-    answer: "نه",
-  },
-  {
-    title: "اشتراک چه زمانی فعال می‌شود؟",
-    answer: "4800 تا 7200 ساعت بعد از خرید",
-  },
-  {
-    title: "اگر اشتراک من تمام شود، اطلاعاتم چه می‌شود؟",
-    answer: "خودت چی فکر میکنی؟",
-  },
-  {
-    title: "آیا امکان لغو اشتراک و بازپرداخت وجه وجود دارد؟",
-    answer: "یک درصد فکر کن پولتو پس بدیم",
-  },
-];
+const FaqPlans = async () => {
+  const items = await FaqService.GetAll({
+    displayLocation: "subscription",
+  });
+  if (!items.length) return null;
 
-const FaqPlans = () => {
   return (
     <section className="home-section-x gap-40x py-48x lg:py-64x flex flex-col">
       <div className="gap-24x flex flex-col">
@@ -37,8 +20,8 @@ const FaqPlans = () => {
         </p>
       </div>
       <div className="gap-16x flex flex-col">
-        {items.map((it, ix) => (
-          <FaqItem key={it.title + ix} title={it.title}>
+        {items.map((it) => (
+          <FaqItem key={it.id} title={it.question}>
             {it.answer}
           </FaqItem>
         ))}

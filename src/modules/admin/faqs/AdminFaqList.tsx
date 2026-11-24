@@ -73,6 +73,12 @@ const AdminFaqList = () => {
     {
       field: "question",
       title: "سوال",
+      render: ({ value, rowData }) => (
+        <div className="gap-8x flex flex-col">
+          <span className="text-font-brand body-base">{value}</span>
+          <span className="text-font-neutral body-base">{rowData?.answer}</span>
+        </div>
+      ),
     },
     {
       field: "category",

@@ -1,52 +1,11 @@
-export const ADMIN_FAQ_CATEGORIES = [
-  {
-    id: "customers",
-    label: "مشتریان",
-  },
-  {
-    id: "sales_opportunities",
-    label: "فرصت‌های فروش",
-  },
-  {
-    id: "projects",
-    label: "پروژه‌ها",
-  },
-  {
-    id: "workspace_access",
-    label: "میزکار و دسترسی‌ها",
-  },
-  {
-    id: "subscription_payment",
-    label: "اشتراک و پرداخت",
-  },
-  {
-    id: "account",
-    label: "حساب کاربری",
-  },
-  {
-    id: "pricing_quotes",
-    label: "قیمت‌گذاری و پیش‌فاکتور",
-  },
-  {
-    id: "support",
-    label: "پشتیبانی",
-  },
-];
+import { FAQ_CATEGORIES, FAQ_DISPLAY_LOCATIONS } from "@/constants/faq";
 
-export const ADMIN_DISPLAY_LOCATIONS = [
-  {
-    id: "faq",
-    label: "سوالات متداول",
-  },
-  {
-    id: "help_center",
-    label: "مرکز راهنما",
-  },
-  {
-    id: "about_us",
-    label: "درباره ما",
-  },
-];
+export const ADMIN_FAQ_CATEGORIES = FAQ_CATEGORIES.map(({ id, label }) => ({
+  id,
+  label,
+}));
+
+export const ADMIN_DISPLAY_LOCATIONS = [...FAQ_DISPLAY_LOCATIONS];
 
 export type AdminFaq = {
   id: string;
