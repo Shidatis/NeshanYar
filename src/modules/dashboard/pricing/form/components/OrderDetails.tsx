@@ -1,6 +1,4 @@
 "use client";
-
-import { useEffect, useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import Button from "st/components/Button";
@@ -15,7 +13,6 @@ import SmdSummary from "@/modules/dashboard/pricing/form/modules/smd/SmdSummary"
 import CrystalSummary from "@/modules/dashboard/pricing/form/modules/crystal/CrystalSummary";
 import MetalBaseSummary from "@/modules/dashboard/pricing/form/modules/metalBase/MetalBaseSummary";
 import PaintSummary from "@/modules/dashboard/pricing/form/modules/paint/PaintSummary";
-import { cn } from "st/utils/utils";
 import PowerSummary from "@/modules/dashboard/pricing/form/modules/power/PowerSummary";
 import { SummaryRow } from "./SummaryRow";
 
@@ -52,31 +49,13 @@ const OrderDetails = ({
         ? "تک‌لایه"
         : "انتخاب نشده";
 
-  // تشخیص اینکه نوار دکمه‌ها در حالت sticky است یا نه
-  const sentinelRef = useRef<HTMLDivElement>(null);
-  const [isStuck, setIsStuck] = useState(false);
   const enabledCutGlue = useWatch({
     control,
     name: "enableCutGlue",
   });
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        // sentinel پایین‌تر از ویوپورت است => نوار دکمه‌ها چسبیده است
-        setIsStuck(!entry.isIntersecting && entry.boundingClientRect.top > 0);
-      },
-      { threshold: 0 },
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   return (
-    <div className="gap-8x rounded-12r p-24x bg-surface-default sticky top-0 flex h-fit flex-col">
+    <div className="gap-8x rounded-12r p-24x bg-surface-default sticky top-0 flex h-fit w-full flex-col xl:w-[380px] xl:shrink-0">
       {/* عنوان */}
       <div className="gap-4x pb-12x border-border-subtle flex flex-col border-b">
         <h6 className="heading-b6 text-font-default">خلاصه مشخصات تابلو</h6>
@@ -124,47 +103,34 @@ const OrderDetails = ({
           )}
         </div>
       )}
-
-      {/* نوار عملیات */}
-      <div
-        className={cn(
-          "-mx-24x -mb-24x px-24x pb-24x",
-          "sticky bottom-0 z-10",
-          "bg-surface-default rounded-b-12r",
-          "transition-shadow duration-200",
-          isStuck && "shadow-md",
-        )}
-      >
-        <div className="gap-8x p-16x border-border-subtle flex flex-col border-t border-dashed">
+      <div className="bg-surface-default sticky bottom-0 z-10 ">
+        <div className="gap-8x pt-16x border-border-subtle bg-surface-defaultWhite flex flex-col border-t border-dashed">
           {submitBlockReason && (
             <p className="body-base text-font-neutral">{submitBlockReason}</p>
           )}
 
-          <div className="gap-16x flex flex-col md:flex-row-reverse md:items-center">
+          <div className=" gap-8x px-8x flex flex-col justify-between md:flex-row md:items-center">
+            <Button
+              type="button"
+              onPress={onClearForm}
+              isDisabled={isPending}
+              variant="outlined"
+              color="ghost"
+              className="w-full lg:w-full"
+            >
+              پاک کردن اطلاعات
+            </Button>
             <Button
               type="submit"
-              className="md:w-full"
+              className="w-full lg:w-full"
               isPending={isPending}
               isDisabled={!!submitBlockReason || isPending}
             >
               {isEditMode ? "به‌روزرسانی پیش‌فاکتور" : "افزودن به پیش‌فاکتور"}
             </Button>
-
-            <Button
-              onPress={onClearForm}
-              isDisabled={isPending}
-              variant="outlined"
-              color="ghost"
-              className="md:w-full"
-            >
-              پاک کردن اطلاعات
-            </Button>
           </div>
         </div>
       </div>
-
-      {/* sentinel: دقیقاً بعد از نوار دکمه‌ها */}
-      <div ref={sentinelRef} aria-hidden className="h-px" />
     </div>
   );
 };
