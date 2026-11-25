@@ -14,13 +14,17 @@ import type {
   SketchItem,
 } from "@/modules/dashboard/sketch/domain/documents";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
-import { isAppearanceEditable } from "@/modules/dashboard/sketch/operations/set-item-appearance/definition";
+import {
+  getMultiAppearance,
+  MIXED,
+} from "@/modules/dashboard/sketch/workspace/canvasRight/multiAppearanceModel";
 import { applyAppearance } from "@/modules/dashboard/sketch/workspace/canvasRight/appearanceModel";
 import type { Stroke } from "@/modules/dashboard/sketch/domain/documents/appearance";
 import Button from "st/components/Button";
-import { IconLinkRoundAngle, IconPills2, IconPulse } from "icons";
+import { IconPills2, IconPulse } from "icons";
 import FormAccordion from "st/components/Accordion/FormAccordion";
 import StrokeWidthCombobox from "st/components/Form/Combobox/StrokeWidthCombobox";
+import SketchWeldButton from "./SketchWeldButton";
 
 const colorOptions: ComboOption[] = COLORS.map((hex) => ({
   id: hex,
@@ -88,8 +92,9 @@ export function optionToStrokeWidth(option: ComboOption | null): number | null {
 
 type Props = {
   session: SketchSession;
-  item: SketchItem;
+  item?: SketchItem;
   displayUnit: DisplayUnit;
+  items?: readonly SketchItem[];
 };
 
 /**
@@ -97,10 +102,29 @@ type Props = {
  * Edits go through the "set-item-appearance" operation (stage 38-R-4)
  * for rectangle / ellipse / polygon / star only.
  */
-const SketchAppearanceSettings = ({ session, item, displayUnit }: Props) => {
-  const editable = isAppearanceEditable(item);
-  const stroke = editable ? item.stroke : null;
-  const hasStroke = stroke !== null && stroke.width > 0;
+const SketchAppearanceSettings = ({
+  session,
+  item,
+  items,
+  displayUnit,
+}: Props) => {
+  const targets = items ?? (item ? [item] : []);
+
+  const appearance = getMultiAppearance(targets);
+
+  const {
+    editable,
+    ids,
+    hasStroke,
+    hasJoin,
+    strokeColor,
+    strokeWidth,
+    strokeMode,
+    strokePosition,
+    strokeJoin,
+  } = appearance;
+
+  const mixedStrokeWidth = strokeWidth === MIXED || strokeMode === MIXED;
 
   return (
     <FormAccordion
@@ -112,23 +136,37 @@ const SketchAppearanceSettings = ({ session, item, displayUnit }: Props) => {
         <div className="gap-16x grid grid-cols-2">
           {/* عرض حاشیه (document px, see STROKE_WIDTH_UNIT_LABEL) */}
           <StrokeWidthCombobox
-            value={stroke?.width ?? null}
-            mode={stroke?.mode ?? "normal"}
+            value={
+              !mixedStrokeWidth && typeof strokeWidth === "number"
+                ? strokeWidth
+                : null
+            }
+            mode={
+              !mixedStrokeWidth && strokeMode === "hairline"
+                ? "hairline"
+                : "normal"
+            }
             displayUnit={displayUnit}
-            isDisabled={!editable || !stroke}
+            isDisabled={!editable || !hasStroke}
             onChange={(widthPx) => {
-              applyAppearance(session, [item.id], {
+              applyAppearance(session, ids, {
                 target: "stroke-width",
                 value: widthPx,
               });
             }}
             onHairlineChange={() => {
-              applyAppearance(session, [item.id], {
+              applyAppearance(session, ids, {
                 target: "stroke-mode",
                 value: "hairline",
               });
             }}
           />
+
+          {mixedStrokeWidth && (
+            <span className="caption-sm text-font-neutral">
+              ضخامت‌های متفاوت
+            </span>
+          )}
           {/* رنگ حاشیه (null => remove stroke) */}
           {(hasStroke || editable) && (
             <Combobox
@@ -137,9 +175,13 @@ const SketchAppearanceSettings = ({ session, item, displayUnit }: Props) => {
               items={fillOptions}
               colorOnly
               isDisabled={!editable}
-              value={colorToOption(stroke ? stroke.color : null)}
+              value={
+                strokeColor === MIXED || strokeColor === undefined
+                  ? null
+                  : colorToOption(strokeColor)
+              }
               onChange={(option) => {
-                applyAppearance(session, [item.id], {
+                applyAppearance(session, ids, {
                   target: "stroke-color",
                   value: optionToColor(option),
                 });
@@ -156,7 +198,7 @@ const SketchAppearanceSettings = ({ session, item, displayUnit }: Props) => {
               isDisabled={!editable}
               value={
                 strokePositionOptions.find(
-                  (option) => option.id === stroke.position,
+                  (option) => option.id === strokePosition,
                 ) ?? null
               }
               onChange={(option) => {
@@ -166,7 +208,7 @@ const SketchAppearanceSettings = ({ session, item, displayUnit }: Props) => {
                   return;
                 }
 
-                applyAppearance(session, [item.id], {
+                applyAppearance(session, ids, {
                   target: "stroke-position",
                   value: position,
                 });
@@ -174,8 +216,7 @@ const SketchAppearanceSettings = ({ session, item, displayUnit }: Props) => {
             />
           )}
           <div className="gap-8x col-span-1 flex flex-col">
-            {/* گوشه حاشیه (stroke.join) */}
-            {item.type !== "ellipse" && hasStroke && (
+            {hasJoin && hasStroke && (
               <Combobox
                 label="گوشه حاشیه"
                 labelClassName="text-font-neutral"
@@ -183,11 +224,12 @@ const SketchAppearanceSettings = ({ session, item, displayUnit }: Props) => {
                 isDisabled={!editable}
                 hasClear={false}
                 value={
-                  STROKE_TYPES.find((option) => option.id === stroke.join) ??
+                  STROKE_TYPES.find((option) => option.id === strokeJoin) ??
                   null
                 }
                 onChange={(option) => {
                   const join = option?.id;
+
                   if (
                     join !== "miter" &&
                     join !== "round" &&
@@ -195,7 +237,8 @@ const SketchAppearanceSettings = ({ session, item, displayUnit }: Props) => {
                   ) {
                     return;
                   }
-                  applyAppearance(session, [item.id], {
+
+                  applyAppearance(session, ids, {
                     target: "stroke-join",
                     value: join,
                   });
@@ -215,15 +258,7 @@ const SketchAppearanceSettings = ({ session, item, displayUnit }: Props) => {
         </div>
 
         <div className="gap-8x flex flex-col">
-          <Button
-            size="lg"
-            iconLeft={
-              <IconLinkRoundAngle width={24} height={24} viewBox="0 0 24 24" />
-            }
-            isDisabled
-          >
-            جوش دادن
-          </Button>
+          <SketchWeldButton session={session} />
           <p className="caption-sm text-font-neutral">
             شکل‌های انتخاب‌شده را به یک منحنی و شکل واحد تبدیل می‌کند.
           </p>

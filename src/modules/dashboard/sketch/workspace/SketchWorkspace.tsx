@@ -106,6 +106,7 @@ import {
   type SketchTransformPreview,
 } from "./transformPreview";
 import { createPreviewFrameScheduler } from "./previewFrameScheduler";
+import { pickAndImportSvg } from "@/modules/dashboard/sketch/commands/import-svg/importSvgIntoSession";
 export type { SketchTransformPreview } from "./transformPreview";
 
 const PANEL_TITLE: Record<WorkspacePanel, string> = {
@@ -1406,6 +1407,7 @@ const SketchWorkspace = ({
             layout.ready ? session.updateCanvasSize : undefined
           }
           onPageOrientationChange={session.setPageOrientation}
+          onImportSvg={() => pickAndImportSvg(session)}
           document={renderDocument}
           selectedIds={selectedIds}
           selectionBounds={selectionBounds}

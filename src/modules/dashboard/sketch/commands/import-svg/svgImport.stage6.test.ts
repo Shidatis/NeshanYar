@@ -1,0 +1,116 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { createSketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
+import { selectAtDocumentPoint } from "@/modules/dashboard/sketch/workspace/canvas/canvasSelection";
+import { createSketchOperationRegistry } from "@/modules/dashboard/sketch/operations/createSketchOperationRegistry";
+import { resolveSketchVisualBounds } from "@/modules/dashboard/sketch/domain/transform/sketchVisualBoundsResolver";
+import type { SketchDocument } from "@/modules/dashboard/sketch/domain/documents";
+import {
+  designNextBoxToSketchItem,
+  type DesignNextImportedBox,
+} from "./designNextSvgImport";
+import { importSvgTextIntoSession } from "./importSvgIntoSession";
+
+/**
+ * Stage 6 SVG Import (DesignNext importSvgAdditive). DesignNext itself runs in
+ * the browser (harness: boxes, export geometry, canvas); here: the Sketch side
+ * of the adapter, incremental insertion, History, selection and editing.
+ */
+// A CorelDRAW-like object: 21000 user units = 210 mm, box in document px.
+const MM = 96 / 25.4;
+const box = (over: Partial<DesignNextImportedBox> = {}): DesignNextImportedBox => ({
+  id: 1, name: "Layer 1", x: 20 * MM, y: 20 * MM, width: 60 * MM, height: 40 * MM,
+  viewBox: { x: 2000, y: 2000, width: 6000, height: 4000 },
+  svgMarkup: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="2000 2000 6000 4000" preserveAspectRatio="none"><path class="fil1" d="M2000 2000h6000v4000h-6000z"/></svg>',
+  ...over,
+});
+
+const boxes = vi.hoisted(() => ({ value: [] as unknown[] }));
+vi.mock("./designNextSvgImport", async (actual) => ({
+  ...(await actual<typeof import("./designNextSvgImport")>()),
+  importSvgWithDesignNext: vi.fn(async () => {
+    if (!boxes.value.length) throw new Error("فایل SVG معتبر نیست.");
+    return { boxes: boxes.value, status: "" };
+  }),
+}));
+
+const PAGE = { width: 793.7, height: 1122.5 };
+const rect = { id: "R", type: "rectangle", name: "R", visible: true, parentId: null, size: { width: 50, height: 40 },
+  fill: "#00aa00", stroke: null, transform: { a: 1, b: 0, c: 0, d: 1, e: 20, f: 20 } };
+const session = () => createSketchSession({ id: "doc", schemaVersion: 1, name: "t", page: PAGE, displayUnit: "mm", items: [rect], customFonts: [] } as unknown as SketchDocument);
+
+describe("Stage 6: SVG Import (DesignNext adapter)", () => {
+  it("keeps physical size and original coordinates: local space = SVG user space", () => {
+    const item = designNextBoxToSketchItem(box(), "I");
+    expect(item).toMatchObject({ id: "I", type: "svg", visible: true, parentId: null, viewBox: box().viewBox, markup: box().svgMarkup });
+    const b = resolveSketchVisualBounds(item, { zoom: 1 });
+    for (const [k, v] of Object.entries({ x: 20 * MM, y: 20 * MM, width: 60 * MM, height: 40 * MM }))
+      expect(b[k as keyof typeof b]).toBeCloseTo(v, 9);
+  });
+
+  it("DesignNext rotation / flip about the box centre (Task Planner restore)", () => {
+    const item = designNextBoxToSketchItem(box({ rotation: 90 }), "I");
+    const b = resolveSketchVisualBounds(item, { zoom: 1 });
+    expect(b.width).toBeCloseTo(40 * MM, 9);
+    expect(b.height).toBeCloseTo(60 * MM, 9);
+    expect(b.x + b.width / 2).toBeCloseTo(50 * MM, 9);
+    expect(item.rotationDegrees).toBe(270);
+    expect(designNextBoxToSketchItem(box({ flipX: true }), "F").transform.a).toBeLessThan(0);
+  });
+
+  it("adds to the existing document in one History step, keeps page and objects, selects the import", async () => {
+    const s = session();
+    boxes.value = [box(), box({ id: 2, x: 100, viewBox: { x: 0, y: 0, width: 10, height: 10 }, width: 30, height: 30 })];
+    const before = s.documentStore.getState().getDocument();
+    const ids = await importSvgTextIntoSession(s, "<svg/>", "a.svg");
+    const after = s.documentStore.getState().getDocument();
+    expect(after.items.length).toBe(3);
+    expect(after.items[0]).toBe(before.items[0]);
+    expect(after.page).toEqual(before.page);
+    expect(s.editorStore.getState().selectedIds).toEqual(ids);
+    s.documentStore.getState().undo();
+    expect(s.documentStore.getState().getDocument().items).toEqual(before.items);
+    s.documentStore.getState().redo();
+    expect(s.documentStore.getState().getDocument().items).toEqual(after.items);
+  });
+
+  it("a failed import leaves document and History untouched", async () => {
+    const s = session();
+    boxes.value = [];
+    const before = s.documentStore.getState().getDocument();
+    await expect(importSvgTextIntoSession(s, "x", "bad.svg")).rejects.toThrow("فایل SVG معتبر نیست.");
+    expect(s.documentStore.getState().getDocument()).toBe(before);
+  });
+
+  it("imported objects are selectable (bbox hit test) and editable (move / resize / rotate / mirror)", async () => {
+    const s = session();
+    boxes.value = [box()];
+    const [id] = await importSvgTextIntoSession(s, "<svg/>", "a.svg");
+    s.editorStore.getState().clearSelection();
+    const doc = s.documentStore.getState().getDocument();
+    expect(selectAtDocumentPoint(doc, { x: 50 * MM, y: 40 * MM }, s.editorStore.getState())).toBe(id);
+    const reg = createSketchOperationRegistry();
+    const apply = (op: string, payload: unknown) => {
+      const st = s.documentStore.getState();
+      const change = reg.buildChange(op, { document: st.getDocument(), selectedIds: [id] }, payload);
+      expect(change).not.toBeNull();
+      st.applyChange(change!);
+    };
+    const vb = () => resolveSketchVisualBounds(s.documentStore.getState().getDocument().items[1], { zoom: 1 });
+    apply("move-selection", { dx: 10, dy: 5 });
+    expect(vb().x).toBeCloseTo(20 * MM + 10, 6);
+    apply("resize-selection", { targetWidth: 120 * MM, targetHeight: 80 * MM });
+    expect(vb().width).toBeCloseTo(120 * MM, 6);
+    apply("rotate-selection", { center: { x: 0, y: 0 }, angleDegrees: 30 });
+    apply("mirror-selection", { axis: "horizontal" });
+    expect(s.documentStore.getState().getDocument().items[1].type).toBe("svg");
+  });
+
+  it("text editing in progress blocks the import (nothing changes)", async () => {
+    const s = session();
+    vi.spyOn(s.textEdit, "getSnapshot").mockReturnValue({} as never);
+    boxes.value = [box()];
+    await expect(importSvgTextIntoSession(s, "<svg/>", "a.svg")).rejects.toThrow();
+    expect(s.documentStore.getState().getDocument().items.length).toBe(1);
+  });
+});

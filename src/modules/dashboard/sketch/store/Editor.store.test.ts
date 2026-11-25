@@ -109,4 +109,74 @@ describe("Sketch Editor Store", () => {
 
     unsubscribe();
   });
+  it("uses the last selected item by default", () => {
+    const store = createSketchEditorStore();
+
+    store.getState().selectItems(["A"]);
+    store.getState().selectItems(["B"], "toggle");
+
+    expect(store.getState().selectionStyleOwnerId).toBe("B");
+  });
+
+  it("supports first-item style ownership", () => {
+    const store = createSketchEditorStore();
+
+    store
+      .getState()
+      .selectItems(["A", "B", "C"], "replace", { styleOwner: "first" });
+
+    expect(store.getState().selectionStyleOwnerId).toBe("A");
+  });
+
+  it("preserves the owner during additive marquee", () => {
+    const store = createSketchEditorStore();
+
+    store.getState().selectItems(["A"]);
+
+    store
+      .getState()
+      .selectItems(["B", "C"], "add", { preserveStyleOwner: true });
+
+    expect(store.getState().selectionStyleOwnerId).toBe("A");
+  });
+
+  it("supports an explicit style owner", () => {
+    const store = createSketchEditorStore();
+
+    store
+      .getState()
+      .selectItems(["A", "B", "C"], "replace", { styleOwnerId: "B" });
+
+    expect(store.getState().selectionStyleOwnerId).toBe("B");
+  });
+
+  it("replaces an owner removed from selection", () => {
+    const store = createSketchEditorStore();
+
+    store.getState().selectItems(["A", "B"]);
+
+    store.getState().selectItems(["B"], "toggle");
+
+    expect(store.getState().selectionStyleOwnerId).toBe("A");
+  });
+
+  it("reconciles a deleted style owner", () => {
+    const store = createSketchEditorStore();
+
+    store.getState().selectItems(["A", "B"]);
+
+    store.getState().reconcileSelection(["A"]);
+
+    expect(store.getState().selectionStyleOwnerId).toBe("A");
+  });
+
+  it("clears style ownership with selection", () => {
+    const store = createSketchEditorStore();
+
+    store.getState().selectItems(["A"]);
+
+    store.getState().clearSelection();
+
+    expect(store.getState().selectionStyleOwnerId).toBeNull();
+  });
 });

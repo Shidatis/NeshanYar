@@ -56,7 +56,11 @@ const SketchSettings = ({
   const selectedItem = textEdit
     ? textEdit.draft
     : getSettingsItem(previewDocument ?? document, selectedIds);
+  const selectedIdSet = new Set(selectedIds);
 
+  const selectedItems = (previewDocument ?? document).items.filter((item) =>
+    selectedIdSet.has(item.id),
+  );
   const displayUnit = document.displayUnit;
   const canReset =
     !textEdit && !previewDocument && canResetSelectedAppearance(session);
@@ -85,6 +89,7 @@ const SketchSettings = ({
         <DesignTab
           session={session}
           selectedItem={selectedItem}
+          selectedItems={selectedItems}
           selectionCount={selectedIds.length}
           displayUnit={displayUnit}
           onCommitText={onCommitText}

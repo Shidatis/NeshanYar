@@ -6,6 +6,7 @@ import {
 } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 import { designNextTextToVectorItem } from "@/modules/dashboard/sketch/commands/convert-to-curves/designNextTextToCurves";
 import { getConvertibleTextItems } from "@/modules/dashboard/sketch/operations/convert-text-to-curves/definition";
+import { weldWithDesignNext } from "@/modules/dashboard/sketch/commands/weld/designNextWeld";
 
 const registry = createSketchOperationRegistry();
 
@@ -114,7 +115,7 @@ export async function convertSelectedTextToCurves(
   const document = session.documentStore.getState().getDocument();
 
   const selectedIds = session.editorStore.getState().selectedIds;
-
+  const styleOwnerId = session.editorStore.getState().selectionStyleOwnerId;
   const selected = new Set(selectedIds);
 
   const targets = getConvertibleTextItems({ document, selectedIds });
@@ -150,7 +151,79 @@ export async function convertSelectedTextToCurves(
 
   session.documentStore.getState().applyChange(change);
 
-  session.editorStore.getState().selectItems(selectedIds, "replace");
+  session.editorStore.getState().selectItems(selectedIds, "replace", {
+    styleOwnerId,
+  });
+  return true;
+}
+export function canWeldSelectedItems(session: SketchSession): boolean {
+  if (session.textEdit.getSnapshot()) {
+    return false;
+  }
+
+  const document = session.documentStore.getState().getDocument();
+
+  const selectedIds = session.editorStore.getState().selectedIds;
+
+  return registry.canExecute("weld", {
+    document,
+    selectedIds,
+  });
+}
+
+export async function weldSelectedItems(
+  session: SketchSession,
+): Promise<boolean> {
+  if (!canWeldSelectedItems(session)) {
+    return false;
+  }
+
+  const document = session.documentStore.getState().getDocument();
+
+  const editor = session.editorStore.getState();
+
+  const selectedIds = [...editor.selectedIds];
+
+  const styleOwnerId = editor.selectionStyleOwnerId;
+
+  const result = await weldWithDesignNext(document, selectedIds, styleOwnerId);
+
+  if (!result) {
+    return false;
+  }
+
+  const currentDocument = session.documentStore.getState().getDocument();
+
+  const currentSelection = session.editorStore.getState().selectedIds;
+
+  if (
+    currentDocument !== document ||
+    session.textEdit.getSnapshot() ||
+    session.editorStore.getState().selectionStyleOwnerId !== styleOwnerId ||
+    currentSelection.length !== selectedIds.length ||
+    currentSelection.some((id, index) => id !== selectedIds[index])
+  ) {
+    return false;
+  }
+
+  const change = registry.buildChange(
+    "weld",
+
+    {
+      document,
+      selectedIds,
+    },
+
+    result,
+  );
+
+  if (!change) {
+    return false;
+  }
+
+  session.documentStore.getState().applyChange(change);
+
+  session.editorStore.getState().selectItems([result.item.id], "replace");
 
   return true;
 }

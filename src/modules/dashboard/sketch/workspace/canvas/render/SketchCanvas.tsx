@@ -110,6 +110,7 @@ interface SketchCanvasProps {
   onFitToPage?: () => void;
   onCanvasSizeChange?: (size: { width: number; height: number }) => void;
   onPageOrientationChange?: (orientation: "landscape" | "portrait") => void;
+  onImportSvg?: () => void;
   document: SketchDocument;
   /** Selected items for the shared painted outline and gesture handles. */
   selectedIds?: readonly string[];
@@ -373,6 +374,7 @@ const SketchCanvas = ({
   onFitToPage,
   onCanvasSizeChange,
   onPageOrientationChange,
+  onImportSvg,
   selectionBounds = null,
   rotationPivot = null,
   selectedIds,
@@ -1204,6 +1206,7 @@ const SketchCanvas = ({
         onToolChange={onActiveToolChange}
         pageOrientation={width >= height ? "landscape" : "portrait"}
         onPageOrientationChange={onPageOrientationChange}
+        onImportSvg={onImportSvg}
       />
       <svg
         ref={svgRef}

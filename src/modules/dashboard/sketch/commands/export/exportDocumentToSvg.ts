@@ -15,9 +15,14 @@ export class UnconvertedTextExportError extends Error {
   }
 }
 
+const LIVE_TEXT = /<text\b/i;
+
 export async function prepareDesignNextExport(document: SketchDocument, selectedIds: readonly string[] = []) {
   const selected = toDesignNextBoxes(document, selectedIds);
-  const textItems = selected.items.filter(item => item.type === "text");
+  // Imported SVG objects keep their own <text> elements (DesignNext may emit
+  // them as live <text>): the same rule applies to them.
+  const textItems = selected.items.filter(item => item.type === "text" ||
+    (item.type === "svg" && !("vectorPaths" in item) && LIVE_TEXT.test(item.markup)));
   if (textItems.length) {
     throw new UnconvertedTextExportError(textItems.map(item => item.id));
   }
@@ -28,6 +33,9 @@ export async function prepareDesignNextExport(document: SketchDocument, selected
     heightMm: fromDocumentUnit(document.page.height, "mm"),
   }, document.displayUnit, selected.selectedIds);
   const svg = await exporter.buildExportSvg({ mode: selectedIds.length ? "selection" : "page" });
+  if (LIVE_TEXT.test(svg)) {
+    throw new UnconvertedTextExportError([]);
+  }
   return { svg, scene: exporter.getLastExportScene(), report: exporter.getLastExportReport(), exporter };
 }
 

@@ -32,7 +32,9 @@ function localMarkup(item: SketchItem): {
   stroke: Stroke | null;
 } {
   if (isEditableVectorItem(item)) {
-    let markup = item.vectorPaths.map((p) => pathMarkup(p.d, p.fill)).join("");
+    let markup = item.vectorPaths
+      .map((p) => pathMarkup(p.d, p.fill, p.fillRule ?? "nonzero"))
+      .join("");
     if (item.clipFrame) {
       markup = `<defs><clipPath id="frame"><rect width="${item.clipFrame.width}" height="${item.clipFrame.height}"/></clipPath></defs><g clip-path="url(#frame)">${markup}</g>`;
     }
@@ -106,18 +108,28 @@ function localMarkup(item: SketchItem): {
       return { markup, stroke: item.stroke };
     }
     case "svg": {
-      // Retain imported resources and paint; only normalize its local viewport.
+      // Retain imported resources and paint. The item's local space is the
+      // SVG user space (its viewBox maps 1:1, preserveAspectRatio none), so
+      // the root <svg> becomes a plain <g> that keeps its inherited
+      // presentation (style / class / fill ...): DesignNext then reads the
+      // same elements, in the same user units, as for its own imported box.
       const parsed = new DOMParser().parseFromString(
         item.markup,
         "image/svg+xml",
       );
       const svg = parsed.documentElement;
-      svg.setAttribute("x", String(item.viewBox.x));
-      svg.setAttribute("y", String(item.viewBox.y));
-      svg.setAttribute("width", String(item.viewBox.width));
-      svg.setAttribute("height", String(item.viewBox.height));
+      const group = parsed.createElementNS("http://www.w3.org/2000/svg", "g");
+      for (const attr of Array.from(svg.attributes)) {
+        if (
+          !VIEWPORT_ATTRIBUTES.has(attr.name) &&
+          !attr.name.startsWith("xmlns")
+        ) {
+          group.setAttribute(attr.name, attr.value);
+        }
+      }
+      while (svg.firstChild) group.appendChild(svg.firstChild);
       return {
-        markup: new XMLSerializer().serializeToString(svg),
+        markup: new XMLSerializer().serializeToString(group),
         stroke: null,
       };
     }
@@ -125,6 +137,21 @@ function localMarkup(item: SketchItem): {
       return { markup: "", stroke: null };
   }
 }
+
+/** Root <svg> viewport attributes (not inherited presentation). */
+const VIEWPORT_ATTRIBUTES = new Set([
+  "x",
+  "y",
+  "width",
+  "height",
+  "viewBox",
+  "preserveAspectRatio",
+  "overflow",
+  "version",
+  "xml:space",
+  "baseProfile",
+  "id",
+]);
 
 /** Only adapt the document model. Geometry, paint and serialization belong to DesignNext. */
 export function toDesignNextBoxes(

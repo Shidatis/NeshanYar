@@ -25,6 +25,7 @@ describe("Complete Marquee Selection", () => {
     expect(actions.selectItems).toHaveBeenCalledWith(
       ["rect-a", "rect-b"],
       "replace",
+      { styleOwner: "first" },
     );
 
     expect(actions.clearSelection).not.toHaveBeenCalled();
@@ -42,7 +43,9 @@ describe("Complete Marquee Selection", () => {
       actions,
     );
 
-    expect(actions.selectItems).toHaveBeenCalledWith(["rect-b"], "add");
+    expect(actions.selectItems).toHaveBeenCalledWith(["rect-b"], "add", {
+      preserveStyleOwner: true,
+    });
   });
 
   it("clears selection after normal empty click", () => {
@@ -77,6 +80,8 @@ describe("Complete Marquee Selection", () => {
       actions,
     );
 
-    expect(actions.selectItems).toHaveBeenCalledWith([], "replace");
+    expect(actions.selectItems).toHaveBeenCalledWith([], "replace", {
+      styleOwner: "first",
+    });
   });
 });

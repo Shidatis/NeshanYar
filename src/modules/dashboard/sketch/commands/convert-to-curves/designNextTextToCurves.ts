@@ -1,7 +1,4 @@
-import type {
-  EditableVectorItem,
-  VectorPath,
-} from "../../domain/documents";
+import type { EditableVectorItem, VectorPath } from "../../domain/documents";
 import {
   getParagraphFrame,
   layoutText,
@@ -152,7 +149,8 @@ export async function designNextTextToVectorItem(
   await registerSketchFont(runtime, item.fontFamily);
   // Stage 5: the box is sized by DesignNext measureTextSync (main.js
   // measureTextBox), like the canvas text: wait for that measurement.
-  const { whenDesignNextTextFontReady } = await import("./designNextTextLayout");
+  const { whenDesignNextTextFontReady } =
+    await import("./designNextTextLayout");
   await whenDesignNextTextFontReady(item.fontFamily);
 
   const color = runtime.DesignColor.create({ state: { CSS_PPI: 96 } });
@@ -210,11 +208,13 @@ export async function designNextTextToVectorItem(
   }
 
   if (offset.x || offset.y) {
-    const transformPath = (window as unknown as {
-      DesignGeometry: {
-        transformPath(d: string, o: Record<string, number>): string;
-      };
-    }).DesignGeometry.transformPath;
+    const transformPath = (
+      window as unknown as {
+        DesignGeometry: {
+          transformPath(d: string, o: Record<string, number>): string;
+        };
+      }
+    ).DesignGeometry.transformPath;
     paths = paths.map((path) => ({
       ...path,
       d: transformPath(path.d, { translateX: offset.x, translateY: offset.y }),
@@ -229,7 +229,12 @@ export async function designNextTextToVectorItem(
   );
   const vectorPaths: VectorPath[] = paths.map((path) => ({
     d: path.d,
+
     fill: !path.fill || path.fill === "none" ? null : path.fill,
+
+    fillRule: "nonzero",
+
+    role: path.role === "body" || path.role === "dot" ? path.role : undefined,
   }));
 
   return {
