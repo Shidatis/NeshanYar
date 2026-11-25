@@ -7,7 +7,10 @@ import {
 } from "../../domain/documents";
 
 import { toDesignNextBoxes } from "../export/designNextAdapter";
-import { loadDesignNextExport } from "../export/designNextRuntime";
+import {
+  DesignNextBox,
+  loadDesignNextExport,
+} from "../export/designNextRuntime";
 
 type WeldBox = {
   id: string;
@@ -20,7 +23,7 @@ type WeldBox = {
   rotation: number;
   flipX?: boolean;
   flipY?: boolean;
-
+  convertedFromText?: boolean;
   viewBox: {
     x: number;
     y: number;
@@ -37,8 +40,7 @@ type WeldBox = {
   stroke: string;
   strokeWidth: number;
   strokeOverride: boolean;
-  strokePosition?: "inside" | "outside";
-
+  strokePosition: DesignNextBox["strokePosition"];
   preserveAspectRatio?: string;
 };
 
@@ -80,10 +82,15 @@ export async function weldWithDesignNext(
 
   const color = runtime.DesignColor.create({ state });
 
+  const view = runtime.DesignView.create({ state });
+
   const paint = runtime.DesignPaint.create({
     state,
     normalizeFillHex: color.normalizeFillHex,
     rgbToHex: color.rgbToHex,
+    svgUserStrokeToCanvasPx: view.svgUserStrokeToCanvasPx,
+    canvasStrokeToSvgUserUnits: view.canvasStrokeToSvgUserUnits,
+    roundSvgStrokeNumber: (value: number) => Number(value.toFixed(6)),
   });
 
   const text = runtime.DesignText.create({
@@ -149,6 +156,9 @@ export async function weldWithDesignNext(
         ...adaptedBox,
 
         name: item.name,
+
+        convertedFromText:
+          item.type === "svg" && item.convertedFromText === true,
 
         svgMarkup: adaptedBox.svgMarkupOriginal,
 
@@ -302,12 +312,14 @@ export async function weldWithDesignNext(
 
     const fill = paint.isPaintNone(resultBox.fill) ? null : resultBox.fill;
 
-    const sourceStroke = "stroke" in ownerItem ? ownerItem.stroke : null;
-
+    const sourceStroke =
+      "stroke" in ownerItem
+        ? ownerItem.stroke
+        : ownerItem.type === "svg"
+          ? (ownerItem.importedAppearance?.stroke ?? null)
+          : null;
     const stroke: Stroke | null =
-      resultBox.strokeOverride &&
-      resultBox.strokeWidth > 0 &&
-      !paint.isPaintNone(resultBox.stroke)
+      resultBox.strokeWidth > 0 && !paint.isPaintNone(resultBox.stroke)
         ? {
             color: resultBox.stroke,
 
@@ -327,6 +339,8 @@ export async function weldWithDesignNext(
       id: resultBox.id,
 
       type: "svg",
+
+      convertedFromText: !!resultBox.convertedFromText,
 
       name: resultBox.name ?? "Weld",
 
@@ -360,8 +374,15 @@ export async function weldWithDesignNext(
       resultBox.strokeWidth > 0 &&
       !paint.isPaintNone(resultBox.stroke);
 
-    let result: ImportedSvgItem = base;
+    let result: ImportedSvgItem = {
+      ...base,
 
+      importedAppearance: {
+        fill,
+        stroke,
+        paintMode: "single",
+      },
+    };
     if (!hasNativeStroke) {
       const editable: EditableVectorItem = {
         ...base,

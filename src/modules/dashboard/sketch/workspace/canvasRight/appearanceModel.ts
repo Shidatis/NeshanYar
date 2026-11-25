@@ -13,7 +13,7 @@ import {
   validateAppearanceTargets,
 } from "@/modules/dashboard/sketch/operations/set-item-appearance/definition";
 import { applyFillToText } from "@/modules/dashboard/sketch/domain/text/charFills";
-
+import { paintImportedSvgAppearance } from "@/modules/dashboard/sketch/commands/import-svg/paintImportedSvg";
 // Same module-level registry pattern as Settings and Layers.
 const registry = createSketchOperationRegistry();
 
@@ -42,7 +42,18 @@ export function applyAppearance(
   if (edited !== null) return edited;
 
   const document = session.documentStore.getState().getDocument();
+  const hasImportedSvg = document.items.some(
+    (item) =>
+      ids.includes(item.id) &&
+      item.type === "svg" &&
+      !isAppearanceEditable(item),
+  );
 
+  if (hasImportedSvg) {
+    void applyImportedSvgAppearance(session, ids, change).catch(console.error);
+
+    return "noop";
+  }
   const validity = validateAppearanceTargets(document.items, ids);
   if (validity !== "ok") return validity;
 
@@ -160,9 +171,135 @@ export function getSharedColor(
 export const readFill = (item: SketchItem) =>
   isAppearanceEditable(item)
     ? item.fill
-    : undefined;
+    : item.type === "svg" && item.importedAppearance
+      ? item.importedAppearance.paintMode === "mixed"
+        ? "mixed"
+        : item.importedAppearance.fill
+      : undefined;
 
 export const readStrokeColor = (item: SketchItem) =>
   isAppearanceEditable(item)
     ? (item.stroke?.color ?? null)
-    : undefined;
+    : item.type === "svg" && item.importedAppearance
+      ? (item.importedAppearance.stroke?.color ?? null)
+      : undefined;
+
+export async function applyImportedSvgAppearance(
+  session: SketchSession,
+  ids: readonly string[],
+  change: AppearanceTarget,
+): Promise<AppearanceResult> {
+  if (!ids.length) return "empty";
+
+  if (
+    (change.target === "fill" || change.target === "stroke-color") &&
+    change.value !== null &&
+    !isValidHexColor(change.value)
+  ) {
+    return "unsupported";
+  }
+
+  if (
+    change.target === "stroke-width" &&
+    !(Number.isFinite(change.value) && change.value > 0)
+  ) {
+    return "unsupported";
+  }
+
+  const document = session.documentStore.getState().getDocument();
+
+  const items = ids.map((id) => document.items.find((item) => item.id === id));
+
+  const updates: SketchItem[] = [];
+  const normalIds: string[] = [];
+
+  for (const item of items) {
+    if (!item || !item.visible) return "unsupported";
+
+    if (isAppearanceEditable(item)) {
+      normalIds.push(item.id);
+      continue;
+    }
+
+    if (item.type !== "svg") return "unsupported";
+
+    const appearance = item.importedAppearance;
+
+    if (!appearance) return "unsupported";
+
+    if (change.target === "fill") {
+      updates.push(
+        await paintImportedSvgAppearance(
+          item,
+          {
+            fill: change.value,
+            stroke: appearance.stroke,
+          },
+          change.target,
+        ),
+      );
+
+      continue;
+    }
+
+    const stroke = nextStroke(appearance.stroke, {
+      ids: [item.id],
+      ...change,
+    });
+
+    if (stroke === undefined) continue;
+
+    updates.push(
+      await paintImportedSvgAppearance(
+        item,
+        {
+          fill: appearance.fill,
+          stroke,
+        },
+        change.target,
+      ),
+    );
+  }
+
+  if (
+    session.documentStore.getState().getDocument() !== document ||
+    session.textEdit.getSnapshot()
+  ) {
+    return "noop";
+  }
+
+  if (normalIds.length) {
+    const result = registry.buildChange(
+      "set-item-appearance",
+      {
+        document,
+        selectedIds: session.editorStore.getState().selectedIds,
+      },
+      {
+        ids: normalIds,
+        ...change,
+      },
+    );
+
+    updates.push(...(result?.update ?? []));
+  }
+
+  if (!updates.length) return "noop";
+
+  session.documentStore.getState().applyChange({
+    update: updates,
+  });
+
+  return "applied";
+}
+
+export function applyImportedSvgFill(
+  session: SketchSession,
+  ids: readonly string[],
+  fill: string | null,
+): Promise<AppearanceResult> {
+  return applyImportedSvgAppearance(session, ids, {
+    target: "fill",
+    value: fill,
+  });
+}

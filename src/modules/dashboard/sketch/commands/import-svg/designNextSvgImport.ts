@@ -23,6 +23,13 @@ export interface DesignNextImportedBox {
   flipX?: boolean;
   flipY?: boolean;
   visible?: boolean;
+  fill?: string;
+  stroke?: string;
+  strokeWidth?: number;
+  strokeLineJoin?: "miter" | "round" | "bevel";
+  strokeMiterLimit?: number;
+  paintMode?: "single" | "mixed";
+  convertedFromText?: boolean;
 }
 
 export interface DesignNextImportResult {
@@ -60,7 +67,10 @@ export async function importSvgWithDesignNext(
   fileName: string,
 ): Promise<DesignNextImportResult> {
   await loadImportModules();
-  const runtime = (await loadDesignNextExport()) as unknown as Record<string, Factory> &
+  const runtime = (await loadDesignNextExport()) as unknown as Record<
+    string,
+    Factory
+  > &
     Parameters<typeof createDesignNextExporter>[0];
   const g = runtime as unknown as Record<string, Factory>;
 
@@ -104,7 +114,7 @@ export async function importSvgWithDesignNext(
     svgUserStrokeToCanvasPx: view.svgUserStrokeToCanvasPx,
     canvasStrokeToSvgUserUnits: view.canvasStrokeToSvgUserUnits,
     withMountedSvg: late(() => objects, "withMountedSvg"),
-    roundSvgStrokeNumber: late(() => objects, "roundSvgStrokeNumber"),
+    roundSvgStrokeNumber: (value: number) => Number(value.toFixed(6)),
     uniquifyBoxSvgIds: late(() => scope, "uniquifyBoxSvgIds"),
     mountSvgInto: late(() => mount, "mountSvgInto"),
   });
@@ -214,6 +224,7 @@ export function designNextBoxToSketchItem(
     e: box.x - vb.x * sx,
     f: box.y - vb.y * sy,
   };
+
   // DesignNext rotates / flips a box about its centre (CSS degrees, clockwise).
   const theta = ((Number(box.rotation) || 0) * Math.PI) / 180;
   if (theta || box.flipX || box.flipY) {
@@ -243,10 +254,30 @@ export function designNextBoxToSketchItem(
   return {
     id,
     type: "svg",
+
+    convertedFromText: !!box.convertedFromText,
+
+    importedAppearance: {
+      fill: box.fill && box.fill !== "none" ? box.fill : null,
+
+      stroke:
+        box.stroke && box.stroke !== "none" && Number(box.strokeWidth) > 0
+          ? {
+              color: box.stroke,
+              width: Number(box.strokeWidth),
+              join: box.strokeLineJoin ?? "miter",
+              miterLimit: box.strokeMiterLimit ?? 4,
+              mode: "normal",
+              position: "outside",
+            }
+          : null,
+
+      paintMode: box.paintMode ?? "single",
+    },
     name: box.name || "svg",
     visible: box.visible !== false,
     parentId: null,
-    rotationDegrees: (((-degrees) % 360) + 360) % 360,
+    rotationDegrees: ((-degrees % 360) + 360) % 360,
     transform: m,
     markup: box.svgMarkup,
     viewBox: { ...vb },

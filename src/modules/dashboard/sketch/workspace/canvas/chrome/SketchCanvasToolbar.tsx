@@ -12,8 +12,7 @@ import {
 import Combobox from "st/components/Form/Combobox/Combobox";
 import RTabs from "st/components/Tab/RTabs";
 import { Tab, TabList, Tabs } from "st/components/Tab/Tab";
-import { useSketchStore } from "@/modules/dashboard/sketch/store/Sketch.store";
-import { SketchUnit } from "@/modules/dashboard/sketch/store/Sketch.types";
+import { DisplayUnit } from "@/modules/dashboard/sketch/domain/documents";
 
 const toolbarTabs = [
   {
@@ -67,6 +66,9 @@ interface SketchCanvasToolbarProps {
   onToolChange?: (toolId: string) => void;
   /** Toolbar "svg": incremental SVG Import (DesignNext "افزودن SVG"). */
   onImportSvg?: () => void;
+  onOpenSvg?: () => void;
+  displayUnit?: DisplayUnit;
+  onUnitChange?: (unit: DisplayUnit) => void;
 }
 
 /**
@@ -131,10 +133,10 @@ const SketchCanvasToolbar = ({
   onImportSvg,
   pageOrientation = "portrait",
   onPageOrientationChange,
+  onOpenSvg,
+  displayUnit,
+  onUnitChange,
 }: SketchCanvasToolbarProps) => {
-  const unit = useSketchStore((state) => state.unit);
-  const setUnit = useSketchStore((state) => state.setUnit);
-
   return (
     <div className="gap-16x px-16x py-16x sticky top-0 z-10 flex w-full flex-row items-center justify-center-safe overflow-x-auto border-transparent bg-conic-0">
       <Tabs
@@ -165,6 +167,10 @@ const SketchCanvasToolbar = ({
                 shape="default"
                 className="h-11 min-w-fit select-none"
                 onPress={() => {
+                  if (id === "open") {
+                    onOpenSvg?.();
+                    return;
+                  }
                   if (id === "svg") {
                     onImportSvg?.();
                     return;
@@ -204,11 +210,13 @@ const SketchCanvasToolbar = ({
         <Combobox
           portal
           items={SKETCH_UNITS}
-          placeholder="انتخاب واحد: mm"
+          placeholder="انتخاب واحد"
           className="w-[150px]"
-          value={{ id: unit, label: unit }}
+          value={{ id: displayUnit, label: displayUnit }}
           onChange={(item) => {
-            setUnit(item.id as SketchUnit);
+            if (item.id === "mm" || item.id === "cm" || item.id === "inch") {
+              onUnitChange?.(item.id);
+            }
           }}
         />
       </div>

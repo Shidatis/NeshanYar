@@ -7,7 +7,12 @@ import {
 import { designNextTextToVectorItem } from "@/modules/dashboard/sketch/commands/convert-to-curves/designNextTextToCurves";
 import { getConvertibleTextItems } from "@/modules/dashboard/sketch/operations/convert-text-to-curves/definition";
 import { weldWithDesignNext } from "@/modules/dashboard/sketch/commands/weld/designNextWeld";
-
+import { breakApartWithDesignNext } from "@/modules/dashboard/sketch/commands/break-apart/designNextBreakApart";
+import { getBreakApartTarget } from "@/modules/dashboard/sketch/operations/break-apart";
+import {
+  getOutlineTargets,
+  convertOutlineWithDesignNext,
+} from "@/modules/dashboard/sketch/commands/convert-outline/designNextOutline";
 const registry = createSketchOperationRegistry();
 
 export function mirrorSelectedItems(
@@ -224,6 +229,114 @@ export async function weldSelectedItems(
   session.documentStore.getState().applyChange(change);
 
   session.editorStore.getState().selectItems([result.item.id], "replace");
+
+  return true;
+}
+export function getSelectedBreakApartTarget(session: SketchSession) {
+  if (session.textEdit.getSnapshot()) return null;
+
+  return getBreakApartTarget({
+    document: session.documentStore.getState().getDocument(),
+
+    selectedIds: session.editorStore.getState().selectedIds,
+  });
+}
+
+export async function breakApartSelectedItems(
+  session: SketchSession,
+  prepared?: {
+    target: ReturnType<typeof getSelectedBreakApartTarget>;
+    parts: Awaited<ReturnType<typeof breakApartWithDesignNext>>;
+  },
+): Promise<boolean> {
+  const document = session.documentStore.getState().getDocument();
+
+  const selectedIds = [...session.editorStore.getState().selectedIds];
+
+  const target = getSelectedBreakApartTarget(session);
+
+  if (!target) return false;
+
+  const parts =
+    prepared?.target === target
+      ? prepared.parts
+      : await breakApartWithDesignNext(target);
+  if (parts.length < 2) return false;
+
+  const currentTarget = getSelectedBreakApartTarget(session);
+
+  if (
+    session.documentStore.getState().getDocument() !== document ||
+    currentTarget !== target
+  ) {
+    return false;
+  }
+
+  const change = registry.buildChange(
+    "break-apart",
+    { document, selectedIds },
+    {
+      sourceId: target.id,
+      parts,
+    },
+  );
+
+  if (!change) return false;
+
+  session.documentStore.getState().applyChange(change);
+
+  session.editorStore.getState().selectItems([parts[0].id], "replace");
+
+  return true;
+}
+export function canConvertSelectedOutline(session: SketchSession): boolean {
+  if (session.textEdit.getSnapshot()) {
+    return false;
+  }
+
+  return (
+    getOutlineTargets(
+      session.documentStore.getState().getDocument(),
+
+      session.editorStore.getState().selectedIds,
+    ).length > 0
+  );
+}
+
+export async function convertSelectedOutline(
+  session: SketchSession,
+): Promise<boolean> {
+  if (!canConvertSelectedOutline(session)) {
+    return false;
+  }
+
+  const document = session.documentStore.getState().getDocument();
+
+  const selectedIds = [...session.editorStore.getState().selectedIds];
+
+  const result = await convertOutlineWithDesignNext(document, selectedIds);
+
+  if (!result) return false;
+
+  const currentSelection = session.editorStore.getState().selectedIds;
+
+  if (
+    session.documentStore.getState().getDocument() !== document ||
+    session.textEdit.getSnapshot() ||
+    currentSelection.length !== selectedIds.length ||
+    currentSelection.some((id, index) => id !== selectedIds[index])
+  ) {
+    return false;
+  }
+
+  session.documentStore.getState().applyChange({
+    add: result.add,
+    update: result.update,
+  });
+
+  session.editorStore.getState().selectItems(result.selectedIds, "replace", {
+    styleOwnerId: result.update[result.update.length - 1]?.id,
+  });
 
   return true;
 }

@@ -1,3 +1,4 @@
+import { shouldSelectAllCanvasItems } from "../controllers/selectAllShortcut";
 import SketchVectorGraphic from "./SketchVectorGraphic";
 import { isEditableVectorItem } from "@/modules/dashboard/sketch/domain/documents";
 import {
@@ -88,6 +89,8 @@ import SketchAlignedShape from "@/modules/dashboard/sketch/workspace/canvas/rend
 import { isItemEffectivelyVisible } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 import { resolveClipboardShortcut } from "@/modules/dashboard/sketch/workspace/canvas/controllers/clipboardShortcuts";
 import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
+import SketchImportedSvgGraphic from "@/modules/dashboard/sketch/workspace/canvas/render/SketchImportedSvgGraphic";
+import type { DisplayUnit } from "@/modules/dashboard/sketch/domain/documents";
 // Stage 40-B: real (browser) text measurement for Artistic text geometry.
 installSvgTextMeasurer();
 
@@ -98,6 +101,7 @@ export interface SketchCanvasHandle {
 interface SketchCanvasProps {
   ref?: Ref<SketchCanvasHandle>;
   onDeleteSelection?: () => boolean;
+  onSelectAll?: () => boolean;
   onCopySelection?: () => boolean;
   onPasteSelection?: (target: Point) => boolean;
   onDuplicateSelection?: () => boolean;
@@ -111,6 +115,7 @@ interface SketchCanvasProps {
   onCanvasSizeChange?: (size: { width: number; height: number }) => void;
   onPageOrientationChange?: (orientation: "landscape" | "portrait") => void;
   onImportSvg?: () => void;
+  onOpenSvg?: () => void;
   document: SketchDocument;
   /** Selected items for the shared painted outline and gesture handles. */
   selectedIds?: readonly string[];
@@ -216,6 +221,7 @@ interface SketchCanvasProps {
   textFramePreview?: Rect | null;
   /** Paragraph frames whose text overflows (UI indicator only). */
   textOverflowFrames?: readonly TextOverflowFrame[];
+  onUnitChange?: (unit: DisplayUnit) => void;
 }
 
 export interface TextOverflowFrame {
@@ -248,7 +254,9 @@ function getShapeStrokeProps(item: Pick<ShapeItem, "stroke" | "transform">) {
 
     // Hairline: always 1 CSS pixel on screen.
     // Normal: DesignNext model, width in LOCAL units scaled by the transform.
-    strokeWidth: isHairline ? 1 : localStrokeWidth(stroke.width, item.transform),
+    strokeWidth: isHairline
+      ? 1
+      : localStrokeWidth(stroke.width, item.transform),
 
     strokeLinejoin: stroke.join,
     strokeMiterlimit: stroke.miterLimit,
@@ -258,7 +266,89 @@ function getShapeStrokeProps(item: Pick<ShapeItem, "stroke" | "transform">) {
   };
 }
 
-function renderItem(item: SketchItem, zoom: number) {
+function renderConvertHairline(item: SketchItem) {
+  const hairline = item.displayHairline;
+
+  if (!hairline) return null;
+
+  if ("stroke" in item && item.stroke) return null;
+
+  if (item.type === "svg" && item.importedAppearance?.stroke) {
+    return null;
+  }
+
+  const { a, b, c, d, e, f } = item.transform;
+
+  const transform = `matrix(${a} ${b} ${c} ${d} ${e} ${f})`;
+
+  const props = {
+    fill: "none",
+    stroke: "#000000",
+    strokeWidth: 1,
+    strokeLinejoin: hairline.join,
+    strokeMiterlimit: hairline.miterLimit,
+    vectorEffect: "non-scaling-stroke" as const,
+    pointerEvents: "none" as const,
+  };
+
+  switch (item.type) {
+    case "rectangle":
+      return (
+        <rect
+          {...props}
+          transform={transform}
+          width={item.size.width}
+          height={item.size.height}
+        />
+      );
+
+    case "ellipse":
+      return (
+        <ellipse
+          {...props}
+          transform={transform}
+          cx={item.size.width / 2}
+          cy={item.size.height / 2}
+          rx={item.size.width / 2}
+          ry={item.size.height / 2}
+        />
+      );
+
+    case "polygon":
+    case "star":
+      return (
+        <path
+          {...props}
+          transform={transform}
+          d={verticesToClosedPath(
+            item.type === "polygon"
+              ? getPolygonVertices(item)
+              : getStarVertices(item),
+          )}
+        />
+      );
+
+    case "path":
+      return <path {...props} transform={transform} d={item.geometry.d} />;
+
+    case "svg":
+      return (
+        <g transform={transform}>
+          {(isEditableVectorItem(item)
+            ? item.vectorPaths.map((p) => p.d)
+            : (item.geometryPaths ?? [])
+          ).map((d, index) => (
+            <path key={index} {...props} d={d} />
+          ))}
+        </g>
+      );
+
+    default:
+      return null;
+  }
+}
+
+function renderItemGeometry(item: SketchItem, zoom: number) {
   if (!item.visible) {
     return null;
   }
@@ -331,37 +421,32 @@ function renderItem(item: SketchItem, zoom: number) {
       // Stage 40-D: Artistic + Paragraph text, charFills, outside stroke.
       // Same layout as hit test / bounds (domain/text/textMetrics).
       return <SketchTextGraphic key={item.id} item={item} zoom={zoom} />;
-case "svg":
-  if (isEditableVectorItem(item)) {
-    return (
-      <SketchVectorGraphic
-        key={item.id}
-        item={item}
-        zoom={zoom}
-      />
-    );
-  }
+    case "svg":
+      if (isEditableVectorItem(item)) {
+        return <SketchVectorGraphic key={item.id} item={item} zoom={zoom} />;
+      }
 
-  return (
-    <g key={item.id} transform={transform}>
-      <image
-        x={item.viewBox.x}
-        y={item.viewBox.y}
-        width={item.viewBox.width}
-        height={item.viewBox.height}
-        href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(item.markup)}`}
-      />
-    </g>
-  );
+      return <SketchImportedSvgGraphic key={item.id} item={item} zoom={zoom} />;
 
     default:
       return null;
   }
 }
+function renderItem(item: SketchItem, zoom: number) {
+  if (!item.visible) return null;
+
+  return (
+    <g key={item.id}>
+      {renderItemGeometry(item, zoom)}
+      {renderConvertHairline(item)}
+    </g>
+  );
+}
 
 const SketchCanvas = ({
   ref,
   onDeleteSelection,
+  onSelectAll,
   onCopySelection,
   onPasteSelection,
   onDuplicateSelection,
@@ -412,6 +497,8 @@ const SketchCanvas = ({
   onTextSelectionChange,
   textFramePreview = null,
   textOverflowFrames = [],
+  onOpenSvg,
+  onUnitChange,
 }: SketchCanvasProps) => {
   const { width, height } = document.page;
   // Re-render text when real font metrics change (font loading).
@@ -851,6 +938,7 @@ const SketchCanvas = ({
     activeToolId,
     onActiveToolChange,
     onDeleteSelection,
+    onSelectAll,
     onCopySelection,
     onPasteSelection,
     onDuplicateSelection,
@@ -861,6 +949,7 @@ const SketchCanvas = ({
       activeToolId,
       onActiveToolChange,
       onDeleteSelection,
+      onSelectAll,
       onCopySelection,
       onPasteSelection,
       onDuplicateSelection,
@@ -954,6 +1043,21 @@ const SketchCanvas = ({
         (sketchKeyOwnerRef.current ||
           !isDocumentLevel(event.target) ||
           !isDocumentLevel(active));
+
+      if (
+        shouldSelectAllCanvasItems(
+          event,
+          active,
+          sketchOwnsClipboardKeys,
+          ownership.getActive() !== null,
+        )
+      ) {
+        if (latestKeyToolRef.current.onSelectAll?.()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        return;
+      }
 
       const shortcut = resolveClipboardShortcut(
         event,
@@ -1207,6 +1311,9 @@ const SketchCanvas = ({
         pageOrientation={width >= height ? "landscape" : "portrait"}
         onPageOrientationChange={onPageOrientationChange}
         onImportSvg={onImportSvg}
+        onOpenSvg={onOpenSvg}
+        displayUnit={document.displayUnit}
+        onUnitChange={onUnitChange}
       />
       <svg
         ref={svgRef}
