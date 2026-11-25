@@ -15,10 +15,26 @@ export type DesignNextBox = {
   strokeOverride: boolean;
   stroke: string;
   strokeWidth: number;
-  strokePosition: "inside" | "outside";
+  strokePosition: "inside" | "outside" | "center";
   strokeLineJoin: string;
   strokeLineCap: string;
   strokeMiterLimit: number;
+  nativeGeometrySource?: {
+    kind: "svg";
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    rotation: number;
+    viewBox: {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    };
+    preserveAspectRatio: "none";
+    svgMarkupOriginal: string;
+  };
 };
 
 export interface DesignNextExportApi {
@@ -80,6 +96,11 @@ export function loadDesignNextExport(): Promise<Runtime> {
       await import("../../lib/designnext-export/designs-export-svg.js");
       await import("../../lib/designnext-export/designs-export.js");
       await import("../../lib/designnext-export/designs-weld.js");
+      (
+        window as Window & {
+          DESIGN_EXPORT_NATIVE?: boolean;
+        }
+      ).DESIGN_EXPORT_NATIVE = true;
       return window as unknown as Runtime;
     })().catch((error) => {
       loading = null;

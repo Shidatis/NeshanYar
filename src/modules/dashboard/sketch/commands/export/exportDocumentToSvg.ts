@@ -37,9 +37,17 @@ export async function prepareDesignNextExport(
     throw new UnconvertedTextExportError(textItems.map((item) => item.id));
   }
   const runtime = await loadDesignNextExport();
+  const exportBoxes = selected.boxes.map((box) => {
+    if (!box.nativeGeometrySource) return box;
+
+    return {
+      ...box,
+      strokePosition: "center" as const,
+    };
+  });
   const exporter = createDesignNextExporter(
     runtime,
-    selected.boxes,
+    exportBoxes,
     {
       ...document.page,
       widthMm: fromDocumentUnit(document.page.width, "mm"),
@@ -51,9 +59,11 @@ export async function prepareDesignNextExport(
   const svg = await exporter.buildExportSvg({
     mode: selectedIds.length ? "selection" : "page",
   });
+
   if (LIVE_TEXT.test(svg)) {
     throw new UnconvertedTextExportError([]);
   }
+
   return {
     svg,
     scene: exporter.getLastExportScene(),

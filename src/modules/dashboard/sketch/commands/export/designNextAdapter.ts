@@ -16,7 +16,7 @@ import {
 import { getParagraphFrame, layoutText } from "../../domain/text/textMetrics";
 import { buildFillRuns } from "../../domain/text/charFills";
 import type { DesignNextBox } from "./designNextRuntime";
-
+import { buildNativeGeometrySource } from "./nativeGeometrySource";
 const escape = (value: string) =>
   value
     .replaceAll("&", "&amp;")
@@ -189,6 +189,7 @@ export function toDesignNextBoxes(
     return {
       id: item.id,
       kind: "svg",
+      nativeGeometrySource: buildNativeGeometrySource(item),
       convertedFromText: item.type === "svg" && item.convertedFromText === true,
       x: 0,
       y: 0,

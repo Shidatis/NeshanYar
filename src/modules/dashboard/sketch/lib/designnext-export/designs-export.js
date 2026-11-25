@@ -2812,6 +2812,10 @@
         return null;
       }
 
+      if (box.strokePosition === "center") {
+        return null;
+      }
+
       const position = box.strokePosition === "inside" ? "inside" : "outside";
 
       return EXPORT_RING_POSITIONS[position] ? position : null;
@@ -5546,6 +5550,17 @@
     if (box.kind !== "svg") return gkResult("path", "not-svg-box", "none");
     if (box.convertedFromText)
       return gkResult("path", "converted-from-text", "none");
+    if (
+      box.strokeOverride &&
+      Number(box.strokeWidth) > 0 &&
+      box.strokePosition === "inside"
+    ) {
+      return gkResult("path", "inside-stroke", "none");
+    }
+
+    if (box.nativeGeometrySource) {
+      return geometryKind(box.nativeGeometrySource);
+    }
     const nb = gkBoxNumbersProblem(box);
     if (nb) return gkResult("path", nb, "none");
     const root = gkParse(box.svgMarkupOriginal);
