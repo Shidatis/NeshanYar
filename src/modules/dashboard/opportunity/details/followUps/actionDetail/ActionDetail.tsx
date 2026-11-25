@@ -208,6 +208,9 @@ const ActionDetail = () => {
       actionId,
       opportunityId: id,
       opportunityTitle: opportunity?.title ?? "",
+      actionType: action.type,
+      actionTypeLabel:
+        action.typeLabel ?? getFollowUpType(action.type)?.label,
       customerId: opportunity?.customerId || undefined,
       customerName: opportunity?.customerName || undefined,
       customerPhone: opportunity?.customerPhone || undefined,

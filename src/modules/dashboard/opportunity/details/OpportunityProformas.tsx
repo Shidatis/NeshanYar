@@ -57,9 +57,10 @@ const OpportunityProformas = ({ opportunity }: Props) => {
     });
 
   const handleFollowUpSubmit = (values: AddFollowUpForm) => {
-    const responsibleUserId = useUserStore.getState().user?.id;
-    const body =
-      responsibleUserId && toCreateSalesOpActionBody(values, responsibleUserId);
+    const body = toCreateSalesOpActionBody(
+      values,
+      useUserStore.getState().user?.id,
+    );
     if (body) createAction(body);
   };
 

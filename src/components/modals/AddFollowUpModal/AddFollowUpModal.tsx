@@ -4,7 +4,9 @@ import { useForm, useWatch } from "react-hook-form";
 import Combobox, {
   type ComboOption,
 } from "st/components/Form/Combobox/Combobox";
+import Checkbox from "st/components/Form/Checkbox";
 import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
+import FileInput from "st/components/Form/FileUpload/FileInput";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
@@ -33,9 +35,12 @@ import { GetApi } from "st/constants/api";
 export type AddFollowUpForm = {
   title: string;
   followUpType: FollowUpTypeOption | null;
-  followUpDate: string;
+  fileUrl: string | null;
   related: ComboOption | null;
   note: string;
+  needsFollowUp: boolean;
+  responsibleUserId: string | null;
+  followUpDate: string;
   reminder: ComboOption | null;
 };
 
@@ -46,20 +51,32 @@ export type AddFollowUpPayload = {
 
 export const toCreateSalesOpActionBody = (
   values: AddFollowUpForm,
-  responsibleUserId: string,
+  fallbackResponsibleUserId?: string,
 ): CreateSalesOpActionBody | undefined => {
   if (!values.followUpType) return undefined;
+
+  const responsibleUserId =
+    (values.responsibleUserId != null
+      ? String(values.responsibleUserId)
+      : undefined) || fallbackResponsibleUserId;
+
   return {
     title: values.title,
     type: values.followUpType.id,
-    dueAt: values.followUpDate,
-    responsibleUserId,
+    needsFollowUp: values.needsFollowUp,
     ...(values.related?.id != null
       ? { relatedId: String(values.related.id) }
       : {}),
     ...(values.note ? { note: values.note } : {}),
-    ...(values.reminder?.id != null
-      ? { reminderMinutes: Number(values.reminder.id) }
+    ...(values.fileUrl ? { fileUrl: values.fileUrl } : {}),
+    ...(values.needsFollowUp
+      ? {
+          ...(values.followUpDate ? { dueAt: values.followUpDate } : {}),
+          ...(responsibleUserId ? { responsibleUserId } : {}),
+          ...(values.reminder?.id != null
+            ? { reminderMinutes: Number(values.reminder.id) }
+            : {}),
+        }
       : {}),
   };
 };
@@ -74,12 +91,18 @@ type Props = {
 
 const NOTE_MAX = 1000;
 
-const getDefaults = (reminder: ComboOption | null): AddFollowUpForm => ({
+const getDefaults = (
+  reminder: ComboOption | null,
+  responsibleUserId: string | null,
+): AddFollowUpForm => ({
   title: "",
   followUpType: null,
-  followUpDate: "",
+  fileUrl: null,
   related: null,
   note: "",
+  needsFollowUp: false,
+  responsibleUserId,
+  followUpDate: "",
   reminder,
 });
 
@@ -94,18 +117,22 @@ const AddFollowUpModal = ({
     (s) => s.user?.activeWorkspace?.actionReminderMinutes,
   );
   const workspaceId = useUserStore((s) => s.user?.activeWorkspace?.id);
+  const currentUserId = useUserStore((s) => s.user?.id ?? null);
 
   const reminderOptions = getReminderOptions(workspaceReminderMinutes);
   const defaultReminder = reminderOptions.find((o) => o.isDefault) ?? null;
 
   const methods = useForm<AddFollowUpForm>({
-    defaultValues: getDefaults(defaultReminder),
+    defaultValues: getDefaults(defaultReminder, currentUserId),
   });
 
   const { isOpen, close } = useModalController<AddFollowUpPayload>({
     ref,
     onOpen: (data) =>
-      methods.reset({ ...getDefaults(defaultReminder), ...data?.values }),
+      methods.reset({
+        ...getDefaults(defaultReminder, currentUserId),
+        ...data?.values,
+      }),
   });
 
   const setIsOpen = (open: boolean) => {
@@ -118,6 +145,10 @@ const AddFollowUpModal = ({
   const followUpType = useWatch({
     control: methods.control,
     name: "followUpType",
+  });
+  const needsFollowUp = useWatch({
+    control: methods.control,
+    name: "needsFollowUp",
   });
   const relatedType = isSalesOpActionRelatedType(followUpType?.id)
     ? followUpType.id
@@ -156,32 +187,23 @@ const AddFollowUpModal = ({
           onOpenChange={setIsOpen}
         />
 
-        <div className="gap-16x grid grid-cols-1 sm:grid-cols-2">
+        <div className="gap-16x grid grid-cols-1">
           <RField
             name="title"
             label="عنوان"
             Component={TextInput}
             placeholder="مثلا: تغییر طرح به علت اشتباه در حروف"
             validate={validators.required}
-            className="sm:col-span-2"
           />
           <RField
             name="followUpType"
-            label="نوع پیگیری"
+            label="نوع اقدام"
             Component={Combobox}
             items={FOLLOW_UP_TYPES}
-            placeholder="نوع پیگیری را انتخاب کنید"
+            placeholder="نوع اقدام را انتخاب کنید"
             validate={validators.required}
             onChange={() => methods.setValue("related", null)}
             portal
-          />
-          <RField
-            name="followUpDate"
-            label="تاریخ پیگیری"
-            Component={CustomDatePicker}
-            withTime
-            placeholder="تاریخ را انتخاب کنید"
-            validate={validators.required}
           />
           {relatedField && (
             <RField
@@ -191,48 +213,77 @@ const AddFollowUpModal = ({
               items={relatedOptions}
               isLoading={isFetchingRelated}
               placeholder={relatedField.placeholder}
-              className="sm:col-span-2"
               canSearch
               portal
             />
           )}
+          <RField
+            name="fileUrl"
+            label="بارگذاری فایل"
+            Component={FileInput}
+            buttonText="بارگذاری فایل"
+            placeholder="فایل مورد نظر خود را بارگذاری کنید."
+            restType="product"
+            slug="/upload/file"
+            dividerAxis="vertical"
+            showImage={false}
+            className="[&>div:empty]:hidden"
+          />
           <RField
             name="note"
             label="متن یادداشت"
             Component={TextAreaInput}
             rows={5}
             maxLength={NOTE_MAX}
-            placeholder="متن مربوط به این یادداشت را اینجا وارد کنید"
-            description={`${String(NOTE_MAX)} / ${String(noteLength)}`}
-            className="sm:col-span-2"
+            placeholder="متن مربوط به این یادداشت را اینجا وارد کنید."
+            description={`${String(noteLength)} / ${String(NOTE_MAX)}`}
           />
-          <ComboboxData
-            url={GetApi.workspaceMembers.url(workspaceId)}
-            queryKey={GetApi.workspaceMembers.key(workspaceId)}
-            datakey="data"
-            id="userId"
-            label="fullName"
-            params={{
-              joined: true,
-            }}
-          >
-            <RField
-              name="responsibleUserId"
-              label="مسئول پیگیری"
-              Component={ComboboxById}
-              className="sm:col-span-2"
-              canSearch
-            />
-          </ComboboxData>
           <RField
-            name="reminder"
-            label="چند دقیقه قبل از سررسید اقدام یادآوری فرستاده شود؟"
-            Component={Combobox}
-            items={reminderOptions}
-            hasClear={false}
-            className="sm:col-span-2"
-            portal
+            name="needsFollowUp"
+            label="این اقدام نیاز به پیگیری دارد."
+            Component={Checkbox}
           />
+          {needsFollowUp ? (
+            <>
+              <div className="flex flex-col gap-16x sm:flex-row">
+                <ComboboxData
+                  url={GetApi.workspaceMembers.url(workspaceId)}
+                  queryKey={GetApi.workspaceMembers.key(workspaceId)}
+                  datakey="data"
+                  id="userId"
+                  label="fullName"
+                  params={{
+                    joined: true,
+                  }}
+                  fetchFirst
+                >
+                  <RField
+                    name="responsibleUserId"
+                    label="مسئول پیگیری"
+                    Component={ComboboxById}
+                    canSearch
+                    portal
+                  />
+                </ComboboxData>
+                <RField
+                  name="followUpDate"
+                  label="تاریخ (اختیاری)"
+                  Component={CustomDatePicker}
+                  withTime
+                  placeholder="تاریخ را انتخاب کنید"
+                  hasClear
+                />
+              </div>
+              <RField
+                name="reminder"
+                label="چند دقیقه قبل از سررسید اقدام یادآوری فرستاده شود؟"
+                Component={Combobox}
+                items={reminderOptions}
+                hasClear={false}
+                portal
+              />
+            </>
+          ) : null}
         </div>
 
         <ModalFooter

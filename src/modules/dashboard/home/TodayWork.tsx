@@ -5,6 +5,8 @@ import "keen-slider/keen-slider.min.css";
 import DashboardCard from "@/components/DashboardCard";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
+import { getFollowUpType } from "@/components/modals/AddFollowUpModal/followUp.constants";
+import { FOLLOW_UP_DEV_DEFAULT_ACTION_TYPE } from "@/components/modals/FollowUpModal/followUpModal.constants";
 import type { FollowUpPayload } from "@/components/modals/FollowUpModal/followUpModal.types";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
@@ -237,6 +239,12 @@ const TodayWork = () => {
       actionId: task.id,
       opportunityId: task.salesOpportunityId,
       opportunityTitle: task.salesOpportunityTitle,
+      actionType: task.type ?? FOLLOW_UP_DEV_DEFAULT_ACTION_TYPE,
+      actionTypeLabel:
+        task.typeLabel ??
+        getFollowUpType(task.type ?? FOLLOW_UP_DEV_DEFAULT_ACTION_TYPE)
+          ?.label ??
+        undefined,
       customerPhone: task.customerPhone,
       customerId: task.customerId,
       customerName: task.customerName,
