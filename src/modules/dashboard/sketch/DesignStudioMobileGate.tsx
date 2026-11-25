@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import Button from "st/components/Button";
 import { useMediaQuery } from "st/hooks/useMediaQuery";
 import { DESIGN_STUDIO_NON_DESKTOP_MEDIA } from "./designStudioAccess";
@@ -10,6 +10,10 @@ type Props = {
   children: ReactNode;
 };
 
+const subscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 /**
  * Design Studio is desktop-only. Below Tailwind `xl` (1280px) — including
  * tablets — we block the editor instead of mounting SketchPage.
@@ -17,11 +21,11 @@ type Props = {
 const DesignStudioMobileGate = ({ children }: Props) => {
   const router = useRouter();
   const isNonDesktop = useMediaQuery(DESIGN_STUDIO_NON_DESKTOP_MEDIA);
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    setHydrated(true);
-  }, []);
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
 
   if (!hydrated) {
     return (
