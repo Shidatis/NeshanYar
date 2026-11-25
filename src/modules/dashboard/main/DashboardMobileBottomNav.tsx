@@ -246,7 +246,13 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
           const circle = (
             <NavCircle
               icon={item.icon}
-              label={item.id === "accountingUsers" ? "کاربران" : item.label}
+              label={
+                item.id === "accountingUsers"
+                  ? "کاربران"
+                  : item.id === "accountingParties"
+                    ? "اشخاص"
+                    : item.label
+              }
               state={state}
             />
           );

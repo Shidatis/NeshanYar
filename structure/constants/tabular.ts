@@ -32,6 +32,11 @@ export const AllTab = {
     label: "کاربران سیستم",
     link: "/accounting/users",
   },
+  accountingParties: {
+    label: "اشخاص و طرف‌حساب‌ها",
+    link: "/accounting/parties",
+  },
+
   settings: {
     label: "تنظیمات",
     link: "/dashboard/settings",
