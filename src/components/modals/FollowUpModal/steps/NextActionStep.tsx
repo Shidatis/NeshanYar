@@ -39,7 +39,7 @@ const NextActionStep = ({
     <div className="gap-24x flex flex-col">
       <HintBox
         title="مشتری پاسخ داد"
-        description="فقط پیگیری بعدی مرتبط را مشخص کنید."
+        description="فقط اقدام بعدی مرتبط را مشخص کنید."
       />
       <AccentBox className="p-16x rounded-12r">
         پیگیری بعدی شما در جزئیات فرصت‌فروش مورد نظر قابل مدیریت و مشاهده است.
@@ -65,7 +65,7 @@ const NextActionStep = ({
           label="ثبت نتیجه اختیاری"
           Component={TextAreaInput}
           rows={3}
-          placeholder="در صورتی که پیگیری دلخواه شما در هیچ‌یک از موارد بالا نبود می‌توانید به صورت دلخواه آن را اینجا وارد کنید."
+          placeholder="در صورتی که اقدام دلخواه شما در هیچ‌یک از موارد بالا نبود می‌توانید به صورت دلخواه آن را اینجا وارد کنید."
         />
         <Button
           type="submit"
@@ -73,7 +73,7 @@ const NextActionStep = ({
           isDisabled={!text.trim()}
           isPending={isSubmitting}
         >
-          ثبت پیگیری دلخواه
+          ثبت اقدام دلخواه
         </Button>
       </RForm>
 

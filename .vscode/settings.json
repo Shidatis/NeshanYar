@@ -1,4 +1,6 @@
 {
+  "tailwindCSS.experimental.configFile": "./app/globals.css",
+  "tailwindCSS.classFunctions": ["cn", "clsx", "tv", "cva"],
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "[typescript]": {

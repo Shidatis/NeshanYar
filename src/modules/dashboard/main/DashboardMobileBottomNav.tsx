@@ -104,8 +104,8 @@ const WORKSPACE_MENU_ITEMS = ACCOUNT_MENU_ITEMS.filter((item) =>
 const isPrefixActive = (pathname: string, prefixes?: string[]) => {
   if (!prefixes?.length) return false;
   return prefixes.some((prefix) => {
-    if (prefix === "/dashboard") {
-      return pathname === "/dashboard" || pathname === "/dashboard/";
+    if (prefix === "/dashboard" || prefix === "/accounting") {
+      return pathname === prefix || pathname === `${prefix}/`;
     }
     return pathname === prefix || pathname.startsWith(`${prefix}/`);
   });
@@ -228,9 +228,8 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
   );
 
   const activeId =
-    navItems.find((item) =>
-      isPrefixActive(pathname, item.matchPrefixes),
-    )?.id ?? null;
+    navItems.find((item) => isPrefixActive(pathname, item.matchPrefixes))?.id ??
+    null;
 
   const getState = (item: BottomNavItem): NavVisualState =>
     activeId === item.id ? "activePage" : "idle";
@@ -245,7 +244,17 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
         {navItems.map((item) => {
           const state = getState(item);
           const circle = (
-            <NavCircle icon={item.icon} label={item.label} state={state} />
+            <NavCircle
+              icon={item.icon}
+              label={
+                item.id === "accountingUsers"
+                  ? "کاربران"
+                  : item.id === "accountingParties"
+                    ? "اشخاص"
+                    : item.label
+              }
+              state={state}
+            />
           );
 
           if (item.kind === "sales") {

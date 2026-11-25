@@ -66,7 +66,7 @@ const Customers = () => {
               <h5 className="heading-b5">مشتریان</h5>
             </div>
             <p className="body-base">
-              مدیریت مشتریان، ارتباطات و پیگیری بعدی هر پرونده.
+              مدیریت مشتریان، ارتباطات و اقدام بعدی هر پرونده.
             </p>
           </div>
           <div className="gap-8x sm:gap-16x grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">

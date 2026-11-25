@@ -43,7 +43,7 @@ const ProjectsCard = ({
           <h6 className="heading-b6 text-font-default">{title}</h6>
           {lastFollowUpAt && (
             <h6 className="body-base text-font-neutral whitespace-pre-wrap">
-              آخرین نتیجه پیگیری: {toPersianDateFull(lastFollowUpAt)}
+              آخرین پیگیری: {toPersianDateFull(lastFollowUpAt)}
             </h6>
           )}
         </div>
@@ -69,7 +69,7 @@ const ProjectsCard = ({
       </div>
 
       <p className="body-base bg-surface-brandSubtle text-font-default rounded-8r p-8x">
-        پیگیری بعدی: <span>{nextStep}</span>
+        اقدام بعدی: <span>{nextStep}</span>
       </p>
 
       <div
@@ -104,7 +104,7 @@ const ProjectsCard = ({
           onPress={onFollowUp}
           isPending={isFollowUpPending}
         >
-          ثبت پیگیری
+          ثبت اقدام
         </Button>
       </div>
     </div>

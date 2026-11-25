@@ -17,6 +17,11 @@ export const SendApi = {
   customersImport: "/customers/import",
   customersExport: "/customers/export",
 
+  /** Placeholder until accounting parties API is ready. */
+  createAccountingParty: "/accounting/parties",
+  editAccountingParty: (id: string) => `/accounting/parties/${id}`,
+
+
   // Notifications
   notificationsReadAll: "/notifications/read",
   notificationRead: (id: string) => `/notifications/${id}/read`,
@@ -148,6 +153,16 @@ export const GetApi = {
     url: "/customers/summary",
     key: ["/customers/summary"],
   },
+  /** Placeholder until accounting parties API is ready. */
+  accountingParties: {
+    url: "/accounting/parties",
+    key: ["/accounting/parties"],
+  },
+  accountingPartiesSummary: {
+    url: "/accounting/parties/summary",
+    key: ["/accounting/parties/summary"],
+  },
+
   customer: {
     url: (id: number | string) => `/customers/${id}`,
     key: (id: number | string) => [`/customers/${id}`] as const,

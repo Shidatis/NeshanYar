@@ -298,7 +298,7 @@ const UserManagement = ({
         filteredEmptyTitle="کاربری یافت نشد"
         emptyState={{
           title: "هنوز هیچ کاربری اضافه نشده است",
-          subtitle: "دکمه افزودن کاربر را بزنید.",
+          subtitle: "از دکمه افزودن کاربر اقدام کنید.",
         }}
         mobile={mobileCard}
       />

@@ -81,14 +81,14 @@ const FeaturesOverview = () => {
           <InfoCard
             icon={<IconTarget width={32} height={32} />}
             title="مدیریت فرصت‌های فروش"
-            description="وضعیت مذاکره، احتمال پیشرفت فرصت و پیگیری بعدی برای هر مشتری بالقوه را مشخص کن."
+            description="وضعیت مذاکره، احتمال پیشرفت فرصت و اقدام بعدی برای هر مشتری بالقوه را مشخص کن."
           />
           <FeatureImage src="/images/public/features/feature-1.webp" />
           <InfoCard
             className={WIDE}
             icon={<IconClockCircle width={32} height={32} />}
             title="پیگیری‌ها و کارهای امروز"
-            description="تماس‌ها، یادآوری‌ها و پیگیری‌های موردنیاز را ببین و بدان امروز چه کارهایی در اولویت‌اند."
+            description="تماس‌ها، یادآوری‌ها و اقدامات موردنیاز را ببین و بدان امروز چه کارهایی در اولویت‌اند."
           />
         </div>
         <div className="gap-16x grid grid-cols-[5fr_6fr] lg:grid-cols-[6fr_5fr_6fr_6fr]">
@@ -96,7 +96,7 @@ const FeaturesOverview = () => {
             className={WIDE}
             icon={<IconCase width={32} height={32} />}
             title="مدیریت پروژه‌ها"
-            description="وضعیت سفارش‌های نهایی‌شده، پیگیری‌های انجام‌شده و کارهای باقی‌مانده را دنبال کن."
+            description="وضعیت سفارش‌های نهایی‌شده، اقدامات انجام‌شده و کارهای باقی‌مانده را دنبال کن."
           />
           <FeatureImage src="/images/public/features/feature-2.webp" />
           <InfoCard

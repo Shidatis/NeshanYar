@@ -18,7 +18,7 @@ const ALERT_ITEMS: IAlertItem[] = [
   {
     title: "فرصت فروش بدون پیگیری",
     description: "شرکت نیکان · ۵ روز بدون فعالیت",
-    action: "ثبت نتیجه پیگیری",
+    action: "پیگیری",
     tone: "danger",
   },
   {
@@ -30,7 +30,7 @@ const ALERT_ITEMS: IAlertItem[] = [
   {
     title: "پرداخت معوق",
     description: "فاکتور #۱۱۷ · ۲۵ میلیون تومان",
-    action: "ثبت نتیجه پیگیری",
+    action: "ثبت پیگیری",
     tone: "warning",
   },
   {
