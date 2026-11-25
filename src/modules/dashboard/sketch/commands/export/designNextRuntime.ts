@@ -3,6 +3,7 @@ import { loadScript } from "../../domain/text/curves/vectorRuntime";
 export type DesignNextBox = {
   id: string;
   kind: "svg";
+  convertedFromText?: boolean;
   x: number;
   y: number;
   width: number;
@@ -14,10 +15,26 @@ export type DesignNextBox = {
   strokeOverride: boolean;
   stroke: string;
   strokeWidth: number;
-  strokePosition: "inside" | "outside";
+  strokePosition: "inside" | "outside" | "center";
   strokeLineJoin: string;
   strokeLineCap: string;
   strokeMiterLimit: number;
+  nativeGeometrySource?: {
+    kind: "svg";
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    rotation: number;
+    viewBox: {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    };
+    preserveAspectRatio: "none";
+    svgMarkupOriginal: string;
+  };
 };
 
 export interface DesignNextExportApi {
@@ -79,6 +96,11 @@ export function loadDesignNextExport(): Promise<Runtime> {
       await import("../../lib/designnext-export/designs-export-svg.js");
       await import("../../lib/designnext-export/designs-export.js");
       await import("../../lib/designnext-export/designs-weld.js");
+      (
+        window as Window & {
+          DESIGN_EXPORT_NATIVE?: boolean;
+        }
+      ).DESIGN_EXPORT_NATIVE = true;
       return window as unknown as Runtime;
     })().catch((error) => {
       loading = null;
@@ -99,17 +121,21 @@ export function createDesignNextExporter(
   const color = runtime.DesignColor.create({ state });
   const boxHelpers = runtime.DesignBoxes.create({ state });
   const mount = runtime.DesignSvgMount.create({ state });
+  const view = runtime.DesignView.create({ state });
+
   const paint = runtime.DesignPaint.create({
     state,
     normalizeFillHex: color.normalizeFillHex,
     rgbToHex: color.rgbToHex,
+    svgUserStrokeToCanvasPx: view.svgUserStrokeToCanvasPx,
+    canvasStrokeToSvgUserUnits: view.canvasStrokeToSvgUserUnits,
+    roundSvgStrokeNumber: (value: number) => Number(value.toFixed(6)),
   });
   const scope = runtime.DesignSvgScope.create({ state });
   const text = runtime.DesignText.create({
     state,
     isInvisibleFrameRect: paint.isInvisibleFrameRect,
   });
-  const view = runtime.DesignView.create({ state });
   const units: Record<
     string,
     { id: string; label: string; pxPerUnit: number }

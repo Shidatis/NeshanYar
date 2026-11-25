@@ -54,7 +54,10 @@ export const useSketchStore = create<SketchStore>((set) => ({
   // Initial State
   // =========================
   unit: "mm",
-  setUnit: (unit: SketchUnit) => set({ unit }),
+  setUnit: (unit: SketchUnit) => {
+    console.log("unit", unit);
+    set({ unit });
+  },
   items: [],
   initialItems: {},
   selectedIds: [],

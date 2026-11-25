@@ -1,5 +1,5 @@
 import type { Appearance } from "@/modules/dashboard/sketch/domain/documents/appearance";
-
+import { toDocumentUnit } from "../domain/documents";
 /**
  * Default appearance for newly created shapes.
  *
@@ -15,7 +15,7 @@ export function createDefaultShapeAppearance(): Appearance {
 
     stroke: {
       color: "#111",
-      width: 0.288,
+      width: toDocumentUnit(0.2, "mm"),
       join: "miter",
       miterLimit: 4,
       position: "outside",

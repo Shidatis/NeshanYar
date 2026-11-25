@@ -36,3 +36,8 @@ export function selectAtDocumentPoint(
   }
   return null;
 }
+
+/** Select visible top-level items, including those outside the drawing page. */
+export function selectAllCanvasItems(document: SketchDocument, actions: CanvasSelectionActions): void {
+  actions.selectItems(document.items.filter(item => item.visible && !item.parentId).map(item => item.id), "replace");
+}

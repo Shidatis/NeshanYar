@@ -28,7 +28,10 @@ import type {
   Point,
   Rect,
 } from "@/modules/dashboard/sketch/domain/documents";
-import { selectAtDocumentPoint } from "@/modules/dashboard/sketch/workspace/canvas/canvasSelection";
+import {
+  selectAtDocumentPoint,
+  selectAllCanvasItems,
+} from "@/modules/dashboard/sketch/workspace/canvas/canvasSelection";
 // TEMPORARY 39-B-2 bridge: finish-error cleanup (removable with the router).
 import { runFinishWithCleanup } from "@/modules/dashboard/sketch/workspace/canvas/controllers/gestureOwnershipBridge";
 import { getSelectionGeometryBounds } from "@/modules/dashboard/sketch/domain/transform";
@@ -84,6 +87,7 @@ import type { TextRange } from "@/modules/dashboard/sketch/domain/text/charFills
 import type { TextOverflowFrame } from "./canvas/render/SketchCanvas";
 import Button from "st/components/Button";
 import { IconClose } from "icons";
+import Modal from "st/components/Modal/Modal";
 import { Sheet } from "st/components/Modal/Sheet/Sheet";
 import { LeftSheet } from "st/components/Modal/Sheet/LeftSheet";
 import {
@@ -218,6 +222,7 @@ const SketchWorkspace = ({
   // ---------------------------------------------------------------------------
   const [previewDocument, setPreviewDocumentState] =
     useState<SketchDocument | null>(null);
+  const [openSvgConfirmOpen, setOpenSvgConfirmOpen] = useState(false);
   // T-150: Move / Resize / Rotate previews run once per animation frame with
   // the latest pointer position. Clearing the preview (every finish / cancel
   // / Escape / lost-capture path) first drops a pending frame, so no stale
@@ -1374,6 +1379,14 @@ const SketchWorkspace = ({
               setTransformMode("resize");
             })
           }
+          onSelectAll={() => {
+            if (session.textEdit.getSnapshot()) return false;
+            selectAllCanvasItems(
+              session.documentStore.getState().getDocument(),
+              session.editorStore.getState(),
+            );
+            return true;
+          }}
           onCopySelection={() => copySketchSelection(session)}
 
           onPasteSelection={(target) => {
@@ -1407,7 +1420,25 @@ const SketchWorkspace = ({
             layout.ready ? session.updateCanvasSize : undefined
           }
           onPageOrientationChange={session.setPageOrientation}
+          onUnitChange={(unit) => {
+            const store = session.documentStore.getState();
+
+            if (store.getDocument().displayUnit === unit) return;
+
+            store.applyChange({
+              document: {
+                displayUnit: unit,
+              },
+            });
+          }}
           onImportSvg={() => pickAndImportSvg(session)}
+          onOpenSvg={() => {
+            if (document.items.length > 0) {
+              setOpenSvgConfirmOpen(true);
+              return;
+            }
+            pickAndImportSvg(session, "replace");
+          }}
           document={renderDocument}
           selectedIds={selectedIds}
           selectionBounds={selectionBounds}
@@ -1496,6 +1527,35 @@ const SketchWorkspace = ({
           <SketchLayers session={session} />
         </div>
       </LeftSheet>
+      <Modal
+        isOpen={openSvgConfirmOpen}
+        onOpenChange={setOpenSvgConfirmOpen}
+        modalName="طرح فعلی پاک و فایل جدید جایگزین شود؟"
+        modalClassName="max-w-sm"
+        isDismissable
+      >
+        <p className="heading-4 text-font-error">
+          طرح فعلی پاک و فایل جدید جایگزین شود؟
+        </p>
+        <div className="flex justify-end gap-2">
+          <Button
+            autoFocus
+            variant="outlined"
+            onPress={() => setOpenSvgConfirmOpen(false)}
+          >
+            انصراف
+          </Button>
+          <Button
+            color="error"
+            onPress={() => {
+              setOpenSvgConfirmOpen(false);
+              pickAndImportSvg(session, "replace");
+            }}
+          >
+            باز کردن فایل
+          </Button>
+        </div>
+      </Modal>
     </section>
   );
 };

@@ -103,8 +103,8 @@ export const SKETCH_UNITS: ComboOption[] = [
     id: "cm",
     label: "سانتیمتر (cm)",
   },
-  {
-    id: "in",
-    label: "اینچ (in)",
-  },
+  // {
+  //   id: "in",
+  //   label: "اینچ (in)",
+  // },
 ];
