@@ -282,10 +282,12 @@ export type CreateSalesOpActionBody = {
   title: string;
   type: SalesOpActionType;
   relatedId?: string;
-  dueAt: string;
+  dueAt?: string;
   note?: string;
-  responsibleUserId: string;
+  responsibleUserId?: string;
   reminderMinutes?: number;
+  fileUrl?: string;
+  needsFollowUp?: boolean;
 };
 
 export type SalesOpDesignsByCustomerOpportunity = {

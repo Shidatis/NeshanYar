@@ -1,4 +1,7 @@
-import type { SalesOpStage } from "@/modules/dashboard/opportunity/opportunity.types";
+import type {
+  SalesOpActionType,
+  SalesOpStage,
+} from "@/modules/dashboard/opportunity/opportunity.types";
 import type { ProformaStatus } from "@/modules/dashboard/performaInvoices/proforma.types";
 import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 
@@ -8,6 +11,10 @@ export type FollowUpPayload = {
   opportunityId: string;
   opportunityTitle: string;
   dueAt: string;
+  /** نوع اقدام برای شاخه‌بندی فلو پیگیری */
+  actionType?: SalesOpActionType;
+  /** e.g. «طراحی‌ها» — used in the result-step header subtitle */
+  actionTypeLabel?: string;
   customerId?: string;
   customerName?: string;
   customerPhone?: string;
@@ -24,6 +31,11 @@ export type FollowUpScreen =
   | "nextAction"
   | "reschedule"
   | "awaitCustomer"
+  | "designFollowUp"
+  | "designCustom"
+  | "outcomeApproved"
+  | "conversationForm"
+  | "negotiationDisagree"
   | "proformaList"
   | "proformaDetail"
   | "sendProforma"
@@ -32,6 +44,36 @@ export type FollowUpScreen =
   | "convert"
   | "congrats"
   | "closeOpportunity";
+
+/** اقدام بعدی مشترک فلو طراحی / پیش‌فاکتور / وام / مذاکره */
+export type RelatedOutcomeNextAction =
+  | "design_approved"
+  | "design_revision_requested"
+  | "design_rejected"
+  | "proforma_approved"
+  | "proforma_terms_change_requested"
+  | "proforma_rejected"
+  | "loan_documents_received"
+  | "loan_awaiting_documents"
+  | "negotiation_agreed"
+  | "negotiation_renegotiate"
+  | "negotiation_new_proposal"
+  | "negotiation_disagreed"
+  | "wait_for_customer"
+  | "custom"
+  | "close_opportunity";
+
+/** دلایل عدم توافق با مشتری */
+export type NegotiationDisagreeReason =
+  | "price"
+  | "payment_terms"
+  | "design_specs"
+  | "delivery_time"
+  | "other_supplier"
+  | "other";
+
+/** @deprecated استفاده از RelatedOutcomeNextAction */
+export type DesignNextAction = RelatedOutcomeNextAction;
 
 export type ProformaSendChannel = "social" | "sms";
 

@@ -1,85 +1,73 @@
-import { IconCheck } from "icons";
-import { useForm, useWatch } from "react-hook-form";
-import { ResultIconBox } from "@/components/ResultMessage";
+import FileInput from "st/components/Form/FileUpload/FileInput";
 import { OptionRow } from "../FollowUpModalParts";
 
-type ConversationForm = { text: string };
-
 type Props = {
+  answeredLabel?: string;
+  showFileUpload?: boolean;
+  fileUrl: string | null;
+  onFileChange: (url: string | null) => void;
   onAnswered: () => void;
   onNoAnswer: () => void;
   onCancelled: () => void;
-  onSaveConversation: (text: string) => void;
   isSubmitting: boolean;
   isCancelling: boolean;
 };
 
 const ResultStep = ({
+  answeredLabel = "مشتری پاسخ داد",
+  showFileUpload = true,
+  fileUrl,
+  onFileChange,
   onAnswered,
   onNoAnswer,
   onCancelled,
-  onSaveConversation,
   isSubmitting,
   isCancelling,
-}: Props) => {
-  const methods = useForm<ConversationForm>({ defaultValues: { text: "" } });
-  const text = useWatch({ control: methods.control, name: "text" });
-
-  return (
-    <div className="gap-24x flex flex-col">
-      <div className="gap-8x flex flex-col items-center text-center">
-        <ResultIconBox>
-          <IconCheck width={24} height={24} />
-        </ResultIconBox>
-        <p className="heading-b6 text-font-default">تعامل ثبت شد</p>
-        <p className="body-base text-font-neutral">
-          فقط نتیجه لازم را انتخاب کنید.
-        </p>
-      </div>
-
-      <div className="gap-12x flex flex-col">
-        <p className="heading-b6 text-font-default">نتیجه پیگیری</p>
-        <OptionRow
-          label="مشتری پاسخ داد"
-          onPress={onAnswered}
-          isDisabled={isSubmitting}
-        />
-        <OptionRow
-          label="هنوز پاسخی دریافت نشد"
-          onPress={onNoAnswer}
-          isDisabled={isSubmitting}
-        />
-        <OptionRow
-          label="فعلا منتفی شد"
-          onPress={onCancelled}
-          isPending={isCancelling}
-          isDisabled={isSubmitting && !isCancelling}
-        />
-      </div>
-
-      {/* <RForm
-        methods={methods}
-        onSubmit={(values) => onSaveConversation(values.text.trim())}
-        className="gap-16x flex flex-col"
-      >
-        <RField
-          name="text"
-          label="ثبت مکالمه ( اختیاری )"
-          Component={TextAreaInput}
-          rows={4}
-          placeholder="در صورت تمایل می‌توانید مکالمه خود با مشتری را وارد کنید یا نتیجه پیگیری دلخواه خود را وارد کنید."
-        />
-        <Button
-          type="submit"
-          className="w-full"
-          isDisabled={!text.trim() || isCancelling}
-          isPending={isSubmitting && !isCancelling}
-        >
-          ثبت مکالمه
-        </Button>
-      </RForm> */}
+}: Props) => (
+  <div className="gap-24x flex flex-col">
+    <div className="gap-12x flex flex-col">
+      <p className="heading-b6 text-font-default">نتیجه پیگیری</p>
+      <OptionRow
+        label={answeredLabel}
+        onPress={onAnswered}
+        isDisabled={isSubmitting}
+      />
+      <OptionRow
+        label="هنوز پاسخی دریافت نشد"
+        onPress={onNoAnswer}
+        isDisabled={isSubmitting}
+      />
+      <OptionRow
+        label="فعلا منتفی شد"
+        onPress={onCancelled}
+        isPending={isCancelling}
+        isDisabled={isSubmitting && !isCancelling}
+      />
     </div>
-  );
-};
+    {showFileUpload ? (
+      <FileInput
+        label="بارگذاری فایل"
+        buttonText="بارگذاری فایل"
+        placeholder={
+          fileUrl
+            ? decodeURIComponent(
+                fileUrl.split("?")[0].split("/").pop() ?? fileUrl,
+              )
+            : "فایل مورد نظر خود را بارگذاری کنید."
+        }
+        value={fileUrl}
+        onChange={(data) =>
+          onFileChange(typeof data === "string" && data ? data : null)
+        }
+        restType="product"
+        slug="/upload/file"
+        dividerAxis="vertical"
+        showImage={false}
+        isDisabled={isSubmitting}
+        className="[&>div:empty]:hidden"
+      />
+    ) : null}
+  </div>
+);
 
 export default ResultStep;
