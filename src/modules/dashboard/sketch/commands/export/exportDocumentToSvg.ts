@@ -2,27 +2,40 @@ import { fromDocumentUnit, type SketchDocument } from "../../domain/documents";
 import { toDesignNextBoxes } from "./designNextAdapter";
 import { createDesignNextExporter, loadDesignNextExport } from "./designNextRuntime";
 
-export async function prepareDesignNextExport(document: SketchDocument, selectedIds: readonly string[] = []) {
-  const runtime = await loadDesignNextExport();
-  const selected = toDesignNextBoxes(document, selectedIds);
-  const textItems = selected.items.filter(item => item.type === "text");
-  if (textItems.length) {
-    const [{ loadFont }, { loadHarfBuzz }] = await Promise.all([
-      import("../../domain/text/curves/fontLoader"),
-      import("../../domain/text/curves/vectorRuntime"),
-    ]);
-    await loadHarfBuzz();
-    await Promise.all([...new Set(textItems.map(item => item.fontFamily))].map(async family => {
-      const font = await loadFont(family);
-      await runtime.DesignVector.registerCustomFont(family, font.buffer);
-    }));
+export const UNCONVERTED_TEXT_EXPORT_MESSAGE =
+  "خروجی SVG متوقف شد: محدودهٔ خروجی شامل متن تبدیل‌نشده است. ابتدا متن‌ها را با «تبدیل به منحنی» تبدیل کنید.";
+
+/** Stage 2 policy: no live text may reach the final SVG and export never auto-converts. */
+export class UnconvertedTextExportError extends Error {
+  readonly itemIds: readonly string[];
+  constructor(itemIds: readonly string[]) {
+    super(UNCONVERTED_TEXT_EXPORT_MESSAGE);
+    this.name = "UnconvertedTextExportError";
+    this.itemIds = itemIds;
   }
+}
+
+const LIVE_TEXT = /<text\b/i;
+
+export async function prepareDesignNextExport(document: SketchDocument, selectedIds: readonly string[] = []) {
+  const selected = toDesignNextBoxes(document, selectedIds);
+  // Imported SVG objects keep their own <text> elements (DesignNext may emit
+  // them as live <text>): the same rule applies to them.
+  const textItems = selected.items.filter(item => item.type === "text" ||
+    (item.type === "svg" && !("vectorPaths" in item) && LIVE_TEXT.test(item.markup)));
+  if (textItems.length) {
+    throw new UnconvertedTextExportError(textItems.map(item => item.id));
+  }
+  const runtime = await loadDesignNextExport();
   const exporter = createDesignNextExporter(runtime, selected.boxes, {
     ...document.page,
     widthMm: fromDocumentUnit(document.page.width, "mm"),
     heightMm: fromDocumentUnit(document.page.height, "mm"),
   }, document.displayUnit, selected.selectedIds);
   const svg = await exporter.buildExportSvg({ mode: selectedIds.length ? "selection" : "page" });
+  if (LIVE_TEXT.test(svg)) {
+    throw new UnconvertedTextExportError([]);
+  }
   return { svg, scene: exporter.getLastExportScene(), report: exporter.getLastExportReport(), exporter };
 }
 

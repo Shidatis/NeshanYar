@@ -12,6 +12,7 @@ import {
 import type { TextStrokeHitTester } from "@/modules/dashboard/sketch/domain/hitTesting/text";
 
 import { transformPoint } from "@/modules/dashboard/sketch/domain/transform/matrix";
+import { designNextStrokeScale } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 
 type InstalledHitTester = TextStrokeHitTester & {
   clear: () => void;
@@ -21,6 +22,33 @@ function effectiveStrokeWidth(item: TextItem, zoom: number): number {
   if (!item.stroke) return 0;
 
   return item.stroke.mode === "hairline" ? 1 / zoom : item.stroke.width;
+}
+
+/**
+ * World-space stroke reach test. Hairline: a 1 / zoom circle. Normal:
+ * DesignNext model (C-4-F stretch fix), a LOCAL disk of width / hypot(a, b)
+ * mapped by the text transform (an ellipse after a non-uniform stretch).
+ */
+function strokeReach(item: TextItem, zoom: number) {
+  const width = effectiveStrokeWidth(item, zoom);
+  const { a, b, c, d } = item.transform;
+  const det = a * d - b * c;
+
+  if (item.stroke?.mode === "hairline" || !Number.isFinite(det) || det === 0) {
+    return {
+      extent: width,
+      contains: (dx: number, dy: number) => Math.hypot(dx, dy) <= width,
+    };
+  }
+
+  const local = width / designNextStrokeScale(item.transform);
+
+  return {
+    // Frobenius norm bounds the largest singular value.
+    extent: local * Math.sqrt(a * a + b * b + c * c + d * d),
+    contains: (dx: number, dy: number) =>
+      Math.hypot((d * dx - c * dy) / det, (-b * dx + a * dy) / det) <= local,
+  };
 }
 
 function withinExpandedBounds(
@@ -84,7 +112,8 @@ export function createTextStrokeHitTester(doc: Document): InstalledHitTester {
         return false;
       }
 
-      const radius = effectiveStrokeWidth(item, zoom);
+      const reachShape = strokeReach(item, zoom);
+      const radius = reachShape.extent;
 
       if (!Number.isFinite(radius) || radius <= 0) {
         return false;
@@ -199,6 +228,20 @@ export function createTextStrokeHitTester(doc: Document): InstalledHitTester {
         for (let dy = -searchRadius; dy <= searchRadius; dy++) {
           for (let dx = -searchRadius; dx <= searchRadius; dx++) {
             if (dx * dx + dy * dy > radiusSquared) {
+              continue;
+            }
+
+            // Half a raster pixel tolerance toward the pointer.
+            const length = Math.hypot(dx, dy);
+            const shrink =
+              length > 0 ? Math.max(0, length - 0.5) / length : 0;
+
+            if (
+              !reachShape.contains(
+                (dx * shrink) / resolution,
+                (dy * shrink) / resolution,
+              )
+            ) {
               continue;
             }
 

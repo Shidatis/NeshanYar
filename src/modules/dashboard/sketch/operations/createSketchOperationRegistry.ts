@@ -23,6 +23,9 @@ import { setTextPropertyOperation } from "@/modules/dashboard/sketch/operations/
 // import { ungroupAllSelectionOperation } from "@/modules/dashboard/sketch/operations/ungroup-all-selection/definition";
 import { mirrorSelectionOperation } from "@/modules/dashboard/sketch/operations/mirror-selection/definition";
 import { resetAppearanceOperation } from "@/modules/dashboard/sketch/operations/reset-appearance/definition";
+import { convertTextToCurvesOperation } from "@/modules/dashboard/sketch/operations/convert-text-to-curves/definition";
+import { breakApartOperation } from "@/modules/dashboard/sketch/operations/break-apart/definition";
+import { weldOperation } from "@/modules/dashboard/sketch/operations/weld";
 
 export function createSketchOperationRegistry(): OperationRegistry {
   return createOperationRegistry([
@@ -42,5 +45,8 @@ export function createSketchOperationRegistry(): OperationRegistry {
     setItemAppearanceOperation,
     resetAppearanceOperation,
     setTextPropertyOperation,
+    convertTextToCurvesOperation,
+    breakApartOperation,
+    weldOperation,
   ]);
 }

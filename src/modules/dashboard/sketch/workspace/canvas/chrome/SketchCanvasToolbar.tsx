@@ -65,6 +65,8 @@ interface SketchCanvasToolbarProps {
   onPageOrientationChange?: (orientation: "landscape" | "portrait") => void;
   activeToolId?: string;
   onToolChange?: (toolId: string) => void;
+  /** Toolbar "svg": incremental SVG Import (DesignNext "افزودن SVG"). */
+  onImportSvg?: () => void;
 }
 
 /**
@@ -126,6 +128,7 @@ export function wouldSpuriousSelectRevertDrawTool(input: {
 const SketchCanvasToolbar = ({
   activeToolId = "select",
   onToolChange,
+  onImportSvg,
   pageOrientation = "portrait",
   onPageOrientationChange,
 }: SketchCanvasToolbarProps) => {
@@ -162,6 +165,10 @@ const SketchCanvasToolbar = ({
                 shape="default"
                 className="h-11 min-w-fit select-none"
                 onPress={() => {
+                  if (id === "svg") {
+                    onImportSvg?.();
+                    return;
+                  }
                   if (
                     !shouldApplyCanvasToolbarToolChange({ selectedKey: id })
                   ) {

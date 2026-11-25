@@ -1,21 +1,21 @@
-
 import { createStore } from "zustand/vanilla";
 
-import type {
-    SketchItemId,
-} from "./Sketch.types";
+import type { SketchItemId } from "./Sketch.types";
 
 // ============================================
 // Types
 // ============================================
 
-export type SelectionMode =
-  | "replace"
-  | "add"
-  | "toggle";
+export type SelectionMode = "replace" | "add" | "toggle";
 
+export interface SelectionOptions {
+  styleOwnerId?: SketchItemId | null;
+  styleOwner?: "first" | "last";
+  preserveStyleOwner?: boolean;
+}
 export interface SketchEditorState {
   selectedIds: SketchItemId[];
+  selectionStyleOwnerId: SketchItemId | null;
 
   /**
    * شناسه ابزار فعال.
@@ -28,9 +28,9 @@ export interface SketchEditorState {
 
   selectItems: (
     ids: SketchItemId[],
-    mode?: SelectionMode
+    mode?: SelectionMode,
+    options?: SelectionOptions,
   ) => void;
-
   clearSelection: () => void;
 
   setActiveTool: (toolId: string) => void;
@@ -42,29 +42,47 @@ export interface SketchEditorState {
    * هنگام اتصال Editor Store به
    * Document Store استفاده می‌شود.
    */
-  reconcileSelection: (
-    availableIds: readonly SketchItemId[]
-  ) => void;
+  reconcileSelection: (availableIds: readonly SketchItemId[]) => void;
 }
 
 // ============================================
 // Helpers
 // ============================================
 
-function uniqueIds(
-  ids: readonly SketchItemId[]
-): SketchItemId[] {
+function uniqueIds(ids: readonly SketchItemId[]): SketchItemId[] {
   return [...new Set(ids)];
 }
 
 function sameIds(
   a: readonly SketchItemId[],
-  b: readonly SketchItemId[]
+  b: readonly SketchItemId[],
 ): boolean {
-  return (
-    a.length === b.length &&
-    a.every((id, index) => id === b[index])
-  );
+  return a.length === b.length && a.every((id, index) => id === b[index]);
+}
+function resolveStyleOwner(
+  ids: readonly SketchItemId[],
+  previous: SketchItemId | null,
+  options: SelectionOptions = {},
+): SketchItemId | null {
+  if (!ids.length) return null;
+
+  if (options.styleOwnerId != null && ids.includes(options.styleOwnerId)) {
+    return options.styleOwnerId;
+  }
+
+  if (options.styleOwner === "first") {
+    return ids[0];
+  }
+
+  if (
+    options.preserveStyleOwner &&
+    previous !== null &&
+    ids.includes(previous)
+  ) {
+    return previous;
+  }
+
+  return ids[ids.length - 1];
 }
 
 // ============================================
@@ -72,110 +90,112 @@ function sameIds(
 // ============================================
 
 export function createSketchEditorStore() {
-  return createStore<SketchEditorState>()(
-    (set) => ({
-      selectedIds: [],
+  return createStore<SketchEditorState>()((set) => ({
+    selectedIds: [],
+    selectionStyleOwnerId: null,
 
-      activeToolId: "select",
+    activeToolId: "select",
 
-      selectItems: (ids, mode = "replace") => {
-        set((state) => {
-          const incoming = uniqueIds(ids);
+    selectItems: (ids, mode = "replace", options = {}) => {
+      set((state) => {
+        const incoming = uniqueIds(ids);
 
-          let nextIds: SketchItemId[];
+        let nextIds: SketchItemId[];
 
-          switch (mode) {
-            case "replace":
-              nextIds = incoming;
-              break;
+        switch (mode) {
+          case "replace":
+            nextIds = incoming;
+            break;
 
-            case "add":
-              nextIds = uniqueIds([
-                ...state.selectedIds,
-                ...incoming,
-              ]);
-              break;
+          case "add":
+            nextIds = uniqueIds([...state.selectedIds, ...incoming]);
+            break;
 
-            case "toggle": {
-              const selection = new Set(
-                state.selectedIds
-              );
+          case "toggle": {
+            const selection = new Set(state.selectedIds);
 
-              for (const id of incoming) {
-                if (selection.has(id)) {
-                  selection.delete(id);
-                } else {
-                  selection.add(id);
-                }
+            for (const id of incoming) {
+              if (selection.has(id)) {
+                selection.delete(id);
+              } else {
+                selection.add(id);
               }
-
-              nextIds = [...selection];
-              break;
             }
+
+            nextIds = [...selection];
+            break;
           }
-
-          if (sameIds(
-            state.selectedIds,
-            nextIds
-          )) {
-            return state;
-          }
-
-          return {
-            selectedIds: nextIds,
-          };
-        });
-      },
-
-      clearSelection: () => {
-        set((state) => {
-          if (state.selectedIds.length === 0) {
-            return state;
-          }
-
-          return {
-            selectedIds: [],
-          };
-        });
-      },
-
-      setActiveTool: (toolId) => {
-        if (!toolId.trim()) {
-          throw new Error("Invalid tool ID");
         }
 
-        set((state) => {
-          if (state.activeToolId === toolId) {
-            return state;
-          }
+        const owner = resolveStyleOwner(
+          nextIds,
+          state.selectionStyleOwnerId,
+          options,
+        );
 
-          return {
-            activeToolId: toolId,
-          };
-        });
-      },
+        if (
+          sameIds(state.selectedIds, nextIds) &&
+          state.selectionStyleOwnerId === owner
+        ) {
+          return state;
+        }
 
-      reconcileSelection: (availableIds) => {
-        set((state) => {
-          const available = new Set(
-            availableIds
-          );
+        return {
+          selectedIds: nextIds,
+          selectionStyleOwnerId: owner,
+        };
+      });
+    },
 
-          const nextIds = state.selectedIds
-            .filter((id) => available.has(id));
+    clearSelection: () => {
+      set((state) => {
+        if (state.selectedIds.length === 0) {
+          return state;
+        }
 
-          if (sameIds(
-            state.selectedIds,
-            nextIds
-          )) {
-            return state;
-          }
+        return {
+          selectedIds: [],
+          selectionStyleOwnerId: null,
+        };
+      });
+    },
 
-          return {
-            selectedIds: nextIds,
-          };
-        });
-      },
-    })
-  );
+    setActiveTool: (toolId) => {
+      if (!toolId.trim()) {
+        throw new Error("Invalid tool ID");
+      }
+
+      set((state) => {
+        if (state.activeToolId === toolId) {
+          return state;
+        }
+
+        return {
+          activeToolId: toolId,
+        };
+      });
+    },
+
+    reconcileSelection: (availableIds) => {
+      set((state) => {
+        const available = new Set(availableIds);
+
+        const nextIds = state.selectedIds.filter((id) => available.has(id));
+
+        if (sameIds(state.selectedIds, nextIds)) {
+          return state;
+        }
+
+        return {
+          selectedIds: nextIds,
+
+          selectionStyleOwnerId: resolveStyleOwner(
+            nextIds,
+            state.selectionStyleOwnerId,
+            { preserveStyleOwner: true },
+          ),
+        };
+      });
+    },
+  }));
 }

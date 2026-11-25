@@ -11,6 +11,12 @@
  */
 
 import {
+  measureDesignNextTextLine,
+  onDesignNextTextFontReady,
+} from "@/modules/dashboard/sketch/commands/convert-to-curves/designNextTextLayout";
+import { setTextGlyphVisualBounds } from "@/modules/dashboard/sketch/domain/transform/sketchVisualBoundsResolver";
+import { textGlyphVisualBounds } from "./textGlyphPreview";
+import {
   notifyTextMetricsChanged,
   resolveTextFontFamilyCss,
   setTextLineMeasurer,
@@ -170,7 +176,12 @@ export function installSvgTextMeasurer(): void {
   const measurer = createSvgTextMeasurer(document) as TextLineMeasurer & {
     clear?: () => void;
   };
-  setTextLineMeasurer(measurer);
+  // Stage 5: DesignNext measureTextSync once its font is ready; the browser
+  // measure is DesignNext's provisional fallback while it loads.
+  setTextLineMeasurer(
+    (request) => measureDesignNextTextLine(request) ?? measurer(request),
+  );
+  setTextGlyphVisualBounds(textGlyphVisualBounds);
 
   const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
   const strokeHitTester = createTextStrokeHitTester(document);
@@ -187,6 +198,7 @@ export function installSvgTextMeasurer(): void {
   setTextStrokeHitTester(strokeHitTester);
   setTextVerticalMeasurer(vertical);
 
+  onDesignNextTextFontReady(refresh);
   if (fonts) {
     fonts.ready.then(refresh).catch(() => undefined);
     fonts.addEventListener?.("loadingdone", refresh);

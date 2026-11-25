@@ -15,6 +15,8 @@ import {
   visualStrokeRadius,
   type VisualBoundsOptions,
 } from "./visualBounds";
+import { designNextStrokeScale } from "./strokeScale";
+import { transformedStrokedPathBounds } from "./strokedPathBounds";
 
 /** Shape geometry plus rendered stroke; not a paint/visibility hit test.
  * In the browser text uses measured glyph paint. The non-browser fallback
@@ -33,6 +35,25 @@ export function setTextPaintBoundsMeasurer(
   textPaintBounds = measure;
 }
 
+/**
+ * Stage 5: installed by the browser. VisualBounds of a text from the
+ * DesignNext glyph geometry the canvas paints (null while not computed).
+ */
+let textGlyphBounds: VisualBoundsResolver | null = null;
+export function setTextGlyphVisualBounds(
+  measure: VisualBoundsResolver | null,
+): void {
+  textGlyphBounds = measure;
+}
+
+/** Stable path-data array per vectorPaths array (keeps the flattening cache). */
+const vectorPathDataCache = new WeakMap<object, string[]>();
+function vectorPathData(paths: readonly { d: string }[]): string[] {
+  let data = vectorPathDataCache.get(paths);
+  if (!data) vectorPathDataCache.set(paths, (data = paths.map((path) => path.d)));
+  return data;
+}
+
 export function createSketchVisualBoundsResolver(
   providers: ParametricVertexProviders = parametricVertexProviders,
   textLocalBounds: TextLocalBoundsProvider = measureTextLocalBounds,
@@ -49,21 +70,18 @@ export function createSketchVisualBoundsResolver(
     return bounds;
   }
 
-  const radius = visualStrokeRadius(
-    item.stroke,
-    options,
-  );
+  if (!visualStrokeRadius(item.stroke, options)) return bounds;
 
-  if (!radius) return bounds;
-
-  const reach =
-    item.stroke?.join === "miter"
-      ? radius * item.stroke.miterLimit
-      : radius;
-
-  return expandVisualBounds(
-    bounds,
-    reach,
+  // Stage 3: real path geometry (exact joins / miter limit, anisotropic
+  // local stroke, hairline in CSS px) instead of width x miterLimit padding.
+  const paths = item.geometryPaths ?? vectorPathData(item.vectorPaths);
+  return (
+    transformedStrokedPathBounds(
+      paths,
+      item.transform,
+      item.stroke,
+      options,
+    ) ?? bounds
   );
 }
     if (!("stroke" in item)) {
@@ -115,6 +133,8 @@ export function createSketchVisualBoundsResolver(
           options,
         );
       case "text": {
+        const glyphs = textGlyphBounds?.(item, options);
+        if (glyphs) return glyphs;
         const painted = textPaintBounds?.(item, options);
         if (painted) return painted;
         const local = textLocalBounds(item);
@@ -131,7 +151,10 @@ export function createSketchVisualBoundsResolver(
         // Glyph paths are unavailable: bound all possible joins conservatively.
         // Non-browser fallback. A miter limit is a cap at individual joins,
         // not padding to add around the whole text box.
-        const reach = radius;
+        const reach =
+          item.stroke?.mode === "hairline"
+            ? radius
+            : radius / designNextStrokeScale(item.transform);
         return expandVisualBounds(
           bounds,
           reach * Math.hypot(matrix.a, matrix.c),

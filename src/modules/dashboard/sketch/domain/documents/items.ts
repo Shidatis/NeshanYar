@@ -163,6 +163,10 @@ export interface GroupItem extends ItemBase {
 export interface VectorPath {
   d: string;
   fill: Fill;
+
+  fillRule?: "nonzero" | "evenodd";
+
+  role?: "body" | "dot";
 }
 
 export interface ImportedSvgItem extends ItemBase {
@@ -202,8 +206,7 @@ export type SketchItem = ItemTypeMap[ItemType];
 
 export type ItemOf<T extends ItemType> = ItemTypeMap[T];
 
-export interface EditableVectorItem
-  extends ImportedSvgItem, Appearance {
+export interface EditableVectorItem extends ImportedSvgItem, Appearance {
   vectorPaths: VectorPath[];
   clipFrame?: Size | null;
 }

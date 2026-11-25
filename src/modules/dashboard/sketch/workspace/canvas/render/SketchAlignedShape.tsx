@@ -8,6 +8,7 @@ import type {
 } from "@/modules/dashboard/sketch/domain/documents";
 
 import { boundsFromPoints } from "@/modules/dashboard/sketch/domain/transform/bounds";
+import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 
 import {
   getPolygonVertices,
@@ -82,11 +83,15 @@ export default function SketchAlignedShape({
   const isHairline = stroke.mode === "hairline";
   const isInside = stroke.position === "inside";
 
-  // Normal Stroke: fixed width in document units.
-  // Hairline: fixed width in CSS pixels.
+  // Normal Stroke: DesignNext model (C-4-F stretch fix). The width lives in
+  // LOCAL units (width / hypot(a, b)) and is scaled by the object transform,
+  // exactly like the DesignNext canvas and SVG export (anisotropic after a
+  // non-uniform stretch). Hairline: fixed width in CSS pixels.
+  const localWidth = localStrokeWidth(stroke.width, item.transform);
   const documentWidth = isHairline ? 1 / safeZoom : stroke.width;
 
-  const screenStrokeWidth = isHairline ? 2 : stroke.width * 2 * safeZoom;
+  // Outside / inside: a centred stroke of twice the width, masked / clipped.
+  const paintedStrokeWidth = isHairline ? 2 : localWidth * 2;
 
   // Smallest singular value of the object transform.
   const sumSquares = a * a + b * b + c * c + mD * mD;
@@ -100,7 +105,9 @@ export default function SketchAlignedShape({
   const minimumScale = Math.sqrt(Math.max(0, (sumSquares - discriminant) / 2));
 
   // Mask and ClipPath use local geometry coordinates.
-  const localReach = documentWidth / Math.max(minimumScale, 1e-6);
+  const localReach = isHairline
+    ? documentWidth / Math.max(minimumScale, 1e-6)
+    : localWidth;
 
   const padding = localReach * Math.max(2, stroke.miterLimit) + 4;
 
@@ -142,10 +149,10 @@ export default function SketchAlignedShape({
         d={d}
         fill="none"
         stroke={stroke.color}
-        strokeWidth={screenStrokeWidth}
+        strokeWidth={paintedStrokeWidth}
         strokeLinejoin={stroke.join}
         strokeMiterlimit={stroke.miterLimit}
-        vectorEffect="non-scaling-stroke"
+        vectorEffect={isHairline ? "non-scaling-stroke" : undefined}
         clipPath={isInside ? `url(#${insideClipId})` : undefined}
         mask={!isInside ? `url(#${outsideMaskId})` : undefined}
       />

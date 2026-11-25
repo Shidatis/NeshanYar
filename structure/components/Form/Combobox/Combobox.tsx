@@ -256,6 +256,7 @@ export default function Combobox({
           onChange(item);
           ComboState.close();
         }}
+        onPreview={onPreview}
         colorOnly={colorOnly}
         search={search}
         setSearch={handleChangeSearch}

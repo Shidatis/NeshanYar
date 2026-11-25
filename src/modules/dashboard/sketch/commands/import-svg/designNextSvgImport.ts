@@ -1,0 +1,254 @@
+import type { ImportedSvgItem, Matrix2D } from "../../domain/documents";
+import {
+  createDesignNextExporter,
+  loadDesignNextExport,
+} from "../export/designNextRuntime";
+
+/**
+ * SVG Import = DesignNext "افزودن SVG به سند" (io/designs-import.js
+ * importSvgAdditive), run unchanged through its original modules. Only the
+ * editor's DOM / UI side effects are stubbed; the resulting DesignNext boxes
+ * are adapted to Sketch items (markup and viewBox kept verbatim).
+ */
+export interface DesignNextImportedBox {
+  id: number;
+  name?: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  viewBox: { x: number; y: number; width: number; height: number };
+  svgMarkup: string;
+  rotation?: number;
+  flipX?: boolean;
+  flipY?: boolean;
+  visible?: boolean;
+}
+
+export interface DesignNextImportResult {
+  boxes: DesignNextImportedBox[];
+  status: string;
+}
+
+type Api = Record<string, (...args: any[]) => any>;
+type Factory = { create(editor: Record<string, unknown>): Api };
+
+let modules: Promise<void> | null = null;
+
+function loadImportModules(): Promise<void> {
+  if (!modules) {
+    modules = (async () => {
+      await loadDesignNextExport();
+      await import("../../lib/designnext-export/designs-shapes.js");
+      await import("../../lib/designnext-export/designs-svgobjects.js");
+      await import("../../lib/designnext-export/designs-import.js");
+    })().catch((error) => {
+      modules = null;
+      throw error;
+    });
+  }
+  return modules;
+}
+
+/** Late-bound wrapper, like DesignNext main.js hoisted bridges. */
+function late(get: () => Api, name: string) {
+  return (...args: unknown[]) => get()[name](...args);
+}
+
+export async function importSvgWithDesignNext(
+  text: string,
+  fileName: string,
+): Promise<DesignNextImportResult> {
+  await loadImportModules();
+  const runtime = (await loadDesignNextExport()) as unknown as Record<string, Factory> &
+    Parameters<typeof createDesignNextExporter>[0];
+  const g = runtime as unknown as Record<string, Factory>;
+
+  const CSS_PPI = 96;
+  const exporter = createDesignNextExporter(
+    runtime,
+    [],
+    { width: 0, height: 0, widthMm: 0, heightMm: 0 },
+    "px",
+    [],
+  ) as unknown as Api;
+  let status = "";
+  const state = {
+    CSS_PPI,
+    MM_TO_PX: CSS_PPI / 25.4,
+    MAX_CANVAS_PX: Math.round(10 * (CSS_PPI / 0.0254)),
+    CANVAS_GROW_PAD: 400,
+    nextId: 1,
+    boxes: [] as DesignNextImportedBox[],
+    undoStack: [] as unknown[],
+    redoStack: [] as unknown[],
+    historySuspended: false,
+    designDirty: false,
+    get DN_IDX_ATTR() {
+      return (scope as unknown as { __state: { DN_IDX_ATTR: string } }).__state
+        .DN_IDX_ATTR;
+    },
+    get restoreTpBoxes() {
+      return exporter.restoreTpBoxes;
+    },
+  };
+  const noop = () => undefined;
+  const color = g.DesignColor.create({ state });
+  const boxHelpers = g.DesignBoxes.create({ state });
+  const view = g.DesignView.create({ state });
+  const paint: Api = g.DesignPaint.create({
+    state,
+    normalizeFillHex: color.normalizeFillHex,
+    rgbToHex: color.rgbToHex,
+    isSvgItem: boxHelpers.isSvgItem,
+    svgUserStrokeToCanvasPx: view.svgUserStrokeToCanvasPx,
+    canvasStrokeToSvgUserUnits: view.canvasStrokeToSvgUserUnits,
+    withMountedSvg: late(() => objects, "withMountedSvg"),
+    roundSvgStrokeNumber: late(() => objects, "roundSvgStrokeNumber"),
+    uniquifyBoxSvgIds: late(() => scope, "uniquifyBoxSvgIds"),
+    mountSvgInto: late(() => mount, "mountSvgInto"),
+  });
+  const textApi = g.DesignText.create({
+    state,
+    isInvisibleFrameRect: paint.isInvisibleFrameRect,
+  });
+  const mount: Api = g.DesignSvgMount.create({
+    state,
+    extractCssColor: paint.extractCssColor,
+    isInvisibleFrameRect: paint.isInvisibleFrameRect,
+    normalizeBoxStrokeModel: paint.normalizeBoxStrokeModel,
+    elementBBoxInSvgUserSpace: textApi.elementBBoxInSvgUserSpace,
+  });
+  const shapes = g.DesignShapes.create({ state });
+  const scope: Api = g.DesignSvgScope.create({
+    state,
+    detectCorelSvg: late(() => imp, "detectCorelSvg"),
+    svgGraphicKeepOut: paint.svgGraphicKeepOut,
+    svgNodeTag: paint.svgNodeTag,
+    svgLogicalObjectTags: shapes.svgLogicalObjectTags,
+  });
+  // DOM / view / panel side effects of the DesignNext editor are not part of
+  // the import result (Sketch owns rendering, selection and History).
+  const ui = {
+    createSvgElement: noop,
+    ensureCanvasFits: noop,
+    revealCanvasPoint: noop,
+    placementAtCanvasCenter: () => ({ x: 0, y: 0 }),
+    pushHistory: noop,
+    renderList: noop,
+    selectBox: noop,
+    setSelection: noop,
+    updateSelectionStatus: noop,
+    setStatus: (message: string) => {
+      status = String(message ?? "");
+    },
+  };
+  const objects: Api = g.DesignSvgObjects.create({
+    state,
+    ...ui,
+    collectSvgResourceMarkup: scope.collectSvgResourceMarkup,
+    detectSvgPaint: paint.detectSvgPaint,
+    detectSvgStrokeSourceFields: paint.detectSvgStrokeSourceFields,
+    escapeXml: boxHelpers.escapeXml,
+    inferUnitsPerCm: mount.inferUnitsPerCm,
+    normalizeBoxStrokeModel: paint.normalizeBoxStrokeModel,
+    parseSvgLength: mount.parseSvgLength,
+    readDeclaredViewBox: mount.readDeclaredViewBox,
+    strokeImportFromDetected: paint.strokeImportFromDetected,
+  });
+  const imp: Api = g.DesignImport.create({
+    state,
+    ...ui,
+    addSvgItem: objects.addSvgItem,
+    addSvgObjects: objects.addSvgObjects,
+    buildMiniSvgForLogicalObject: objects.buildMiniSvgForLogicalObject,
+    buildTpRestoredObjectSpecs: objects.buildTpRestoredObjectSpecs,
+    contentFramesOutsideDeclaredPage: objects.contentFramesOutsideDeclaredPage,
+    withMountedSvg: objects.withMountedSvg,
+    detectSvgLogicalObjects: scope.detectSvgLogicalObjects,
+    scopeSvgIdsAndClasses: scope.scopeSvgIdsAndClasses,
+    stripDnIdx: scope.stripDnIdx,
+    inferUnitsPerCm: mount.inferUnitsPerCm,
+    maxStrokeExtent: mount.maxStrokeExtent,
+    measureSvgContentBox: mount.measureSvgContentBox,
+    normalizeSvgContentIntoFrame: mount.normalizeSvgContentIntoFrame,
+    parseSvgLength: mount.parseSvgLength,
+    readDeclaredViewBox: mount.readDeclaredViewBox,
+    sanitizeSvgRoot: mount.sanitizeSvgRoot,
+    shapeBBoxInSvg: textApi.shapeBBoxInSvg,
+    stripInvisibleFrameRects: paint.stripInvisibleFrameRects,
+    captureDesignSnapshot: () => null,
+    rebuildBoxesFromSnapshot: () => {
+      state.boxes.length = 0;
+    },
+    cancelPointerGestures: noop,
+    exitTextEdit: noop,
+    clearHistoryCoalesce: noop,
+    updateHistoryButtons: noop,
+    fitViewToDocumentSettled: noop,
+  });
+
+  const ok = imp.importSvgAdditive(text, fileName);
+  if (!ok) {
+    throw new Error(status || "افزودن SVG ناموفق بود.");
+  }
+  return { boxes: state.boxes.slice(), status };
+}
+
+/**
+ * DesignNext box (document px, viewBox = SVG user units, preserveAspectRatio
+ * none) -> Sketch item whose local space is the SVG user space.
+ */
+export function designNextBoxToSketchItem(
+  box: DesignNextImportedBox,
+  id: string,
+): ImportedSvgItem {
+  const vb = box.viewBox;
+  const sx = box.width / vb.width;
+  const sy = box.height / vb.height;
+  let m: Matrix2D = {
+    a: sx,
+    b: 0,
+    c: 0,
+    d: sy,
+    e: box.x - vb.x * sx,
+    f: box.y - vb.y * sy,
+  };
+  // DesignNext rotates / flips a box about its centre (CSS degrees, clockwise).
+  const theta = ((Number(box.rotation) || 0) * Math.PI) / 180;
+  if (theta || box.flipX || box.flipY) {
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    const cos = Math.cos(theta);
+    const sin = Math.sin(theta);
+    const fx = box.flipX ? -1 : 1;
+    const fy = box.flipY ? -1 : 1;
+    // R * F about the centre, applied after the placement matrix.
+    const ra = cos * fx;
+    const rb = sin * fx;
+    const rc = -sin * fy;
+    const rd = cos * fy;
+    const re = cx - ra * cx - rc * cy;
+    const rf = cy - rb * cx - rd * cy;
+    m = {
+      a: ra * m.a + rc * m.b,
+      b: rb * m.a + rd * m.b,
+      c: ra * m.c + rc * m.d,
+      d: rb * m.c + rd * m.d,
+      e: ra * m.e + rc * m.f + re,
+      f: rb * m.e + rd * m.f + rf,
+    };
+  }
+  const degrees = Number(box.rotation) || 0;
+  return {
+    id,
+    type: "svg",
+    name: box.name || "svg",
+    visible: box.visible !== false,
+    parentId: null,
+    rotationDegrees: (((-degrees) % 360) + 360) % 360,
+    transform: m,
+    markup: box.svgMarkup,
+    viewBox: { ...vb },
+  };
+}
