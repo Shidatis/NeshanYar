@@ -87,6 +87,7 @@ import { shouldDeleteCanvasSelection } from "@/modules/dashboard/sketch/workspac
 import SketchAlignedShape from "@/modules/dashboard/sketch/workspace/canvas/render/SketchAlignedShape";
 import { isItemEffectivelyVisible } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 import { resolveClipboardShortcut } from "@/modules/dashboard/sketch/workspace/canvas/controllers/clipboardShortcuts";
+import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 // Stage 40-B: real (browser) text measurement for Artistic text geometry.
 installSvgTextMeasurer();
 
@@ -230,7 +231,7 @@ type ShapeItem = Extract<
   }
 >;
 
-function getShapeStrokeProps(item: Pick<ShapeItem, "stroke">) {
+function getShapeStrokeProps(item: Pick<ShapeItem, "stroke" | "transform">) {
   const stroke = item.stroke;
 
   if (!stroke) {
@@ -245,8 +246,8 @@ function getShapeStrokeProps(item: Pick<ShapeItem, "stroke">) {
     stroke: stroke.color,
 
     // Hairline: always 1 CSS pixel on screen.
-    // Normal: use the real document stroke width.
-    strokeWidth: isHairline ? 1 : stroke.width,
+    // Normal: DesignNext model, width in LOCAL units scaled by the transform.
+    strokeWidth: isHairline ? 1 : localStrokeWidth(stroke.width, item.transform),
 
     strokeLinejoin: stroke.join,
     strokeMiterlimit: stroke.miterLimit,

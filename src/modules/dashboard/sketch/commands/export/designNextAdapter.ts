@@ -135,6 +135,8 @@ export function toDesignNextBoxes(
   const items = document.items.filter(
     (item) =>
       item.type !== "group" &&
+      // Blank text paints nothing (DesignNext exports it as "empty").
+      !(item.type === "text" && !item.text.trim()) &&
       isItemEffectivelyVisible(document.items, item.id) &&
       (!selectedIds.length || selected.has(item.id)),
   );
@@ -144,14 +146,21 @@ export function toDesignNextBoxes(
     // E-44 groups are organizational; child transforms already contain world placement.
     // Keep the item's affine matrix on the SVG element. The original exporter
     // outlines in element user space and then bakes this matrix exactly once.
-    const svgMarkupOriginal = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" overflow="visible"><g transform="matrix(${a} ${b} ${c} ${d} ${e} ${f})">${markup}</g></svg>`;
+    // C-4-F-2: DesignNext reads a box's scale as box.width / viewBox.width
+    // (exportUserStrokeToPx / svgUserStrokeToCanvasPx) and converts the canvas-px
+    // stroke width into user units with it. Expose the item's local x-axis scale
+    // the same way and divide it out of the inner matrix (net matrix unchanged),
+    // so stroke widths stay in document px instead of scaling with the object.
+    const scaleX = Math.hypot(a, b);
+    const k = Number.isFinite(scaleX) && scaleX > 1e-9 ? scaleX : 1;
+    const svgMarkupOriginal = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" overflow="visible"><g transform="matrix(${a / k} ${b / k} ${c / k} ${d / k} ${e / k} ${f / k})">${markup}</g></svg>`;
     return {
       id: item.id,
       kind: "svg",
       x: 0,
       y: 0,
-      width: 1,
-      height: 1,
+      width: k,
+      height: k,
       rotation: 0,
       viewBox: { x: 0, y: 0, width: 1, height: 1 },
       preserveAspectRatio: "none",

@@ -1,5 +1,6 @@
 import type { Point, SketchItem } from "../documents";
-import { transformPoint } from "../transform/matrix";
+import { invertMatrix, transformPoint } from "../transform/matrix";
+import { designNextStrokeScale } from "../transform/strokeScale";
 import { getPolygonVertices, getStarVertices } from "../shapes";
 import { isPointInClosedPolygon } from "./polygon";
 
@@ -106,7 +107,7 @@ function polygonOutsideStrokeHit(
   return false;
 }
 
-function worldVertices(item: ShapeItem): Point[] {
+function localVertices(item: ShapeItem): Point[] {
   const { width, height } = item.size;
   if (width <= 0 || height <= 0) return [];
   let local: Point[];
@@ -137,7 +138,7 @@ function worldVertices(item: ShapeItem): Point[] {
       break;
     }
   }
-  return local.map((point) => transformPoint(item.transform, point));
+  return local;
 }
 
 /** Hit outside ink, not the visual bounding rectangle. */
@@ -150,8 +151,23 @@ export function hitTestOutsideStroke(
   if (!stroke || stroke.position !== "outside" ||
       stroke.color.trim().toLowerCase() === "none" ||
       !Number.isFinite(zoom) || zoom <= 0) return false;
-  const width = stroke.mode === "hairline" ? 1 / zoom : stroke.width;
+  if (stroke.mode === "hairline") {
+    const width = 1 / zoom;
+    return polygonOutsideStrokeHit(
+      localVertices(item).map((p) => transformPoint(item.transform, p)),
+      point, width, stroke.join, stroke.miterLimit);
+  }
+  // Normal: DesignNext model (C-4-F stretch fix). The ring is LOCAL
+  // (width / hypot(a, b)) and scaled by the transform, so test the pointer in
+  // local space; affine maps preserve ring membership.
+  const width = stroke.width / designNextStrokeScale(item.transform);
   if (!Number.isFinite(width) || width <= 0) return false;
-  return polygonOutsideStrokeHit(worldVertices(item), point, width,
+  let localPoint: Point;
+  try {
+    localPoint = transformPoint(invertMatrix(item.transform), point);
+  } catch {
+    return false;
+  }
+  return polygonOutsideStrokeHit(localVertices(item), localPoint, width,
     stroke.join, stroke.miterLimit);
 }

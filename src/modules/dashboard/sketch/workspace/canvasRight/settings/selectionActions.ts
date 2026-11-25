@@ -4,7 +4,8 @@ import {
   expandGroupSelection,
   getSelectionRoots,
 } from "@/modules/dashboard/sketch/domain/groups/groupTree";
-import { textToVectorItem } from "@/modules/dashboard/sketch/domain/text/curves/textToVectorItem";
+import { designNextTextToVectorItem } from "@/modules/dashboard/sketch/commands/convert-to-curves/designNextTextToCurves";
+import { getConvertibleTextItems } from "@/modules/dashboard/sketch/operations/convert-text-to-curves/definition";
 
 const registry = createSketchOperationRegistry();
 
@@ -116,23 +117,13 @@ export async function convertSelectedTextToCurves(
 
   const selected = new Set(selectedIds);
 
-  const targets = document.items.filter(
-    (item) => item.type === "text" && selected.has(item.id),
-  );
+  const targets = getConvertibleTextItems({ document, selectedIds });
 
   if (!targets.length) return false;
 
+  // Stage 2: DesignNext text engine (lazy-loaded), no Sketch-side outlines.
   const converted = await Promise.all(
-    targets.map(async (item) => {
-      if (item.type !== "text") {
-        throw new Error("Invalid text item.");
-      }
-
-      return {
-        item: await textToVectorItem(item),
-        index: document.items.indexOf(item),
-      };
-    }),
+    targets.map((item) => designNextTextToVectorItem(item)),
   );
 
   const currentDocument = session.documentStore.getState().getDocument();
@@ -148,10 +139,16 @@ export async function convertSelectedTextToCurves(
     return false;
   }
 
-  session.documentStore.getState().applyChange({
-    remove: targets.map((item) => item.id),
-    add: converted,
-  });
+  // One Operation, one history commit (Undo restores every text at once).
+  const change = registry.buildChange(
+    "convert-text-to-curves",
+    { document, selectedIds },
+    { converted },
+  );
+
+  if (!change) return false;
+
+  session.documentStore.getState().applyChange(change);
 
   session.editorStore.getState().selectItems(selectedIds, "replace");
 

@@ -9,6 +9,7 @@ import type {
 import {
   resolveSvgLocalBounds,
 } from "@/modules/dashboard/sketch/domain/transform/svgBounds";
+import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 
 type Props = {
   item: EditableVectorItem;
@@ -72,10 +73,17 @@ export default function SketchVectorGraphic({
   const strokeBehindFill =
     isOutside && hasOpaqueFill;
 
-  const screenStrokeWidth = stroke
+  // Normal: DesignNext model (C-4-F stretch fix), width in LOCAL units
+  // (width / hypot(a, b)) scaled by the object transform, identical to the
+  // SVG export. Hairline: fixed CSS pixels (non-scaling).
+  const localWidth = stroke
+    ? localStrokeWidth(stroke.width, item.transform)
+    : 0;
+
+  const paintedStrokeWidth = stroke
     ? isHairline
       ? 2
-      : stroke.width * 2 * safeZoom
+      : localWidth * 2
     : 0;
 
   const documentWidth = stroke
@@ -105,9 +113,10 @@ export default function SketchVectorGraphic({
     ),
   );
 
-  const localReach =
-    documentWidth /
-    Math.max(minimumScale, 1e-6);
+  const localReach = isHairline
+    ? documentWidth /
+      Math.max(minimumScale, 1e-6)
+    : localWidth;
 
   const padding = stroke
     ? localReach *
@@ -174,10 +183,14 @@ export default function SketchVectorGraphic({
             d={path.d}
             fill="none"
             stroke={stroke.color}
-            strokeWidth={screenStrokeWidth}
+            strokeWidth={paintedStrokeWidth}
             strokeLinejoin={stroke.join}
             strokeMiterlimit={stroke.miterLimit}
-            vectorEffect="non-scaling-stroke"
+            vectorEffect={
+              isHairline
+                ? "non-scaling-stroke"
+                : undefined
+            }
           />
         ))}
       </g>

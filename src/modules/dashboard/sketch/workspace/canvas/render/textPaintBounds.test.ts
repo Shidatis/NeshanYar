@@ -90,6 +90,10 @@ describe("text paint measurement cache", () => {
   });
   it("reuses oriented paint throughout an axis resize, including rotated text", () => {
     const { item, ctx, measure } = fixture();
+    // C-4-F stretch: an outside Normal stroke now scales with the text like the
+    // DesignNext canvas / export (re-measured per scale, see
+    // strokeScale.c4fstretch.test.tsx); glyph-silhouette paint is still reused.
+    item.stroke.position = "inside";
     item.transform = { ...IDENTITY_MATRIX, a: 0.8, b: 0.6, c: -0.6, d: 0.8 };
     const initial = measure(item, { zoom: 2 });
     for (let i = 0; i < 40; i++) {

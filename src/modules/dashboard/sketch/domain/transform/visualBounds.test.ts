@@ -333,17 +333,18 @@ describe("independent VisualBounds", () => {
     expect(item).toEqual(before);
     expect(viewport).toEqual({ zoom: 2 });
   });
-  it("keeps normal stroke width fixed during object scaling", () => {
+  it("scales normal stroke with the object like DesignNext (C-4-F stretch)", () => {
     const item = {
       ...rectangle(),
       transform: scaleMatrix(2, 0.5),
     };
 
+    // width / hypot(a, b) = 5 local units: x edges 5 * 2, y edges 5 * 0.5.
     expect(resolveSketchVisualBounds(item, options)).toEqual({
       x: -10,
-      y: -10,
+      y: -2.5,
       width: 220,
-      height: 50,
+      height: 35,
     });
 
     expect(resolveSketchGeometryBounds(item)).toEqual({
@@ -364,7 +365,7 @@ describe("independent VisualBounds", () => {
     expect(at200).toEqual(at100);
     expect(at400).toEqual(at100);
   });
-  it("keeps outside stroke fixed under non-uniform scaling", () => {
+  it("keeps outside stroke anisotropic under non-uniform scaling (C-4-F stretch)", () => {
     const item = {
       ...rectangle(),
       transform: scaleMatrix(2, 0.5),
@@ -379,9 +380,9 @@ describe("independent VisualBounds", () => {
 
     expect(resolveSketchVisualBounds(item, { zoom: 1 })).toEqual({
       x: -10,
-      y: -10,
+      y: -2.5,
       width: 220,
-      height: 50,
+      height: 35,
     });
   });
   it("keeps normal stroke bounds fixed across zoom levels", () => {
