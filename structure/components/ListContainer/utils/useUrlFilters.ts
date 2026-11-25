@@ -74,18 +74,18 @@ export function useUrlFilters({
     newFilters: Record<string, string | number | null | undefined>,
     type?: "add",
   ) => {
-    setFiltersState((prev) => {
-      const next = cleanFilters(
-        type === "add" ? { ...prev, ...newFilters } : { ...newFilters },
-      );
-      writeToUrl(next);
-      return next;
-    });
+    const next = cleanFilters(
+      type === "add" ? { ...filters, ...newFilters } : { ...newFilters },
+    );
+    if (!filtersChanged(filters, next)) return;
+    setFiltersState(next);
+    writeToUrl(next);
     onChange?.();
   };
 
   const resetFilters = () => {
     const next = { ...defaultFilters };
+    if (!filtersChanged(filters, next)) return;
     setFiltersState(next);
     writeToUrl(next);
     onChange?.();
