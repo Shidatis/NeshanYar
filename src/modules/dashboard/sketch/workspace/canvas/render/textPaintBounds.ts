@@ -14,6 +14,7 @@ import {
 } from "@/modules/dashboard/sketch/domain/transform/visualBounds";
 import type { VisualBoundsResolver } from "@/modules/dashboard/sketch/domain/transform/sketchVisualBoundsResolver";
 import { assertMatrix } from "@/modules/dashboard/sketch/domain/transform/matrix";
+import { designNextStrokeScale } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 
 /** Measure actual rasterized glyph paint, not the font's line/advance box.
  * Quantized raster quality; bounded working bitmap and geometry cache.
@@ -33,9 +34,19 @@ export function createTextPaintBoundsMeasurer(
   const cache = new Map<string, Rect | null>();
   const measure = ((item, options) => {
     if (!ctx || item.type !== "text" || !item.text.trim()) return null;
-    const radius = visualStrokeRadius(item.stroke, options);
+    const worldRadius = visualStrokeRadius(item.stroke, options);
     assertMatrix(item.transform);
     const hairline = item.stroke?.mode === "hairline";
+    // Normal: DesignNext model (C-4-F stretch fix), the stroke is painted in
+    // LOCAL units (width / hypot(a, b)) and scaled with the glyphs, exactly
+    // like the canvas and the SVG export. Hairline stays in world/CSS px.
+    const radius = hairline
+      ? worldRadius
+      : worldRadius / designNextStrokeScale(item.transform);
+    // Only an outside Normal stroke adds paint beyond the glyph silhouette;
+    // inside / hairline paint is scale-invariant in the oriented space.
+    const drawsStroke =
+      radius > 0 && !hairline && item.stroke?.position === "outside";
     const { a, b, c, d, e, f } = item.transform;
     const scaleX = Math.hypot(a, c),
       scaleY = Math.hypot(b, d);
@@ -66,7 +77,7 @@ export function createTextPaintBoundsMeasurer(
       item.mode,
       item.frame,
       normalized,
-      hairline ? 0 : radius,
+      drawsStroke ? radius : 0,
       item.stroke?.join,
       item.stroke?.miterLimit,
       item.stroke?.position,
@@ -113,9 +124,9 @@ export function createTextPaintBoundsMeasurer(
     if (!ink) return null;
     // The generous miter envelope is ONLY a scratch buffer. Its empty pixels
     // are discarded below; it is never used as the displayed selection box.
-    const reach = hairline
-      ? 0
-      : radius * (item.stroke?.join === "miter" ? item.stroke.miterLimit : 1);
+    const reach = drawsStroke
+      ? radius * (item.stroke?.join === "miter" ? item.stroke.miterLimit : 1)
+      : 0;
     const buffer = transformedVisualRect(
       expandVisualBounds(ink, reach + 2 / quality),
       normalized,
@@ -151,7 +162,7 @@ export function createTextPaintBoundsMeasurer(
       // Inside stroke never extends beyond the glyph ink silhouette.
       // For inside, the glyph fill gives the correct outer paint envelope.
       // Outside needs the outer stroke envelope in addition to glyph ink.
-      if (radius > 0 && !hairline && item.stroke?.position === "outside") {
+      if (drawsStroke) {
         ctx.strokeText(line.text, layout.anchorX, line.baseline);
       }
       ctx.fillText(line.text, layout.anchorX, line.baseline);

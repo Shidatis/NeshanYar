@@ -32,7 +32,9 @@ function localMarkup(item: SketchItem): {
   stroke: Stroke | null;
 } {
   if (isEditableVectorItem(item)) {
-    let markup = item.vectorPaths.map((p) => pathMarkup(p.d, p.fill)).join("");
+    let markup = item.vectorPaths
+      .map((p) => pathMarkup(p.d, p.fill, p.fillRule ?? "nonzero"))
+      .join("");
     if (item.clipFrame) {
       markup = `<defs><clipPath id="frame"><rect width="${item.clipFrame.width}" height="${item.clipFrame.height}"/></clipPath></defs><g clip-path="url(#frame)">${markup}</g>`;
     }
@@ -106,18 +108,28 @@ function localMarkup(item: SketchItem): {
       return { markup, stroke: item.stroke };
     }
     case "svg": {
-      // Retain imported resources and paint; only normalize its local viewport.
+      // Retain imported resources and paint. The item's local space is the
+      // SVG user space (its viewBox maps 1:1, preserveAspectRatio none), so
+      // the root <svg> becomes a plain <g> that keeps its inherited
+      // presentation (style / class / fill ...): DesignNext then reads the
+      // same elements, in the same user units, as for its own imported box.
       const parsed = new DOMParser().parseFromString(
         item.markup,
         "image/svg+xml",
       );
       const svg = parsed.documentElement;
-      svg.setAttribute("x", String(item.viewBox.x));
-      svg.setAttribute("y", String(item.viewBox.y));
-      svg.setAttribute("width", String(item.viewBox.width));
-      svg.setAttribute("height", String(item.viewBox.height));
+      const group = parsed.createElementNS("http://www.w3.org/2000/svg", "g");
+      for (const attr of Array.from(svg.attributes)) {
+        if (
+          !VIEWPORT_ATTRIBUTES.has(attr.name) &&
+          !attr.name.startsWith("xmlns")
+        ) {
+          group.setAttribute(attr.name, attr.value);
+        }
+      }
+      while (svg.firstChild) group.appendChild(svg.firstChild);
       return {
-        markup: new XMLSerializer().serializeToString(svg),
+        markup: new XMLSerializer().serializeToString(group),
         stroke: null,
       };
     }
@@ -125,6 +137,21 @@ function localMarkup(item: SketchItem): {
       return { markup: "", stroke: null };
   }
 }
+
+/** Root <svg> viewport attributes (not inherited presentation). */
+const VIEWPORT_ATTRIBUTES = new Set([
+  "x",
+  "y",
+  "width",
+  "height",
+  "viewBox",
+  "preserveAspectRatio",
+  "overflow",
+  "version",
+  "xml:space",
+  "baseProfile",
+  "id",
+]);
 
 /** Only adapt the document model. Geometry, paint and serialization belong to DesignNext. */
 export function toDesignNextBoxes(
@@ -135,6 +162,8 @@ export function toDesignNextBoxes(
   const items = document.items.filter(
     (item) =>
       item.type !== "group" &&
+      // Blank text paints nothing (DesignNext exports it as "empty").
+      !(item.type === "text" && !item.text.trim()) &&
       isItemEffectivelyVisible(document.items, item.id) &&
       (!selectedIds.length || selected.has(item.id)),
   );
@@ -144,14 +173,21 @@ export function toDesignNextBoxes(
     // E-44 groups are organizational; child transforms already contain world placement.
     // Keep the item's affine matrix on the SVG element. The original exporter
     // outlines in element user space and then bakes this matrix exactly once.
-    const svgMarkupOriginal = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" overflow="visible"><g transform="matrix(${a} ${b} ${c} ${d} ${e} ${f})">${markup}</g></svg>`;
+    // C-4-F-2: DesignNext reads a box's scale as box.width / viewBox.width
+    // (exportUserStrokeToPx / svgUserStrokeToCanvasPx) and converts the canvas-px
+    // stroke width into user units with it. Expose the item's local x-axis scale
+    // the same way and divide it out of the inner matrix (net matrix unchanged),
+    // so stroke widths stay in document px instead of scaling with the object.
+    const scaleX = Math.hypot(a, b);
+    const k = Number.isFinite(scaleX) && scaleX > 1e-9 ? scaleX : 1;
+    const svgMarkupOriginal = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" overflow="visible"><g transform="matrix(${a / k} ${b / k} ${c / k} ${d / k} ${e / k} ${f / k})">${markup}</g></svg>`;
     return {
       id: item.id,
       kind: "svg",
       x: 0,
       y: 0,
-      width: 1,
-      height: 1,
+      width: k,
+      height: k,
       rotation: 0,
       viewBox: { x: 0, y: 0, width: 1, height: 1 },
       preserveAspectRatio: "none",

@@ -82,7 +82,11 @@ export function applyLayerSelectionChange(
   const keptSet = new Set(kept);
   const added = [...incomingSet].filter((id) => !keptSet.has(id));
 
-  editor.selectItems([...kept, ...added], "replace");
+  editor.selectItems(
+    [...kept, ...added],
+    "replace",
+    keys === "all" ? { styleOwner: "first" } : {},
+  );
   session.editorStore.getState().setActiveTool("select");
 }
 

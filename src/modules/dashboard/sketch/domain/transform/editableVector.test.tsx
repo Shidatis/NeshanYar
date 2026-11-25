@@ -16,6 +16,6 @@ describe("editable vector appearance", () => {
  it("resets every glyph to the default fill", () => { const reset = resetAppearanceOperation.buildChange(context, {})?.update?.[0] as EditableVectorItem; expect(reset.vectorPaths[0].fill).toBe(reset.fill); });
  it("renders paths and outside masks without stale markup", () => {
  const html = renderToStaticMarkup(<SketchVectorGraphic item={{ ...item, vectorPaths: [{ ...item.vectorPaths[0], fill: null }], stroke: { color: "#000", width: 2, mode: "normal", position: "outside", join: "round", miterLimit: 4 } }} />);
- expect(html).toContain('<mask'); expect(html).toContain('non-scaling-stroke'); expect(html).not.toContain('<image');
+ expect(html).toContain('<mask'); expect(html).toContain('stroke-width="4"'); expect(html).not.toContain('non-scaling-stroke'); expect(html).not.toContain('<image'); // C-4-F stretch: Normal strokes are local (DesignNext model)
  });
 });

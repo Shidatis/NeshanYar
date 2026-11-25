@@ -50,6 +50,8 @@ type Runtime = Window & {
   DesignExport: {
     create(editor: Record<string, unknown>): DesignNextExportApi;
   };
+  DesignGeometry: Record<string, any>;
+  DesignWeld: Factory;
 };
 
 let loading: Promise<Runtime> | null = null;
@@ -76,6 +78,7 @@ export function loadDesignNextExport(): Promise<Runtime> {
       await import("../../lib/designnext-export/designs-view.js");
       await import("../../lib/designnext-export/designs-export-svg.js");
       await import("../../lib/designnext-export/designs-export.js");
+      await import("../../lib/designnext-export/designs-weld.js");
       return window as unknown as Runtime;
     })().catch((error) => {
       loading = null;

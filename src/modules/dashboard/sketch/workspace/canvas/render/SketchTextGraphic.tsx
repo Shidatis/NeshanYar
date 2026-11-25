@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useSyncExternalStore } from "react";
 
 import {
   getParagraphFrame,
@@ -10,6 +10,14 @@ import {
   type TextItem,
 } from "@/modules/dashboard/sketch/domain/text/textMetrics";
 import { buildFillRuns } from "@/modules/dashboard/sketch/domain/text/charFills";
+import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
+import SketchVectorGraphic from "./SketchVectorGraphic";
+import {
+  getTextGlyphPreview,
+  getTextGlyphPreviewVersion,
+  subscribeTextGlyphPreview,
+  textGlyphVectorItem,
+} from "./textGlyphPreview";
 
 type Layer = "fill" | "glyph" | "stroke";
 
@@ -21,8 +29,24 @@ const SketchTextGraphic = ({
   zoom?: number;
 }) => {
   const uid = useId().replace(/:/g, "");
+  // Stage 5: DesignNext paints text with its glyph layout (the Convert to
+  // Curves geometry); SVG <text> is only the provisional rendering.
+  useSyncExternalStore(
+    subscribeTextGlyphPreview,
+    getTextGlyphPreviewVersion,
+    () => 0,
+  );
 
   if (!item.text.trim()) return null;
+
+  const glyphs = getTextGlyphPreview(item);
+  if (glyphs) {
+    return (
+      <g data-sketch-text-item={item.id}>
+        <SketchVectorGraphic item={textGlyphVectorItem(item, glyphs)} zoom={zoom} />
+      </g>
+    );
+  }
 
   const layout = layoutText(item);
   const frame = getParagraphFrame(item);
@@ -73,13 +97,16 @@ const SketchTextGraphic = ({
 
   const documentWidth = stroke ? (isHairline ? 1 / safeZoom : stroke.width) : 0;
 
-  const screenStrokeWidth = stroke
-    ? isHairline
-      ? 2
-      : stroke.width * 2 * safeZoom
-    : 0;
+  // Normal: DesignNext model (C-4-F stretch fix), width in LOCAL units
+  // (width / hypot(a, b)) scaled by the text transform, identical to the
+  // SVG export of the converted curves. Hairline: fixed CSS pixels.
+  const localWidth = stroke ? localStrokeWidth(stroke.width, item.transform) : 0;
 
-  const localReach = documentWidth / Math.max(minimumScale, 1e-6);
+  const paintedStrokeWidth = stroke ? (isHairline ? 2 : localWidth * 2) : 0;
+
+  const localReach = isHairline
+    ? documentWidth / Math.max(minimumScale, 1e-6)
+    : localWidth;
 
   const padding = stroke ? localReach * Math.max(2, stroke.miterLimit) + 4 : 0;
 
@@ -107,10 +134,12 @@ const SketchTextGraphic = ({
         layer === "stroke" && stroke
           ? {
               stroke: stroke.color,
-              strokeWidth: screenStrokeWidth,
+              strokeWidth: paintedStrokeWidth,
               strokeLinejoin: stroke.join,
               strokeMiterlimit: stroke.miterLimit,
-              vectorEffect: "non-scaling-stroke" as const,
+              vectorEffect: isHairline
+                ? ("non-scaling-stroke" as const)
+                : undefined,
             }
           : { stroke: "none" as const };
 

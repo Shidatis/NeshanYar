@@ -90,6 +90,21 @@
       "source": "geometry/designs-vector.js",
       "file": "designs-vector.js",
       "sha256": "a726cc8ed7803397d78b1f85f9a084b2eda521a366e703a46b4b48b043a27ffb"
+    },
+    {
+      "source": "io/designs-import.js",
+      "file": "designs-import.js",
+      "sha256": "6034a2e58ead74dd49cfe8e27459cb2b5e858c365042f10dd79bd8e4fe1e0152"
+    },
+    {
+      "source": "io/designs-svgobjects.js",
+      "file": "designs-svgobjects.js",
+      "sha256": "0ddadc46067fa60a1868b2e224fcf72898bb39eb205f379f38ce6689184407eb"
+    },
+    {
+      "source": "tools/designs-shapes.js",
+      "file": "designs-shapes.js",
+      "sha256": "f0e2c7a11b8311537bfd3d55ed96f26ebdd0e3af1d9af0ee5d6acca8742d944b"
     }
   ]
 }

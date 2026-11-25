@@ -8,6 +8,7 @@ import {
 } from "../documents";
 import { boundsFromPoints, transformedEllipseBounds } from "./bounds";
 import { transformPoint } from "./matrix";
+import { designNextStrokeScale } from "./strokeScale";
 
 /** World units per CSS pixel are 1 / zoom. Required even for normal strokes. */
 export interface VisualBoundsOptions {
@@ -85,13 +86,18 @@ export function transformedStrokedVertexBounds(
 ): Rect {
   if (vertices.length < 3)
     throw new Error("At least three vertices are required");
-  const radius = visualStrokeRadius(stroke, options);
+  const worldRadius = visualStrokeRadius(stroke, options);
   const world = vertices.map((point) => transformPoint(transform, point));
-  if (!radius) return boundsFromPoints(world);
-  // Stroke width is fixed in document/world units.
-  // Only viewport zoom affects its screen thickness.
-  const points = world;
-  const matrix = IDENTITY_MATRIX;
+  if (!worldRadius) return boundsFromPoints(world);
+  // Normal: DesignNext model (C-4-F stretch fix), the stroke lives in LOCAL
+  // units (width / hypot(a, b)) and is scaled by the transform with the
+  // geometry. Hairline: fixed CSS pixels in world space.
+  const local = stroke.mode !== "hairline";
+  const radius = local
+    ? worldRadius / designNextStrokeScale(transform)
+    : worldRadius;
+  const points = local ? [...vertices] : world;
+  const matrix = local ? transform : IDENTITY_MATRIX;
   // A round stroke is the path's Minkowski sum with a disk. Affine support
   // extents use row norms, not scale averages (also handles shear / reflection).
   if (stroke.join === "round") {
@@ -150,8 +156,13 @@ export function transformedStrokedEllipseBounds(
   stroke: Stroke | null,
   options: VisualBoundsOptions,
 ): Rect {
-  const radius = visualStrokeRadius(stroke, options);
-  const matrix = IDENTITY_MATRIX;
+  const worldRadius = visualStrokeRadius(stroke, options);
+  // Normal: local stroke scaled by the transform (DesignNext model).
+  const local = !!stroke && stroke.mode !== "hairline";
+  const radius = local
+    ? worldRadius / designNextStrokeScale(transform)
+    : worldRadius;
+  const matrix = local ? transform : IDENTITY_MATRIX;
   return expandVisualBounds(
     transformedEllipseBounds(size, transform),
     radius * Math.hypot(matrix.a, matrix.c),

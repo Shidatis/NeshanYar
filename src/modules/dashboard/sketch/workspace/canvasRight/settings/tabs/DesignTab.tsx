@@ -13,6 +13,7 @@ import { mirrorSelectedItems } from "@/modules/dashboard/sketch/workspace/canvas
 type Props = {
   session: SketchSession;
   selectedItem: SketchItem | undefined;
+  selectedItems: SketchItem[];
   selectionCount?: number;
   displayUnit: DisplayUnit;
   onCommitText?: () => void;
@@ -24,7 +25,41 @@ const DesignTab = ({
   selectionCount = 0,
   displayUnit,
   onCommitText,
+  selectedItems,
 }: Props) => {
+  if (selectedItem === undefined && selectionCount > 1) {
+    return (
+      <div>
+        <div className="border-border-subtle gap-8x p-8x flex flex-row items-center border-y">
+          <Button
+            color="ghost"
+            size="lg"
+            iconLeft={<IconSortHorizontal width={24} height={24} />}
+            className="w-full"
+            onPress={() => mirrorSelectedItems(session, "horizontal")}
+          >
+            آینه افقی
+          </Button>
+
+          <Button
+            color="ghost"
+            size="lg"
+            iconLeft={<IconSortVertical width={24} height={24} />}
+            className="w-full"
+            onPress={() => mirrorSelectedItems(session, "vertical")}
+          >
+            آینه عمودی
+          </Button>
+        </div>
+
+        <SketchAppearanceSettings
+          session={session}
+          items={selectedItems}
+          displayUnit={displayUnit}
+        />
+      </div>
+    );
+  }
   if (selectedItem === undefined) {
     return (
       <div className="p-16x flex items-center justify-center">
