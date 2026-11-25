@@ -20,8 +20,19 @@ import {
 import { useSyncExternalStore } from "react";
 import Button from "st/components/Button";
 import Modal from "st/components/Modal/Modal";
+import {
+  createLocalSketchStorage,
+  getBrowserKeyValueStore,
+  type SketchDocumentStorage,
+} from "@/modules/dashboard/sketch/application/persistence/sketchDocumentStorage";
+import {
+  createSketchAutosave,
+  type SketchSaveStatus,
+} from "@/modules/dashboard/sketch/application/persistence/sketchAutosave";
 
-const initialDocument: SketchDocument = {
+const SKETCH_STORAGE_KEY = "neshanyar.sketch.document";
+
+const createDefaultDocument = (): SketchDocument => ({
   id: "sketch-document-1",
   schemaVersion: SKETCH_SCHEMA_VERSION,
   name: "سند جدید",
@@ -32,10 +43,113 @@ const initialDocument: SketchDocument = {
   displayUnit: "mm",
   items: [],
   customFonts: [],
-};
+});
+
+interface SketchBoot {
+  document: SketchDocument;
+  storage: SketchDocumentStorage;
+  baseline: { savedAt: number; writerId: string; revision: number } | null;
+  initiallySaved: boolean;
+  writerId: string;
+  notice: string | null;
+}
+
+/** Client-only (after mount): reads the locally saved document. */
+function loadSketchBoot(): SketchBoot {
+  const storage = createLocalSketchStorage(
+    getBrowserKeyValueStore(),
+    SKETCH_STORAGE_KEY,
+  );
+  const writerId = `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const result = storage.load();
+  if (result.status === "ok") {
+    const { savedAt, writerId: storedWriter, revision } = result.record;
+    return {
+      document: result.record.document,
+      storage,
+      baseline: { savedAt, writerId: storedWriter, revision },
+      initiallySaved: true,
+      writerId,
+      notice: null,
+    };
+  }
+  return {
+    document: createDefaultDocument(),
+    storage,
+    baseline: result.status === "corrupt" ? storage.peek() : null,
+    initiallySaved: false,
+    writerId,
+    notice:
+      result.status === "corrupt"
+        ? `طرح ذخیره‌شده قابل بازیابی نبود (${result.reason})؛ نسخه خراب جداگانه نگه داشته شد و سند جدید باز شد.`
+        : result.status === "unavailable"
+          ? `حافظه مرورگر در دسترس نیست؛ طرح ذخیره نمی‌شود. (${result.reason})`
+          : null,
+  };
+}
 
 const SketchPage = () => {
-  const [session] = useState(() => createSketchSession(initialDocument));
+  const [boot, setBoot] = useState<SketchBoot | null>(null);
+  useEffect(() => {
+    // Storage is read only on the client after hydration.
+    const next = loadSketchBoot();
+    queueMicrotask(() => setBoot(next));
+  }, []);
+  if (!boot) {
+    return (
+      <div className="body-base text-font-neutral flex h-full w-full items-center justify-center">
+        در حال بارگذاری طرح…
+      </div>
+    );
+  }
+  return <SketchEditor boot={boot} />;
+};
+
+const SketchEditor = ({ boot }: { boot: SketchBoot }) => {
+  const [session] = useState(() => createSketchSession(boot.document));
+  const [saveStatus, setSaveStatus] = useState<SketchSaveStatus>(() => ({
+    state: boot.notice ? "error" : boot.initiallySaved ? "saved" : "unsaved",
+    savedAt: boot.baseline?.savedAt ?? null,
+    message: boot.notice,
+  }));
+  useEffect(() => {
+    const autosave = createSketchAutosave(session.documentStore, boot.storage, {
+      baseline: boot.baseline,
+      initiallySaved: boot.initiallySaved,
+      writerId: boot.writerId,
+    });
+    const sync = () => setSaveStatus(autosave.getStatus());
+    const unsubscribe = autosave.subscribe(sync);
+    // StrictMode/remount: show the status of the live controller, except
+    // the load notice, which stays until the next real change.
+    if (!boot.notice) queueMicrotask(sync);
+    const flush = () => {
+      if (autosave.hasPendingChanges()) autosave.saveNow();
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === SKETCH_STORAGE_KEY) autosave.notifyExternalWrite();
+    };
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("storage", onStorage);
+      flush();
+      unsubscribe();
+      autosave.dispose();
+    };
+  }, [session, boot]);
+  const documentName = useSyncExternalStore(
+    session.documentStore.subscribe,
+    () => session.documentStore.getState().getDocument().name,
+    () => boot.document.name,
+  );
+  const handleRename = useCallback(
+    (name: string) =>
+      session.documentStore.getState().setDocumentProperties({ name }),
+    [session],
+  );
+
   const [previewStore] = useState(createTransformPreviewStore);
   const workspaceRef = useRef<SketchWorkspaceHandle>(null);
   const exportInProgressRef = useRef(false);
@@ -135,6 +249,9 @@ const SketchPage = () => {
             canClearPage={canClearPage}
             onClearPage={openClearDialog}
             onExport={handleExport}
+            documentName={documentName}
+            onRename={handleRename}
+            saveStatus={saveStatus}
           />
         </div>
         {/* نوار ابزار اصلی */}

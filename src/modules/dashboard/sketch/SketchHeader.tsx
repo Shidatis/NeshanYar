@@ -3,17 +3,52 @@
 import { IconArrowLeft, IconDownload, IconRulerCrossPen } from "icons";
 import { useRouter } from "next/navigation";
 import Button from "st/components/Button";
+import { useEffect, useRef, useState } from "react";
+import type { SketchSaveStatus } from "@/modules/dashboard/sketch/application/persistence/sketchAutosave";
+
+const SAVE_LABELS: Record<SketchSaveStatus["state"], string> = {
+  unsaved: "ذخیره‌نشده",
+  saving: "در حال ذخیره…",
+  saved: "ذخیره‌شده در این مرورگر",
+  error: "خطا در ذخیره",
+};
+
+const SAVE_COLORS: Record<SketchSaveStatus["state"], [string, string]> = {
+  unsaved: ["bg-warning-500", "text-font-warning"],
+  saving: ["bg-neutral-500", "text-font-neutral"],
+  saved: ["bg-success-500", "text-font-success"],
+  error: ["bg-error-500", "text-font-error"],
+};
 
 const SketchHeader = ({
   canClearPage,
   onClearPage,
   onExport,
+  documentName,
+  onRename,
+  saveStatus,
 }: {
   canClearPage: boolean;
   onClearPage: () => void;
   onExport: () => void;
+  documentName: string;
+  onRename: (name: string) => void;
+  saveStatus: SketchSaveStatus;
 }) => {
   const router = useRouter();
+  const [editingName, setEditingName] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const isEditingName = editingName !== null;
+  useEffect(() => {
+    if (isEditingName) inputRef.current?.select();
+  }, [isEditingName]);
+  const commitName = () => {
+    if (editingName === null) return;
+    const next = editingName.trim();
+    setEditingName(null);
+    if (next && next !== documentName) onRename(next);
+  };
+  const [dotColor, textColor] = SAVE_COLORS[saveStatus.state];
   return (
     <div className="py-12x px-16x gap-24x bg-surface-subtle flex items-center  justify-between">
       <div className="gap-8x text-font-brand flex shrink-0 flex-row items-center">
@@ -21,11 +56,49 @@ const SketchHeader = ({
         <h6 className="heading-5">استودیو طراحی تابلویار</h6>
       </div>
       <div className="gap-8x flex w-full flex-row items-center">
-        <p className="bg-surface-defaultWhite p-8x rounded-8r border-border-subtle body-base text-font-neutral border">
-          طرح تابلو — شیداتیس
+        {editingName === null ? (
+          <p
+            className="bg-surface-defaultWhite p-8x rounded-8r border-border-subtle body-base text-font-neutral cursor-text border"
+            title="برای تغییر نام کلیک کنید"
+            role="button"
+            tabIndex={0}
+            onClick={() => setEditingName(documentName)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                setEditingName(documentName);
+              }
+            }}
+          >
+            {documentName}
+          </p>
+        ) : (
+          <input
+            ref={inputRef}
+            aria-label="نام طرح"
+            className="bg-surface-defaultWhite p-8x rounded-8r border-border-subtle body-base text-font-neutral border outline-none"
+            value={editingName}
+            maxLength={120}
+            onChange={(event) => setEditingName(event.target.value)}
+            onBlur={commitName}
+            onKeyDown={(event) => {
+              event.stopPropagation();
+              if (event.key === "Enter") commitName();
+              if (event.key === "Escape") setEditingName(null);
+            }}
+          />
+        )}
+        <div
+          className={`${dotColor} h-[10px] w-[10px] shrink-0 rounded-full`}
+        ></div>
+        <p
+          className={`body-base ${textColor}`}
+          title={saveStatus.message ?? undefined}
+        >
+          {saveStatus.state === "error" && saveStatus.message
+            ? `${SAVE_LABELS.error}: ${saveStatus.message}`
+            : SAVE_LABELS[saveStatus.state]}
         </p>
-        <div className="bg-success-500 h-[10px] w-[10px] rounded-full"></div>
-        <p className="body-base text-font-success">ذخیره شد</p>
       </div>
       <div className="gap-8x flex flex-row items-center">
         <Button

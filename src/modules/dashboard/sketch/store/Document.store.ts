@@ -41,6 +41,15 @@ export interface SketchDocumentStore {
   canUndo: () => boolean;
 
   canRedo: () => boolean;
+
+  /**
+   * Document metadata that is not an editing step (name, display unit):
+   * applied to every History snapshot so Undo/Redo never reverts it and
+   * no History entry is created.
+   */
+  setDocumentProperties: (
+    properties: Partial<Pick<SketchDocument, "name" | "displayUnit">>
+  ) => void;
 }
 
 /**
@@ -104,6 +113,30 @@ export function createSketchDocumentStore(
 
       canRedo: () => {
         return canRedo(get().history);
+      },
+
+      setDocumentProperties: (properties) => {
+        set((state) => {
+          const entries = Object.entries(properties).filter(
+            ([key, value]) =>
+              value !== undefined &&
+              state.history.present[key as "name" | "displayUnit"] !== value
+          );
+          if (!entries.length) return state;
+          const patch = Object.fromEntries(entries) as Partial<SketchDocument>;
+          const apply = (document: SketchDocument): SketchDocument => ({
+            ...document,
+            ...patch,
+          });
+          return {
+            history: {
+              ...state.history,
+              past: state.history.past.map(apply),
+              present: apply(state.history.present),
+              future: state.history.future.map(apply),
+            },
+          };
+        });
       },
     })
   );

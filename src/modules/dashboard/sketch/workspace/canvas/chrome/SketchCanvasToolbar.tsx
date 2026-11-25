@@ -69,6 +69,9 @@ interface SketchCanvasToolbarProps {
   onOpenSvg?: () => void;
   displayUnit?: DisplayUnit;
   onUnitChange?: (unit: DisplayUnit) => void;
+  /** Toolbar "ruler": show / hide the canvas rulers (view only). */
+  measureActive?: boolean;
+  onToggleMeasure?: () => void;
 }
 
 /**
@@ -136,9 +139,14 @@ const SketchCanvasToolbar = ({
   onOpenSvg,
   displayUnit,
   onUnitChange,
+  measureActive,
+  onToggleMeasure,
 }: SketchCanvasToolbarProps) => {
   return (
-    <div className="gap-16x px-16x py-16x sticky top-0 z-10 flex w-full flex-row items-center justify-center-safe overflow-x-auto border-transparent bg-conic-0">
+    <div
+      data-rulers-visible={measureActive ? "true" : "false"}
+      className="gap-16x px-16x py-16x sticky top-0 z-10 flex w-full flex-row items-center justify-center-safe overflow-x-auto border-transparent bg-conic-0"
+    >
       <Tabs
         selectedKey={resolveCanvasInteractionSelectedKey(activeToolId)}
         className="shrink-0 overflow-hidden"
@@ -165,8 +173,16 @@ const SketchCanvasToolbar = ({
                 id={tab.id}
                 variant="filled"
                 shape="default"
-                className="h-11 min-w-fit select-none"
+                className={`h-11 min-w-fit select-none ${
+                  id === "ruler" && measureActive
+                    ? "bg-[#0C9E9E]/15 text-[#0C9E9E]"
+                    : ""
+                }`}
                 onPress={() => {
+                  if (id === "ruler") {
+                    onToggleMeasure?.();
+                    return;
+                  }
                   if (id === "open") {
                     onOpenSvg?.();
                     return;
@@ -211,7 +227,7 @@ const SketchCanvasToolbar = ({
           portal
           items={SKETCH_UNITS}
           placeholder="انتخاب واحد"
-          className="w-[150px]"
+          className="w-37.5"
           value={{ id: displayUnit, label: displayUnit }}
           onChange={(item) => {
             if (item.id === "mm" || item.id === "cm" || item.id === "inch") {
