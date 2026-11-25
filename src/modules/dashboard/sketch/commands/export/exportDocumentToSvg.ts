@@ -1,6 +1,9 @@
 import { fromDocumentUnit, type SketchDocument } from "../../domain/documents";
 import { toDesignNextBoxes } from "./designNextAdapter";
-import { createDesignNextExporter, loadDesignNextExport } from "./designNextRuntime";
+import {
+  createDesignNextExporter,
+  loadDesignNextExport,
+} from "./designNextRuntime";
 
 export const UNCONVERTED_TEXT_EXPORT_MESSAGE =
   "خروجی SVG متوقف شد: محدودهٔ خروجی شامل متن تبدیل‌نشده است. ابتدا متن‌ها را با «تبدیل به منحنی» تبدیل کنید.";
@@ -15,35 +18,62 @@ export class UnconvertedTextExportError extends Error {
   }
 }
 
-const LIVE_TEXT = /<text\b/i;
-
-export async function prepareDesignNextExport(document: SketchDocument, selectedIds: readonly string[] = []) {
+const LIVE_TEXT = /<(?:[\w.-]+:)?text\b/i;
+export async function prepareDesignNextExport(
+  document: SketchDocument,
+  selectedIds: readonly string[] = [],
+) {
   const selected = toDesignNextBoxes(document, selectedIds);
   // Imported SVG objects keep their own <text> elements (DesignNext may emit
   // them as live <text>): the same rule applies to them.
-  const textItems = selected.items.filter(item => item.type === "text" ||
-    (item.type === "svg" && !("vectorPaths" in item) && LIVE_TEXT.test(item.markup)));
+  const textItems = selected.items.filter(
+    (item) =>
+      item.type === "text" ||
+      (item.type === "svg" &&
+        !("vectorPaths" in item) &&
+        LIVE_TEXT.test(item.markup)),
+  );
   if (textItems.length) {
-    throw new UnconvertedTextExportError(textItems.map(item => item.id));
+    throw new UnconvertedTextExportError(textItems.map((item) => item.id));
   }
   const runtime = await loadDesignNextExport();
-  const exporter = createDesignNextExporter(runtime, selected.boxes, {
-    ...document.page,
-    widthMm: fromDocumentUnit(document.page.width, "mm"),
-    heightMm: fromDocumentUnit(document.page.height, "mm"),
-  }, document.displayUnit, selected.selectedIds);
-  const svg = await exporter.buildExportSvg({ mode: selectedIds.length ? "selection" : "page" });
+  const exporter = createDesignNextExporter(
+    runtime,
+    selected.boxes,
+    {
+      ...document.page,
+      widthMm: fromDocumentUnit(document.page.width, "mm"),
+      heightMm: fromDocumentUnit(document.page.height, "mm"),
+    },
+    document.displayUnit,
+    selected.selectedIds,
+  );
+  const svg = await exporter.buildExportSvg({
+    mode: selectedIds.length ? "selection" : "page",
+  });
   if (LIVE_TEXT.test(svg)) {
     throw new UnconvertedTextExportError([]);
   }
-  return { svg, scene: exporter.getLastExportScene(), report: exporter.getLastExportReport(), exporter };
+  return {
+    svg,
+    scene: exporter.getLastExportScene(),
+    report: exporter.getLastExportReport(),
+    exporter,
+  };
 }
 
-export async function exportDocumentToSvg(document: SketchDocument, selectedIds: readonly string[] = []): Promise<string> {
+export async function exportDocumentToSvg(
+  document: SketchDocument,
+  selectedIds: readonly string[] = [],
+): Promise<string> {
   return (await prepareDesignNextExport(document, selectedIds)).svg;
 }
 
-export async function exportAndDownload(document: SketchDocument, selectedIds: readonly string[] = [], filename = "Tabloyar-design") {
+export async function exportAndDownload(
+  document: SketchDocument,
+  selectedIds: readonly string[] = [],
+  filename = "Tabloyar-design",
+) {
   const result = await prepareDesignNextExport(document, selectedIds);
   result.exporter.downloadSvg(result.svg, filename);
   return result.report;

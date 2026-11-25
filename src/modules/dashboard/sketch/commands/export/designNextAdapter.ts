@@ -24,8 +24,13 @@ const escape = (value: string) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll("'", "&apos;");
-const pathMarkup = (d: string, fill: string | null, rule = "nonzero") =>
-  `<path d="${escape(d)}" fill="${escape(fill ?? "none")}" fill-rule="${rule}"/>`;
+const pathMarkup = (
+  d: string,
+  fill: string | null,
+  rule = "nonzero",
+  role?: "body" | "dot",
+) =>
+  `<path d="${escape(d)}" fill="${escape(fill ?? "none")}" fill-rule="${rule}"${role ? ` data-role="${role}"` : ""}/>`;
 
 function localMarkup(item: SketchItem): {
   markup: string;
@@ -33,7 +38,7 @@ function localMarkup(item: SketchItem): {
 } {
   if (isEditableVectorItem(item)) {
     let markup = item.vectorPaths
-      .map((p) => pathMarkup(p.d, p.fill, p.fillRule ?? "nonzero"))
+      .map((p) => pathMarkup(p.d, p.fill, p.fillRule ?? "nonzero", p.role))
       .join("");
     if (item.clipFrame) {
       markup = `<defs><clipPath id="frame"><rect width="${item.clipFrame.width}" height="${item.clipFrame.height}"/></clipPath></defs><g clip-path="url(#frame)">${markup}</g>`;
@@ -184,6 +189,7 @@ export function toDesignNextBoxes(
     return {
       id: item.id,
       kind: "svg",
+      convertedFromText: item.type === "svg" && item.convertedFromText === true,
       x: 0,
       y: 0,
       width: k,

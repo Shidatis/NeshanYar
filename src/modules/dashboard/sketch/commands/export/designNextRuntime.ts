@@ -3,6 +3,7 @@ import { loadScript } from "../../domain/text/curves/vectorRuntime";
 export type DesignNextBox = {
   id: string;
   kind: "svg";
+  convertedFromText?: boolean;
   x: number;
   y: number;
   width: number;
