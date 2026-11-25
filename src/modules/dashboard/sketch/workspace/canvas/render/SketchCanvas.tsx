@@ -91,6 +91,12 @@ import { resolveClipboardShortcut } from "@/modules/dashboard/sketch/workspace/c
 import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 import SketchImportedSvgGraphic from "@/modules/dashboard/sketch/workspace/canvas/render/SketchImportedSvgGraphic";
 import type { DisplayUnit } from "@/modules/dashboard/sketch/domain/documents";
+import MeasureOverlay, {
+  formatMeasureLength,
+  type MeasureResult,
+} from "../overlays/MeasureOverlay";
+import Button from "st/components/Button";
+
 // Stage 40-B: real (browser) text measurement for Artistic text geometry.
 installSvgTextMeasurer();
 
@@ -505,6 +511,26 @@ const SketchCanvas = ({
   useSyncExternalStore(subscribeTextMetrics, getTextMetricsVersion, () => 0);
   //refs
   const svgRef = useRef<SVGSVGElement>(null);
+  // View-only ruler toggle (toolbar "ruler"): no Document / History change.
+  const [measureActive, setMeasureActive] = useState(false);
+
+  const [measureStart, setMeasureStart] = useState<Point | null>(null);
+
+  const [measurePointer, setMeasurePointer] = useState<Point | null>(null);
+
+  const [measureResult, setMeasureResult] = useState<MeasureResult | null>(
+    null,
+  );
+
+  const clearMeasure = () => {
+    setMeasureStart(null);
+    setMeasurePointer(null);
+    setMeasureResult(null);
+  };
+
+  const measureA = measureStart ?? measureResult?.a ?? null;
+
+  const measureB = measureStart ? measurePointer : (measureResult?.b ?? null);
   const [canvasSize, setCanvasSize] = useState<{
     width: number;
     height: number;
@@ -840,6 +866,27 @@ const SketchCanvas = ({
     });
 
     if (!point) {
+      return;
+    }
+    if (measureActive) {
+      if (ownership.getActive()) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      if (!measureStart) {
+        setMeasureStart(point);
+        setMeasurePointer(null);
+      } else {
+        setMeasureResult({
+          a: measureStart,
+          b: point,
+        });
+
+        setMeasureStart(null);
+        setMeasurePointer(null);
+      }
+
       return;
     }
 
@@ -1289,11 +1336,41 @@ const SketchCanvas = ({
   // others: select), so a different tool can never keep owning it.
   const previousToolRef = useRef(activeToolId);
   useEffect(() => {
+    if (!measureActive) return;
+
+    const handleMeasureEscape = (event: KeyboardEvent) => {
+      if (
+        event.key !== "Escape" ||
+        ownership.getActive() ||
+        isEditableKeyTarget(event.target)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      if (measureStart) {
+        setMeasureStart(null);
+        setMeasurePointer(null);
+      } else {
+        setMeasureActive(false);
+        setMeasurePointer(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleMeasureEscape, true);
+
+    return () => {
+      window.removeEventListener("keydown", handleMeasureEscape, true);
+    };
+  }, [measureActive, measureStart, ownership]);
+  useEffect(() => {
     if (previousToolRef.current === activeToolId) return;
+
     previousToolRef.current = activeToolId;
     latestCancelOwnedRef.current();
   }, [activeToolId]);
-
   // Unmount cancels any owned gesture (central path).
   useEffect(() => {
     const auxClickGuard = panAuxClickGuardRef;
@@ -1302,430 +1379,560 @@ const SketchCanvas = ({
       auxClickGuard.current = false;
     };
   }, []);
+  const toggleMeasure = () => {
+    if (measureActive) {
+      setMeasureActive(false);
+      setMeasureStart(null);
+      setMeasurePointer(null);
+      return;
+    }
 
+    latestCancelOwnedRef.current();
+
+    if (textDraft) {
+      onTextDraftCommit?.();
+    }
+
+    onActiveToolChange?.("select");
+
+    setMeasureActive(true);
+    setIsHoveringShape(false);
+  };
   return (
     <div className="flex h-full w-full flex-col items-center justify-center overflow-hidden">
       <SketchCanvasToolbar
         activeToolId={activeToolId}
-        onToolChange={onActiveToolChange}
         pageOrientation={width >= height ? "landscape" : "portrait"}
         onPageOrientationChange={onPageOrientationChange}
         onImportSvg={onImportSvg}
         onOpenSvg={onOpenSvg}
         displayUnit={document.displayUnit}
         onUnitChange={onUnitChange}
+        onToolChange={(toolId) => {
+          setMeasureActive(false);
+          setMeasureStart(null);
+          setMeasurePointer(null);
+
+          onActiveToolChange?.(toolId);
+        }}
+        measureActive={measureActive}
+        onToggleMeasure={toggleMeasure}
       />
-      <svg
-        ref={svgRef}
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox={`${-viewport.offsetX / viewport.zoom} ${-viewport.offsetY / viewport.zoom} ${(canvasSize?.width ?? width) / viewport.zoom} ${(canvasSize?.height ?? height) / viewport.zoom}`}
-        width="100%"
-        height="100%"
-        preserveAspectRatio="xMinYMin meet"
-        data-active-tool={activeToolId}
-        className="bg-surface-defaultWhite min-h-0 w-full flex-1"
-        onPointerDown={handlePointerDown}
-        onMouseDown={(event) => {
-          // Compat mousedown of a started quick pan: block autoscroll.
-          if (event.button === 1 && ownership.getActive()?.kind === "pan") {
-            event.preventDefault();
-          }
-        }}
-        onAuxClick={(event) => {
-          if (event.button !== 1 || !panAuxClickGuardRef.current) return;
-          panAuxClickGuardRef.current = false;
-          event.preventDefault();
-        }}
-        onDoubleClick={(event) => {
-          // Stage 40-D: double click on text (Select tool) enters edit mode
-          // (DesignNext status "double-click to edit text").
-          if (
-            activeToolId !== "select" ||
-            ownership.getActive() !== null ||
-            spaceHeldRef.current
-          )
-            return;
-          const point = clientPointToDocument(event.currentTarget, {
-            x: event.clientX,
-            y: event.clientY,
-          });
-          if (point && onTextEditAt?.(point)) event.preventDefault();
-        }}
-        shapeRendering="geometricPrecision"
-        style={{
-          cursor: isPanning
-            ? "grabbing"
-            : isSpacePan || activeToolId === "hand"
-              ? "grab"
-              : activeToolId === "text"
-                ? "text"
-                : isShapeDrawToolId(activeToolId)
-                  ? "crosshair"
-                  : activeToolId !== "select"
-                    ? "default"
-                    : isRotating
-                      ? "grabbing"
-                      : (getResizeCursor(activeResizeHandle) ??
-                        (isMoving
-                          ? "grabbing"
-                          : isHoveringShape
-                            ? "grab"
-                            : "default")),
-        }}
-        onPointerMove={(event) => {
-          const pointerId = event.pointerId;
-          if (ownership.isOwner("pan", pointerId)) {
-            const pan = panRef.current;
-            if (!pan) return;
-            if ((event.buttons & pan.buttonsMask) === 0) {
-              // Drag button released without a pointerup: finish, keep viewport.
-              finishOwnedPan(
-                ownership,
-                pointerId,
-                finishPanCleanup(event.currentTarget, pointerId),
-              );
-              return;
+      <div className="relative flex min-h-0 w-full flex-1 overflow-hidden">
+        <svg
+          ref={svgRef}
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox={`${-viewport.offsetX / viewport.zoom} ${-viewport.offsetY / viewport.zoom} ${(canvasSize?.width ?? width) / viewport.zoom} ${(canvasSize?.height ?? height) / viewport.zoom}`}
+          width="100%"
+          height="100%"
+          preserveAspectRatio="xMinYMin meet"
+          data-active-tool={activeToolId}
+          className="bg-surface-defaultWhite min-h-0 w-full flex-1"
+          onPointerDown={handlePointerDown}
+          onMouseDown={(event) => {
+            // Compat mousedown of a started quick pan: block autoscroll.
+            if (event.button === 1 && ownership.getActive()?.kind === "pan") {
+              event.preventDefault();
             }
-            if (
-              !Number.isFinite(event.clientX) ||
-              !Number.isFinite(event.clientY)
-            )
-              return;
-            event.preventDefault();
-            const totalX = event.clientX - pan.startX;
-            const totalY = event.clientY - pan.startY;
-            const dx = totalX - pan.appliedX;
-            const dy = totalY - pan.appliedY;
-            if (dx === 0 && dy === 0) return;
-            onPan?.(dx, dy);
-            pan.appliedX = totalX;
-            pan.appliedY = totalY;
-            return;
-          }
-          // 39-B-3: only the owner of this pointer continues a gesture.
-          if (!getOwnerFor(ownership, pointerId)) return;
-
-          const point = clientPointToDocument(event.currentTarget, {
-            x: event.clientX,
-            y: event.clientY,
-          });
-
-          if (!point) return;
-
-          const modifiers = { shiftKey: event.shiftKey, altKey: event.altKey };
-          routeOwnedPointerMove(ownership, pointerId, {
-            pan: () => {},
-            draw: () => onDrawMove?.(pointerId, point),
-            marquee: () => onMarqueeMove?.(pointerId, point),
-            move: () => onMoveMove?.(pointerId, point),
-            resize: () => onResizeMove?.(pointerId, point, modifiers),
-            rotate: () => onRotateMove?.(pointerId, point),
-          });
-        }}
-        onPointerUp={(event) => {
-          const svg = event.currentTarget;
-          const pointerId = event.pointerId;
-          // Quick pan pointerup: finish keeping the new viewport.
-          if (
-            finishOwnedPan(
-              ownership,
-              pointerId,
-              finishPanCleanup(svg, pointerId),
-            )
-          )
-            return;
-
-          const point = clientPointToDocument(svg, {
-            x: event.clientX,
-            y: event.clientY,
-          });
-
-          const owner = getOwnerFor(ownership, pointerId);
-
-          if (!owner) {
-            // Idle pointer-up (or another pointer owns the gesture):
-            // no gesture callbacks, no capture release; keep hover path.
-            if (point && ownership.getActive() === null && !marqueeBounds) {
-              setIsHoveringShape(
-                hitTestDocument(document, point, viewport.zoom) !== null,
-              );
-            }
-            return;
-          }
-
-          const modifiers = { shiftKey: event.shiftKey, altKey: event.altKey };
-          // 39-B-3: finish ONLY the owner controller (cancel when the point
-          // cannot be projected, as before). Then cleanup: legacy refs/cursor,
-          // ownership released, capture released (see routeOwnedPointerUp).
-          routeOwnedPointerUp(
-            ownership,
-            pointerId,
-            {
-              pan: () => {},
-              draw: () => {
-                activeDrawPointerRef.current = null;
-                if (point) onDrawEnd?.(pointerId, point);
-                else onDrawCancel?.(pointerId);
-              },
-              marquee: () =>
-                point
-                  ? onMarqueeEnd?.(pointerId, point)
-                  : onMarqueeCancel?.(pointerId),
-              move: () =>
-                point
-                  ? onMoveEnd?.(pointerId, point)
-                  : onMoveCancel?.(pointerId),
-              resize: () =>
-                point
-                  ? onResizeEnd?.(pointerId, point, modifiers)
-                  : onResizeCancel?.(pointerId),
-              rotate: () =>
-                point
-                  ? onRotateEnd?.(pointerId, point)
-                  : onRotateCancel?.(pointerId),
-            },
-            cancelControllerByKind,
-            (owned) => {
-              clearLegacyStateFor(owned);
-              releaseCaptureSafely(svg, pointerId);
-            },
-          );
-        }}
-
-        onPointerCancel={(event) => {
-          // 39-B-4: only the owner of this pointer is cancelled.
-          cancelOwned(event.pointerId);
-        }}
-        onLostPointerCapture={(event) => {
-          // 39-B-4: a lostpointercapture while the svg still holds capture
-          // for this pointer is stale (a newer gesture re-captured it).
-          // After an intentional release ownership is already empty → no-op.
-          const svg = event.currentTarget;
-          const pointerId = event.pointerId;
-          const captureStillHeld = svg.hasPointerCapture(pointerId);
-          // E-41-D-1-Fix: an owned pan that loses capture unexpectedly is
-          // FINISHED keeping the last viewport (stale events are ignored);
-          // every other gesture keeps the central cancel path below.
-          if (
-            routePanLostPointerCapture(
-              ownership,
-              { pointerId, captureStillHeld },
-              finishPanCleanup(svg, pointerId),
-            ) !== "not-pan"
-          )
-            return;
-          cancelOwned(pointerId, captureStillHeld);
-        }}
-        onPointerLeave={() => {
-          if (
-            activeRotatePointerRef.current === null &&
-            activeMovePointerRef.current === null &&
-            activeResizePointerRef.current === null
-          ) {
-            setIsHoveringShape(false);
-          }
-        }}
-      >
-        <rect
-          data-canvas-surface=""
-          x={-viewport.offsetX / viewport.zoom}
-          y={-viewport.offsetY / viewport.zoom}
-          width={(canvasSize?.width ?? width) / viewport.zoom}
-          height={(canvasSize?.height ?? height) / viewport.zoom}
-          fill="transparent"
-          pointerEvents="all"
-        />
-        <rect
-          data-drawing-page=""
-          x={0}
-          y={0}
-          width={width}
-          height={height}
-          fill="white"
-          stroke="#cbd5e1"
-          strokeWidth={1}
-          vectorEffect="non-scaling-stroke"
-          pointerEvents="none"
-          style={{ filter: "drop-shadow(0 2px 4px rgb(0 0 0 / 0.15))" }}
-        />
-        {document.items.map((item) =>
-          !isItemEffectivelyVisible(document.items, item.id)
-            ? null
-            : textDraft && item.id === textDraft.id
-              ? null
-              : renderItem(item, viewport.zoom),
-        )}
-        {textDraft && (
-          <SketchTextEditor
-            draft={textDraft}
-            zoom={viewport.zoom}
-            onChange={(text) => onTextDraftChange?.(text)}
-            onCommit={() => onTextDraftCommit?.()}
-            onSelectionChange={onTextSelectionChange}
-          />
-        )}
-        {textOverflowFrames.map((frame) => {
-          const { a, b, c, d, e, f } = frame.transform;
-          return (
-            <g
-              key={frame.id}
-              data-sketch-text-overflow={frame.id}
-              transform={`matrix(${a} ${b} ${c} ${d} ${e} ${f})`}
-              pointerEvents="none"
-            >
-              <rect
-                x={0}
-                y={0}
-                width={frame.width}
-                height={frame.height}
-                fill="none"
-                stroke="#E5484D"
-                strokeWidth={1}
-                strokeDasharray="4 3"
-                vectorEffect="non-scaling-stroke"
-              />
-              <path
-                d={`M ${frame.width / 2 - 5} ${frame.height} L ${frame.width / 2 + 5} ${frame.height} L ${frame.width / 2} ${frame.height + 7} Z`}
-                fill="#E5484D"
-              />
-            </g>
-          );
-        })}
-        {textFramePreview && (
-          <rect
-            data-sketch-text-frame-preview
-            x={textFramePreview.x}
-            y={textFramePreview.y}
-            width={textFramePreview.width}
-            height={textFramePreview.height}
-            fill="none"
-            stroke="#0C9E9E"
-            strokeWidth={1}
-            strokeDasharray="4 3"
-            vectorEffect="non-scaling-stroke"
-            pointerEvents="none"
-          />
-        )}
-        <SelectionBoundsOverlay
-          bounds={selectionVisualBounds}
-          pivot={rotationPivot}
-          onHandlePointerDown={(handle, event) => {
-            const svg = event.currentTarget.ownerSVGElement;
-            if (!svg) return;
-            // E-41-D-2: Space + drag on a handle pans (never resizes).
-            // E-41-D-2-Fix: so does Hand (defensive: handles render in Select only).
-            if (spaceHeldRef.current || activeToolId === "hand") {
-              startPan(event, svg, spaceHeldRef.current ? "space" : "hand");
-              return;
-            }
-            const pointerId = event.pointerId;
-            const started = beginOwnedGesture(
-              ownership,
-              "resize",
-              pointerId,
-              () => {
-                const point = clientPointToDocument(svg, {
-                  x: event.clientX,
-                  y: event.clientY,
-                });
-                return (
-                  !!point &&
-                  onResizeStart?.(handle, pointerId, point, screenScale) ===
-                    true
-                );
-              },
-              cancelControllerByKind,
-            );
-            if (!started) return;
-
-            event.preventDefault();
-
-            if (
-              !captureOrRollback(
-                ownership,
-                { kind: "resize", pointerId },
-                () => svg.setPointerCapture(pointerId),
-                cancelControllerByKind,
-              )
-            ) {
-              return;
-            }
-
-            activeResizePointerRef.current = pointerId;
-
-            setActiveResizeHandle(handle);
           }}
-          mode={transformMode}
-          panMode={isPanning || isSpacePan || activeToolId === "hand"}
-
-          onRotationHandlePointerDown={(event) => {
-            const svg = event.currentTarget.ownerSVGElement;
-
-            if (!svg) return;
-            // E-41-D-2: Space + drag on the rotation handle pans (Hand too).
-            if (spaceHeldRef.current || activeToolId === "hand") {
-              startPan(event, svg, spaceHeldRef.current ? "space" : "hand");
+          onAuxClick={(event) => {
+            if (event.button !== 1 || !panAuxClickGuardRef.current) return;
+            panAuxClickGuardRef.current = false;
+            event.preventDefault();
+          }}
+          onDoubleClick={(event) => {
+            // Stage 40-D: double click on text (Select tool) enters edit mode
+            // (DesignNext status "double-click to edit text").
+            if (
+              measureActive ||
+              activeToolId !== "select" ||
+              ownership.getActive() !== null ||
+              spaceHeldRef.current
+            )
+              return;
+            const point = clientPointToDocument(event.currentTarget, {
+              x: event.clientX,
+              y: event.clientY,
+            });
+            if (point && onTextEditAt?.(point)) event.preventDefault();
+          }}
+          shapeRendering="geometricPrecision"
+          style={{
+            cursor: isPanning
+              ? "grabbing"
+              : measureActive && !isSpacePan
+                ? "crosshair"
+                : isSpacePan || activeToolId === "hand"
+                  ? "grab"
+                  : activeToolId === "text"
+                    ? "text"
+                    : isShapeDrawToolId(activeToolId)
+                      ? "crosshair"
+                      : activeToolId !== "select"
+                        ? "default"
+                        : isRotating
+                          ? "grabbing"
+                          : (getResizeCursor(activeResizeHandle) ??
+                            (isMoving
+                              ? "grabbing"
+                              : isHoveringShape
+                                ? "grab"
+                                : "default")),
+          }}
+          onPointerMove={(event) => {
+            const pointerId = event.pointerId;
+            if (ownership.isOwner("pan", pointerId)) {
+              const pan = panRef.current;
+              if (!pan) return;
+              if ((event.buttons & pan.buttonsMask) === 0) {
+                // Drag button released without a pointerup: finish, keep viewport.
+                finishOwnedPan(
+                  ownership,
+                  pointerId,
+                  finishPanCleanup(event.currentTarget, pointerId),
+                );
+                return;
+              }
+              if (
+                !Number.isFinite(event.clientX) ||
+                !Number.isFinite(event.clientY)
+              )
+                return;
+              event.preventDefault();
+              const totalX = event.clientX - pan.startX;
+              const totalY = event.clientY - pan.startY;
+              const dx = totalX - pan.appliedX;
+              const dy = totalY - pan.appliedY;
+              if (dx === 0 && dy === 0) return;
+              onPan?.(dx, dy);
+              pan.appliedX = totalX;
+              pan.appliedY = totalY;
               return;
             }
+            if (measureActive && !ownership.getActive()) {
+              const point = clientPointToDocument(event.currentTarget, {
+                x: event.clientX,
+                y: event.clientY,
+              });
 
-            const point = clientPointToDocument(svg, {
+              if (point) {
+                setMeasurePointer(point);
+              }
+
+              return;
+            }
+            // 39-B-3: only the owner of this pointer continues a gesture.
+            if (!getOwnerFor(ownership, pointerId)) return;
+
+            const point = clientPointToDocument(event.currentTarget, {
               x: event.clientX,
               y: event.clientY,
             });
 
             if (!point) return;
 
+            const modifiers = {
+              shiftKey: event.shiftKey,
+              altKey: event.altKey,
+            };
+            routeOwnedPointerMove(ownership, pointerId, {
+              pan: () => {},
+              draw: () => onDrawMove?.(pointerId, point),
+              marquee: () => onMarqueeMove?.(pointerId, point),
+              move: () => onMoveMove?.(pointerId, point),
+              resize: () => onResizeMove?.(pointerId, point, modifiers),
+              rotate: () => onRotateMove?.(pointerId, point),
+            });
+          }}
+          onPointerUp={(event) => {
+            const svg = event.currentTarget;
             const pointerId = event.pointerId;
-            const started = beginOwnedGesture(
-              ownership,
-              "rotate",
-              pointerId,
-              () =>
-                onRotateStart?.(
-                  point,
-                  pointerId,
-                  selectionVisualBounds ?? undefined,
-                ) === true,
-              cancelControllerByKind,
-            );
-
-            if (!started) return;
-
-            event.preventDefault();
-
+            // Quick pan pointerup: finish keeping the new viewport.
             if (
-              !captureOrRollback(
+              finishOwnedPan(
                 ownership,
-                { kind: "rotate", pointerId },
-                () => svg.setPointerCapture(pointerId),
-                cancelControllerByKind,
+                pointerId,
+                finishPanCleanup(svg, pointerId),
               )
-            ) {
+            )
+              return;
+
+            const point = clientPointToDocument(svg, {
+              x: event.clientX,
+              y: event.clientY,
+            });
+
+            const owner = getOwnerFor(ownership, pointerId);
+
+            if (!owner) {
+              // Idle pointer-up (or another pointer owns the gesture):
+              // no gesture callbacks, no capture release; keep hover path.
+              if (point && ownership.getActive() === null && !marqueeBounds) {
+                setIsHoveringShape(
+                  hitTestDocument(document, point, viewport.zoom) !== null,
+                );
+              }
               return;
             }
 
-            activeRotatePointerRef.current = pointerId;
-            setIsRotating(true);
+            const modifiers = {
+              shiftKey: event.shiftKey,
+              altKey: event.altKey,
+            };
+            // 39-B-3: finish ONLY the owner controller (cancel when the point
+            // cannot be projected, as before). Then cleanup: legacy refs/cursor,
+            // ownership released, capture released (see routeOwnedPointerUp).
+            routeOwnedPointerUp(
+              ownership,
+              pointerId,
+              {
+                pan: () => {},
+                draw: () => {
+                  activeDrawPointerRef.current = null;
+                  if (point) onDrawEnd?.(pointerId, point);
+                  else onDrawCancel?.(pointerId);
+                },
+                marquee: () =>
+                  point
+                    ? onMarqueeEnd?.(pointerId, point)
+                    : onMarqueeCancel?.(pointerId),
+                move: () =>
+                  point
+                    ? onMoveEnd?.(pointerId, point)
+                    : onMoveCancel?.(pointerId),
+                resize: () =>
+                  point
+                    ? onResizeEnd?.(pointerId, point, modifiers)
+                    : onResizeCancel?.(pointerId),
+                rotate: () =>
+                  point
+                    ? onRotateEnd?.(pointerId, point)
+                    : onRotateCancel?.(pointerId),
+              },
+              cancelControllerByKind,
+              (owned) => {
+                clearLegacyStateFor(owned);
+                releaseCaptureSafely(svg, pointerId);
+              },
+            );
           }}
-          screenScale={screenScale}
-        />
-        {marqueeBounds && (
+
+          onPointerCancel={(event) => {
+            // 39-B-4: only the owner of this pointer is cancelled.
+            cancelOwned(event.pointerId);
+          }}
+          onLostPointerCapture={(event) => {
+            // 39-B-4: a lostpointercapture while the svg still holds capture
+            // for this pointer is stale (a newer gesture re-captured it).
+            // After an intentional release ownership is already empty → no-op.
+            const svg = event.currentTarget;
+            const pointerId = event.pointerId;
+            const captureStillHeld = svg.hasPointerCapture(pointerId);
+            // E-41-D-1-Fix: an owned pan that loses capture unexpectedly is
+            // FINISHED keeping the last viewport (stale events are ignored);
+            // every other gesture keeps the central cancel path below.
+            if (
+              routePanLostPointerCapture(
+                ownership,
+                { pointerId, captureStillHeld },
+                finishPanCleanup(svg, pointerId),
+              ) !== "not-pan"
+            )
+              return;
+            cancelOwned(pointerId, captureStillHeld);
+          }}
+          onPointerLeave={() => {
+            if (
+              activeRotatePointerRef.current === null &&
+              activeMovePointerRef.current === null &&
+              activeResizePointerRef.current === null
+            ) {
+              setIsHoveringShape(false);
+              setMeasurePointer(null);
+            }
+          }}
+        >
           <rect
-            data-marquee-selection
-            x={marqueeBounds.x}
-            y={marqueeBounds.y}
-            width={marqueeBounds.width}
-            height={marqueeBounds.height}
-            fill="#0C9E9E"
-            fillOpacity={0.08}
-            stroke="#0C9E9E"
+            data-canvas-surface=""
+            x={-viewport.offsetX / viewport.zoom}
+            y={-viewport.offsetY / viewport.zoom}
+            width={(canvasSize?.width ?? width) / viewport.zoom}
+            height={(canvasSize?.height ?? height) / viewport.zoom}
+            fill="transparent"
+            pointerEvents="all"
+          />
+          <rect
+            data-drawing-page=""
+            x={0}
+            y={0}
+            width={width}
+            height={height}
+            fill="white"
+            stroke="#cbd5e1"
             strokeWidth={1}
-            strokeDasharray="5 4"
             vectorEffect="non-scaling-stroke"
             pointerEvents="none"
+            style={{ filter: "drop-shadow(0 2px 4px rgb(0 0 0 / 0.15))" }}
           />
+          {document.items.map((item) =>
+            !isItemEffectivelyVisible(document.items, item.id)
+              ? null
+              : textDraft && item.id === textDraft.id
+                ? null
+                : renderItem(item, viewport.zoom),
+          )}
+          {textDraft && (
+            <SketchTextEditor
+              draft={textDraft}
+              zoom={viewport.zoom}
+              onChange={(text) => onTextDraftChange?.(text)}
+              onCommit={() => onTextDraftCommit?.()}
+              onSelectionChange={onTextSelectionChange}
+            />
+          )}
+          {textOverflowFrames.map((frame) => {
+            const { a, b, c, d, e, f } = frame.transform;
+            return (
+              <g
+                key={frame.id}
+                data-sketch-text-overflow={frame.id}
+                transform={`matrix(${a} ${b} ${c} ${d} ${e} ${f})`}
+                pointerEvents="none"
+              >
+                <rect
+                  x={0}
+                  y={0}
+                  width={frame.width}
+                  height={frame.height}
+                  fill="none"
+                  stroke="#E5484D"
+                  strokeWidth={1}
+                  strokeDasharray="4 3"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <path
+                  d={`M ${frame.width / 2 - 5} ${frame.height} L ${frame.width / 2 + 5} ${frame.height} L ${frame.width / 2} ${frame.height + 7} Z`}
+                  fill="#E5484D"
+                />
+              </g>
+            );
+          })}
+          {textFramePreview && (
+            <rect
+              data-sketch-text-frame-preview
+              x={textFramePreview.x}
+              y={textFramePreview.y}
+              width={textFramePreview.width}
+              height={textFramePreview.height}
+              fill="none"
+              stroke="#0C9E9E"
+              strokeWidth={1}
+              strokeDasharray="4 3"
+              vectorEffect="non-scaling-stroke"
+              pointerEvents="none"
+            />
+          )}
+          <SelectionBoundsOverlay
+            bounds={measureActive ? null : selectionVisualBounds}
+            pivot={rotationPivot}
+            onHandlePointerDown={(handle, event) => {
+              const svg = event.currentTarget.ownerSVGElement;
+              if (!svg) return;
+              // E-41-D-2: Space + drag on a handle pans (never resizes).
+              // E-41-D-2-Fix: so does Hand (defensive: handles render in Select only).
+              if (spaceHeldRef.current || activeToolId === "hand") {
+                startPan(event, svg, spaceHeldRef.current ? "space" : "hand");
+                return;
+              }
+              const pointerId = event.pointerId;
+              const started = beginOwnedGesture(
+                ownership,
+                "resize",
+                pointerId,
+                () => {
+                  const point = clientPointToDocument(svg, {
+                    x: event.clientX,
+                    y: event.clientY,
+                  });
+                  return (
+                    !!point &&
+                    onResizeStart?.(handle, pointerId, point, screenScale) ===
+                      true
+                  );
+                },
+                cancelControllerByKind,
+              );
+              if (!started) return;
+
+              event.preventDefault();
+
+              if (
+                !captureOrRollback(
+                  ownership,
+                  { kind: "resize", pointerId },
+                  () => svg.setPointerCapture(pointerId),
+                  cancelControllerByKind,
+                )
+              ) {
+                return;
+              }
+
+              activeResizePointerRef.current = pointerId;
+
+              setActiveResizeHandle(handle);
+            }}
+            mode={transformMode}
+            panMode={isPanning || isSpacePan || activeToolId === "hand"}
+
+            onRotationHandlePointerDown={(event) => {
+              const svg = event.currentTarget.ownerSVGElement;
+
+              if (!svg) return;
+              // E-41-D-2: Space + drag on the rotation handle pans (Hand too).
+              if (spaceHeldRef.current || activeToolId === "hand") {
+                startPan(event, svg, spaceHeldRef.current ? "space" : "hand");
+                return;
+              }
+
+              const point = clientPointToDocument(svg, {
+                x: event.clientX,
+                y: event.clientY,
+              });
+
+              if (!point) return;
+
+              const pointerId = event.pointerId;
+              const started = beginOwnedGesture(
+                ownership,
+                "rotate",
+                pointerId,
+                () =>
+                  onRotateStart?.(
+                    point,
+                    pointerId,
+                    selectionVisualBounds ?? undefined,
+                  ) === true,
+                cancelControllerByKind,
+              );
+
+              if (!started) return;
+
+              event.preventDefault();
+
+              if (
+                !captureOrRollback(
+                  ownership,
+                  { kind: "rotate", pointerId },
+                  () => svg.setPointerCapture(pointerId),
+                  cancelControllerByKind,
+                )
+              ) {
+                return;
+              }
+
+              activeRotatePointerRef.current = pointerId;
+              setIsRotating(true);
+            }}
+            screenScale={screenScale}
+          />
+          {marqueeBounds && (
+            <rect
+              data-marquee-selection
+              x={marqueeBounds.x}
+              y={marqueeBounds.y}
+              width={marqueeBounds.width}
+              height={marqueeBounds.height}
+              fill="#0C9E9E"
+              fillOpacity={0.08}
+              stroke="#0C9E9E"
+              strokeWidth={1}
+              strokeDasharray="5 4"
+              vectorEffect="non-scaling-stroke"
+              pointerEvents="none"
+            />
+          )}
+          {measureActive && measurePointer && (
+            <g
+              pointerEvents="none"
+              stroke="#94A3B8"
+              strokeWidth={0.8}
+              strokeDasharray="4 4"
+            >
+              <line
+                x1={measurePointer.x}
+                y1={-viewport.offsetY / viewport.zoom}
+                x2={measurePointer.x}
+                y2={
+                  ((canvasSize?.height ?? height) - viewport.offsetY) /
+                  viewport.zoom
+                }
+                vectorEffect="non-scaling-stroke"
+              />
+
+              <line
+                x1={-viewport.offsetX / viewport.zoom}
+                y1={measurePointer.y}
+                x2={
+                  ((canvasSize?.width ?? width) - viewport.offsetX) /
+                  viewport.zoom
+                }
+                y2={measurePointer.y}
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
+          )}
+
+          {measureA && (
+            <MeasureOverlay
+              a={measureA}
+              b={measureB}
+              zoom={screenScale}
+              unit={document.displayUnit}
+            />
+          )}
+        </svg>
+        {measureA && measureB && (
+          <div
+            className="absolute bottom-3 left-3 rounded-md border bg-white p-3 text-xs text-[#132845] shadow-sm"
+            dir="rtl"
+          >
+            <div className="heading-6 mb-2">اندازه‌گیری</div>
+
+            <div className="body-xs">
+              فاصله:{" "}
+              {formatMeasureLength(
+                Math.hypot(measureB.x - measureA.x, measureB.y - measureA.y),
+                document.displayUnit,
+              )}
+            </div>
+
+            <div className="body-xs">
+              اختلاف افقی:{" "}
+              {formatMeasureLength(
+                Math.abs(measureB.x - measureA.x),
+                document.displayUnit,
+              )}
+            </div>
+
+            <div className="body-xs">
+              اختلاف عمودی:{" "}
+              {formatMeasureLength(
+                Math.abs(measureB.y - measureA.y),
+                document.displayUnit,
+              )}
+            </div>
+
+            <Button
+              size="sm"
+              variant="outlined"
+              color="error"
+              onPress={clearMeasure}
+            >
+              پاک کردن اندازه‌گیری
+            </Button>
+          </div>
         )}
-      </svg>
+      </div>
       <CanvasFooter
         zoomPercent={Number((viewport.zoom * 100).toFixed(6))}
         onZoomChange={handleFooterZoomChange}
