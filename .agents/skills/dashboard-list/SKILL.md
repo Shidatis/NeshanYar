@@ -1,0 +1,60 @@
+---
+name: dashboard-list
+description: Build dashboard list pages using ListContainer.
+---
+
+<!-- نقشهٔ مرجع طلایی -->
+| Need | Canonical file |
+| --- | --- |
+| Route + `ListContainer` page | `app/dashboard/customers/page.tsx` |
+| Feature shell (header, sticky Add, KPIs) | `src/modules/dashboard/customers/Customers.tsx` |
+| Standard search + dropdown + sort | `src/components/ListFiltersToolbar.tsx` via `src/modules/accounting/AccountingUserFilters.tsx` |
+| Toolbar with several dropdowns | `src/modules/dashboard/tickets/TicketsList.tsx`, `src/modules/dashboard/sms-panel/SmsCampaigns.tsx` |
+| Tag / tab filters | `src/modules/dashboard/customers/CustomerFilters.tsx`, `OpportunityFilters.tsx` |
+| Table + desktop `عملیات` + mobile footer | `src/modules/dashboard/performaInvoices/list/PerformaInvoicesTable.tsx`, `CustomerTable.tsx` |
+| Empty state (no rows, no filters) | `TicketsList.tsx`, `SmsCampaigns.tsx` |
+
+<!-- محدودهٔ درخواست و الگوهای موجود -->
+- Before editing, read the golden-map files above that match the request. Follow their route and component boundaries.
+- Use API-backed `ListContainer` and `TableResponsive`. Send search, filters, sort, and pagination through the API. If the API lacks a requested capability, report it. Do not use `TableResponsiveOffline` or local filtering, sorting, or pagination.
+- Keep the page limited to the requested columns, filters, and KPIs. Always include row actions by default (see below); the user will remove them if that list should have none. Use the shared table defaults for loading, errors, and empty results. Add explanatory text, selection prompts, or custom states only when requested or required by the existing flow.
+- A request for an Add button alone covers the button and its placement. Add a form, modal, or API call only when the request includes that workflow.
+- For scoped edits to an existing list, preserve the rest of the page and its shared components.
+
+<!-- کپی نکن -->
+Do not copy these for new list filter/toolbar layout (legacy hand-rolled widths/breakpoints):
+
+- `src/modules/admin/blog/list/AdminBlogFilter.tsx` — custom only for the `ComboboxData` piece; do not reuse its search `max-w`
+- `src/modules/admin/tickets/AdminTicketFilters.tsx` — Tag layout only as a tag-filter reference, not for dropdown toolbars
+- `src/modules/admin/users/AdminUserFilter.tsx` and other older admin `*Filter.tsx` files with one-off `min-w` / `max-w`
+
+For proforma-style custom sort (newest / amount), follow `PerformaInvoicesFilter.tsx` which already uses `ListFiltersToolbar` with `sort` / `onSortChange`.
+
+<!-- مسیر، داده و فیلتر -->
+Follow `app/dashboard/customers/page.tsx`. Set route metadata and wrap the feature component in `ListContainer` from `st/components/ListContainer` using the resource URL and query key from `GetApi`. Connect filters via `useListContainer`. Set `urlFilterKeys` and `urlFilterPrefix` when filters should persist in the URL. `ListContainer` owns fetching and pagination and resets to page one on filter changes.
+
+<!-- نوار فیلتر (سرچ / کمبو / سورت) -->
+For search + dropdown filters + sort, use `ListFiltersToolbar` and `createListFilter` from `src/components/ListFiltersToolbar.tsx`. Do not hand-roll `SearchBar` / `FilterDropDown` / `SortToggle` layout, widths, or breakpoints. The toolbar owns responsive layout: search and dropdowns stay in one wrapping group; sort sits opposite from `md` up; stacked full-width below `md`.
+
+Pass `searchPlaceholder`, `filters` (via `createListFilter`), and `sortFilterKey` when the API uses `sort` instead of `sortDir`. For non-default sort options (e.g. newest / amount), pass `sortItems`, `sortLabels`, plus controlled `sort` and `onSortChange`. Title strings for `createListFilter` should include the clear/all label, e.g. `نقش کاربر: همه نقش‌ها`.
+
+Use a custom filter layout only for Tag/tab filters or non-standard controls (e.g. async `ComboboxData`). Even then, do not invent one-off `max-w` / `min-w` on search or combos when `ListFiltersToolbar` can cover the search/sort parts.
+
+<!-- هدر و دکمهٔ افزودن در موبایل -->
+Place the icon and title on the right of the RTL desktop header. When requested, place the primary Add button on the left and pin it in a sticky top bar on mobile. If the request includes an Add workflow, use the same handler in both layouts. Follow the header and the mobile-only sticky bar in `src/modules/dashboard/customers/Customers.tsx`. Place requested KPIs and filters below the header, followed by the results.
+
+<!-- جدول دسکتاپ، کارت موبایل و عملیات ردیف -->
+Define desktop columns and a mobile card layout that share the same list data and pagination.
+
+By default, every list gets row actions on both desktop and mobile—even when the request does not mention actions. Desktop: last column `field: "ac"`, `title: "عملیات"`, render `TableMenuAction`. Mobile: the same actions in `mobile.footer` (button stack as in `PerformaInvoicesTable` / `CustomerTable`). Wire placeholders when concrete handlers are not specified yet; do not omit the column or footer. Only skip actions if the user explicitly says the list has none.
+
+When rows have a detail page, use `TableResponsive`'s `onRowClick` to open it. Keep menu actions independent of row navigation. Use `useApiMutation` with `invalidateQueries` targeting the affected list key when actions mutate data. Preserve specialized views such as the sales opportunity board.
+
+<!-- چک‌لیست entی (قبل از اتمام کار لیست) -->
+Confirm all of the following:
+
+1. Filters use `ListFiltersToolbar` (or an allowed Tag/`ComboboxData` exception)—no new hand-rolled search/combo widths.
+2. Desktop has `عملیات` (`field: "ac"`) and mobile has the matching `footer` actions (unless the user forbade actions).
+3. Search, filters, sort, and pagination go through the API / `ListContainer`—no local list filtering.
+4. Digits stay ASCII `0-9`—do not convert them to Persian digits.
+5. No copy from the Do-not-copy filter files above for toolbar layout.
