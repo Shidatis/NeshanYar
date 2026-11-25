@@ -21,10 +21,11 @@ import {
 import { applyAppearance } from "@/modules/dashboard/sketch/workspace/canvasRight/appearanceModel";
 import type { Stroke } from "@/modules/dashboard/sketch/domain/documents/appearance";
 import Button from "st/components/Button";
-import { IconPills2, IconPulse } from "icons";
+import { IconPulse } from "icons";
 import FormAccordion from "st/components/Accordion/FormAccordion";
 import StrokeWidthCombobox from "st/components/Form/Combobox/StrokeWidthCombobox";
 import SketchWeldButton from "./SketchWeldButton";
+import SketchBreakApartButton from "./SketchBreakApartButton";
 
 const colorOptions: ComboOption[] = COLORS.map((hex) => ({
   id: hex,
@@ -264,9 +265,7 @@ const SketchAppearanceSettings = ({
           </p>
         </div>
         <div className="gap-8x flex flex-col">
-          <Button size="lg" iconLeft={<IconPills2 />} isDisabled>
-            جدا کردن اجزا
-          </Button>
+          <SketchBreakApartButton session={session} />
           <p className="caption-sm text-font-neutral">
             قبل از جدا کردن حروف، قسمت‌های بدنهٔ حروفی که روی هم افتاده‌اند به
             هم متصل می‌شوند؛ اما نقطه‌ها جدا باقی می‌مانند.

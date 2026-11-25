@@ -176,6 +176,7 @@ export interface ImportedSvgItem extends ItemBase {
 
   viewBox: ViewBox;
   geometryPaths?: string[];
+  convertedFromText?: boolean;
 }
 
 // ============================================

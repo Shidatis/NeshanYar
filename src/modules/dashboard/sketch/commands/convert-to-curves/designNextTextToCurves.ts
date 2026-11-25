@@ -254,5 +254,6 @@ export async function designNextTextToVectorItem(
     clipFrame: frame ? { width: frame.width, height: frame.height } : null,
     geometryPaths: frame ? undefined : vectorPaths.map((path) => path.d),
     viewBox: { ...parsed.viewBox },
+    convertedFromText: true,
   };
 }

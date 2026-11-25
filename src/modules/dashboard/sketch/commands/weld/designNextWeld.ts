@@ -20,7 +20,7 @@ type WeldBox = {
   rotation: number;
   flipX?: boolean;
   flipY?: boolean;
-
+  convertedFromText?: boolean;
   viewBox: {
     x: number;
     y: number;
@@ -149,6 +149,9 @@ export async function weldWithDesignNext(
         ...adaptedBox,
 
         name: item.name,
+
+        convertedFromText:
+          item.type === "svg" && item.convertedFromText === true,
 
         svgMarkup: adaptedBox.svgMarkupOriginal,
 
@@ -327,6 +330,8 @@ export async function weldWithDesignNext(
       id: resultBox.id,
 
       type: "svg",
+
+      convertedFromText: !!resultBox.convertedFromText,
 
       name: resultBox.name ?? "Weld",
 
