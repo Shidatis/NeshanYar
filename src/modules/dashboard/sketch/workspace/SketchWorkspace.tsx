@@ -135,14 +135,33 @@ const SketchWorkspace = ({
     drawerOpenChange,
   } = useWorkspaceLayout();
 
+  const handleDuplicateSelection = () => {
+    const result = duplicateSketchSelection(session);
+
+    if (result) {
+      setPreviewDocument(null);
+      setTransformMode("resize");
+    }
+
+    return result;
+  };
+
+  const handleDeleteSelection = () =>
+    removeSketchItems(session, "selection", () => {
+      setPreviewDocument(null);
+      setTransformMode("resize");
+    });
+
+  const handleClearPage = () =>
+    removeSketchItems(session, "page", () => {
+      canvasRef.current?.endGestureForClear();
+      textAnchorRef.current = null;
+      setPreviewDocument(null);
+      setTransformMode("resize");
+    });
+
   useImperativeHandle(ref, () => ({
-    clearPage: () =>
-      removeSketchItems(session, "page", () => {
-        canvasRef.current?.endGestureForClear();
-        textAnchorRef.current = null;
-        setPreviewDocument(null);
-        setTransformMode("resize");
-      }),
+    clearPage: handleClearPage,
   }));
 
   // ---------------------------------------------------------------------------
@@ -177,12 +196,8 @@ const SketchWorkspace = ({
         )}
         <SketchCanvas
           ref={canvasRef}
-          onDeleteSelection={() =>
-            removeSketchItems(session, "selection", () => {
-              setPreviewDocument(null);
-              setTransformMode("resize");
-            })
-          }
+          onDeleteSelection={handleDeleteSelection}
+          onDuplicateSelection={handleDuplicateSelection}
           onSelectAll={() => {
             if (session.textEdit.getSnapshot()) return false;
             selectAllCanvasItems(
@@ -195,17 +210,6 @@ const SketchWorkspace = ({
 
           onPasteSelection={(target) => {
             const result = pasteSketchClipboard(session, target);
-
-            if (result) {
-              setPreviewDocument(null);
-              setTransformMode("resize");
-            }
-
-            return result;
-          }}
-
-          onDuplicateSelection={() => {
-            const result = duplicateSketchSelection(session);
 
             if (result) {
               setPreviewDocument(null);
@@ -284,11 +288,19 @@ const SketchWorkspace = ({
       </div>
       {/* پنل لایه‌ها - سمت چپ */}
       {isPanelInLayout("layers", layoutMode) && (
-        <SketchLayers session={session} />
+        <SketchLayers
+          session={session}
+          onDuplicate={handleDuplicateSelection}
+          onDelete={handleDeleteSelection}
+          onClear={handleClearPage}
+        />
       )}
       {/* E-41-F-1 drawers: the same components, mounted only while open. */}
       <WorkspaceDrawers
         session={session}
+        onDuplicate={handleDuplicateSelection}
+        onDelete={handleDeleteSelection}
+        onClear={handleClearPage}
         drawerPanel={drawerPanel}
         drawerOpenChange={drawerOpenChange}
         closeDrawer={closeDrawer}

@@ -15,7 +15,7 @@ import {
   getStarVertices,
   verticesToClosedPath,
 } from "@/modules/dashboard/sketch/domain/shapes";
-
+import { MIN_ZOOM } from "@/modules/dashboard/sketch/application/viewport/viewport";
 type ShapeItem = Extract<
   SketchItem,
   { type: "rectangle" | "ellipse" | "polygon" | "star" }
@@ -79,7 +79,7 @@ export default function SketchAlignedShape({
 
   const transform = `matrix(${a} ${b} ${c} ${mD} ${e} ${f})`;
 
-  const safeZoom = Math.max(zoom, 0.001);
+  const safeZoom = Math.max(zoom, MIN_ZOOM);
   const isHairline = stroke.mode === "hairline";
   const isInside = stroke.position === "inside";
 

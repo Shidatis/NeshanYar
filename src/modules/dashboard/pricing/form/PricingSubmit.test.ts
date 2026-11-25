@@ -34,10 +34,8 @@ describe("resolvePricingSubmitMode", () => {
     ).toEqual({ kind: "create" });
   });
 
-  it("requires a sales opportunity for a new proforma", () => {
+  it("requires a sales opportunity only when not coming from an existing proforma", () => {
     expect(resolvePricingSubmitMode({}).kind).toBe("invalid");
-    expect(resolvePricingSubmitMode({ source: "performa", proformaId: "p1" }).kind).toBe("invalid");
-    expect(resolvePricingSubmitMode({ source: "performa", proformaId: "p1", itemId: "i9" }).kind).toBe("invalid");
     expect(resolvePricingSubmitMode({ salesOpportunityId: "  " }).kind).toBe("invalid");
     expect(resolvePricingSubmitMode({ salesOpportunityId: "o1" })).toEqual({
       kind: "create",
@@ -45,6 +43,19 @@ describe("resolvePricingSubmitMode", () => {
     expect(resolvePricingSubmitMode({ source: "opportunity", salesOpportunityId: "o1" })).toEqual({
       kind: "create",
     });
+  });
+
+  it("allows performa pricing without a sales opportunity", () => {
+    expect(
+      resolvePricingSubmitMode({ source: "performa", proformaId: "p1" }),
+    ).toEqual({ kind: "create" });
+    expect(
+      resolvePricingSubmitMode({
+        source: "performa",
+        proformaId: "p1",
+        itemId: "i9",
+      }),
+    ).toEqual({ kind: "update", proformaId: "p1", itemId: "i9" });
   });
 
   it("update with distinct proforma and item ids", () => {

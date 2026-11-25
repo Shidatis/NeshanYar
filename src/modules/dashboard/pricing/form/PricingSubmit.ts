@@ -39,8 +39,9 @@ const clean = (value: string | null | undefined): string | null => {
 };
 
 /**
- * ساخت پیش‌فاکتور جدید به شناسه فرصت فروش نیاز دارد.
- * itemId دارای مقدار: ویرایش آیتم موجود پیش‌فاکتور؛ شناسه پیش‌فاکتور الزامی است.
+ * ساخت پیش‌فاکتور جدید (بدون proforma موجود) به فرصت فروش نیاز دارد.
+ * ورود از پیش‌فاکتور موجود (`source=performa`) بدون فرصت هم مجاز است.
+ * itemId دارای مقدار: ویرایش آیتم موجود؛ شناسه پیش‌فاکتور الزامی است.
  */
 export const resolvePricingSubmitMode = ({
   source,
@@ -64,7 +65,13 @@ export const resolvePricingSubmitMode = ({
     };
   }
 
-  if (source !== "project" && !clean(salesOpportunityId)) {
+  const fromExistingProforma = source === "performa" && !!proforma;
+
+  if (
+    source !== "project" &&
+    !fromExistingProforma &&
+    !clean(salesOpportunityId)
+  ) {
     return {
       kind: "invalid",
       reason: "برای ثبت در پیش‌فاکتور، ابتدا یک فرصت فروش انتخاب کنید.",
