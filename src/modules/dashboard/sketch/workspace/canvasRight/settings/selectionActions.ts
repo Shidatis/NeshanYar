@@ -13,6 +13,7 @@ import {
   getOutlineTargets,
   convertOutlineWithDesignNext,
 } from "@/modules/dashboard/sketch/commands/convert-outline/designNextOutline";
+
 const registry = createSketchOperationRegistry();
 
 export function mirrorSelectedItems(
@@ -32,7 +33,15 @@ export function mirrorSelectedItems(
 
   if (!change) return false;
 
-  session.documentStore.getState().applyChange(change);
+  session.documentStore
+    .getState()
+    .applyChange(
+      change,
+      axis === "horizontal"
+        ? "شکل به‌صورت افقی قرینه شد"
+        : "شکل به‌صورت عمودی قرینه شد",
+    );
+
   return true;
 }
 
@@ -69,7 +78,9 @@ export function duplicateSelectedItems(
 
   if (!change) return false;
 
-  session.documentStore.getState().applyChange(change);
+  session.documentStore
+    .getState()
+    .applyChange(change, "اشکال انتخاب‌شده تکثیر شدند");
 
   // The new copies become the active selection.
   const copiedRoots = new Set(roots.map((item) => item.id));
@@ -83,6 +94,7 @@ export function duplicateSelectedItems(
 
   return true;
 }
+
 export function canResetSelectedAppearance(session: SketchSession): boolean {
   if (session.textEdit.getSnapshot()) return false;
 
@@ -108,10 +120,13 @@ export function resetSelectedAppearance(session: SketchSession): boolean {
 
   if (!change) return false;
 
-  session.documentStore.getState().applyChange(change);
+  session.documentStore
+    .getState()
+    .applyChange(change, "ظاهر اشکال بازنشانی شد");
 
   return true;
 }
+
 export async function convertSelectedTextToCurves(
   session: SketchSession,
 ): Promise<boolean> {
@@ -121,13 +136,17 @@ export async function convertSelectedTextToCurves(
 
   const selectedIds = session.editorStore.getState().selectedIds;
   const styleOwnerId = session.editorStore.getState().selectionStyleOwnerId;
+
   const selected = new Set(selectedIds);
 
-  const targets = getConvertibleTextItems({ document, selectedIds });
+  const targets = getConvertibleTextItems({
+    document,
+    selectedIds,
+  });
 
   if (!targets.length) return false;
 
-  // Stage 2: DesignNext text engine (lazy-loaded), no Sketch-side outlines.
+  // Stage 2: DesignNext text engine.
   const converted = await Promise.all(
     targets.map((item) => designNextTextToVectorItem(item)),
   );
@@ -145,7 +164,7 @@ export async function convertSelectedTextToCurves(
     return false;
   }
 
-  // One Operation, one history commit (Undo restores every text at once).
+  // One Operation, one history commit.
   const change = registry.buildChange(
     "convert-text-to-curves",
     { document, selectedIds },
@@ -154,13 +173,15 @@ export async function convertSelectedTextToCurves(
 
   if (!change) return false;
 
-  session.documentStore.getState().applyChange(change);
+  session.documentStore.getState().applyChange(change, "متن به منحنی تبدیل شد");
 
-  session.editorStore.getState().selectItems(selectedIds, "replace", {
-    styleOwnerId,
-  });
+  session.editorStore
+    .getState()
+    .selectItems(selectedIds, "replace", { styleOwnerId });
+
   return true;
 }
+
 export function canWeldSelectedItems(session: SketchSession): boolean {
   if (session.textEdit.getSnapshot()) {
     return false;
@@ -213,12 +234,10 @@ export async function weldSelectedItems(
 
   const change = registry.buildChange(
     "weld",
-
     {
       document,
       selectedIds,
     },
-
     result,
   );
 
@@ -226,18 +245,18 @@ export async function weldSelectedItems(
     return false;
   }
 
-  session.documentStore.getState().applyChange(change);
+  session.documentStore.getState().applyChange(change, "اشکال ادغام شدند");
 
   session.editorStore.getState().selectItems([result.item.id], "replace");
 
   return true;
 }
+
 export function getSelectedBreakApartTarget(session: SketchSession) {
   if (session.textEdit.getSnapshot()) return null;
 
   return getBreakApartTarget({
     document: session.documentStore.getState().getDocument(),
-
     selectedIds: session.editorStore.getState().selectedIds,
   });
 }
@@ -261,6 +280,7 @@ export async function breakApartSelectedItems(
     prepared?.target === target
       ? prepared.parts
       : await breakApartWithDesignNext(target);
+
   if (parts.length < 2) return false;
 
   const currentTarget = getSelectedBreakApartTarget(session);
@@ -283,12 +303,13 @@ export async function breakApartSelectedItems(
 
   if (!change) return false;
 
-  session.documentStore.getState().applyChange(change);
+  session.documentStore.getState().applyChange(change, "اجزای شکل جدا شدند");
 
   session.editorStore.getState().selectItems([parts[0].id], "replace");
 
   return true;
 }
+
 export function canConvertSelectedOutline(session: SketchSession): boolean {
   if (session.textEdit.getSnapshot()) {
     return false;
@@ -297,7 +318,6 @@ export function canConvertSelectedOutline(session: SketchSession): boolean {
   return (
     getOutlineTargets(
       session.documentStore.getState().getDocument(),
-
       session.editorStore.getState().selectedIds,
     ).length > 0
   );
@@ -329,10 +349,13 @@ export async function convertSelectedOutline(
     return false;
   }
 
-  session.documentStore.getState().applyChange({
-    add: result.add,
-    update: result.update,
-  });
+  session.documentStore.getState().applyChange(
+    {
+      add: result.add,
+      update: result.update,
+    },
+    "حاشیه به شکل تبدیل شد",
+  );
 
   session.editorStore.getState().selectItems(result.selectedIds, "replace", {
     styleOwnerId: result.update[result.update.length - 1]?.id,

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { SEO_DEFAULTS } from "st/constants/seo.contants";
-
-const SITE_NAME = "تابلویار";
+import { getCanonical } from "st/lib/seo/seo";
 
 type PublicSeoInput = {
   title: string;
@@ -10,25 +9,29 @@ type PublicSeoInput = {
   absoluteTitle?: boolean;
 };
 
-/** Shared metadata for the public marketing pages. */
 export function publicMetadata({
   title,
   description,
   path,
   absoluteTitle = false,
 }: PublicSeoInput): Metadata {
+  const canonical = getCanonical(path);
+
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
+
+    alternates: { canonical },
+
     openGraph: {
       type: "website",
       locale: SEO_DEFAULTS.LOCALE,
-      siteName: SITE_NAME,
+      siteName: SEO_DEFAULTS.SITE_NAME,
       title,
       description,
-      url: `${SEO_DEFAULTS.BASE_URL}${path}`,
+      url: canonical,
     },
+
     twitter: {
       card: SEO_DEFAULTS.TWITTER_CARD,
       title,

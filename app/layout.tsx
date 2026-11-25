@@ -12,10 +12,14 @@ import Providers from "st/provider/Providers";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SEO_DEFAULTS.BASE_URL),
+
   title: {
-    default: "تابلو‌یار",
-    template: "%s | تابلویار",
+    default: SEO_DEFAULTS.DEFAULT_TITLE,
+    template: `%s | ${SEO_DEFAULTS.SITE_NAME}`,
   },
+
+  description: SEO_DEFAULTS.DEFAULT_DESCRIPTION,
+
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

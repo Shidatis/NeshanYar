@@ -1,7 +1,7 @@
-export function getCanonical(path: string) {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
-    "https://fooladbamiran.com";
-  const normalized = path.startsWith("/") ? path : `/${path}`;
-  return `${baseUrl}${normalized}`;
+import { SEO_DEFAULTS } from "st/constants/seo.contants";
+
+export function getCanonical(path: string): string {
+  const normalized = `/${path.replace(/^\/+/, "")}`;
+
+  return new URL(normalized, SEO_DEFAULTS.BASE_URL).href;
 }

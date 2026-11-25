@@ -1,8 +1,9 @@
+import { SEO_DEFAULTS } from "st/constants/seo.contants";
+
 export const siteConfig = {
-  name: "تابلویار",
-  url:
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
-    "https://tabloyar.com",
+  name: SEO_DEFAULTS.SITE_NAME,
+  url: SEO_DEFAULTS.BASE_URL,
+
   logo: "/tabloyarLogo.svg",
   ogImage: "/og-image.png",
   favicon: "/favicon.ico",

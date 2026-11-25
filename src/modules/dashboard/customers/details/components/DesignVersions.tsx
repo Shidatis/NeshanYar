@@ -15,10 +15,12 @@ import {
 import type { SalesOpDesign } from "@/modules/dashboard/opportunity/opportunity.types";
 import { IconAdd, IconImport, IconTrashBin } from "icons";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import Button from "st/components/Button";
 import { ConfirmationModal, ConfirmationModalRef } from "st/components/Modal";
 import { SendApi } from "st/constants/api";
+import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useUserStore } from "st/store/user";
 import { toJalali } from "st/utils/utils";
@@ -164,6 +166,7 @@ const DesignVersions = ({
   opportunityId,
   customerId,
 }: DesignVersionsProps = {}) => {
+  const router = useRouter();
   const {
     designs: designsByCustomer = [],
     isLoading: isLoadingCustomerDesigns,
@@ -288,7 +291,18 @@ const DesignVersions = ({
             </div>
             {!customerId && (
               <div className="gap-8x flex flex-col-reverse sm:flex-row">
-                <Button iconLeft={<IconAdd className="shrink-0" />}>
+                <Button
+                  iconLeft={<IconAdd className="shrink-0" />}
+                  onPress={() => {
+                    if (!opportunityId) return;
+                    router.push(
+                      `${AllTab.design.link}?${new URLSearchParams({
+                        source: "opportunity",
+                        id: opportunityId,
+                      })}`,
+                    );
+                  }}
+                >
                   طراحی جدید
                 </Button>
                 <Button

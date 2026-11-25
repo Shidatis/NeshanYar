@@ -85,6 +85,10 @@ const OpportunityDetail = () => {
       `${AllTab.pricing.link}?${new URLSearchParams({ source: "opportunity", id: opportunity.id })}`,
     );
 
+  const openDesignStudio = () =>
+    router.push(
+      `${AllTab.design.link}?${new URLSearchParams({ source: "opportunity", id: opportunity.id })}`,
+    );
 
   const headerActions = (
     <>
@@ -111,6 +115,7 @@ const OpportunityDetail = () => {
       <Button
         className="w-full sm:w-auto"
         iconLeft={<IconRulerPen />}
+        onPress={openDesignStudio}
       >
         طراحی جدید
       </Button>
@@ -127,7 +132,9 @@ const OpportunityDetail = () => {
         >
           افزودن پیش‌فاکتور
         </Button>
-        <Button className="w-full">طراحی جدید</Button>
+        <Button className="w-full" onPress={openDesignStudio}>
+          طراحی جدید
+        </Button>
       </div>
 
       <div className="px-16x pt-16x gap-32x mb-16x flex flex-col">

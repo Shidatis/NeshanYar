@@ -6,6 +6,7 @@ import {
   type SalesOpAction,
   type SalesOpListResponse,
 } from "@/modules/dashboard/opportunity/opportunity.types";
+import { DESIGN_STUDIO_DESKTOP_MEDIA } from "@/modules/dashboard/sketch/designStudioAccess";
 import {
   IconAdd,
   IconArrowLeft,
@@ -34,6 +35,7 @@ import { UserNavConfig, UserSupportNavConfig } from "st/constants/Sidebar";
 import { GetApi } from "st/constants/api";
 import { AllTab, type TabKey } from "st/constants/tabular";
 import { useApiQuery } from "st/hooks/useApi";
+import { useMediaQuery } from "st/hooks/useMediaQuery";
 import type { SvgIcon } from "st/icons/icon.types";
 import { useUserStore } from "st/store/user";
 import { filterNavByAccess, getNavLink } from "st/utils/navigation";
@@ -226,6 +228,7 @@ const countOf = (section: PaletteSection) =>
 
 function useNavEntries() {
   const user = useUserStore((state) => state.user);
+  const isDesktop = useMediaQuery(DESIGN_STUDIO_DESKTOP_MEDIA);
 
   return useMemo(() => {
     const keys = new Set<TabKey>();
@@ -234,6 +237,7 @@ function useNavEntries() {
     const navItems = [...UserNavConfig, ...UserSupportNavConfig];
     filterNavByAccess(navItems, AllTab, user).forEach((item) => {
       [item.key, ...(item.children ?? [])].forEach((key) => {
+        if (key === "design" && !isDesktop) return;
         keys.add(key);
         const href = getNavLink(key);
         if (!href) return;
@@ -248,7 +252,7 @@ function useNavEntries() {
     });
 
     return { keys, pages };
-  }, [user]);
+  }, [user, isDesktop]);
 }
 
 const PaletteContent = ({ onClose }: { onClose: () => void }) => {

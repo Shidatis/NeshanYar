@@ -50,7 +50,9 @@ export function applyTextProperty(
   );
 
   if (!change) return "noop";
-  session.documentStore.getState().applyChange(change);
+  session.documentStore
+    .getState()
+    .applyChange(change, "ویژگی متن تغییر کرد");
   return "applied";
 }
 

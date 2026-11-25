@@ -53,9 +53,10 @@ export function pasteSketchClipboard(session: SketchSession, target: Point): boo
   const store = session.documentStore.getState();
   const before = store.getDocument();
 
-  store.applyChange({
-    add: copies.map((item) => ({ item })),
-  });
+  store.applyChange(
+    { add: copies.map((item) => ({ item })) },
+    "از کلیپ‌بورد جایگذاری شد",
+  );
 
   if (store.getDocument() === before) {
     return false;
@@ -99,7 +100,7 @@ export function duplicateSketchSelection(session: SketchSession): boolean {
 
   const store = session.documentStore.getState();
 
-  store.applyChange(change);
+  store.applyChange(change, "اشکال انتخاب‌شده تکثیر شدند");
 
   if (store.getDocument() === document) {
     return false;

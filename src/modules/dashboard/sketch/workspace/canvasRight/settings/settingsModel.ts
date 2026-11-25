@@ -46,7 +46,9 @@ export function commitItemName(
 
   if (!change) return false;
 
-  session.documentStore.getState().applyChange(change);
+  session.documentStore
+    .getState()
+    .applyChange(change, "نام لایه تغییر کرد");
   return true;
 }
 
