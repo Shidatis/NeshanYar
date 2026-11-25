@@ -27,6 +27,9 @@ const SketchHeader = ({
   documentName,
   onRename,
   saveStatus,
+  lastOperation,
+  opportunityTitle,
+  canExport,
 }: {
   canClearPage: boolean;
   onClearPage: () => void;
@@ -34,6 +37,9 @@ const SketchHeader = ({
   documentName: string;
   onRename: (name: string) => void;
   saveStatus: SketchSaveStatus;
+  lastOperation: string | null;
+  opportunityTitle?: string | null;
+  canExport: boolean;
 }) => {
   const router = useRouter();
   const [editingName, setEditingName] = useState<string | null>(null);
@@ -56,7 +62,11 @@ const SketchHeader = ({
         <h6 className="heading-5">استودیو طراحی تابلویار</h6>
       </div>
       <div className="gap-8x flex w-full flex-row items-center">
-        {editingName === null ? (
+        {opportunityTitle ? (
+          <p className="bg-surface-defaultWhite p-8x rounded-8r border-border-subtle body-base text-font-neutral border">
+            طرح تابلو - {opportunityTitle}
+          </p>
+        ) : editingName === null ? (
           <p
             className="bg-surface-defaultWhite p-8x rounded-8r border-border-subtle body-base text-font-neutral cursor-text border"
             title="برای تغییر نام کلیک کنید"
@@ -95,9 +105,9 @@ const SketchHeader = ({
           className={`body-base ${textColor}`}
           title={saveStatus.message ?? undefined}
         >
-          {saveStatus.state === "error" && saveStatus.message
-            ? `${SAVE_LABELS.error}: ${saveStatus.message}`
-            : SAVE_LABELS[saveStatus.state]}
+          {saveStatus.state === "error"
+            ? `${SAVE_LABELS.error}: ${saveStatus.message ?? ""}`
+            : (lastOperation ?? "آماده طراحی")}
         </p>
       </div>
       <div className="gap-8x flex flex-row items-center">
@@ -116,7 +126,7 @@ const SketchHeader = ({
             <IconDownload width={24} height={24} className="shrink-0" />
           }
           className="shrink-0"
-          isDisabled={!onExport}
+          isDisabled={!canExport}
           onPress={onExport}
         >
           خروجی نهایی
@@ -127,6 +137,7 @@ const SketchHeader = ({
           className="px-16x"
           iconLeft={<IconArrowLeft className="shrink-0" />}
           onClick={() => router.push("/dashboard")}
+          // isDisabled={}
         >
           داشبورد تابلویار
         </Button>

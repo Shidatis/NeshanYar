@@ -1,10 +1,6 @@
-
 import { createStore } from "zustand/vanilla";
 
-import type {
-  SketchDocument,
-  SketchDocumentChange,
-} from "../domain/documents";
+import type { SketchDocument, SketchDocumentChange } from "../domain/documents";
 
 import {
   createDocumentHistory,
@@ -30,10 +26,7 @@ export interface SketchDocumentStore {
 
   getDocument: () => SketchDocument;
 
-  applyChange: (
-    change: SketchDocumentChange
-  ) => void;
-
+  applyChange: (change: SketchDocumentChange, operation?: string) => void;
   undo: () => void;
 
   redo: () => void;
@@ -48,8 +41,10 @@ export interface SketchDocumentStore {
    * no History entry is created.
    */
   setDocumentProperties: (
-    properties: Partial<Pick<SketchDocument, "name" | "displayUnit">>
+    properties: Partial<Pick<SketchDocument, "name" | "displayUnit">>,
   ) => void;
+  lastOperation: string | null;
+  setLastOperation: (message: string) => void;
 }
 
 /**
@@ -57,87 +52,93 @@ export interface SketchDocumentStore {
  *
  * هر بار فراخوانی، نمونه جدید می‌سازد.
  */
-export function createSketchDocumentStore(
-  initialDocument: SketchDocument
-) {
-  return createStore<SketchDocumentStore>()(
-    (set, get) => ({
-      history: createDocumentHistory(initialDocument),
+export function createSketchDocumentStore(initialDocument: SketchDocument) {
+  return createStore<SketchDocumentStore>()((set, get) => ({
+    history: createDocumentHistory(initialDocument),
+    lastOperation: null,
 
-      getDocument: () => {
-        return get().history.present;
-      },
+    setLastOperation: (message) => {
+      set({ lastOperation: message });
+    },
+    getDocument: () => {
+      return get().history.present;
+    },
 
-      applyChange: (change) => {
-        set((state) => {
-          const history = commitDocumentChange(
-            state.history,
-            change
-          );
+    applyChange: (change, operation) => {
+      set((state) => {
+        const history = commitDocumentChange(state.history, change);
 
-          if (history === state.history) {
-            return state;
-          }
+        if (history === state.history) {
+          return state;
+        }
 
-          return { history };
+        return {
+          history,
+          lastOperation: operation ?? "طرح تغییر کرد",
+        };
+      });
+    },
+
+    undo: () => {
+      set((state) => {
+        const history = undoDocument(state.history);
+
+        if (history === state.history) {
+          return state;
+        }
+
+        return {
+          history,
+          lastOperation: "عملیات واگردانی شد",
+        };
+      });
+    },
+
+    redo: () => {
+      set((state) => {
+        const history = redoDocument(state.history);
+
+        if (history === state.history) {
+          return state;
+        }
+
+        return {
+          history,
+          lastOperation: "عملیات بازانجام شد",
+        };
+      });
+    },
+
+    canUndo: () => {
+      return canUndo(get().history);
+    },
+
+    canRedo: () => {
+      return canRedo(get().history);
+    },
+
+    setDocumentProperties: (properties) => {
+      set((state) => {
+        const entries = Object.entries(properties).filter(
+          ([key, value]) =>
+            value !== undefined &&
+            state.history.present[key as "name" | "displayUnit"] !== value,
+        );
+        if (!entries.length) return state;
+        const patch = Object.fromEntries(entries) as Partial<SketchDocument>;
+        const apply = (document: SketchDocument): SketchDocument => ({
+          ...document,
+          ...patch,
         });
-      },
-
-      undo: () => {
-        set((state) => {
-          const history = undoDocument(state.history);
-
-          if (history === state.history) {
-            return state;
-          }
-
-          return { history };
-        });
-      },
-
-      redo: () => {
-        set((state) => {
-          const history = redoDocument(state.history);
-
-          if (history === state.history) {
-            return state;
-          }
-
-          return { history };
-        });
-      },
-
-      canUndo: () => {
-        return canUndo(get().history);
-      },
-
-      canRedo: () => {
-        return canRedo(get().history);
-      },
-
-      setDocumentProperties: (properties) => {
-        set((state) => {
-          const entries = Object.entries(properties).filter(
-            ([key, value]) =>
-              value !== undefined &&
-              state.history.present[key as "name" | "displayUnit"] !== value
-          );
-          if (!entries.length) return state;
-          const patch = Object.fromEntries(entries) as Partial<SketchDocument>;
-          const apply = (document: SketchDocument): SketchDocument => ({
-            ...document,
-            ...patch,
-          });
-          return {
-            history: {
-              ...state.history,
-              past: state.history.past.map(apply),
-              present: apply(state.history.present),
-              future: state.history.future.map(apply),
-            },
-          };
-        });
-      },
-    })
-  );
+        return {
+          history: {
+            ...state.history,
+            past: state.history.past.map(apply),
+            present: apply(state.history.present),
+            future: state.history.future.map(apply),
+          },
+        };
+      });
+    },
+  }));
 }

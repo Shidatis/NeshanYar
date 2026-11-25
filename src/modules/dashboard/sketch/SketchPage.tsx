@@ -18,6 +18,7 @@ import {
   toDocumentUnit,
 } from "@/modules/dashboard/sketch/domain/documents";
 import { useSyncExternalStore } from "react";
+import { useSearchParams } from "next/navigation";
 import Button from "st/components/Button";
 import Modal from "st/components/Modal/Modal";
 import {
@@ -29,6 +30,7 @@ import {
   createSketchAutosave,
   type SketchSaveStatus,
 } from "@/modules/dashboard/sketch/application/persistence/sketchAutosave";
+import { useSalesOpportunityDetail } from "@/modules/dashboard/opportunity/useSalesOpportunities";
 
 const SKETCH_STORAGE_KEY = "neshanyar.sketch.document";
 
@@ -106,6 +108,14 @@ const SketchPage = () => {
 };
 
 const SketchEditor = ({ boot }: { boot: SketchBoot }) => {
+  const searchParams = useSearchParams();
+  const opportunityId =
+    searchParams.get("source") === "opportunity"
+      ? searchParams.get("id")
+      : null;
+  const { detail: opportunity } = useSalesOpportunityDetail(
+    opportunityId ?? undefined,
+  );
   const [session] = useState(() => createSketchSession(boot.document));
   const [saveStatus, setSaveStatus] = useState<SketchSaveStatus>(() => ({
     state: boot.notice ? "error" : boot.initiallySaved ? "saved" : "unsaved",
@@ -143,6 +153,11 @@ const SketchEditor = ({ boot }: { boot: SketchBoot }) => {
     session.documentStore.subscribe,
     () => session.documentStore.getState().getDocument().name,
     () => boot.document.name,
+  );
+  const lastOperation = useSyncExternalStore(
+    session.documentStore.subscribe,
+    () => session.documentStore.getState().lastOperation,
+    () => null,
   );
   const handleRename = useCallback(
     (name: string) =>
@@ -224,9 +239,10 @@ const SketchEditor = ({ boot }: { boot: SketchBoot }) => {
       const document = session.documentStore.getState().getDocument();
 
       const selectedIds = session.editorStore.getState().selectedIds.slice();
-      const { exportAndDownload } = await import("./commands/export/exportDocumentToSvg");
+      const { exportAndDownload } =
+        await import("./commands/export/exportDocumentToSvg");
       await exportAndDownload(document, selectedIds, "Tabloyar-design");
-
+      session.documentStore.getState().setLastOperation("خروجی SVG ایجاد شد");
     } catch (error) {
       console.error("SVG export failed:", error);
 
@@ -237,6 +253,15 @@ const SketchEditor = ({ boot }: { boot: SketchBoot }) => {
       exportInProgressRef.current = false;
     }
   };
+  const canExport = useSyncExternalStore(
+    session.documentStore.subscribe,
+    () =>
+      session.documentStore
+        .getState()
+        .getDocument()
+        .items.some((item) => item.visible && item.type !== "group"),
+    () => false,
+  );
 
   return (
     <TransformPreviewContext.Provider value={previewStore}>
@@ -252,6 +277,9 @@ const SketchEditor = ({ boot }: { boot: SketchBoot }) => {
             documentName={documentName}
             onRename={handleRename}
             saveStatus={saveStatus}
+            lastOperation={lastOperation}
+            opportunityTitle={opportunity?.title}
+            canExport={canExport}
           />
         </div>
         {/* نوار ابزار اصلی */}

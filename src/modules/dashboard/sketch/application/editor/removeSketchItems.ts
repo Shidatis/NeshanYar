@@ -24,7 +24,10 @@ export function removeSketchItems(
   if (scope === "page") session.textEdit.end();
   session.textPreview.set(null);
   clearPreview();
-  store.applyChange(change);
+  store.applyChange(
+    change,
+    scope === "page" ? "صفحه پاکسازی شد" : "اشکال انتخاب‌شده حذف شدند",
+  );
   session.editorStore.getState().clearSelection();
   return true;
 }

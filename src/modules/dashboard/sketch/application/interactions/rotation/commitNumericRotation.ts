@@ -40,7 +40,7 @@ export function commitNumericRotation(
   );
   if (!change) return false;
 
-  store.applyChange(change);
+  store.applyChange(change, "اشکال چرخانده شدند");
   const after = session.documentStore.getState().getDocument();
   if (after === document) return false;
   session.pivotState.recordRotation(after, selectedIds, center);

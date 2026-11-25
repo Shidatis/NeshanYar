@@ -260,7 +260,9 @@ export function createSketchSession(initialDocument: SketchDocument) {
           ? Math.min(page.width, page.height)
           : Math.max(page.width, page.height);
       if (width === page.width && height === page.height) return;
-      documentStore.getState().applyChange({ page: { width, height } });
+      documentStore
+        .getState()
+        .applyChange({ page: { width, height } }, "جهت صفحه تغییر کرد");
     },
     centerPage,
     fitToPage,

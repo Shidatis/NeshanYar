@@ -65,7 +65,9 @@ export function applyAppearance(
 
   if (!result) return "noop";
 
-  session.documentStore.getState().applyChange(result);
+  session.documentStore
+    .getState()
+    .applyChange(result, "ظاهر اشکال تغییر کرد");
   return "applied";
 }
 
@@ -286,9 +288,9 @@ export async function applyImportedSvgAppearance(
 
   if (!updates.length) return "noop";
 
-  session.documentStore.getState().applyChange({
-    update: updates,
-  });
+  session.documentStore
+    .getState()
+    .applyChange({ update: updates }, "ظاهر اشکال تغییر کرد");
 
   return "applied";
 }

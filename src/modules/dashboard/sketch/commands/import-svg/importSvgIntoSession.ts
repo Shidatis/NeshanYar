@@ -35,10 +35,15 @@ export async function importSvgTextIntoSession(
 
   const store = session.documentStore.getState();
   const before = store.getDocument();
-  store.applyChange({
-    remove: mode === "replace" ? before.items.map((item) => item.id) : [],
-    add: items.map((item) => ({ item })),
-  });
+  store.applyChange(
+    {
+      remove: mode === "replace" ? before.items.map((item) => item.id) : [],
+      add: items.map((item) => ({ item })),
+    },
+    mode === "replace"
+      ? "فایل SVG جایگزین طرح شد"
+      : "فایل SVG وارد شد",
+  );
   if (store.getDocument() === before) throw new Error("هیچ شیئی ساخته نشد.");
 
   const ids = items.map((item) => item.id);

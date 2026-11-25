@@ -146,7 +146,9 @@ export function setLayerVisibility(
 
   if (!change) return false;
 
-  session.documentStore.getState().applyChange(change);
+  session.documentStore
+    .getState()
+    .applyChange(change, visible ? "لایه نمایش داده شد" : "لایه مخفی شد");
 
   if (!visible) {
     const current = session.editorStore.getState();
@@ -253,7 +255,9 @@ export function reorderLayers(
 
   if (!change) return false;
 
-  session.documentStore.getState().applyChange(change);
+  session.documentStore
+    .getState()
+    .applyChange(change, "ترتیب لایه‌ها تغییر کرد");
   return true;
 }
 
