@@ -5,16 +5,17 @@ import type {
   SketchItem,
 } from "@/modules/dashboard/sketch/domain/documents";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
-import SketchAppearanceSettings from "../SketchAppearanceSettings";
-import SketchLayerSettings from "../SketchLayerSettings";
+import SketchAppearanceSettings from "@/modules/dashboard/sketch/workspace/canvasRight/settings/SketchAppearanceSettings";
+import SketchLayerSettings from "@/modules/dashboard/sketch/workspace/canvasRight/settings/SketchLayerSettings";
 import Button from "st/components/Button";
 import { IconSortHorizontal, IconSortVertical } from "icons";
-
+import { mirrorSelectedItems } from "@/modules/dashboard/sketch/workspace/canvasRight/settings/selectionActions";
 type Props = {
   session: SketchSession;
   selectedItem: SketchItem | undefined;
   selectionCount?: number;
   displayUnit: DisplayUnit;
+  onCommitText?: () => void;
 };
 
 const DesignTab = ({
@@ -22,6 +23,7 @@ const DesignTab = ({
   selectedItem,
   selectionCount = 0,
   displayUnit,
+  onCommitText,
 }: Props) => {
   if (selectedItem === undefined) {
     return (
@@ -41,15 +43,16 @@ const DesignTab = ({
         key={selectedItem.id}
         session={session}
         item={selectedItem}
+        onCommitText={onCommitText}
       />
-      {/* Mirror has no real handler yet: disabled. */}
       <div className="border-border-subtle gap-8x p-8x flex flex-row items-center border-y">
         <Button
           color="ghost"
           size="lg"
           iconLeft={<IconSortHorizontal width={24} height={24} />}
-          isDisabled
+          // isDisabled
           className="w-full"
+          onPress={() => mirrorSelectedItems(session, "horizontal")}
         >
           آینه افقی
         </Button>
@@ -57,8 +60,9 @@ const DesignTab = ({
           color="ghost"
           size="lg"
           iconLeft={<IconSortVertical width={24} height={24} />}
-          isDisabled
+          // isDisabled
           className="w-full"
+          onPress={() => mirrorSelectedItems(session, "vertical")}
         >
           آینه عمودی
         </Button>

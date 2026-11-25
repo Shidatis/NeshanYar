@@ -15,13 +15,13 @@ import {
   withTextPropertyPreview,
 } from "@/modules/dashboard/sketch/application/interactions/text/textEditSession";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
-import SketchLayers from "./layers/SketchLayers";
+import SketchLayers from "@/modules/dashboard/sketch/workspace/layers/SketchLayers";
 import SketchCanvas, {
   type SketchCanvasHandle,
-} from "./canvas/render/SketchCanvas";
-import { removeSketchItems } from "../application/editor/removeSketchItems";
+} from "@/modules/dashboard/sketch/workspace/canvas/render/SketchCanvas";
+import { removeSketchItems } from "@/modules/dashboard/sketch/application/editor/removeSketchItems";
 import SketchSettings from "@/modules/dashboard/sketch/workspace/canvasRight/settings/SketchSettings";
-import SketchColorPalette from "./canvasRight/SketchColorPaletter";
+import SketchColorPalette from "@/modules/dashboard/sketch/workspace/canvasRight/SketchColorPaletter";
 import { COLORS } from "@/constants/constants";
 import type {
   SketchDocument,
@@ -31,18 +31,18 @@ import type {
 import { selectAtDocumentPoint } from "@/modules/dashboard/sketch/workspace/canvas/canvasSelection";
 // TEMPORARY 39-B-2 bridge: finish-error cleanup (removable with the router).
 import { runFinishWithCleanup } from "@/modules/dashboard/sketch/workspace/canvas/controllers/gestureOwnershipBridge";
-import { getSelectionGeometryBounds } from "../domain/transform";
-import { resolveSketchVisualBounds } from "../domain/transform/sketchVisualBoundsResolver";
+import { getSelectionGeometryBounds } from "@/modules/dashboard/sketch/domain/transform";
+import { resolveSketchVisualBounds } from "@/modules/dashboard/sketch/domain/transform/sketchVisualBoundsResolver";
 import {
   isGeometryBoundsSupported,
   resolveSketchGeometryBounds,
-} from "../domain/transform/sketchBoundsResolver";
+} from "@/modules/dashboard/sketch/domain/transform/sketchBoundsResolver";
 import type { ResizeHandle } from "@/modules/dashboard/sketch/application/interactions/resize/resizeHandle";
 import {
   createCornerResizePointerController,
   type ResizePointerModifiers,
 } from "@/modules/dashboard/sketch/application/interactions/resize/cornerResizePointer";
-import { resolveHistoryShortcut } from "./history/historyShortcuts";
+import { resolveHistoryShortcut } from "@/modules/dashboard/sketch/workspace/history/historyShortcuts";
 import { createMarqueePointerController } from "@/modules/dashboard/sketch/application/interactions/marquee/marqueePointer";
 import { completeMarqueeSelection } from "@/modules/dashboard/sketch/application/interactions/marquee/completeMarqueeSelection";
 import { hitTestDocument } from "@/modules/dashboard/sketch/domain/hitTesting/hitTestDocument";
@@ -72,6 +72,7 @@ import {
   createTextFrameTool,
   resolveTextCreate,
   resolveTextEditCommit,
+  resolveInitialTextFontSize,
 } from "@/modules/dashboard/sketch/application/interactions/text/textEditing";
 import {
   getParagraphFrame,
@@ -93,8 +94,19 @@ import {
 } from "./layout/workspaceLayout";
 import {
   getRenderableSelectionIds,
-  getOutermostGroupId,
+  // getOutermostGroupId,
 } from "@/modules/dashboard/sketch/domain/groups/groupTree";
+import {
+  copySketchSelection,
+  pasteSketchClipboard,
+  duplicateSketchSelection,
+} from "@/modules/dashboard/sketch/application/clipboard/clipboardActions";
+import {
+  TransformPreviewContext,
+  type SketchTransformPreview,
+} from "./transformPreview";
+import { createPreviewFrameScheduler } from "./previewFrameScheduler";
+export type { SketchTransformPreview } from "./transformPreview";
 
 const PANEL_TITLE: Record<WorkspacePanel, string> = {
   settings: "تنظیمات",
@@ -136,14 +148,6 @@ function clickThresholdInDocumentUnits(documentUnitsPerCssPixel?: number) {
       : 1;
   return { units, threshold: CLICK_DRAG_THRESHOLD_CSS_PX * units };
 }
-
-export type { SketchTransformPreview } from "./transformPreview";
-
-import {
-  TransformPreviewContext,
-  type SketchTransformPreview,
-} from "./transformPreview";
-import { createPreviewFrameScheduler } from "./previewFrameScheduler";
 
 export interface SketchWorkspaceHandle {
   clearPage(): boolean;
@@ -400,7 +404,7 @@ const SketchWorkspace = ({
   const handleDocumentPointerDown = (
     point: Point,
     shiftKey: boolean,
-    deepSelect = false,
+    // deepSelect = false,
   ) => {
     selectAtDocumentPoint(
       // Fresh: a text commit in the same press may have just changed it.
@@ -409,7 +413,7 @@ const SketchWorkspace = ({
       session.editorStore.getState(),
       shiftKey,
       viewport.zoom,
-      deepSelect,
+      // deepSelect,
     );
     setTransformMode("resize");
   };
@@ -599,10 +603,10 @@ const SketchWorkspace = ({
 
     const editor = session.editorStore.getState();
 
-    const clickedId = editor.selectedIds.includes(hit.id)
-      ? hit.id
-      : getOutermostGroupId(committed.items, hit.id);
-
+    // const clickedId = editor.selectedIds.includes(hit.id)
+    //   ? hit.id
+    //   : getOutermostGroupId(committed.items, hit.id);
+    const clickedId = hit.id;
     const ids = resolveMoveSelectionIds(clickedId, editor.selectedIds);
 
     const started = moveController.start(
@@ -1004,7 +1008,11 @@ const SketchWorkspace = ({
         : createTextDraft(textTool, id, decision.point);
 
     if (!draft) return false;
+    draft = {
+      ...draft,
 
+      fontSize: resolveInitialTextFontSize(draft.fontSize, viewport.zoom),
+    };
     if (decision.kind === "artistic") {
       draft = anchorTextDraft(draft, decision.point, layoutText(draft));
       textAnchorRef.current = { ...decision.point };
@@ -1311,7 +1319,6 @@ const SketchWorkspace = ({
   const drawerPanels = (["settings", "palette", "layers"] as const).filter(
     (panel) => !isPanelInLayout(panel, layoutMode),
   );
-
   // ---------------------------------------------------------------------------
   // Render
   // ---------------------------------------------------------------------------
@@ -1330,6 +1337,7 @@ const SketchWorkspace = ({
         <SketchSettings
           session={session}
           previewDocument={previewStore ? null : previewDocument}
+          onCommitText={commitTextDraft}
         />
       )}{" "}
       {/* </aside> */}
@@ -1365,6 +1373,29 @@ const SketchWorkspace = ({
               setTransformMode("resize");
             })
           }
+          onCopySelection={() => copySketchSelection(session)}
+
+          onPasteSelection={(target) => {
+            const result = pasteSketchClipboard(session, target);
+
+            if (result) {
+              setPreviewDocument(null);
+              setTransformMode("resize");
+            }
+
+            return result;
+          }}
+
+          onDuplicateSelection={() => {
+            const result = duplicateSketchSelection(session);
+
+            if (result) {
+              setPreviewDocument(null);
+              setTransformMode("resize");
+            }
+
+            return result;
+          }}
           viewport={viewport}
           onZoomAt={session.viewportStore.zoomAt}
           onScaleAt={session.viewportStore.scaleAt}
@@ -1433,6 +1464,7 @@ const SketchWorkspace = ({
           <SketchSettings
             session={session}
             previewDocument={previewStore ? null : previewDocument}
+            onCommitText={commitTextDraft}
           />
         </div>
       </Sheet>

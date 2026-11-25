@@ -10,23 +10,23 @@ import {
   type SketchDocument,
   type SketchItem,
   type Stroke,
-} from "../../domain/documents";
-import { getSelectionGeometryBounds } from "../../domain/transform/bounds";
-import { transformPoint } from "../../domain/transform/matrix";
-import { resolveSketchGeometryBounds } from "../../domain/transform/sketchBoundsResolver";
-import { resolveSketchVisualBounds } from "../../domain/transform/sketchVisualBoundsResolver";
-import { parametricVertexProviders } from "../../domain/shapes";
-import { createPolygonItem } from "../../items/polygon/definition";
-import { starDefinition } from "../../items/star/definition";
-import { createSketchOperationRegistry } from "../../operations/createSketchOperationRegistry";
-import { getShapeProperties } from "../../operations/set-shape-property/definition";
-import { getGroupSelectionProperties } from "../../operations/set-shape-property/groupSelectionProperties";
-import { createSketchDocumentStore } from "../../store/Document.store";
+} from "@/modules/dashboard/sketch/domain/documents";
+import { getSelectionGeometryBounds } from "@/modules/dashboard/sketch/domain/transform/bounds";
+import { transformPoint } from "@/modules/dashboard/sketch/domain/transform/matrix";
+import { resolveSketchGeometryBounds } from "@/modules/dashboard/sketch/domain/transform/sketchBoundsResolver";
+import { resolveSketchVisualBounds } from "@/modules/dashboard/sketch/domain/transform/sketchVisualBoundsResolver";
+import { parametricVertexProviders } from "@/modules/dashboard/sketch/domain/shapes";
+import { createPolygonItem } from "@/modules/dashboard/sketch/items/polygon/definition";
+import { starDefinition } from "@/modules/dashboard/sketch/items/star/definition";
+import { createSketchOperationRegistry } from "@/modules/dashboard/sketch/operations/createSketchOperationRegistry";
+import { getShapeProperties } from "@/modules/dashboard/sketch/operations/set-shape-property/definition";
+import { getGroupSelectionProperties } from "@/modules/dashboard/sketch/operations/set-shape-property/groupSelectionProperties";
+import { createSketchDocumentStore } from "@/modules/dashboard/sketch/store/Document.store";
 import {
   beginCornerResizeDrag,
   getCornerResizeDragChange,
-} from "../../application/interactions/resize/cornerResizeDrag";
-import { computeSelectionPivot } from "../../application/interactions/rotation/rotationPivot";
+} from "@/modules/dashboard/sketch/application/interactions/resize/cornerResizeDrag";
+import { computeSelectionPivot } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationPivot";
 import { getSelectionVisualBounds } from "./selectionVisualBounds";
 import SketchCanvas from "./render/SketchCanvas";
 

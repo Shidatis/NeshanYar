@@ -63,7 +63,7 @@ const ColorInput: React.FC<IColorInputProps> = ({
             value={value ?? ""}
             readOnly
             placeholder={placeholder}
-            className="react-aria-Input w-full text-end ltr"
+            className="react-aria-Input ltr w-full text-end"
           />
         </div>
       </FieldFrame>

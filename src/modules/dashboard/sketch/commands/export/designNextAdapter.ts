@@ -1,0 +1,174 @@
+import {
+  isEditableVectorItem,
+  type SketchDocument,
+  type SketchItem,
+  type Stroke,
+} from "../../domain/documents";
+import {
+  getPolygonVertices,
+  getStarVertices,
+  verticesToClosedPath,
+} from "../../domain/shapes";
+import {
+  expandGroupSelection,
+  isItemEffectivelyVisible,
+} from "../../domain/groups/groupTree";
+import { getParagraphFrame, layoutText } from "../../domain/text/textMetrics";
+import { buildFillRuns } from "../../domain/text/charFills";
+import type { DesignNextBox } from "./designNextRuntime";
+
+const escape = (value: string) =>
+  value
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll("'", "&apos;");
+const pathMarkup = (d: string, fill: string | null, rule = "nonzero") =>
+  `<path d="${escape(d)}" fill="${escape(fill ?? "none")}" fill-rule="${rule}"/>`;
+
+function localMarkup(item: SketchItem): {
+  markup: string;
+  stroke: Stroke | null;
+} {
+  if (isEditableVectorItem(item)) {
+    let markup = item.vectorPaths.map((p) => pathMarkup(p.d, p.fill)).join("");
+    if (item.clipFrame) {
+      markup = `<defs><clipPath id="frame"><rect width="${item.clipFrame.width}" height="${item.clipFrame.height}"/></clipPath></defs><g clip-path="url(#frame)">${markup}</g>`;
+    }
+    return { markup, stroke: item.stroke };
+  }
+  switch (item.type) {
+    case "rectangle":
+      return {
+        markup: `<rect
+      width="${item.size.width}"
+      height="${item.size.height}"
+      fill="${escape(item.fill ?? "none")}"
+      stroke="${escape(item.stroke?.color ?? "none")}"
+      stroke-width="${item.stroke?.width ?? 0}"
+    />`,
+        stroke: item.stroke,
+      };
+    case "ellipse":
+      return {
+        markup: `<ellipse cx="${item.size.width / 2}" cy="${item.size.height / 2}" rx="${item.size.width / 2}" ry="${item.size.height / 2}" fill="${escape(item.fill ?? "none")}"/>`,
+        stroke: item.stroke,
+      };
+    case "polygon":
+      return {
+        markup: pathMarkup(
+          verticesToClosedPath(getPolygonVertices(item)),
+          item.fill,
+        ),
+        stroke: item.stroke,
+      };
+    case "star":
+      return {
+        markup: pathMarkup(
+          verticesToClosedPath(getStarVertices(item)),
+          item.fill,
+        ),
+        stroke: item.stroke,
+      };
+    case "path":
+      return {
+        markup: pathMarkup(item.geometry.d, item.fill, item.geometry.fillRule),
+        stroke: item.stroke,
+      };
+    case "text": {
+      const layout = layoutText(item);
+      const frame = getParagraphFrame(item);
+      let markup = layout.entries
+        .filter((line) => line.visible)
+        .map((line) => {
+          const text = frame
+            ? line.text.replace(/[ \t\u00a0]+$/, "")
+            : line.text;
+          const runs = buildFillRuns(
+            text,
+            line.start,
+            item.charFills,
+            item.fill,
+          );
+          const content = runs
+            .map(
+              (run) =>
+                `<tspan fill="${escape(run.fill ?? "none")}">${escape(run.text)}</tspan>`,
+            )
+            .join("");
+          return `<text x="${layout.anchorX}" y="${line.baseline}" direction="${line.direction}" text-anchor="${line.direction === "rtl" ? "start" : "end"}" font-family="${escape(item.fontFamily)}" font-size="${item.fontSize}" letter-spacing="${item.letterSpacing}" xml:space="preserve" style="white-space:pre" fill="${escape(item.fill ?? "none")}">${content}</text>`;
+        })
+        .join("");
+      if (frame) {
+        markup = `<defs><clipPath id="frame"><rect width="${frame.width}" height="${frame.height}"/></clipPath></defs><g clip-path="url(#frame)">${markup}</g>`;
+      }
+      return { markup, stroke: item.stroke };
+    }
+    case "svg": {
+      // Retain imported resources and paint; only normalize its local viewport.
+      const parsed = new DOMParser().parseFromString(
+        item.markup,
+        "image/svg+xml",
+      );
+      const svg = parsed.documentElement;
+      svg.setAttribute("x", String(item.viewBox.x));
+      svg.setAttribute("y", String(item.viewBox.y));
+      svg.setAttribute("width", String(item.viewBox.width));
+      svg.setAttribute("height", String(item.viewBox.height));
+      return {
+        markup: new XMLSerializer().serializeToString(svg),
+        stroke: null,
+      };
+    }
+    default:
+      return { markup: "", stroke: null };
+  }
+}
+
+/** Only adapt the document model. Geometry, paint and serialization belong to DesignNext. */
+export function toDesignNextBoxes(
+  document: SketchDocument,
+  selectedIds: readonly string[] = [],
+) {
+  const selected = new Set(expandGroupSelection(document.items, selectedIds));
+  const items = document.items.filter(
+    (item) =>
+      item.type !== "group" &&
+      isItemEffectivelyVisible(document.items, item.id) &&
+      (!selectedIds.length || selected.has(item.id)),
+  );
+  const boxes: DesignNextBox[] = items.map((item) => {
+    const { markup, stroke } = localMarkup(item);
+    const { a, b, c, d, e, f } = item.transform;
+    // E-44 groups are organizational; child transforms already contain world placement.
+    // Keep the item's affine matrix on the SVG element. The original exporter
+    // outlines in element user space and then bakes this matrix exactly once.
+    const svgMarkupOriginal = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" overflow="visible"><g transform="matrix(${a} ${b} ${c} ${d} ${e} ${f})">${markup}</g></svg>`;
+    return {
+      id: item.id,
+      kind: "svg",
+      x: 0,
+      y: 0,
+      width: 1,
+      height: 1,
+      rotation: 0,
+      viewBox: { x: 0, y: 0, width: 1, height: 1 },
+      preserveAspectRatio: "none",
+      svgMarkupOriginal,
+      // DesignNext's editor-owned outline policy is outside (upstream c3).
+      strokeOverride: "stroke" in item,
+      stroke: stroke?.color ?? "none",
+      strokeWidth: stroke?.width ?? 0,
+      strokePosition: stroke?.position ?? "outside",
+      strokeLineJoin: stroke?.join ?? "miter",
+      strokeLineCap: "butt",
+      strokeMiterLimit: stroke?.miterLimit ?? 4,
+    };
+  });
+  return {
+    boxes,
+    items,
+    selectedIds: selectedIds.length ? boxes.map((box) => box.id) : [],
+  };
+}

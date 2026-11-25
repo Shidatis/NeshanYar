@@ -26,12 +26,11 @@ import type {
 import type { CreateItemToolDefinition } from "@/modules/dashboard/sketch/registry/ToolRegistry.types";
 import { remapCharFills } from "@/modules/dashboard/sketch/domain/text/charFills";
 import {
-  TEXT_ARTISTIC_FONT_SIZE,
   TEXT_CREATE_DRAG_THRESHOLD_CSS_PX,
-  TEXT_PARAGRAPH_FONT_SIZE,
   TEXT_PARAGRAPH_MIN_SIZE,
 } from "@/modules/dashboard/sketch/domain/text/textMetrics";
 import type { TextEditSnapshot } from "./textEditSession";
+import { createDefaultTextAppearance } from "@/modules/dashboard/sketch/items/defaultTextAppearance";
 
 export type TextDraftItem = Extract<SketchItem, { type: "text" }>;
 
@@ -70,6 +69,19 @@ export function resolveTextEditorKey(
  * comes from the text item definition (Tool Registry); size = DesignNext
  * ARTISTIC_CLICK_FONT_SIZE.
  */
+const MIN_VISIBLE_TEXT_SIZE = 16;
+
+export function resolveInitialTextFontSize(
+  defaultFontSize: number,
+  zoom: number,
+): number {
+  if (!Number.isFinite(zoom) || zoom <= 0) {
+    return defaultFontSize;
+  }
+
+  return Math.max(defaultFontSize, Math.ceil(MIN_VISIBLE_TEXT_SIZE / zoom));
+}
+
 export function createTextDraft(
   tool: CreateItemToolDefinition,
   id: string,
@@ -92,10 +104,16 @@ export function createTextDraft(
     ...item,
     mode: "artistic",
     text: "",
-    fontSize: TEXT_ARTISTIC_FONT_SIZE,
+
+    ...createDefaultTextAppearance("artistic"),
+
     frame: null,
-    charFills: null,
-    transform: { ...item.transform, e: point.x, f: point.y },
+
+    transform: {
+      ...item.transform,
+      e: point.x,
+      f: point.y,
+    },
   };
 }
 
@@ -117,8 +135,11 @@ export function createParagraphDraft(
   if (!draft) return null;
   return {
     ...draft,
+
     mode: "paragraph",
-    fontSize: TEXT_PARAGRAPH_FONT_SIZE,
+
+    ...createDefaultTextAppearance("paragraph"),
+
     frame: {
       width: Math.max(TEXT_PARAGRAPH_MIN_SIZE, rect.width),
       height: Math.max(TEXT_PARAGRAPH_MIN_SIZE, rect.height),

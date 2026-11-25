@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { TextItem } from "../../../domain/documents";
-import { textDefinition } from "../../../items/text/definition";
+import type { TextItem } from "@/modules/dashboard/sketch/domain/documents";
+import { textDefinition } from "@/modules/dashboard/sketch/items/text/definition";
 import SketchTextGraphic from "./SketchTextGraphic";
 
 function makeText(position: "inside" | "outside"): TextItem {

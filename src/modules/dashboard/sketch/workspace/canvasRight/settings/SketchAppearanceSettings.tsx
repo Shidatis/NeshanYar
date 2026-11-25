@@ -15,7 +15,7 @@ import type {
 } from "@/modules/dashboard/sketch/domain/documents";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import { isAppearanceEditable } from "@/modules/dashboard/sketch/operations/set-item-appearance/definition";
-import { applyAppearance } from "../appearanceModel";
+import { applyAppearance } from "@/modules/dashboard/sketch/workspace/canvasRight/appearanceModel";
 import type { Stroke } from "@/modules/dashboard/sketch/domain/documents/appearance";
 import Button from "st/components/Button";
 import { IconLinkRoundAngle, IconPills2, IconPulse } from "icons";
@@ -98,9 +98,9 @@ type Props = {
  * for rectangle / ellipse / polygon / star only.
  */
 const SketchAppearanceSettings = ({ session, item, displayUnit }: Props) => {
-  const stroke = "stroke" in item ? item.stroke : null;
-  const hasStroke = stroke !== null && stroke.width > 0;
   const editable = isAppearanceEditable(item);
+  const stroke = editable ? item.stroke : null;
+  const hasStroke = stroke !== null && stroke.width > 0;
 
   return (
     <FormAccordion

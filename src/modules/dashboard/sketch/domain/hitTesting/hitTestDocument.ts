@@ -13,7 +13,7 @@ import {
   hitTestTextOutsideStroke,
 } from "@/modules/dashboard/sketch/domain/hitTesting/text";
 import { hitTestOutsideStroke } from "@/modules/dashboard/sketch/domain/hitTesting/stroke";
-
+import { hitTestSvg } from "@/modules/dashboard/sketch/domain/hitTesting/svg";
 /**
  * تشخیص برخورد با یک آیتم.
  *
@@ -51,10 +51,11 @@ export function hitTestItem(item: SketchItem, point: Point, zoom = 1): boolean {
         hitTestText(item, point) || hitTestTextOutsideStroke(item, point, zoom)
       );
 
+    case "svg":
+      return hitTestSvg(item, point);
     // Geometry for this type is not ready yet.
     case "path":
       return false;
-
     default:
       return false;
   }

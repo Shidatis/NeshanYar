@@ -25,8 +25,7 @@ const optionIndicatorStyle = tv({
       default: "border-border-subtle cursor-pointer",
       error: "border-error-300 cursor-pointer hover:border-error-500",
       disabled: "opacity-50 cursor-not-allowed",
-      withValue:
-        "bg-background-primaryDark border-border-brand cursor-pointer",
+      withValue: "bg-background-primaryDark border-border-brand cursor-pointer",
     },
     size: {
       md: "h-[24px] w-[24px]",

@@ -13,7 +13,7 @@ import type {
   PricingFormValues,
 } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
-import { useMaterialOptions } from "../material/useMaterialOptions";
+import { useMaterialOptions } from "@/modules/dashboard/pricing/form/modules/material/useMaterialOptions";
 
 type Props = {
   category: string;
@@ -28,12 +28,8 @@ const toItems = (values: (string | number)[]) =>
 
 /** فیلدهای PVC بکلایت — زیر نور جلو / بک‌لایت SMD */
 const PvcBackLightFields = ({ category, layerMode }: Props) => {
-  const {
-    control,
-    getValues,
-    setValue,
-    clearErrors,
-  } = useFormContext<PricingFormValues>();
+  const { control, getValues, setValue, clearErrors } =
+    useFormContext<PricingFormValues>();
 
   const backlightEnabled = useWatch({
     control,
@@ -46,8 +42,7 @@ const PvcBackLightFields = ({ category, layerMode }: Props) => {
   });
 
   const canUsePvc = !!category;
-  const isBacklightEnabled =
-    canUsePvc && backlightEnabled === true;
+  const isBacklightEnabled = canUsePvc && backlightEnabled === true;
 
   const backlightBrandsQuery = useMaterialOptions(
     {
@@ -55,7 +50,7 @@ const PvcBackLightFields = ({ category, layerMode }: Props) => {
       layer: "pvc",
       layerMode,
     },
-    isBacklightEnabled
+    isBacklightEnabled,
   );
 
   const backlightThicknessQuery = useMaterialOptions(
@@ -65,15 +60,14 @@ const PvcBackLightFields = ({ category, layerMode }: Props) => {
       layerMode,
       brandName: backlightBrandName ?? undefined,
     },
-    isBacklightEnabled && !!backlightBrandName
+    isBacklightEnabled && !!backlightBrandName,
   );
 
-  const backlightBrandNames =
-    backlightBrandsQuery.data?.data?.brandNames ?? [];
+  const backlightBrandNames = backlightBrandsQuery.data?.data?.brandNames ?? [];
 
   const backlightThicknesses =
     isBacklightEnabled && backlightBrandName
-      ? backlightThicknessQuery.data?.data?.materialThicknesses ?? []
+      ? (backlightThicknessQuery.data?.data?.materialThicknesses ?? [])
       : [];
 
   useEffect(() => {
@@ -108,9 +102,7 @@ const PvcBackLightFields = ({ category, layerMode }: Props) => {
     }
   }, [canUsePvc, getValues, setValue]);
 
-  const previousBacklightBrand = useRef<
-    string | null | undefined
-  >(undefined);
+  const previousBacklightBrand = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     const currentBrand = backlightBrandName ?? null;
@@ -139,7 +131,7 @@ const PvcBackLightFields = ({ category, layerMode }: Props) => {
   if (!canUsePvc) return null;
 
   return (
-    <div className="flex flex-col gap-16x">
+    <div className="gap-16x flex flex-col">
       <RField
         name="modules.pvc.backlight.enabled"
         label="PVC بکلایت دارد"
@@ -147,8 +139,8 @@ const PvcBackLightFields = ({ category, layerMode }: Props) => {
       />
 
       {isBacklightEnabled && (
-        <div className="flex flex-col gap-16x">
-          <div className="grid grid-cols-1 gap-16x md:grid-cols-2">
+        <div className="gap-16x flex flex-col">
+          <div className="gap-16x grid grid-cols-1 md:grid-cols-2">
             <RField
               name="modules.pvc.backlight.brandName"
               label="برند PVC"

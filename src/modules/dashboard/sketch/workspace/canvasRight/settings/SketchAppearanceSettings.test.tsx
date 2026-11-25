@@ -13,7 +13,7 @@ import SketchCanvas from "@/modules/dashboard/sketch/workspace/canvas/render/Ske
 import { STROKE_SIZES } from "@/constants/constants";
 import type { DisplayUnit } from "@/modules/dashboard/sketch/domain/documents/primitives";
 
-import { applyAppearance } from "../appearanceModel";
+import { applyAppearance } from "@/modules/dashboard/sketch/workspace/canvasRight/appearanceModel";
 import SketchSettings from "./SketchSettings";
 import {
   colorToOption,
@@ -52,7 +52,10 @@ function createSession(displayUnit: DisplayUnit = "mm") {
     displayUnit,
     customFonts: [],
     items: [
-      { ...rectangleDefinition.create({ id: "A", center: { x: 100, y: 100 } }), fill: "#D4000F" },
+      {
+        ...rectangleDefinition.create({ id: "A", center: { x: 100, y: 100 } }),
+        fill: "#D4000F",
+      },
       starDefinition.create({ id: "S", center: { x: 300, y: 100 } }),
       textItem,
     ],
@@ -64,7 +67,13 @@ type Session = ReturnType<typeof createSession>;
 const render = (session: Session) =>
   renderToStaticMarkup(<SketchSettings session={session} />);
 const item = (session: Session, id: string) =>
-  session.documentStore.getState().getDocument().items.find((i) => i.id === id)! as Extract<SketchItem, { type: "rectangle" }>;
+  session.documentStore
+    .getState()
+    .getDocument()
+    .items.find((i) => i.id === id)! as Extract<
+    SketchItem,
+    { type: "rectangle" }
+  >;
 const history = (session: Session) => session.documentStore.getState().history;
 
 /** Combobox field with this label: present? disabled? */
@@ -110,7 +119,9 @@ describe("Settings appearance: fill (A)", () => {
     expect(render(session)).toContain("رنگ داخلی");
     expect(
       renderToStaticMarkup(
-        <SketchCanvas document={session.documentStore.getState().getDocument()} />,
+        <SketchCanvas
+          document={session.documentStore.getState().getDocument()}
+        />,
       ),
     ).toContain('fill="#3d56a0"');
   });
@@ -118,7 +129,10 @@ describe("Settings appearance: fill (A)", () => {
   it("'no color' removes fill (null) and renders without crash", () => {
     const session = createSession();
     session.editorStore.getState().selectItems(["A"], "replace");
-    applyAppearance(session, ["A"], { target: "fill", value: optionToColor(null) });
+    applyAppearance(session, ["A"], {
+      target: "fill",
+      value: optionToColor(null),
+    });
     expect(item(session, "A").fill).toBeNull();
     expect(() => render(session)).not.toThrow();
     expect(field(render(session), "رنگ داخلی")).toEqual({ disabled: false });
@@ -126,13 +140,18 @@ describe("Settings appearance: fill (A)", () => {
 
   it("no-op adds no history; text is rejected", () => {
     const session = createSession();
-    expect(applyAppearance(session, ["A"], { target: "fill", value: "#d4000f" })).toBe("noop");
-    expect(applyAppearance(session, ["T"], { target: "fill", value: "#fff" })).toBe("unsupported");
-    expect(applyAppearance(session, [], { target: "fill", value: "#fff" })).toBe("empty");
+    expect(
+      applyAppearance(session, ["A"], { target: "fill", value: "#d4000f" }),
+    ).toBe("noop");
+    expect(
+      applyAppearance(session, ["T"], { target: "fill", value: "#fff" }),
+    ).toBe("unsupported");
+    expect(
+      applyAppearance(session, [], { target: "fill", value: "#fff" }),
+    ).toBe("empty");
     expect(history(session).past).toHaveLength(0);
   });
 });
-
 
 describe("Settings appearance: stroke (B)", () => {
   it("stroke color / width / join enabled for shapes; position and stroke-to-shape stay disabled", () => {
@@ -167,16 +186,27 @@ describe("Settings appearance: stroke (B)", () => {
       expect(html).toContain(">ضخامت حاشیه (px)</label>");
 
       const width = optionToStrokeWidth({ id: 2, label: "2" })!;
-      expect(applyAppearance(session, ["A"], { target: "stroke-width", value: width })).toBe("applied");
+      expect(
+        applyAppearance(session, ["A"], {
+          target: "stroke-width",
+          value: width,
+        }),
+      ).toBe("applied");
       const after = item(session, "A").stroke!;
       expect(after.width).toBe(2);
       expect(after.mode).toBe("normal");
-      expect({ ...after, width: 0, mode: "x" }).toEqual({ ...before, width: 0, mode: "x" });
+      expect({ ...after, width: 0, mode: "x" }).toEqual({
+        ...before,
+        width: 0,
+        mode: "x",
+      });
       // Round-trip: the stored px value shows the same preset again.
       expect(strokeWidthOption(after)).toEqual({ id: 2, label: "2" });
       expect(
         renderToStaticMarkup(
-          <SketchCanvas document={session.documentStore.getState().getDocument()} />,
+          <SketchCanvas
+            document={session.documentStore.getState().getDocument()}
+          />,
         ),
       ).toContain('stroke-width="2"');
       expect(history(session).past).toHaveLength(1);
@@ -188,25 +218,45 @@ describe("Settings appearance: stroke (B)", () => {
     for (const size of STROKE_SIZES) {
       const width = optionToStrokeWidth({ id: size, label: String(size) });
       expect(width).toBe(size);
-      expect(strokeWidthOption({ ...item(createSession(), "A").stroke!, mode: "normal", width: width! })?.id).toBe(size);
+      expect(
+        strokeWidthOption({
+          ...item(createSession(), "A").stroke!,
+          mode: "normal",
+          width: width!,
+        })?.id,
+      ).toBe(size);
     }
     expect(optionToStrokeWidth(null)).toBeNull();
-    expect(optionToStrokeWidth({ id: "hairline", label: "خط مویی" })).toBeNull();
+    expect(
+      optionToStrokeWidth({ id: "hairline", label: "خط مویی" }),
+    ).toBeNull();
     expect(optionToStrokeWidth({ id: 0, label: "0" })).toBeNull();
     // A non-preset px width is shown as its own px value.
-    expect(strokeWidthOption({ ...item(createSession(), "A").stroke!, mode: "normal", width: 2.5 })?.label).toBe("2.5");
+    expect(
+      strokeWidthOption({
+        ...item(createSession(), "A").stroke!,
+        mode: "normal",
+        width: 2.5,
+      })?.label,
+    ).toBe("2.5");
   });
 
   it("stroke color null removes stroke; then width is disabled and color recreates it", () => {
     const session = createSession();
     session.editorStore.getState().selectItems(["A"], "replace");
-    applyAppearance(session, ["A"], { target: "stroke-color", value: optionToColor(null) });
+    applyAppearance(session, ["A"], {
+      target: "stroke-color",
+      value: optionToColor(null),
+    });
     expect(item(session, "A").stroke).toBeNull();
     const html = render(session);
     expect(field(html, "ضخامت حاشیه (px)")).toEqual({ disabled: true });
     expect(field(html, "رنگ حاشیه")).toEqual({ disabled: false });
 
-    applyAppearance(session, ["A"], { target: "stroke-color", value: "#3d56a0" });
+    applyAppearance(session, ["A"], {
+      target: "stroke-color",
+      value: "#3d56a0",
+    });
     expect(item(session, "A").stroke?.color).toBe("#3d56a0");
     session.documentStore.getState().undo();
     expect(item(session, "A").stroke).toBeNull();

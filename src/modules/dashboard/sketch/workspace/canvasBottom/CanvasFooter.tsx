@@ -2,7 +2,10 @@ import { memo } from "react";
 import { IconMaximizeSquare } from "icons";
 import StepperInput from "st/components/Form/StepperInput";
 
-import { MIN_ZOOM, MAX_ZOOM } from "../../application/viewport/viewport";
+import {
+  MIN_ZOOM,
+  MAX_ZOOM,
+} from "@/modules/dashboard/sketch/application/viewport/viewport";
 
 /**
  * E-41-E-1-Fix display contract: the zoom percent is rounded ONLY for

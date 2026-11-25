@@ -1,3 +1,4 @@
+import { isEditableVectorItem } from "@/modules/dashboard/sketch/domain/documents";
 import { IDENTITY_MATRIX, type Rect, type SketchItem } from "../documents";
 import { parametricVertexProviders } from "../shapes";
 import { getParagraphFrame, measureTextLocalBounds } from "../text/textMetrics";
@@ -5,6 +6,7 @@ import type {
   ParametricVertexProviders,
   TextLocalBoundsProvider,
 } from "./shapeBoundsResolver";
+import { resolveSvgBounds } from "./svgBounds";
 import {
   expandVisualBounds,
   transformedStrokedEllipseBounds,
@@ -36,6 +38,34 @@ export function createSketchVisualBoundsResolver(
   textLocalBounds: TextLocalBoundsProvider = measureTextLocalBounds,
 ): VisualBoundsResolver {
   return (item, options) => {
+    if (item.type === "svg") {
+  const bounds = resolveSvgBounds(item);
+
+  if (!isEditableVectorItem(item)) {
+    return bounds;
+  }
+
+  if (item.clipFrame) {
+    return bounds;
+  }
+
+  const radius = visualStrokeRadius(
+    item.stroke,
+    options,
+  );
+
+  if (!radius) return bounds;
+
+  const reach =
+    item.stroke?.join === "miter"
+      ? radius * item.stroke.miterLimit
+      : radius;
+
+  return expandVisualBounds(
+    bounds,
+    reach,
+  );
+}
     if (!("stroke" in item)) {
       throw new Error(`Unsupported visual geometry: ${item.type}`);
     }

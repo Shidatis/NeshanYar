@@ -9,7 +9,7 @@ import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 
 import { validators } from "st/constants/validators";
 
-import type { PricingFormValues } from "../../PricingForm.types";
+import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
 import { getPaintDefaults } from "./Paint.default";
 import { canUsePaint } from "./Paint.payload";
@@ -50,7 +50,10 @@ const PaintModule = () => {
   const isPaintEnabled = isPaintAvailable && enabled === true;
 
   // دریافت گزینه‌های رنگ
-  const { data } = usePaintOptions(category, category !== "Cut" || isPaintEnabled);
+  const { data } = usePaintOptions(
+    category,
+    category !== "Cut" || isPaintEnabled,
+  );
 
   const options = data?.data;
   const colors = options?.colors ?? [];
