@@ -54,7 +54,7 @@ const getSuccessMessage = ({ nextStep, dueAt }: RecordActionResultBody) => {
   return dueAt ? SUCCESS_MESSAGES.nextFollowUp : SUCCESS_MESSAGES.saved;
 };
 
-/** مدال ثبت نتیجه پیگیری (چندمرحله‌ای) */
+/** مدال پیگیری اقدام (چندمرحله‌ای) */
 const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   const router = useRouter();
   const [task, setTask] = useState<FollowUpPayload | null>(null);

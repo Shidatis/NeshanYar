@@ -31,7 +31,7 @@ const CustomerOrders = () => {
     },
     {
       field: "nextAction",
-      title: "پیگیری بعدی",
+      title: "اقدام بعدی",
     },
     {
       field: "caseOfficer",
@@ -53,7 +53,7 @@ const CustomerOrders = () => {
             },
             {
               id: "change-next-action",
-              label: "تغییر پیگیری بعدی",
+              label: "تغییر اقدام بعدی",
             },
             {
               id: "end-order",

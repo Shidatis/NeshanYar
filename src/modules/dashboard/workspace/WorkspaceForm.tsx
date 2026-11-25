@@ -106,7 +106,7 @@ const UsersSection = ({
 
     {chips.length === 0 ? (
       <p className="bg-surface-default border-border-subtle rounded-8r p-12x body-base text-font-neutral border border-dashed text-center">
-        هنوز هیچ کاربری اضافه نشده است. دکمه افزودن کاربر را بزنید.
+        هنوز هیچ کاربری اضافه نشده است. از دکمه افزودن کاربر اقدام کنید.
       </p>
     ) : (
       <UserTags chips={chips} />

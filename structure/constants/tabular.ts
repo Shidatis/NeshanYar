@@ -28,6 +28,15 @@ export const AllTab = {
     label: "داشبورد",
     link: "/accounting",
   },
+  accountingUsers: {
+    label: "کاربران سیستم",
+    link: "/accounting/users",
+  },
+  accountingParties: {
+    label: "اشخاص و طرف‌حساب‌ها",
+    link: "/accounting/parties",
+  },
+
   settings: {
     label: "تنظیمات",
     link: "/dashboard/settings",
@@ -56,7 +65,7 @@ export const AllTab = {
     link: (id: string | number) => `/dashboard/opportunity/${id}`,
   },
   opportunityActionDetail: {
-    label: "جزئیات پیگیری",
+    label: "جزئیات اقدام",
     link: (id: string | number, actionId: string | number) =>
       `/dashboard/opportunity/${id}/actions/${actionId}`,
   },

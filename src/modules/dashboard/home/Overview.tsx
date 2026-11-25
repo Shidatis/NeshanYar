@@ -34,7 +34,7 @@ const KPI_ITEMS: IKpiItem[] = [
     tone: "success",
   },
   {
-    title: "پیگیری‌های عقب‌افتاده",
+    title: "اقدام‌های عقب‌افتاده",
     value: 3,
     description: "نیازمند بررسی",
     tone: "error",
