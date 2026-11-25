@@ -247,6 +247,7 @@ export default function AccountingPartyLedgerModal({
   const fullName = party?.fullName?.trim() || "—";
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
 

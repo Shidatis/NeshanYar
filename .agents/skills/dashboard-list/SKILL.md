@@ -15,6 +15,7 @@ description: Build dashboard list pages using ListContainer.
 | Empty state (no rows, no filters) | `TicketsList.tsx`, `SmsCampaigns.tsx` |
 
 <!-- محدودهٔ درخواست و الگوهای موجود -->
+- If anything is ambiguous, ask first — do not invent UI or details that are not in the request or an existing example.
 - Before editing, read the golden-map files above that match the request. Follow their route and component boundaries.
 - Use API-backed `ListContainer` and `TableResponsive`. Send search, filters, sort, and pagination through the API. If the API lacks a requested capability, report it. Do not use `TableResponsiveOffline` or local filtering, sorting, or pagination.
 - Keep the page limited to the requested columns, filters, and KPIs. Always include row actions by default (see below); the user will remove them if that list should have none. Use the shared table defaults for loading, errors, and empty results. Add explanatory text, selection prompts, or custom states only when requested or required by the existing flow.
@@ -34,7 +35,7 @@ For proforma-style custom sort (newest / amount), follow `PerformaInvoicesFilter
 Follow `app/dashboard/customers/page.tsx`. Set route metadata and wrap the feature component in `ListContainer` from `st/components/ListContainer` using the resource URL and query key from `GetApi`. Connect filters via `useListContainer`. Set `urlFilterKeys` and `urlFilterPrefix` when filters should persist in the URL. `ListContainer` owns fetching and pagination and resets to page one on filter changes.
 
 <!-- نوار فیلتر (سرچ / کمبو / سورت) -->
-For search + dropdown filters + sort, use `ListFiltersToolbar` and `createListFilter` from `src/components/ListFiltersToolbar.tsx`. Do not hand-roll `SearchBar` / `FilterDropDown` / `SortToggle` layout, widths, or breakpoints. The toolbar owns responsive layout: search and dropdowns stay in one wrapping group; sort sits opposite from `md` up; stacked full-width below `md`.
+For search + dropdown filters + sort, use `ListFiltersToolbar` and `createListFilter` from `src/components/ListFiltersToolbar.tsx`. Do not hand-roll `SearchBar` / `FilterDropDown` / `SortToggle` layout, widths, or breakpoints. The toolbar measures its own width: search and every dropdown share one wrapping group and the same 14rem minimum, so any count wraps as a whole control. Each dropdown caps at 20rem; search takes the remaining space. Sort sits on the opposite side, aligned to the first row, once the toolbar is at least 40rem; otherwise every control is full-width stacked.
 
 Pass `searchPlaceholder`, `filters` (via `createListFilter`), and `sortFilterKey` when the API uses `sort` instead of `sortDir`. For non-default sort options (e.g. newest / amount), pass `sortItems`, `sortLabels`, plus controlled `sort` and `onSortChange`. Title strings for `createListFilter` should include the clear/all label, e.g. `نقش کاربر: همه نقش‌ها`.
 

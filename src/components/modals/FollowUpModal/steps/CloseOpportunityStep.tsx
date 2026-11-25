@@ -31,7 +31,7 @@ const CloseOpportunityStep = ({ onSubmit, onBack, isSubmitting }: Props) => {
       />
       <RField
         name="reason"
-        label="دلیل بستن فرصت"
+        label="دلیل بستن فرصت فروش"
         Component={TextAreaInput}
         rows={5}
         placeholder="لطفا دلیل دقیق بستن این فرصت را وارد کنید."

@@ -14,9 +14,9 @@ import {
 
 const STEP_DIGITS = ["۱", "۲"];
 
-/** Two-step header: «نتیجه پیگیری» → next step */
+/** Two-step header: «ثبت پیگیری» → next step */
 export const FollowUpSteps = ({ current, nextLabel }: FollowUpStepsState) => {
-  const labels = ["نتیجه پیگیری", nextLabel];
+  const labels = ["ثبت پیگیری", nextLabel];
 
   return (
     <div className="flex items-start">

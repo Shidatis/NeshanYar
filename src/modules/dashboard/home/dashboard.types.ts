@@ -1,3 +1,5 @@
+import type { SalesOpActionType } from "@/modules/dashboard/opportunity/opportunity.types";
+
 export type DashboardTaskBadge = "high_priority" | "overdue";
 
 export type DashboardTaskRelatedType = "sales_opportunity";
@@ -16,6 +18,8 @@ export type DashboardTodayTask = {
   customerName?: string;
   ownerUserId?: string | null;
   ownerName?: string | null;
+  type?: SalesOpActionType;
+  typeLabel?: string | null;
 };
 
 export type DashboardData = {
