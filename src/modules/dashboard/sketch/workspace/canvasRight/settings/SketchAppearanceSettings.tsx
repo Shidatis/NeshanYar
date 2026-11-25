@@ -20,13 +20,11 @@ import {
 } from "@/modules/dashboard/sketch/workspace/canvasRight/multiAppearanceModel";
 import { applyAppearance } from "@/modules/dashboard/sketch/workspace/canvasRight/appearanceModel";
 import type { Stroke } from "@/modules/dashboard/sketch/domain/documents/appearance";
-import Button from "st/components/Button";
-import { IconPulse } from "icons";
 import FormAccordion from "st/components/Accordion/FormAccordion";
 import StrokeWidthCombobox from "st/components/Form/Combobox/StrokeWidthCombobox";
 import SketchWeldButton from "./SketchWeldButton";
 import SketchBreakApartButton from "./SketchBreakApartButton";
-
+import SketchConvertOutlineButton from "./SketchConvertOutlineButton";
 const colorOptions: ComboOption[] = COLORS.map((hex) => ({
   id: hex,
   label: hex,
@@ -247,15 +245,7 @@ const SketchAppearanceSettings = ({
               />
             )}
           </div>
-          <Button
-            variant="outlined"
-            size="lg"
-            iconLeft={<IconPulse />}
-            isDisabled
-            className="col-span-2"
-          >
-            تبدیل حاشیه به شکل
-          </Button>
+          <SketchConvertOutlineButton session={session} />
         </div>
 
         <div className="gap-8x flex flex-col">

@@ -1,9 +1,6 @@
 import type { ItemId, Matrix2D, Size } from "./primitives";
-
-import type { Appearance, Fill } from "./appearance";
-
 import type { PathGeometry, ViewBox } from "./geometry";
-
+import type { Appearance, Fill, StrokeJoin } from "./appearance";
 /**
  * Sketch Document — Items
  *
@@ -42,6 +39,11 @@ export interface ItemBase {
    * به فضای محلی والد.
    */
   transform: Matrix2D;
+
+  displayHairline?: {
+    join: StrokeJoin;
+    miterLimit: number;
+  };
 }
 
 /**

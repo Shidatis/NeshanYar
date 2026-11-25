@@ -7,7 +7,10 @@ import {
 } from "../../domain/documents";
 
 import { toDesignNextBoxes } from "../export/designNextAdapter";
-import { loadDesignNextExport } from "../export/designNextRuntime";
+import {
+  DesignNextBox,
+  loadDesignNextExport,
+} from "../export/designNextRuntime";
 
 type WeldBox = {
   id: string;
@@ -37,8 +40,7 @@ type WeldBox = {
   stroke: string;
   strokeWidth: number;
   strokeOverride: boolean;
-  strokePosition?: "inside" | "outside";
-
+  strokePosition: DesignNextBox["strokePosition"];
   preserveAspectRatio?: string;
 };
 

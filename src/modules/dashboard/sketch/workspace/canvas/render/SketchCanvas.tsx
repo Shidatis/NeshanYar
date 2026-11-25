@@ -266,7 +266,89 @@ function getShapeStrokeProps(item: Pick<ShapeItem, "stroke" | "transform">) {
   };
 }
 
-function renderItem(item: SketchItem, zoom: number) {
+function renderConvertHairline(item: SketchItem) {
+  const hairline = item.displayHairline;
+
+  if (!hairline) return null;
+
+  if ("stroke" in item && item.stroke) return null;
+
+  if (item.type === "svg" && item.importedAppearance?.stroke) {
+    return null;
+  }
+
+  const { a, b, c, d, e, f } = item.transform;
+
+  const transform = `matrix(${a} ${b} ${c} ${d} ${e} ${f})`;
+
+  const props = {
+    fill: "none",
+    stroke: "#000000",
+    strokeWidth: 1,
+    strokeLinejoin: hairline.join,
+    strokeMiterlimit: hairline.miterLimit,
+    vectorEffect: "non-scaling-stroke" as const,
+    pointerEvents: "none" as const,
+  };
+
+  switch (item.type) {
+    case "rectangle":
+      return (
+        <rect
+          {...props}
+          transform={transform}
+          width={item.size.width}
+          height={item.size.height}
+        />
+      );
+
+    case "ellipse":
+      return (
+        <ellipse
+          {...props}
+          transform={transform}
+          cx={item.size.width / 2}
+          cy={item.size.height / 2}
+          rx={item.size.width / 2}
+          ry={item.size.height / 2}
+        />
+      );
+
+    case "polygon":
+    case "star":
+      return (
+        <path
+          {...props}
+          transform={transform}
+          d={verticesToClosedPath(
+            item.type === "polygon"
+              ? getPolygonVertices(item)
+              : getStarVertices(item),
+          )}
+        />
+      );
+
+    case "path":
+      return <path {...props} transform={transform} d={item.geometry.d} />;
+
+    case "svg":
+      return (
+        <g transform={transform}>
+          {(isEditableVectorItem(item)
+            ? item.vectorPaths.map((p) => p.d)
+            : (item.geometryPaths ?? [])
+          ).map((d, index) => (
+            <path key={index} {...props} d={d} />
+          ))}
+        </g>
+      );
+
+    default:
+      return null;
+  }
+}
+
+function renderItemGeometry(item: SketchItem, zoom: number) {
   if (!item.visible) {
     return null;
   }
@@ -349,6 +431,16 @@ function renderItem(item: SketchItem, zoom: number) {
     default:
       return null;
   }
+}
+function renderItem(item: SketchItem, zoom: number) {
+  if (!item.visible) return null;
+
+  return (
+    <g key={item.id}>
+      {renderItemGeometry(item, zoom)}
+      {renderConvertHairline(item)}
+    </g>
+  );
 }
 
 const SketchCanvas = ({
