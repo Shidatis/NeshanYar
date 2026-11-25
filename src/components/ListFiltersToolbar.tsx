@@ -23,10 +23,10 @@ export const createListFilter = (
 ): ListFilterConfig => ({
   key,
   title,
-  items: [{ id: ALL_FILTER_OPTION_ID, label: title }, ...options],
+  items: [ ...options],
 });
 
-const SORT_LABELS: Partial<Record<SortOption, string>> = {
+const DEFAULT_SORT_LABELS: Partial<Record<SortOption, string>> = {
   newest: "جدیدترین",
   oldest: "قدیمی‌ترین",
 };
@@ -35,42 +35,57 @@ type Props = {
   searchPlaceholder: string;
   filters: ListFilterConfig[];
   sortFilterKey?: "sort" | "sortDir";
+  sortItems?: SortOption[];
+  sortLabels?: Partial<Record<SortOption, string>>;
+  /** Controlled sort when API values are not the default newest/oldest mapping */
+  sort?: SortOption;
+  onSortChange?: (sort: SortOption) => void;
 };
 
 /**
- * Search + dropdown filters + newest/oldest sort bound to `ListContainer` filters
- * (`search`, each filter `key`, `sortDir`). Every control is its own row below md,
- * filters and sort share a 2-col grid from md, and one wrapping row from lg.
+ * Search + dropdown filters + sort bound to `ListContainer`.
+ *
+ * Layout rule (same for 0…n filters):
+ * - Search and filters stay in one group and wrap beside each other
+ * - Sort stays on the opposite side from `md` up
+ * - Below `md`, every control is full-width stacked
  */
 const ListFiltersToolbar = ({
   searchPlaceholder,
   filters: filterConfigs,
   sortFilterKey = "sortDir",
+  sortItems = ["newest", "oldest"],
+  sortLabels = DEFAULT_SORT_LABELS,
+  sort: sortProp,
+  onSortChange,
 }: Props) => {
   const { filters, setFilters } = useListContainer();
   const sort: SortOption =
-    sortFilterKey === "sort"
+    sortProp ??
+    (sortFilterKey === "sort"
       ? filters.sort === "oldest"
         ? "oldest"
         : "newest"
       : filters.sortDir === "asc"
         ? "oldest"
-        : "newest";
+        : "newest");
 
   return (
-    <div className="gap-8x md:gap-16x flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
-      <SearchBar
-        search={typeof filters.search === "string" ? filters.search : undefined}
-        onSearchChange={(search) => setFilters({ search }, "add")}
-        placeholder={searchPlaceholder}
-        className="lg:max-w-[300px]"
-        clear
-      />
-      <div className="gap-8x md:gap-16x grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+    <div className="gap-8x md:gap-16x flex flex-col md:flex-row md:items-center md:justify-between">
+      <div className="gap-8x md:gap-16x flex min-w-0 flex-col sm:flex-row sm:flex-wrap sm:items-center">
+        <SearchBar
+          search={
+            typeof filters.search === "string" ? filters.search : undefined
+          }
+          onSearchChange={(search) => setFilters({ search }, "add")}
+          placeholder={searchPlaceholder}
+          className="w-full min-w-0 sm:max-w-[300px] sm:shrink-0 md:max-w-[400px] lg:max-w-[500px] xl:max-w-[600px]"
+          clear
+        />
         {filterConfigs.map(({ key, title, items }) => {
           const value = filters[key];
           return (
-            <div key={key} className="min-w-0 lg:w-[220px]">
+            <div key={key} className="w-full min-w-0 sm:w-[220px]">
               <FilterDropDown
                 title={title}
                 items={items}
@@ -91,26 +106,30 @@ const ListFiltersToolbar = ({
             </div>
           );
         })}
-        <SortToggle
-          sort={sort}
-          onChange={(next) =>
-            setFilters(
-              {
-                [sortFilterKey]:
-                  sortFilterKey === "sort"
-                    ? next
-                    : next === "oldest"
-                      ? "asc"
-                      : "desc",
-              },
-              "add",
-            )
-          }
-          SortItems={["newest", "oldest"]}
-          SortLabels={SORT_LABELS}
-          className="w-full min-w-0 justify-center max-lg:h-11 lg:w-auto"
-        />
       </div>
+      <SortToggle
+        sort={sort}
+        onChange={(next) => {
+          if (onSortChange) {
+            onSortChange(next);
+            return;
+          }
+          setFilters(
+            {
+              [sortFilterKey]:
+                sortFilterKey === "sort"
+                  ? next
+                  : next === "oldest"
+                    ? "asc"
+                    : "desc",
+            },
+            "add",
+          );
+        }}
+        SortItems={sortItems}
+        SortLabels={sortLabels}
+        className="w-full min-w-0 justify-center max-md:h-11 md:w-auto md:shrink-0"
+      />
     </div>
   );
 };

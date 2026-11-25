@@ -28,6 +28,10 @@ export const AllTab = {
     label: "داشبورد",
     link: "/accounting",
   },
+  accountingUsers: {
+    label: "کاربران سیستم",
+    link: "/accounting/users",
+  },
   settings: {
     label: "تنظیمات",
     link: "/dashboard/settings",

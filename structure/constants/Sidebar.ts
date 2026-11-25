@@ -76,6 +76,10 @@ export const AccountingNavConfig: NavItemConfig[] = [
     icon: IconHome,
   },
   {
+    key: "accountingUsers",
+    icon: IconUsersGroupRounded,
+  },
+  {
     key: "switchToUser",
     icon: IconHome,
   },
