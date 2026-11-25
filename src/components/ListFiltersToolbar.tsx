@@ -45,10 +45,13 @@ type Props = {
 /**
  * Search + dropdown filters + sort bound to `ListContainer`.
  *
- * Layout rule (same for 0…n filters):
- * - Search and filters stay in one group and wrap beside each other
- * - Sort stays on the opposite side from `md` up
- * - Below `md`, every control is full-width stacked
+ * The toolbar measures its own width, so a variable filter count does not
+ * depend on the viewport (the sidebar already consumed part of it):
+ * - Below 40rem, every control is a full-width row
+ * - From 40rem, search and dropdowns share one wrapping row. Each is at least
+ *   14rem so an extra filter wraps instead of crushing search. A dropdown
+ *   stops at 20rem; search takes the remaining space
+ * - Sort stays on the opposite side, aligned to the first row
  */
 const ListFiltersToolbar = ({
   searchPlaceholder,
@@ -71,65 +74,73 @@ const ListFiltersToolbar = ({
         : "newest");
 
   return (
-    <div className="gap-8x md:gap-16x flex flex-col md:flex-row md:items-center md:justify-between">
-      <div className="gap-8x md:gap-16x flex min-w-0 flex-col sm:flex-row sm:flex-wrap sm:items-center">
-        <SearchBar
-          search={
-            typeof filters.search === "string" ? filters.search : undefined
-          }
-          onSearchChange={(search) => setFilters({ search }, "add")}
-          placeholder={searchPlaceholder}
-          className="w-full min-w-0 sm:max-w-[300px] sm:shrink-0 md:max-w-[400px] lg:max-w-[500px] xl:max-w-[600px]"
-          clear
+    <div className="@container w-full min-w-0">
+      <div className="gap-8x @min-[40rem]:gap-16x flex w-full min-w-0 flex-col @min-[40rem]:flex-row @min-[40rem]:items-start @min-[40rem]:justify-between">
+        <div className="gap-8x @min-[40rem]:gap-16x flex min-w-0 flex-1 flex-col @min-[40rem]:flex-row @min-[40rem]:flex-wrap">
+          <div className="w-full min-w-0 @min-[40rem]:min-w-[14rem] @min-[40rem]:flex-[1_1_18rem] @min-[40rem]:max-w-[24rem]">
+            <SearchBar
+              search={
+                typeof filters.search === "string" ? filters.search : undefined
+              }
+              onSearchChange={(search) => setFilters({ search }, "add")}
+              placeholder={searchPlaceholder}
+              className="w-full min-w-0 flex-none"
+              clear
+            />
+          </div>
+          {filterConfigs.map(({ key, title, items }) => {
+            const value = filters[key];
+            return (
+              <div
+                key={key}
+                className="w-full min-w-0 @min-[40rem]:min-w-[10rem] @min-[40rem]:max-w-[13rem] @min-[40rem]:flex-[1_0_10rem]"
+              >
+                <FilterDropDown
+                  title={title}
+                  items={items}
+                  value={typeof value === "string" ? value : null}
+                  onChange={(option) =>
+                    setFilters(
+                      {
+                        [key]:
+                          option?.id == null ||
+                          option.id === ALL_FILTER_OPTION_ID
+                            ? undefined
+                            : String(option.id),
+                      },
+                      "add",
+                    )
+                  }
+                  className="w-full min-w-0 @min-[40rem]:max-w-[20rem] [&>span]:block [&>span]:min-w-0 [&>span]:truncate"
+                />
+              </div>
+            );
+          })}
+        </div>
+        <SortToggle
+          sort={sort}
+          onChange={(next) => {
+            if (onSortChange) {
+              onSortChange(next);
+              return;
+            }
+            setFilters(
+              {
+                [sortFilterKey]:
+                  sortFilterKey === "sort"
+                    ? next
+                    : next === "oldest"
+                      ? "asc"
+                      : "desc",
+              },
+              "add",
+            );
+          }}
+          SortItems={sortItems}
+          SortLabels={sortLabels}
+          className="h-11 w-full shrink-0 justify-center @min-[40rem]:h-auto @min-[40rem]:w-auto"
         />
-        {filterConfigs.map(({ key, title, items }) => {
-          const value = filters[key];
-          return (
-            <div key={key} className="w-full min-w-0 sm:w-[220px]">
-              <FilterDropDown
-                title={title}
-                items={items}
-                value={typeof value === "string" ? value : null}
-                onChange={(option) =>
-                  setFilters(
-                    {
-                      [key]:
-                        option?.id == null || option.id === ALL_FILTER_OPTION_ID
-                          ? undefined
-                          : String(option.id),
-                    },
-                    "add",
-                  )
-                }
-                className="min-w-0 [&>span]:block [&>span]:min-w-0 [&>span]:truncate"
-              />
-            </div>
-          );
-        })}
       </div>
-      <SortToggle
-        sort={sort}
-        onChange={(next) => {
-          if (onSortChange) {
-            onSortChange(next);
-            return;
-          }
-          setFilters(
-            {
-              [sortFilterKey]:
-                sortFilterKey === "sort"
-                  ? next
-                  : next === "oldest"
-                    ? "asc"
-                    : "desc",
-            },
-            "add",
-          );
-        }}
-        SortItems={sortItems}
-        SortLabels={sortLabels}
-        className="w-full min-w-0 justify-center max-md:h-11 md:w-auto md:shrink-0"
-      />
     </div>
   );
 };

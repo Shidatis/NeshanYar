@@ -36,6 +36,10 @@ export const AllTab = {
     label: "اشخاص و طرف‌حساب‌ها",
     link: "/accounting/parties",
   },
+  accountingProducts: {
+    label: "کالاها و خدمات",
+    link: "/accounting/products",
+  },
 
   settings: {
     label: "تنظیمات",

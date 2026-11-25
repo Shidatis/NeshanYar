@@ -21,6 +21,10 @@ export const SendApi = {
   createAccountingParty: "/accounting/parties",
   editAccountingParty: (id: string) => `/accounting/parties/${id}`,
 
+  /** Placeholder until accounting products API is ready. */
+  createAccountingProduct: "/accounting/products",
+  editAccountingProduct: (id: string) => `/accounting/products/${id}`,
+  deleteAccountingProduct: (id: string) => `/accounting/products/${id}`,
 
   // Notifications
   notificationsReadAll: "/notifications/read",
@@ -161,6 +165,15 @@ export const GetApi = {
   accountingPartiesSummary: {
     url: "/accounting/parties/summary",
     key: ["/accounting/parties/summary"],
+  },
+  /** Placeholder until accounting products API is ready. */
+  accountingProducts: {
+    url: "/accounting/products",
+    key: ["/accounting/products"],
+  },
+  accountingProductsSummary: {
+    url: "/accounting/products/summary",
+    key: ["/accounting/products/summary"],
   },
 
   customer: {

@@ -1,4 +1,5 @@
 import {
+  IconBox,
   IconCallChatRounded,
   IconDocuments,
   IconHome,
@@ -82,6 +83,10 @@ export const AccountingNavConfig: NavItemConfig[] = [
   {
     key: "accountingParties",
     icon: IconUsersGroupTwoRounded,
+  },
+  {
+    key: "accountingProducts",
+    icon: IconBox,
   },
   {
     key: "switchToUser",
