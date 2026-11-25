@@ -14,6 +14,7 @@ import {
   buildGroupShapePropertyChange,
   getGroupSelectionProperties,
 } from "./groupSelectionProperties";
+import { resolveSvgLocalBounds } from "@/modules/dashboard/sketch/domain/transform/svgBounds";
 
 export type ShapeProperty = "width" | "height" | "rotation";
 
@@ -64,19 +65,31 @@ function parsePayload(value: unknown): Payload | null {
 }
 
 export function getShapeProperties(item: SketchItem) {
-  if (!isEditableShape(item)) return null;
+  if (!isEditableShape(item) && item.type !== "svg") {
+    return null;
+  }
+
+  const bounds =
+    item.type === "svg"
+      ? resolveSvgLocalBounds(item)
+      : { x: 0, y: 0, ...item.size };
 
   const { a, b, c, d } = item.transform;
+
   const scaleX = Math.hypot(a, b);
   const scaleY = Math.hypot(c, d);
 
-  if (![scaleX, scaleY].every(Number.isFinite) || scaleX <= 0 || scaleY <= 0) {
+  if (
+    ![scaleX, scaleY, bounds.width, bounds.height].every(
+      (v) => Number.isFinite(v) && v > 0,
+    )
+  ) {
     return null;
   }
 
   return {
-    width: item.size.width * scaleX,
-    height: item.size.height * scaleY,
+    width: bounds.width * scaleX,
+    height: bounds.height * scaleY,
     rotation: getItemEditorRotation(item),
   };
 }
@@ -113,7 +126,70 @@ export const setShapePropertyOperation: OperationDefinition = {
     const item = context.document.items.find(
       (item) => item.id === context.selectedIds[0],
     )!;
+    if (item.type === "svg") {
+      const properties = getShapeProperties(item);
+      if (!properties) return null;
 
+      const bounds = resolveSvgLocalBounds(item);
+      const transform = item.transform;
+
+      const localCenter = {
+        x: bounds.x + bounds.width / 2,
+        y: bounds.y + bounds.height / 2,
+      };
+
+      const center = transformPoint(transform, localCenter);
+
+      if (data.property === "rotation") {
+        const delta =
+          ((((data.value - properties.rotation + 180) % 360) + 360) % 360) -
+          180;
+
+        if (Math.abs(delta) < 1e-10) return null;
+
+        return {
+          update: [
+            {
+              ...item,
+              rotationDegrees: normalizeEditorAngle(data.value),
+              transform: rotateTransformAroundPoint(
+                transform,
+                center,
+                editorDeltaToSvgDelta(delta),
+              ),
+            },
+          ],
+        };
+      }
+
+      const ratio = data.value / properties[data.property];
+
+      if (!Number.isFinite(ratio) || ratio <= 0) return null;
+      if (Math.abs(ratio - 1) < 1e-10) return null;
+
+      const next = { ...transform };
+
+      if (data.property === "width") {
+        next.a *= ratio;
+        next.b *= ratio;
+      } else {
+        next.c *= ratio;
+        next.d *= ratio;
+      }
+
+      next.e = center.x - next.a * localCenter.x - next.c * localCenter.y;
+
+      next.f = center.y - next.b * localCenter.x - next.d * localCenter.y;
+
+      return {
+        update: [
+          {
+            ...item,
+            transform: next,
+          },
+        ],
+      };
+    }
     if (!isEditableShape(item)) return null;
 
     const properties = getShapeProperties(item)!;

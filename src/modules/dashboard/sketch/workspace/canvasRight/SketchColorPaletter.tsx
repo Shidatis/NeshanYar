@@ -15,6 +15,7 @@ import {
   getSharedColor,
   readFill,
   readStrokeColor,
+  applyImportedSvgFill,
   type AppearanceResult,
 } from "./appearanceModel";
 import { getActiveTextFill } from "@/modules/dashboard/sketch/domain/text/charFills";
@@ -38,7 +39,9 @@ export function applyPaletteColor(
   // Stage 40-D: while a text is being edited the palette targets it (a new
   // text is not selected yet); fill then honours the saved text range.
   const edit = session.textEdit?.getSnapshot();
-  const ids = edit ? [edit.draft.id] : session.editorStore.getState().selectedIds;
+  const ids = edit
+    ? [edit.draft.id]
+    : session.editorStore.getState().selectedIds;
   return applyAppearance(session, ids, {
     target: button === "left" ? "fill" : "stroke-color",
     value: color,
@@ -89,10 +92,23 @@ function SketchColorPalette({ session, colors }: Props) {
   const validity = textEdit
     ? "ok"
     : validateAppearanceTargets(document.items, selectedIds);
+  const canPaintImported =
+    selectedIds.length > 0 &&
+    selectedIds.every((id) => {
+      const item = document.items.find((i) => i.id === id);
+
+      return (
+        !!item &&
+        item.visible &&
+        (item.type === "svg" ||
+          validateAppearanceTargets(document.items, [id]) === "ok")
+      );
+    });
+
   const hasSelection = validity !== "empty";
   // Mixed / unsupported selections are rejected by the operation;
   // the reason stays visible while that selection is active.
-  const unsupported = validity === "unsupported";
+  const unsupported = validity === "unsupported" && !canPaintImported;
 
   const sharedFill = textEdit
     ? getActiveTextFill(
@@ -101,16 +117,29 @@ function SketchColorPalette({ session, colors }: Props) {
         textEdit.draft.fill,
         textEdit.range,
       )
-    : validity === "ok"
+    : validity === "ok" || canPaintImported
       ? getSharedColor(document.items, selectedIds, readFill)
       : undefined;
   const sharedStroke = textEdit
     ? (textEdit.draft.stroke?.color ?? null)
-    : validity === "ok"
+    : validity === "ok" || canPaintImported
       ? getSharedColor(document.items, selectedIds, readStrokeColor)
       : undefined;
 
   const run = (color: string | null, button: "left" | "right") => {
+    if (
+      !textEdit &&
+      button === "left" &&
+      validity === "unsupported" &&
+      canPaintImported
+    ) {
+      void applyImportedSvgFill(session, selectedIds, color).catch(
+        console.error,
+      );
+
+      return;
+    }
+
     applyPaletteColor(session, color, button);
   };
 
@@ -181,7 +210,7 @@ function SketchColorPalette({ session, colors }: Props) {
       {hasSelection && unsupported && (
         <p
           role="status"
-          className="caption-sm absolute top-2 end-full z-10 me-2 w-48 rounded-8r bg-surface-inverse p-8x text-font-inverse"
+          className="caption-sm rounded-8r bg-surface-inverse p-8x text-font-inverse absolute end-full top-2 z-10 me-2 w-48"
         >
           {PALETTE_UNSUPPORTED_MESSAGE}
         </p>

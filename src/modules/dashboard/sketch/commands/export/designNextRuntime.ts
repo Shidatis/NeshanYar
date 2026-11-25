@@ -100,17 +100,21 @@ export function createDesignNextExporter(
   const color = runtime.DesignColor.create({ state });
   const boxHelpers = runtime.DesignBoxes.create({ state });
   const mount = runtime.DesignSvgMount.create({ state });
+  const view = runtime.DesignView.create({ state });
+
   const paint = runtime.DesignPaint.create({
     state,
     normalizeFillHex: color.normalizeFillHex,
     rgbToHex: color.rgbToHex,
+    svgUserStrokeToCanvasPx: view.svgUserStrokeToCanvasPx,
+    canvasStrokeToSvgUserUnits: view.canvasStrokeToSvgUserUnits,
+    roundSvgStrokeNumber: (value: number) => Number(value.toFixed(6)),
   });
   const scope = runtime.DesignSvgScope.create({ state });
   const text = runtime.DesignText.create({
     state,
     isInvisibleFrameRect: paint.isInvisibleFrameRect,
   });
-  const view = runtime.DesignView.create({ state });
   const units: Record<
     string,
     { id: string; label: string; pxPerUnit: number }

@@ -177,6 +177,9 @@ export interface ImportedSvgItem extends ItemBase {
   viewBox: ViewBox;
   geometryPaths?: string[];
   convertedFromText?: boolean;
+  importedAppearance?: Appearance & {
+    paintMode: "single" | "mixed";
+  };
 }
 
 // ============================================

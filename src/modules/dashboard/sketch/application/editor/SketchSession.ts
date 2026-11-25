@@ -14,6 +14,12 @@ import {
   type ViewportSize,
 } from "@/modules/dashboard/sketch/application/viewport/viewport";
 import { createSketchClipboard } from "@/modules/dashboard/sketch/application/clipboard/createSketchClipboard";
+import { MIN_ZOOM, MAX_ZOOM } from "../viewport/viewport";
+
+import { unionBounds } from "../../domain/transform/bounds";
+
+import { resolveSketchGeometryBounds } from "../../domain/transform/sketchBoundsResolver";
+
 /**
  * Sketch Session
  *
@@ -84,6 +90,46 @@ export function createSketchSession(initialDocument: SketchDocument) {
    */
   const fitToPage = (): boolean =>
     lastCanvasSize ? fitPageToCanvas(lastCanvasSize) : false;
+  const fitToItems = (ids: readonly string[]): boolean => {
+    if (!lastCanvasSize || !ids.length) return false;
+
+    const document = documentStore.getState().getDocument();
+    const selected = new Set(ids);
+
+    const items = document.items.filter(
+      (item) => selected.has(item.id) && item.visible,
+    );
+
+    const bounds = unionBounds(items.map(resolveSketchGeometryBounds));
+
+    if (!bounds) return false;
+
+    const { width, height } = lastCanvasSize;
+    const padding = 72;
+
+    const availableWidth = Math.max(1, width - padding);
+    const availableHeight = Math.max(1, height - padding);
+
+    const zoom = Math.min(
+      MAX_ZOOM,
+      Math.max(
+        MIN_ZOOM,
+        Math.min(
+          availableWidth / Math.max(bounds.width, 0.0001),
+          availableHeight / Math.max(bounds.height, 0.0001),
+        ) * 0.88,
+      ),
+    );
+
+    viewportStore.setViewport({
+      zoom,
+      offsetX: width / 2 - (bounds.x + bounds.width / 2) * zoom,
+
+      offsetY: height / 2 - (bounds.y + bounds.height / 2) * zoom,
+    });
+
+    return true;
+  };
 
   const updateCanvasSize = (size: ViewportSize) => {
     if (!isValidCanvasSize(size)) return;
@@ -227,6 +273,7 @@ export function createSketchSession(initialDocument: SketchDocument) {
     textEdit,
     textPreview,
     dispose,
+    fitToItems,
   };
 }
 

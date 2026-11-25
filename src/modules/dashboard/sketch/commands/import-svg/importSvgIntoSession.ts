@@ -10,13 +10,24 @@ export async function importSvgTextIntoSession(
   session: SketchSession,
   text: string,
   fileName: string,
+  mode: "append" | "replace" = "append",
 ): Promise<string[]> {
   if (session.textEdit.getSnapshot()) {
     throw new Error("ابتدا ویرایش متن را به پایان برسانید.");
   }
+  const initialDocument = session.documentStore.getState().getDocument();
   const { importSvgWithDesignNext, designNextBoxToSketchItem } =
     await import("./designNextSvgImport");
   const { boxes } = await importSvgWithDesignNext(text, fileName);
+  if (
+    mode === "replace" &&
+    session.documentStore.getState().getDocument() !== initialDocument
+  ) {
+    throw new Error("طرح فعلی تغییر کرده است. لطفاً دوباره فایل را باز کنید.");
+  }
+  if (session.textEdit.getSnapshot()) {
+    throw new Error("ابتدا ویرایش متن را به پایان برسانید.");
+  }
   const items = boxes.map((box) =>
     designNextBoxToSketchItem(box, crypto.randomUUID()),
   );
@@ -24,33 +35,64 @@ export async function importSvgTextIntoSession(
 
   const store = session.documentStore.getState();
   const before = store.getDocument();
-  store.applyChange({ add: items.map((item) => ({ item })) });
+  store.applyChange({
+    remove: mode === "replace" ? before.items.map((item) => item.id) : [],
+    add: items.map((item) => ({ item })),
+  });
   if (store.getDocument() === before) throw new Error("هیچ شیئی ساخته نشد.");
 
   const ids = items.map((item) => item.id);
   session.editorStore.getState().selectItems(ids, "replace", {
     styleOwner: "first",
   });
+  session.fitToItems(ids);
   return ids;
 }
 
 /** Toolbar "svg": pick one .svg file and import it (DesignNext onAddSvgFileChange). */
-export function pickAndImportSvg(session: SketchSession): void {
+export function pickAndImportSvg(
+  session: SketchSession,
+  mode: "append" | "replace" = "append",
+): void {
+  if (session.textEdit.getSnapshot()) {
+    window.alert("ابتدا ویرایش متن را به پایان برسانید.");
+    return;
+  }
+  const initialDocument = session.documentStore.getState().getDocument();
   const input = document.createElement("input");
+
   input.type = "file";
   input.accept = ".svg,image/svg+xml";
+
   input.addEventListener("change", () => {
     const file = input.files?.[0];
+
     if (!file) return;
+
     file
       .text()
-      .then((text) => importSvgTextIntoSession(session, text, file.name))
+      .then((text) => {
+        if (
+          mode === "replace" &&
+          session.documentStore.getState().getDocument() !== initialDocument
+        ) {
+          throw new Error(
+            "طرح فعلی تغییر کرده است. لطفاً دوباره فایل را باز کنید.",
+          );
+        }
+
+        return importSvgTextIntoSession(session, text, file.name, mode);
+      })
       .catch((error: unknown) => {
-        console.error("SVG import failed:", error);
+        console.error("SVG load failed:", error);
+
         window.alert(
-          error instanceof Error ? error.message : "افزودن SVG ناموفق بود.",
+          error instanceof Error
+            ? error.message
+            : "باز کردن فایل SVG ناموفق بود.",
         );
       });
   });
+
   input.click();
 }

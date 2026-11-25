@@ -29,10 +29,16 @@ export async function breakApartWithDesignNext(
   const boxes = runtime.DesignBoxes.create({ state });
   const scope = runtime.DesignSvgScope.create({ state });
 
+  const view = runtime.DesignView.create({ state });
+
   const paint = runtime.DesignPaint.create({
     state,
     normalizeFillHex: color.normalizeFillHex,
     rgbToHex: color.rgbToHex,
+    isSvgItem: boxes.isSvgItem,
+    svgUserStrokeToCanvasPx: view.svgUserStrokeToCanvasPx,
+    canvasStrokeToSvgUserUnits: view.canvasStrokeToSvgUserUnits,
+    roundSvgStrokeNumber: (value: number) => Number(value.toFixed(6)),
   });
 
   const text = runtime.DesignText.create({
@@ -49,6 +55,11 @@ export async function breakApartWithDesignNext(
 
   const editable = isEditableVectorItem(item);
   const stroke = editable ? item.stroke : null;
+  const sourceAppearance = editable ? item : item.importedAppearance;
+
+  const sourceStroke = sourceAppearance?.stroke ?? null;
+
+  const scaleX = Math.hypot(item.transform.a, item.transform.b);
   const vb = item.viewBox;
 
   let svg: SVGSVGElement;
@@ -121,15 +132,21 @@ export async function breakApartWithDesignNext(
       flipX: false,
       flipY: false,
 
-      fill: editable ? (item.fill ?? "none") : "none",
-      stroke: stroke?.color ?? "none",
-      strokeWidth: stroke?.width ?? 0,
+      fill: sourceAppearance?.fill ?? "none",
+
+      stroke: sourceStroke?.color ?? "none",
+
+      strokeWidth: sourceStroke?.width ?? 0,
+
       strokeOverride: editable,
 
-      strokePosition: stroke?.position ?? "outside",
-      strokeLineJoin: stroke?.join ?? "miter",
+      strokePosition: sourceStroke?.position ?? "outside",
+
+      strokeLineJoin: sourceStroke?.join ?? "miter",
+
       strokeLineCap: "butt",
-      strokeMiterLimit: stroke?.miterLimit ?? 4,
+
+      strokeMiterLimit: sourceStroke?.miterLimit ?? 4,
     };
 
     const shapes: BreakPart[] = item.convertedFromText
@@ -170,7 +187,38 @@ export async function breakApartWithDesignNext(
         markup: part.svgMarkup,
         viewBox: { ...part.viewBox },
       };
+      if (!editable) {
+        const parsed = new DOMParser().parseFromString(
+          part.svgMarkup,
+          "image/svg+xml",
+        );
 
+        const detected = paint.detectSvgPaint(parsed.documentElement);
+
+        const width =
+          Math.max(0, Number(part.strokeWidth) || 0) *
+          (part.strokeOverride ? 1 : scaleX);
+        base.importedAppearance = {
+          fill: paint.isPaintNone(detected.fill)
+            ? null
+            : paint.cssColorToHex(detected.fill),
+
+          stroke:
+            width > 0 && !paint.isPaintNone(part.stroke)
+              ? {
+                  color: paint.cssColorToHex(part.stroke),
+                  width,
+                  join: part.strokeLineJoin ?? "miter",
+                  miterLimit: part.strokeMiterLimit ?? 4,
+                  position:
+                    part.strokePosition === "inside" ? "inside" : "outside",
+                  mode: sourceStroke?.mode ?? "normal",
+                }
+              : null,
+
+          paintMode: detected.paintMode === "mixed" ? "mixed" : "single",
+        };
+      }
       if (editable && shape.d) {
         const el = shape.sourceElement;
         const fill = el.getAttribute("fill");

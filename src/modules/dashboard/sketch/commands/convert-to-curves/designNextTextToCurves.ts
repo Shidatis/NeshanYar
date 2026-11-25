@@ -155,10 +155,16 @@ export async function designNextTextToVectorItem(
 
   const color = runtime.DesignColor.create({ state: { CSS_PPI: 96 } });
   const boxHelpers = runtime.DesignBoxes.create({ state: { CSS_PPI: 96 } });
+  const state = { CSS_PPI: 96 };
+  const view = runtime.DesignView.create({ state });
+
   const paint = runtime.DesignPaint.create({
-    state: { CSS_PPI: 96 },
+    state,
     normalizeFillHex: color.normalizeFillHex,
     rgbToHex: color.rgbToHex,
+    svgUserStrokeToCanvasPx: view.svgUserStrokeToCanvasPx,
+    canvasStrokeToSvgUserUnits: view.canvasStrokeToSvgUserUnits,
+    roundSvgStrokeNumber: (value: number) => Number(value.toFixed(6)),
   });
   const text = runtime.DesignText.create({
     state: { CSS_PPI: 96 },

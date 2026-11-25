@@ -23,14 +23,35 @@ export function getSharedValue<T>(
 }
 
 export function getMultiAppearance(items: readonly SketchItem[]) {
-  const targets = items.filter(isAppearanceEditable);
+  const targets = items.filter(
+    (item) =>
+      isAppearanceEditable(item) ||
+      (item.type === "svg" && item.importedAppearance !== undefined),
+  );
+  const appearances = items.flatMap((item) => {
+    if (isAppearanceEditable(item)) {
+      return [
+        {
+          fill: item.fill,
+          stroke: item.stroke,
+          paintMode: "single" as const,
+        },
+      ];
+    }
+
+    if (item.type === "svg" && item.importedAppearance) {
+      return [item.importedAppearance];
+    }
+
+    return [];
+  });
 
   const editable =
     items.length > 0 &&
     targets.length === items.length &&
     targets.every((item) => item.visible);
 
-  const strokes = targets
+  const strokes = appearances
     .map((item) => item.stroke)
     .filter((stroke): stroke is Stroke => stroke !== null && stroke.width > 0);
 
@@ -41,17 +62,17 @@ export function getMultiAppearance(items: readonly SketchItem[]) {
 
     hasStroke: strokes.length > 0,
 
-    hasJoin: targets.some(
-      (item) => item.type !== "ellipse" && item.stroke !== null,
-    ),
+    hasJoin: strokes.length > 0,
 
-    fill: getSharedValue(
-      targets.map((item) => item.fill),
-      sameColor,
-    ),
+    fill: appearances.some((item) => item.paintMode === "mixed")
+      ? MIXED
+      : getSharedValue(
+          appearances.map((item) => item.fill),
+          sameColor,
+        ),
 
     strokeColor: getSharedValue(
-      targets.map((item) => item.stroke?.color ?? null),
+      appearances.map((item) => item.stroke?.color ?? null),
       sameColor,
     ),
 
@@ -59,7 +80,11 @@ export function getMultiAppearance(items: readonly SketchItem[]) {
 
     strokeMode: getSharedValue(strokes.map((stroke) => stroke.mode)),
 
-    strokePosition: getSharedValue(strokes.map((stroke) => stroke.position)),
+    strokePosition: items.some(
+      (item) => item.type === "svg" && !isAppearanceEditable(item),
+    )
+      ? undefined
+      : getSharedValue(strokes.map((stroke) => stroke.position)),
 
     strokeJoin: getSharedValue(strokes.map((stroke) => stroke.join)),
   };

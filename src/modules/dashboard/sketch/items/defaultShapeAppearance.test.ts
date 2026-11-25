@@ -19,7 +19,7 @@ describe("Default Shape Appearance", () => {
 
     expect(appearance.stroke).not.toBeNull();
     expect(appearance.stroke?.color).toBe("#111");
-    expect(appearance.stroke?.width).toBe(0.288);
+    expect(appearance.stroke?.width).toBeCloseTo((0.2 * 96) / 25.4, 10);
   });
 
   it("centers the outline on the path", () => {

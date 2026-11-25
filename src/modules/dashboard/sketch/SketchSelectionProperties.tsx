@@ -1,6 +1,13 @@
 "use client";
 
-import { memo, useCallback, useContext, useRef, useState, useSyncExternalStore } from "react";
+import {
+  memo,
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { SketchSession } from "./application/editor/SketchSession";
 import { TransformPreviewContext } from "./workspace/transformPreview";
 import { createSelectionPropertiesReader } from "./workspace/selectionPropertiesSnapshot";
@@ -198,6 +205,5 @@ const SelectionProperties = memo(function SelectionProperties({
     </div>
   );
 });
-
 
 export default SelectionProperties;
