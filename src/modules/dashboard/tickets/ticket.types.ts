@@ -146,7 +146,7 @@ export const TICKET_CATEGORY_LABEL: Record<TicketCategory, string> = {
   customer: "مشتری",
   sales_opportunity: "فرصت فروش",
   proforma: "پیش‌فاکتور",
-  action: "پیگیری",
+  action: "اقدام",
   pricing: "قیمت‌گذاری",
   supply: "تامین",
   sms: "پیامک",

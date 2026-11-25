@@ -63,7 +63,7 @@ const SORT_LABELS: Partial<Record<SortOption, string>> = {
 const PAGE_SIZE = 10;
 /** `sortDir: "desc"` is the default, so only search/type/oldest count as filters. */
 const DEFAULT_FILTERS = { sortDir: "desc" };
-const SEARCH_PLACEHOLDER = "جستجو براساس موضوع پیگیری...";
+const SEARCH_PLACEHOLDER = "جستجو براساس موضوع اقدام...";
 const EMPTY_LABEL = "\u2014";
 
 const TypeBadge = ({
@@ -155,7 +155,7 @@ const ActionsToolbar = ({ onAdd }: { onAdd?: () => void }) => {
         onPress={onAdd}
         className="w-full lg:w-auto"
       >
-        ثبت پیگیری جدید
+        ثبت اقدام جدید
       </Button>
 
       <div className="gap-8x sm:gap-16x flex flex-col-reverse sm:flex-row sm:items-center">
@@ -272,7 +272,7 @@ type Props =
   const columns: Column<SalesOpAction>[] = [
     {
       field: "title",
-      title: "موضوع پیگیری",
+      title: "موضوع اقدام",
       hasFullSize: true,
     },
     {
@@ -370,14 +370,14 @@ type Props =
       <div className="bg-surface-default rounded-16r p-24x gap-24x flex flex-col items-center text-center">
         <div className="gap-8x flex flex-col items-center">
           <h6 className="heading-b6 text-font-default">
-            هنوز پیگیری‌ای برای این مشتری ثبت نشده است
+            هنوز اقدامی برای این مشتری ثبت نشده است
           </h6>
           <p className="body-base text-font-neutral">
-            پیگیری‌های این مشتری و نتیجه هر پیگیری را ثبت کنید تا سابقه ارتباط با او را یکجا ببینید.
+            اقدامات و پیگیری‌های مربوط به این مشتری را ثبت کنید تا سوابق ارتباطات، کارهای انجام‌شده و پیگیری‌های بعدی را یکجا مدیریت کنید.
           </p>
         </div>
         <Button iconLeft={<IconAdd className="shrink-0" />} onPress={openForm}>
-          افزودن پیگیری جدید
+          افزودن اقدام جدید
         </Button>
       </div>
     </div>
@@ -395,22 +395,22 @@ type Props =
           onAdd={opportunityId ? openForm : undefined}
           emptyCard={opportunityId ? emptyCard : undefined}
         >
-          <h6 className="heading-b6 text-font-default sm:hidden">لیست پیگیری‌ها</h6>
+          <h6 className="heading-b6 text-font-default sm:hidden">لیست اقدامات</h6>
 
           <TableResponsive
             onRowClick={openView}
-            title="پیگیری‌ها"
+            title="اقدامات"
             columns={columns}
             rowKey="id"
             mobile={mobile}
             variant="primary"
-            filteredEmptyTitle="پیگیری‌ای با این مشخصات پیدا نشد"
+            filteredEmptyTitle="اقدامی با این مشخصات پیدا نشد"
             filteredEmptyDescription="عبارت جستجو یا فیلتر نوع پیگیری را تغییر دهید."
             emptyState={{
-              title: "هنوز پیگیری‌ای ثبت نشده",
+              title: "هنوز اقدامی ثبت نشده",
               subtitle: isCustomerMode
-                ? "پیگیری‌های ثبت‌شده در فرصت‌های فروش این مشتری اینجا دیده می‌شوند."
-                : "اولین پیگیری این فرصت فروش را ثبت کنید.",
+                ? "اقدام‌های ثبت‌شده در فرصت‌های فروش این مشتری اینجا دیده می‌شوند."
+                : "با ثبت اقدام جدید، پیگیری‌های این فرصت فروش اینجا دیده می‌شوند.",
             }}
             className="min-w-0"
           />
@@ -428,8 +428,8 @@ type Props =
 
       <ConfirmationModal
         ref={deleteRef}
-        title={`شما در حال حذف پیگیری ( ${pendingDelete?.title ?? ""} ) هستید.`}
-        description="در صورت تایید، این پیگیری به طور کامل حذف شده و قابل بازگشت نیست."
+        title={`شما در حال حذف اقدام ( ${pendingDelete?.title ?? ""} ) هستید.`}
+        description="در صورت تایید، این اقدام به طور کامل حذف شده و قابل بازگشت نیست."
         confirmButtonText="تایید حذف"
         isSubmiting={isDeleting}
         handleSubmit={confirmDelete}

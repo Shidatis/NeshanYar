@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { create } from "zustand";
 
-// page: لایه کامل | action: فرم/پیگیری کوتاه (موبایل: DownSheet)
+// page: لایه کامل | action: فرم/اقدام کوتاه (موبایل: DownSheet)
 export type DashboardChildLayerKind = "page" | "action";
 
 export type DashboardChildLayerSize = "md" | "lg";

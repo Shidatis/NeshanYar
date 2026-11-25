@@ -182,7 +182,7 @@ const ActionDetail = () => {
   if (isError || !action) {
     return (
       <div className="p-16x gap-16x flex flex-col items-start">
-        <p className="body-base">پیگیری یافت نشد.</p>
+        <p className="body-base">اقدام یافت نشد.</p>
         {backButton}
       </div>
     );
@@ -289,7 +289,7 @@ const ActionDetail = () => {
       <div className="gap-8x flex min-w-0 flex-col">
         <h5 className="heading-b5 text-font-default">{action.title}</h5>
         <p className="body-base text-font-neutral">
-          جزئیات پیگیری و نتایج ثبت‌شده برای مشتری
+          جزئیات اقدام، سابقه تعامل و وضعیت پیگیری مرتبط با مشتری
         </p>
         <div className="gap-8x flex flex-wrap items-center">
           {actionType ? (
@@ -429,10 +429,10 @@ const ActionDetail = () => {
   const historySection = (
     <div className="gap-16x flex flex-col">
       <div className="gap-8x flex flex-wrap items-center justify-between">
-        <h6 className="heading-b6 text-font-default">نتایج پیگیری</h6>
+        <h6 className="heading-b6 text-font-default">لیست پیگیری‌های انجام شده</h6>
         <div className="gap-8x flex items-center">
           {history.length ? (
-            <Button onPress={openFollowUp}>ثبت نتیجه پیگیری</Button>
+            <Button onPress={openFollowUp}>انجام پیگیری</Button>
           ) : null}
           <SortToggle
             sort={historySort}
@@ -455,16 +455,16 @@ const ActionDetail = () => {
         />
       ) : (
         <EmptyCard
-          title="هنوز نتیجه‌ای برای این پیگیری ثبت نشده است"
-          description="نتایج ثبت‌شده برای این پیگیری را به ترتیب تاریخ در این بخش می‌بینید."
-          action={<Button onPress={openFollowUp}>ثبت نتیجه پیگیری</Button>}
+          title="هنوز پیگیری‌ای انجام نشده است"
+          description="پیگیری‌های انجام‌شده برای مشتریان در این بخش نمایش داده می‌شوند تا بتوانید سوابق ارتباطات، نتایج پیگیری‌ها و روند پیشرفت هر فرصت فروش را بررسی کنید."
+          action={<Button onPress={openFollowUp}>انجام پیگیری</Button>}
         />
       )}
     </div>
   );
 
   const notesCard = (
-    <InfoCard title="یادداشت‌های پیگیری" icon={<IconNotebook />}>
+    <InfoCard title="یادداشت‌های اقدام" icon={<IconNotebook />}>
       {notes.length ? (
         <div className="gap-8x flex flex-col">
           {notes.map((note, index) => (
@@ -517,7 +517,7 @@ const ActionDetail = () => {
       >
         <div className="gap-24x flex flex-col">
           <ModalHeader
-            title="توضیحات نتیجه پیگیری"
+            title="توضیحات پیگیری"
             description={historyItem?.result || undefined}
             onOpenChange={setIsHistoryOpen}
           />

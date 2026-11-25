@@ -60,7 +60,7 @@ export const AllTab = {
     link: (id: string | number) => `/dashboard/opportunity/${id}`,
   },
   opportunityActionDetail: {
-    label: "جزئیات پیگیری",
+    label: "جزئیات اقدام",
     link: (id: string | number, actionId: string | number) =>
       `/dashboard/opportunity/${id}/actions/${actionId}`,
   },

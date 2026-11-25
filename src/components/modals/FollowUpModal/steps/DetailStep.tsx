@@ -103,7 +103,7 @@ const DetailStep = ({ dueAt, phone, proforma, owner, onSubmit }: Props) => {
             کپی شماره تماس
           </Button>
         )}
-        <Button onPress={onSubmit}>ثبت نتیجه پیگیری</Button>
+        <Button onPress={onSubmit}>ثبت پیگیری</Button>
       </div>
     </div>
   );
