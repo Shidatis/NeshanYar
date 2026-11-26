@@ -3,6 +3,9 @@ import CopyRight from "./CopyRight";
 import Link from "next/link";
 import { AllTab } from "st/constants/tabular";
 
+const enamadCode = "kuYZdi9nMKXg5JkqNFPK7vnLgCExQvfW";
+const enamadQuery = `id=8648289&Code=${enamadCode}`;
+
 /** Footer link to a public page defined in AllTab (label + link). */
 const TabLink = ({ tab }: { tab: { label: string; link: string } }) => (
   <Link href={tab.link}>{tab.label}</Link>
@@ -47,6 +50,22 @@ const Footer = () => {
                 <Link href="/">حریم خصوصی</Link>
               </div>
             </div>
+            <a
+              href={`https://trustseal.enamad.ir/?${enamadQuery}`}
+              referrerPolicy="origin"
+              target="_blank"
+              rel="noopener"
+              className="self-start"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- The trust seal requires a direct browser request with an origin referrer. */}
+              <img
+                src={`https://trustseal.enamad.ir/logo.aspx?${enamadQuery}`}
+                referrerPolicy="origin"
+                alt="نماد اعتماد الکترونیکی"
+                className="cursor-pointer"
+                {...{ code: enamadCode }}
+              />
+            </a>
           </div>
         </div>
       </div>
