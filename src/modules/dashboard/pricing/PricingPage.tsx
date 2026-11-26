@@ -168,7 +168,9 @@ const PricingPage = () => {
             <div className="gap-8x p-16x text-font-default flex flex-col">
               <h6 className="heading-b6">مشتری و فرصت فروش</h6>
               <p className="body-base">
-                این قیمت مستقیماً به پیش‌فاکتور مشتری و فرصت متصل می‌شود.
+                {source === "performa"
+                  ? "این قیمت به پیش‌فاکتور فعلی اضافه می‌شود. انتخاب فرصت فروش اختیاری است."
+                  : "این قیمت مستقیماً به پیش‌فاکتور مشتری و فرصت متصل می‌شود."}
               </p>
             </div>
             <div className="gap-16x rounded-10r p-16x">
@@ -177,9 +179,11 @@ const PricingPage = () => {
                   <h5 className="heading-b5 text-font-default">
                     {hasOpportunity
                       ? `فرصت فروش: ${opportunityName}`
-                      : opportunityName}
+                      : source === "performa"
+                        ? "فرصت فروش انتخاب نشده"
+                        : opportunityName}
                   </h5>
-                  {hasOpportunity && (
+                  {(hasOpportunity || source === "performa") && (
                     <p className="body-base text-font-neutral">
                       {`مشتری: ${customerName}`}
                     </p>

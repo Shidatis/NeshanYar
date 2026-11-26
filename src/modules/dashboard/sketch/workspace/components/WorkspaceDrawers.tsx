@@ -50,6 +50,9 @@ const WorkspaceDrawers = ({
   closeDrawer,
   settingsPreviewDocument,
   onCommitText,
+  onDuplicate,
+  onDelete,
+  onClear,
 }: {
   session: SketchSession;
   drawerPanel: WorkspacePanel | null;
@@ -57,6 +60,9 @@ const WorkspaceDrawers = ({
   closeDrawer: () => void;
   settingsPreviewDocument: SketchDocument | null;
   onCommitText: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+  onClear: () => void;
 }) => (
   <>
     <Sheet
@@ -99,7 +105,12 @@ const WorkspaceDrawers = ({
     >
       <WorkspaceDrawerHeader panel="layers" onClose={closeDrawer} />
       <div className="flex min-h-0 flex-1 *:w-full!">
-        <SketchLayers session={session} />
+        <SketchLayers
+          session={session}
+          onDuplicate={onDuplicate}
+          onDelete={onDelete}
+          onClear={onClear}
+        />
       </div>
     </LeftSheet>
   </>

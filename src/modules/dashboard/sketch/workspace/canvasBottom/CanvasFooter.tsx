@@ -1,11 +1,6 @@
 import { memo } from "react";
-import { IconMaximizeSquare } from "icons";
-import StepperInput from "st/components/Form/StepperInput";
-
-import {
-  MIN_ZOOM,
-  MAX_ZOOM,
-} from "@/modules/dashboard/sketch/application/viewport/viewport";
+import { IconAdd, IconMaximizeSquare, IconMinus } from "icons";
+import Button from "st/components/Button";
 
 /**
  * E-41-E-1-Fix display contract: the zoom percent is rounded ONLY for
@@ -15,8 +10,12 @@ import {
  */
 export function formatZoomPercent(percent: number): number {
   if (!Number.isFinite(percent)) return percent;
-  const rounded = Number(percent.toFixed(2));
-  return rounded === 0 ? 0 : rounded;
+
+  if (percent > 0 && percent < 1) {
+    return Number(percent.toPrecision(3));
+  }
+
+  return Number(percent.toFixed(2));
 }
 
 interface CanvasFooterProps {
@@ -48,38 +47,41 @@ const CanvasFooter = ({
           {hint}
         </p>
       </div>
-      <StepperInput
-        value={displayPercent}
-        syncInputWithValue
-        commitOnBlur
-        min={MIN_ZOOM * 100}
-        max={MAX_ZOOM * 100}
-        step={10}
-        allowDecimal
-        className="border-border-subtle w-fit min-w-[140px] rounded-full border"
-        onChange={(value) => {
-          if (
-            typeof value !== "number" ||
-            !Number.isFinite(value) ||
-            value <= 0
-          )
-            return;
-          onZoomChange?.(
-            Math.min(MAX_ZOOM * 100, Math.max(MIN_ZOOM * 100, value)),
-          );
-        }}
-        Right={<span>%</span>}
-      />
-      <button
-        type="button"
-        data-fit-to-page
-        title="Fit to Page"
-        aria-label="Fit to Page"
+      <div className="p-8x border-border-subtle bg-surface-defaultWhite gap-8x flex items-center rounded-full border">
+        <Button
+          color="ghost"
+          size="sm"
+          iconOnly
+          variant="outlined"
+          className="p-4x! rounded-full"
+          aria-label="کاهش بزرگنمایی"
+          onPress={() => onZoomChange?.(zoomPercent / 1.2)}
+        >
+          <IconMinus width={16} height={16} />
+        </Button>
+
+        <Button
+          color="ghost"
+          size="sm"
+          variant="outlined"
+          iconOnly
+          className="p-4x! rounded-full"
+          aria-label="افزایش بزرگنمایی"
+          onPress={() => onZoomChange?.(zoomPercent * 1.2)}
+        >
+          <IconAdd width={16} height={16} />
+        </Button>
+      </div>
+      <Button
+        color="ghost"
+        size="sm"
+        variant="outlined"
+        iconOnly
         className="border-border-subtle text-font-default hover:bg-surface-defaultWhite focus-ring flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border"
-        onClick={() => onFitToPage?.()}
-      >
-        <IconMaximizeSquare />
-      </button>
+        aria-label="افزایش بزرگنمایی"
+        icon={<IconMaximizeSquare />}
+        onPress={onFitToPage}
+      />
     </div>
   );
 };
