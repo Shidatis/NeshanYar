@@ -15,10 +15,8 @@ Read `AI_CONTEXT.md` for sales workflow changes. Use the matching skill; do not 
 - Forms and API writes: `.agents/skills/dashboard-form/SKILL.md`
 - Components and modals: `.agents/skills/dashboard-component/SKILL.md`
 
-## RTL
+## Styling
+reference `docs\style.md` for detailed Styling
 
-The product UI is Persian and RTL from the root (`dir="rtl"`). When implementing from Figma, screenshots, or LTR mockups, map layout to existing RTL patterns in the repo—do not mirror or “fix” the design into LTR (`ml`/`mr`, `left`/`right`, `text-left`, row order, or sidebar/start edges). Follow neighboring screens: start/inline-start is the right side; end/inline-end is the left. Prefer logical properties and the project’s RTL utilities over physical left/right.
-
-## Digits
-
-Keep digits as ASCII `0-9`. Do not convert them to Persian digits (or the reverse).
+## Number
+- Keep digits as ASCII `0-9`. Do not convert them to Persian digits (or the reverse).

@@ -40,6 +40,18 @@ export const AllTab = {
     label: "کالاها و خدمات",
     link: "/accounting/products",
   },
+  accountingInvoices: {
+    label: "فاکتورها",
+    link: "/accounting/invoices",
+  },
+  accountingInvoiceSaleForm: {
+    label: "ثبت فاکتور فروش",
+    link: "/accounting/invoices/form/sale",
+  },
+  accountingInvoicePurchaseForm: {
+    label: "ثبت فاکتور خرید",
+    link: "/accounting/invoices/form/purchase",
+  },
 
   settings: {
     label: "تنظیمات",

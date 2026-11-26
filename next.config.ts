@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
         hostname: "storage.shidatis.ir",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "radin-test.s3.ir-tbz-sh1.arvanstorage.ir",
+        pathname: "**",
+      },
     ],
   },
 };

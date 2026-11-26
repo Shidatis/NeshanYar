@@ -12,6 +12,7 @@ export { default as IconArrowRight } from './src/ArrowRight';
 export { default as IconBale } from './src/Bale';
 export { default as IconBell } from './src/Bell';
 export { default as IconBill } from './src/Bill';
+export { default as IconBillCheck } from './src/BillCheck';
 export { default as IconBillList } from './src/BillList';
 export { default as IconBox } from './src/Box';
 export { default as IconBug } from './src/Bug';
