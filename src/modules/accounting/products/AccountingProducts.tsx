@@ -4,15 +4,24 @@ import { IconAdd, IconBox } from "icons";
 import { useState } from "react";
 import Button from "st/components/Button";
 import { AllTab } from "st/constants/tabular";
+import AccountingProductDetailsModal from "./AccountingProductDetailsModal";
 import AccountingProductFormModal from "./AccountingProductFormModal";
+import AccountingProductInitialInventoryModal from "./AccountingProductInitialInventoryModal";
 import AccountingProductsFilters from "./AccountingProductsFilters";
 import AccountingProductsKpis from "./AccountingProductsKpis";
 import AccountingProductsTable from "./AccountingProductsTable";
 import type { AccountingProduct } from "./products.types";
 
 export default function AccountingProducts() {
+  // TODO: useModal Controller ( Ref )
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] =
+    useState<AccountingProduct | null>(null);
+  const [isInventoryOpen, setIsInventoryOpen] = useState(false);
+  const [inventoryProduct, setInventoryProduct] =
+    useState<AccountingProduct | null>(null);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [detailsProduct, setDetailsProduct] =
     useState<AccountingProduct | null>(null);
 
   const openAdd = () => {
@@ -25,9 +34,29 @@ export default function AccountingProducts() {
     setIsFormOpen(true);
   };
 
+  const openInitialInventory = (product: AccountingProduct) => {
+    setInventoryProduct(product);
+    setIsInventoryOpen(true);
+  };
+
+  const openMoreDetails = (product: AccountingProduct) => {
+    setDetailsProduct(product);
+    setIsDetailsOpen(true);
+  };
+
   const handleFormOpenChange = (open: boolean) => {
     setIsFormOpen(open);
     if (!open) setEditingProduct(null);
+  };
+
+  const handleInventoryOpenChange = (open: boolean) => {
+    setIsInventoryOpen(open);
+    if (!open) setInventoryProduct(null);
+  };
+
+  const handleDetailsOpenChange = (open: boolean) => {
+    setIsDetailsOpen(open);
+    if (!open) setDetailsProduct(null);
   };
 
   const addButton = (
@@ -60,12 +89,26 @@ export default function AccountingProducts() {
         </header>
         <AccountingProductsKpis />
         <AccountingProductsFilters />
-        <AccountingProductsTable onEdit={openEdit} />
+        <AccountingProductsTable
+          onEdit={openEdit}
+          onInitialInventory={openInitialInventory}
+          onMoreDetails={openMoreDetails}
+        />
       </div>
       <AccountingProductFormModal
         isOpen={isFormOpen}
         onOpenChange={handleFormOpenChange}
         product={editingProduct}
+      />
+      <AccountingProductInitialInventoryModal
+        isOpen={isInventoryOpen}
+        onOpenChange={handleInventoryOpenChange}
+        product={inventoryProduct}
+      />
+      <AccountingProductDetailsModal
+        isOpen={isDetailsOpen}
+        onOpenChange={handleDetailsOpenChange}
+        product={detailsProduct}
       />
     </>
   );

@@ -25,6 +25,8 @@ export const SendApi = {
   createAccountingProduct: "/accounting/products",
   editAccountingProduct: (id: string) => `/accounting/products/${id}`,
   deleteAccountingProduct: (id: string) => `/accounting/products/${id}`,
+  createAccountingProductInitialInventory: (id: string) =>
+    `/accounting/products/${id}/initial-inventory`,
 
   // Notifications
   notificationsReadAll: "/notifications/read",
