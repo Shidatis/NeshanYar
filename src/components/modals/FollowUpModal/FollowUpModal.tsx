@@ -1,6 +1,7 @@
 "use client";
 
 import { StepTransition } from "@/modules/auth/StepTransition";
+import type { ActionAttachment } from "@/modules/dashboard/opportunity/opportunity.types";
 import {
   useCreateSalesOpAction,
   useRecordSalesOpActionResult,
@@ -68,18 +69,21 @@ import SendSuccessStep from "./steps/SendSuccessStep";
 
 type Props = FollowUpCallbacks & { ref: ModalRefType };
 
-/** تا آماده‌شدن بک‌اند برای nextStepهای جدید، mutate زده نمی‌شود */
-const DISABLE_FOLLOW_UP_MUTATE = true;
-
 const SUCCESS_MESSAGES = {
   saved: "نتیجه پیگیری ثبت شد",
   nextFollowUp: "پیگیری بعدی ثبت شد",
   closed: "فرصت فروش بسته شد",
 };
 
-const getSuccessMessage = ({ nextStep, dueAt }: RecordActionResultBody) => {
-  if (nextStep === "close_opportunity") return SUCCESS_MESSAGES.closed;
-  return dueAt ? SUCCESS_MESSAGES.nextFollowUp : SUCCESS_MESSAGES.saved;
+const getSuccessMessage = ({
+  outcome,
+  dueAt,
+  scheduleNextFollowUp,
+}: RecordActionResultBody) => {
+  if (outcome === "close_opportunity") return SUCCESS_MESSAGES.closed;
+  return dueAt || scheduleNextFollowUp
+    ? SUCCESS_MESSAGES.nextFollowUp
+    : SUCCESS_MESSAGES.saved;
 };
 
 /** مدال پیگیری اقدام (چندمرحله‌ای) */
@@ -93,7 +97,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   const [history, setHistory] = useState<FollowUpScreen[]>(["detail"]);
   const [proformaId, setProformaId] = useState<string>();
   const [sendChannel, setSendChannel] = useState<ProformaSendChannel>("sms");
-  const [fileUrl, setFileUrl] = useState<string | null>(null);
+  const [attachment, setAttachment] = useState<ActionAttachment | null>(null);
   const [outcomeAction, setOutcomeAction] =
     useState<RelatedOutcomeNextAction>();
   const [outcomeResult, setOutcomeResult] =
@@ -122,7 +126,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
       setHistory(data?.resumeHistory?.length ? data.resumeHistory : ["detail"]);
       setProformaId(data?.resumeProformaId);
       setSendChannel("sms");
-      setFileUrl(null);
+      setAttachment(null);
       resetOutcomeState();
     },
   });
@@ -137,7 +141,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
     setHistory(state.history.length ? state.history : ["detail"]);
     setProformaId(state.proformaId);
     setSendChannel("sms");
-    setFileUrl(null);
+    setAttachment(null);
     resetOutcomeState();
     setModalOpen(true);
   }, [setModalOpen]);
@@ -154,22 +158,27 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   const go = (next: FollowUpScreen) => setHistory((prev) => [...prev, next]);
   const back = () => setHistory((prev) => prev.slice(0, -1));
 
+  const goOnce = (next: FollowUpScreen) =>
+    setHistory((prev) =>
+      prev[prev.length - 1] === next ? prev : [...prev, next],
+    );
+
   const handleRecorded = (body: RecordActionResultBody) => {
-    if (body.nextStep === "send_final_proforma") {
-      go("sendSuccess");
+    if (body.outcome === "send_final_proforma") {
+      goOnce("sendSuccess");
       return;
     }
-    if (body.nextStep === "convert_to_project") {
-      go("congrats");
+    if (body.outcome === "convert_to_project") {
+      goOnce("congrats");
       return;
     }
     if (
-      body.nextStep &&
+      body.outcome &&
       RELATED_OUTCOME_APPROVED.includes(
-        body.nextStep as (typeof RELATED_OUTCOME_APPROVED)[number],
+        body.outcome as (typeof RELATED_OUTCOME_APPROVED)[number],
       )
     ) {
-      go("outcomeApproved");
+      goOnce("outcomeApproved");
       return;
     }
     showToast({
@@ -194,19 +203,18 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
       },
     });
   const recordResult = (body: RecordActionResultBody, owner?: ComboOption) => {
-    const withFile = fileUrl ? { ...body, fileUrl } : body;
+    const withAttachments =
+      attachment && !body.attachments?.length
+        ? { ...body, attachments: [attachment] }
+        : body;
     const payload =
       owner && String(owner.id) !== String(task?.owner?.id)
-        ? { ...withFile, responsibleUserId: String(owner.id) }
-        : withFile;
+        ? { ...withAttachments, responsibleUserId: String(owner.id) }
+        : withAttachments;
 
-    if (DISABLE_FOLLOW_UP_MUTATE) {
-      handleRecorded(payload);
-      return;
-    }
     recordAction.mutate(payload);
   };
-  const isRecording = !DISABLE_FOLLOW_UP_MUTATE && recordAction.isPending;
+  const isRecording = recordAction.isPending;
 
   const handleAddActionSubmit = (values: AddFollowUpForm) => {
     const body = toCreateSalesOpActionBody(
@@ -214,11 +222,6 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
       useUserStore.getState().user?.id,
     );
     if (!body) return;
-    if (DISABLE_FOLLOW_UP_MUTATE) {
-      addActionRef.current?.close();
-      close();
-      return;
-    }
     createAction(body);
   };
 
@@ -260,7 +263,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
     recordResult(
       {
         result: "customer_answered",
-        nextStep: "send_final_proforma",
+        outcome: "send_final_proforma",
         proformaId: proforma.id,
         ...(proformaDueAt ? { dueAt: proformaDueAt } : {}),
         ...(nextPhone ? { phone: nextPhone } : {}),
@@ -298,16 +301,18 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
       go("designCustom");
       return;
     }
-    if (action === "negotiation_disagreed") {
+    if (action === "disagreement") {
       go("negotiationDisagree");
       return;
     }
     if (RELATED_OUTCOME_APPROVED.includes(action)) {
       setOutcomeAction(action);
       setOutcomeResult("customer_answered");
+      // قبل از پاسخ API برو تا invalidate داشبورد مدال را نببندد
+      goOnce("outcomeApproved");
       recordResult({
         result: "customer_answered",
-        nextStep: action,
+        outcome: action,
       });
       return;
     }
@@ -319,7 +324,8 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
     recordResult(
       {
         result: outcomeResult,
-        nextStep: outcomeAction,
+        outcome: outcomeAction,
+        scheduleNextFollowUp: Boolean(dueAt),
         ...(dueAt ? { dueAt } : {}),
       },
       owner,
@@ -345,14 +351,14 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
               isConversationAction ? "ثبت مکالمه جدید" : "مشتری پاسخ داد"
             }
             showFileUpload={!isConversationAction}
-            fileUrl={fileUrl}
-            onFileChange={setFileUrl}
+            attachment={attachment}
+            onAttachmentChange={setAttachment}
             onAnswered={() =>
               go(isConversationAction ? "conversationForm" : "nextAction")
             }
             onNoAnswer={() => {
               if (usesRelatedOutcomeFlow) {
-                openOutcomeFollowUp("wait_for_customer", "no_response");
+                openOutcomeFollowUp("awaiting_response", "no_response");
                 return;
               }
               go("reschedule");
@@ -370,15 +376,16 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
             owner={task.owner}
             onSubmit={(values) =>
               recordResult({
-                result: "customer_answered",
-                nextStep: "custom",
+                result: "new_conversation",
                 note: values.note,
-                needsFollowUp: values.needsFollowUp,
-                ...(values.fileUrl ? { fileUrl: values.fileUrl } : {}),
-                ...(values.dueAt ? { dueAt: values.dueAt } : {}),
-                ...(values.reminderMinutes != null
-                  ? { reminderMinutes: values.reminderMinutes }
+                outcome: values.scheduleNextFollowUp
+                  ? "needs_re_follow_up"
+                  : "custom",
+                scheduleNextFollowUp: values.scheduleNextFollowUp,
+                ...(values.attachment
+                  ? { attachments: [values.attachment] }
                   : {}),
+                ...(values.dueAt ? { dueAt: values.dueAt } : {}),
                 ...(values.responsibleUserId
                   ? { responsibleUserId: values.responsibleUserId }
                   : {}),
@@ -402,11 +409,11 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
             onAwaitCustomer={() => go("awaitCustomer")}
             onConvert={() => go("convert")}
             onCloseOpportunity={() => go("closeOpportunity")}
-            onSaveCustomResult={(note) =>
+            onSaveCustomResult={(customText) =>
               recordResult({
                 result: "customer_answered",
-                nextStep: "custom",
-                note,
+                outcome: "custom",
+                customText,
               })
             }
             isSubmitting={isRecording}
@@ -419,7 +426,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
             onSelect={(reason) =>
               recordResult({
                 result: "customer_answered",
-                nextStep: "negotiation_disagreed",
+                outcome: "disagreement",
                 disagreementReason: reason,
                 note: NEGOTIATION_DISAGREE_REASON_LABELS[reason],
               })
@@ -429,7 +436,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
           />
         );
       case "designFollowUp": {
-        const action = outcomeAction ?? "wait_for_customer";
+        const action = outcomeAction ?? "awaiting_response";
         return (
           <DesignFollowUpStep
             hintTitle={RELATED_OUTCOME_LABELS[action]}
@@ -447,12 +454,13 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
         return (
           <DesignCustomResultStep
             owner={task.owner}
-            onSubmit={({ note, dueAt }, owner) =>
+            onSubmit={({ customText, dueAt }, owner) =>
               recordResult(
                 {
                   result: "customer_answered",
-                  nextStep: "custom",
-                  note,
+                  outcome: "custom",
+                  customText,
+                  scheduleNextFollowUp: Boolean(dueAt),
                   ...(dueAt ? { dueAt } : {}),
                 },
                 owner,
@@ -480,7 +488,14 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
             hintDescription="زمان پیگیری بعدی را برای یادآوری مشخص کنید."
             owner={task.owner}
             onSubmit={(dueAt, owner) =>
-              recordResult({ result: "no_response", dueAt }, owner)
+              recordResult(
+                {
+                  result: "no_response",
+                  scheduleNextFollowUp: true,
+                  dueAt,
+                },
+                owner,
+              )
             }
             isSubmitting={isRecording}
             onBack={back}
@@ -496,7 +511,8 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
               recordResult(
                 {
                   result: "customer_answered",
-                  nextStep: "wait_for_customer",
+                  outcome: "awaiting_response",
+                  scheduleNextFollowUp: true,
                   dueAt,
                 },
                 owner,
@@ -587,7 +603,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
             onConvert={() =>
               recordResult({
                 result: "customer_answered",
-                nextStep: "convert_to_project",
+                outcome: "convert_to_project",
               })
             }
             isSubmitting={isRecording}
@@ -608,7 +624,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
             onSubmit={(note) =>
               recordResult({
                 result: "customer_answered",
-                nextStep: "close_opportunity",
+                outcome: "close_opportunity",
                 note,
               })
             }

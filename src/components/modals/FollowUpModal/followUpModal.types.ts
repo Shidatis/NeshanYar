@@ -1,4 +1,5 @@
 import type {
+  SalesOpActionOutcome,
   SalesOpActionType,
   SalesOpStage,
 } from "@/modules/dashboard/opportunity/opportunity.types";
@@ -45,23 +46,25 @@ export type FollowUpScreen =
   | "congrats"
   | "closeOpportunity";
 
-/** اقدام بعدی مشترک فلو طراحی / پیش‌فاکتور / وام / مذاکره */
-export type RelatedOutcomeNextAction =
+/** outcomeهای فلو طراحی / پیش‌فاکتور / وام / مذاکره — هم‌نام بک‌اند */
+export type RelatedOutcomeNextAction = Extract<
+  SalesOpActionOutcome,
   | "design_approved"
   | "design_revision_requested"
   | "design_rejected"
   | "proforma_approved"
-  | "proforma_terms_change_requested"
+  | "proforma_change_requested"
   | "proforma_rejected"
-  | "loan_documents_received"
-  | "loan_awaiting_documents"
-  | "negotiation_agreed"
-  | "negotiation_renegotiate"
-  | "negotiation_new_proposal"
-  | "negotiation_disagreed"
-  | "wait_for_customer"
+  | "documents_submitted"
+  | "awaiting_documents"
+  | "agreement_reached"
+  | "needs_renegotiation"
+  | "request_new_proposal"
+  | "disagreement"
+  | "awaiting_response"
   | "custom"
-  | "close_opportunity";
+  | "close_opportunity"
+>;
 
 /** دلایل عدم توافق با مشتری */
 export type NegotiationDisagreeReason =

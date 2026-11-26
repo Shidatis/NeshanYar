@@ -208,8 +208,7 @@ type Props =
   | { opportunityId: string; customerId?: never; designs?: ComboOption[] }
   | { customerId: string; opportunityId?: never; designs?: never };
 
-
-  const SalesOpActionsList = ({ opportunityId, customerId, designs }: Props) => {
+const SalesOpActionsList = ({ opportunityId, customerId, designs }: Props) => {
   const isCustomerMode = Boolean(customerId);
   const listSource = opportunityId
     ? GetApi.salesOpActions
@@ -294,18 +293,14 @@ type Props =
       field: "responsibleName",
       title: "مسئول",
       render: ({ rowData }) => (
-        <span className="text-font-brand">
-          {getResponsibleLabel(rowData)}
-        </span>
+        <span className="text-font-brand">{getResponsibleLabel(rowData)}</span>
       ),
     },
     {
-      field: "dueAt",
+      field: "createdAt",
       title: "تاریخ",
       width: 120,
-      render: ({ rowData }) => (
-        <span className="text-font-brand">{toJalali(rowData.dueAt)}</span>
-      ),
+      hasDateFormatter: true,
     },
     {
       field: "ac",
@@ -350,7 +345,7 @@ type Props =
         field: "responsibleName",
         render: ({ rowData }) => getResponsibleLabel(rowData),
       },
-      { label: "تاریخ", field: "dueAt", hasDateFormatter: true },
+      { label: "تاریخ", field: "createdAt", hasDateFormatter: true },
     ],
     footer: ({ rowData }) => (
       <div className="gap-8x grid grid-cols-2">
@@ -374,7 +369,8 @@ type Props =
             هنوز اقدامی برای این مشتری ثبت نشده است
           </h6>
           <p className="body-base text-font-neutral">
-            اقدامات و پیگیری‌های مربوط به این مشتری را ثبت کنید تا سوابق ارتباطات، کارهای انجام‌شده و پیگیری‌های بعدی را یکجا مدیریت کنید.
+            اقدامات و پیگیری‌های مربوط به این مشتری را ثبت کنید تا سوابق
+            ارتباطات، کارهای انجام‌شده و پیگیری‌های بعدی را یکجا مدیریت کنید.
           </p>
         </div>
         <Button iconLeft={<IconAdd className="shrink-0" />} onPress={openForm}>
@@ -396,7 +392,9 @@ type Props =
           onAdd={opportunityId ? openForm : undefined}
           emptyCard={opportunityId ? emptyCard : undefined}
         >
-          <h6 className="heading-b6 text-font-default sm:hidden">لیست اقدامات</h6>
+          <h6 className="heading-b6 text-font-default sm:hidden">
+            لیست اقدامات
+          </h6>
 
           <TableResponsive
             onRowClick={openView}

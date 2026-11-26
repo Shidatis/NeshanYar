@@ -1,9 +1,8 @@
+import type { ActionAttachment } from "@/modules/dashboard/opportunity/opportunity.types";
 import { useForm, useWatch } from "react-hook-form";
 import Button from "st/components/Button";
 import Checkbox from "st/components/Form/Checkbox";
-import Combobox, {
-  type ComboOption,
-} from "st/components/Form/Combobox/Combobox";
+import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import ComboboxData from "st/components/Form/ComboboxData";
 import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
@@ -14,31 +13,24 @@ import TextAreaInput from "st/components/Form/TextAreaInput";
 import { GetApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useUserStore } from "st/store/user";
-import { getReminderOptions } from "@/components/modals/AddFollowUpModal/followUp.constants";
-import {
-  AccentBox,
-  HintBox,
-  StepFooter,
-} from "../FollowUpModalParts";
+import { AccentBox, HintBox, StepFooter } from "../FollowUpModalParts";
 
 const NOTE_MAX = 1000;
 
 type ConversationForm = {
   note: string;
-  fileUrl: string | null;
-  needsFollowUp: boolean;
+  attachment: ActionAttachment | null;
+  scheduleNextFollowUp: boolean;
   responsibleUserId: string | null;
   followUpDate: string;
-  reminder: ComboOption | null;
 };
 
 export type ConversationFormSubmit = {
   note: string;
-  fileUrl?: string;
-  needsFollowUp: boolean;
+  attachment?: ActionAttachment;
+  scheduleNextFollowUp: boolean;
   responsibleUserId?: string;
   dueAt?: string;
-  reminderMinutes?: number;
 };
 
 type Props = {
@@ -57,28 +49,22 @@ const ConversationFormStep = ({
 }: Props) => {
   const workspaceId = useUserStore((s) => s.user?.activeWorkspace?.id);
   const currentUserId = useUserStore((s) => s.user?.id ?? null);
-  const workspaceReminderMinutes = useUserStore(
-    (s) => s.user?.activeWorkspace?.actionReminderMinutes,
-  );
-  const reminderOptions = getReminderOptions(workspaceReminderMinutes);
-  const defaultReminder = reminderOptions.find((o) => o.isDefault) ?? null;
 
   const methods = useForm<ConversationForm>({
     defaultValues: {
       note: "",
-      fileUrl: null,
-      needsFollowUp: false,
+      attachment: null,
+      scheduleNextFollowUp: false,
       responsibleUserId:
         owner?.id != null ? String(owner.id) : (currentUserId ?? null),
       followUpDate: "",
-      reminder: defaultReminder,
     },
   });
 
   const note = useWatch({ control: methods.control, name: "note" });
-  const needsFollowUp = useWatch({
+  const scheduleNextFollowUp = useWatch({
     control: methods.control,
-    name: "needsFollowUp",
+    name: "scheduleNextFollowUp",
   });
   const noteLength = note?.length ?? 0;
 
@@ -88,15 +74,12 @@ const ConversationFormStep = ({
       onSubmit={(values) => {
         onSubmit({
           note: values.note.trim(),
-          needsFollowUp: values.needsFollowUp,
-          ...(values.fileUrl ? { fileUrl: values.fileUrl } : {}),
-          ...(values.needsFollowUp
+          scheduleNextFollowUp: values.scheduleNextFollowUp,
+          ...(values.attachment ? { attachment: values.attachment } : {}),
+          ...(values.scheduleNextFollowUp
             ? {
                 responsibleUserId: String(values.responsibleUserId),
                 dueAt: values.followUpDate,
-                ...(values.reminder?.id != null
-                  ? { reminderMinutes: Number(values.reminder.id) }
-                  : {}),
               }
             : {}),
         });
@@ -122,7 +105,7 @@ const ConversationFormStep = ({
         validate={validators.required}
       />
       <RField
-        name="fileUrl"
+        name="attachment"
         label="بارگذاری فایل"
         Component={FileInput}
         buttonText="بارگذاری فایل"
@@ -131,14 +114,15 @@ const ConversationFormStep = ({
         slug="/upload/file"
         dividerAxis="vertical"
         showImage={false}
+        fullData
         className="[&>div:empty]:hidden"
       />
       <RField
-        name="needsFollowUp"
+        name="scheduleNextFollowUp"
         label="نیاز به پیگیری مجدد دارد"
         Component={Checkbox}
       />
-      {needsFollowUp ? (
+      {scheduleNextFollowUp ? (
         <>
           <ComboboxData
             url={GetApi.workspaceMembers.url(workspaceId)}
@@ -164,14 +148,6 @@ const ConversationFormStep = ({
             withTime
             placeholder="تاریخ را انتخاب کنید"
             validate={validators.required}
-          />
-          <RField
-            name="reminder"
-            label="چند دقیقه قبل از سررسید اقدام یادآوری فرستاده شود؟"
-            Component={Combobox}
-            items={reminderOptions}
-            hasClear={false}
-            portal
           />
         </>
       ) : null}

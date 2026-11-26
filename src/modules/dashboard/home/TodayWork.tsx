@@ -279,112 +279,112 @@ const TodayWork = () => {
     </div>
   );
 
-  if (todayTasks.length > 0) {
-    const hasMoreTasks = todayTasks.length > TASKS_PER_PAGE;
-    const mobileTasks = showAllTasks
-      ? todayTasks
-      : todayTasks.slice(0, TASKS_PER_PAGE);
-    const gridClassName = cn(
-      "gap-16x grid w-full",
-      isCollapsed && "grid-cols-2 lg:grid-cols-4",
-      "items-start lg:grid-cols-2 2xl:grid-cols-4",
-    );
-
-    return (
-      <div className="gap-24x p-24x col-span-2 flex flex-col md:p-0 lg:col-span-6">
-        {/* Mobile: title outside, cards stacked (no outer card) */}
-        <h5 className="heading-b5 text-font-default md:hidden">کارهای امروز</h5>
-        <div className="gap-12x flex w-full flex-col md:hidden">
-          {mobileTasks.map((task) => (
-            <TaskCard key={task.id} task={task} onFollowUp={openFollowUp} />
-          ))}
-        </div>
-        {hasMoreTasks && !showAllTasks && (
-          <Button
-            color="ghost"
-            className="w-full md:hidden"
-            onPress={() => setShowAllTasks(true)}
-          >
-            مشاهده همه
-          </Button>
-        )}
-
-        {/* Tablet/Desktop: gray card with title + row */}
-        <DashboardCard className="gap-16x rounded-16r bg-surface-default p-24x hidden flex-col md:flex">
-          <h5 className="heading-b5 text-font-default w-full text-start">
-            کارهای امروز
-          </h5>
-          {hasMoreTasks ? (
-            <TaskPagesSlider
-              items={todayTasks}
-              gridClassName={gridClassName}
-              onFollowUp={openFollowUp}
-              key={todayTaskUpdatedAt}
-            />
-          ) : (
-            <div className={gridClassName} key={todayTaskUpdatedAt}>
-              {todayTasks.map((task) => (
-                <TaskCard key={task.id} task={task} onFollowUp={openFollowUp} />
-              ))}
-            </div>
-          )}
-        </DashboardCard>
-
-        <FollowUpModal ref={followUpRef} />
-      </div>
-    );
-  }
+  const hasTasks = todayTasks.length > 0;
+  const hasMoreTasks = todayTasks.length > TASKS_PER_PAGE;
+  const mobileTasks = showAllTasks
+    ? todayTasks
+    : todayTasks.slice(0, TASKS_PER_PAGE);
+  const gridClassName = cn(
+    "gap-16x grid w-full",
+    isCollapsed && "grid-cols-2 lg:grid-cols-4",
+    "items-start lg:grid-cols-2 2xl:grid-cols-4",
+  );
 
   return (
     <div className="gap-24x p-24x col-span-2 flex flex-col md:p-0 lg:col-span-6">
       <h5 className="heading-b5 text-font-default md:hidden">کارهای امروز</h5>
 
-      <DashboardCard
-        className={cn(
-          "gap-24x rounded-16r p-32x md:p-32x flex flex-col",
-          "border-border-subtle bg-surface-defaultWhite border",
-          "md:bg-surface-default md:items-stretch md:border-0",
-        )}
-      >
-        <h5 className="heading-b5 text-font-default hidden w-full text-start md:block">
-          کارهای امروز
-        </h5>
-
-        {isLoading ? (
-          <div className="py-32x flex justify-center">
-            <Spinner size={32} />
+      {hasTasks ? (
+        <>
+          <div className="gap-12x flex w-full flex-col md:hidden">
+            {mobileTasks.map((task) => (
+              <TaskCard key={task.id} task={task} onFollowUp={openFollowUp} />
+            ))}
           </div>
-        ) : (
-          <>
-            <div className="gap-24x hidden w-full items-center lg:flex">
-              <InfoIcon />
-              <div className="gap-8x flex min-w-0 flex-1 flex-col text-start">
-                <h5 className="heading-b5 text-font-default">
-                  {content.title}
-                </h5>
-                <p className="body-Mbase text-font-default">
-                  {content.description}
-                </p>
-              </div>
-              {renderActions()}
-            </div>
+          {hasMoreTasks && !showAllTasks && (
+            <Button
+              color="ghost"
+              className="w-full md:hidden"
+              onPress={() => setShowAllTasks(true)}
+            >
+              مشاهده همه
+            </Button>
+          )}
 
-            <div className="gap-24x flex w-full flex-col lg:hidden">
-              <InfoIcon />
-              <div className="gap-8x flex w-full flex-col text-start">
-                <h5 className="heading-b5 text-font-default">
-                  {content.title}
-                </h5>
-                <p className="body-Mbase text-font-default">
-                  {content.description}
-                </p>
+          <DashboardCard className="gap-16x rounded-16r bg-surface-default p-24x hidden flex-col md:flex">
+            <h5 className="heading-b5 text-font-default w-full text-start">
+              کارهای امروز
+            </h5>
+            {hasMoreTasks ? (
+              <TaskPagesSlider
+                items={todayTasks}
+                gridClassName={gridClassName}
+                onFollowUp={openFollowUp}
+                key={todayTaskUpdatedAt}
+              />
+            ) : (
+              <div className={gridClassName} key={todayTaskUpdatedAt}>
+                {todayTasks.map((task) => (
+                  <TaskCard
+                    key={task.id}
+                    task={task}
+                    onFollowUp={openFollowUp}
+                  />
+                ))}
               </div>
-              {renderActions()}
-            </div>
-          </>
-        )}
-      </DashboardCard>
+            )}
+          </DashboardCard>
+        </>
+      ) : (
+        <DashboardCard
+          className={cn(
+            "gap-24x rounded-16r p-32x md:p-32x flex flex-col",
+            "border-border-subtle bg-surface-defaultWhite border",
+            "md:bg-surface-default md:items-stretch md:border-0",
+          )}
+        >
+          <h5 className="heading-b5 text-font-default hidden w-full text-start md:block">
+            کارهای امروز
+          </h5>
 
+          {isLoading ? (
+            <div className="py-32x flex justify-center">
+              <Spinner size={32} />
+            </div>
+          ) : (
+            <>
+              <div className="gap-24x hidden w-full items-center lg:flex">
+                <InfoIcon />
+                <div className="gap-8x flex min-w-0 flex-1 flex-col text-start">
+                  <h5 className="heading-b5 text-font-default">
+                    {content.title}
+                  </h5>
+                  <p className="body-Mbase text-font-default">
+                    {content.description}
+                  </p>
+                </div>
+                {renderActions()}
+              </div>
+
+              <div className="gap-24x flex w-full flex-col lg:hidden">
+                <InfoIcon />
+                <div className="gap-8x flex w-full flex-col text-start">
+                  <h5 className="heading-b5 text-font-default">
+                    {content.title}
+                  </h5>
+                  <p className="body-Mbase text-font-default">
+                    {content.description}
+                  </p>
+                </div>
+                {renderActions()}
+              </div>
+            </>
+          )}
+        </DashboardCard>
+      )}
+
+      {/* همیشه mount بماند تا invalidate داشبورد مدال را وسط فلو تایید نکشد */}
+      <FollowUpModal ref={followUpRef} />
       <AddCustomerModal ref={customerRef} />
       <AddCustomerTutorialModal ref={customerTutorialRef} />
       <AddSaleChanceModal ref={saleChanceRef} />

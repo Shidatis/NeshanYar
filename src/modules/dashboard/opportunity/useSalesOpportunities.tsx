@@ -12,7 +12,10 @@ import {
   unwrapSalesOpAction,
   unwrapSalesOpActionRelatedOptions,
   type CreateSalesOpActionBody,
+  type RecordActionResultBody,
+  type SalesOpActionOutcome,
   type SalesOpActionRelatedOptionsResponse,
+  type SalesOpActionResult,
   type SalesOpActionRelatedType,
   type SalesOpActionResponse,
   type SalesOpStage,
@@ -297,45 +300,16 @@ export function useDeleteSalesOpAction(
   });
 }
 
-export type SalesOpActionResult =
-  "customer_answered" | "no_response" | "cancelled";
+export type {
+  RecordActionResultBody,
+  SalesOpActionOutcome,
+  SalesOpActionResult,
+} from "./opportunity.types";
 
-export type SalesOpActionNextStep =
-  | "send_final_proforma"
-  | "wait_for_customer"
-  | "convert_to_project"
-  | "close_opportunity"
-  | "custom"
-  /** فلو طراحی / پیش‌فاکتور / وام / مذاکره — بک‌اند هنوز نهایی نشده */
-  | "design_approved"
-  | "design_revision_requested"
-  | "design_rejected"
-  | "proforma_approved"
-  | "proforma_terms_change_requested"
-  | "proforma_rejected"
-  | "loan_documents_received"
-  | "loan_awaiting_documents"
-  | "negotiation_agreed"
-  | "negotiation_renegotiate"
-  | "negotiation_new_proposal"
-  | "negotiation_disagreed";
+/** @deprecated از SalesOpActionOutcome استفاده کنید */
+export type SalesOpActionNextStep = SalesOpActionOutcome;
 
-export type RecordActionResultBody = {
-  result: SalesOpActionResult;
-  nextStep?: SalesOpActionNextStep;
-  note?: string;
-  dueAt?: string;
-  proformaId?: string;
-  phone?: string;
-  responsibleUserId?: string;
-  fileUrl?: string;
-  reminderMinutes?: number;
-  needsFollowUp?: boolean;
-  /** دلیل عدم توافق (مذاکره با مشتری) */
-  disagreementReason?: string;
-};
-
-const OPPORTUNITY_CHANGING_STEPS: readonly SalesOpActionNextStep[] = [
+const OPPORTUNITY_CHANGING_STEPS: readonly SalesOpActionOutcome[] = [
   "convert_to_project",
   "close_opportunity",
 ];
@@ -365,7 +339,7 @@ export function useRecordSalesOpActionResult(
       if (
         id &&
         (body.responsibleUserId ||
-          (body.nextStep && OPPORTUNITY_CHANGING_STEPS.includes(body.nextStep)))
+          (body.outcome && OPPORTUNITY_CHANGING_STEPS.includes(body.outcome)))
       ) {
         [
           ...SALES_OP_MUTATION_INVALIDATE_KEYS,
