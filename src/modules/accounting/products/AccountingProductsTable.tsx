@@ -60,9 +60,15 @@ const StatusBadge = ({ status }: { status: ProductStatus }) => {
 
 type Props = {
   onEdit: (product: AccountingProduct) => void;
+  onInitialInventory: (product: AccountingProduct) => void;
+  onMoreDetails: (product: AccountingProduct) => void;
 };
 
-export default function AccountingProductsTable({ onEdit }: Props) {
+export default function AccountingProductsTable({
+  onEdit,
+  onInitialInventory,
+  onMoreDetails,
+}: Props) {
   const deleteRef = useRef<ConfirmationModalRef>(null);
   const [productToDelete, setProductToDelete] =
     useState<AccountingProduct | null>(null);
@@ -99,6 +105,16 @@ export default function AccountingProductsTable({ onEdit }: Props) {
       id: "edit",
       label: "ویرایش",
       onAction: () => onEdit(row),
+    },
+    {
+      id: "initial-inventory",
+      label: "ثبت موجودی اولیه",
+      onAction: () => onInitialInventory(row),
+    },
+    {
+      id: "more-details",
+      label: "جزئیات بیشتر",
+      onAction: () => onMoreDetails(row),
     },
     {
       id: "delete",
@@ -147,11 +163,13 @@ export default function AccountingProductsTable({ onEdit }: Props) {
       title: "تاریخ ثبت",
       hasDateFormatter: true,
       maxWidth: 120,
+      responsive: { hideBelow: "lg" },
     },
     {
       field: "updatedAt",
       title: "تاریخ ویرایش",
       maxWidth: 120,
+      responsive: { hideBelow: "lg" },
       render: ({ rowData }) => formatDate(rowData.updatedAt),
     },
     {
@@ -162,7 +180,7 @@ export default function AccountingProductsTable({ onEdit }: Props) {
     {
       field: "lastChangedBy",
       title: "آخرین تغییر توسط",
-      responsive: { hideBelow: "xl" },
+      responsive: { hideBelow: "lg" },
       render: ({ rowData }) => rowData.lastChangedBy || "—",
     },
     {

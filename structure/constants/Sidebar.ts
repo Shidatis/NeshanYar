@@ -1,4 +1,5 @@
 import {
+  IconBillCheck,
   IconBox,
   IconCallChatRounded,
   IconDocuments,
@@ -87,6 +88,10 @@ export const AccountingNavConfig: NavItemConfig[] = [
   {
     key: "accountingProducts",
     icon: IconBox,
+  },
+  {
+    key: "accountingInvoices",
+    icon: IconBillCheck,
   },
   {
     key: "switchToUser",
