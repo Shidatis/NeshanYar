@@ -19,12 +19,16 @@ import {
   reorderLayers,
   setLayerVisibility,
 } from "@/modules/dashboard/sketch/workspace/layers/layersModel";
+import SketchLayerQuickActions from "./SketchLayerQuickActions";
 
 type Props = {
   session: SketchSession;
+  onDuplicate?: () => void;
+  onDelete?: () => void;
+  onClear?: () => void;
 };
 
-function SketchLayers({ session }: Props) {
+function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
   // Same subscription pattern as SketchWorkspace.
   // Snapshots are stable references owned by the stores.
   const document = useSyncExternalStore(
@@ -145,6 +149,13 @@ function SketchLayers({ session }: Props) {
           />
         )}
       </GridList>
+      <SketchLayerQuickActions
+        hasSelection={selectedIds.length > 0}
+        hasItems={items.length > 0}
+        onDuplicate={() => onDuplicate?.()}
+        onDelete={() => onDelete?.()}
+        onClear={() => onClear?.()}
+      />
     </SketchCollapsiblePanel>
   );
 }

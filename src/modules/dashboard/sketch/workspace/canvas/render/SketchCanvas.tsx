@@ -1934,7 +1934,7 @@ const SketchCanvas = ({
         )}
       </div>
       <CanvasFooter
-        zoomPercent={Number((viewport.zoom * 100).toFixed(6))}
+        zoomPercent={viewport.zoom * 100}
         onZoomChange={handleFooterZoomChange}
         onFitToPage={requestFitToPage}
       />

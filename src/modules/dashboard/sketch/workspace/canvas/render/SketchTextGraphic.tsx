@@ -18,7 +18,7 @@ import {
   subscribeTextGlyphPreview,
   textGlyphVectorItem,
 } from "./textGlyphPreview";
-
+import { MIN_ZOOM } from "@/modules/dashboard/sketch/application/viewport/viewport";
 type Layer = "fill" | "glyph" | "stroke";
 
 const SketchTextGraphic = ({
@@ -43,7 +43,10 @@ const SketchTextGraphic = ({
   if (glyphs) {
     return (
       <g data-sketch-text-item={item.id}>
-        <SketchVectorGraphic item={textGlyphVectorItem(item, glyphs)} zoom={zoom} />
+        <SketchVectorGraphic
+          item={textGlyphVectorItem(item, glyphs)}
+          zoom={zoom}
+        />
       </g>
     );
   }
@@ -82,7 +85,7 @@ const SketchTextGraphic = ({
     height: layout.height,
   };
 
-  const safeZoom = Math.max(zoom, 0.001);
+  const safeZoom = Math.max(zoom, MIN_ZOOM);
 
   const sumSquares = a * a + b * b + c * c + d * d;
   const determinant = a * d - b * c;
@@ -100,7 +103,9 @@ const SketchTextGraphic = ({
   // Normal: DesignNext model (C-4-F stretch fix), width in LOCAL units
   // (width / hypot(a, b)) scaled by the text transform, identical to the
   // SVG export of the converted curves. Hairline: fixed CSS pixels.
-  const localWidth = stroke ? localStrokeWidth(stroke.width, item.transform) : 0;
+  const localWidth = stroke
+    ? localStrokeWidth(stroke.width, item.transform)
+    : 0;
 
   const paintedStrokeWidth = stroke ? (isHairline ? 2 : localWidth * 2) : 0;
 

@@ -3,7 +3,7 @@ import {
   type DisplayUnit,
   type Point,
 } from "@/modules/dashboard/sketch/domain/documents";
-
+import { MIN_ZOOM } from "@/modules/dashboard/sketch/application/viewport/viewport";
 export type MeasureResult = {
   a: Point;
   b: Point;
@@ -23,7 +23,7 @@ export function formatMeasureLength(value: number, unit: DisplayUnit): string {
 }
 
 export default function MeasureOverlay({ a, b, zoom, unit }: Props) {
-  const scale = 1 / Math.max(zoom, 0.0001);
+  const scale = 1 / Math.max(zoom, MIN_ZOOM);
   const color = "#DC2626";
 
   if (!b) {
