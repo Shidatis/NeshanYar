@@ -264,7 +264,7 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
       {
         result: "customer_answered",
         outcome: "send_final_proforma",
-        proformaId: proforma.id,
+        // proformaId: proforma.id,
         ...(proformaDueAt ? { dueAt: proformaDueAt } : {}),
         ...(nextPhone ? { phone: nextPhone } : {}),
       },
