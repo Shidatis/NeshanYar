@@ -65,15 +65,15 @@ export const RELATED_OUTCOME_LABELS: Record<RelatedOutcomeNextAction, string> = 
   design_revision_requested: "درخواست اصلاح طرح",
   design_rejected: "طرح رد شد",
   proforma_approved: "پیش فاکتور تایید شد",
-  proforma_terms_change_requested: "درخواست تغییر قیمت یا شرایط",
+  proforma_change_requested: "درخواست تغییر قیمت یا شرایط",
   proforma_rejected: "پیش فاکتور رد شد",
-  loan_documents_received: "مشتری مدارک رو ارسال کرد",
-  loan_awaiting_documents: "در انتظار ارسال مدارک مشتری",
-  negotiation_agreed: "توافق حاصل شد",
-  negotiation_renegotiate: "نیاز به مذاکره مجدد",
-  negotiation_new_proposal: "درخواست پیشنهاد جدید",
-  negotiation_disagreed: "عدم توافق با مشتری",
-  wait_for_customer: "در انتظار پاسخ",
+  documents_submitted: "مشتری مدارک رو ارسال کرد",
+  awaiting_documents: "در انتظار ارسال مدارک مشتری",
+  agreement_reached: "توافق حاصل شد",
+  needs_renegotiation: "نیاز به مذاکره مجدد",
+  request_new_proposal: "درخواست پیشنهاد جدید",
+  disagreement: "عدم توافق با مشتری",
+  awaiting_response: "در انتظار پاسخ",
   custom: "ثبت نتیجه دلخواه",
   close_opportunity: "بستن فرصت",
 };
@@ -106,33 +106,33 @@ export const DESIGN_NEXT_OPTIONS: RelatedOutcomeNextAction[] = [
   "design_approved",
   "design_revision_requested",
   "design_rejected",
-  "wait_for_customer",
+  "awaiting_response",
   "custom",
   "close_opportunity",
 ];
 
 export const PROFORMA_NEXT_OPTIONS: RelatedOutcomeNextAction[] = [
   "proforma_approved",
-  "proforma_terms_change_requested",
+  "proforma_change_requested",
   "proforma_rejected",
-  "wait_for_customer",
+  "awaiting_response",
   "custom",
   "close_opportunity",
 ];
 
 export const LOAN_NEXT_OPTIONS: RelatedOutcomeNextAction[] = [
-  "loan_documents_received",
-  "loan_awaiting_documents",
-  "wait_for_customer",
+  "documents_submitted",
+  "awaiting_documents",
+  "awaiting_response",
   "custom",
   "close_opportunity",
 ];
 
 export const NEGOTIATION_NEXT_OPTIONS: RelatedOutcomeNextAction[] = [
-  "negotiation_agreed",
-  "negotiation_renegotiate",
-  "negotiation_new_proposal",
-  "negotiation_disagreed",
+  "agreement_reached",
+  "needs_renegotiation",
+  "request_new_proposal",
+  "disagreement",
   "custom",
   "close_opportunity",
 ];
@@ -141,8 +141,8 @@ export const NEGOTIATION_NEXT_OPTIONS: RelatedOutcomeNextAction[] = [
 export const RELATED_OUTCOME_APPROVED: RelatedOutcomeNextAction[] = [
   "design_approved",
   "proforma_approved",
-  "loan_documents_received",
-  "negotiation_agreed",
+  "documents_submitted",
+  "agreement_reached",
 ];
 
 /**
@@ -152,11 +152,11 @@ export const RELATED_OUTCOME_APPROVED: RelatedOutcomeNextAction[] = [
 export const RELATED_OUTCOME_SKIPPABLE: RelatedOutcomeNextAction[] = [
   "design_revision_requested",
   "design_rejected",
-  "proforma_terms_change_requested",
+  "proforma_change_requested",
   "proforma_rejected",
-  "loan_awaiting_documents",
-  "negotiation_renegotiate",
-  "negotiation_new_proposal",
+  "awaiting_documents",
+  "needs_renegotiation",
+  "request_new_proposal",
 ];
 
 /** نوع‌هایی که فلو تایید/رد/اصلاح مشترک دارند */

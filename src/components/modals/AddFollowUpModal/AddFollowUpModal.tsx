@@ -25,6 +25,7 @@ import {
 } from "./followUp.constants";
 import {
   isSalesOpActionRelatedType,
+  type ActionAttachment,
   type CreateSalesOpActionBody,
 } from "@/modules/dashboard/opportunity/opportunity.types";
 import { useSalesOpActionRelatedOptions } from "@/modules/dashboard/opportunity/useSalesOpportunities";
@@ -35,7 +36,7 @@ import { GetApi } from "st/constants/api";
 export type AddFollowUpForm = {
   title: string;
   followUpType: FollowUpTypeOption | null;
-  fileUrl: string | null;
+  attachment: ActionAttachment | null;
   related: ComboOption | null;
   note: string;
   needsFollowUp: boolean;
@@ -68,7 +69,7 @@ export const toCreateSalesOpActionBody = (
       ? { relatedId: String(values.related.id) }
       : {}),
     ...(values.note ? { note: values.note } : {}),
-    ...(values.fileUrl ? { fileUrl: values.fileUrl } : {}),
+    ...(values.attachment ? { attachments: [values.attachment] } : {}),
     ...(values.needsFollowUp
       ? {
           ...(values.followUpDate ? { dueAt: values.followUpDate } : {}),
@@ -97,7 +98,7 @@ const getDefaults = (
 ): AddFollowUpForm => ({
   title: "",
   followUpType: null,
-  fileUrl: null,
+  attachment: null,
   related: null,
   note: "",
   needsFollowUp: false,
@@ -218,7 +219,7 @@ const AddFollowUpModal = ({
             />
           )}
           <RField
-            name="fileUrl"
+            name="attachment"
             label="بارگذاری فایل"
             Component={FileInput}
             buttonText="بارگذاری فایل"
@@ -227,6 +228,7 @@ const AddFollowUpModal = ({
             slug="/upload/file"
             dividerAxis="vertical"
             showImage={false}
+            fullData
             className="[&>div:empty]:hidden"
           />
           <RField
@@ -245,7 +247,7 @@ const AddFollowUpModal = ({
           />
           {needsFollowUp ? (
             <>
-              <div className="flex flex-col gap-16x sm:flex-row">
+              <div className="gap-16x flex flex-col sm:flex-row">
                 <ComboboxData
                   url={GetApi.workspaceMembers.url(workspaceId)}
                   queryKey={GetApi.workspaceMembers.key(workspaceId)}
@@ -267,7 +269,7 @@ const AddFollowUpModal = ({
                 </ComboboxData>
                 <RField
                   name="followUpDate"
-                  label="تاریخ (اختیاری)"
+                  label="تاریخ"
                   Component={CustomDatePicker}
                   withTime
                   placeholder="تاریخ را انتخاب کنید"

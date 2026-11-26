@@ -13,11 +13,22 @@ type DropZoneClassNameType = string | ((props: DropZoneRenderProps) => string);
 
 export interface SelectedFileInfo {
   name: string;
-  size: string;
+  size: string | number;
   type: string;
   url?: string;
   key?: string;
+  originalName?: string;
+  mimeType?: string;
 }
+
+/** شکل کامل فایل آپلودشده مطابق ریسپانس بک‌اند */
+export type UploadedFileAttachment = {
+  key: string;
+  url: string;
+  originalName: string;
+  mimeType: string;
+  size: number;
+};
 
 export type RestType = "ticket" | "profile" | "category" | "product" | "blog";
 export type SlugType = "/upload/image" | "/upload/file";
@@ -117,16 +128,21 @@ const FileUploadProvider: React.FC<FileUploadProviderProps> = ({
     //   routParams: restType,
     // },
     onSuccess: (realData) => {
-      const uploadedUrl = realData?.data?.url;
+      const uploaded = realData?.data;
+      if (!uploaded?.url || !selectedFile) return;
 
-      if (uploadedUrl && selectedFile) {
-        const updatedFile = {
-          ...selectedFile,
-          url: uploadedUrl,
-        };
-        setSelectedFile(updatedFile);
-        onSelect(uploadedUrl, updatedFile);
-      }
+      const updatedFile: SelectedFileInfo = {
+        ...selectedFile,
+        url: uploaded.url,
+        key: uploaded.key,
+        name: uploaded.originalName || selectedFile.name,
+        originalName: uploaded.originalName,
+        size: uploaded.size,
+        type: uploaded.mimeType || selectedFile.type,
+        mimeType: uploaded.mimeType,
+      };
+      setSelectedFile(updatedFile);
+      onSelect(uploaded.url, updatedFile);
     },
     onError: (err) => {
       console.error("File upload failed:", err);

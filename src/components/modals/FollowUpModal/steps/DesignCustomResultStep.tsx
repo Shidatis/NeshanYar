@@ -11,14 +11,14 @@ import FollowUpOwnerField from "../FollowUpOwnerField";
 import { HintBox, StepFooter } from "../FollowUpModalParts";
 
 type DesignCustomForm = {
-  note: string;
+  customText: string;
   dueAt: string;
 };
 
 type Props = {
   owner?: ComboOption;
   onSubmit: (
-    values: { note: string; dueAt?: string },
+    values: { customText: string; dueAt?: string },
     owner?: ComboOption,
   ) => void;
   onBack: () => void;
@@ -34,7 +34,7 @@ const DesignCustomResultStep = ({
 }: Props) => {
   const [selectedOwner, setSelectedOwner] = useState<ComboOption>();
   const methods = useForm<DesignCustomForm>({
-    defaultValues: { note: "", dueAt: "" },
+    defaultValues: { customText: "", dueAt: "" },
   });
   const currentOwner = selectedOwner ?? owner;
 
@@ -44,7 +44,7 @@ const DesignCustomResultStep = ({
       onSubmit={(values) =>
         onSubmit(
           {
-            note: values.note.trim(),
+            customText: values.customText.trim(),
             ...(values.dueAt ? { dueAt: values.dueAt } : {}),
           },
           currentOwner,
@@ -57,7 +57,7 @@ const DesignCustomResultStep = ({
         description="نتیجه دلخواه خود را ثبت کنید و در صورت نیاز پیگیری بعدی را تنظیم کنید."
       />
       <RField
-        name="note"
+        name="customText"
         label="ثبت نتیجه"
         Component={TextAreaInput}
         rows={4}

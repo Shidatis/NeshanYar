@@ -1,11 +1,12 @@
+import type { ActionAttachment } from "@/modules/dashboard/opportunity/opportunity.types";
 import FileInput from "st/components/Form/FileUpload/FileInput";
 import { OptionRow } from "../FollowUpModalParts";
 
 type Props = {
   answeredLabel?: string;
   showFileUpload?: boolean;
-  fileUrl: string | null;
-  onFileChange: (url: string | null) => void;
+  attachment: ActionAttachment | null;
+  onAttachmentChange: (attachment: ActionAttachment | null) => void;
   onAnswered: () => void;
   onNoAnswer: () => void;
   onCancelled: () => void;
@@ -16,8 +17,8 @@ type Props = {
 const ResultStep = ({
   answeredLabel = "مشتری پاسخ داد",
   showFileUpload = true,
-  fileUrl,
-  onFileChange,
+  attachment,
+  onAttachmentChange,
   onAnswered,
   onNoAnswer,
   onCancelled,
@@ -48,21 +49,20 @@ const ResultStep = ({
       <FileInput
         label="بارگذاری فایل"
         buttonText="بارگذاری فایل"
-        placeholder={
-          fileUrl
-            ? decodeURIComponent(
-                fileUrl.split("?")[0].split("/").pop() ?? fileUrl,
-              )
-            : "فایل مورد نظر خود را بارگذاری کنید."
-        }
-        value={fileUrl}
+        placeholder="فایل مورد نظر خود را بارگذاری کنید."
+        value={attachment}
         onChange={(data) =>
-          onFileChange(typeof data === "string" && data ? data : null)
+          onAttachmentChange(
+            data && typeof data === "object" && !Array.isArray(data)
+              ? data
+              : null,
+          )
         }
         restType="product"
         slug="/upload/file"
         dividerAxis="vertical"
         showImage={false}
+        fullData
         isDisabled={isSubmitting}
         className="[&>div:empty]:hidden"
       />

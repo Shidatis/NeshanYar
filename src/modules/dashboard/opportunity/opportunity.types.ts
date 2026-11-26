@@ -175,10 +175,18 @@ export const unwrapSalesOpLostList = (
 export type SalesOpActionType =
   | "designs"
   | "proformas"
-  | "satisfaction"
   | "conversations"
   | "loan"
   | "customer_negotiation";
+
+/** فایل پیوست مطابق قرارداد بک‌اند / ریسپانس آپلود */
+export type ActionAttachment = {
+  key: string;
+  url: string;
+  originalName: string;
+  mimeType: string;
+  size: number;
+};
 
 /** One recorded follow-up of an action (GET /sales-opportunities/{id}/actions/{actionId} -> entries). */
 export type SalesOpActionEntry = {
@@ -286,8 +294,52 @@ export type CreateSalesOpActionBody = {
   note?: string;
   responsibleUserId?: string;
   reminderMinutes?: number;
-  fileUrl?: string;
   needsFollowUp?: boolean;
+  attachments?: ActionAttachment[];
+};
+
+/** نتیجه صفحه اول مدال پیگیری */
+export type SalesOpActionResult =
+  | "customer_answered"
+  | "no_response"
+  | "cancelled"
+  | "new_conversation";
+
+/**
+ * outcome صفحه بعد از result — هم‌تراز قرارداد بک‌اند
+ * (send_final_proforma / convert_to_project فعلاً برای فلو قدیمی UI مانده‌اند)
+ */
+export type SalesOpActionOutcome =
+  | "awaiting_response"
+  | "custom"
+  | "close_opportunity"
+  | "design_approved"
+  | "design_revision_requested"
+  | "design_rejected"
+  | "proforma_approved"
+  | "proforma_change_requested"
+  | "proforma_rejected"
+  | "documents_submitted"
+  | "awaiting_documents"
+  | "agreement_reached"
+  | "needs_renegotiation"
+  | "request_new_proposal"
+  | "disagreement"
+  | "needs_re_follow_up"
+  | "send_final_proforma"
+  | "convert_to_project";
+
+export type RecordActionResultBody = {
+  result: SalesOpActionResult;
+  outcome?: SalesOpActionOutcome;
+  disagreementReason?: string;
+  responsibleUserId?: string;
+  note?: string;
+  /** متن نتیجه دلخواه */
+  customText?: string;
+  scheduleNextFollowUp?: boolean;
+  dueAt?: string;
+  attachments?: ActionAttachment[];
 };
 
 export type SalesOpDesignsByCustomerOpportunity = {
