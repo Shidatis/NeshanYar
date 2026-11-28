@@ -409,9 +409,7 @@ const PerformaInvoiceForm = () => {
       }
       const formParams = new URLSearchParams({ id: savedId });
       if (keepReturn) formParams.set(FOLLOW_UP_RETURN_PARAM, "1");
-      router.replace(
-        `${AllTab.performaInvoicesForm.link}?${formParams}`,
-      );
+      router.replace(`${AllTab.performaInvoicesForm.link}?${formParams}`);
       setTimeout(() => router.push(pricingHref), 150);
     } catch {
       /* toast from useApiMutation */
@@ -458,6 +456,7 @@ const PerformaInvoiceForm = () => {
           datakey="data.items"
           label="fullName"
           hasPagination
+          searchKey="name"
         >
           <RField
             name="customer"
