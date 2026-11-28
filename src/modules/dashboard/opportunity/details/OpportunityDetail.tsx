@@ -15,6 +15,7 @@ import OpportunityDescriptionCard from "./OpportunityDescriptionCard";
 import OpportunityProformas, { newProformaHref } from "./OpportunityProformas";
 import SalesOpActionsList from "./followUps/SalesOpActionsList";
 import type { SalesOpDesign } from "../opportunity.types";
+import NotesAttachments from "./NotesAttachments";
 
 const listHref =
   typeof AllTab.Opportunity.link === "string"
@@ -42,8 +43,11 @@ const OpportunityDetail = () => {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { detail: opportunity, isLoading, isError } =
-    useSalesOpportunityDetail(id);
+  const {
+    detail: opportunity,
+    isLoading,
+    isError,
+  } = useSalesOpportunityDetail(id);
   const tab = searchParams.get("tab") ?? "basic";
 
   const designs = useMemo(
@@ -124,12 +128,8 @@ const OpportunityDetail = () => {
 
   return (
     <>
-      <div className="gap-8x p-16x sticky top-0 z-50 flex bg-surface-defaultWhite shadow sm:hidden">
-        <Button
-          color="secondary"
-          className="w-full"
-          onPress={openProformaForm}
-        >
+      <div className="gap-8x p-16x bg-surface-defaultWhite sticky top-0 z-50 flex shadow sm:hidden">
+        <Button color="secondary" className="w-full" onPress={openProformaForm}>
           افزودن پیش‌فاکتور
         </Button>
         <Button className="w-full" onPress={openDesignStudio}>
@@ -187,7 +187,12 @@ const OpportunityDetail = () => {
             {
               id: "designs",
               label: "نسخه‌های طراحی",
-              render: <DesignVersions designs={designs} opportunityId={opportunity.id} />,
+              render: (
+                <DesignVersions
+                  designs={designs}
+                  opportunityId={opportunity.id}
+                />
+              ),
             },
             {
               id: "followups",
@@ -199,10 +204,14 @@ const OpportunityDetail = () => {
                 />
               ),
             },
+            {
+              id: "notes-attachments",
+              label: "یادداشت‌ها - پیوست‌ها",
+              render: <NotesAttachments opportunityId={opportunity.id} />,
+            },
           ]}
         />
       </div>
-
     </>
   );
 };

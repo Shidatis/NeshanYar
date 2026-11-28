@@ -188,6 +188,19 @@ export type ActionAttachment = {
   size: number;
 };
 
+export type SalesOpNote = {
+  id: string;
+  type?: "note" | "file";
+  content?: string | null;
+  fileName?: string | null;
+  attachment?: ActionAttachment | null;
+  isPinned: boolean;
+  authorUserId: string;
+  authorName?: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
 /** One recorded follow-up of an action (GET /sales-opportunities/{id}/actions/{actionId} -> entries). */
 export type SalesOpActionEntry = {
   id: string;

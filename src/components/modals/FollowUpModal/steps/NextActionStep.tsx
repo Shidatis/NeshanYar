@@ -16,7 +16,6 @@ type Props = {
   onSendProforma: () => void;
   onAwaitCustomer: () => void;
   onConvert: () => void;
-  onCloseOpportunity: () => void;
   onSaveCustomResult: (text: string) => void;
   onBack: () => void;
   isSubmitting: boolean;
@@ -27,7 +26,6 @@ const NextActionStep = ({
   onSendProforma,
   onAwaitCustomer,
   onConvert,
-  onCloseOpportunity,
   onSaveCustomResult,
   onBack,
   isSubmitting,
@@ -52,7 +50,6 @@ const NextActionStep = ({
         />
         <OptionRow label="منتظر پاسخ مشتری" onPress={onAwaitCustomer} />
         <OptionRow label="تبدیل به پروژه" onPress={onConvert} />
-        <OptionRow label="بستن فرصت" onPress={onCloseOpportunity} />
       </div>
 
       <RForm

@@ -43,8 +43,7 @@ export type FollowUpScreen =
   | "changePhone"
   | "sendSuccess"
   | "convert"
-  | "congrats"
-  | "closeOpportunity";
+  | "congrats";
 
 /** outcomeهای فلو طراحی / پیش‌فاکتور / وام / مذاکره — هم‌نام بک‌اند */
 export type RelatedOutcomeNextAction = Extract<
@@ -63,7 +62,6 @@ export type RelatedOutcomeNextAction = Extract<
   | "disagreement"
   | "awaiting_response"
   | "custom"
-  | "close_opportunity"
 >;
 
 /** دلایل عدم توافق با مشتری */

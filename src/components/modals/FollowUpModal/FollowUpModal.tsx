@@ -49,7 +49,6 @@ import type {
 } from "./followUpModal.types";
 import { useShareProforma } from "./shareProforma";
 import ChangePhoneStep from "./steps/ChangePhoneStep";
-import CloseOpportunityStep from "./steps/CloseOpportunityStep";
 import CongratsStep from "./steps/CongratsStep";
 import ConversationFormStep from "./steps/ConversationFormStep";
 import ConvertStep from "./steps/ConvertStep";
@@ -72,19 +71,15 @@ type Props = FollowUpCallbacks & { ref: ModalRefType };
 const SUCCESS_MESSAGES = {
   saved: "نتیجه پیگیری ثبت شد",
   nextFollowUp: "پیگیری بعدی ثبت شد",
-  closed: "فرصت فروش بسته شد",
 };
 
 const getSuccessMessage = ({
-  outcome,
   dueAt,
   scheduleNextFollowUp,
-}: RecordActionResultBody) => {
-  if (outcome === "close_opportunity") return SUCCESS_MESSAGES.closed;
-  return dueAt || scheduleNextFollowUp
+}: RecordActionResultBody) =>
+  dueAt || scheduleNextFollowUp
     ? SUCCESS_MESSAGES.nextFollowUp
     : SUCCESS_MESSAGES.saved;
-};
 
 /** مدال پیگیری اقدام (چندمرحله‌ای) */
 const FollowUpModal = ({ ref, ...callbacks }: Props) => {
@@ -293,10 +288,6 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   };
 
   const handleRelatedNextAction = (action: RelatedOutcomeNextAction) => {
-    if (action === "close_opportunity") {
-      go("closeOpportunity");
-      return;
-    }
     if (action === "custom") {
       go("designCustom");
       return;
@@ -408,7 +399,6 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
             onSendProforma={() => go("proformaList")}
             onAwaitCustomer={() => go("awaitCustomer")}
             onConvert={() => go("convert")}
-            onCloseOpportunity={() => go("closeOpportunity")}
             onSaveCustomResult={(customText) =>
               recordResult({
                 result: "customer_answered",
@@ -616,20 +606,6 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
             stage={task.stage}
             opportunityTitle={task.opportunityTitle}
             onClose={close}
-          />
-        );
-      case "closeOpportunity":
-        return (
-          <CloseOpportunityStep
-            onSubmit={(note) =>
-              recordResult({
-                result: "customer_answered",
-                outcome: "close_opportunity",
-                note,
-              })
-            }
-            isSubmitting={isRecording}
-            onBack={back}
           />
         );
     }

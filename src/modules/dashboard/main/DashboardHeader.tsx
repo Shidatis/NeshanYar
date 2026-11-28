@@ -14,6 +14,7 @@ import HamburgerMenu from "./HamburgerMenu";
 import { useUserStore } from "st/store/user";
 import { getHourInTehran, toJalali } from "st/utils/utils";
 import { getRoleLabel } from "@/modules/dashboard/workspace/workspace.types";
+import UserProfileModal from "@/components/modals/UserProfileModal";
 
 const NotificationsPanel = dynamic(
   () => import("@/modules/dashboard/notifications/NotificationsPanel"),
@@ -50,6 +51,7 @@ const DashboardHeader = ({
   const { user } = useUserStore();
   const headerRef = useRef<HTMLElement>(null);
   const notificationsRef = useModalRef();
+  const profileRef = useModalRef();
   const imageSrc = user?.avatarUrl ?? "/images/Avatar.png";
   const firstName = user?.fullName?.split(" ")?.[0];
   const workspaceRole = user?.activeWorkspace?.role;
@@ -127,14 +129,19 @@ const DashboardHeader = ({
               xl:col-start-1 xl:row-start-1
             "
           >
-            <div className="relative hidden size-12 shrink-0 overflow-hidden rounded-full md:block">
+            <button
+              type="button"
+              aria-label="باز کردن پروفایل کاربری"
+              onClick={() => profileRef.current.open()}
+              className="relative cursor-pointer hidden size-12 shrink-0 overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary-500 md:block"
+            >
               <Image
                 src={imageSrc}
                 alt="profile"
                 className="object-cover"
                 fill
               />
-            </div>
+            </button>
 
             <div className="gap-4x flex min-w-0 flex-col">
               <h6 className="heading-b6 truncate" suppressHydrationWarning>
@@ -202,6 +209,7 @@ const DashboardHeader = ({
       </header>
 
       {showNotifications ? <NotificationsPanel ref={notificationsRef} /> : null}
+      <UserProfileModal ref={profileRef} />
     </>
   );
 };

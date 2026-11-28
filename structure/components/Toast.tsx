@@ -78,8 +78,14 @@ export const queue = new ToastQueue<MyToastContent>({
   // Wrap state updates in a CSS view transition (react-aria's recommended setup)
   wrapUpdate(fn) {
     if (typeof document !== "undefined" && "startViewTransition" in document) {
-      document.startViewTransition(() => {
+      const transition = document.startViewTransition(() => {
         flushSync(fn);
+      });
+      // A newer toast update can skip the animation while the queue update still runs.
+      void transition.ready.catch((error: unknown) => {
+        if (!(error instanceof DOMException && error.name === "AbortError")) {
+          throw error;
+        }
       });
     } else {
       fn();
