@@ -1,3 +1,4 @@
+import { MIN_ZOOM, MAX_ZOOM, type ViewportState } from "../viewport/viewport";
 import {
   isValidDocument,
   SKETCH_SCHEMA_VERSION,
@@ -21,6 +22,9 @@ export interface StoredSketchRecord {
   savedAt: number;
   writerId: string;
   document: SketchDocument;
+  /** Missing in legacy records: independent design. */
+  opportunityId?: string | null;
+  viewport?: ViewportState;
 }
 
 export type SketchLoadResult =
@@ -85,6 +89,18 @@ export function parseStoredSketchRecord(raw: string): StoredSketchRecord {
   if (record.schemaVersion !== SKETCH_SCHEMA_VERSION) {
     throw new Error("نسخه طرح ذخیره‌شده با این نسخه سازگار نیست.");
   }
+  if (
+    record.opportunityId !== undefined &&
+    record.opportunityId !== null &&
+    (typeof record.opportunityId !== "string" || !record.opportunityId.trim())
+  ) {
+    throw new Error("شناسه زمینه طرح معتبر نیست.");
+  }
+  const v = record.viewport;
+  const viewport =
+    v && [v.zoom, v.offsetX, v.offsetY].every(Number.isFinite) && v.zoom > 0
+      ? { ...v, zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, v.zoom)) }
+      : undefined;
   const document = record.document;
   if (
     !document ||
@@ -101,6 +117,8 @@ export function parseStoredSketchRecord(raw: string): StoredSketchRecord {
     savedAt: Number.isFinite(record.savedAt) ? Number(record.savedAt) : 0,
     writerId: typeof record.writerId === "string" ? record.writerId : "",
     document,
+    opportunityId: record.opportunityId ?? null,
+    ...(viewport ? { viewport } : {}),
   };
 }
 

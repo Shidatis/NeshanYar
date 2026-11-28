@@ -99,9 +99,11 @@ const commitOnFocusLeave =
 const LiveFontSizeField = ({
   session,
   item,
+  className,
 }: {
   session: SketchSession;
   item: TextItem;
+  className?: string;
 }) => {
   const previewStore = useContext(TransformPreviewContext);
   const fontSize = useSyncExternalStore(
@@ -131,6 +133,7 @@ const LiveFontSizeField = ({
       min={paragraph ? TEXT_PARAGRAPH_MIN_FONT_SIZE : TEXT_MIN_FONT_SIZE}
       max={paragraph ? TEXT_PARAGRAPH_MAX_FONT_SIZE : TEXT_MAX_FONT_SIZE}
       decimals={paragraph ? 0 : TEXT_FONT_SIZE_DECIMALS}
+      className={className}
     />
   );
 };
@@ -185,8 +188,9 @@ const TextSettingsFields = ({
           clearTextPropertyPreview(session, item.id);
           if (value) applyTextProperty(session, item.id, "font-family", value);
         }}
+        className="col-span-2"
       />
-      <LiveFontSizeField session={session} item={item} />
+      <LiveFontSizeField session={session} item={item} className="col-span-2" />
       {Array.isArray(item.charFills) && (
         <p className="caption-sm text-font-neutral col-span-2">رنگ چندگانه</p>
       )}

@@ -153,7 +153,9 @@ const toCreateBody = (
   };
 };
 
-const toSalesOpOptions = (response?: SalesOpListResponse): ComboOption[] =>
+export const toSalesOpOptions = (
+  response?: SalesOpListResponse,
+): ComboOption[] =>
   (unwrapSalesOpList(response)?.columns ?? []).flatMap((column) =>
     (column.items ?? []).map((item) => ({
       ...item,
@@ -409,9 +411,7 @@ const PerformaInvoiceForm = () => {
       }
       const formParams = new URLSearchParams({ id: savedId });
       if (keepReturn) formParams.set(FOLLOW_UP_RETURN_PARAM, "1");
-      router.replace(
-        `${AllTab.performaInvoicesForm.link}?${formParams}`,
-      );
+      router.replace(`${AllTab.performaInvoicesForm.link}?${formParams}`);
       setTimeout(() => router.push(pricingHref), 150);
     } catch {
       /* toast from useApiMutation */

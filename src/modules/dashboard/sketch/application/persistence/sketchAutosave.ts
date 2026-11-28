@@ -1,3 +1,4 @@
+import type { ViewportState } from "../viewport/viewport";
 import type { StoreApi } from "zustand/vanilla";
 import type { SketchDocument } from "@/modules/dashboard/sketch/domain/documents";
 import type { SketchDocumentStore } from "@/modules/dashboard/sketch/store/Document.store";
@@ -16,6 +17,12 @@ export interface SketchSaveStatus {
 
 export interface SketchAutosaveOptions {
   delayMs?: number;
+  opportunityId?: string | null;
+  isCurrent?: () => boolean;
+  viewportStore?: {
+    getState(): Readonly<ViewportState>;
+    subscribe(listener: () => void): () => void;
+  };
   writerId?: string;
   /** Record baseline from load (conflict guard against other tabs). */
   baseline?: { savedAt: number; writerId: string; revision: number } | null;
@@ -44,9 +51,11 @@ export function createSketchAutosave(
     options.setTimer ?? ((fn: () => void, ms: number) => setTimeout(fn, ms));
   const clearTimer =
     options.clearTimer ??
-    ((handle: unknown) => clearTimeout(handle as ReturnType<typeof setTimeout>));
+    ((handle: unknown) =>
+      clearTimeout(handle as ReturnType<typeof setTimeout>));
   const writerId =
-    options.writerId ?? `w-${now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    options.writerId ??
+    `w-${now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
   let baseline = options.baseline ?? null;
   const initialDocument = documentStore.getState().getDocument();
@@ -54,8 +63,10 @@ export function createSketchAutosave(
     ? initialDocument
     : null;
   /** The untouched new document needs no write (nothing to lose). */
+  let savedViewport = options.viewportStore?.getState();
   const isUnchanged = (document: SketchDocument) =>
-    document === (savedDocument ?? initialDocument);
+    document === (savedDocument ?? initialDocument) &&
+    options.viewportStore?.getState() === savedViewport;
   let status: SketchSaveStatus = {
     state: options.initiallySaved ? "saved" : "unsaved",
     savedAt: options.initiallySaved ? (baseline?.savedAt ?? null) : null,
@@ -79,7 +90,7 @@ export function createSketchAutosave(
       clearTimer(timer);
       timer = null;
     }
-    if (disposed || blocked) return false;
+    if (disposed || blocked || options.isCurrent?.() === false) return false;
     const document = documentStore.getState().getDocument();
     if (isUnchanged(document)) {
       if (
@@ -100,9 +111,12 @@ export function createSketchAutosave(
         stored.savedAt > baseline.savedAt)
     ) {
       blocked = true;
-      fail("نسخه جدیدتری از این طرح در زبانه دیگری ذخیره شده است؛ برای جلوگیری از بازنویسی، ذخیره متوقف شد.");
+      fail(
+        "نسخه جدیدتری از این طرح در زبانه دیگری ذخیره شده است؛ برای جلوگیری از بازنویسی، ذخیره متوقف شد.",
+      );
       return false;
     }
+    const viewport = options.viewportStore?.getState();
     setStatus({ state: "saving", savedAt: status.savedAt, message: null });
     const savedAt = Math.max(now(), (baseline?.savedAt ?? 0) + 1);
     const revision = (baseline?.revision ?? 0) + 1;
@@ -114,6 +128,8 @@ export function createSketchAutosave(
         savedAt,
         writerId,
         document,
+        opportunityId: options.opportunityId ?? null,
+        ...(viewport ? { viewport: { ...viewport } } : {}),
       });
     } catch (error) {
       const quota =
@@ -128,6 +144,7 @@ export function createSketchAutosave(
     }
     baseline = { savedAt, writerId, revision };
     savedDocument = document;
+    savedViewport = viewport;
     const current = documentStore.getState().getDocument();
     if (current === document) {
       setStatus({ state: "saved", savedAt, message: null });
@@ -168,6 +185,12 @@ export function createSketchAutosave(
     schedule();
   });
 
+  const unsubscribeViewport = options.viewportStore?.subscribe(() => {
+    if (disposed || blocked || options.isCurrent?.() === false) return;
+    setStatus({ state: "unsaved", savedAt: status.savedAt, message: null });
+    schedule();
+  });
+
   /** Another tab wrote the same key (window "storage" event). */
   const notifyExternalWrite = () => {
     const stored = storage.peek();
@@ -177,7 +200,9 @@ export function createSketchAutosave(
         clearTimer(timer);
         timer = null;
       }
-      fail("این طرح در زبانه دیگری تغییر کرد؛ ذخیره خودکار در این زبانه متوقف شد.");
+      fail(
+        "این طرح در زبانه دیگری تغییر کرد؛ ذخیره خودکار در این زبانه متوقف شد.",
+      );
     }
   };
 
@@ -196,6 +221,7 @@ export function createSketchAutosave(
       if (timer !== null) clearTimer(timer);
       timer = null;
       unsubscribe();
+      unsubscribeViewport?.();
       listeners.clear();
     },
   };

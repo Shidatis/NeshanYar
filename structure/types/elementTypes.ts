@@ -156,7 +156,8 @@ interface IStatusProps {
   icon?: React.ReactNode;
   caption?: string;
 }
-type TabVariants = "filled" | "underlined" | "outlined" | "segmented" | "underlineBar";
+type TabVariants =
+  "filled" | "underlined" | "outlined" | "segmented" | "underlineBar";
 type TabSizes = "sm" | "lg";
 type TabShape = "rounded" | "default";
 
@@ -226,11 +227,7 @@ type TagProps = PropsWithChildren<{
 }>;
 
 type FieldStateType =
-  | "default"
-  | "disabled"
-  | "error"
-  | "success"
-  | "withValue";
+  "default" | "disabled" | "error" | "success" | "withValue";
 
 type DefaultFieldProps = {
   // FieldFrame
@@ -248,6 +245,7 @@ type DefaultFieldProps = {
   errorMessage?: string;
   //
   isDisabled?: boolean;
+  isReadOnly?: boolean;
   placeholder?: string;
   className?: string;
   hasSub?: boolean;

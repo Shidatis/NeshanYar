@@ -388,7 +388,7 @@ describe("E-41-E-1 Fit to Page footer button", () => {
     expect(button).toBeDefined();
     // Native <button type="button">: Enter / Space activation and focus.
     expect(button).toContain('type="button"');
-    expect(button).toContain('title="Fit to Page"');
+    expect(button).toContain('aria-label="Fit to Page"');
     expect(button).toContain('aria-label="Fit to Page"');
     expect(button).not.toContain('tabindex="-1"');
     expect(button).not.toContain("disabled");
@@ -438,7 +438,7 @@ describe("E-41-E-1-Fix zoom display contract and responsive footer", () => {
     );
   });
 
-  it("shows at most 2 decimals while the viewport keeps the real zoom", () => {
+  it("hides zoom percentage and input while the viewport keeps the real zoom", () => {
     const viewport = Object.freeze({
       zoom: 0.3715925925925926,
       offsetX: 10,
@@ -447,9 +447,9 @@ describe("E-41-E-1-Fix zoom display contract and responsive footer", () => {
     const markup = renderToStaticMarkup(
       <SketchCanvas document={document} viewport={viewport} />,
     );
-    expect(markup).toContain("37.16%");
+    expect(markup).not.toContain("37.16%");
     expect(markup).not.toContain("37.159");
-    expect(markup).toMatch(/<input[^>]*value="37.16"/);
+    expect(markup).not.toMatch(/<input[^>]*value="37.16"/);
     expect(viewport.zoom).toBe(0.3715925925925926);
   });
 
@@ -460,7 +460,7 @@ describe("E-41-E-1-Fix zoom display contract and responsive footer", () => {
     expect(hint).toContain("@max-xl:hidden");
     expect(markup).toMatch(/class="[^"]*@container[^"]*"/);
     expect(markup).toMatch(/class="[^"]*whitespace-nowrap[^"]*"/);
-    expect(markup).toContain("min-w-[140px]");
+    expect(markup).toContain("shrink-0");
   });
 });
 

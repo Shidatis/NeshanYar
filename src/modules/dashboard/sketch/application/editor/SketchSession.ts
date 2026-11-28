@@ -1,3 +1,4 @@
+import type { ViewportState } from "../viewport/viewport";
 import { createViewportStore } from "@/modules/dashboard/sketch/application/viewport/ViewportStore";
 import { SketchDocument } from "@/modules/dashboard/sketch/domain/documents";
 import { createSketchEditorStore } from "@/modules/dashboard/sketch/store/Editor.store";
@@ -29,9 +30,10 @@ import { resolveSketchGeometryBounds } from "../../domain/transform/sketchBounds
  * هیچ وابستگی به React یا Canvas ندارد.
  */
 
-export function createSketchSession(initialDocument: SketchDocument) {
+export function createSketchSession(initialDocument: SketchDocument, restoredViewport?: ViewportState) {
   // A new document session starts at the default viewport.
   const viewportStore = createViewportStore();
+  if (restoredViewport) viewportStore.setViewport(restoredViewport);
   const documentStore = createSketchDocumentStore(initialDocument);
   let lastCanvasSize: ViewportSize | null = null;
 
@@ -150,6 +152,7 @@ export function createSketchSession(initialDocument: SketchDocument) {
      * fit the entire drawing page into the viewport.
      */
     if (!previousSize) {
+      if (restoredViewport) return;
       fitPageToCanvas(size);
       return;
     }

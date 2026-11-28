@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import SketchHeader from "./SketchHeader";
 import SketchToolbar from "@/modules/dashboard/sketch/SketchToolbar";
 import SketchWorkspace, {
@@ -12,111 +12,85 @@ import {
 } from "./workspace/transformPreview";
 import { useState } from "react";
 import { createSketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
-import {
-  SKETCH_SCHEMA_VERSION,
-  type SketchDocument,
-  toDocumentUnit,
-} from "@/modules/dashboard/sketch/domain/documents";
+
 import { useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import Button from "st/components/Button";
 import Modal from "st/components/Modal/Modal";
 import {
-  createLocalSketchStorage,
-  getBrowserKeyValueStore,
-  type SketchDocumentStorage,
-} from "@/modules/dashboard/sketch/application/persistence/sketchDocumentStorage";
+  loadSketchBoot,
+  SKETCH_STORAGE_KEY,
+  type SketchBoot,
+} from "./application/persistence/activeSketchDesign";
 import {
   createSketchAutosave,
   type SketchSaveStatus,
 } from "@/modules/dashboard/sketch/application/persistence/sketchAutosave";
 import { useSalesOpportunityDetail } from "@/modules/dashboard/opportunity/useSalesOpportunities";
 
-const SKETCH_STORAGE_KEY = "neshanyar.sketch.document";
-
-const createDefaultDocument = (): SketchDocument => ({
-  id: "sketch-document-1",
-  schemaVersion: SKETCH_SCHEMA_VERSION,
-  name: "سند جدید",
-  page: {
-    width: toDocumentUnit(210, "mm"),
-    height: toDocumentUnit(297, "mm"),
-  },
-  displayUnit: "mm",
-  items: [],
-  customFonts: [],
-});
-
-interface SketchBoot {
-  document: SketchDocument;
-  storage: SketchDocumentStorage;
-  baseline: { savedAt: number; writerId: string; revision: number } | null;
-  initiallySaved: boolean;
-  writerId: string;
-  notice: string | null;
-}
-
-/** Client-only (after mount): reads the locally saved document. */
-function loadSketchBoot(): SketchBoot {
-  const storage = createLocalSketchStorage(
-    getBrowserKeyValueStore(),
-    SKETCH_STORAGE_KEY,
-  );
-  const writerId = `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  const result = storage.load();
-  if (result.status === "ok") {
-    const { savedAt, writerId: storedWriter, revision } = result.record;
-    return {
-      document: result.record.document,
-      storage,
-      baseline: { savedAt, writerId: storedWriter, revision },
-      initiallySaved: true,
-      writerId,
-      notice: null,
-    };
-  }
-  return {
-    document: createDefaultDocument(),
-    storage,
-    baseline: result.status === "corrupt" ? storage.peek() : null,
-    initiallySaved: false,
-    writerId,
-    notice:
-      result.status === "corrupt"
-        ? `طرح ذخیره‌شده قابل بازیابی نبود (${result.reason})؛ نسخه خراب جداگانه نگه داشته شد و سند جدید باز شد.`
-        : result.status === "unavailable"
-          ? `حافظه مرورگر در دسترس نیست؛ طرح ذخیره نمی‌شود. (${result.reason})`
-          : null,
-  };
-}
-
 const SketchPage = () => {
+  const searchParams = useSearchParams();
+  const opportunityId =
+    searchParams.get("source") === "opportunity"
+      ? searchParams.get("id")?.trim() || null
+      : null;
+  const currentContext = useRef(opportunityId);
+  useLayoutEffect(() => {
+    currentContext.current = opportunityId;
+  }, [opportunityId]);
+  const isCurrent = useCallback(
+    (id: string | null) => currentContext.current === id,
+    [],
+  );
+  return (
+    <SketchContextLoader
+      key={JSON.stringify(opportunityId)}
+      opportunityId={opportunityId}
+      isCurrent={isCurrent}
+    />
+  );
+};
+
+const SketchContextLoader = ({
+  opportunityId,
+  isCurrent,
+}: {
+  opportunityId: string | null;
+  isCurrent: (id: string | null) => boolean;
+}) => {
   const [boot, setBoot] = useState<SketchBoot | null>(null);
   useEffect(() => {
-    // Storage is read only on the client after hydration.
-    const next = loadSketchBoot();
-    queueMicrotask(() => setBoot(next));
-  }, []);
-  if (!boot) {
+    let active = true;
+    const next = loadSketchBoot(opportunityId);
+    queueMicrotask(() => {
+      if (active) setBoot(next);
+    });
+    return () => {
+      active = false;
+    };
+  }, [opportunityId]);
+  if (!boot)
     return (
       <div className="body-base text-font-neutral flex h-full w-full items-center justify-center">
         در حال بارگذاری طرح…
       </div>
     );
-  }
-  return <SketchEditor boot={boot} />;
+  return <SketchEditor boot={boot} isCurrent={isCurrent} />;
 };
 
-const SketchEditor = ({ boot }: { boot: SketchBoot }) => {
-  const searchParams = useSearchParams();
-  const opportunityId =
-    searchParams.get("source") === "opportunity"
-      ? searchParams.get("id")
-      : null;
+const SketchEditor = ({
+  boot,
+  isCurrent,
+}: {
+  boot: SketchBoot;
+  isCurrent: (id: string | null) => boolean;
+}) => {
   const { detail: opportunity } = useSalesOpportunityDetail(
-    opportunityId ?? undefined,
+    boot.opportunityId ?? undefined,
   );
-  const [session] = useState(() => createSketchSession(boot.document));
+  const [session] = useState(() =>
+    createSketchSession(boot.document, boot.viewport),
+  );
   const [saveStatus, setSaveStatus] = useState<SketchSaveStatus>(() => ({
     state: boot.notice ? "error" : boot.initiallySaved ? "saved" : "unsaved",
     savedAt: boot.baseline?.savedAt ?? null,
@@ -127,6 +101,9 @@ const SketchEditor = ({ boot }: { boot: SketchBoot }) => {
       baseline: boot.baseline,
       initiallySaved: boot.initiallySaved,
       writerId: boot.writerId,
+      opportunityId: boot.opportunityId,
+      isCurrent: () => isCurrent(boot.opportunityId),
+      viewportStore: session.viewportStore,
     });
     const sync = () => setSaveStatus(autosave.getStatus());
     const unsubscribe = autosave.subscribe(sync);
@@ -144,11 +121,11 @@ const SketchEditor = ({ boot }: { boot: SketchBoot }) => {
     return () => {
       window.removeEventListener("pagehide", flush);
       window.removeEventListener("storage", onStorage);
-      flush();
+      if (isCurrent(boot.opportunityId)) flush();
       unsubscribe();
       autosave.dispose();
     };
-  }, [session, boot]);
+  }, [session, boot, isCurrent]);
   const documentName = useSyncExternalStore(
     session.documentStore.subscribe,
     () => session.documentStore.getState().getDocument().name,
@@ -168,6 +145,13 @@ const SketchEditor = ({ boot }: { boot: SketchBoot }) => {
   const [previewStore] = useState(createTransformPreviewStore);
   const workspaceRef = useRef<SketchWorkspaceHandle>(null);
   const exportInProgressRef = useRef(false);
+  const liveRef = useRef(true);
+  useEffect(() => {
+    liveRef.current = true;
+    return () => {
+      liveRef.current = false;
+    };
+  }, []);
   const [clearOpen, setClearOpen] = useState(false);
   const canClearPage = useSyncExternalStore(
     session.documentStore.subscribe,
@@ -241,9 +225,12 @@ const SketchEditor = ({ boot }: { boot: SketchBoot }) => {
       const selectedIds = session.editorStore.getState().selectedIds.slice();
       const { exportAndDownload } =
         await import("./commands/export/exportDocumentToSvg");
+      if (!liveRef.current || !isCurrent(boot.opportunityId)) return;
       await exportAndDownload(document, selectedIds, "Tabloyar-design");
+      if (!liveRef.current || !isCurrent(boot.opportunityId)) return;
       session.documentStore.getState().setLastOperation("خروجی SVG ایجاد شد");
     } catch (error) {
+      if (!liveRef.current || !isCurrent(boot.opportunityId)) return;
       console.error("SVG export failed:", error);
 
       window.alert(
@@ -278,7 +265,7 @@ const SketchEditor = ({ boot }: { boot: SketchBoot }) => {
             onRename={handleRename}
             saveStatus={saveStatus}
             lastOperation={lastOperation}
-            opportunityTitle={opportunity?.title}
+            opportunityTitle={boot.opportunityId ? opportunity?.title : null}
             canExport={canExport}
           />
         </div>

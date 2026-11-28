@@ -1,3 +1,8 @@
+import {
+  MIN_ZOOM,
+  MAX_ZOOM,
+  ZOOM_FACTOR,
+} from "../../application/viewport/viewport";
 import { memo } from "react";
 import { IconAdd, IconMaximizeSquare, IconMinus } from "icons";
 import Button from "st/components/Button";
@@ -30,7 +35,7 @@ const CanvasFooter = ({
   onZoomChange,
   onFitToPage,
 }: CanvasFooterProps) => {
-  const displayPercent = formatZoomPercent(zoomPercent);
+  const validZoom = Number.isFinite(zoomPercent) && zoomPercent > 0;
   const hint = "مرکز زوم: چرخ ماوس، نشانگر؛ کنترل پایین، مرکز نما";
   return (
     // E-41-E-1-Fix: one fixed-height row at every width. The hint never
@@ -38,8 +43,8 @@ const CanvasFooter = ({
     // (container query, so it follows the canvas width, not the window).
     <div className="bg-surface-subtle p-8x gap-8x border-border-subtle @container flex w-full shrink-0 flex-row items-center justify-between border">
       <div className="gap-8x text-font-default flex w-full min-w-0 flex-row items-center overflow-hidden whitespace-nowrap">
-        <p className="body-base shrink-0">زوم:</p>
-        <p className="body-base shrink-0">{displayPercent}%</p>
+        <p className="body-base shrink-0">زوم: {formatZoomPercent(zoomPercent)}%</p>
+
         <span aria-hidden="true" className="@max-xl:hidden">
           —
         </span>
@@ -55,7 +60,13 @@ const CanvasFooter = ({
           variant="outlined"
           className="p-4x! rounded-full"
           aria-label="کاهش بزرگنمایی"
-          onPress={() => onZoomChange?.(zoomPercent / 1.2)}
+          isDisabled={!validZoom || zoomPercent <= MIN_ZOOM * 100}
+          onPress={() => {
+            if (validZoom)
+              onZoomChange?.(
+                Math.max(MIN_ZOOM * 100, zoomPercent / ZOOM_FACTOR),
+              );
+          }}
         >
           <IconMinus width={16} height={16} />
         </Button>
@@ -67,7 +78,13 @@ const CanvasFooter = ({
           iconOnly
           className="p-4x! rounded-full"
           aria-label="افزایش بزرگنمایی"
-          onPress={() => onZoomChange?.(zoomPercent * 1.2)}
+          isDisabled={!validZoom || zoomPercent >= MAX_ZOOM * 100}
+          onPress={() => {
+            if (validZoom)
+              onZoomChange?.(
+                Math.min(MAX_ZOOM * 100, zoomPercent * ZOOM_FACTOR),
+              );
+          }}
         >
           <IconAdd width={16} height={16} />
         </Button>
@@ -78,7 +95,9 @@ const CanvasFooter = ({
         variant="outlined"
         iconOnly
         className="border-border-subtle text-font-default hover:bg-surface-defaultWhite focus-ring flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border"
-        aria-label="افزایش بزرگنمایی"
+        data-fit-to-page=""
+
+        aria-label="Fit to Page"
         icon={<IconMaximizeSquare />}
         onPress={onFitToPage}
       />

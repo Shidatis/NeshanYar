@@ -8,6 +8,7 @@ import {
 import { cn } from "st/utils/utils";
 import DashboardChildLayerHost from "./DashboardChildLayerHost";
 import { useIsChildLayerMobile } from "./useDashboardChildLayer";
+import { usePathname } from "next/navigation";
 
 const DashboardMainArea = ({ children }: PropsWithChildren) => {
   const hasPage = useDashboardChildLayerStore((s) =>
@@ -22,7 +23,8 @@ const DashboardMainArea = ({ children }: PropsWithChildren) => {
       <div
         data-dashboard-scroll
         className={cn(
-          "scroll-stable h-full min-h-0 min-w-0 overflow-y-auto md:p-16x",
+          "scroll-stable h-full min-h-0 min-w-0 overflow-y-auto",
+          usePathname() === "/dashboard/chat" ? "p-0" : "md:p-16x",
           showMobileLayer && "pointer-events-none invisible",
         )}
         inert={showMobileLayer ? true : undefined}

@@ -116,6 +116,10 @@ export const AllTab = {
     label: "جزئیات تیکت",
     link: (id: string | number) => `/dashboard/tickets/${id}`,
   },
+  chatroom: {
+    label: "گفتگو‌ها",
+    link: "/dashboard/chat",
+  },
   design: {
     label: "صفحه طراحی",
     link: "/dashboard/designStudio",

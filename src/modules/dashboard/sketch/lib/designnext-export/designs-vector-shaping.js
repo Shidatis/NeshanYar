@@ -655,7 +655,7 @@
                 }
                 if (bodies.length) {
                     chunks.push({
-                        d: bodies.length === 1 ? bodies[0] : weldPathData(bodies),
+                        d: bodies.length === 1 ? bodies[0] : weldPathData(bodies, { strict: true }),
                         fill: fill,
                         role: "body",
                     });
@@ -742,7 +742,7 @@
             }
             if (typeof otPath.toPathData === "function") {
                 try {
-                    const d = otPath.toPathData(3);
+                    const d = otPath.toPathData(6);
                     if (d && String(d).replace(/[\sMZ]/gi, "").length) {
                         return d;
                     }

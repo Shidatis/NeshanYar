@@ -4032,7 +4032,7 @@
             closed
           ) {
             // Outside/inside stroke: real ring geometry (filled with the stroke colour);
-            // the shape itself is emitted fill-only. Fallback: native 2w stroke behind.
+            // The shape is fill-only; failed ring geometry must abort export.
             const ring = buildPositionRingOp(
               el,
               svg,
@@ -4047,29 +4047,8 @@
             const target = positionMode === "inside" ? after : before;
             if (ring.markup) {
               scenePush(target, ring);
-            } else if (positionMode === "outside") {
-              // Geometry failed: native 2w stroke behind the fill (= the screen preview).
-              const fallback = sceneAs(
-                { part: "stroke-fallback" },
-                function () {
-                  return buildPathOp(
-                    worldD,
-                    "none",
-                    paint.stroke,
-                    paint.strokeWidthCanvasPx * 2,
-                    styles,
-                    rule,
-                  );
-                },
-              );
-              scenePush(before, fallback);
             } else {
-              // Geometry failed (inside): native centred stroke, never a clip/mask.
-              console.warn(
-                "inside stroke ring failed; exporting centred stroke",
-              );
-              pushCenterStrokeLines(main, worldD, paint, styles, rule);
-              return;
+              throw new Error("ساخت هندسهٔ حاشیه ناموفق بود؛ خروجی متوقف شد تا مسیر تکراری یا حاشیهٔ نادرست ایجاد نشود.");
             }
             scenePush(
               main,

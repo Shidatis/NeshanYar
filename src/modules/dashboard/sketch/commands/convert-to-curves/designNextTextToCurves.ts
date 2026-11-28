@@ -183,6 +183,11 @@ export async function designNextTextToVectorItem(
     origin: "box",
     joiningClusters: true,
   });
+  // Missing glyphs / incomplete shaping must not silently replace the text.
+  const warnings = result.warnings?.filter((warning) => warning.trim());
+  if (warnings?.length) {
+    throw new Error(warnings.join("\n"));
+  }
   let paths = text.transformTextPathsToVisualGeometry(
     box,
     text.usableCurvePaths(result),
