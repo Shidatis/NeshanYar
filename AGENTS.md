@@ -7,6 +7,12 @@
 - Keep existing shared components and utilities intact unless the requested change requires editing them.
 - Add UI copy, states, actions, forms, and API calls only when the request or an existing project convention requires them.
 
+## Code quality
+
+- Prefer straightforward code with clear names and explicit data flow. Reuse existing components and utilities when they fit.
+- Avoid brittle shortcuts that bypass shared behavior, rely on incidental details, or add a one-off exception without a feature requirement.
+- If existing patterns cannot meet the requirement and a separate structure is needed, explain the gap and ask the user before implementing that structure.
+
 ## Guides
 
 Read `AI_CONTEXT.md` for sales workflow changes. Use the matching skill; do not invent parallel patterns:
@@ -16,7 +22,9 @@ Read `AI_CONTEXT.md` for sales workflow changes. Use the matching skill; do not 
 - Components and modals: `.agents/skills/dashboard-component/SKILL.md`
 
 ## Styling
+
 reference `docs\style.md` for detailed Styling
 
 ## Number
+
 - Keep digits as ASCII `0-9`. Do not convert them to Persian digits (or the reverse).

@@ -78,6 +78,7 @@ export { default as IconNotebook } from './src/Notebook';
 export { default as IconPen } from './src/Pen';
 export { default as IconPhone } from './src/Phone';
 export { default as IconPills2 } from './src/Pills2';
+export { default as IconPin } from './src/Pin';
 export { default as IconPlain } from './src/Plain';
 export { default as IconPlay } from './src/Play';
 export { default as IconPolygon } from './src/Polygon';

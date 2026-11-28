@@ -82,6 +82,9 @@ export const SendApi = {
   editDesignSalesOp: (id: string, designId: string) =>
     `/sales-opportunities/${id}/designs/${designId}`,
   salesOpActions: (id: string) => `/sales-opportunities/${id}/actions`,
+  salesOpNotes: (id: string) => `/sales-opportunities/${id}/notes`,
+  salesOpNote: (id: string, noteId: string) =>
+    `/sales-opportunities/${id}/notes/${noteId}`,
   salesOpAction: (id: string, actionId: string) =>
     `/sales-opportunities/${id}/actions/${actionId}`,
   salesOpActionResults: (id: string, actionId: string) =>
@@ -244,6 +247,10 @@ export const GetApi = {
   salesOpActions: {
     url: (id: string) => `/sales-opportunities/${id}/actions`,
     key: (id: string) => [`/sales-opportunities/${id}/actions`] as const,
+  },
+  salesOpNotes: {
+    url: (id: string) => `/sales-opportunities/${id}/notes`,
+    key: (id: string) => [`/sales-opportunities/${id}/notes`],
   },
   customerActions: {
     url: (id: string) => `/customers/${id}/actions`,
