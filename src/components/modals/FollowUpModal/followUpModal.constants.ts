@@ -32,7 +32,6 @@ export const SCREEN_TITLES: Partial<Record<FollowUpScreen, string>> = {
   conversationForm: APPROVED_STEP_TITLE,
   negotiationDisagree: APPROVED_STEP_TITLE,
   convert: NEXT_STEP_TITLE,
-  closeOpportunity: NEXT_STEP_TITLE,
   proformaList: SEND_PROFORMA_TITLE,
   sendProforma: SEND_PROFORMA_TITLE,
   proformaDetail: "جزئیات پیش‌فاکتور",
@@ -57,7 +56,6 @@ export const SCREEN_STEPS: Partial<Record<FollowUpScreen, FollowUpStepsState>> =
     negotiationDisagree: { current: 2, nextLabel: NEXT_FOLLOW_UP },
     reschedule: { current: 2, nextLabel: NEXT_ACTION },
     convert: { current: 2, nextLabel: NEXT_ACTION },
-    closeOpportunity: { current: 2, nextLabel: NEXT_ACTION },
   };
 
 export const RELATED_OUTCOME_LABELS: Record<RelatedOutcomeNextAction, string> = {
@@ -75,7 +73,6 @@ export const RELATED_OUTCOME_LABELS: Record<RelatedOutcomeNextAction, string> = 
   disagreement: "عدم توافق با مشتری",
   awaiting_response: "در انتظار پاسخ",
   custom: "ثبت نتیجه دلخواه",
-  close_opportunity: "بستن فرصت",
 };
 
 export const NEGOTIATION_DISAGREE_REASON_LABELS: Record<
@@ -108,7 +105,6 @@ export const DESIGN_NEXT_OPTIONS: RelatedOutcomeNextAction[] = [
   "design_rejected",
   "awaiting_response",
   "custom",
-  "close_opportunity",
 ];
 
 export const PROFORMA_NEXT_OPTIONS: RelatedOutcomeNextAction[] = [
@@ -117,7 +113,6 @@ export const PROFORMA_NEXT_OPTIONS: RelatedOutcomeNextAction[] = [
   "proforma_rejected",
   "awaiting_response",
   "custom",
-  "close_opportunity",
 ];
 
 export const LOAN_NEXT_OPTIONS: RelatedOutcomeNextAction[] = [
@@ -125,7 +120,6 @@ export const LOAN_NEXT_OPTIONS: RelatedOutcomeNextAction[] = [
   "awaiting_documents",
   "awaiting_response",
   "custom",
-  "close_opportunity",
 ];
 
 export const NEGOTIATION_NEXT_OPTIONS: RelatedOutcomeNextAction[] = [
@@ -134,7 +128,6 @@ export const NEGOTIATION_NEXT_OPTIONS: RelatedOutcomeNextAction[] = [
   "request_new_proposal",
   "disagreement",
   "custom",
-  "close_opportunity",
 ];
 
 /** تایید → صفحه موفقیت با ثبت اقدام جدید (نه مدال تاریخ/مسئول) */
