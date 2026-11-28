@@ -1,3 +1,4 @@
+import { ZOOM_FACTOR } from "../../../application/viewport/viewport";
 import { shouldSelectAllCanvasItems } from "../controllers/selectAllShortcut";
 import SketchVectorGraphic from "./SketchVectorGraphic";
 import { isEditableVectorItem } from "@/modules/dashboard/sketch/domain/documents";
@@ -631,7 +632,7 @@ const SketchCanvas = ({
       )
         return;
       event.preventDefault();
-      onScaleAt(event.deltaY < 0 ? 1.2 : 1 / 1.2, anchor);
+      onScaleAt(event.deltaY < 0 ? ZOOM_FACTOR : 1 / ZOOM_FACTOR, anchor);
     };
     svg.addEventListener("wheel", handleWheel, { passive: false });
     return () => svg.removeEventListener("wheel", handleWheel);
@@ -902,6 +903,10 @@ const SketchCanvas = ({
     // never does, so the color panel can keep the text range.
     if (textDraft && ownership.getActive() === null) {
       onTextDraftCommit?.();
+      onActiveToolChange?.("select");
+      // Consume this press so routing cannot create another text or clear selection.
+      event.preventDefault();
+      return;
     }
     // Ctrl+Click: select a group member directly.
     // Do not start Move or Marquee for this press.

@@ -121,7 +121,7 @@ describe("Sketch Viewport", () => {
   });
 
   it("limits maximum zoom", () => {
-    const next = zoomViewportAt(createViewportState(), 100, { x: 0, y: 0 });
+    const next = zoomViewportAt(createViewportState(), MAX_ZOOM * 2, { x: 0, y: 0 });
 
     expect(next.zoom).toBe(MAX_ZOOM);
   });
@@ -270,7 +270,7 @@ describe("E-41-C-2 — Relative Zoom Store", () => {
     const store = createViewportStore();
     const anchor = { x: 100, y: 100 };
 
-    store.scaleAt(100, anchor);
+    store.scaleAt(MAX_ZOOM * 2, anchor);
     expect(store.getState().zoom).toBe(MAX_ZOOM);
 
     store.scaleAt(0.00001, anchor);
@@ -359,7 +359,7 @@ describe("E-41-D-3 — Viewport integration", () => {
 
   it("setViewport clamps zoom to the min / max limits", () => {
     const store = createViewportStore();
-    store.setViewport({ zoom: 1000, offsetX: 0, offsetY: 0 });
+    store.setViewport({ zoom: MAX_ZOOM * 2, offsetX: 0, offsetY: 0 });
     expect(store.getState().zoom).toBe(MAX_ZOOM);
     store.setViewport({ zoom: 0.0001, offsetX: 0, offsetY: 0 });
     expect(store.getState().zoom).toBe(MIN_ZOOM);

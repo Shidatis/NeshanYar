@@ -89,6 +89,7 @@ export const cleanCoordinateInput = (
 
 const TextInput: React.FC<ITextInputProps> = ({
   isDisabled,
+  isReadOnly,
   placeholder,
   label,
   Right,
@@ -177,6 +178,7 @@ const TextInput: React.FC<ITextInputProps> = ({
   return (
     <TextField
       isDisabled={isDisabled}
+      isReadOnly={isReadOnly}
       value={fieldValue}
       onChange={handleChange}
       className={cn("gap-4x flex w-full flex-col", className)}

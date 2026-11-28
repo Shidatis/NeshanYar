@@ -92,18 +92,18 @@ function toJalali(
   input: string | number,
   showTime?: boolean,
   seperate?: false,
+  alphabetical?: boolean,
 ): string;
-
 function toJalali(
   input: string | number,
   showTime: true,
   seperate: true,
 ): { date: string; time: string; year: string; month: string; day: string };
-
 function toJalali(
   input: string | number,
   showTime: boolean = false,
   seperate = false,
+  alphabetical = false,
 ) {
   const timestamp = typeof input === "number" ? input : Date.parse(input);
 
@@ -134,6 +134,9 @@ function toJalali(
       day: map.day,
     };
 
+  if (alphabetical) {
+    return `${map.day} ${persianMonths[Number(p2e(map.month)) - 1]} ${map.year} - ${stringTime}`;
+  }
   return `${stringTime} - ${stringDate}`;
 }
 
