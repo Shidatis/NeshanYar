@@ -15,6 +15,7 @@ export default function AccountingUserFilters() {
     <ListFiltersToolbar
       searchPlaceholder="جست‌وجو بر اساس نام"
       filters={[ROLE_FILTER]}
+      sortFilterKey="sort"
     />
   );
 }

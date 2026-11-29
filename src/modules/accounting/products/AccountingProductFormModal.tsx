@@ -2,66 +2,95 @@
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useRef } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import Checkbox from "st/components/Form/Checkbox";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextInput from "st/components/Form/TextInput";
+import Toggle from "st/components/Form/Toggle";
 import { ResponsiveModal } from "st/components/Modal";
 import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
+import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
+import { formatNumber } from "st/utils/parser";
 import {
-  PRODUCT_TYPE_META,
+  PRODUCT_SERVICE_OPTIONS,
   PRODUCT_UNIT_OPTIONS,
   type AccountingProduct,
-  type ProductType,
 } from "./products.types";
-
-const TYPE_OPTIONS = Object.entries(PRODUCT_TYPE_META).map(([id, { label }]) => ({
-  id,
-  label,
-}));
 
 type FormValues = {
   name: string;
-  type: ProductType | null;
+  isService: string | null;
   unit: string | null;
-  saleUnit: string;
-  conversionRatio: string;
+  purchaseUnit: string;
+  stockUnitsPerPurchaseUnit: string;
   defaultSalePrice: string;
+  isActive: boolean;
+  hasInitialInventory: boolean;
 };
 
 const EMPTY_VALUES: FormValues = {
   name: "",
-  type: "goods",
+  isService: "false",
   unit: null,
-  saleUnit: "",
-  conversionRatio: "",
+  purchaseUnit: "",
+  stockUnitsPerPurchaseUnit: "",
   defaultSalePrice: "",
+  isActive: true,
+  hasInitialInventory: false,
 };
 
+type CreatedProduct = Pick<AccountingProduct, "id" | "name" | "unit">;
+
 type Props = {
-  isOpen: boolean;
-  onOpenChange: (isOpen: boolean) => void;
-  product?: AccountingProduct | null;
+  ref: ModalRefType;
+  onCreatedWithInitialInventory?: (product: CreatedProduct) => void;
 };
 
 const toOptionalNumber = (value: string) => {
   const trimmed = value.trim();
-  if (!trimmed) return null;
+  if (!trimmed) return undefined;
   const n = Number(trimmed);
-  return Number.isFinite(n) ? n : null;
+  return Number.isFinite(n) ? n : undefined;
 };
 
 export default function AccountingProductFormModal({
-  isOpen,
-  onOpenChange,
-  product = null,
+  ref,
+  onCreatedWithInitialInventory,
 }: Props) {
-  const isEdit = !!product;
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
+  const pendingInitialInventoryRef = useRef(false);
+  const purchaseUnit = useWatch({
+    control: methods.control,
+    name: "purchaseUnit",
+  });
+  const stockUnitsPerPurchaseUnit = useWatch({
+    control: methods.control,
+    name: "stockUnitsPerPurchaseUnit",
+  });
+  const unit = useWatch({ control: methods.control, name: "unit" });
+
+  const {
+    isOpen,
+    close,
+    payload: product,
+  } = useModalController<AccountingProduct>({
+    ref,
+    onOpen: () => {
+      pendingInitialInventoryRef.current = false;
+      methods.reset(EMPTY_VALUES);
+    },
+    onClose: () => {
+      pendingInitialInventoryRef.current = false;
+      methods.reset(EMPTY_VALUES);
+    },
+  });
+
+  const isEdit = !!product;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -71,15 +100,19 @@ export default function AccountingProductFormModal({
     }
     methods.reset({
       name: product.name ?? "",
-      type: product.type ?? "goods",
+      isService: product.isService ? "true" : "false",
       unit: product.unit ?? null,
-      saleUnit: product.saleUnit ?? "",
-      conversionRatio:
-        product.conversionRatio != null ? String(product.conversionRatio) : "",
+      purchaseUnit: product.purchaseUnit ?? "",
+      stockUnitsPerPurchaseUnit:
+        product.stockUnitsPerPurchaseUnit != null
+          ? String(product.stockUnitsPerPurchaseUnit)
+          : "",
       defaultSalePrice:
         product.defaultSalePrice != null
           ? String(product.defaultSalePrice)
           : "",
+      isActive: product.isActive,
+      hasInitialInventory: false,
     });
   }, [isOpen, product, methods]);
 
@@ -91,38 +124,66 @@ export default function AccountingProductFormModal({
     successMessage: isEdit
       ? "کالا یا خدمت با موفقیت ویرایش شد"
       : "کالا یا خدمت با موفقیت افزوده شد",
-    invalidateQueries: [
-      GetApi.accountingProducts.key,
-      GetApi.accountingProductsSummary.key,
-    ],
-    onSuccess: () => {
-      onOpenChange(false);
-      methods.reset(EMPTY_VALUES);
+    invalidateQueries: [GetApi.accountingProducts.key],
+    onSuccess: (response, body) => {
+      const openInitialInventory = pendingInitialInventoryRef.current;
+      pendingInitialInventoryRef.current = false;
+      close();
+
+      if (!openInitialInventory) return;
+
+      const id =
+        (response as { data?: { id?: string }; id?: string })?.data?.id ??
+        (response as { id?: string })?.id;
+      if (id == null) return;
+
+      onCreatedWithInitialInventory?.({
+        id: String(id),
+        name: (body as { name?: string })?.name ?? "",
+        unit: (body as { unit?: string })?.unit ?? "",
+      });
     },
   });
 
   const handleOpenChange = (open: boolean) => {
-    if (!open) methods.reset(EMPTY_VALUES);
-    onOpenChange(open);
+    if (!open) close();
   };
 
   const handleSubmit = (values: FormValues) => {
-    if (!values.type || !values.unit) return;
-    mutate({
+    if (!values.isService || !values.unit) return;
+
+    pendingInitialInventoryRef.current = !isEdit && values.hasInitialInventory;
+
+    const payload: Record<string, string | number | boolean> = {
       name: values.name,
-      type: values.type,
+      isService: values.isService === "true",
       unit: values.unit,
-      saleUnit: values.saleUnit.trim() || null,
-      conversionRatio: toOptionalNumber(values.conversionRatio),
-      defaultSalePrice: toOptionalNumber(values.defaultSalePrice),
-    });
+      isActive: isEdit ? values.isActive : true,
+    };
+
+    const purchaseUnitValue = values.purchaseUnit.trim();
+    if (purchaseUnitValue) payload.purchaseUnit = purchaseUnitValue;
+
+    const stockUnits = toOptionalNumber(values.stockUnitsPerPurchaseUnit);
+    if (stockUnits != null) payload.stockUnitsPerPurchaseUnit = stockUnits;
+
+    const salePrice = toOptionalNumber(values.defaultSalePrice);
+    if (salePrice != null) payload.defaultSalePrice = salePrice;
+
+    mutate(payload);
   };
+
+  const conversionCount = toOptionalNumber(stockUnitsPerPurchaseUnit ?? "");
+  const showConversionPreview =
+    !!(purchaseUnit ?? "").trim() &&
+    conversionCount != null &&
+    !!(unit ?? "").trim();
 
   return (
     <ResponsiveModal
       isOpen={isOpen}
       onOpenChange={handleOpenChange}
-      modalClassName="w-[600px]"
+      modalClassName="max-w-[700px]"
       modalName="accounting-product-form"
     >
       <RForm
@@ -140,19 +201,19 @@ export default function AccountingProductFormModal({
           onOpenChange={handleOpenChange}
         />
         <div className="gap-16x flex flex-col">
-          <RField
-            name="name"
-            label="نام کالا یا خدمت"
-            placeholder="مثال: میخ"
-            Component={TextInput}
-            validate={validators.required}
-          />
           <div className="gap-16x grid grid-cols-1 sm:grid-cols-2">
             <RField
-              name="type"
+              name="name"
+              label="نام کالا یا خدمت"
+              placeholder="مثال: میخ"
+              Component={TextInput}
+              validate={validators.required}
+            />
+            <RField
+              name="isService"
               label="نوع"
               Component={ComboboxById}
-              items={TYPE_OPTIONS}
+              items={[...PRODUCT_SERVICE_OPTIONS]}
               placeholder="انتخاب نوع"
               hasClear={false}
               validate={validators.required}
@@ -160,40 +221,76 @@ export default function AccountingProductFormModal({
             />
             <RField
               name="unit"
-              label="واحد خرید (واحد انبار برای کالا)"
+              label="واحد فروش (واحد انبار برای کالا)"
               Component={ComboboxById}
               items={[...PRODUCT_UNIT_OPTIONS]}
               placeholder="واحد را انتخاب کنید"
               validate={validators.required}
               portal
             />
-          </div>
-          <div className="gap-16x grid grid-cols-1 sm:grid-cols-2">
+
             <RField
-              name="saleUnit"
-              label="واحد فروش (اختیاری)"
+              name="purchaseUnit"
+              label="واحد خرید"
               placeholder="مثلا: ورق"
               Component={TextInput}
             />
             <RField
-              name="conversionRatio"
-              label="نسبت واحد خرید به فروش"
+              name="stockUnitsPerPurchaseUnit"
+              label="در صورت تفاوت واحد فروش با واحد خرید پر شود"
               placeholder="مثلا: 400"
               Component={TextInput}
               number
               hasSeparator={false}
             />
+
+            <RField
+              name="defaultSalePrice"
+              label="قیمت فروش پیش‌فرض — اختیاری"
+              placeholder="در صورت نیاز وارد کنید"
+              Component={TextInput}
+              number
+              Left={
+                <span className="text-font-neutral body-base ps-4x">ریال</span>
+              }
+            />
           </div>
-          <RField
-            name="defaultSalePrice"
-            label="قیمت فروش پیش‌فرض — اختیاری"
-            placeholder="در صورت نیاز وارد کنید"
-            Component={TextInput}
-            number
-            Left={
-              <span className="text-font-neutral body-base ps-4x">ریال</span>
-            }
-          />
+          {isEdit ? (
+            <RField
+              name="isActive"
+              label="وضعیت"
+              Component={Toggle}
+              activeText="فعال"
+              inactiveText="غیرفعال"
+            />
+          ) : null}
+          {showConversionPreview ? (
+            <div className="border-border-brand bg-surface-brandSubtle rounded-8r gap-4x p-12x flex flex-col border">
+              <span className="body-base text-font-default">
+                نحوه محاسبه موجودی
+              </span>
+              <span className="body-base text-font-brand">
+                {`هر ${purchaseUnit.trim()} = ${formatNumber(conversionCount!, "en")} ${unit}`}
+              </span>
+            </div>
+          ) : null}
+          {!isEdit ? (
+            <>
+              <div className="bg-border-subtle h-px w-full" />
+              <div className="gap-8x flex flex-col">
+                <RField
+                  name="hasInitialInventory"
+                  label="از قبل موجودی دارم"
+                  Component={Checkbox}
+                />
+                <p className="text-font-accent body-base">
+                  در صورتی که از قبل موجودی این کالا را دارید این گزینه را
+                  انتخاب کنید تا بعد از ذخیره به فرآیند ثبت موجودی اولیه هدایت
+                  شوید.
+                </p>
+              </div>
+            </>
+          ) : null}
         </div>
         <ModalFooter
           onOpenChange={handleOpenChange}

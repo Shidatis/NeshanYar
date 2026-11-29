@@ -6,7 +6,7 @@ import { AllTab } from "st/constants/tabular";
 
 export const metadata: Metadata = { title: AllTab.accountingProducts.label };
 
-const URL_FILTER_KEYS = ["search", "type", "status", "sort"] as const;
+const URL_FILTER_KEYS = ["search", "isService", "isActive", "sort"] as const;
 
 export default function AccountingProductsPage() {
   return (

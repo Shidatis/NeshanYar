@@ -5,13 +5,14 @@ export type PartyStatus = "active" | "inactive";
 
 export type AccountingParty = {
   id: string;
-  fullName: string;
-  phone?: string | null;
-  role: PartyRole;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  status: PartyStatus;
-  lastChangedBy?: string | null;
+  name: string;
+  mobile: string;
+  isCustomer: boolean;
+  isSupplier: boolean;
+  isPersonnel: boolean;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type AccountingPartiesSummary = {
@@ -21,13 +22,18 @@ export type AccountingPartiesSummary = {
   personnel: number;
 };
 
+type PartyRoleFlag = keyof Pick<
+  AccountingParty,
+  "isCustomer" | "isSupplier" | "isPersonnel"
+>;
+
 export const PARTY_ROLE_META: Record<
   PartyRole,
-  { label: string; color: IBadgeColor }
+  { label: string; color: IBadgeColor; flag: PartyRoleFlag }
 > = {
-  customer: { label: "مشتریان", color: "primary" },
-  supplier: { label: "تامین‌کنندگان", color: "accent" },
-  personnel: { label: "پرسنل", color: "success" },
+  customer: { label: "مشتریان", color: "primary", flag: "isCustomer" },
+  supplier: { label: "تامین‌کنندگان", color: "accent", flag: "isSupplier" },
+  personnel: { label: "پرسنل", color: "success", flag: "isPersonnel" },
 };
 
 export const PARTY_STATUS_META: Record<
@@ -37,3 +43,13 @@ export const PARTY_STATUS_META: Record<
   active: { label: "فعال", color: "success" },
   inactive: { label: "غیرفعال", color: "error" },
 };
+
+export const getPartyRoles = (
+  party: Pick<AccountingParty, "isCustomer" | "isSupplier" | "isPersonnel">,
+): PartyRole[] =>
+  (Object.keys(PARTY_ROLE_META) as PartyRole[]).filter(
+    (role) => party[PARTY_ROLE_META[role].flag],
+  );
+
+export const getPartyStatus = (isActive: boolean): PartyStatus =>
+  isActive ? "active" : "inactive";

@@ -1,54 +1,27 @@
 "use client";
 
 import { IconAdd, IconUsersGroupTwoRounded } from "icons";
-import { useState } from "react";
 import Button from "st/components/Button";
 import { AllTab } from "st/constants/tabular";
+import { useModalRef } from "st/hooks/ModalRef";
 import AccountingPartiesFilters from "./AccountingPartiesFilters";
 import AccountingPartiesKpis from "./AccountingPartiesKpis";
 import AccountingPartiesTable from "./AccountingPartiesTable";
 import AccountingPartyFormModal from "./AccountingPartyFormModal";
+import AccountingPartyInitialBalanceModal from "./AccountingPartyInitialBalanceModal";
 import AccountingPartyLedgerModal from "./AccountingPartyLedgerModal";
 import type { AccountingParty } from "./parties.types";
 
 export default function AccountingParties() {
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingParty, setEditingParty] = useState<AccountingParty | null>(
-    null,
-  );
-  const [isLedgerOpen, setIsLedgerOpen] = useState(false);
-  const [ledgerParty, setLedgerParty] = useState<AccountingParty | null>(null);
-
-  const openAdd = () => {
-    setEditingParty(null);
-    setIsFormOpen(true);
-  };
-
-  const openEdit = (party: AccountingParty) => {
-    setEditingParty(party);
-    setIsFormOpen(true);
-  };
-
-  const openSettle = (party: AccountingParty) => {
-    setLedgerParty(party);
-    setIsLedgerOpen(true);
-  };
-
-  const handleFormOpenChange = (open: boolean) => {
-    setIsFormOpen(open);
-    if (!open) setEditingParty(null);
-  };
-
-  const handleLedgerOpenChange = (open: boolean) => {
-    setIsLedgerOpen(open);
-    if (!open) setLedgerParty(null);
-  };
+  const formRef = useModalRef();
+  const ledgerRef = useModalRef();
+  const openingBalanceRef = useModalRef();
 
   const addButton = (
     <Button
       className="w-full sm:w-auto"
       iconLeft={<IconAdd />}
-      onPress={openAdd}
+      onPress={() => formRef.current.open()}
     >
       افزودن کاربر جدید
     </Button>
@@ -75,18 +48,22 @@ export default function AccountingParties() {
         </header>
         <AccountingPartiesKpis />
         <AccountingPartiesFilters />
-        <AccountingPartiesTable onEdit={openEdit} onSettle={openSettle} />
+        <AccountingPartiesTable
+          onEdit={(party: AccountingParty) => formRef.current.open(party)}
+          onSettle={(party: AccountingParty) => ledgerRef.current.open(party)}
+          onOpeningBalance={(party: AccountingParty) =>
+            openingBalanceRef.current.open({ id: party.id, name: party.name })
+          }
+        />
       </div>
       <AccountingPartyFormModal
-        isOpen={isFormOpen}
-        onOpenChange={handleFormOpenChange}
-        party={editingParty}
+        ref={formRef}
+        onCreatedWithPriorBalance={(party) =>
+          openingBalanceRef.current.open(party)
+        }
       />
-      <AccountingPartyLedgerModal
-        isOpen={isLedgerOpen}
-        onOpenChange={handleLedgerOpenChange}
-        party={ledgerParty}
-      />
+      <AccountingPartyInitialBalanceModal ref={openingBalanceRef} />
+      <AccountingPartyLedgerModal ref={ledgerRef} />
     </>
   );
 }

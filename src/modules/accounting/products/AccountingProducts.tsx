@@ -1,9 +1,9 @@
 "use client";
 
 import { IconAdd, IconBox } from "icons";
-import { useState } from "react";
 import Button from "st/components/Button";
 import { AllTab } from "st/constants/tabular";
+import { useModalRef } from "st/hooks/ModalRef";
 import AccountingProductDetailsModal from "./AccountingProductDetailsModal";
 import AccountingProductFormModal from "./AccountingProductFormModal";
 import AccountingProductInitialInventoryModal from "./AccountingProductInitialInventoryModal";
@@ -13,57 +13,15 @@ import AccountingProductsTable from "./AccountingProductsTable";
 import type { AccountingProduct } from "./products.types";
 
 export default function AccountingProducts() {
-  // TODO: useModal Controller ( Ref )
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingProduct, setEditingProduct] =
-    useState<AccountingProduct | null>(null);
-  const [isInventoryOpen, setIsInventoryOpen] = useState(false);
-  const [inventoryProduct, setInventoryProduct] =
-    useState<AccountingProduct | null>(null);
-  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
-  const [detailsProduct, setDetailsProduct] =
-    useState<AccountingProduct | null>(null);
-
-  const openAdd = () => {
-    setEditingProduct(null);
-    setIsFormOpen(true);
-  };
-
-  const openEdit = (product: AccountingProduct) => {
-    setEditingProduct(product);
-    setIsFormOpen(true);
-  };
-
-  const openInitialInventory = (product: AccountingProduct) => {
-    setInventoryProduct(product);
-    setIsInventoryOpen(true);
-  };
-
-  const openMoreDetails = (product: AccountingProduct) => {
-    setDetailsProduct(product);
-    setIsDetailsOpen(true);
-  };
-
-  const handleFormOpenChange = (open: boolean) => {
-    setIsFormOpen(open);
-    if (!open) setEditingProduct(null);
-  };
-
-  const handleInventoryOpenChange = (open: boolean) => {
-    setIsInventoryOpen(open);
-    if (!open) setInventoryProduct(null);
-  };
-
-  const handleDetailsOpenChange = (open: boolean) => {
-    setIsDetailsOpen(open);
-    if (!open) setDetailsProduct(null);
-  };
+  const formRef = useModalRef();
+  const inventoryRef = useModalRef();
+  const detailsRef = useModalRef();
 
   const addButton = (
     <Button
       className="w-full sm:w-auto"
       iconLeft={<IconAdd />}
-      onPress={openAdd}
+      onPress={() => formRef.current.open()}
     >
       افزودن کالا یا خدمت
     </Button>
@@ -90,26 +48,27 @@ export default function AccountingProducts() {
         <AccountingProductsKpis />
         <AccountingProductsFilters />
         <AccountingProductsTable
-          onEdit={openEdit}
-          onInitialInventory={openInitialInventory}
-          onMoreDetails={openMoreDetails}
+          onEdit={(product: AccountingProduct) => formRef.current.open(product)}
+          onInitialInventory={(product: AccountingProduct) =>
+            inventoryRef.current.open({
+              id: product.id,
+              name: product.name,
+              unit: product.unit,
+            })
+          }
+          onMoreDetails={(product: AccountingProduct) =>
+            detailsRef.current.open(product)
+          }
         />
       </div>
       <AccountingProductFormModal
-        isOpen={isFormOpen}
-        onOpenChange={handleFormOpenChange}
-        product={editingProduct}
+        ref={formRef}
+        onCreatedWithInitialInventory={(product) =>
+          inventoryRef.current.open(product)
+        }
       />
-      <AccountingProductInitialInventoryModal
-        isOpen={isInventoryOpen}
-        onOpenChange={handleInventoryOpenChange}
-        product={inventoryProduct}
-      />
-      <AccountingProductDetailsModal
-        isOpen={isDetailsOpen}
-        onOpenChange={handleDetailsOpenChange}
-        product={detailsProduct}
-      />
+      <AccountingProductInitialInventoryModal ref={inventoryRef} />
+      <AccountingProductDetailsModal ref={detailsRef} />
     </>
   );
 }

@@ -2,16 +2,23 @@
 
 import PhoneLink from "@/components/PhoneLink";
 import TableMenuAction from "@/components/TableMenuAction";
+import { IconTrashBin } from "icons";
+import { useRef, useState } from "react";
 import type { ActionMenuItem } from "st/components/ActionMenu";
-import Badge from "st/components/Badge";
+import Badge, { type IBadgeColor } from "st/components/Badge";
 import Button from "st/components/Button";
+import { ConfirmationModal, ConfirmationModalRef } from "st/components/Modal";
 import {
   TableResponsive,
   type Column,
   type MobileCardConfig,
 } from "st/components/Table";
-import { toJalali } from "st/utils/utils";
+import { GetApi, SendApi } from "st/constants/api";
+import { useApiMutation } from "st/hooks/useApi";
+import { cn, toJalali } from "st/utils/utils";
 import {
+  getPartyRoles,
+  getPartyStatus,
   PARTY_ROLE_META,
   PARTY_STATUS_META,
   type AccountingParty,
@@ -21,23 +28,57 @@ import {
 
 const formatDate = (value?: string | null) => (value ? toJalali(value) : "—");
 
-const RoleBadge = ({
-  role,
-  fullWidth,
-}: {
-  role: PartyRole;
-  fullWidth?: boolean;
-}) => {
-  const meta = PARTY_ROLE_META[role];
+const ROLE_TEXT_COLOR: Record<IBadgeColor, string> = {
+  primary: "text-font-brand",
+  secondary: "text-font-secondary",
+  accent: "text-font-accent",
+  neutral: "text-font-neutral",
+  info: "text-font-info",
+  success: "text-font-success",
+  warning: "text-font-warning",
+  error: "text-font-error",
+};
+
+const RoleLabels = ({ roles }: { roles: PartyRole[] }) => {
+  if (roles.length === 0) return <span>—</span>;
+
   return (
-    <Badge
-      variant="outlined"
-      size="sm"
-      color={meta.color}
-      className={fullWidth ? "w-full justify-center" : undefined}
-    >
-      {meta.label}
-    </Badge>
+    <div className="gap-4x flex flex-wrap">
+      {roles.map((role) => {
+        const meta = PARTY_ROLE_META[role];
+        return (
+          <span
+            key={role}
+            className={cn("body-base", ROLE_TEXT_COLOR[meta.color])}
+          >
+            {meta.label}
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
+const RoleBadges = ({ roles }: { roles: PartyRole[] }) => {
+  if (roles.length === 0) return <span>—</span>;
+
+  return (
+    <div className="gap-4x flex flex-nowrap items-center overflow-x-auto">
+      {roles.map((role) => {
+        const meta = PARTY_ROLE_META[role];
+        return (
+          <Badge
+            key={role}
+            variant="outlined"
+            size="sm"
+            color={meta.color}
+            className="shrink-0"
+          >
+            {meta.label}
+          </Badge>
+        );
+      })}
+    </div>
   );
 };
 
@@ -53,9 +94,43 @@ const StatusBadge = ({ status }: { status: PartyStatus }) => {
 type Props = {
   onEdit: (party: AccountingParty) => void;
   onSettle: (party: AccountingParty) => void;
+  onOpeningBalance: (party: AccountingParty) => void;
 };
 
-export default function AccountingPartiesTable({ onEdit, onSettle }: Props) {
+export default function AccountingPartiesTable({
+  onEdit,
+  onSettle,
+  onOpeningBalance,
+}: Props) {
+  const deleteRef = useRef<ConfirmationModalRef>(null);
+  const [partyToDelete, setPartyToDelete] = useState<AccountingParty | null>(
+    null,
+  );
+
+  const { mutate: deleteParty, isPending: isDeleting } = useApiMutation({
+    url: SendApi.deleteAccountingParty(""),
+    method: "DELETE",
+    invalidateQueries: [
+      GetApi.accountingParties.key,
+      GetApi.accountingPartiesSummary.key,
+    ],
+    onSuccess: () => {
+      setPartyToDelete(null);
+      deleteRef.current?.close();
+    },
+    successMessage: "حذف با موفقیت انجام گرفت",
+  });
+
+  const handleDelete = (row: AccountingParty) => {
+    setPartyToDelete(row);
+    deleteRef.current?.open();
+  };
+
+  const handleConfirmDelete = () => {
+    if (!partyToDelete) return;
+    deleteParty(undefined, SendApi.deleteAccountingParty(partyToDelete.id));
+  };
+
   const rowActions = (row: AccountingParty): ActionMenuItem[] => [
     {
       id: "edit",
@@ -67,28 +142,40 @@ export default function AccountingPartiesTable({ onEdit, onSettle }: Props) {
       label: "تسویه حساب",
       onAction: () => onSettle(row),
     },
+    {
+      id: "opening-balance",
+      label: "بدهکاری - بستانکاری اولیه",
+      onAction: () => onOpeningBalance(row),
+    },
+    {
+      id: "delete",
+      label: "حذف کاربر",
+      tone: "danger",
+      icon: IconTrashBin,
+      onAction: () => handleDelete(row),
+    },
   ];
 
   const columns: Column<AccountingParty>[] = [
     {
-      field: "fullName",
+      field: "name",
       title: "نام کاربر",
       hasFullSize: true,
       render: ({ rowData }) => (
-        <span className="text-font-brand truncate" title={rowData.fullName}>
-          {rowData.fullName || "—"}
+        <span className="text-font-brand truncate" title={rowData.name}>
+          {rowData.name || "—"}
         </span>
       ),
     },
     {
-      field: "phone",
+      field: "mobile",
       title: "شماره تماس",
-      render: ({ rowData }) => <PhoneLink phone={rowData.phone} />,
+      render: ({ rowData }) => <PhoneLink phone={rowData.mobile} />,
     },
     {
-      field: "role",
+      field: "isCustomer",
       title: "نقش",
-      render: ({ rowData }) => <RoleBadge role={rowData.role} />,
+      render: ({ rowData }) => <RoleLabels roles={getPartyRoles(rowData)} />,
     },
     {
       field: "createdAt",
@@ -103,15 +190,11 @@ export default function AccountingPartiesTable({ onEdit, onSettle }: Props) {
       render: ({ rowData }) => formatDate(rowData.updatedAt),
     },
     {
-      field: "status",
+      field: "isActive",
       title: "وضعیت",
-      render: ({ rowData }) => <StatusBadge status={rowData.status} />,
-    },
-    {
-      field: "lastChangedBy",
-      title: "آخرین تغییر توسط",
-      responsive: { hideBelow: "xl" },
-      render: ({ rowData }) => rowData.lastChangedBy || "—",
+      render: ({ rowData }) => (
+        <StatusBadge status={getPartyStatus(rowData.isActive)} />
+      ),
     },
     {
       field: "ac",
@@ -125,17 +208,17 @@ export default function AccountingPartiesTable({ onEdit, onSettle }: Props) {
   ];
 
   const mobile: MobileCardConfig<AccountingParty> = {
-    badge: (row) => <RoleBadge role={row.role} fullWidth />,
+    badge: (row) => <RoleBadges roles={getPartyRoles(row)} />,
     title: {
-      field: "fullName",
+      field: "name",
       render: ({ rowData }) => (
-        <span className="text-font-brand">{rowData.fullName || "—"}</span>
+        <span className="text-font-brand">{rowData.name || "—"}</span>
       ),
     },
     subtitle: {
       label: "شماره موبایل",
-      field: "phone",
-      render: ({ rowData }) => <PhoneLink phone={rowData.phone} />,
+      field: "mobile",
+      render: ({ rowData }) => <PhoneLink phone={rowData.mobile} />,
     },
     summary: [
       {
@@ -148,18 +231,15 @@ export default function AccountingPartiesTable({ onEdit, onSettle }: Props) {
     expanded: [
       {
         label: "وضعیت",
-        field: "status",
-        render: ({ rowData }) => <StatusBadge status={rowData.status} />,
+        field: "isActive",
+        render: ({ rowData }) => (
+          <StatusBadge status={getPartyStatus(rowData.isActive)} />
+        ),
       },
       {
         label: "تاریخ ویرایش",
         field: "updatedAt",
         render: ({ rowData }) => formatDate(rowData.updatedAt),
-      },
-      {
-        label: "آخرین تغییر توسط",
-        field: "lastChangedBy",
-        render: ({ rowData }) => rowData.lastChangedBy || "—",
       },
     ],
     footer: ({ rowData }) => (
@@ -168,7 +248,7 @@ export default function AccountingPartiesTable({ onEdit, onSettle }: Props) {
           <Button
             key={action.id}
             variant="outlined"
-            color="ghost"
+            color={action.tone === "danger" ? "error" : "ghost"}
             className="w-full"
             onPress={action.onAction}
           >
@@ -191,6 +271,14 @@ export default function AccountingPartiesTable({ onEdit, onSettle }: Props) {
           description:
             "با افزودن اولین شخص می‌توانید سوابق مالی و حساب‌های مرتبط را یک‌جا مدیریت کنید.",
         }}
+      />
+      <ConfirmationModal
+        ref={deleteRef}
+        title={`شما در حال حذف «${partyToDelete?.name ?? ""}» هستید.`}
+        description="در صورت تایید، این شخص حذف می‌شود و قابل بازگشت نیست."
+        confirmButtonText="تایید حذف"
+        isSubmiting={isDeleting}
+        handleSubmit={handleConfirmDelete}
       />
     </>
   );
