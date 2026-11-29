@@ -1,6 +1,5 @@
 "use client";
 import { DESIGN_STUDIO_DESKTOP_MEDIA } from "@/modules/dashboard/sketch/designStudioAccess";
-import { IconSettings } from "icons";
 import { usePathname } from "next/navigation";
 import { Sidebar, SidebarNavItem } from "st/components/Navigation";
 import {
@@ -17,15 +16,10 @@ import LogoutNavButton from "./LogoutNavButton";
 const withoutDesignStudio = (items: NavItemConfig[]) =>
   items.filter((item) => item.key !== "design");
 
-const footerItems: NavItemConfig[] = [
-  { key: "settings", icon: IconSettings },
-  ...UserSupportNavConfig,
-];
-
 const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
   return (
     <ul className="gap-12x border-border-subtle p-12x lg:p-16x flex flex-col border-t border-dashed">
-      {footerItems.map(({ key, icon }) => (
+      {UserSupportNavConfig.map(({ key, icon }) => (
         <li key={key}>
           <SidebarNavItem
             itemKey={key}
@@ -54,7 +48,7 @@ const DashboardSidebar = ({ items }: { items?: NavItemConfig[] }) => {
   const navItems = isDesktop ? baseNavItems : withoutDesignStudio(baseNavItems);
   const selectedKey = getSelectedNavKey(
     pathname,
-    items ?? [...navItems, ...footerItems],
+    items ?? [...navItems, ...UserSupportNavConfig],
   );
   return (
     <Sidebar

@@ -76,6 +76,7 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
     label: "میزکار",
     icon: IconUser,
     kind: "workspace",
+    matchPrefixes: [AllTab.settings.link],
   },
 ];
 
@@ -94,11 +95,10 @@ const SALES_MENU_ITEMS = [
 ];
 
 const WORKSPACE_MENU_ITEMS = ACCOUNT_MENU_ITEMS.filter((item) =>
-  ["upgrade", "profile", "workspace"].includes(item.id),
+  ["upgrade", "profile", "workspace", "settings"].includes(item.id),
 ).map((item) => ({
-  id: item.id,
+  ...item,
   label: item.id === "workspace" ? "تغییر - افزودن میزکار" : item.label,
-  onAction: item.onAction,
 }));
 
 const isPrefixActive = (pathname: string, prefixes?: string[]) => {

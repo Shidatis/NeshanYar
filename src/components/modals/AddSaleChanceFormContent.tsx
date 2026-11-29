@@ -163,6 +163,7 @@ export function AddSaleChanceFormContent({
           datakey="data.items"
           label="fullName"
           hasPagination
+          searchKey="name"
         >
           <RField
             name="customer"
