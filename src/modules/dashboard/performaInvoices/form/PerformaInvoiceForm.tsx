@@ -153,7 +153,9 @@ const toCreateBody = (
   };
 };
 
-const toSalesOpOptions = (response?: SalesOpListResponse): ComboOption[] =>
+export const toSalesOpOptions = (
+  response?: SalesOpListResponse,
+): ComboOption[] =>
   (unwrapSalesOpList(response)?.columns ?? []).flatMap((column) =>
     (column.items ?? []).map((item) => ({
       ...item,

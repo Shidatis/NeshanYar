@@ -1,3 +1,4 @@
+import { compoundTextPaths } from "./compoundTextPaths";
 import type { EditableVectorItem, VectorPath } from "../../domain/documents";
 import {
   getParagraphFrame,
@@ -183,6 +184,11 @@ export async function designNextTextToVectorItem(
     origin: "box",
     joiningClusters: true,
   });
+  // Missing glyphs / incomplete shaping must not silently replace the text.
+  const warnings = result.warnings?.filter((warning) => warning.trim());
+  if (warnings?.length) {
+    throw new Error(warnings.join("\n"));
+  }
   let paths = text.transformTextPathsToVisualGeometry(
     box,
     text.usableCurvePaths(result),
@@ -228,6 +234,7 @@ export async function designNextTextToVectorItem(
   }
 
   const frame = getParagraphFrame(item);
+  paths = compoundTextPaths(paths);
   const parsed = text.buildCurvesSvgFromPaths(
     frame ? frame.width : layout.width,
     frame ? frame.height : layout.height,

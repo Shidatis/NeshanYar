@@ -6,8 +6,9 @@ export interface ViewportState {
   offsetY: number;
 }
 
-export const MIN_ZOOM = 0.000001;
-export const MAX_ZOOM = 100_000;
+export const MIN_ZOOM = 0.01;
+export const MAX_ZOOM = 30;
+export const ZOOM_FACTOR = 1.2;
 
 export const INITIAL_VIEWPORT: Readonly<ViewportState> = {
   zoom: 1,

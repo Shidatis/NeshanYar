@@ -1717,6 +1717,7 @@
         id: null,
         seq: sceneCollect.seq++,
         boxId: box ? box.id : null,
+        textObject: !!(box && box.convertedFromText),
         type: type,
         order: null,
         part: part,
@@ -2759,7 +2760,13 @@
       // Class-only paint: no redundant inline fill/stroke when class assigned.
       const classAttr = classes.length ? ` class="${classes.join(" ")}"` : "";
       const fillNoneAttr = fillValue === "none" ? ' fill="none"' : "";
-      const markup = `  <path${classAttr}${fillNoneAttr} fill-rule="${rule}" d="${d}"/>`;
+      const strokeStyle = hasStroke && sceneSrc
+        ? sceneSrc.strokeStyle || exportStrokeStyle(null, sceneSrc.box)
+        : null;
+      const strokeAttrs = strokeStyle
+        ? ` stroke-linejoin="${strokeStyle.lineJoin}" stroke-linecap="${strokeStyle.lineCap}" stroke-miterlimit="${strokeStyle.miterLimit}"`
+        : "";
+      const markup = `  <path${classAttr}${fillNoneAttr}${strokeAttrs} fill-rule="${rule}" d="${d}"/>`;
       if (lastDegeneratePathReport && sceneSrc && sceneSrc.box) {
         lastDegeneratePathReport.writtenBoxIds[sceneSrc.box.id] = true; // e7d2s3c2b: object has written geometry
       }
@@ -2774,6 +2781,7 @@
           classes,
         );
       });
+      if (rec && strokeStyle) rec.paint.strokeStyle = strokeStyle;
       return { markup: markup, rec: rec };
     }
 
@@ -3690,6 +3698,7 @@
           if (sceneCollect) {
             sceneSrc = Object.assign({}, sceneSrc, {
               textCurves: true,
+              strokeStyle: exportStrokeStyle(run.leaf, box),
               textRun: runIndex,
               clip:
                 clip.clipD !== null
@@ -3924,6 +3933,7 @@
               // parts, glyph runs of a <text>) belongs to one paint group.
               paintGroupId: "b" + box.id + ":e" + elIndex,
               paintGroupOrder: elIndex,
+              strokeStyle: exportStrokeStyle(el, box),
               useInstance: useG ? sceneUseIds.get(useG) : null,
             };
           }
@@ -4032,7 +4042,7 @@
             closed
           ) {
             // Outside/inside stroke: real ring geometry (filled with the stroke colour);
-            // the shape itself is emitted fill-only. Fallback: native 2w stroke behind.
+            // The shape is fill-only; failed ring geometry must abort export.
             const ring = buildPositionRingOp(
               el,
               svg,
@@ -4047,29 +4057,8 @@
             const target = positionMode === "inside" ? after : before;
             if (ring.markup) {
               scenePush(target, ring);
-            } else if (positionMode === "outside") {
-              // Geometry failed: native 2w stroke behind the fill (= the screen preview).
-              const fallback = sceneAs(
-                { part: "stroke-fallback" },
-                function () {
-                  return buildPathOp(
-                    worldD,
-                    "none",
-                    paint.stroke,
-                    paint.strokeWidthCanvasPx * 2,
-                    styles,
-                    rule,
-                  );
-                },
-              );
-              scenePush(before, fallback);
             } else {
-              // Geometry failed (inside): native centred stroke, never a clip/mask.
-              console.warn(
-                "inside stroke ring failed; exporting centred stroke",
-              );
-              pushCenterStrokeLines(main, worldD, paint, styles, rule);
-              return;
+              throw new Error("ساخت هندسهٔ حاشیه ناموفق بود؛ خروجی متوقف شد تا مسیر تکراری یا حاشیهٔ نادرست ایجاد نشود.");
             }
             scenePush(
               main,
@@ -4392,7 +4381,7 @@
                 part.prep,
               );
               if (markup) {
-                body.push(markup);
+                body.push(part.box.convertedFromText ? '<g data-sketch-text-object="true">\n' + markup + "\n</g>" : markup);
                 if (sceneChunk) {
                   sceneBody.push.apply(sceneBody, sceneChunk);
                 }

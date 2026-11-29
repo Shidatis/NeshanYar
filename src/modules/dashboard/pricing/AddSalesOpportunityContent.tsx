@@ -12,6 +12,7 @@ import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { useUserStore } from "st/store/user";
+import { toJalali } from "st/utils/utils";
 
 export type SelectedSalesOpportunity = {
   id: string;
@@ -105,20 +106,20 @@ const AddSalesOpportunityContent = ({
     [];
 
   return (
-    <div className="flex flex-col gap-24x">
-      <div className="flex flex-col gap-2x pb-12x border-b border-dashed border-border-subtle">
+    <div className="gap-24x flex flex-col">
+      <div className="gap-2x pb-12x border-border-subtle flex flex-col border-b border-dashed">
         <h6 className="heading-b6 text-font-default">انتخاب فرصت فروش</h6>
         <p className="body-base text-font-neutral">
           فرصت فروش را برای این قیمت‌گذاری انتخاب کنید. اگر فرصت در لیست نیست،
           همین‌جا امکان افزودن سریع وجود دارد.
         </p>
       </div>
-      <div className="flex flex-col gap-16x">
-        <div className="flex flex-col gap-16x p-16x bg-surface-brandSubtle rounded-10r">
+      <div className="gap-16x flex flex-col">
+        <div className="gap-16x p-16x bg-surface-brandSubtle rounded-10r flex flex-col">
           <h6 className="heading-b6 text-font-default">
             {`فرصت فروش فعلی: ${opportunityName || "---"}`}
           </h6>
-          <div className="flex flex-row items-center gap-16x">
+          <div className="gap-16x flex flex-row items-center">
             <p className="body-base text-font-neutral">
               {`مشتری: ${customerName || "---"}`}
             </p>
@@ -134,29 +135,27 @@ const AddSalesOpportunityContent = ({
         clear
         placeholder="جستجو براساس نام فرصت فروش ..."
       />
-      <div className="flex flex-col gap-8x">
+      <div className="gap-8x flex flex-col">
         <h6 className="heading-b6 text-font-default">
           {search ? "نتایج جستجو" : "فرصت‌های پیشنهادی"}
         </h6>
-        <div className="flex flex-col gap-12x w-full">
-          {items.length > 0
-            ? items.map((item) => (
-                <ChooseOpportunityCard
-                  key={item.id}
-                  title={item.title}
-                  createdAt={item.createdAt}
-                  customerName={item.customerName}
-                  onSelect={() => onSelect(toSelectedOpportunity(item))}
-                />
-              ))
-            : !isLoading && search
-              ? (
-                  <NoResults title={search} onSelect={onSelect} />
-                )
-              : null}
+        <div className="gap-12x flex w-full flex-col">
+          {items.length > 0 ? (
+            items.map((item) => (
+              <ChooseOpportunityCard
+                key={item.id}
+                title={item.title}
+                createdAt={item.createdAt}
+                customerName={item.customerName}
+                onSelect={() => onSelect(toSelectedOpportunity(item))}
+              />
+            ))
+          ) : !isLoading && search ? (
+            <NoResults title={search} onSelect={onSelect} />
+          ) : null}
         </div>
       </div>
-      <div className="pt-12x border-t border-dashed border-border-subtle">
+      <div className="pt-12x border-border-subtle border-t border-dashed">
         <Button color="ghost" className="w-full" onPress={onCancel}>
           لغو و بازگشت
         </Button>
@@ -179,8 +178,8 @@ const ChooseOpportunityCard = ({
   onSelect: () => void;
 }) => {
   return (
-    <div className="p-8x flex flex-row items-center justify-between rounded-8r border border-border-subtle">
-      <div className="flex flex-col gap-2x">
+    <div className="p-8x rounded-8r border-border-subtle flex flex-row items-center justify-between border">
+      <div className="gap-2x flex flex-col">
         <h6 className="heading-6 text-font-default">{title}</h6>
         <p className="body-base text-font-neutral">
           مشتری: {customerName || "---"}
@@ -188,7 +187,7 @@ const ChooseOpportunityCard = ({
         <p className="body-base text-font-neutral">
           تاریخ ایجاد:
           <br />
-          {createdAt}
+          <span dir="ltr"> {toJalali(createdAt, true)}</span>
         </p>
       </div>
       <Button variant="outlined" onPress={onSelect}>
@@ -216,7 +215,7 @@ const NoResults = ({
           onCancel={() => setAddOpportunity(false)}
         />
       ) : (
-        <div className="p-16x flex flex-col items-center gap-16x rounded-8r border border-border-brandSubtle border-dashed bg-surface-default">
+        <div className="p-16x gap-16x rounded-8r border-border-brandSubtle bg-surface-default flex flex-col items-center border border-dashed">
           <div className="bg-surface-brandMuted rounded-8r p-8x text-font-brand w-fit">
             <IconDatabase width={24} height={24} color="" />
           </div>
@@ -288,9 +287,9 @@ const AddOpportunityForm = ({
     <RForm
       methods={methods}
       onSubmit={handleSubmit}
-      className="p-16x flex flex-col gap-16x rounded-8r border border-border-brandSubtle border-dashed bg-surface-default"
+      className="p-16x gap-16x rounded-8r border-border-brandSubtle bg-surface-default flex flex-col border border-dashed"
     >
-      <div className="flex flex-row items-center justify-between w-full">
+      <div className="flex w-full flex-row items-center justify-between">
         <h6 className="heading-b6 text-font-default">افزودن فرصت فروش</h6>
         <IconClose
           width={24}
@@ -312,7 +311,7 @@ const AddOpportunityForm = ({
         فقط نام فرصت فروش برای ادامه قیمت‌گذاری الزامی است. مشتری و اطلاعات
         تکمیلی را بعداً از جزئیات فرصت کامل کنید.
       </p>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8x">
+      <div className="gap-8x grid grid-cols-1 md:grid-cols-2">
         <Button type="submit" isPending={isPending} className="md:order-2">
           افزودن و انتخاب فرصت
         </Button>

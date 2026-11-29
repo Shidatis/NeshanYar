@@ -34,6 +34,7 @@ export { default as IconCourseUp } from './src/CourseUp';
 export { default as IconCursor } from './src/Cursor';
 export { default as IconDangerTriangle } from './src/DangerTriangle';
 export { default as IconDatabase } from './src/Database';
+export { default as IconDialog } from './src/Dialog';
 export { default as IconDocuments } from './src/Documents';
 export { default as IconDownload } from './src/Download';
 export { default as IconEitta } from './src/Eitta';

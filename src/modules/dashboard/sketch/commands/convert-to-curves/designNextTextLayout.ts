@@ -42,6 +42,12 @@ function loadRuntime(): Promise<Runtime | null> {
   return runtimeLoading;
 }
 
+export function refreshDesignNextTextFont(family: string): void {
+  fontState.delete(family);
+  widthCache.clear();
+  ensureDesignNextTextFont(family);
+}
+
 /** Starts loading the runtime and this font (no-op outside the browser). */
 export function ensureDesignNextTextFont(family: string): void {
   if (!isBrowser() || fontState.has(family)) return;

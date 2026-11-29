@@ -1,6 +1,7 @@
 "use client";
 import {
   useEffect,
+  useRef,
   useReducer,
   useState,
   useContext,
@@ -38,6 +39,8 @@ import {
   noopPreviewSubscribe,
 } from "@/modules/dashboard/sketch/workspace/transformPreview";
 import { convertSelectedTextToCurves } from "./selectionActions";
+
+import { uploadCustomFont } from "@/modules/dashboard/sketch/commands/fonts/customFonts";
 
 type Props = {
   session: SketchSession;
@@ -99,9 +102,11 @@ const commitOnFocusLeave =
 const LiveFontSizeField = ({
   session,
   item,
+  className,
 }: {
   session: SketchSession;
   item: TextItem;
+  className?: string;
 }) => {
   const previewStore = useContext(TransformPreviewContext);
   const fontSize = useSyncExternalStore(
@@ -131,6 +136,7 @@ const LiveFontSizeField = ({
       min={paragraph ? TEXT_PARAGRAPH_MIN_FONT_SIZE : TEXT_MIN_FONT_SIZE}
       max={paragraph ? TEXT_PARAGRAPH_MAX_FONT_SIZE : TEXT_MAX_FONT_SIZE}
       decimals={paragraph ? 0 : TEXT_FONT_SIZE_DECIMALS}
+      className={className}
     />
   );
 };
@@ -143,6 +149,11 @@ const TextSettingsFields = ({
   item: TextItem;
 }) => {
   const editing = session.textEdit?.isEditing(item.id) ?? false;
+  const customFonts = useSyncExternalStore(
+    session.documentStore.subscribe,
+    () => session.documentStore.getState().getDocument().customFonts,
+    () => session.documentStore.getState().getDocument().customFonts,
+  );
 
   const content = useFieldDraft(item.id, (id, value) => {
     applyTextProperty(session, id, "text", value);
@@ -175,6 +186,7 @@ const TextSettingsFields = ({
         />
       </div>
       <FontFamilyCombobox
+        customFamilies={customFonts.map((font) => font.family)}
         label="فونت"
         placeholder="انتخاب فونت"
         value={item.fontFamily ?? null}
@@ -183,10 +195,11 @@ const TextSettingsFields = ({
         }
         onChange={(value) => {
           clearTextPropertyPreview(session, item.id);
-          if (value) applyTextProperty(session, item.id, "font-family", value);
+          applyTextProperty(session, item.id, "font-family", value || "Vazir");
         }}
+        className="col-span-2"
       />
-      <LiveFontSizeField session={session} item={item} />
+      <LiveFontSizeField session={session} item={item} className="col-span-2" />
       {Array.isArray(item.charFills) && (
         <p className="caption-sm text-font-neutral col-span-2">رنگ چندگانه</p>
       )}
@@ -238,6 +251,32 @@ const LayerNameField = ({ session, item }: Props) => {
 const SketchLayerSettings = ({ session, item, onCommitText }: Props) => {
   const { label, icon } = getSketchElementMeta(String(item.type), "settings");
   const [isConverting, setIsConverting] = useState(false);
+  const [isUploadingFont, setIsUploadingFont] = useState(false);
+  const fontInput = useRef<HTMLInputElement>(null);
+
+  const handleFontUpload = async (file: File) => {
+    if (isUploadingFont || item.type !== "text") return;
+    const documentId = session.documentStore.getState().getDocument().id;
+    setIsUploadingFont(true);
+    try {
+      const font = await uploadCustomFont(file);
+      const current = session.documentStore.getState().getDocument();
+      const editingTarget = session.textEdit.getSnapshot()?.draft.id === item.id;
+      const savedTarget = current.items.some((entry) => entry.id === item.id && entry.type === "text");
+      if (current.id !== documentId || (!editingTarget && !savedTarget)) return;
+      if (!current.customFonts.some((entry) => entry.assetId === font.assetId)) {
+        session.documentStore.getState().applyChange({
+          document: { customFonts: [...current.customFonts, font] },
+        }, "فونت دلخواه اضافه شد");
+      }
+      clearTextPropertyPreview(session, item.id);
+      applyTextProperty(session, item.id, "font-family", font.family);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "بارگذاری فونت ناموفق بود.");
+    } finally {
+      setIsUploadingFont(false);
+    }
+  };
 
   const handleConvertToCurves = async () => {
     if (isConverting) return;
@@ -283,12 +322,24 @@ const SketchLayerSettings = ({ session, item, onCommitText }: Props) => {
           {item.type === "text" && (
             <div className="gap-16x col-span-2 grid  grid-cols-2">
               <TextSettingsFields session={session} item={item} />
+              <input
+                ref={fontInput}
+                type="file"
+                accept=".ttf,.otf"
+                hidden
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) void handleFontUpload(file);
+                }}
+              />
               <Button
                 variant="outlined"
                 size="lg"
                 iconLeft={<IconUpload />}
                 className="col-span-2"
-                isDisabled
+                isDisabled={isUploadingFont}
+                onPress={() => fontInput.current?.click()}
               >
                 بارگذاری فونت دلخواه
               </Button>

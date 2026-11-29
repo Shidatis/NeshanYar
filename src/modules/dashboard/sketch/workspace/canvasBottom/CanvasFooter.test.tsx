@@ -1,102 +1,30 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { INumberFieldProps } from "st/components/Form/StepperInput";
-import { createSketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
-import { screenToDocument } from "@/modules/dashboard/sketch/application/viewport/viewport";
-import { rectangleDefinition } from "@/modules/dashboard/sketch/items/rectangle/definition";
-import type { SketchDocument } from "@/modules/dashboard/sketch/domain/documents";
+import type { ReactNode } from "react";
+import { MIN_ZOOM, MAX_ZOOM, ZOOM_FACTOR, screenToDocument } from "../../application/viewport/viewport";
+import { createSketchSession } from "../../application/editor/SketchSession";
+import { rectangleDefinition } from "../../items/rectangle/definition";
+import type { SketchDocument } from "../../domain/documents";
 import CanvasFooter from "./CanvasFooter";
-
-const capture = vi.hoisted(() => ({ props: null as INumberFieldProps | null }));
-vi.mock("st/components/Form/StepperInput", () => ({
-  default: (props: INumberFieldProps) => {
-    capture.props = props;
-    return null;
-  },
-}));
-
-describe("Footer Zoom integration", () => {
-  const document: SketchDocument = {
-    id: "footer",
-    schemaVersion: 1,
-    name: "Footer",
-    displayUnit: "mm",
-    page: { width: 800, height: 600 },
-    customFonts: [],
-    items: [
-      rectangleDefinition.create({
-        id: "outside",
-        center: { x: -150, y: 100 },
-      }),
-    ],
-  };
-
-  it("commits 100 to 200 to 50 to 100 around canvas center without changing document or history", () => {
-    const session = createSketchSession(document);
-    const size = { width: 1200, height: 900 };
-    session.updateCanvasSize(size);
-    session.viewportStore.pan(70, -30);
-    const anchor = { x: size.width / 2, y: size.height / 2 };
-    const center = screenToDocument(session.viewportStore.getState(), anchor);
-    for (const percent of [200, 50, 100]) {
-      renderToStaticMarkup(
-        <CanvasFooter
-          zoomPercent={session.viewportStore.getState().zoom * 100}
-          onZoomChange={(value) =>
-            session.viewportStore.zoomAt(value / 100, anchor)
-          }
-        />,
-      );
-      capture.props!.onChange(percent);
-      expect(session.viewportStore.getState().zoom).toBe(percent / 100);
-      const actualCenter = screenToDocument(
-        session.viewportStore.getState(),
-        anchor,
-      );
-      expect(actualCenter.x).toBeCloseTo(center.x, 10);
-      expect(actualCenter.y).toBeCloseTo(center.y, 10);
-      const html = renderToStaticMarkup(<CanvasFooter zoomPercent={percent} />);
-      expect(html).toContain(percent + "%");
-      expect(capture.props!.value).toBe(percent);
-    }
-    expect(session.documentStore.getState().getDocument()).toBe(document);
-    expect(session.documentStore.getState().history.past).toHaveLength(0);
-  });
-
-  it("uses current programmatic zoom for both displays and enables controlled editing", () => {
-    const session = createSketchSession(document);
-    session.viewportStore.zoomAt(1.25, { x: 600, y: 450 });
-    const html = renderToStaticMarkup(
-      <CanvasFooter
-        zoomPercent={session.viewportStore.getState().zoom * 100}
-      />,
-    );
-    expect(html).toContain("125%");
-    expect(capture.props!.value).toBe(125);
-    expect(capture.props!.syncInputWithValue).toBe(true);
-    expect(capture.props!.min).toBe(5);
-    expect(capture.props!.max).toBe(3200);
-  });
-
-  it.each([null, undefined, NaN, Infinity, -Infinity, 0, -10])(
-    "rejects invalid value %s",
-    (value) => {
-      const onZoomChange = vi.fn();
-      renderToStaticMarkup(
-        <CanvasFooter zoomPercent={100} onZoomChange={onZoomChange} />,
-      );
-      capture.props!.onChange(value);
-      expect(onZoomChange).not.toHaveBeenCalled();
-    },
-  );
-
-  it.each([
-    [1, 5],
-    [5000, 3200],
-  ])("clamps %s to %s", (value, expected) => {
-    const onZoomChange = vi.fn();
-    renderToStaticMarkup(<CanvasFooter onZoomChange={onZoomChange} />);
-    capture.props!.onChange(value);
-    expect(onZoomChange).toHaveBeenCalledWith(expected);
-  });
+type Props = { children?: ReactNode; onPress?: () => void; isDisabled?: boolean; 'aria-label'?: string };
+const capture=vi.hoisted(()=>({buttons:[] as Props[]}));
+vi.mock('st/components/Button',()=>({default:(props:Props)=>{capture.buttons.push(props);return <button disabled={props.isDisabled} aria-label={props['aria-label']}>{props.children}</button>}}));
+function render(zoomPercent:number,onZoomChange: (value: number) => void = vi.fn()) {capture.buttons=[];const html=renderToStaticMarkup(<CanvasFooter zoomPercent={zoomPercent} onZoomChange={onZoomChange}/>);return {html,minus:capture.buttons[0],plus:capture.buttons[1]};}
+describe('Footer Zoom integration',()=>{
+ const document:SketchDocument={id:'footer',schemaVersion:1,name:'Footer',displayUnit:'mm',page:{width:800,height:600},customFonts:[],items:[rectangleDefinition.create({id:'outside',center:{x:-150,y:100}})]};
+ it('changes zoom multiplicatively around canvas center without document/history changes',()=>{
+  const session=createSketchSession(document);session.updateCanvasSize({width:1200,height:900});const anchor={x:600,y:450};session.viewportStore.zoomAt(1,anchor);const center=screenToDocument(session.viewportStore.getState(),anchor);
+  for(const direction of ['plus','plus','minus'] as const){const before=session.viewportStore.getState().zoom;const ui=render(before*100,p=>session.viewportStore.zoomAt(p/100,anchor));ui[direction].onPress!();expect(session.viewportStore.getState().zoom).toBeCloseTo(direction==='plus'?before*ZOOM_FACTOR:before/ZOOM_FACTOR);const after=screenToDocument(session.viewportStore.getState(),anchor);expect(after.x).toBeCloseTo(center.x,10);expect(after.y).toBeCloseTo(center.y,10);}
+  expect(session.documentStore.getState().getDocument()).toBe(document);expect(session.documentStore.getState().history.past).toEqual([]);
+ });
+ it('reflects programmatic zoom in button states without percentage or StepperInput',()=>{
+  const low=render(MIN_ZOOM*100);expect(low.minus.isDisabled).toBe(true);expect(low.plus.isDisabled).toBe(false);const high=render(MAX_ZOOM*100);expect(high.plus.isDisabled).toBe(true);expect(high.minus.isDisabled).toBe(false);expect(high.html).not.toContain('%');expect(high.html).not.toContain('<input');
+ });
+ it.each([null,undefined,NaN,Infinity,-Infinity,0,-10])('rejects invalid value %s',value=>{
+  const onChange=vi.fn();const ui=render(value as number,onChange);
+  // Undefined intentionally uses the component default of 100%.
+  if(value===undefined){expect(ui.plus.isDisabled).toBe(false);return;}
+  expect(ui.plus.isDisabled).toBe(true);expect(ui.minus.isDisabled).toBe(true);ui.plus.onPress!();ui.minus.onPress!();expect(onChange).not.toHaveBeenCalled();
+ });
+ it.each([['minus',MIN_ZOOM*100*1.1,MIN_ZOOM*100],['plus',MAX_ZOOM*100/1.1,MAX_ZOOM*100]] as const)('clamps %s at the engine boundary',(direction,value,expected)=>{const onChange=vi.fn();render(value,onChange)[direction].onPress!();expect(onChange).toHaveBeenCalledWith(expected)});
 });

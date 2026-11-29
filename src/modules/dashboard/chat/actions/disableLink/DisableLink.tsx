@@ -1,0 +1,28 @@
+"use client";
+import Button from "st/components/Button";
+import { useModalRef } from "st/hooks/ModalRef";
+import DisableLinkModal from "./DisableLinkModal";
+import { cn } from "st/utils/utils";
+
+const DisableLink = ({ className }: { className?: string }) => {
+  const ref = useModalRef();
+
+  const handleOpen = () => ref.current.open();
+
+  return (
+    <>
+      <Button
+        size="lg"
+        onPress={handleOpen}
+        color="error"
+        className={cn("w-full", className)}
+      >
+        لغو لینک دسترسی
+      </Button>
+
+      <DisableLinkModal ref={ref} />
+    </>
+  );
+};
+
+export default DisableLink;
