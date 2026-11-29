@@ -21,6 +21,10 @@ Read `AI_CONTEXT.md` for sales workflow changes. Use the matching skill; do not 
 - Forms and API writes: `.agents/skills/dashboard-form/SKILL.md`
 - Components and modals: `.agents/skills/dashboard-component/SKILL.md`
 
+## Modals
+
+- Open/close feature modals with `useModalRef` + `useModalController` from `st/hooks/ModalRef`. Pass data via `ref.current.open(payload)`. Do not use `useState` for modal `isOpen` when a button/list action opens the modal.
+
 ## Styling
 
 reference `docs\style.md` for detailed Styling

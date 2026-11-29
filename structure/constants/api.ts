@@ -20,6 +20,9 @@ export const SendApi = {
   /** Placeholder until accounting parties API is ready. */
   createAccountingParty: "/accounting/parties",
   editAccountingParty: (id: string) => `/accounting/parties/${id}`,
+  deleteAccountingParty: (id: string) => `/accounting/parties/${id}`,
+  createAccountingPartyOpeningBalance: (id: string) =>
+    `/accounting/parties/${id}/opening-balance`,
 
   /** Placeholder until accounting products API is ready. */
   createAccountingProduct: "/accounting/products",
@@ -171,6 +174,14 @@ export const GetApi = {
   accountingParties: {
     url: "/accounting/parties",
     key: ["/accounting/parties"],
+  },
+  accountingParty: {
+    url: (id: string) => `/accounting/parties/${id}`,
+    key: (id: string) => ["/accounting/parties", id],
+  },
+  accountingPartyStatement: {
+    url: (id: string) => `/accounting/parties/${id}/statement`,
+    key: (id: string) => ["/accounting/parties", id, "statement"],
   },
   accountingPartiesSummary: {
     url: "/accounting/parties/summary",
