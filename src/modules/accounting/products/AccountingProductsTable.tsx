@@ -118,11 +118,15 @@ export default function AccountingProductsTable({
       label: "ویرایش",
       onAction: () => onEdit(row),
     },
-    {
-      id: "initial-inventory",
-      label: "ثبت موجودی اولیه",
-      onAction: () => onInitialInventory(row),
-    },
+    ...(!row.isService
+      ? [
+          {
+            id: "initial-inventory",
+            label: "ثبت موجودی اولیه",
+            onAction: () => onInitialInventory(row),
+          } satisfies ActionMenuItem,
+        ]
+      : []),
     {
       id: "more-details",
       label: "جزئیات بیشتر",

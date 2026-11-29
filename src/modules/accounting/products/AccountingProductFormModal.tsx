@@ -73,6 +73,7 @@ export default function AccountingProductFormModal({
     name: "stockUnitsPerPurchaseUnit",
   });
   const unit = useWatch({ control: methods.control, name: "unit" });
+  const isService = useWatch({ control: methods.control, name: "isService" });
 
   const {
     isOpen,
@@ -91,6 +92,12 @@ export default function AccountingProductFormModal({
   });
 
   const isEdit = !!product;
+  const isGoods = isService !== "true";
+
+  useEffect(() => {
+    if (isEdit || isGoods) return;
+    methods.setValue("hasInitialInventory", false);
+  }, [isEdit, isGoods, methods]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -152,7 +159,8 @@ export default function AccountingProductFormModal({
   const handleSubmit = (values: FormValues) => {
     if (!values.isService || !values.unit) return;
 
-    pendingInitialInventoryRef.current = !isEdit && values.hasInitialInventory;
+    pendingInitialInventoryRef.current =
+      !isEdit && isGoods && values.hasInitialInventory;
 
     const payload: Record<string, string | number | boolean> = {
       name: values.name,
@@ -274,7 +282,7 @@ export default function AccountingProductFormModal({
               </span>
             </div>
           ) : null}
-          {!isEdit ? (
+          {!isEdit && isGoods ? (
             <>
               <div className="bg-border-subtle h-px w-full" />
               <div className="gap-8x flex flex-col">
