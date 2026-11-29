@@ -1,5 +1,7 @@
+import { IconTrashBin } from "icons";
 import React from "react";
 import Button from "st/components/Button";
+import Checkbox from "st/components/Form/Checkbox";
 import { timeDifference } from "st/utils/parser";
 import { formatPrice, toPersianDateShort } from "st/utils/utils";
 
@@ -12,6 +14,10 @@ interface IReceiptChooseBoxProps {
   onFollowUp?: () => void;
   onSend?: () => void;
   isSending?: boolean;
+  onDelete?: VoidFunction;
+  isDeleting?: boolean;
+  isMain?: boolean;
+  onMainChange?: (data: boolean) => void;
 }
 
 const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
@@ -23,6 +29,10 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
   onFollowUp,
   onSend,
   isSending,
+  onDelete,
+  isDeleting,
+  isMain,
+  onMainChange,
 }) => {
   const title = "پیش‌فاکتور #" + propTitle;
   const amountTitle = formatPrice(amount);
@@ -38,7 +48,16 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
   return (
     <div className="border-border-subtle hover:border-border-brandSubtle fast rounded-8r gap-24x p-12x bg-surface-defaultWhite flex flex-col border ease-in  ">
       <div className="gap-8x flex min-w-0 flex-col">
-        <h6 className="heading-b6">{title}</h6>
+        <div className="flex justify-between">
+          <h6 className="heading-b6">{title}</h6>
+          <Button
+            iconLeft={<IconTrashBin />}
+            color="error"
+            variant="outlined"
+            onPress={onDelete}
+            isPending={isDeleting}
+          />
+        </div>
 
         <div className="gap-8x text-font-brand body-base flex flex-col md:hidden">
           {metaItems.map((item) => (
@@ -92,6 +111,13 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
             </Button>
           </div>
         </div>
+      </div>
+      <div className="pt-8x border-border-default border-t">
+        <Checkbox
+          label="ذخیره به عنوان پیش‌فاکتور نهایی"
+          value={isMain}
+          onChange={onMainChange}
+        />
       </div>
     </div>
   );

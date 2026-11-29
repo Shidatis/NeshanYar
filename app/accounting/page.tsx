@@ -8,13 +8,13 @@ export const metadata: Metadata = {
 };
 
 const metrics = [
-  { label: "مشتریان", value: 30, description: "کل حساب‌های کاربری" },
-  { label: "تأمین‌کنندگان", value: 16, description: "مجموع تأمین‌کنندگان" },
-  { label: "کالاها", value: 320, description: "همه کالاهای ثبت‌شده" },
+  { label: "اسناد ثبتی", value: 30, description: "کل اسناد ثبت شده " },
+  { label: "ارزش موجودی فعلی انبار", value: 16, description: "میلیون تومان" },
+  { label: "کل بستانکاری", value: 320, description: "میلیون تومان" },
   {
-    label: "فاکتورها",
+    label: "کالاها",
     value: 1000,
-    description: "مجموع فاکتورهای خرید و فروش",
+    description: "همه کالاهای ثبت شده",
   },
 ];
 
@@ -48,7 +48,7 @@ export default function AccountingDashboardPage() {
       <header className="gap-4x flex flex-col">
         <h1 className="heading-b5 gap-8x flex items-center">
           <IconHome className="text-font-neutral size-5" aria-hidden="true" />
-          {AllTab.accountingHome.label}
+          داشبورد مدیریتی
         </h1>
         <p className="body-base text-font-neutral">
           به سیستم حسابداری تابلویار خوش آمدید.
