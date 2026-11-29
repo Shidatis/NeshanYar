@@ -3,26 +3,34 @@ import type { IBadgeColor } from "st/components/Badge";
 export type ProductType = "goods" | "service";
 export type ProductStatus = "active" | "inactive";
 
+export type AccountingProductOpeningStock = {
+  quantity: number;
+  unitCost: number;
+  date?: string | null;
+};
+
 export type AccountingProduct = {
   id: string;
   code: string;
   name: string;
-  type: ProductType;
+  isService: boolean;
   unit: string;
-  saleUnit?: string | null;
-  conversionRatio?: number | null;
+  purchaseUnit?: string | null;
+  stockUnitsPerPurchaseUnit?: number | null;
   defaultSalePrice?: number | null;
   createdAt?: string | null;
   updatedAt?: string | null;
-  status: ProductStatus;
-  lastChangedBy?: string | null;
+  isActive: boolean;
+  updatedByName?: string | null;
+  imageUrl?: string | null;
+  openingStock?: AccountingProductOpeningStock | null;
 };
 
 export type AccountingProductsSummary = {
   total: number;
-  goods: number;
+  products: number;
   services: number;
-  inactive: number;
+  active: number;
 };
 
 export const PRODUCT_TYPE_META: Record<
@@ -41,11 +49,29 @@ export const PRODUCT_STATUS_META: Record<
   inactive: { label: "غیرفعال", color: "error" },
 };
 
-export const PRODUCT_UNIT_OPTIONS = [
-  { id: "عدد", label: "عدد" },
-  { id: "متر", label: "متر" },
-  { id: "بسته", label: "بسته" },
-  { id: "کیلوگرم", label: "کیلوگرم" },
-  { id: "ورق", label: "ورق" },
-  { id: "ساعت", label: "ساعت" },
+export const PRODUCT_SERVICE_OPTIONS = [
+  { id: "false", label: "کالا" },
+  { id: "true", label: "خدمت" },
 ] as const;
+
+export const PRODUCT_ACTIVE_OPTIONS = [
+  { id: "true", label: "فعال" },
+  { id: "false", label: "غیرفعال" },
+] as const;
+
+export const PRODUCT_UNIT_OPTIONS = [
+  { id: "تعداد", label: "تعداد" },
+  { id: "متراژ", label: "متراژ" },
+  { id: "سانتی‌متر مربع", label: "سانتی‌متر مربع" },
+  { id: "وزن", label: "وزن" },
+  { id: "بسته", label: "بسته" },
+  { id: "مورد", label: "مورد" },
+  { id: "ساعت", label: "ساعت" },
+  { id: "متر", label: "متر" },
+] as const;
+
+export const getProductType = (isService: boolean): ProductType =>
+  isService ? "service" : "goods";
+
+export const getProductStatus = (isActive: boolean): ProductStatus =>
+  isActive ? "active" : "inactive";

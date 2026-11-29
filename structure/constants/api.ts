@@ -28,8 +28,8 @@ export const SendApi = {
   createAccountingProduct: "/accounting/products",
   editAccountingProduct: (id: string) => `/accounting/products/${id}`,
   deleteAccountingProduct: (id: string) => `/accounting/products/${id}`,
-  createAccountingProductInitialInventory: (id: string) =>
-    `/accounting/products/${id}/initial-inventory`,
+  createAccountingProductOpeningStock: (id: string) =>
+    `/accounting/products/${id}/opening-stock`,
 
   /** Placeholder until accounting invoice settings API is ready. */
   updateAccountingInvoiceSettings: "/accounting/invoices/settings",
@@ -183,6 +183,10 @@ export const GetApi = {
     url: (id: string) => `/accounting/parties/${id}/statement`,
     key: (id: string) => ["/accounting/parties", id, "statement"],
   },
+  accountingPartyOpeningBalance: {
+    url: (id: string) => `/accounting/parties/${id}/opening-balance`,
+    key: (id: string) => ["/accounting/parties", id, "opening-balance"],
+  },
   accountingPartiesSummary: {
     url: "/accounting/parties/summary",
     key: ["/accounting/parties/summary"],
@@ -191,10 +195,6 @@ export const GetApi = {
   accountingProducts: {
     url: "/accounting/products",
     key: ["/accounting/products"],
-  },
-  accountingProductsSummary: {
-    url: "/accounting/products/summary",
-    key: ["/accounting/products/summary"],
   },
   /** Placeholder until accounting invoices API is ready. */
   accountingInvoices: {

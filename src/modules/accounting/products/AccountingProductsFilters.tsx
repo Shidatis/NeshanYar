@@ -3,22 +3,18 @@
 import ListFiltersToolbar, {
   createListFilter,
 } from "@/components/ListFiltersToolbar";
-import { PRODUCT_STATUS_META, PRODUCT_TYPE_META } from "./products.types";
+import {
+  PRODUCT_ACTIVE_OPTIONS,
+  PRODUCT_SERVICE_OPTIONS,
+} from "./products.types";
 
-const TYPE_FILTER = createListFilter(
-  "type",
-  "نوع: همه انواع",
-  Object.entries(PRODUCT_TYPE_META).map(([id, { label }]) => ({ id, label })),
-);
+const TYPE_FILTER = createListFilter("isService", "نوع: همه انواع", [
+  ...PRODUCT_SERVICE_OPTIONS,
+]);
 
-const STATUS_FILTER = createListFilter(
-  "status",
-  "وضعیت: همه وضعیت‌ها",
-  Object.entries(PRODUCT_STATUS_META).map(([id, { label }]) => ({
-    id,
-    label,
-  })),
-);
+const STATUS_FILTER = createListFilter("isActive", "وضعیت: همه وضعیت‌ها", [
+  ...PRODUCT_ACTIVE_OPTIONS,
+]);
 
 export default function AccountingProductsFilters() {
   return (
