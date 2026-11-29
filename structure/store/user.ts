@@ -11,7 +11,7 @@ export const WORKSPACE_ROLES = [
   "manager",
   "salesperson",
   "producer",
-  "test",
+  "accountant",
 ] as const;
 
 export type WorkspaceRole = (typeof WORKSPACE_ROLES)[number];
@@ -34,7 +34,9 @@ export type UserProgressKey = keyof UserProgress;
 
 export type UserRole = "user" | "admin";
 
-export const ADMIN_USER_ROLES = ["admin"] as const satisfies readonly UserRole[];
+export const ADMIN_USER_ROLES = [
+  "admin",
+] as const satisfies readonly UserRole[];
 
 const EMPTY_PROGRESS: UserProgress = {
   hasCustomer: false,
