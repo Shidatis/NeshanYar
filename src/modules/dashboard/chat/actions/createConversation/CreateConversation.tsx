@@ -15,6 +15,7 @@ import { validators } from "st/constants/validators";
 import { toSalesOpOptions } from "@/modules/dashboard/performaInvoices/form/PerformaInvoiceForm";
 import { multiplyValidator } from "st/utils/utils";
 import { useState, useEffect } from "react";
+import { CopyInviteLink } from "../copyInviteLink/CopyInviteLink";
 
 type CreateConversationForm = {
   conversationTitle: string;
@@ -107,20 +108,8 @@ export function CreateConversationFormContent({ onCancel }: Props) {
 
   const handleSubmit = (values: CreateConversationForm) => {
     console.log(values);
-    methods.setValue("chatLink", "Tabloyar.com/chat/123");
     setChatCreated(true);
   };
-
-  const copyButton = (
-    <Button
-      size="sm"
-      onPress={() => {
-        navigator.clipboard.writeText(methods.getValues("chatLink"));
-      }}
-    >
-      کپی کردن لینک
-    </Button>
-  );
 
   const form = (
     <RForm
@@ -227,47 +216,13 @@ export function CreateConversationFormContent({ onCancel }: Props) {
     </RForm>
   );
 
-  const copyLink = (
-    <RForm
-      methods={methods}
-      onSubmit={() => {
-        methods.reset();
-        onCancel();
-      }}
-      className="gap-24x flex flex-col"
-    >
-      <div className="pb-12x border-border-default flex w-full flex-col items-start justify-between border-b border-dashed md:flex-row md:items-center md:border-0 md:pb-0">
-        <h6 className="heading-b6 text-font-default">دعوت مشتری به گفتگو</h6>
-        <Button
-          shape="rounded"
-          color="ghost"
-          className="hidden md:block"
-          onPress={() => {
-            methods.reset();
-            onCancel();
-          }}
-          iconLeft={<IconClose />}
-          aria-label="بستن"
-          iconOnly
-        />
-      </div>
-      <p className="body-base text-font-default">
-        گفتگو جدید را ثبت کنید و لینک دعوت را برای مشتری ارسال کنید.
-      </p>
-      <RField
-        name="chatLink"
-        Component={TextInput}
-        size="sm"
-        isReadOnly
-        Left={copyButton}
-      />
-      <div className="pt-12x border-border-subtle w-full border-t border-dashed ">
-        <Button size="lg" type="submit" color="ghost" className="w-full">
-          لغو و بازگشت
-        </Button>
-      </div>
-    </RForm>
+  return (
+    <>
+      {chatCreated ? (
+        <CopyInviteLink link="Tabloyar.com/chat/123" onClose={onCancel} />
+      ) : (
+        form
+      )}
+    </>
   );
-
-  return <>{chatCreated ? copyLink : form}</>;
 }

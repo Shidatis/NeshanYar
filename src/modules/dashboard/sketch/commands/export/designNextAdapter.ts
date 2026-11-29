@@ -1,3 +1,4 @@
+import { compoundTextPaths } from "../convert-to-curves/compoundTextPaths";
 import {
   isEditableVectorItem,
   type SketchDocument,
@@ -37,7 +38,10 @@ function localMarkup(item: SketchItem): {
   stroke: Stroke | null;
 } {
   if (isEditableVectorItem(item)) {
-    let markup = item.vectorPaths
+    const paths = item.convertedFromText
+      ? compoundTextPaths(item.vectorPaths)
+      : item.vectorPaths;
+    let markup = paths
       .map((p) => pathMarkup(p.d, p.fill, p.fillRule ?? "nonzero", p.role))
       .join("");
     if (item.clipFrame) {
@@ -190,7 +194,10 @@ export function toDesignNextBoxes(
       id: item.id,
       kind: "svg",
       nativeGeometrySource: buildNativeGeometrySource(item),
-      convertedFromText: item.type === "svg" && item.convertedFromText === true,
+      convertedFromText:
+        item.type === "svg" &&
+        (item.convertedFromText === true ||
+          /<g\b[^>]*\bdata-sketch-text-object=["']true["']/.test(item.markup)),
       x: 0,
       y: 0,
       width: k,

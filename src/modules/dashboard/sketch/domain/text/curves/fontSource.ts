@@ -1,3 +1,8 @@
+const customSources = new Map<string, string>();
+export function registerFontSource(family: string, url: string): void {
+  customSources.set(normalizeFamily(family), url);
+}
+
 function normalizeFamily(value: string): string {
   return value
     .trim()
@@ -53,6 +58,8 @@ function findInStyleSheet(sheet: CSSStyleSheet, family: string): string | null {
 
 export function resolveFontSource(fontFamily: string): string {
   const family = normalizeFamily(fontFamily);
+  const custom = customSources.get(family);
+  if (custom) return custom;
 
   for (const sheet of Array.from(document.styleSheets)) {
     const source = findInStyleSheet(sheet, family);

@@ -65,6 +65,12 @@
   }
 
   function serializePath(o) {
+    const strokeStyle = o.paint && o.paint.strokeStyle;
+    const strokeAttrs = strokeStyle
+      ? ' stroke-linejoin="' + escapeXml(strokeStyle.lineJoin) +
+        '" stroke-linecap="' + escapeXml(strokeStyle.lineCap) +
+        '" stroke-miterlimit="' + escapeXml(strokeStyle.miterLimit) + '"'
+      : "";
     const classes = (o.paint && o.paint.classes) || [];
     const classAttr = classes.length
       ? ' class="' + classes.join(" ") + '"'
@@ -75,6 +81,7 @@
       "  <path" +
       classAttr +
       fillNoneAttr +
+      strokeAttrs +
       ' fill-rule="' +
       o.geometry.fillRule +
       '" d="' +
@@ -178,6 +185,24 @@
     }
   }
 
+  // Keep all paint operations of one converted text together on SVG re-import.
+  // Do not merge paths: that can change holes, overlapping colours or stroke order.
+  function serializeObjects(objects) {
+    const lines = [];
+    let textBox = null;
+    objects.forEach(function (object) {
+      const next = object.textObject ? object.boxId : null;
+      if (next !== textBox) {
+        if (textBox !== null) lines.push("</g>");
+        if (next !== null) lines.push('<g data-sketch-text-object="true">');
+        textBox = next;
+      }
+      lines.push(serializeObject(object));
+    });
+    if (textBox !== null) lines.push("</g>");
+    return lines.join("\n");
+  }
+
   function serializeScene(scene) {
     if (!scene || !scene.root || !Array.isArray(scene.objects)) {
       throw new Error("invalid export scene");
@@ -219,7 +244,7 @@
       '  <metadata id="' +
       root.layerMetadataId +
       '"/>\n' +
-      scene.objects.map(serializeObject).join("\n") +
+      serializeObjects(scene.objects) +
       "\n </g>\n" +
       "</svg>\n"
     );

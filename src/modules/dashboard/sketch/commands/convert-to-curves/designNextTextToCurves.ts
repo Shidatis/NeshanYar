@@ -1,3 +1,4 @@
+import { compoundTextPaths } from "./compoundTextPaths";
 import type { EditableVectorItem, VectorPath } from "../../domain/documents";
 import {
   getParagraphFrame,
@@ -233,6 +234,7 @@ export async function designNextTextToVectorItem(
   }
 
   const frame = getParagraphFrame(item);
+  paths = compoundTextPaths(paths);
   const parsed = text.buildCurvesSvgFromPaths(
     frame ? frame.width : layout.width,
     frame ? frame.height : layout.height,
