@@ -51,11 +51,13 @@ export interface SketchWorkspaceHandle {
 
 interface SketchWorkspaceProps {
   ref?: Ref<SketchWorkspaceHandle>;
+  onMeasurementCountChange?: (count: number) => void;
   session: SketchSession;
   onPreviewChange?: (preview: SketchTransformPreview | null) => void;
 }
 
 const SketchWorkspace = ({
+  onMeasurementCountChange,
   ref,
   session,
   onPreviewChange,
@@ -161,13 +163,21 @@ const SketchWorkspace = ({
       setTransformMode("resize");
     });
 
-  const handleClearPage = () =>
-    removeSketchItems(session, "page", () => {
+  const handleClearPage = () => {
+    const clearView = () => {
       canvasRef.current?.endGestureForClear();
       textAnchorRef.current = null;
       setPreviewDocument(null);
       setTransformMode("resize");
-    });
+    };
+    const removed = removeSketchItems(session, "page", clearView);
+    if (!removed) {
+      session.textEdit.end();
+      session.textPreview.set(null);
+      clearView();
+    }
+    return removed;
+  };
 
   useImperativeHandle(ref, () => ({
     clearPage: handleClearPage,
@@ -204,6 +214,7 @@ const SketchWorkspace = ({
           />
         )}
         <SketchCanvas
+          onMeasurementCountChange={onMeasurementCountChange}
           ref={canvasRef}
           onDeleteSelection={handleDeleteSelection}
           onDuplicateSelection={handleDuplicateSelection}

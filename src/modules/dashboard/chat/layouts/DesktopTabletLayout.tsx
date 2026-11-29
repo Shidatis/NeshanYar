@@ -1,46 +1,36 @@
 "use client";
 import { useState } from "react";
 import InfoPanel from "../components/InfoPanel";
-import { Conversation, ConversationInfoData } from "../types/chat";
 import ConversationList from "@/modules/dashboard/chat/components/ConversationList";
-import { ListContainer } from "st/components/ListContainer";
-import { GetApi } from "st/constants/api";
 import ChatView from "../components/ChatView";
 interface DesktopTabletLayoutProps {
-  infoData: ConversationInfoData;
+  activeId: string;
+  onSelect: (id: string) => void;
 }
-const DesktopTabletLayout = ({ infoData }: DesktopTabletLayoutProps) => {
-  const [isPanelOpen, setIsPanelOpen] = useState(true);
+const DesktopTabletLayout = ({
+  activeId,
+  onSelect,
+}: DesktopTabletLayoutProps) => {
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
 
-  function handleSelectChat(id: string) {
-    console.log(`chat ${id} selected`);
-  }
-  function handleChatPin(id: string) {
-    console.log(`chat ${id} pinned`);
-  }
+  const handleTogglePanel = () => {
+    setIsPanelOpen((v) => !v);
+  };
   return (
     <div className="flex h-full min-h-0">
-      {/* ۱. لیست: روی موبایل فقط وقتی گفتگویی انتخاب نشده */}
-      {/* <aside className="w-80 shrink-0 border-e ...">
-  </aside> */}
-      <ListContainer url={GetApi.customers.url} queryKey={GetApi.customers.key}>
-        <ConversationList />
-      </ListContainer>
-
-      {/* ۲. چت */}
-      <ChatView />
-      {/* <main className="flex min-w-0 flex-1 flex-col">
-    <ChatHeader />
-    <MessageList />
-    <MessageInput />
-  </main> */}
+      <ConversationList activeId={activeId} onSelect={onSelect} />
+      {activeId ? (
+        <ChatView activeId={activeId} onTogglePanel={handleTogglePanel} />
+      ) : (
+        <></>
+      )}
 
       {/* ۳. پنل اطلاعات: فقط دسکتاپ و فقط وقتی باز است */}
-      {/* {isPanelOpen && (
+      {isPanelOpen && (
         <div className="hidden min-h-0 lg:flex">
-          <InfoPanel data={infoData} />
+          <InfoPanel />
         </div>
-      )} */}
+      )}
     </div>
   );
 };

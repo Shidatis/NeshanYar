@@ -63,7 +63,10 @@ export function useWorkspaceResize({
     modifiers: ResizePointerModifiers,
   ) => {
     previewFrames.schedule(() => {
-      const preview = resizeController.preview(pointerId, point, modifiers);
+      const preview = resizeController.preview(pointerId, point, {
+        ...modifiers,
+        lockAspectRatio: session.editorStore.getState().aspectRatioLocked,
+      });
 
       if (!preview) return;
 
@@ -82,7 +85,10 @@ export function useWorkspaceResize({
     modifiers: ResizePointerModifiers,
   ) => {
     const change = runFinishWithCleanup(
-      () => resizeController.finish(pointerId, point, modifiers),
+      () => resizeController.finish(pointerId, point, {
+        ...modifiers,
+        lockAspectRatio: session.editorStore.getState().aspectRatioLocked,
+      }),
       [
         () => resizeController.cancel(pointerId),
         () => setPreviewDocument(null),

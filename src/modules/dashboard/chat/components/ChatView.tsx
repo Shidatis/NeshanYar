@@ -1,52 +1,69 @@
 "use client";
-
-import { SendMessagePayload } from "../../tickets/ticket.types";
-import { Conversation, ConversationInfoData, Message } from "../types/chat";
+import { useEffect, useState } from "react";
+import LoadingSpinner from "st/components/LoadingSpinner";
+import { useApiQuery } from "st/hooks/useApi";
+import { GetApi } from "st/constants/api";
+import type { Conversation } from "../types/chat";
 import ChatHeader from "./ChatHeader";
+import MessageList from "./message/MessageList";
+import MessageInput from "./message/MessageInput";
 
 export interface ChatViewProps {
-  conversation?: Conversation;
-  messages?: Message[];
-  viewerId?: string;
-  infoData?: ConversationInfoData;
+  activeId: string;
   onTogglePanel?: () => void;
-  onSend?: (payload: SendMessagePayload) => void;
 }
-const ChatView = ({
-  conversation,
-  messages,
-  viewerId,
-  infoData,
-  onTogglePanel,
-  onSend,
-}: ChatViewProps) => {
-  const info: ConversationInfoData = {
-    subject: "فرصت فروش مرتبط به خرید تابلو",
-    customerPhone: "۰۹۱۱۲۳۴۵۶۷۸",
-    opportunity: { title: "تابلوسردر آریا", stage: "ارزیابی و جذب" },
-    files: [{ id: "1", name: "Designfile.svg", size: "۳۸۹ Kb" }],
-  };
-  const convers = {
-    contactName: "محمد حسین حسینی",
-    id: "1",
-    lastMessage: "سلام چطوری؟",
-    lastMessageAt: new Date(),
-    unreadCount: 0,
-    isPinned: false,
-    isRead: true,
-    isStarred: false,
-    isUnread: false,
-  };
-  const onTog = () => {};
+
+const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
+  const [messageSearch, setMessageSearch] = useState("");
+  const {
+    data: conversationData,
+    isLoading,
+    isError,
+  } = useApiQuery<{
+    data: Conversation;
+  }>({
+    url: GetApi.conversationDetail.url(activeId),
+    queryKey: [GetApi.conversationDetail.key(activeId)],
+  });
+  const conversation = conversationData?.data;
+
+  useEffect(() => {
+    setTimeout(() => {
+      setMessageSearch("");
+    }, 0);
+  }, [activeId]);
+
+  if (isLoading) {
+    return (
+      <section className="flex h-full min-h-0 min-w-0 flex-1 items-center justify-center">
+        <LoadingSpinner />
+      </section>
+    );
+  }
+  if (isError || !conversation) {
+    return (
+      <section className="flex h-full min-h-0 min-w-0 flex-1 items-center justify-center">
+        <p className="body-base text-font-neutral">گفتگو پیدا نشد</p>
+      </section>
+    );
+  }
+
+  const isClosed =
+    conversation.status === "ended" || conversation.accessRevoked;
+
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
       <ChatHeader
-        contactName={convers.contactName}
-        infoData={info}
-        onTogglePanel={onTog}
+        contactName={conversation.displayName}
+        inviteLink={
+          conversation.accessRevoked ? undefined : conversation.inviteLink
+        }
+        messageSearch={messageSearch}
+        onMessageSearchChange={(value) => setMessageSearch(value ?? "")}
+        onTogglePanel={onTogglePanel}
       />
-      {/* <MessageList messages={messages} viewerId={viewerId} /> */}
-      {/* <MessageInput onSend={onSend} /> */}
+      <MessageList messages={conversation.messages} search={messageSearch} />
+      <MessageInput activeId={activeId} disabled={isClosed} />
     </section>
   );
 };

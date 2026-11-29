@@ -1,18 +1,57 @@
 "use client";
 import ConversationInfoContent from "@/modules/dashboard/chat/actions/conversationInfo/ConversationInfoContent";
-import type { ConversationInfoData } from "@/modules/dashboard/chat/types/chat";
 import EndConversation from "@/modules/dashboard/chat/actions/endConversation/EndConversation";
 import DisableLink from "@/modules/dashboard/chat/actions/disableLink/DisableLink";
+import { useActiveConversation } from "../hooks/useActiveConversation";
+import { useApiQuery } from "st/hooks/useApi";
+import { GetApi } from "st/constants/api";
+import LoadingSpinner from "st/components/LoadingSpinner";
 
-const InfoPanel = ({ data }: { data: ConversationInfoData }) => (
-  <aside className="border-border-default flex h-full min-h-0 w-80 shrink-0 flex-col border-s">
-    <ConversationInfoContent data={data} />
-    <div className="gap-8x p-16x flex shrink-0 flex-col">
-      <h6 className="heading-b6 text-font-default">مدیریت گفتگو</h6>
-      <EndConversation className="w-full" />
-      <DisableLink className="w-full" />
-    </div>
-  </aside>
-);
+const InfoPanel = () => {
+  const chatId = useActiveConversation().activeId;
+  const { data, isLoading } = useApiQuery<{
+    data: {
+      related: { typeLabel: string; stageLabel: string };
+      status: string;
+      customerPhone: string;
+      displayName: string;
+      subject: string;
+    };
+  }>({
+    url: GetApi.conversationDetail.url(chatId),
+    queryKey: [GetApi.conversationDetail.key(chatId)],
+  });
+  const conversationInfoData = data?.data as {
+    related: { typeLabel: string; stageLabel: string };
+    status: string;
+    customerPhone: string;
+    displayName: string;
+    subject: string;
+  };
+
+  if (isLoading) return <LoadingSpinner />;
+  return (
+    <aside className="border-border-default flex h-full min-h-0 w-80 shrink-0 flex-col border-s">
+      <ConversationInfoContent
+        data={{
+          related: {
+            title: conversationInfoData?.related?.typeLabel ?? "---",
+            stage: conversationInfoData?.related?.stageLabel ?? "---",
+          },
+          customerPhone: conversationInfoData.customerPhone ?? "2223334",
+          subject: conversationInfoData.subject,
+          chatId: chatId,
+        }}
+      />
+      <div className="gap-8x p-16x flex shrink-0 flex-col">
+        <h6 className="heading-b6 text-font-default">مدیریت گفتگو</h6>
+        {conversationInfoData?.status !== "ended" && (
+          <EndConversation className="w-full" />
+        )}
+        <DisableLink className="w-full" />
+      </div>
+    </aside>
+  );
+};
 
 export default InfoPanel;

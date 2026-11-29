@@ -17,6 +17,7 @@ import type { GeometryBoundsResolver } from "../../../domain/transform/bounds";
 export interface ResizePointerModifiers {
   shiftKey: boolean;
   altKey: boolean;
+  lockAspectRatio?: boolean;
 }
 
 function toResizeOptions(
@@ -24,7 +25,7 @@ function toResizeOptions(
 ): CornerResizeOptions {
   return {
     fromCenter: modifiers.shiftKey,
-    lockAspectRatio: modifiers.altKey,
+    lockAspectRatio: modifiers.altKey || modifiers.lockAspectRatio === true,
   };
 }
 

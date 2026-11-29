@@ -228,6 +228,7 @@ interface SketchCanvasProps {
   textFramePreview?: Rect | null;
   /** Paragraph frames whose text overflows (UI indicator only). */
   textOverflowFrames?: readonly TextOverflowFrame[];
+  onMeasurementCountChange?: (count: number) => void;
   onUnitChange?: (unit: DisplayUnit) => void;
 }
 
@@ -506,6 +507,7 @@ const SketchCanvas = ({
   textOverflowFrames = [],
   onOpenSvg,
   onUnitChange,
+  onMeasurementCountChange,
 }: SketchCanvasProps) => {
   const { width, height } = document.page;
   // Re-render text when real font metrics change (font loading).
@@ -513,20 +515,23 @@ const SketchCanvas = ({
   //refs
   const svgRef = useRef<SVGSVGElement>(null);
   // View-only ruler toggle (toolbar "ruler"): no Document / History change.
-  const [measureActive, setMeasureActive] = useState(false);
+  const measureActive = activeToolId === "ruler";
 
   const [measureStart, setMeasureStart] = useState<Point | null>(null);
 
   const [measurePointer, setMeasurePointer] = useState<Point | null>(null);
 
-  const [measureResult, setMeasureResult] = useState<MeasureResult | null>(
-    null,
-  );
+  const [measureResults, setMeasureResults] = useState<MeasureResult[]>([]);
+  const measureResult = measureResults.at(-1);
+
+  useEffect(() => {
+    onMeasurementCountChange?.(measureResults.length + (measureStart ? 1 : 0));
+  }, [measureResults.length, measureStart, onMeasurementCountChange]);
 
   const clearMeasure = () => {
     setMeasureStart(null);
     setMeasurePointer(null);
-    setMeasureResult(null);
+    setMeasureResults([]);
   };
 
   const measureA = measureStart ?? measureResult?.a ?? null;
@@ -771,6 +776,8 @@ const SketchCanvas = ({
   });
   useImperativeHandle(ref, () => ({
     endGestureForClear() {
+      clearMeasure();
+      if (measureActive) onActiveToolChange?.("select");
       const gesture = ownership.getActive();
       if (gesture?.kind === "pan") {
         finishOwnedPan(
@@ -879,10 +886,7 @@ const SketchCanvas = ({
         setMeasureStart(point);
         setMeasurePointer(null);
       } else {
-        setMeasureResult({
-          a: measureStart,
-          b: point,
-        });
+        setMeasureResults((results) => [...results, { a: measureStart, b: point }]);
 
         setMeasureStart(null);
         setMeasurePointer(null);
@@ -1359,7 +1363,7 @@ const SketchCanvas = ({
         setMeasureStart(null);
         setMeasurePointer(null);
       } else {
-        setMeasureActive(false);
+        onActiveToolChange?.("select");
         setMeasurePointer(null);
       }
     };
@@ -1369,11 +1373,13 @@ const SketchCanvas = ({
     return () => {
       window.removeEventListener("keydown", handleMeasureEscape, true);
     };
-  }, [measureActive, measureStart, ownership]);
+  }, [measureActive, measureStart, ownership, onActiveToolChange]);
   useEffect(() => {
     if (previousToolRef.current === activeToolId) return;
 
     previousToolRef.current = activeToolId;
+    setMeasureStart(null);
+    setMeasurePointer(null);
     latestCancelOwnedRef.current();
   }, [activeToolId]);
   // Unmount cancels any owned gesture (central path).
@@ -1386,7 +1392,7 @@ const SketchCanvas = ({
   }, []);
   const toggleMeasure = () => {
     if (measureActive) {
-      setMeasureActive(false);
+      onActiveToolChange?.("select");
       setMeasureStart(null);
       setMeasurePointer(null);
       return;
@@ -1398,9 +1404,7 @@ const SketchCanvas = ({
       onTextDraftCommit?.();
     }
 
-    onActiveToolChange?.("select");
-
-    setMeasureActive(true);
+    onActiveToolChange?.("ruler");
     setIsHoveringShape(false);
   };
   return (
@@ -1414,7 +1418,7 @@ const SketchCanvas = ({
         displayUnit={document.displayUnit}
         onUnitChange={onUnitChange}
         onToolChange={(toolId) => {
-          setMeasureActive(false);
+          onActiveToolChange?.("select");
           setMeasureStart(null);
           setMeasurePointer(null);
 
@@ -1887,10 +1891,13 @@ const SketchCanvas = ({
             </g>
           )}
 
-          {measureA && (
+          {measureResults.map((result, index) => (
+            <MeasureOverlay key={index} a={result.a} b={result.b} zoom={screenScale} unit={document.displayUnit} />
+          ))}
+          {measureStart && (
             <MeasureOverlay
-              a={measureA}
-              b={measureB}
+              a={measureStart}
+              b={measurePointer}
               zoom={screenScale}
               unit={document.displayUnit}
             />

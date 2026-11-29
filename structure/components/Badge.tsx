@@ -69,8 +69,7 @@ const BadgeStyle = tv({
     {
       variant: "outlined",
       color: "neutral",
-      className:
-        "text-font-neutral bg-surface-subtle border-border-strong",
+      className: "text-font-neutral bg-surface-subtle border-border-subtle",
     },
     {
       variant: "outlined",
@@ -99,50 +98,42 @@ const BadgeStyle = tv({
     {
       variant: "filled",
       color: "primary",
-      className:
-        "text-font-brand bg-surface-brandSubtle",
+      className: "text-font-brand bg-surface-brandSubtle",
     },
     {
       variant: "filled",
       color: "secondary",
-      className:
-        "text-font-secondary bg-surface-secondarySubtle",
+      className: "text-font-secondary bg-surface-secondarySubtle",
     },
     {
       variant: "filled",
       color: "accent",
-      className:
-        "text-font-accent bg-surface-accentSubtle",
+      className: "text-font-accent bg-surface-accentSubtle",
     },
     {
       variant: "filled",
       color: "neutral",
-      className:
-        "text-font-neutral bg-surface-subtle",
+      className: "text-font-neutral bg-surface-subtle",
     },
     {
       variant: "filled",
       color: "info",
-      className:
-        "text-font-info bg-surface-infoSubtle",
+      className: "text-font-info bg-surface-infoSubtle",
     },
     {
       variant: "filled",
       color: "success",
-      className:
-        "text-font-success bg-surface-successSubtle",
+      className: "text-font-success bg-surface-successSubtle",
     },
     {
       variant: "filled",
       color: "warning",
-      className:
-        "text-font-warning bg-surface-warningSubtle",
+      className: "text-font-warning bg-surface-warningSubtle",
     },
     {
       variant: "filled",
       color: "error",
-      className:
-        "text-font-error bg-surface-errorSubtle",
+      className: "text-font-error bg-surface-errorSubtle",
     },
   ],
   defaultVariants: {
@@ -162,7 +153,10 @@ const Badge: React.FC<IBadgeProps> = ({
   shape,
 }) => {
   return (
-    <div className={BadgeStyle({ variant, className, size, color, shape })} onClick={onClick}>
+    <div
+      className={BadgeStyle({ variant, className, size, color, shape })}
+      onClick={onClick}
+    >
       {children}
     </div>
   );

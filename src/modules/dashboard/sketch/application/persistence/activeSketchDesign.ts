@@ -19,7 +19,7 @@ const createDefaultDocument = (): SketchDocument => ({
     width: toDocumentUnit(210, "mm"),
     height: toDocumentUnit(297, "mm"),
   },
-  displayUnit: "mm",
+  displayUnit: "cm",
   items: [],
   customFonts: [],
 });

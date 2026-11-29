@@ -3,14 +3,13 @@ import Button from "st/components/Button";
 import { useModalRef } from "st/hooks/ModalRef";
 import ConverastionInfoModal from "./ConverastionInfoModal";
 import { IconInfoCircle } from "icons";
-import type { ConversationInfoData } from "@/modules/dashboard/chat/types/chat";
 
 interface Props {
-  data: ConversationInfoData;
   onTogglePanel: () => void; // دسکتاپ: پنل کناری را باز/بسته می‌کند
+  // related: Related;
 }
 
-const ConversationInfo = ({ data, onTogglePanel }: Props) => {
+const ConversationInfo = ({ onTogglePanel }: Props) => {
   const ref = useModalRef();
 
   const handlePress = () => {
@@ -29,7 +28,7 @@ const ConversationInfo = ({ data, onTogglePanel }: Props) => {
         icon={<IconInfoCircle />}
         iconOnly
       />
-      <ConverastionInfoModal ref={ref} data={data} />
+      <ConverastionInfoModal ref={ref} />
     </>
   );
 };

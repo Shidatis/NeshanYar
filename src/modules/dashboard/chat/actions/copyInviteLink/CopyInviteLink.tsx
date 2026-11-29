@@ -52,7 +52,7 @@ export function CopyInviteLink({ link, onClose }: Props) {
       </div>
 
       <p className="body-base text-font-default">
-        گفتگو جدید را ثبت کنید و لینک دعوت را برای مشتری ارسال کنید.
+        لینک اختصاصی گفتگو را برای مشتری ارسال کنید.
       </p>
 
       <RField
@@ -60,6 +60,7 @@ export function CopyInviteLink({ link, onClose }: Props) {
         Component={TextInput}
         size="sm"
         isReadOnly
+        className=""
         Left={copyButton}
       />
 

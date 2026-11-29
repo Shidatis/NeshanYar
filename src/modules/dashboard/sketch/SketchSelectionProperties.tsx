@@ -16,12 +16,15 @@ import type { ShapeProperty } from "./operations/set-shape-property/definition";
 import { commitNumericRotation } from "./application/interactions/rotation/commitNumericRotation";
 import { toDocumentUnit } from "./domain/documents";
 import TextInput from "st/components/Form/TextInput";
+import Button from "st/components/Button";
+import { IconLock, IconUnlock } from "icons";
 
 type PropertyInputProps = {
   property: ShapeProperty;
   value?: number;
   unit: string;
   disabled: boolean;
+  readOnly?: boolean;
   onCommit: (value: number) => void;
 };
 
@@ -30,6 +33,7 @@ const PropertyInput = memo(function PropertyInput({
   value,
   unit,
   disabled,
+  readOnly = false,
   onCommit,
 }: PropertyInputProps) {
   const [draft, setDraft] = useState("");
@@ -54,7 +58,7 @@ const PropertyInput = memo(function PropertyInput({
         setEditing(true);
       }}
       onBlurCapture={() => {
-        if (!cancelRef.current) {
+        if (!cancelRef.current && !readOnly) {
           const normalized = draft.trim().replace(",", ".");
           const parsed = Number(normalized);
 
@@ -85,10 +89,11 @@ const PropertyInput = memo(function PropertyInput({
       <TextInput
         name={property}
         size="sm"
-        value={editing ? draft : displayedNumber}
+        value={editing && !readOnly ? draft : displayedNumber}
         onChange={(next) => setDraft(String(next ?? ""))}
         placeholder={labels[property]}
         isDisabled={disabled}
+        isReadOnly={readOnly}
         Left={<span className="text-font-neutral">{unit}</span>}
         // Right={
         //   <span className="text-font-neutral pl!">{labels[property]}</span>
@@ -132,9 +137,16 @@ const SelectionProperties = memo(function SelectionProperties({
     propertiesReader.getSnapshot,
   );
 
+  const aspectRatioLocked = useSyncExternalStore(
+    session.editorStore.subscribe,
+    () => session.editorStore.getState().aspectRatioLocked,
+    () => false,
+  );
   const canRotate = propertyValues?.rotation !== undefined;
   const canResize =
-    propertyValues?.width !== undefined && propertyValues.height !== undefined;
+    !propertyValues?.dimensionsReadOnly &&
+    propertyValues?.width !== undefined &&
+    propertyValues.height !== undefined;
   const handlePropertyCommit = useCallback(
     (property: ShapeProperty, value: number) => {
       if (!Number.isFinite(value)) return;
@@ -151,6 +163,7 @@ const SelectionProperties = memo(function SelectionProperties({
         {
           property,
           value: documentValue,
+          lockAspectRatio: session.editorStore.getState().aspectRatioLocked,
         },
       );
 
@@ -176,6 +189,24 @@ const SelectionProperties = memo(function SelectionProperties({
   return (
     <div className="flex shrink-0 items-center">
       <div className="gap-8x flex flex-row items-center">
+        <Button
+          color="ghost"
+          size="lg"
+          aria-label="قفل نسبت ابعاد"
+          aria-pressed={aspectRatioLocked}
+          onPress={() =>
+            session.editorStore
+              .getState()
+              .setAspectRatioLocked(!aspectRatioLocked)
+          }
+          iconRight={
+            aspectRatioLocked ? (
+              <IconLock width={24} height={24} />
+            ) : (
+              <IconUnlock width={24} height={24} />
+            )
+          }
+        />
         <PropertyInput
           key={`${propertyValues?.id ?? "none"}-rotation`}
           property="rotation"
@@ -189,7 +220,11 @@ const SelectionProperties = memo(function SelectionProperties({
           property="height"
           value={propertyValues?.height}
           unit={document.displayUnit}
-          disabled={!canResize}
+          disabled={
+            propertyValues?.width === undefined ||
+            propertyValues.height === undefined
+          }
+          readOnly={propertyValues?.dimensionsReadOnly}
           onCommit={commitHeight}
         />
         <span className="text-font-neutral">x</span>
@@ -198,7 +233,11 @@ const SelectionProperties = memo(function SelectionProperties({
           property="width"
           value={propertyValues?.width}
           unit={document.displayUnit}
-          disabled={!canResize}
+          disabled={
+            propertyValues?.width === undefined ||
+            propertyValues.height === undefined
+          }
+          readOnly={propertyValues?.dimensionsReadOnly}
           onCommit={commitWidth}
         />
       </div>
