@@ -1,6 +1,7 @@
 "use client";
 import {
   useSyncExternalStore,
+  useEffect,
   useCallback,
   useRef,
   useImperativeHandle,
@@ -41,6 +42,7 @@ import WorkspaceDrawers, {
   WorkspacePanelBar,
 } from "./components/WorkspaceDrawers";
 import WorkspaceOpenDialog from "./components/WorkspaceOpenDialog";
+import { restoreCustomFonts } from "../commands/fonts/customFonts";
 export type { SketchTransformPreview } from "./transformPreview";
 
 export interface SketchWorkspaceHandle {
@@ -77,6 +79,13 @@ const SketchWorkspace = ({
     () => session.documentStore.getState().getDocument(),
     () => session.documentStore.getState().getDocument(),
   );
+  useEffect(() => {
+    let active = true;
+    void restoreCustomFonts(document.customFonts).catch((error) => {
+      if (active) window.alert(error instanceof Error ? error.message : "بازیابی فونت ناموفق بود.");
+    });
+    return () => { active = false; };
+  }, [document.customFonts]);
   const selectedIds = useSyncExternalStore(
     session.editorStore.subscribe,
     () => session.editorStore.getState().selectedIds,

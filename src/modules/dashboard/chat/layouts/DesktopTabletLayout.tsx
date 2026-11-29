@@ -5,6 +5,7 @@ import { Conversation, ConversationInfoData } from "../types/chat";
 import ConversationList from "@/modules/dashboard/chat/components/ConversationList";
 import { ListContainer } from "st/components/ListContainer";
 import { GetApi } from "st/constants/api";
+import ChatView from "../components/ChatView";
 interface DesktopTabletLayoutProps {
   infoData: ConversationInfoData;
 }
@@ -22,14 +23,12 @@ const DesktopTabletLayout = ({ infoData }: DesktopTabletLayoutProps) => {
       {/* ۱. لیست: روی موبایل فقط وقتی گفتگویی انتخاب نشده */}
       {/* <aside className="w-80 shrink-0 border-e ...">
   </aside> */}
-      <ListContainer
-        url={GetApi.adminBlogs.url}
-        queryKey={GetApi.adminBlogs.key}
-      >
+      <ListContainer url={GetApi.customers.url} queryKey={GetApi.customers.key}>
         <ConversationList />
       </ListContainer>
 
       {/* ۲. چت */}
+      <ChatView />
       {/* <main className="flex min-w-0 flex-1 flex-col">
     <ChatHeader />
     <MessageList />
@@ -37,11 +36,11 @@ const DesktopTabletLayout = ({ infoData }: DesktopTabletLayoutProps) => {
   </main> */}
 
       {/* ۳. پنل اطلاعات: فقط دسکتاپ و فقط وقتی باز است */}
-      {isPanelOpen && (
+      {/* {isPanelOpen && (
         <div className="hidden min-h-0 lg:flex">
           <InfoPanel data={infoData} />
         </div>
-      )}
+      )} */}
     </div>
   );
 };

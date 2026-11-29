@@ -70,7 +70,15 @@
             }
             const id = g.getAttribute("id") || "";
             if (/^(Layer|Слой|Calque|Ebene|Capa|Livello)_x0020_\d+$/i.test(id)) {
-                return detectCorelSvg(svgRoot, rawText, { ignoreLayerIds: true });
+                // Our exported layer is structural even when every outline is baked
+                // to a fill and the SVG consequently has no .str classes.
+                const ownExport = /<!--\s*Creator:\s*DesignNext\s*-->/.test(String(rawText || ""));
+                // sanitizeSvgRoot removes metadata before this function runs.
+                const rootStyle = String(svgRoot.getAttribute("style") || "");
+                const ownLayerStyle = /geometricPrecision/i.test(rootStyle) &&
+                    /optimizeQuality/i.test(rootStyle);
+                return (ownExport && ownLayerStyle) ||
+                    detectCorelSvg(svgRoot, rawText, { ignoreLayerIds: true });
             }
             return false;
         }

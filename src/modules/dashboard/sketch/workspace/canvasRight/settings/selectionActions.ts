@@ -179,6 +179,8 @@ export async function convertSelectedTextToCurves(
     .getState()
     .selectItems(selectedIds, "replace", { styleOwnerId });
 
+  session.editorStore.getState().setActiveTool("select");
+
   return true;
 }
 
