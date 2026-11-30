@@ -5,18 +5,25 @@ import MessageList from "src/modules/dashboard/chat/components/message/MessageLi
 import MessageInput from "src/modules/dashboard/chat/components/message/MessageInput";
 import { GetApi } from "st/constants/api";
 import { CustomerConversation } from "@/modules/dashboard/chat/types/chat";
+import { useChatSocket } from "@/modules/dashboard/chat/ChatSocketProvider";
 import { useCustomerChatRealtime } from "@/modules/dashboard/chat/hooks/useChatRealtime";
+import { useChatSocketRoom } from "@/modules/dashboard/chat/hooks/useChatSocketRoom";
 
 const CustomerChat = ({ token }: { token: string }) => {
   useCustomerChatRealtime(token);
+  const { status } = useChatSocket();
 
   const { data, isLoading, isError } = useApiQuery<{
     data: CustomerConversation;
   }>({
     url: GetApi.publicConversations.url(token),
     queryKey: GetApi.publicConversations.key(token),
+    queryOptions: {
+      refetchInterval: status === "open" ? 8_000 : 3_000,
+    },
   });
   const conversation = data?.data;
+  useChatSocketRoom(conversation?.id);
 
   if (isLoading) return <LoadingSpinner />;
   if (isError || !conversation)
@@ -26,7 +33,10 @@ const CustomerChat = ({ token }: { token: string }) => {
 
   return (
     <main className="bg-surface-default flex h-[calc(100dvh-4.5rem)] min-h-112 min-w-0 flex-col overflow-hidden">
-      <MessageList messages={conversation.messages} />
+      <MessageList
+        messages={conversation.messages}
+        viewerSide="customer"
+      />
       <MessageInput role="customer" activeId={token} disabled={isClosed} />
     </main>
   );

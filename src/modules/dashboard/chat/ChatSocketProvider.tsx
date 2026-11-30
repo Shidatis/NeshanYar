@@ -46,6 +46,7 @@ export function ChatSocketProvider({
 }: ChatSocketProviderProps) {
   const handlers = useRef(new Set<Handler>());
   const socketRef = useRef<Socket | null>(null);
+  const pendingEmitsRef = useRef<Array<[string, unknown?]>>([]);
   const connectionKey = `${joinUrl(url, namespace)}|${token ?? ""}|${String(withCredentials)}`;
   const [status, setStatus] = useState<Status>("connecting");
   const [activeConnectionKey, setActiveConnectionKey] = useState(connectionKey);
@@ -69,12 +70,23 @@ export function ChatSocketProvider({
     });
     socketRef.current = socket;
 
+    const flushPendingEmits = () => {
+      if (!pendingEmitsRef.current.length) return;
+      const queued = pendingEmitsRef.current;
+      pendingEmitsRef.current = [];
+      queued.forEach(([event, payload]) => {
+        console.info("[chat-socket] flush emit", { event, payload });
+        socket.emit(event, payload);
+      });
+    };
+
     socket.on("connect", () => {
       console.info("[chat-socket] connected", {
         id: socket.id,
         transport: socket.io.engine.transport.name,
       });
       setStatus("open");
+      flushPendingEmits();
     });
     socket.on("disconnect", (reason) => {
       console.warn("[chat-socket] disconnected", { reason, id: socket.id });
@@ -86,6 +98,7 @@ export function ChatSocketProvider({
     });
     socket.io.on("reconnect", (attempt) => {
       console.info("[chat-socket] reconnected", { attempt, id: socket.id });
+      flushPendingEmits();
     });
     socket.on("connect_error", (error) => {
       console.error("[chat-socket] connect_error", {
@@ -96,17 +109,20 @@ export function ChatSocketProvider({
     });
 
     socket.onAny((name: string, payload?: unknown) => {
+      // Always visible in default console levels while debugging delivery.
+      console.info("[chat-socket] incoming", { name, payload });
       const event = parseChatEvent(name, payload);
       if (!event) {
-        console.debug("[chat-socket] ignored event", { name, payload });
+        console.warn("[chat-socket] ignored event", { name, payload });
         return;
       }
-      console.debug("[chat-socket] event", event);
+      console.info("[chat-socket] event", event);
       handlers.current.forEach((h) => h(event));
     });
 
     return () => {
       console.info("[chat-socket] cleanup disconnect", { target });
+      pendingEmitsRef.current = [];
       socketRef.current = null;
       socket.removeAllListeners();
       socket.io.removeAllListeners();
@@ -122,7 +138,13 @@ export function ChatSocketProvider({
   }, []);
 
   const emit = useCallback((event: string, payload?: unknown) => {
-    socketRef.current?.emit(event, payload);
+    const socket = socketRef.current;
+    if (socket?.connected) {
+      socket.emit(event, payload);
+      return;
+    }
+    pendingEmitsRef.current.push([event, payload]);
+    console.info("[chat-socket] queue emit until connected", { event, payload });
   }, []);
 
   const value = useMemo(

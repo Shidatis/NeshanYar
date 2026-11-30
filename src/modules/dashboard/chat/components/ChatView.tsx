@@ -4,6 +4,8 @@ import LoadingSpinner from "st/components/LoadingSpinner";
 import { useApiQuery } from "st/hooks/useApi";
 import { GetApi } from "st/constants/api";
 import type { Conversation } from "../types/chat";
+import { useChatSocket } from "../ChatSocketProvider";
+import { useChatSocketRoom } from "../hooks/useChatSocketRoom";
 import ChatHeader from "./ChatHeader";
 import MessageList from "./message/MessageList";
 import MessageInput from "./message/MessageInput";
@@ -15,6 +17,9 @@ export interface ChatViewProps {
 
 const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
   const [messageSearch, setMessageSearch] = useState("");
+  const { status } = useChatSocket();
+  useChatSocketRoom(activeId);
+
   const {
     data: conversationData,
     isLoading,
@@ -24,6 +29,10 @@ const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
   }>({
     url: GetApi.conversationDetail.url(activeId),
     queryKey: GetApi.conversationDetail.key(activeId),
+    queryOptions: {
+      // Safety net when socket is down or server does not push events.
+      refetchInterval: status === "open" ? 8_000 : 3_000,
+    },
   });
   const conversation = conversationData?.data;
 
@@ -62,7 +71,11 @@ const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
         onMessageSearchChange={(value) => setMessageSearch(value ?? "")}
         onTogglePanel={onTogglePanel}
       />
-      <MessageList messages={conversation.messages} search={messageSearch} />
+      <MessageList
+        messages={conversation.messages}
+        search={messageSearch}
+        viewerSide="staff"
+      />
       <MessageInput activeId={activeId} disabled={isClosed} />
     </section>
   );
