@@ -1,6 +1,12 @@
 import type { IBadgeColor } from "st/components/Badge";
 
-export type InvoiceType = "sale" | "purchase";
+export type InvoiceType =
+  | "sale"
+  | "purchase"
+  | "sales_return"
+  | "purchase_return"
+  | "waste";
+export type InvoiceFormType = "sale" | "purchase";
 export type InvoiceStatus = "active" | "cancelled";
 
 export type AccountingInvoice = {
@@ -13,6 +19,74 @@ export type AccountingInvoice = {
   createdAt?: string | null;
   status: InvoiceStatus;
   lastChangedBy?: string | null;
+};
+
+export type AccountingInvoiceDetailItem = {
+  id?: string | null;
+  productId: string;
+  productName?: string | null;
+  name?: string | null;
+  title?: string | null;
+  unit?: string | null;
+  product?: {
+    id?: string | null;
+    name?: string | null;
+    title?: string | null;
+    unit?: string | null;
+  } | null;
+  quantity: number;
+  unitPrice: number;
+  discountAmount?: number | null;
+  isTaxExempt?: boolean | null;
+  returnedQuantity?: number | null;
+};
+
+const itemText = (value: unknown) =>
+  typeof value === "string" && value.trim() ? value.trim() : "";
+
+export const invoiceItemName = (item: AccountingInvoiceDetailItem) =>
+  itemText(item.productName) ||
+  itemText(item.name) ||
+  itemText(item.title) ||
+  itemText(item.product?.name) ||
+  itemText(item.product?.title);
+
+export const invoiceItemUnit = (item: AccountingInvoiceDetailItem) =>
+  itemText(item.unit) || itemText(item.product?.unit);
+
+export type AccountingInvoiceDetailMaterial = {
+  productId: string;
+  productName?: string | null;
+  unit?: string | null;
+  quantity: number;
+};
+
+export type AccountingInvoiceDetail = {
+  id: string;
+  number?: string | null;
+  type: InvoiceType;
+  date?: string | null;
+  invoiceDate?: string | null;
+  partyId?: string | null;
+  partyName?: string | null;
+  personName?: string | null;
+  partyMobile?: string | null;
+  description?: string | null;
+  discountAmount?: number | null;
+  totalAmount?: number | null;
+  finalAmount?: number | null;
+  taxAmount?: number | null;
+  isCancelled?: boolean | null;
+  status?: InvoiceStatus | null;
+  createdAt?: string | null;
+  lastChangedBy?: string | null;
+  scaffoldingCost?: number | null;
+  installationCost?: number | null;
+  saleFreightCost?: number | null;
+  freightAmount?: number | null;
+  freightPayer?: "none" | "supplier" | "shop" | string | null;
+  items?: AccountingInvoiceDetailItem[] | null;
+  materials?: AccountingInvoiceDetailMaterial[] | null;
 };
 
 export type AccountingInvoicesSummary = {
@@ -28,6 +102,9 @@ export const INVOICE_TYPE_META: Record<
 > = {
   sale: { label: "فروش", color: "success" },
   purchase: { label: "خرید", color: "accent" },
+  sales_return: { label: "برگشت از فروش", color: "warning" },
+  purchase_return: { label: "برگشت از خرید", color: "info" },
+  waste: { label: "ضایعات", color: "error" },
 };
 
 export const INVOICE_STATUS_META: Record<
@@ -39,7 +116,7 @@ export const INVOICE_STATUS_META: Record<
 };
 
 export const INVOICE_FORM_COPY: Record<
-  InvoiceType,
+  InvoiceFormType,
   {
     title: string;
     subtitle: string;
@@ -73,7 +150,10 @@ export const INVOICE_FORM_COPY: Record<
   },
 };
 
-export const INVOICE_PARTY_ROLE: Record<InvoiceType, "customer" | "supplier"> = {
+export const INVOICE_PARTY_ROLE: Record<
+  InvoiceFormType,
+  "customer" | "supplier"
+> = {
   sale: "customer",
   purchase: "supplier",
 };

@@ -50,8 +50,10 @@ const TypeBadge = ({
   );
 };
 
-const StatusBadge = ({ status }: { status: InvoiceStatus }) => {
-  const meta = INVOICE_STATUS_META[status];
+const StatusBadge = ({ isCancelled }: { isCancelled?: boolean }) => {
+  const meta = isCancelled
+    ? INVOICE_STATUS_META["cancelled"]
+    : INVOICE_STATUS_META["active"];
   return (
     <Badge variant="filled" size="sm" color={meta.color}>
       {meta.label}
@@ -59,30 +61,56 @@ const StatusBadge = ({ status }: { status: InvoiceStatus }) => {
   );
 };
 
-export default function AccountingInvoicesTable() {
-  const rowActions = (_row: AccountingInvoice): ActionMenuItem[] => [
-    {
-      id: "details",
-      label: "جزئیات",
-      onAction: () => {},
-    },
-    {
-      id: "edit",
-      label: "ویرایش فاکتور",
-      onAction: () => {},
-    },
-    {
-      id: "return-sale",
-      label: "برگشت از فروش",
-      onAction: () => {},
-    },
-    {
-      id: "cancel",
-      label: "ابطال فاکتور",
-      tone: "danger",
-      onAction: () => {},
-    },
-  ];
+type Props = {
+  onDetails: (invoice: AccountingInvoice) => void;
+  onEdit: (invoice: AccountingInvoice) => void;
+  onReturn: (invoice: AccountingInvoice) => void;
+};
+
+export default function AccountingInvoicesTable({
+  onDetails,
+  onEdit,
+  onReturn,
+}: Props) {
+  const rowActions = (row: AccountingInvoice): ActionMenuItem[] => {
+    const canEdit =
+      row.type === "sale" ||
+      row.type === "purchase" ||
+      row.type === "sales_return" ||
+      row.type === "purchase_return";
+    const canReturn = row.type === "sale" || row.type === "purchase";
+    return [
+      {
+        id: "details",
+        label: "جزئیات",
+        onAction: () => onDetails(row),
+      },
+      ...(canEdit
+        ? [
+            {
+              id: "edit",
+              label: "ویرایش فاکتور",
+              onAction: () => onEdit(row),
+            },
+          ]
+        : []),
+      ...(canReturn
+        ? [
+            {
+              id: "return",
+              label: row.type === "purchase" ? "برگشت از خرید" : "برگشت از فروش",
+              onAction: () => onReturn(row),
+            },
+          ]
+        : []),
+      {
+        id: "cancel",
+        label: "ابطال فاکتور",
+        tone: "danger",
+        onAction: () => {},
+      },
+    ];
+  };
 
   const columns: Column<AccountingInvoice>[] = [
     {
@@ -101,10 +129,10 @@ export default function AccountingInvoicesTable() {
       ),
     },
     {
-      field: "invoiceDate",
+      field: "date",
       title: "تاریخ فاکتور",
       maxWidth: 120,
-      render: ({ rowData }) => formatDate(rowData.invoiceDate),
+      hasDateFormatter: true,
     },
     {
       field: "type",
@@ -112,19 +140,13 @@ export default function AccountingInvoicesTable() {
       render: ({ rowData }) => <TypeBadge type={rowData.type} />,
     },
     {
-      field: "personName",
+      field: "partyName",
       title: "شخص",
-      hasFullSize: true,
-      render: ({ rowData }) => (
-        <span className="truncate" title={rowData.personName ?? undefined}>
-          {rowData.personName || "—"}
-        </span>
-      ),
     },
     {
-      field: "finalAmount",
+      field: "totalAmount",
       title: "مبلغ نهایی",
-      render: ({ rowData }) => formatAmount(rowData.finalAmount),
+      render: ({ value }) => formatAmount(value),
     },
     {
       field: "createdAt",
@@ -134,9 +156,9 @@ export default function AccountingInvoicesTable() {
       render: ({ rowData }) => formatDateTime(rowData.createdAt),
     },
     {
-      field: "status",
+      field: "isCancelled",
       title: "وضعیت",
-      // render: ({ rowData }) => <StatusBadge status={rowData.status} />,
+      render: ({ value }) => <StatusBadge isCancelled={value} />,
     },
     {
       field: "lastChangedBy",
@@ -186,7 +208,9 @@ export default function AccountingInvoicesTable() {
       {
         label: "وضعیت",
         field: "status",
-        render: ({ rowData }) => <StatusBadge status={rowData.status} />,
+        render: ({ rowData }) => (
+          <StatusBadge isCancelled={rowData.status === "cancelled"} />
+        ),
       },
     ],
     expanded: [

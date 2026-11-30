@@ -32,7 +32,6 @@ export type AccountingConsumableItem = {
   name: string;
   unit: string;
   currentStock: number;
-  unitCost: number;
   quantity: number;
 };
 
@@ -46,7 +45,6 @@ type Props = {
   onAssign: (items: AccountingConsumableItem[]) => void;
 };
 
-const rial = (value: number) => `${formatNumber(value, "en")} ریال`;
 const amount = (value: number) => formatNumber(value, "en");
 const parseAmount = (value: unknown) =>
   Number(normalizeDigits(String(value ?? ""))) || 0;
@@ -56,31 +54,18 @@ const readNumeric = (value: unknown) => {
   return Number.isFinite(n) ? n : 0;
 };
 
-const readStock = (option: ComboOption) => {
-  const openingStock = option.openingStock as
-    | { quantity?: number | string }
-    | null
-    | undefined;
-  return readNumeric(openingStock?.quantity);
-};
+const readStock = (option: ComboOption) => readNumeric(option.quantity);
 
 const productTitle = (name: string, unit: string) =>
   unit ? `${name} (${unit})` : name;
 
-const toConsumableItem = (option: ComboOption): AccountingConsumableItem => {
-  const openingStock = option.openingStock as
-    | { quantity?: number | string; unitCost?: number | string }
-    | null
-    | undefined;
-  return {
-    id: String(option.id),
-    name: String(option.label ?? ""),
-    unit: typeof option.unit === "string" ? option.unit : "",
-    currentStock: readNumeric(openingStock?.quantity),
-    unitCost: readNumeric(openingStock?.unitCost),
-    quantity: 1,
-  };
-};
+const toConsumableItem = (option: ComboOption): AccountingConsumableItem => ({
+  id: String(option.id),
+  name: String(option.label ?? ""),
+  unit: typeof option.unit === "string" ? option.unit : "",
+  currentStock: readStock(option),
+  quantity: 1,
+});
 
 const TABLE_MIN_WIDTH = 640;
 
@@ -145,7 +130,6 @@ const DesktopRow = ({
 }) => {
   const { control } = useFormContext<FormValues>();
   const row = useWatch({ control, name: `items.${index}` });
-  const cost = (row?.quantity ?? 0) * (row?.unitCost ?? 0);
 
   return (
     <tr className="border-border-subtle border-b last:border-b-0">
@@ -161,9 +145,6 @@ const DesktopRow = ({
       </td>
       <td className="p-12x">
         <QuantityInput index={index} stock={row?.currentStock ?? 0} />
-      </td>
-      <td className="p-12x">
-        <p className="body-base text-font-default text-right">{rial(cost)}</p>
       </td>
       <td className="p-12x">
         <Button
@@ -186,7 +167,6 @@ const MobileCard = ({
 }) => {
   const { control } = useFormContext<FormValues>();
   const row = useWatch({ control, name: `items.${index}` });
-  const cost = (row?.quantity ?? 0) * (row?.unitCost ?? 0);
 
   return (
     <div className="bg-surface-brandSubtle rounded-12r gap-12x p-12x flex flex-col">
@@ -213,10 +193,6 @@ const MobileCard = ({
       <div className="gap-8x flex flex-col">
         <p className="body-base text-font-neutral">میزان مصرف</p>
         <QuantityInput index={index} stock={row?.currentStock ?? 0} />
-      </div>
-      <div className="gap-4x flex flex-col">
-        <p className="body-base text-font-neutral">هزینه مصرف</p>
-        <p className="body-base text-font-default">{rial(cost)}</p>
       </div>
     </div>
   );
@@ -322,13 +298,13 @@ export default function AccountingConsumablesModal({ ref, onAssign }: Props) {
         />
 
         <ComboboxData
-          url={GetApi.accountingProducts.url}
-          queryKey={[...GetApi.accountingProducts.key, "consumables-goods"]}
+          url={GetApi.accountingInventory.url}
+          queryKey={[...GetApi.accountingInventory.key, "consumables", "active"]}
           datakey="data.items"
           id="id"
           label="name"
           hasPagination
-          params={{ isService: "false", isActive: "true" }}
+          params={{ isActive: "true" }}
         >
           <RField
             name="search"
@@ -372,9 +348,6 @@ export default function AccountingConsumablesModal({ ref, onAssign }: Props) {
                     </th>
                     <th className="heading-6 text-font-default p-12x w-[140px] text-right font-medium">
                       میزان مصرف
-                    </th>
-                    <th className="heading-6 text-font-default p-12x w-[160px] text-right font-medium">
-                      هزینه مصرف
                     </th>
                     <th className="heading-6 text-font-default p-12x w-[72px] text-right font-medium">
                       عملیات

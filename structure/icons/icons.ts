@@ -51,6 +51,7 @@ export { default as IconForbiddenCircle } from './src/ForbiddenCircle';
 export { default as IconForExample } from './src/ForExample';
 export { default as IconFrown } from './src/Frown';
 export { default as IconFullScreen } from './src/FullScreen';
+export { default as IconGarage } from './src/Garage';
 export { default as IconGolf } from './src/Golf';
 export { default as IconHamburgerMenu } from './src/HamburgerMenu';
 export { default as IconHand } from './src/Hand';
