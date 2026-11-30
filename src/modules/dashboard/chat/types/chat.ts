@@ -24,6 +24,14 @@ export interface Conversation {
   accessRevoked: boolean;
   messages: Message[];
 }
+export interface CustomerConversation {
+  id: string;
+  subject: string;
+  staffName: string;
+  status: "active" | "ended"; // مقدارهای دیگر را تأیید کنید
+  canSend: boolean;
+  messages: Message[];
+}
 export interface ConversationInfoData {
   subject: string;
   customerPhone: string;
@@ -34,7 +42,9 @@ export interface ConversationInfoData {
 export type ChatEvent =
   | { type: "message.created"; message: Message }
   | { type: "message.read"; conversationId: string; messageId: string }
-  | { type: "typing"; conversationId: string; senderId: string };
+  | { type: "typing"; conversationId: string; senderId: string }
+  /** Fallback when payload shape is partial but UI should refresh */
+  | { type: "conversation.updated"; conversationId?: string };
 export type AuthorSide = "staff" | "customer"; // مقدار customer حدسی است
 
 export interface MessageAttachment {

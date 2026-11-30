@@ -13,21 +13,35 @@ import { formatFileSize } from "st/utils/parser";
 interface MessageInputProps {
   activeId: string;
   disabled: boolean;
+  role?: "staff" | "customer";
 }
 
-const MessageInput = ({ activeId, disabled }: MessageInputProps) => {
+const MessageInput = ({
+  activeId,
+  disabled,
+  role = "staff",
+}: MessageInputProps) => {
   const [text, setText] = useState("");
   const [attachments, setAttachments] = useState<UploadedFileAttachment[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const fileTriggerRef = useRef<HTMLButtonElement>(null);
 
+  const link =
+    role === "staff"
+      ? SendApi.sendMessage(activeId)
+      : SendApi.customerSendMessage(activeId);
+  const invalidQueries =
+    role === "staff"
+      ? [
+          GetApi.conversationDetail.key(activeId),
+          GetApi.conversations.key,
+          GetApi.conversationFiles.key(activeId),
+        ]
+      : [GetApi.publicConversations.key(activeId)];
+
   const { mutate: send, isPending } = useApiMutation({
-    url: SendApi.sendMessage(activeId), // نام حدسی
-    invalidateQueries: [
-      [GetApi.conversationDetail.key(activeId)],
-      GetApi.conversations.key,
-      [GetApi.conversationFiles.key(activeId)],
-    ],
+    url: link,
+    invalidateQueries: invalidQueries,
     onSuccess: () => {
       setText("");
       setAttachments([]);

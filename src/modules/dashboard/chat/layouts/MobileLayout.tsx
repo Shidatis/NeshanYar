@@ -11,7 +11,6 @@ interface MobileLayoutProps {
   onBack: () => void;
 }
 const MobileLayout = ({ activeId, onSelect, onBack }: MobileLayoutProps) => {
-  console.log(activeId);
   return (
     <div>
       {!activeId ? (

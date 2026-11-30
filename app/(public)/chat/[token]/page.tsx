@@ -1,5 +1,6 @@
+import { ChatSocketProvider } from "@/modules/dashboard/chat/ChatSocketProvider";
 import type { Metadata } from "next";
-// import CustomerChat from "src/modules/public/chat/CustomerChat";
+import CustomerChat from "src/modules/public/chat/CustomerChat";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false }, // لینک نباید ایندکس شود
@@ -12,5 +13,13 @@ export default async function Page({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params; // اگر Next 14 است، params مستقیم است
-  return <p>CustomerChat: {token}</p>;
+  return (
+    <ChatSocketProvider
+      url={process.env.NEXT_PUBLIC_API_URL!} // https://tamp-back.namta.ir
+      namespace="/customer-chat"
+      token={token}
+    >
+      <CustomerChat token={token} />
+    </ChatSocketProvider>
+  );
 }

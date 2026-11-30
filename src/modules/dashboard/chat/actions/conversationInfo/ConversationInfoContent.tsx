@@ -29,7 +29,7 @@ const ConversationInfoContent = ({ data }: { data: ConversationInfoData }) => {
     };
   }>({
     url: GetApi.conversationFiles.url(chatId),
-    queryKey: [GetApi.conversationFiles.key(chatId)],
+    queryKey: GetApi.conversationFiles.key(chatId),
     params: {
       page: 1,
       pageSize: 10,

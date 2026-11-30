@@ -1,49 +1,35 @@
-// // chat/customer/CustomerChatroom.tsx
-// "use client";
-// import LoadingSpinner from "st/components/LoadingSpinner";
-// import { useApiQuery } from "st/hooks/useApi";
-// import MessageList from "src/modules/dashboard/chat/components/message/MessageList";
-// import MessageInput from "src/modules/dashboard/chat/components/message/MessageInput";
+"use client";
+import LoadingSpinner from "st/components/LoadingSpinner";
+import { useApiQuery } from "st/hooks/useApi";
+import MessageList from "src/modules/dashboard/chat/components/message/MessageList";
+import MessageInput from "src/modules/dashboard/chat/components/message/MessageInput";
+import { GetApi } from "st/constants/api";
+import { CustomerConversation } from "@/modules/dashboard/chat/types/chat";
+import { useCustomerChatRealtime } from "@/modules/dashboard/chat/hooks/useChatRealtime";
 
-// const CustomerChat = ({ token }: { token: string }) => {
-//   const queryKey = ["public-conversation", token];
-//   const { data, isLoading, isError } = useApiQuery<{
-//     data: CustomerConversation;
-//   }>({
-//     url: PublicApi.conversation(token), // آدرس حدسی
-//     queryKey,
-//     refetchInterval: 5000, // تا وقتی سوکت نیست
-//   });
-//   const conversation = data?.data;
+const CustomerChat = ({ token }: { token: string }) => {
+  useCustomerChatRealtime(token);
 
-//   if (isLoading)
-//     return (
-//       <FullScreen>
-//         <LoadingSpinner />
-//       </FullScreen>
-//     );
-//   if (isError || !conversation)
-//     return <FullScreen>این لینک معتبر نیست یا منقضی شده است.</FullScreen>;
+  const { data, isLoading, isError } = useApiQuery<{
+    data: CustomerConversation;
+  }>({
+    url: GetApi.publicConversations.url(token),
+    queryKey: GetApi.publicConversations.key(token),
+  });
+  const conversation = data?.data;
 
-//   const isClosed =
-//     conversation.status === "ended" || conversation.accessRevoked;
+  if (isLoading) return <LoadingSpinner />;
+  if (isError || !conversation)
+    return <div>این لینک معتبر نیست یا منقضی شده است.</div>;
 
-//   return (
-//     <main className="flex h-dvh flex-col">
-//       <header className="p-16x border-border-subtle shrink-0 border-b">
-//         <h1 className="heading-b6 text-font-default">
-//           {conversation.businessName}
-//         </h1>
-//         <p className="body-sm text-font-neutral">{conversation.subject}</p>
-//       </header>
-//       <MessageList messages={conversation.messages} viewerSide="customer" />
-//       <MessageInput
-//         sendUrl={PublicApi.sendMessage(token)}
-//         invalidateQueries={[queryKey]}
-//         disabled={isClosed}
-//       />
-//     </main>
-//   );
-// };
+  const isClosed = conversation.status === "ended" || !conversation.canSend;
 
-// export default CustomerChat;
+  return (
+    <main className="bg-surface-default flex h-[calc(100dvh-4.5rem)] min-h-112 min-w-0 flex-col overflow-hidden">
+      <MessageList messages={conversation.messages} />
+      <MessageInput role="customer" activeId={token} disabled={isClosed} />
+    </main>
+  );
+};
+
+export default CustomerChat;

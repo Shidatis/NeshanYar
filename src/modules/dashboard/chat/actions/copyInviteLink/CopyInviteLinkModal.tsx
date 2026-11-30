@@ -22,6 +22,7 @@ const CopyInviteLinkModal = ({ inviteLink, className }: Props) => {
         size="lg"
         onPress={handleOpen}
         color="ghost"
+        variant="outlined"
         className={cn("w-full", className)}
       >
         لینک گفتگو

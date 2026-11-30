@@ -27,6 +27,7 @@ const ConversationInfo = ({ onTogglePanel }: Props) => {
         color="ghost"
         icon={<IconInfoCircle />}
         iconOnly
+        variant="outlined"
       />
       <ConverastionInfoModal ref={ref} />
     </>

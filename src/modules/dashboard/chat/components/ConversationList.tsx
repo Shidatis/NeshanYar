@@ -24,7 +24,7 @@ const ConversationList = ({
   ];
   const readFilter = filters["readFilter"] ?? "all";
   if (isLoading) return <LoadingSpinner />;
-  console.log("conversations", conversations);
+
   return (
     <aside className="border-border-subtle py-16x flex flex-col border-l md:w-67.5 lg:w-[320px]">
       <div className="gap-16x p-16x flex flex-col">

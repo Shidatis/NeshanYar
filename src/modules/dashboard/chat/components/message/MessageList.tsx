@@ -5,6 +5,7 @@ import { dayLabel, groupMessagesByDay } from "../../utils/MessageDays";
 import { filterMessagesBySearch } from "../../utils/messageSearch";
 import MessageBubble from "./MessageBubble";
 import Badge from "st/components/Badge";
+import { usePathname } from "next/navigation";
 
 const MessageList = ({
   messages,
@@ -13,6 +14,8 @@ const MessageList = ({
   messages: Message[];
   search?: string;
 }) => {
+  const location = usePathname().includes("dashboard");
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
   const filtered = useMemo(
@@ -55,7 +58,7 @@ const MessageList = ({
     <div
       ref={scrollRef}
       onScroll={handleScroll}
-      className="p-16x bg-surface-default min-h-0 flex-1 overflow-y-auto"
+      className="p-16x min-h-0 flex-1 overflow-y-auto bg-transparent "
     >
       <div className="gap-16x flex flex-col">
         {groups.map((g) => (
@@ -73,7 +76,11 @@ const MessageList = ({
               <MessageBubble
                 key={m.id}
                 message={m}
-                isOwn={m.authorSide === "staff"}
+                isOwn={
+                  location
+                    ? m.authorSide === "staff"
+                    : m.authorSide === "customer"
+                }
                 search={search}
               />
             ))}

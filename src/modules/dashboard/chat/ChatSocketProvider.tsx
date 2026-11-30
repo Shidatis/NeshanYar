@@ -1,71 +1,136 @@
 "use client";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { ChatEvent } from "./types/chat";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { io, type Socket } from "socket.io-client";
+import type { ChatEvent } from "./types/chat";
+import { parseChatEvent } from "./utils/parseChatEvent";
 
+type Status = "connecting" | "open" | "closed";
 type Handler = (event: ChatEvent) => void;
 
-const SocketCtx = createContext<{
-  send: (data: unknown) => void;
+type SocketContextValue = {
   subscribe: (h: Handler) => () => void;
-  status: "connecting" | "open" | "closed";
-} | null>(null);
+  status: Status;
+  emit: (event: string, payload?: unknown) => void;
+};
+
+const SocketCtx = createContext<SocketContextValue | null>(null);
+
+interface ChatSocketProviderProps {
+  url: string;
+  namespace: string;
+  token?: string;
+  withCredentials?: boolean;
+  children: React.ReactNode;
+}
+
+const joinUrl = (url: string, namespace: string) => {
+  const base = url.replace(/\/$/, "");
+  const nsp = namespace.startsWith("/") ? namespace : `/${namespace}`;
+  return `${base}${nsp}`;
+};
 
 export function ChatSocketProvider({
   url,
+  namespace,
+  token,
+  withCredentials = false,
   children,
-}: {
-  url: string;
-  children: React.ReactNode;
-}) {
-  const wsRef = useRef<WebSocket | null>(null);
+}: ChatSocketProviderProps) {
   const handlers = useRef(new Set<Handler>());
-  const [status, setStatus] = useState<"connecting" | "open" | "closed">(
-    "connecting",
-  );
+  const socketRef = useRef<Socket | null>(null);
+  const connectionKey = `${joinUrl(url, namespace)}|${token ?? ""}|${String(withCredentials)}`;
+  const [status, setStatus] = useState<Status>("connecting");
+  const [activeConnectionKey, setActiveConnectionKey] = useState(connectionKey);
+
+  // Reset status when connection identity changes (avoid setState inside effect).
+  if (activeConnectionKey !== connectionKey) {
+    setActiveConnectionKey(connectionKey);
+    setStatus("connecting");
+  }
 
   useEffect(() => {
-    let retry = 0;
-    let timer: ReturnType<typeof setTimeout>;
-    let stopped = false;
+    const target = joinUrl(url, namespace);
+    console.info("[chat-socket] connecting", { target, namespace });
 
-    const connect = () => {
-      const ws = new WebSocket(url);
-      wsRef.current = ws;
-      ws.onopen = () => {
-        retry = 0;
-        setStatus("open");
-      };
-      ws.onmessage = (e) => {
-        const event = JSON.parse(e.data) as ChatEvent;
-        handlers.current.forEach((h) => h(event));
-      };
-      ws.onclose = () => {
-        setStatus("closed");
-        if (stopped) return;
-        // تلاش مجدد با فاصله‌ی افزایشی (سقف ۳۰ ثانیه)
-        timer = setTimeout(connect, Math.min(1000 * 2 ** retry++, 30000));
-      };
-    };
-    connect();
+    const socket = io(target, {
+      auth: token ? { token } : undefined,
+      withCredentials,
+      // polling first helps through proxies; upgrades to websocket
+      transports: ["polling", "websocket"],
+      reconnection: true,
+    });
+    socketRef.current = socket;
+
+    socket.on("connect", () => {
+      console.info("[chat-socket] connected", {
+        id: socket.id,
+        transport: socket.io.engine.transport.name,
+      });
+      setStatus("open");
+    });
+    socket.on("disconnect", (reason) => {
+      console.warn("[chat-socket] disconnected", { reason, id: socket.id });
+      setStatus("closed");
+    });
+    socket.io.on("reconnect_attempt", (attempt) => {
+      console.info("[chat-socket] reconnect_attempt", { attempt });
+      setStatus("connecting");
+    });
+    socket.io.on("reconnect", (attempt) => {
+      console.info("[chat-socket] reconnected", { attempt, id: socket.id });
+    });
+    socket.on("connect_error", (error) => {
+      console.error("[chat-socket] connect_error", {
+        message: error.message,
+        name: error.name,
+      });
+      setStatus("closed");
+    });
+
+    socket.onAny((name: string, payload?: unknown) => {
+      const event = parseChatEvent(name, payload);
+      if (!event) {
+        console.debug("[chat-socket] ignored event", { name, payload });
+        return;
+      }
+      console.debug("[chat-socket] event", event);
+      handlers.current.forEach((h) => h(event));
+    });
 
     return () => {
-      stopped = true;
-      clearTimeout(timer);
-      wsRef.current?.close();
+      console.info("[chat-socket] cleanup disconnect", { target });
+      socketRef.current = null;
+      socket.removeAllListeners();
+      socket.io.removeAllListeners();
+      socket.disconnect();
     };
-  }, [url]);
+  }, [url, namespace, token, withCredentials]);
 
-  const send = (data: unknown) => wsRef.current?.send(JSON.stringify(data));
-  const subscribe = (h: Handler) => {
+  const subscribe = useCallback((h: Handler) => {
     handlers.current.add(h);
-    return () => handlers.current.delete(h);
-  };
+    return () => {
+      handlers.current.delete(h);
+    };
+  }, []);
 
-  return (
-    <SocketCtx.Provider value={{ send, subscribe, status }}>
-      {children}
-    </SocketCtx.Provider>
+  const emit = useCallback((event: string, payload?: unknown) => {
+    socketRef.current?.emit(event, payload);
+  }, []);
+
+  const value = useMemo(
+    () => ({ subscribe, status, emit }),
+    [subscribe, status, emit],
   );
+
+  return <SocketCtx.Provider value={value}>{children}</SocketCtx.Provider>;
 }
 
 export const useChatSocket = () => {

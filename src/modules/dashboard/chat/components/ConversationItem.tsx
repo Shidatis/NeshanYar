@@ -26,7 +26,6 @@ const ConversationItem = ({
     invalidateQueries: [GetApi.conversations.key],
   });
   const handlePin = () => {
-    console.log(conversation.id, !conversation.isPinned);
     pinUnpinConversation({
       id: conversation.id,
       isPin: !conversation.isPinned,

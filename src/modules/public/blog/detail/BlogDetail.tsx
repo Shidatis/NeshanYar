@@ -5,8 +5,9 @@ import { IconArrowLeft, IconClockCircle } from "icons";
 import Image from "next/image";
 import Link from "next/link";
 import Button from "st/components/Button";
+import { BLOG_ARTICLE_CONTENT_CLASSNAME } from "st/constants/blogArticleContent";
 import { AllTab } from "st/constants/tabular";
-import { toJalali, toPersianDateFull } from "st/utils/utils";
+import { toPersianDateFull } from "st/utils/utils";
 import { blogArticleHref } from "../blogLinks";
 import BlogShare from "./BlogShare";
 import BlogToc, { type BlogTocItem } from "./BlogToc";
@@ -159,7 +160,7 @@ const BlogDetail = ({ article }: { article: IBlogArticleDetail }) => {
 
           <article
             data-blog-print
-            className="body-base text-font-default [&_a]:text-font-brand [&_blockquote]:border-border-brand [&_blockquote]:pr-16x [&_h2]:heading-b5 [&_h2]:mt-24x [&_h3]:heading-b6 [&_h3]:mt-16x [&_img]:rounded-12r [&_li]:mr-20x [&_p]:mb-16x leading-8 [&_a]:underline [&_blockquote]:border-r-4 [&_h2]:scroll-mt-32 [&_h3]:scroll-mt-32 [&_img]:h-auto [&_img]:max-w-full [&_ol]:list-decimal [&_ul]:list-disc"
+            className={BLOG_ARTICLE_CONTENT_CLASSNAME}
             dangerouslySetInnerHTML={{ __html: articleContent }}
           />
 

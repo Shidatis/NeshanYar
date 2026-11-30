@@ -31,7 +31,7 @@ const ConverastionInfoModal = ({ ref }: Props) => {
     };
   }>({
     url: GetApi.conversationDetail.url(chatId),
-    queryKey: [GetApi.conversationDetail.key(chatId)],
+    queryKey: GetApi.conversationDetail.key(chatId),
   });
   const conversationInfoData = data?.data as {
     related: { typeLabel: string; stageLabel: string };

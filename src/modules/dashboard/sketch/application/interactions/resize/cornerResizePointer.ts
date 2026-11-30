@@ -12,7 +12,7 @@ import {
 } from "@/modules/dashboard/sketch/application/interactions/resize/cornerResizeDrag";
 
 import type { CornerResizeOptions } from "@/modules/dashboard/sketch/application/interactions/resize/cornerResize";
-import type { ResizeHandle } from "./resizeHandle";
+import { isSideResizeHandle, type ResizeHandle } from "./resizeHandle";
 import type { GeometryBoundsResolver } from "../../../domain/transform/bounds";
 export interface ResizePointerModifiers {
   shiftKey: boolean;
@@ -22,10 +22,13 @@ export interface ResizePointerModifiers {
 
 function toResizeOptions(
   modifiers: ResizePointerModifiers,
+  handle: ResizeHandle,
 ): CornerResizeOptions {
   return {
     fromCenter: modifiers.shiftKey,
-    lockAspectRatio: modifiers.altKey || modifiers.lockAspectRatio === true,
+    lockAspectRatio:
+      modifiers.altKey ||
+      (!isSideResizeHandle(handle) && modifiers.lockAspectRatio === true),
   };
 }
 
@@ -74,7 +77,7 @@ export function createCornerResizePointerController() {
       return getCornerResizeDragPreview(
         active.drag,
         point,
-        toResizeOptions(modifiers),
+        toResizeOptions(modifiers, active.drag.handle),
       );
     },
 
@@ -92,7 +95,11 @@ export function createCornerResizePointerController() {
       // Finish exactly once.
       active = null;
 
-      return getCornerResizeDragChange(drag, point, toResizeOptions(modifiers));
+      return getCornerResizeDragChange(
+        drag,
+        point,
+        toResizeOptions(modifiers, drag.handle),
+      );
     },
 
     cancel(pointerId?: number): boolean {

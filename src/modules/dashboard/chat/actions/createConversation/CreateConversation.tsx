@@ -77,7 +77,6 @@ export function CreateConversationFormContent({ onCancel }: Props) {
     invalidateQueries: [GetApi.conversations.key],
     successMessage: "گفتگو با موفقیت ایجاد شد",
     onSuccess: (response) => {
-      console.log(response);
       setChatLink(response.data.inviteLink);
       setChatCreated(true);
     },

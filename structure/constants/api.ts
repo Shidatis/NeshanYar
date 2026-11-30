@@ -137,6 +137,9 @@ export const SendApi = {
   // adminFaq
   createAdminFaq: "/admin/faqs",
   editOrDeleteFaq: (id: string) => `/admin/faqs/${id}`,
+  /*********** public api ************/
+  customerSendMessage: (token: string) =>
+    `/public/conversations/${token}/messages`,
 } as const;
 
 type GetApiItem<TKey extends string = string> = {
@@ -460,6 +463,7 @@ export const GetApi = {
     url: (id: string) => `/admin/faqs/${id}`,
     key: (id: string) => [`/admin/faqs/${id}`],
   },
+  /*********public apis **********/
   publicBlog: {
     url: "/blog/articles",
     key: ["/blog/articles"],
@@ -479,5 +483,9 @@ export const GetApi = {
   publicFaq: {
     url: "/faqs",
     key: ["/faqs"],
+  },
+  publicConversations: {
+    url: (token: string) => `/public/conversations/${token}`,
+    key: (token: string) => [`/public/conversations/${token}`],
   },
 } as const satisfies Record<string, GetApiItem>;

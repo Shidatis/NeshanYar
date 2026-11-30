@@ -62,9 +62,10 @@ const SketchContextLoader = ({
   const [boot, setBoot] = useState<SketchBoot | null>(null);
   useEffect(() => {
     let active = true;
-    const next = loadSketchBoot(opportunityId);
     queueMicrotask(() => {
-      if (active) setBoot(next);
+      // StrictMode cleanup must cancel loading before it writes a new design.
+      if (!active) return;
+      setBoot(loadSketchBoot(opportunityId));
     });
     return () => {
       active = false;

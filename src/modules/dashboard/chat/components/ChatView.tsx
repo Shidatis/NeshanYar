@@ -23,7 +23,7 @@ const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
     data: Conversation;
   }>({
     url: GetApi.conversationDetail.url(activeId),
-    queryKey: [GetApi.conversationDetail.key(activeId)],
+    queryKey: GetApi.conversationDetail.key(activeId),
   });
   const conversation = conversationData?.data;
 
@@ -52,7 +52,7 @@ const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
     conversation.status === "ended" || conversation.accessRevoked;
 
   return (
-    <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
+    <section className="bg-surface-default flex h-full min-h-0 min-w-0 flex-1 flex-col">
       <ChatHeader
         contactName={conversation.displayName}
         inviteLink={
