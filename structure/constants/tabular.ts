@@ -48,6 +48,10 @@ export const AllTab = {
     label: "فاکتورها",
     link: "/accounting/invoices",
   },
+  accountingDocuments: {
+    label: "اسناد حسابداری",
+    link: "/accounting/journal",
+  },
 
   settings: {
     label: "تنظیمات",

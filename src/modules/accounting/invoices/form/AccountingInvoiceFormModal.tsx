@@ -375,8 +375,13 @@ export default function AccountingInvoiceFormModal({
       .map((line) => ({ productId: line.id, quantity: line.quantity }));
     const freightPayer = String(values.freightPayer?.id ?? "none");
 
+    const documentType =
+      isEdit &&
+      (detail?.type === "sales_return" || detail?.type === "purchase_return")
+        ? detail.type
+        : type;
     const payload: Record<string, unknown> = {
-      type,
+      type: documentType,
       date: values.invoiceDate.slice(0, 10),
       partyId: String(values.customer.id),
       discountAmount:
@@ -418,9 +423,13 @@ export default function AccountingInvoiceFormModal({
   };
 
   const title = isEdit
-    ? type === "sale"
-      ? "ویرایش فاکتور فروش"
-      : "ویرایش فاکتور خرید"
+    ? detail?.type === "sales_return"
+      ? "ویرایش برگشت از فروش"
+      : detail?.type === "purchase_return"
+        ? "ویرایش برگشت از خرید"
+        : type === "sale"
+          ? "ویرایش فاکتور فروش"
+          : "ویرایش فاکتور خرید"
     : copy.title;
   const subtitle = isEdit
     ? "اطلاعات فاکتور را ویرایش کنید"

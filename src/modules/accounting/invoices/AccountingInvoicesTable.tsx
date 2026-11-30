@@ -73,20 +73,29 @@ export default function AccountingInvoicesTable({
   onReturn,
 }: Props) {
   const rowActions = (row: AccountingInvoice): ActionMenuItem[] => {
-    const canChange = row.type === "sale" || row.type === "purchase";
+    const canEdit =
+      row.type === "sale" ||
+      row.type === "purchase" ||
+      row.type === "sales_return" ||
+      row.type === "purchase_return";
+    const canReturn = row.type === "sale" || row.type === "purchase";
     return [
       {
         id: "details",
         label: "جزئیات",
         onAction: () => onDetails(row),
       },
-      ...(canChange
+      ...(canEdit
         ? [
             {
               id: "edit",
               label: "ویرایش فاکتور",
               onAction: () => onEdit(row),
             },
+          ]
+        : []),
+      ...(canReturn
+        ? [
             {
               id: "return",
               label: row.type === "purchase" ? "برگشت از خرید" : "برگشت از فروش",

@@ -90,11 +90,14 @@ export default function AccountingInvoices() {
         <AccountingInvoicesTable
           onDetails={(invoice) => detailsRef.current.open(invoice)}
           onEdit={(invoice) => {
-            if (invoice.type !== "sale" && invoice.type !== "purchase") return;
-            (invoice.type === "purchase"
-              ? purchaseInvoiceRef
-              : saleInvoiceRef
-            ).current?.open(invoice);
+            const opensPurchaseForm =
+              invoice.type === "purchase" || invoice.type === "purchase_return";
+            const opensSaleForm =
+              invoice.type === "sale" || invoice.type === "sales_return";
+            if (!opensPurchaseForm && !opensSaleForm) return;
+            (opensPurchaseForm ? purchaseInvoiceRef : saleInvoiceRef).current?.open(
+              invoice,
+            );
           }}
           onReturn={(invoice) => returnRef.current.open(invoice)}
         />

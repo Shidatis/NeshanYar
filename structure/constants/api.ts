@@ -229,6 +229,19 @@ export const GetApi = {
     url: "/accounting/invoices/settings",
     key: ["/accounting/invoices/settings"],
   },
+  /** Placeholder until accounting journal API is ready. */
+  accountingDocuments: {
+    url: "/accounting/journal",
+    key: ["/accounting/journal"],
+  },
+  accountingDocument: {
+    url: (id: string) => `/accounting/journal/${id}`,
+    key: (id: string) => ["/accounting/journal", id] as const,
+  },
+  accountingDocumentsSummary: {
+    url: "/accounting/journal/summary",
+    key: ["/accounting/journal/summary"],
+  },
 
   customer: {
     url: (id: number | string) => `/customers/${id}`,

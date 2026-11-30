@@ -253,7 +253,9 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
                     ? "اشخاص"
                     : item.id === "accountingInventory"
                       ? "انبار"
-                      : item.label
+                      : item.id === "accountingDocuments"
+                        ? "اسناد"
+                        : item.label
               }
               state={state}
             />
