@@ -17,13 +17,11 @@ export function useChatSocketRoom(conversationId: string | null | undefined) {
 
     const previousId = previousIdRef.current;
     if (previousId && previousId !== conversationId) {
-      console.info("[chat-socket] leave", { conversationId: previousId });
       emit("leave", { conversationId: previousId });
       emit("conversation:leave", { conversationId: previousId });
     }
 
     if (conversationId) {
-      console.info("[chat-socket] join", { conversationId });
       emit("join", { conversationId });
       emit("conversation:join", { conversationId });
       previousIdRef.current = conversationId;
@@ -37,9 +35,6 @@ export function useChatSocketRoom(conversationId: string | null | undefined) {
     return () => {
       const previousId = previousIdRef.current;
       if (!previousId) return;
-      console.info("[chat-socket] leave on unmount", {
-        conversationId: previousId,
-      });
       emit("leave", { conversationId: previousId });
       emit("conversation:leave", { conversationId: previousId });
       previousIdRef.current = null;
