@@ -1,5 +1,8 @@
 "use client";
 
+import AccountingPartyFormModal from "@/modules/accounting/parties/AccountingPartyFormModal";
+import AccountingProductFormModal from "@/modules/accounting/products/AccountingProductFormModal";
+import AccountingProductInitialInventoryModal from "@/modules/accounting/products/AccountingProductInitialInventoryModal";
 import {
   IconAdd,
   IconAltArrowDown,
@@ -9,22 +12,40 @@ import {
 } from "icons";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import FormAccordion from "st/components/Accordion/FormAccordion";
 import Button from "st/components/Button";
 import Combobox, {
   type ComboOption,
 } from "st/components/Form/Combobox/Combobox";
+import ComboboxData from "st/components/Form/ComboboxData";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
 import { ResponsiveModal } from "st/components/Modal";
-import { ModalRefType, useModalController } from "st/hooks/ModalRef";
-import { formatNumber } from "st/utils/parser";
+import { GetApi, SendApi } from "st/constants/api";
+import {
+  ModalRefType,
+  useModalController,
+  useModalRef,
+} from "st/hooks/ModalRef";
+import { useApiMutation } from "st/hooks/useApi";
+import { useToast } from "st/hooks/useToast";
+import { formatNumber, normalizeDigits } from "st/utils/parser";
 import { cn, getTodayYmd } from "st/utils/utils";
-import { INVOICE_FORM_COPY, type InvoiceType } from "../invoices.types";
+import {
+  INVOICE_FORM_COPY,
+  INVOICE_PARTY_ROLE,
+  SHIPPING_PAYER_OPTIONS,
+  type InvoiceType,
+} from "../invoices.types";
+import AccountingConsumablesModal, {
+  type AccountingConsumableItem,
+} from "./AccountingConsumablesModal";
 import AccountingInvoiceItemsTable, {
+  appliedRowDiscount,
+  lineBeforeDiscount,
   type AccountingInvoiceItem,
 } from "./AccountingInvoiceItemsTable";
 
@@ -40,30 +61,11 @@ type FormValues = {
   scaffoldingCost: string;
   installCost: string;
   shippingCost: string;
+  freightPayer: ComboOption | null;
   description: string;
   items: AccountingInvoiceItem[];
+  consumables: AccountingConsumableItem[];
 };
-
-const MOCK_ITEMS: AccountingInvoiceItem[] = [
-  {
-    id: "1",
-    title: "ورق",
-    unit: "سانتی‌متر مربع",
-    quantity: 1,
-    unitPrice: 31_500_000,
-    rowDiscount: 31_500_000,
-    taxExempt: false,
-  },
-  {
-    id: "2",
-    title: "پلکسی",
-    unit: "سانتی‌متر مربع",
-    quantity: 1,
-    unitPrice: 31_500_000,
-    rowDiscount: 31_500_000,
-    taxExempt: false,
-  },
-];
 
 const EMPTY_VALUES: FormValues = {
   customer: null,
@@ -72,8 +74,44 @@ const EMPTY_VALUES: FormValues = {
   scaffoldingCost: "",
   installCost: "",
   shippingCost: "",
+  freightPayer: SHIPPING_PAYER_OPTIONS[0],
   description: "",
-  items: MOCK_ITEMS,
+  items: [],
+  consumables: [],
+};
+
+const toInvoiceItem = (
+  product: {
+    id: string;
+    name: string;
+    unit?: string | null;
+    defaultSalePrice?: number | null;
+    isService?: boolean;
+    currentStock?: number | null;
+  },
+  type: InvoiceType,
+): AccountingInvoiceItem => ({
+  id: product.id,
+  title: product.name,
+  unit: product.unit || "",
+  quantity: 1,
+  unitPrice: type === "purchase" ? 0 : (product.defaultSalePrice ?? 0),
+  rowDiscount: 0,
+  taxExempt: false,
+  isService: product.isService === true,
+  currentStock: product.isService ? null : (product.currentStock ?? 0),
+});
+
+const parseAmount = (value?: string) =>
+  Number(normalizeDigits(String(value ?? ""))) || 0;
+
+const readProductStock = (value: ComboOption) => {
+  const openingStock = value.openingStock as
+    | { quantity?: number | string }
+    | null
+    | undefined;
+  const quantity = Number(openingStock?.quantity);
+  return Number.isFinite(quantity) ? quantity : 0;
 };
 
 const rial = (value: number) => `${formatNumber(value, "en")} ریال`;
@@ -90,9 +128,23 @@ export default function AccountingInvoiceFormModal({
 }: Props) {
   const copy = INVOICE_FORM_COPY[type];
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
+  const { fields, append, remove } = useFieldArray({
+    control: methods.control,
+    name: "items",
+    keyName: "key",
+  });
+  const productFormRef = useModalRef();
+  const inventoryRef = useModalRef();
+  const partyFormRef = useModalRef();
+  const consumablesRef = useModalRef();
+  const { showToast } = useToast();
   const [isZoomed, setIsZoomed] = useState(false);
   const [costsOpen, setCostsOpen] = useState(true);
   const items = useWatch({ control: methods.control, name: "items" }) ?? [];
+  const [scaffoldingCost, installCost, shippingCost] = useWatch({
+    control: methods.control,
+    name: ["scaffoldingCost", "installCost", "shippingCost"],
+  });
 
   const { isOpen, setIsOpen } = useModalController({
     ref,
@@ -100,7 +152,6 @@ export default function AccountingInvoiceFormModal({
       methods.reset({
         ...EMPTY_VALUES,
         invoiceDate: getTodayYmd(),
-        items: MOCK_ITEMS,
       });
       setIsZoomed(false);
       setCostsOpen(true);
@@ -108,31 +159,181 @@ export default function AccountingInvoiceFormModal({
   });
 
   const itemsTotal = items.reduce(
-    (sum, line) => sum + line.unitPrice * line.quantity,
+    (sum, line) => sum + lineBeforeDiscount(line),
     0,
   );
-  const discountTotal = 0;
+  const discountTotal = items.reduce(
+    (sum, line) => sum + appliedRowDiscount(line),
+    0,
+  );
   const afterDiscount = itemsTotal - discountTotal;
+  const extraCosts =
+    parseAmount(scaffoldingCost) +
+    parseAmount(installCost) +
+    parseAmount(shippingCost);
   const taxAmount = 0;
-  const finalAmount = afterDiscount + taxAmount;
+  const finalAmount = afterDiscount + taxAmount + extraCosts;
 
   const close = () => setIsOpen(false);
 
+  const { mutate: createInvoice, isPending } = useApiMutation({
+    url: SendApi.createAccountingInvoice,
+    method: "POST",
+    successMessage: "فاکتور با موفقیت ثبت شد",
+    invalidateQueries: [
+      GetApi.accountingInvoices.key,
+      GetApi.accountingInvoicesSummary.key,
+    ],
+    onSuccess: () => close(),
+  });
+
+  const addProductRow = (product: {
+    id: string;
+    name: string;
+    unit?: string | null;
+    defaultSalePrice?: number | null;
+    isService?: boolean;
+    currentStock?: number | null;
+  }) => {
+    append(toInvoiceItem(product, type));
+  };
+
+  const rejectOutOfStock = () => {
+    showToast({
+      type: "error",
+      content: "این کالا موجودی ندارد و به فاکتور فروش اضافه نشد.",
+      duration: 3000,
+    });
+  };
+
+  const handleProductSelect = (value: ComboOption | null) => {
+    if (!value) return;
+    const isService = value.isService === true;
+    const currentStock = readProductStock(value);
+    if (type === "sale" && !isService && currentStock <= 0) {
+      rejectOutOfStock();
+      methods.setValue("productSearch", null);
+      return;
+    }
+    addProductRow({
+      id: String(value.id),
+      name: String(value.label ?? ""),
+      unit: typeof value.unit === "string" ? value.unit : "",
+      isService,
+      currentStock: isService ? null : currentStock,
+      defaultSalePrice:
+        typeof value.defaultSalePrice === "number"
+          ? value.defaultSalePrice
+          : null,
+    });
+    methods.setValue("productSearch", null);
+  };
+
+  const handleCreatedProduct = (product: {
+    id: string;
+    name: string;
+    unit?: string | null;
+    defaultSalePrice?: number | null;
+    isService: boolean;
+  }) => {
+    if (type === "sale" && !product.isService) {
+      rejectOutOfStock();
+      return;
+    }
+    addProductRow(product);
+  };
+
+  const handleSubmit = (values: FormValues) => {
+    if (isPending) return;
+    if (!values.customer?.id) {
+      showToast({
+        type: "error",
+        content: "طرف حساب را انتخاب کنید.",
+        duration: 3000,
+      });
+      return;
+    }
+    if (!values.invoiceDate) {
+      showToast({
+        type: "error",
+        content: "تاریخ فاکتور را انتخاب کنید.",
+        duration: 3000,
+      });
+      return;
+    }
+    if (!values.items.length) {
+      showToast({
+        type: "error",
+        content: "حداقل یک قلم به فاکتور اضافه کنید.",
+        duration: 3000,
+      });
+      return;
+    }
+
+    const scaffolding = parseAmount(values.scaffoldingCost);
+    const installation = parseAmount(values.installCost);
+    const freight = parseAmount(values.shippingCost);
+    const description = values.description.trim();
+    const materials = values.consumables
+      .filter((line) => line.quantity > 0)
+      .map((line) => ({ productId: line.id, quantity: line.quantity }));
+    const freightPayer = String(values.freightPayer?.id ?? "none");
+
+    const payload: Record<string, unknown> = {
+      type,
+      date: values.invoiceDate.slice(0, 10),
+      partyId: String(values.customer.id),
+      discountAmount: values.items.reduce(
+        (sum, item) => sum + appliedRowDiscount(item),
+        0,
+      ),
+      items: values.items.map((item) => ({
+        productId: item.id,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        discountAmount: appliedRowDiscount(item),
+        isTaxExempt: item.taxExempt,
+      })),
+    };
+
+    if (description) payload.description = description;
+    if (scaffolding > 0) {
+      payload.scaffoldingCost = scaffolding;
+      payload.scaffoldingOnCustomer = true;
+    }
+    if (installation > 0) {
+      payload.installationCost = installation;
+      payload.installationOnCustomer = true;
+    }
+    if (type === "sale" && freight > 0) {
+      payload.saleFreightCost = freight;
+      payload.saleFreightOnCustomer = true;
+    }
+    if (type === "purchase" && (freight > 0 || freightPayer !== "none")) {
+      payload.freightAmount = freight;
+      payload.freightPayer = freightPayer;
+    }
+    if (materials.length) payload.materials = materials;
+
+    createInvoice(payload);
+  };
+
   return (
-    <ResponsiveModal
-      isOpen={isOpen}
-      onOpenChange={setIsOpen}
-      modalName={copy.title}
-      sheetBreakpoints={[]}
-      modalClassName="max-sm:w-screen max-sm:max-w-none max-sm:h-[100dvh] max-sm:max-h-[100dvh] max-sm:rounded-none max-sm:p-16x"
-      desktopModalClassName={cn(
-        "max-sm:shadow-none sm:transition-[max-width,width,max-height,height] sm:duration-300",
-        isZoomed
-          ? "sm:w-screen sm:max-w-none! sm:h-[100dvh] sm:max-h-[100dvh]! sm:rounded-none!"
-          : "sm:w-[min(1200px,92vw)] sm:max-w-[1200px]! sm:max-h-[90vh]",
-      )}
-      dialogClassName="gap-16x max-sm:h-full"
-    >
+    <>
+      <ResponsiveModal
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        modalName={copy.title}
+        sheetBreakpoints={[]}
+        modalClassName="max-sm:w-screen max-sm:max-w-none max-sm:h-[100dvh] max-sm:max-h-[100dvh] max-sm:rounded-none max-sm:p-16x"
+        desktopModalClassName={cn(
+          "max-sm:shadow-none sm:transition-[max-width,width,max-height,height] sm:duration-300",
+          isZoomed
+            ? "sm:w-screen sm:max-w-none! sm:h-[100dvh] sm:max-h-[100dvh]! sm:rounded-none!"
+            : "sm:w-[min(1200px,92vw)] sm:max-w-[1200px]! sm:max-h-[90vh]",
+        )}
+        dialogClassName="gap-16x max-sm:h-full"
+      >
       <div className="gap-16x flex items-start justify-between sm:items-center">
         <div className="gap-2x flex min-w-0 flex-1 flex-col">
           <h6 className="heading-b6 text-font-default">{copy.title}</h6>
@@ -159,7 +360,7 @@ export default function AccountingInvoiceFormModal({
 
       <RForm
         methods={methods}
-        onSubmit={() => close()}
+        onSubmit={handleSubmit}
         className="gap-16x flex min-h-0 flex-1 flex-col"
       >
         <div className="gap-16x flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -170,25 +371,39 @@ export default function AccountingInvoiceFormModal({
           >
             <div className="gap-16x grid grid-cols-1 md:grid-cols-2">
               <div className="gap-8x flex flex-col">
-                <RField
-                  name="customer"
-                  label={copy.partyLabel}
-                  Component={Combobox}
-                  placeholder={
-                    type === "sale"
-                      ? "مشتری را انتخاب یا جستجو کنید"
-                      : copy.partyPlaceholder
-                  }
-                  items={[]}
-                  canSearch
-                  portal
-                  size="sm"
-                />
+                <ComboboxData
+                  url={GetApi.accountingParties.url}
+                  queryKey={[
+                    ...GetApi.accountingParties.key,
+                    "invoice-party",
+                    INVOICE_PARTY_ROLE[type],
+                  ]}
+                  datakey="data.items"
+                  id="id"
+                  label="name"
+                  hasPagination
+                  params={{ role: INVOICE_PARTY_ROLE[type] }}
+                >
+                  <RField
+                    name="customer"
+                    label={copy.partyLabel}
+                    Component={Combobox}
+                    placeholder={
+                      type === "sale"
+                        ? "مشتری را انتخاب یا جستجو کنید"
+                        : copy.partyPlaceholder
+                    }
+                    canSearch
+                    portal
+                    size="sm"
+                  />
+                </ComboboxData>
                 <button
                   type="button"
                   className="text-font-brand body-base gap-4x flex cursor-pointer items-center"
+                  onClick={() => partyFormRef.current.open()}
                 >
-                  ثبت مشتری جدید
+                  {type === "sale" ? "ثبت مشتری جدید" : "ثبت شخص جدید"}
                   <IconAdd />
                 </button>
               </div>
@@ -205,28 +420,47 @@ export default function AccountingInvoiceFormModal({
             <div className="gap-16x flex flex-col">
               <div className="gap-16x flex flex-col items-stretch md:flex-row md:items-end">
                 <div className="min-w-0 flex-1">
-                  <RField
-                    name="productSearch"
-                    label="کالا یا خدمت"
-                    Component={Combobox}
-                    placeholder="کالا یا خدمت را انتخاب یا جستجو کنید ..."
-                    items={[]}
-                    canSearch
-                    portal
-                    size="sm"
-                  />
+                  <ComboboxData
+                    url={GetApi.accountingProducts.url}
+                    queryKey={[
+                      ...GetApi.accountingProducts.key,
+                      "invoice-items",
+                      "active",
+                    ]}
+                    datakey="data.items"
+                    id="id"
+                    label="name"
+                    hasPagination
+                    params={{ isActive: "true" }}
+                  >
+                    <RField
+                      name="productSearch"
+                      label="کالا یا خدمت"
+                      Component={Combobox}
+                      placeholder="کالا یا خدمت را انتخاب یا جستجو کنید ..."
+                      canSearch
+                      portal
+                      size="sm"
+                      onChange={handleProductSelect}
+                    />
+                  </ComboboxData>
                 </div>
                 <Button
                   variant="outlined"
                   color="primary"
                   iconLeft={<IconAdd />}
                   className="shrink-0"
+                  onPress={() => productFormRef.current.open()}
                 >
                   تعریف سریع کالا یا خدمت
                 </Button>
               </div>
 
-              <AccountingInvoiceItemsTable />
+              <AccountingInvoiceItemsTable
+                fields={fields}
+                remove={remove}
+                limitStock={type === "sale"}
+              />
             </div>
           </FormAccordion>
 
@@ -274,12 +508,32 @@ export default function AccountingInvoiceFormModal({
                       placeholder="مبلغ را به ریال وارد کنید"
                       size="sm"
                     />
+                    {type === "purchase" ? (
+                      <RField
+                        name="freightPayer"
+                        label="پرداخت‌کننده باربری"
+                        Component={Combobox}
+                        items={[...SHIPPING_PAYER_OPTIONS]}
+                        hasClear={false}
+                        portal
+                        size="sm"
+                      />
+                    ) : null}
                   </div>
                 ) : null}
               </div>
 
               <div className="gap-8x flex flex-col items-start">
-                <Button iconLeft={<IconAdd />}>افزودن مواد مصرفی</Button>
+                <Button
+                  iconLeft={<IconAdd />}
+                  onPress={() =>
+                    consumablesRef.current.open(
+                      methods.getValues("consumables"),
+                    )
+                  }
+                >
+                  افزودن مواد مصرفی
+                </Button>
                 <p className="heading-6 text-font-default text-right">
                   مواد مصرفی علاوه بر اقلام کالایی فاکتور از انبار کسر می‌شوند.
                 </p>
@@ -308,6 +562,7 @@ export default function AccountingInvoiceFormModal({
                 label="مبلغ پس از تخفیف"
                 value={amount(afterDiscount)}
               />
+              <SummaryRow label="هزینه‌ها" value={rial(extraCosts)} />
               <SummaryRow
                 label="مالیات بر ارزش افزوده"
                 value={rial(taxAmount)}
@@ -325,14 +580,32 @@ export default function AccountingInvoiceFormModal({
               >
                 لغو و بازگشت
               </Button>
-              <Button type="submit" className="w-full sm:w-auto">
+              <Button
+                type="submit"
+                className="w-full sm:w-auto"
+                isPending={isPending}
+              >
                 {copy.submitLabel}
               </Button>
             </div>
           </div>
         </div>
       </RForm>
-    </ResponsiveModal>
+      </ResponsiveModal>
+      <AccountingProductFormModal
+        ref={productFormRef}
+        onCreated={handleCreatedProduct}
+        onCreatedWithInitialInventory={(product) =>
+          inventoryRef.current.open(product)
+        }
+      />
+      <AccountingProductInitialInventoryModal ref={inventoryRef} />
+      <AccountingPartyFormModal ref={partyFormRef} />
+      <AccountingConsumablesModal
+        ref={consumablesRef}
+        onAssign={(items) => methods.setValue("consumables", items)}
+      />
+    </>
   );
 }
 

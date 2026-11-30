@@ -136,7 +136,7 @@ export default function AccountingInvoicesTable() {
     {
       field: "status",
       title: "وضعیت",
-      render: ({ rowData }) => <StatusBadge status={rowData.status} />,
+      // render: ({ rowData }) => <StatusBadge status={rowData.status} />,
     },
     {
       field: "lastChangedBy",

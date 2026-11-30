@@ -4,9 +4,24 @@ export type ProductType = "goods" | "service";
 export type ProductStatus = "active" | "inactive";
 
 export type AccountingProductOpeningStock = {
-  quantity: number;
-  unitCost: number;
+  quantity: number | string;
+  unitCost: number | string;
+  value?: number | string | null;
   date?: string | null;
+};
+
+export const toFiniteNumber = (value: unknown) => {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim()) {
+    const n = Number(value.replace(/,/g, ""));
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
+};
+
+export const toPlainNumberString = (value: unknown) => {
+  const n = toFiniteNumber(value);
+  return n == null ? "" : String(n);
 };
 
 export type AccountingProduct = {

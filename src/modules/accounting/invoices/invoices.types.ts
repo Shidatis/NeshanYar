@@ -80,6 +80,6 @@ export const INVOICE_PARTY_ROLE: Record<InvoiceType, "customer" | "supplier"> = 
 
 export const SHIPPING_PAYER_OPTIONS = [
   { id: "none", label: "بدون باربری" },
-  { id: "buyer", label: "عهده خریدار" },
-  { id: "seller", label: "عهده فروشنده" },
+  { id: "supplier", label: "عهده تامین‌کننده" },
+  { id: "shop", label: "عهده فروشگاه" },
 ] as const;
