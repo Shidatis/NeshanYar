@@ -46,7 +46,7 @@ export const isActiveCombo = [
   },
 ];
 
-export const REVALIDATE_TIME = 0; /* 1 minutes in seconds */
+export const REVALIDATE_TIME = 1; /* 1 minutes in seconds */
 
 export const statusOptions = [
   {

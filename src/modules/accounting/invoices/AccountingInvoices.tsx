@@ -4,6 +4,8 @@ import { IconAdd, IconBill, IconBillCheck, IconSettings } from "icons";
 import Button from "st/components/Button";
 import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
+import AccountingInvoiceDetailsModal from "./AccountingInvoiceDetailsModal";
+import AccountingInvoiceReturnModal from "./AccountingInvoiceReturnModal";
 import AccountingInvoiceFormModal from "./form/AccountingInvoiceFormModal";
 import AccountingInvoiceSettingsModal from "./AccountingInvoiceSettingsModal";
 import AccountingInvoicesFilters from "./AccountingInvoicesFilters";
@@ -12,6 +14,8 @@ import AccountingInvoicesTable from "./AccountingInvoicesTable";
 
 export default function AccountingInvoices() {
   const settingsRef = useModalRef();
+  const detailsRef = useModalRef();
+  const returnRef = useModalRef();
   const saleInvoiceRef = useModalRef();
   const purchaseInvoiceRef = useModalRef();
 
@@ -83,9 +87,21 @@ export default function AccountingInvoices() {
         </header>
         <AccountingInvoicesKpis />
         <AccountingInvoicesFilters />
-        <AccountingInvoicesTable />
+        <AccountingInvoicesTable
+          onDetails={(invoice) => detailsRef.current.open(invoice)}
+          onEdit={(invoice) => {
+            if (invoice.type !== "sale" && invoice.type !== "purchase") return;
+            (invoice.type === "purchase"
+              ? purchaseInvoiceRef
+              : saleInvoiceRef
+            ).current?.open(invoice);
+          }}
+          onReturn={(invoice) => returnRef.current.open(invoice)}
+        />
       </div>
       <AccountingInvoiceSettingsModal ref={settingsRef} />
+      <AccountingInvoiceDetailsModal ref={detailsRef} />
+      <AccountingInvoiceReturnModal ref={returnRef} />
       <AccountingInvoiceFormModal ref={saleInvoiceRef} type="sale" />
       <AccountingInvoiceFormModal ref={purchaseInvoiceRef} type="purchase" />
     </>

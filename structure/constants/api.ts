@@ -35,6 +35,9 @@ export const SendApi = {
   updateAccountingInvoiceSettings: "/accounting/invoices/settings",
   /** Placeholder until accounting invoices API is ready. */
   createAccountingInvoice: "/accounting/invoices",
+  editAccountingInvoice: (id: string) => `/accounting/invoices/${id}`,
+  createAccountingInvoiceReturn: (id: string) =>
+    `/accounting/invoices/${id}/returns`,
 
   // Notifications
   notificationsReadAll: "/notifications/read",
@@ -200,10 +203,23 @@ export const GetApi = {
     url: (id: string) => `/accounting/products/${id}/opening-stock`,
     key: (id: string) => ["/accounting/products", id, "opening-stock"],
   },
+  accountingInventory: {
+    url: "/accounting/inventory",
+    key: ["/accounting/inventory"],
+  },
+  accountingInventoryMovements: {
+    url: (productId: string) => `/accounting/inventory/${productId}/movements`,
+    key: (productId: string) =>
+      ["/accounting/inventory", productId, "movements"] as const,
+  },
   /** Placeholder until accounting invoices API is ready. */
   accountingInvoices: {
     url: "/accounting/invoices",
     key: ["/accounting/invoices"],
+  },
+  accountingInvoice: {
+    url: (id: string) => `/accounting/invoices/${id}`,
+    key: (id: string) => ["/accounting/invoices", id] as const,
   },
   accountingInvoicesSummary: {
     url: "/accounting/invoices/summary",
