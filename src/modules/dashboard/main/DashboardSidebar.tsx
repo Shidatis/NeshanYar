@@ -1,5 +1,4 @@
 "use client";
-import { IconSettings } from "icons";
 import { usePathname } from "next/navigation";
 import { Sidebar, SidebarNavItem } from "st/components/Navigation";
 import {
@@ -12,15 +11,10 @@ import { getSelectedNavKey } from "st/utils/navigation";
 import DashboardSwitchNavItem from "./DashboardSwitchNavItem";
 import LogoutNavButton from "./LogoutNavButton";
 
-const footerItems: NavItemConfig[] = [
-  { key: "settings", icon: IconSettings },
-  ...UserSupportNavConfig,
-];
-
 const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
   return (
     <ul className="gap-12x border-border-subtle p-12x lg:p-16x flex flex-col border-t border-dashed">
-      {footerItems.map(({ key, icon }) => (
+      {UserSupportNavConfig.map(({ key, icon }) => (
         <li key={key}>
           <SidebarNavItem
             itemKey={key}
@@ -47,7 +41,7 @@ const DashboardSidebar = ({ items }: { items?: NavItemConfig[] }) => {
     items?.filter((item) => item !== returnItem) ?? UserNavConfig;
   const selectedKey = getSelectedNavKey(
     pathname,
-    items ?? [...navItems, ...footerItems],
+    items ?? [...navItems, ...UserSupportNavConfig],
   );
   return (
     <Sidebar

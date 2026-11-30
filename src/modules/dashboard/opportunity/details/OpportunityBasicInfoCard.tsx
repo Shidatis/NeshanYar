@@ -172,6 +172,7 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
           datakey="data.items"
           label="fullName"
           hasPagination
+          searchKey="name"
         >
           <RField
             name="customer"
@@ -397,8 +398,12 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
             shouldDirty: true,
             shouldValidate: true,
           });
-          methods.setValue("customerType", customer.type, { shouldDirty: true });
-          methods.setValue("phone", customer.primaryPhone, { shouldDirty: true });
+          methods.setValue("customerType", customer.type, {
+            shouldDirty: true,
+          });
+          methods.setValue("phone", customer.primaryPhone, {
+            shouldDirty: true,
+          });
         }}
       />
     </>

@@ -196,7 +196,7 @@ const OpportunityDetail = () => {
             },
             {
               id: "followups",
-              label: "پیگیری‌های مشتری",
+              label: "اقدامات",
               render: (
                 <SalesOpActionsList
                   opportunityId={opportunity.id}

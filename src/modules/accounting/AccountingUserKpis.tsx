@@ -1,11 +1,12 @@
+"use client";
+
 import KpiCard from "@/components/KpiCard";
 import {
   normalizeMember,
   unwrapArray,
   type WorkspaceMember,
 } from "@/modules/dashboard/workspace/workspace.types";
-import { GetApi } from "st/constants/api";
-import { useApiQuery } from "st/hooks/useApi";
+import { useListContainer } from "st/components/ListContainer";
 
 const metrics = [
   { role: null, title: "همه کارکنان" },
@@ -15,10 +16,7 @@ const metrics = [
 ];
 
 export default function AccountingUserKpis() {
-  const { data } = useApiQuery<unknown>({
-    url: GetApi.customers.url,
-    queryKey: GetApi.customers.key,
-  });
+  const { data } = useListContainer();
   const employees = unwrapArray<WorkspaceMember>(data, [
     "members",
     "items",

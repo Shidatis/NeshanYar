@@ -15,19 +15,34 @@ import {
 import { GetApi, SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
-import { toJalali } from "st/utils/utils";
 import {
   PRODUCT_STATUS_META,
   PRODUCT_TYPE_META,
+  getProductStatus,
+  getProductType,
   type AccountingProduct,
   type ProductStatus,
   type ProductType,
 } from "./products.types";
 
-const formatDate = (value?: string | null) => (value ? toJalali(value) : "—");
-
 const formatPrice = (value?: number | null) =>
   value == null ? "—" : `${formatNumber(value, "en")} تومان`;
+
+const renderOpeningStock = (row: AccountingProduct) => {
+  const stock = row.openingStock;
+  if (!stock) return "—";
+  const total = stock.quantity * stock.unitCost;
+  return (
+    <div className="gap-8x flex flex-col">
+      <span className="text-font-brand body-base">
+        {`${formatNumber(stock.quantity, "en")} ${row.unit || ""}`.trim()}
+      </span>
+      <span className="body-base text-font-neutral">
+        {`${formatNumber(total, "en")} تومان`}
+      </span>
+    </div>
+  );
+};
 
 const TypeBadge = ({
   type,
@@ -76,10 +91,7 @@ export default function AccountingProductsTable({
   const { mutate: deleteProduct, isPending: isDeleting } = useApiMutation({
     url: SendApi.deleteAccountingProduct(""),
     method: "DELETE",
-    invalidateQueries: [
-      GetApi.accountingProducts.key,
-      GetApi.accountingProductsSummary.key,
-    ],
+    invalidateQueries: [GetApi.accountingProducts.key],
     onSuccess: () => {
       setProductToDelete(null);
       deleteRef.current?.close();
@@ -106,11 +118,15 @@ export default function AccountingProductsTable({
       label: "ویرایش",
       onAction: () => onEdit(row),
     },
-    {
-      id: "initial-inventory",
-      label: "ثبت موجودی اولیه",
-      onAction: () => onInitialInventory(row),
-    },
+    ...(!row.isService
+      ? [
+          {
+            id: "initial-inventory",
+            label: "ثبت موجودی اولیه",
+            onAction: () => onInitialInventory(row),
+          } satisfies ActionMenuItem,
+        ]
+      : []),
     {
       id: "more-details",
       label: "جزئیات بیشتر",
@@ -144,9 +160,11 @@ export default function AccountingProductsTable({
       ),
     },
     {
-      field: "type",
+      field: "isService",
       title: "نوع",
-      render: ({ rowData }) => <TypeBadge type={rowData.type} />,
+      render: ({ rowData }) => (
+        <TypeBadge type={getProductType(rowData.isService)} />
+      ),
     },
     {
       field: "unit",
@@ -170,18 +188,25 @@ export default function AccountingProductsTable({
       title: "تاریخ ویرایش",
       maxWidth: 120,
       responsive: { hideBelow: "lg" },
-      render: ({ rowData }) => formatDate(rowData.updatedAt),
+      hasDateFormatter: true,
     },
     {
-      field: "status",
+      field: "openingStock",
+      title: "موجودی اولیه",
+      render: ({ rowData }) => renderOpeningStock(rowData),
+    },
+    {
+      field: "isActive",
       title: "وضعیت",
-      render: ({ rowData }) => <StatusBadge status={rowData.status} />,
+      render: ({ rowData }) => (
+        <StatusBadge status={getProductStatus(rowData.isActive)} />
+      ),
     },
     {
-      field: "lastChangedBy",
+      field: "updatedByName",
       title: "آخرین تغییر توسط",
       responsive: { hideBelow: "lg" },
-      render: ({ rowData }) => rowData.lastChangedBy || "—",
+      render: ({ rowData }) => rowData.updatedByName || "—",
     },
     {
       field: "ac",
@@ -197,17 +222,23 @@ export default function AccountingProductsTable({
     },
   ];
 
+  const mobileActions = (row: AccountingProduct) =>
+    rowActions(row).filter((action) => action.id !== "more-details");
+
   const mobile: MobileCardConfig<AccountingProduct> = {
-    badge: (row) => (
-      <Badge
-        variant="outlined"
-        size="sm"
-        color={PRODUCT_TYPE_META[row.type].color}
-        className="w-full justify-center"
-      >
-        {`نوع: ${PRODUCT_TYPE_META[row.type].label}`}
-      </Badge>
-    ),
+    badge: (row) => {
+      const type = getProductType(row.isService);
+      return (
+        <Badge
+          variant="outlined"
+          size="sm"
+          color={PRODUCT_TYPE_META[type].color}
+          className="w-full justify-center"
+        >
+          {`نوع: ${PRODUCT_TYPE_META[type].label}`}
+        </Badge>
+      );
+    },
     title: {
       field: "name",
       render: ({ rowData }) => (
@@ -220,38 +251,48 @@ export default function AccountingProductsTable({
       render: ({ rowData }) => rowData.code || "—",
     },
     summary: [
-      { label: "واحد", field: "unit" },
+      {
+        label: "واحد",
+        field: "unit",
+      },
       {
         label: "قیمت فروش پیش‌فرض",
         field: "defaultSalePrice",
-        render: ({ rowData }) => formatPrice(rowData.defaultSalePrice),
+        hasSeparator: true,
       },
-    ],
-    expanded: [
       {
-        label: "تاریخ ثبت",
+        type: "divider",
+      },
+      {
         field: "createdAt",
+        label: "تاریخ ثبت",
         hasDateFormatter: true,
       },
       {
-        label: "تاریخ ویرایش",
         field: "updatedAt",
-        render: ({ rowData }) => formatDate(rowData.updatedAt),
+        label: "تاریخ ویرایش",
+        hasDateFormatter: true,
       },
       {
+        field: "isActive",
         label: "وضعیت",
-        field: "status",
-        render: ({ rowData }) => <StatusBadge status={rowData.status} />,
+        render: ({ rowData }) => (
+          <StatusBadge status={getProductStatus(rowData.isActive)} />
+        ),
       },
       {
+        field: "updatedByName",
         label: "آخرین تغییر توسط",
-        field: "lastChangedBy",
-        render: ({ rowData }) => rowData.lastChangedBy || "—",
+      },
+      {
+        field: "openingStock",
+        label: "موجودی اولیه",
+        render: ({ rowData }) => renderOpeningStock(rowData),
       },
     ],
     footer: ({ rowData }) => (
       <div className="gap-4x flex flex-col">
-        {rowActions(rowData).map((action) => (
+        {mobileActions(rowData).map((action) => (
           <Button
             key={action.id}
             variant={action.tone === "danger" ? "default" : "outlined"}

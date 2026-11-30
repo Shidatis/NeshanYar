@@ -3,13 +3,21 @@
 import UserProfileModal from "@/components/modals/UserProfileModal";
 import { clearAllRecents } from "@/modules/dashboard/main/commandPalette/paletteUtils";
 import { openWorkspaceManagement } from "@/modules/dashboard/workspace/openWorkspaceManagement";
-import { IconAltArrowUp, IconLogout, IconRefresh, IconUser } from "icons";
+import {
+  IconAltArrowUp,
+  IconLogout,
+  IconRefresh,
+  IconSettings,
+  IconUser,
+} from "icons";
+import { useRouter } from "next/navigation";
 import ActionMenu, {
   type ActionMenuItem,
   type ActionMenuProps,
 } from "st/components/ActionMenu";
 import Button from "st/components/Button";
 import { SendApi } from "st/constants/api";
+import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import { api } from "st/lib/api";
 import { useUserStore } from "st/store/user";
@@ -27,7 +35,7 @@ export async function logout() {
   window.location.assign("/login");
 }
 
-export const ACCOUNT_MENU_ITEMS: ActionMenuItem[] = [
+export const ACCOUNT_MENU_ITEMS: (ActionMenuItem & { href?: string })[] = [
   { id: "upgrade", label: "ارتقاء حساب", icon: IconAltArrowUp },
   { id: "profile", label: "پروفایل کاربری", icon: IconUser },
   {
@@ -35,6 +43,12 @@ export const ACCOUNT_MENU_ITEMS: ActionMenuItem[] = [
     label: "تغییر / افزودن میزکار",
     icon: IconRefresh,
     onAction: () => openWorkspaceManagement(),
+  },
+  {
+    id: "settings",
+    label: AllTab.settings.label,
+    icon: IconSettings,
+    href: AllTab.settings.link,
   },
   {
     id: "logout",
@@ -53,16 +67,18 @@ type AccountMenuProps = {
 };
 
 const AccountMenu = ({ className, placement }: AccountMenuProps) => {
+  const router = useRouter();
   const workspaceName = useUserStore(
     (s) => s.user?.activeWorkspace?.name ?? "اصلی",
   );
   const profileRef = useModalRef();
 
-  const items = ACCOUNT_MENU_ITEMS.map((item) =>
-    item.id === "profile"
-      ? { ...item, onAction: () => profileRef.current.open() }
-      : item,
-  );
+  const items = ACCOUNT_MENU_ITEMS.map(({ href, ...item }) => {
+    if (item.id === "profile") {
+      return { ...item, onAction: () => profileRef.current.open() };
+    }
+    return href ? { ...item, onAction: () => router.push(href) } : item;
+  });
 
   return (
     <>

@@ -141,7 +141,7 @@ const CustomerDetail = () => {
           { id: "loans", label: "وام‌ها" },
           {
             id: "followups",
-            label: "پیگیری‌های مشتری",
+            label: "اقدامات",
             render: id ? <SalesOpActionsList customerId={id} /> : null,
           },
           { id: "fiscal", label: "مالی" },

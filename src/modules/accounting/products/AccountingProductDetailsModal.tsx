@@ -4,18 +4,19 @@ import ModalHeader from "@/components/modals/ModalHeader";
 import type { ReactNode } from "react";
 import Badge from "st/components/Badge";
 import { ResponsiveModal } from "st/components/Modal";
+import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
 import {
   PRODUCT_STATUS_META,
   PRODUCT_TYPE_META,
+  getProductStatus,
+  getProductType,
   type AccountingProduct,
 } from "./products.types";
 
 type Props = {
-  isOpen: boolean;
-  onOpenChange: (isOpen: boolean) => void;
-  product?: AccountingProduct | null;
+  ref: ModalRefType;
 };
 
 const DetailItem = ({
@@ -31,18 +32,25 @@ const DetailItem = ({
   </div>
 );
 
-export default function AccountingProductDetailsModal({
-  isOpen,
-  onOpenChange,
-  product = null,
-}: Props) {
-  const typeMeta = product ? PRODUCT_TYPE_META[product.type] : null;
-  const statusMeta = product ? PRODUCT_STATUS_META[product.status] : null;
+export default function AccountingProductDetailsModal({ ref }: Props) {
+  const { isOpen, close, payload: product } =
+    useModalController<AccountingProduct>({ ref });
+
+  const typeMeta = product
+    ? PRODUCT_TYPE_META[getProductType(product.isService)]
+    : null;
+  const statusMeta = product
+    ? PRODUCT_STATUS_META[getProductStatus(product.isActive)]
+    : null;
+
+  const handleOpenChange = (open: boolean) => {
+    if (!open) close();
+  };
 
   return (
     <ResponsiveModal
       isOpen={isOpen}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
       modalClassName="w-[500px]"
       modalName="accounting-product-details"
     >
@@ -50,14 +58,12 @@ export default function AccountingProductDetailsModal({
         <ModalHeader
           title="جزئیات بیشتر"
           description={`نام کالا یا خدمت: ${product?.name || "—"}`}
-          onOpenChange={onOpenChange}
+          onOpenChange={handleOpenChange}
         />
 
         {product ? (
           <div className="gap-16x grid grid-cols-1 sm:grid-cols-3">
-            <DetailItem label="کد">
-              <span>{product.code || "—"}</span>
-            </DetailItem>
+            <DetailItem label="کد">{product.code || "—"}</DetailItem>
             <DetailItem label="نوع">
               {typeMeta ? (
                 <Badge variant="outlined" size="sm" color={typeMeta.color}>
@@ -91,7 +97,7 @@ export default function AccountingProductDetailsModal({
               )}
             </DetailItem>
             <DetailItem label="آخرین تغییر توسط">
-              {product.lastChangedBy || "—"}
+              {product.updatedByName || "—"}
             </DetailItem>
           </div>
         ) : null}

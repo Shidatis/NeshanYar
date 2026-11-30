@@ -1,17 +1,20 @@
 "use client";
 
 import KpiCard from "@/components/KpiCard";
-import { GetApi } from "st/constants/api";
-import { useApiQuery } from "st/hooks/useApi";
+import { useListContainer } from "st/components/ListContainer";
 import type { AccountingProductsSummary } from "./products.types";
 
-type SummaryResponse =
-  | AccountingProductsSummary
-  | { data: AccountingProductsSummary };
-
-const isSummary = (
-  value: SummaryResponse,
-): value is AccountingProductsSummary => "total" in value;
+type ListResponse =
+  | {
+      items?: unknown[];
+      summary?: AccountingProductsSummary;
+    }
+  | {
+      data?: {
+        items?: unknown[];
+        summary?: AccountingProductsSummary;
+      };
+    };
 
 const KPIS = [
   {
@@ -20,7 +23,7 @@ const KPIS = [
     description: "مجموع کالاها و خدمات",
   },
   {
-    key: "goods" as const,
+    key: "products" as const,
     title: "کل کالاها",
     description: "مجموع کالاهای ثبت‌شده",
   },
@@ -30,19 +33,24 @@ const KPIS = [
     description: "مجموع خدمات ثبت‌شده",
   },
   {
-    key: "inactive" as const,
-    title: "کل غیرفعال‌ها",
-    description: "اقلام غیرفعال",
+    key: "active" as const,
+    title: "کل فعال‌ها",
+    description: "اقلام فعال",
   },
 ];
 
-export default function AccountingProductsKpis() {
-  const { data } = useApiQuery<SummaryResponse>({
-    url: GetApi.accountingProductsSummary.url,
-    queryKey: GetApi.accountingProductsSummary.key,
-  });
+const getSummary = (
+  data: ListResponse | undefined,
+): AccountingProductsSummary | undefined => {
+  if (!data) return undefined;
+  if ("summary" in data && data.summary) return data.summary;
+  if ("data" in data && data.data?.summary) return data.data.summary;
+  return undefined;
+};
 
-  const summary = data ? (isSummary(data) ? data : data.data) : undefined;
+export default function AccountingProductsKpis() {
+  const { data } = useListContainer();
+  const summary = getSummary(data as ListResponse | undefined);
 
   return (
     <div className="gap-16x grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">

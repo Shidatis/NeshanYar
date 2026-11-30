@@ -1,33 +1,28 @@
 "use client";
 
-import {
-  IconAdd,
-  IconBill,
-  IconBillCheck,
-  IconSettings,
-} from "icons";
-import { useRouter } from "next/navigation";
+import { IconAdd, IconBill, IconBillCheck, IconSettings } from "icons";
 import Button from "st/components/Button";
 import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
+import AccountingInvoiceFormModal from "./form/AccountingInvoiceFormModal";
 import AccountingInvoiceSettingsModal from "./AccountingInvoiceSettingsModal";
 import AccountingInvoicesFilters from "./AccountingInvoicesFilters";
 import AccountingInvoicesKpis from "./AccountingInvoicesKpis";
 import AccountingInvoicesTable from "./AccountingInvoicesTable";
 
 export default function AccountingInvoices() {
-  const router = useRouter();
   const settingsRef = useModalRef();
-
-  const goSaleForm = () =>
-    router.push(AllTab.accountingInvoiceSaleForm.link!);
-  const goPurchaseForm = () =>
-    router.push(AllTab.accountingInvoicePurchaseForm.link!);
+  const saleInvoiceRef = useModalRef();
+  const purchaseInvoiceRef = useModalRef();
 
   return (
     <>
       <div className="gap-8x p-16x bg-surface-defaultWhite sticky top-0 z-50 flex shadow sm:hidden">
-        <Button className="w-full" iconLeft={<IconAdd />} onPress={goSaleForm}>
+        <Button
+          className="w-full"
+          iconLeft={<IconAdd />}
+          onPress={() => saleInvoiceRef.current?.open()}
+        >
           ایجاد فاکتور فروش
         </Button>
         <Button
@@ -35,7 +30,7 @@ export default function AccountingInvoices() {
           variant="outlined"
           color="primary"
           iconLeft={<IconAdd />}
-          onPress={goPurchaseForm}
+          onPress={() => purchaseInvoiceRef.current?.open()}
         >
           ایجاد فاکتور خرید
         </Button>
@@ -73,14 +68,14 @@ export default function AccountingInvoices() {
               variant="outlined"
               color="primary"
               iconLeft={<IconAdd />}
-              onPress={goPurchaseForm}
+              onPress={() => purchaseInvoiceRef.current?.open()}
             >
               ایجاد فاکتور خرید
             </Button>
             <Button
               className="hidden sm:flex"
               iconLeft={<IconAdd />}
-              onPress={goSaleForm}
+              onPress={() => saleInvoiceRef.current?.open()}
             >
               ایجاد فاکتور فروش
             </Button>
@@ -91,6 +86,8 @@ export default function AccountingInvoices() {
         <AccountingInvoicesTable />
       </div>
       <AccountingInvoiceSettingsModal ref={settingsRef} />
+      <AccountingInvoiceFormModal ref={saleInvoiceRef} type="sale" />
+      <AccountingInvoiceFormModal ref={purchaseInvoiceRef} type="purchase" />
     </>
   );
 }

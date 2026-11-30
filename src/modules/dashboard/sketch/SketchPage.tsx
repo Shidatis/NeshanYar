@@ -288,7 +288,10 @@ const SketchEditor = ({
           <SketchWorkspace ref={workspaceRef} session={session} onMeasurementCountChange={setMeasurementCount} />
         </div>
       </div>
-      <SketchPageSetup session={session} />
+      <SketchPageSetup
+        session={session}
+        initiallyOpen={boot.needsPageSetup}
+      />
       <Modal
         isOpen={clearOpen}
         onOpenChange={setClearOpen}

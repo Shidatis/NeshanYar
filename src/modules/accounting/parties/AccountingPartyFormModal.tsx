@@ -2,23 +2,34 @@
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import Checkbox from "st/components/Form/Checkbox";
 import CheckboxGroup from "st/components/Form/CheckboxGroup/CheckBoxGroup";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextInput from "st/components/Form/TextInput";
 import Toggle from "st/components/Form/Toggle";
 import { ResponsiveModal } from "st/components/Modal";
+import Spinner from "st/components/Spinner";
 import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
-import { useApiMutation } from "st/hooks/useApi";
+import { ModalRefType, useModalController } from "st/hooks/ModalRef";
+import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { multiplyValidator } from "st/utils/utils";
 import {
+  getPartyRoles,
   PARTY_ROLE_META,
   type AccountingParty,
   type PartyRole,
 } from "./parties.types";
+
+type PartyDetailResponse = AccountingParty | { data: AccountingParty };
+
+const unwrapParty = (response?: PartyDetailResponse | null) => {
+  if (!response) return null;
+  return "data" in response ? response.data : response;
+};
 
 const ROLE_VALUES = Object.keys(PARTY_ROLE_META) as PartyRole[];
 const ROLE_OPTIONS = [
@@ -30,51 +41,80 @@ const ROLE_OPTIONS = [
 ];
 
 type FormValues = {
-  fullName: string;
-  phone: string;
+  name: string;
+  mobile: string;
   isActive: boolean;
+  hasPriorBalance: boolean;
   roles: string[];
 };
 
 const EMPTY_VALUES: FormValues = {
-  fullName: "",
-  phone: "",
+  name: "",
+  mobile: "",
   isActive: true,
+  hasPriorBalance: false,
   roles: [],
 };
 
 type Props = {
-  isOpen: boolean;
-  onOpenChange: (isOpen: boolean) => void;
-  party?: AccountingParty | null;
+  ref: ModalRefType;
+  onCreatedWithPriorBalance?: (
+    party: Pick<AccountingParty, "id" | "name">,
+  ) => void;
 };
 
 export default function AccountingPartyFormModal({
-  isOpen,
-  onOpenChange,
-  party = null,
+  ref,
+  onCreatedWithPriorBalance,
 }: Props) {
-  const isEdit = !!party;
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
   const selectedRoles = useWatch({ control: methods.control, name: "roles" });
+  const pendingPriorBalanceRef = useRef(false);
+
+  const { isOpen, close, payload: party } = useModalController<AccountingParty>(
+    {
+      ref,
+      onOpen: () => {
+        pendingPriorBalanceRef.current = false;
+        methods.reset(EMPTY_VALUES);
+      },
+      onClose: () => {
+        pendingPriorBalanceRef.current = false;
+        methods.reset(EMPTY_VALUES);
+      },
+    },
+  );
+
+  const isEdit = !!party;
+  const partyId = party?.id ?? "";
+  const detailKey = GetApi.accountingParty.key(partyId);
+
+  const { data: detailResponse, isLoading: isDetailLoading } =
+    useApiQuery<PartyDetailResponse>({
+      url: GetApi.accountingParty.url(partyId),
+      queryKey: detailKey,
+      queryOptions: { enabled: isOpen && isEdit && !!partyId },
+    });
+
+  const detailParty = unwrapParty(detailResponse) ?? party;
 
   useEffect(() => {
-    if (!isOpen) return;
-    if (!party) {
-      methods.reset(EMPTY_VALUES);
-      return;
-    }
+    if (!isOpen || !isEdit || !detailParty) return;
+
+    const roles = getPartyRoles(detailParty);
     methods.reset({
-      fullName: party.fullName ?? "",
-      phone: party.phone ?? "",
-      isActive: party.status !== "inactive",
-      roles: party.role ? [party.role] : [],
+      name: detailParty.name ?? "",
+      mobile: detailParty.mobile ?? "",
+      isActive: detailParty.isActive,
+      hasPriorBalance: false,
+      roles:
+        roles.length === ROLE_VALUES.length ? ["all", ...roles] : roles,
     });
-  }, [isOpen, party, methods]);
+  }, [isOpen, isEdit, detailParty, methods]);
 
   const { mutate, isPending } = useApiMutation({
     url: isEdit
-      ? SendApi.editAccountingParty(party!.id)
+      ? SendApi.editAccountingParty(partyId)
       : SendApi.createAccountingParty,
     method: isEdit ? "PATCH" : "POST",
     successMessage: isEdit
@@ -83,16 +123,29 @@ export default function AccountingPartyFormModal({
     invalidateQueries: [
       GetApi.accountingParties.key,
       GetApi.accountingPartiesSummary.key,
+      ...(isEdit ? [detailKey] : []),
     ],
-    onSuccess: () => {
-      onOpenChange(false);
-      methods.reset(EMPTY_VALUES);
+    onSuccess: (response, body) => {
+      const openPriorBalance = pendingPriorBalanceRef.current;
+      pendingPriorBalanceRef.current = false;
+      close();
+
+      if (!openPriorBalance) return;
+
+      const id =
+        (response as { data?: { id?: string }; id?: string })?.data?.id ??
+        (response as { id?: string })?.id;
+      if (id == null) return;
+
+      onCreatedWithPriorBalance?.({
+        id: String(id),
+        name: (body as { name?: string })?.name ?? "",
+      });
     },
   });
 
   const handleOpenChange = (open: boolean) => {
-    if (!open) methods.reset(EMPTY_VALUES);
-    onOpenChange(open);
+    if (!open) close();
   };
 
   const handleRolesChange = (selected: string[]) => {
@@ -111,11 +164,14 @@ export default function AccountingPartyFormModal({
 
   const handleSubmit = (values: FormValues) => {
     const roles = values.roles.filter((role) => role !== "all") as PartyRole[];
+    pendingPriorBalanceRef.current = !isEdit && values.hasPriorBalance;
     mutate({
-      fullName: values.fullName,
-      phone: values.phone,
-      status: values.isActive ? "active" : "inactive",
-      roles,
+      name: values.name,
+      mobile: values.mobile,
+      isCustomer: roles.includes("customer"),
+      isSupplier: roles.includes("supplier"),
+      isPersonnel: roles.includes("personnel"),
+      isActive: values.isActive,
     });
   };
 
@@ -123,7 +179,7 @@ export default function AccountingPartyFormModal({
     <ResponsiveModal
       isOpen={isOpen}
       onOpenChange={handleOpenChange}
-      modalClassName="w-[600px]"
+      modalClassName="max-w-[600px]"
       modalName="accounting-party-form"
     >
       <RForm
@@ -134,57 +190,80 @@ export default function AccountingPartyFormModal({
         <ModalHeader
           title={isEdit ? "ویرایش اطلاعات شخص" : "افزودن شخص"}
           description={
-            isEdit
-              ? "اطلاعات شخص را ویرایش کنید."
-              : "اطلاعات شخص را وارد کنید."
+            isEdit ? "اطلاعات شخص را ویرایش کنید." : "اطلاعات شخص را وارد کنید."
           }
           onOpenChange={handleOpenChange}
         />
-        <div className="gap-16x flex flex-col">
-          <RField
-            name="fullName"
-            label="نام و نام‌خانوادگی"
-            placeholder="علی رضایی"
-            Component={TextInput}
-            validate={validators.required}
-          />
-          <RField
-            name="phone"
-            label="شماره تماس"
-            placeholder="09112345678"
-            Component={TextInput}
-            number
-            hasSeparator={false}
-            maxLength={11}
-            validate={multiplyValidator([
-              validators.required,
-              validators.mobileNumber,
-            ])}
-          />
-          <RField
-            name="isActive"
-            label="وضعیت"
-            Component={Toggle}
-            activeText="فعال"
-            inactiveText="غیرفعال"
-          />
-          <RField
-            name="roles"
-            label="نقش در این کسب‌و‌کار"
-            Component={CheckboxGroup}
-            options={ROLE_OPTIONS}
-            orientation="horizontal"
-            CheckBoxWrapperClassName="gap-16x"
-            onChange={handleRolesChange}
-            validate={validators.required}
-          />
-        </div>
-        <ModalFooter
-          onOpenChange={handleOpenChange}
-          cancelButtonText="لغو و بازگشت"
-          submitButtonText={isEdit ? "ذخیره تغییرات" : "افزودن کاربر"}
-          isPending={isPending}
-        />
+        {isEdit && isDetailLoading ? (
+          <div className="py-48x flex items-center justify-center">
+            <Spinner />
+          </div>
+        ) : (
+          <>
+            <div className="gap-16x flex flex-col">
+              <RField
+                name="name"
+                label="نام و نام‌خانوادگی"
+                placeholder="علی رضایی"
+                Component={TextInput}
+                validate={validators.required}
+              />
+              <RField
+                name="mobile"
+                label="شماره تماس"
+                placeholder="09112345678"
+                Component={TextInput}
+                number
+                hasSeparator={false}
+                maxLength={11}
+                validate={multiplyValidator([
+                  validators.required,
+                  validators.mobileNumber,
+                ])}
+              />
+              <RField
+                name="isActive"
+                label="وضعیت"
+                Component={Toggle}
+                activeText="فعال"
+                inactiveText="غیرفعال"
+              />
+              <RField
+                name="roles"
+                label="نقش در این کسب‌و‌کار"
+                Component={CheckboxGroup}
+                options={ROLE_OPTIONS}
+                orientation="horizontal"
+                CheckBoxWrapperClassName="gap-16x"
+                onChange={handleRolesChange}
+                validate={validators.required}
+              />
+              {!isEdit ? (
+                <>
+                  <div className="bg-border-subtle h-px w-full" />
+                  <div className="gap-8x flex flex-col">
+                    <RField
+                      name="hasPriorBalance"
+                      label="کاربر از قبل بدهکاری - بستانکاری دارد"
+                      Component={Checkbox}
+                    />
+                    <p className="text-font-accent body-base">
+                      در صورتی که این کاربر از قبل بدهکاری - بستانکاری دارد این
+                      گزینه را انتخاب کنید تا بعد از ذخیره و ثبت کاربر به
+                      فرآیند افزودن بدهکاری - بستانکاری هدایت شوید.
+                    </p>
+                  </div>
+                </>
+              ) : null}
+            </div>
+            <ModalFooter
+              onOpenChange={handleOpenChange}
+              cancelButtonText="لغو و بازگشت"
+              submitButtonText={isEdit ? "ذخیره تغییرات" : "افزودن کاربر"}
+              isPending={isPending}
+            />
+          </>
+        )}
       </RForm>
     </ResponsiveModal>
   );

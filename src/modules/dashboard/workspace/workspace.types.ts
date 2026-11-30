@@ -90,12 +90,12 @@ export const WORKSPACE_ROLE_LABELS: Record<WorkspaceRole, string> = {
   manager: "مدیر",
   salesperson: "فروشنده",
   producer: "تولیدکننده",
-  test: "تست",
+  accountant: "حسابدار",
 };
 
-export const WORKSPACE_ROLE_OPTIONS: ComboOption[] = WORKSPACE_ROLES.filter(
-  (role) => role !== "test",
-).map((role) => ({ id: role, label: WORKSPACE_ROLE_LABELS[role] }));
+export const WORKSPACE_ROLE_OPTIONS: ComboOption[] = WORKSPACE_ROLES.map(
+  (role) => ({ id: role, label: WORKSPACE_ROLE_LABELS[role] }),
+);
 
 export const INVITATION_STATUS_META: Record<
   InvitationStatus,

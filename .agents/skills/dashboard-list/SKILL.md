@@ -21,7 +21,7 @@ description: Build dashboard list pages using ListContainer.
 - Keep the page limited to the requested columns, filters, and KPIs. Always include row actions by default (see below); the user will remove them if that list should have none. Use the shared table defaults for loading, errors, and empty results. Add explanatory text, selection prompts, or custom states only when requested or required by the existing flow.
 - A request for an Add button alone covers the button and its placement. Add a form, modal, or API call only when the request includes that workflow.
 - For scoped edits to an existing list, preserve the rest of the page and its shared components.
-- when need Modal to connect Button use UseModalRef instead of State to Stop pointLess Rerendering
+- When a list/header button or row action opens a modal, use `useModalRef` + `useModalController` (`st/hooks/ModalRef`) — not `useState` for `isOpen`. Follow `.agents/skills/dashboard-component/SKILL.md`.
 
 <!-- کپی نکن -->
 Do not copy these for new list filter/toolbar layout (legacy hand-rolled widths/breakpoints):

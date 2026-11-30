@@ -458,6 +458,7 @@ const PerformaInvoiceForm = () => {
           datakey="data.items"
           label="fullName"
           hasPagination
+          searchKey="name"
         >
           <RField
             name="customer"
