@@ -135,9 +135,14 @@ export const DEFAULT_RTE_CONFIG = {
   askBeforePasteHTML: false,
   askBeforePasteFromWord: false,
   defaultActionOnPaste: "insert_clear_html",
+  // آپلود تصویر از FileUploadProvider انجام می‌شود؛ مسیر base64/blob جودیت خاموش است
   uploader: {
-    insertImageAsBase64URI: true,
+    insertImageAsBase64URI: false,
   },
+  imageProcessor: {
+    replaceDataURIToBlobIdInView: false,
+  },
+  enableDragAndDropFileToEditor: false,
   i18n: {
     fa: JODIT_FA_I18N,
   },

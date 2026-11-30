@@ -1,21 +1,20 @@
 "use client";
 import { Fragment, useLayoutEffect, useMemo, useRef } from "react";
-import type { Message } from "../../types/chat";
+import type { AuthorSide, Message } from "../../types/chat";
 import { dayLabel, groupMessagesByDay } from "../../utils/MessageDays";
 import { filterMessagesBySearch } from "../../utils/messageSearch";
 import MessageBubble from "./MessageBubble";
 import Badge from "st/components/Badge";
-import { usePathname } from "next/navigation";
 
 const MessageList = ({
   messages,
   search = "",
+  viewerSide = "staff",
 }: {
   messages: Message[];
   search?: string;
+  viewerSide?: AuthorSide;
 }) => {
-  const location = usePathname().includes("dashboard");
-
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
   const filtered = useMemo(
@@ -76,11 +75,7 @@ const MessageList = ({
               <MessageBubble
                 key={m.id}
                 message={m}
-                isOwn={
-                  location
-                    ? m.authorSide === "staff"
-                    : m.authorSide === "customer"
-                }
+                isOwn={m.authorSide === viewerSide}
                 search={search}
               />
             ))}

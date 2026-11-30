@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   useController,
   type Control,
@@ -12,6 +12,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { MODE_SOURCE, MODE_WYSIWYG } from "jodit/esm/core/constants.js";
 import { Config } from "jodit/esm/config.js";
 import type { Config as ConfigType } from "jodit/esm/config";
+import type { IJodit } from "jodit/esm/types/jodit";
 
 import "./RichTextEditor.module.css";
 import {
@@ -21,11 +22,13 @@ import {
 } from "st/constants/RTE";
 import { BLOG_ARTICLE_CONTENT_CLASSNAME } from "st/constants/blogArticleContent";
 import Button from "st/components/Button";
+import type { RestType } from "st/components/Form/FileUpload/FileUploadProvider";
 import { ResponsiveModal } from "st/components/Modal";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { useTheme } from "st/hooks/useTheme";
 import { isDarkTheme } from "st/constants/theme";
 import { cn } from "st/utils/utils";
+import RteImageUploadButton from "./RteImageUploadButton";
 
 export interface EditorStyles {
   container?: React.CSSProperties;
@@ -51,6 +54,8 @@ export interface RichTextEditorProps<T extends FieldValues> {
   /** Merged into Jodit config; keep a stable reference (e.g. useMemo) to avoid editor remounts. */
   customConfig?: Partial<ConfigType>;
   className?: string;
+  /** پوشه آپلود تصویر — همان restTypeی FileUploadProvider */
+  uploadRestType?: RestType;
 }
 
 /** Default `{}` in function params is a new object every render — that remounts Jodit (focus loss). */
@@ -79,6 +84,7 @@ function RichTextEditor<T extends FieldValues>({
   styles,
   customConfig,
   className = "",
+  uploadRestType = "blog",
 }: RichTextEditorProps<T>) {
   const resolvedStyles = styles ?? EMPTY_STYLES;
   const resolvedCustomConfig = customConfig ?? EMPTY_CUSTOM_CONFIG;
@@ -87,6 +93,8 @@ function RichTextEditor<T extends FieldValues>({
   const [isClient, setIsClient] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const previewButtonRootsRef = useRef<PreviewButtonEntry[]>([]);
+  const editorInstanceRef = useRef<IJodit | null>(null);
+  const imageUploadTriggerRef = useRef<HTMLButtonElement>(null);
   const {
     field: { onChange, value, ref, onBlur },
     fieldState: { error },
@@ -100,6 +108,17 @@ function RichTextEditor<T extends FieldValues>({
     return () => {
       window.clearTimeout(timer);
     };
+  }, []);
+
+  const insertUploadedImage = useCallback((url: string) => {
+    const editor = editorInstanceRef.current;
+    if (!editor || editor.isInDestruct) return;
+    editor.s.focus();
+    editor.s.insertImage(url, null, 300);
+  }, []);
+
+  const openImageUpload = useCallback(() => {
+    imageUploadTriggerRef.current?.click();
   }, []);
 
   useEffect(() => {
@@ -211,6 +230,7 @@ function RichTextEditor<T extends FieldValues>({
         ? mergedControlsRaw.preview
         : {};
 
+    const protoImage = defaultControls?.image;
     const controls = {
       ...mergedControlsRaw,
       preview: {
@@ -220,10 +240,43 @@ function RichTextEditor<T extends FieldValues>({
           (previewUser.icon as string | undefined) ?? JODIT_PREVIEW_ICON_SVG,
         text: (previewUser.text as string | undefined) ?? "پیش‌نمایش",
       },
+      // آیکن native جودیت می‌ماند؛ به‌جای popup، FileUploadProvider تریگر می‌شود
+      image: {
+        tags: ["img"],
+        tooltip: "درج تصویر",
+        icon:
+          protoImage && typeof protoImage.icon !== "undefined"
+            ? protoImage.icon
+            : "image",
+        exec: () => {
+          openImageUpload();
+        },
+      },
     };
+
+    const mergedUploader =
+      merged.uploader && typeof merged.uploader === "object"
+        ? (merged.uploader as unknown as Record<string, unknown>)
+        : {};
+    const mergedImageProcessor =
+      merged.imageProcessor && typeof merged.imageProcessor === "object"
+        ? (merged.imageProcessor as unknown as Record<string, unknown>)
+        : {};
+
     return {
       ...merged,
       controls,
+      // جلوگیری از مسیر blob/base64؛ آپلود تصویر فقط از FileUploadProvider
+      enableDragAndDropFileToEditor: false,
+      imageProcessor: {
+        ...mergedImageProcessor,
+        replaceDataURIToBlobIdInView: false,
+      },
+      uploader: {
+        ...mergedUploader,
+        insertImageAsBase64URI: false,
+        showTabInFileSelector: false,
+      },
       i18n:
         rawI18n === false
           ? false
@@ -247,7 +300,7 @@ function RichTextEditor<T extends FieldValues>({
         fontSize: resolvedStyles.fontSize ?? baseStyle.fontSize,
       },
     };
-  }, [appTheme, resolvedCustomConfig, resolvedStyles]);
+  }, [appTheme, openImageUpload, resolvedCustomConfig, resolvedStyles]);
 
   const containerStyle: React.CSSProperties = {
     borderRadius: "0.5rem",
@@ -284,12 +337,23 @@ function RichTextEditor<T extends FieldValues>({
           value={stringValue}
           config={config as Record<string, unknown>}
           tabIndex={1}
+          editorRef={(editor) => {
+            editorInstanceRef.current = editor;
+          }}
           onChange={(html) => onChange(normalizeEditorValue(html))}
           onBlur={(html) => {
             onChange(normalizeEditorValue(html));
             onBlur();
           }}
         />
+
+        <div className="sr-only" aria-hidden>
+          <RteImageUploadButton
+            restType={uploadRestType}
+            triggerRef={imageUploadTriggerRef}
+            onUploaded={insertUploadedImage}
+          />
+        </div>
 
         {error && (
           <p

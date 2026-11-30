@@ -1,5 +1,5 @@
 "use client";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { IconClose, IconPaperclip, IconPlain } from "icons";
 import Button from "st/components/Button";
 import FileUploadProvider, {
@@ -24,7 +24,6 @@ const MessageInput = ({
   const [text, setText] = useState("");
   const [attachments, setAttachments] = useState<UploadedFileAttachment[]>([]);
   const [isUploading, setIsUploading] = useState(false);
-  const fileTriggerRef = useRef<HTMLButtonElement>(null);
 
   const link =
     role === "staff"
@@ -113,7 +112,7 @@ const MessageInput = ({
       )}
 
       {/* FileTrigger نباید داخل TextField باشد؛ وگرنه value روی input[type=file] ست می‌شود و کرش می‌کند */}
-      <div className="sr-only" aria-hidden>
+      <div className="gap-8x flex w-full items-end">
         <FileUploadProvider
           restType="ticket"
           slug="/upload/file"
@@ -131,49 +130,37 @@ const MessageInput = ({
           }}
         >
           {({ isUploading: uploading }) => (
-            <UploadTrigger
-              ref={fileTriggerRef}
+            <AttachmentButton
               uploading={uploading}
               onUploadingChange={setIsUploading}
+              isDisabled={isPending || uploading}
             />
           )}
         </FileUploadProvider>
-      </div>
 
-      <TextInput
-        value={text}
-        onChange={(value) => setText(value ?? "")}
-        onKeyDown={handleKeyDown}
-        rows={1}
-        placeholder="متن پیام را وارد کنید"
-        className="w-full"
-        groupClassName="items-end"
-        isDisabled={isPending}
-        Right={
-          <Button
-            iconOnly
-            color="ghost"
-            size="sm"
-            aria-label="پیوست فایل"
-            isPending={isUploading}
-            isDisabled={isPending || isUploading}
-            onPress={() => fileTriggerRef.current?.click()}
-            icon={<IconPaperclip width={20} height={20} />}
-          />
-        }
-        Left={
-          <Button
-            iconOnly
-            color="primary"
-            size="sm"
-            aria-label="ارسال پیام"
-            onPress={submit}
-            isPending={isPending}
-            isDisabled={!canSubmit}
-            icon={<IconPlain width={20} height={20} />}
-          />
-        }
-      />
+        <TextInput
+          value={text}
+          onChange={(value) => setText(value ?? "")}
+          onKeyDown={handleKeyDown}
+          rows={1}
+          placeholder="متن پیام را وارد کنید"
+          className="w-full"
+          groupClassName="items-end"
+          isDisabled={isPending}
+          Left={
+            <Button
+              iconOnly
+              color="primary"
+              size="sm"
+              aria-label="ارسال پیام"
+              onPress={submit}
+              isPending={isPending}
+              isDisabled={!canSubmit}
+              icon={<IconPlain width={20} height={20} />}
+            />
+          }
+        />
+      </div>
       <p className="body-xs text-font-neutral">
         برای خط جدید Shift + Enter · برای ارسال Enter
       </p>
@@ -181,20 +168,31 @@ const MessageInput = ({
   );
 };
 
-const UploadTrigger = ({
-  ref,
+const AttachmentButton = ({
   uploading,
   onUploadingChange,
+  isDisabled,
 }: {
-  ref: React.Ref<HTMLButtonElement>;
   uploading: boolean;
   onUploadingChange: (uploading: boolean) => void;
+  isDisabled: boolean;
 }) => {
   useLayoutEffect(() => {
     onUploadingChange(uploading);
   }, [uploading, onUploadingChange]);
 
-  return <button ref={ref} type="button" tabIndex={-1} />;
+  return (
+    <Button
+      iconOnly
+      color="ghost"
+      size="lg"
+      className="h-full"
+      aria-label="پیوست فایل"
+      isPending={uploading}
+      isDisabled={isDisabled}
+      icon={<IconPaperclip width={20} height={20} />}
+    />
+  );
 };
 
 export default MessageInput;
