@@ -67,6 +67,36 @@ const noop = () => {};
 
 const RemoveContext = createContext<(index: number) => void>(() => {});
 const LimitStockContext = createContext(false);
+const CalculatorContext = createContext(false);
+
+const CalculatorIcon = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+    <rect
+      x="4"
+      y="3"
+      width="16"
+      height="18"
+      rx="2"
+      stroke="currentColor"
+      strokeWidth="1.5"
+    />
+    <path
+      d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
+const CalculatorButton = () => (
+  <Button
+    color="ghost"
+    iconLeft={<CalculatorIcon />}
+    aria-label="ماشین حساب"
+    onPress={() => {}}
+  />
+);
 
 /** EditableTable reads rows from ListContainer; feed it the local form rows. */
 const LocalList = ({
@@ -118,7 +148,7 @@ const columns: ShellColumn<AccountingInvoiceItem>[] = [
   { id: "taxExempt", title: "معاف از مالیات", width: 110 },
   { id: "beforeDiscount", title: "مبلغ قبل از تخفیف", width: 120 },
   { id: "finalUnitPrice", title: "قیمت نهایی هر واحد (ریال)", minWidth: 140 },
-  { id: "actions", title: "عملیات", width: 72 },
+  { id: "actions", title: "عملیات", width: 112 },
 ].map((col) => ({
   ...col,
   hasFullSize: true,
@@ -137,6 +167,7 @@ const useRowFields = (index: number) => {
   const row = useWatch({ control, name: `items.${index}` });
   const remove = useContext(RemoveContext);
   const limitStock = useContext(LimitStockContext);
+  const showCalculator = useContext(CalculatorContext);
   const quantity = row?.quantity ?? 0;
   const unitPrice = row?.unitPrice ?? 0;
   const beforeDiscount = lineBeforeDiscount({ quantity, unitPrice });
@@ -243,12 +274,15 @@ const useRowFields = (index: number) => {
         );
       case "actions":
         return (
-          <Button
-            color="error"
-            iconLeft={<IconTrashBin />}
-            onPress={() => remove(index)}
-            aria-label="حذف ردیف"
-          />
+          <div className="gap-4x flex items-center">
+            {showCalculator ? <CalculatorButton /> : null}
+            <Button
+              color="error"
+              iconLeft={<IconTrashBin />}
+              onPress={() => remove(index)}
+              aria-label="حذف ردیف"
+            />
+          </div>
         );
       default:
         return null;
@@ -296,6 +330,7 @@ const ItemCard = ({
   const { field, beforeDiscount, finalUnitPrice, row, control } =
     useRowFields(index);
   const remove = useContext(RemoveContext);
+  const showCalculator = useContext(CalculatorContext);
 
   return (
     <div className="border-border-subtle bg-surface-defaultWhite rounded-12r divide-border-subtle flex flex-col divide-y overflow-hidden border">
@@ -340,7 +375,18 @@ const ItemCard = ({
           )}
         />
       </div>
-      <div className="p-12x">
+      <div className="p-12x gap-8x flex">
+        {showCalculator ? (
+          <Button
+            color="ghost"
+            variant="outlined"
+            className="w-full"
+            iconLeft={<CalculatorIcon />}
+            onPress={() => {}}
+          >
+            ماشین حساب
+          </Button>
+        ) : null}
         <Button
           color="error"
           variant="outlined"
@@ -385,18 +431,21 @@ type Props = {
   fields: AccountingInvoiceItem[];
   remove: (index: number) => void;
   limitStock?: boolean;
+  showCalculator?: boolean;
 };
 
 const AccountingInvoiceItemsTable = ({
   fields,
   remove,
   limitStock = false,
+  showCalculator = false,
 }: Props) => {
   const { ref, isNarrow } = useIsNarrow();
 
   return (
     <RemoveContext.Provider value={remove}>
     <LimitStockContext.Provider value={limitStock}>
+    <CalculatorContext.Provider value={showCalculator}>
       <div ref={ref} className="min-w-0">
         <LocalList items={fields}>
           <EditableTableResponsive<AccountingInvoiceItem>
@@ -417,6 +466,7 @@ const AccountingInvoiceItemsTable = ({
           />
         </LocalList>
       </div>
+    </CalculatorContext.Provider>
     </LimitStockContext.Provider>
     </RemoveContext.Provider>
   );
