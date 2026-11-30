@@ -1,5 +1,4 @@
 "use client";
-import { DESIGN_STUDIO_DESKTOP_MEDIA } from "@/modules/dashboard/sketch/designStudioAccess";
 import { usePathname } from "next/navigation";
 import { Sidebar, SidebarNavItem } from "st/components/Navigation";
 import {
@@ -8,13 +7,9 @@ import {
   UserSupportNavConfig,
 } from "st/constants/Sidebar";
 import { TabKey } from "st/constants/tabular";
-import { useMediaQuery } from "st/hooks/useMediaQuery";
 import { getSelectedNavKey } from "st/utils/navigation";
 import DashboardSwitchNavItem from "./DashboardSwitchNavItem";
 import LogoutNavButton from "./LogoutNavButton";
-
-const withoutDesignStudio = (items: NavItemConfig[]) =>
-  items.filter((item) => item.key !== "design");
 
 const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
   return (
@@ -41,11 +36,9 @@ const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
 
 const DashboardSidebar = ({ items }: { items?: NavItemConfig[] }) => {
   const pathname = usePathname();
-  const isDesktop = useMediaQuery(DESIGN_STUDIO_DESKTOP_MEDIA);
   const returnItem = items?.find(({ key }) => key === "switchToUser");
-  const baseNavItems =
+  const navItems =
     items?.filter((item) => item !== returnItem) ?? UserNavConfig;
-  const navItems = isDesktop ? baseNavItems : withoutDesignStudio(baseNavItems);
   const selectedKey = getSelectedNavKey(
     pathname,
     items ?? [...navItems, ...UserSupportNavConfig],

@@ -1,3 +1,4 @@
+import { measureTextLocalBounds, getTextMetricsVersion, subscribeTextMetrics } from "../domain/text/textMetrics";
 import type { SketchSession } from "../application/editor/SketchSession";
 import { fromDocumentUnit } from "../domain/documents";
 import { getShapeProperties } from "../operations/set-shape-property/definition";
@@ -15,6 +16,7 @@ export type SelectionPropertyValues = {
   readonly width?: number;
   readonly height?: number;
   readonly rotation?: number;
+  readonly dimensionsReadOnly?: boolean;
 };
 
 type PreviewStore = ReturnType<typeof createTransformPreviewStore>;
@@ -39,7 +41,22 @@ export function createSelectionPropertiesReader(
     const document = session.documentStore.getState().getDocument();
     const selectedIds = session.editorStore.getState().selectedIds;
     const propertyDocument = preview?.document ?? document;
-    const editingText = session.textEdit.isEditing();
+    const edit = session.textEdit.getSnapshot();
+    const editingText = edit !== null;
+    const textItem = edit?.draft ?? (selectedIds.length === 1
+      ? propertyDocument.items.find((item) => item.id === selectedIds[0] && item.visible && item.type === "text")
+      : undefined);
+    if (textItem?.type === "text") {
+      const bounds = measureTextLocalBounds(textItem);
+      const { a, b, c, d } = textItem.transform;
+      return {
+        id: textItem.id,
+        width: bounds ? fromDocumentUnit(bounds.width * Math.hypot(a, b), document.displayUnit) : undefined,
+        height: bounds ? fromDocumentUnit(bounds.height * Math.hypot(c, d), document.displayUnit) : undefined,
+        rotation: editingText ? undefined : getItemEditorRotation(textItem),
+        dimensionsReadOnly: true,
+      };
+    }
 
     let dimensions: { width: number; height: number } | null = null;
     let rotation: number | undefined;
@@ -104,7 +121,8 @@ export function createSelectionPropertiesReader(
       previewStore?.getSnapshot() ?? null,
       session.documentStore.getState().getDocument(),
       session.editorStore.getState().selectedIds,
-      session.textEdit.isEditing(),
+      session.textEdit.getSnapshot(),
+      getTextMetricsVersion(),
     ];
     if (inputs && next.every((input, index) => input === inputs![index])) {
       return value;
@@ -116,6 +134,7 @@ export function createSelectionPropertiesReader(
       (computed &&
         value &&
         computed.id === value.id &&
+        computed.dimensionsReadOnly === value.dimensionsReadOnly &&
         Object.is(computed.width, value.width) &&
         Object.is(computed.height, value.height) &&
         Object.is(computed.rotation, value.rotation))
@@ -132,6 +151,7 @@ export function createSelectionPropertiesReader(
       session.documentStore.subscribe(listener),
       session.editorStore.subscribe(listener),
       session.textEdit.subscribe(listener),
+      subscribeTextMetrics(listener),
       // The document publishes first; the final group angle is recorded
       // afterward by both numeric rotation and the canvas gesture.
       session.rotationState.subscribe(() => {

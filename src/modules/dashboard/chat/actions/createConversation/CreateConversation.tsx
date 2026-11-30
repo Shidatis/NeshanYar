@@ -10,15 +10,16 @@ import ComboboxData from "st/components/Form/ComboboxData";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextInput from "st/components/Form/TextInput";
-import { GetApi, SendApi } from "st/constants/api";
+import { GetApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { toSalesOpOptions } from "@/modules/dashboard/performaInvoices/form/PerformaInvoiceForm";
 import { multiplyValidator } from "st/utils/utils";
 import { useState, useEffect } from "react";
 import { CopyInviteLink } from "../copyInviteLink/CopyInviteLink";
+import { useApiMutation } from "st/hooks/useApi";
 
 type CreateConversationForm = {
-  conversationTitle: string;
+  subject: string;
   customerName: string;
   customerPhone: string;
   saleOp: ComboOption | null;
@@ -28,17 +29,11 @@ type CreateConversationForm = {
 
 type Props = {
   onCancel: () => void;
-  //   //   onSuccess?: () => void;
-  //   //   onCreated?: (opportunity: ComboOption) => void;
-  //   //   customerId?: string;
-  //   //   customerName?: string;
 };
 
 export function CreateConversationFormContent({ onCancel }: Props) {
   const [chatCreated, setChatCreated] = useState<boolean>(false);
-  //   const router = useRouter();
-  //   const pathname = usePathname();
-
+  const [chatLink, setChatLink] = useState<string>("");
   const methods = useForm<CreateConversationForm>({});
   const saleOp = useWatch({
     control: methods.control,
@@ -77,38 +72,26 @@ export function CreateConversationFormContent({ onCancel }: Props) {
       shouldValidate: true,
     });
   };
-  //   const { mutate, isPending } = useApiMutation<
-  //     CreateSalesOpResponse,
-  //     CreateSalesOpBody
-  //   >({
-  //     url: SendApi.salesOp,
-  //     invalidateQueries: [
-  //       GetApi.salesOp.key,
-  //       GetApi.salesOpSummary.key,
-  //       SALES_OP_CHECKLIST_KEY,
-  //       GetApi.customers.key,
-  //       GetApi.customersSummary.key,
-  //       ...(customerId ? [GetApi.customer.key(customerId)] : []),
-  //     ],
-  //     successMessage: "فرصت فروش با موفقیت ثبت شد",
-  //     onSuccess: (response, body) => {
-  //       useUserStore.getState().markProgress("hasSalesOpportunity");
-  //       const id = response?.data?.id ?? response?.id;
-  //       if (id != null) {
-  //         onCreated?.({ id, label: body.title });
-  //       }
-  //       methods.reset(getDefaultValues());
-  //       onSuccess?.();
-  //       onCancel();
-  //       if (!onCreated && !onSuccess && pathname !== AllTab.Opportunity.link) {
-  //         router.push(AllTab.Opportunity.link);
-  //       }
-  //     },
-  //   });
+  const { mutate, isPending } = useApiMutation<any>({
+    url: GetApi.conversations.url,
+    invalidateQueries: [GetApi.conversations.key],
+    successMessage: "گفتگو با موفقیت ایجاد شد",
+    onSuccess: (response) => {
+      setChatLink(response.data.inviteLink);
+      setChatCreated(true);
+    },
+  });
 
   const handleSubmit = (values: CreateConversationForm) => {
-    console.log(values);
-    setChatCreated(true);
+    const payload = {
+      subject: values.subject,
+      customerName: values.customerName,
+      customerPhone: values.customerPhone,
+      ...(values.saleOp?.id
+        ? { relatedId: values.saleOp?.id, relatedType: "sales_opportunity" }
+        : {}),
+    };
+    mutate(payload);
   };
 
   const form = (
@@ -136,7 +119,7 @@ export function CreateConversationFormContent({ onCancel }: Props) {
       </div>
       <div className="gap-16x grid w-full grid-cols-2">
         <RField
-          name="conversationTitle"
+          name="subject"
           label="موضوع گفتگو"
           Component={TextInput}
           placeholder="مثال: پیش‌فاکتور 13"
@@ -187,6 +170,7 @@ export function CreateConversationFormContent({ onCancel }: Props) {
           color="ghost"
           className="col-span-2"
           onPress={handlePlacement}
+          isDisabled={!saleOp}
         >
           جایگذاری نام و شماره تماس از فرصت فروش
         </Button>
@@ -198,7 +182,7 @@ export function CreateConversationFormContent({ onCancel }: Props) {
           color="primary"
           type="submit"
           className="md:order-2"
-          //   isPending={isPending}
+          isPending={isPending}
         >
           ارسال لینک دعوت
         </Button>
@@ -219,7 +203,7 @@ export function CreateConversationFormContent({ onCancel }: Props) {
   return (
     <>
       {chatCreated ? (
-        <CopyInviteLink link="Tabloyar.com/chat/123" onClose={onCancel} />
+        <CopyInviteLink link={chatLink} onClose={onCancel} />
       ) : (
         form
       )}

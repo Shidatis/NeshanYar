@@ -117,11 +117,6 @@ export const JODIT_FA_I18N: Record<string, string> = Object.freeze({
 export const TOOLBAR_BUTTONS =
   "bold,italic,underline,strikethrough,|,font,fontsize,brush,paragraph,|,align,|,ul,ol,outdent,indent,|,link,image,video,table,|,undo,redo,|,cut,copy,paste,find,selectall,|,source,print,fullsize,preview";
 
-export const PREVIEW_FONT_FAMILY =
-  "var(--fontfamily-iransans, iransans), sans-serif";
-export const PREVIEW_FONT_ASSETS_MARKER_ID = "rte-preview-font-assets";
-export const PREVIEW_FONT_STYLE_ID = "rte-preview-font-style";
-
 export const DEFAULT_RTE_CONFIG = {
   readonly: false,
   direction: "rtl",

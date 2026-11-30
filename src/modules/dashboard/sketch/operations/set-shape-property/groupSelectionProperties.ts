@@ -29,6 +29,7 @@ export type GroupProperty = "width" | "height" | "rotation";
 export interface GroupPropertyPayload {
   property: GroupProperty;
   value: number;
+  lockAspectRatio?: boolean;
 }
 
 const resizeOperation = createResizeSelectionOperation(
@@ -169,12 +170,13 @@ export function buildGroupShapePropertyChange(
     return null;
   }
 
-  // Only the requested dimension changes.
+  const ratio = payload.value / properties[payload.property];
+  // A locked resize scales both dimensions around the same center.
   const targetWidth =
-    payload.property === "width" ? payload.value : properties.width;
+    payload.lockAspectRatio ? properties.width * ratio : payload.property === "width" ? payload.value : properties.width;
 
   const targetHeight =
-    payload.property === "height" ? payload.value : properties.height;
+    payload.lockAspectRatio ? properties.height * ratio : payload.property === "height" ? payload.value : properties.height;
 
   // Reuse the same operation used for Canvas Resize.
   return resizeOperation.buildChange(context, {

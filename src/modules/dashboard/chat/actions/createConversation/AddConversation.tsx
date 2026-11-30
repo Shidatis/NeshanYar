@@ -16,7 +16,7 @@ const AddConversation = () => {
         size="lg"
         onPress={handleOpen}
         iconLeft={<IconAdd />}
-        className="w-full sm:w-fit"
+        className="w-full"
       >
         گفتگو جدید
       </Button>

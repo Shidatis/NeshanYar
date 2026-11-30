@@ -15,6 +15,7 @@ interface ITextAreaInputProps extends DefaultFieldProps {
   hasStar?: boolean;
   starColor?: "primary" | "accent" | "error" | "warning" | "info" | "success";
   maxHeight?: number;
+  onKeyPress?: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
 }
 
 const MAX_HEIGHT = 240;
@@ -27,6 +28,7 @@ const TextAreaInput: React.FC<ITextAreaInputProps> = ({
   isDisabled,
   label,
   Right,
+  Left,
   state = isDisabled ? "disabled" : "default",
   description,
   errorMessage,
@@ -38,6 +40,7 @@ const TextAreaInput: React.FC<ITextAreaInputProps> = ({
   starColor,
   maxHeight = MAX_HEIGHT,
   ref: externalRef,
+  onKeyPress,
   ...rest
 }) => {
   const textAreaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -129,15 +132,19 @@ const TextAreaInput: React.FC<ITextAreaInputProps> = ({
         errorMessage={errorMessage}
         hasSub={hasSub}
         Right={Right}
+        Left={Left}
         groupOnMouseDownCapture={(e: any) => {
           if (
-            e.target.tagName !== "TEXTAREA" &&
-            !e.target.closest("[data-textarea-resize]")
+            e.target.tagName === "TEXTAREA" ||
+            e.target.closest(
+              "button, [role='button'], [data-textarea-resize], [aria-roledescription='upload']",
+            )
           ) {
-            e.preventDefault();
-            const textArea = e.currentTarget.querySelector("TEXTAREA");
-            textArea?.focus();
+            return;
           }
+          e.preventDefault();
+          const textArea = e.currentTarget.querySelector("TEXTAREA");
+          textArea?.focus();
         }}
         hasStar={hasStar}
         starColor={starColor}
@@ -151,6 +158,7 @@ const TextAreaInput: React.FC<ITextAreaInputProps> = ({
             {...rest}
             ref={setTextAreaRef}
             style={height != null ? { height } : undefined}
+            onKeyPress={onKeyPress}
           />
           <button
             type="button"

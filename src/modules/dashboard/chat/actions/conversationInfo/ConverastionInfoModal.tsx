@@ -6,16 +6,40 @@ import ConversationInfoContent from "./ConversationInfoContent";
 import EndConversation from "../endConversation/EndConversation";
 import DisableLink from "../disableLink/DisableLink";
 import Button from "st/components/Button";
-import type { ConversationInfoData } from "@/modules/dashboard/chat/types/chat";
-
+import { useActiveConversation } from "../../hooks/useActiveConversation";
+import { GetApi } from "st/constants/api";
+import { useApiQuery } from "st/hooks/useApi";
+export type Related = {
+  typeLabel: string;
+  title: string;
+  stageLabel: string;
+};
 type Props = {
   ref: ModalRefType;
-  data: ConversationInfoData;
 };
 
-const ConverastionInfoModal = ({ ref, data }: Props) => {
+const ConverastionInfoModal = ({ ref }: Props) => {
   const { isOpen, setIsOpen } = useModalController({ ref });
-
+  const chatId = useActiveConversation().activeId;
+  const { data } = useApiQuery<{
+    data: {
+      related: { typeLabel: string; stageLabel: string };
+      status: string;
+      customerPhone: string;
+      displayName: string;
+      subject: string;
+    };
+  }>({
+    url: GetApi.conversationDetail.url(chatId),
+    queryKey: GetApi.conversationDetail.key(chatId),
+  });
+  const conversationInfoData = data?.data as {
+    related: { typeLabel: string; stageLabel: string };
+    status: string;
+    customerPhone: string;
+    displayName: string;
+    subject: string;
+  };
   return (
     <ResponsiveModal
       isOpen={isOpen}
@@ -24,7 +48,17 @@ const ConverastionInfoModal = ({ ref, data }: Props) => {
       desktopModalClassName="w-[550px]"
       sheetBreakpoints={["xs", "sm", "md"]}
     >
-      <ConversationInfoContent data={data} />
+      <ConversationInfoContent
+        data={{
+          related: {
+            title: conversationInfoData?.related?.typeLabel ?? "---",
+            stage: conversationInfoData?.related?.stageLabel ?? "---",
+          },
+          customerPhone: conversationInfoData?.customerPhone,
+          subject: conversationInfoData?.subject,
+          chatId: chatId,
+        }}
+      />
       <div className="gap-16x pt-12x border-border-subtle grid w-full grid-cols-2 border-t border-dashed md:grid-cols-3">
         <EndConversation className="md:order-2" />
         <DisableLink className="md:order-3" />

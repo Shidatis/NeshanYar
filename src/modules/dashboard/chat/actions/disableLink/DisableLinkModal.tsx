@@ -4,6 +4,9 @@ import { ResponsiveModal } from "st/components/Modal";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import Button from "st/components/Button";
 import { IconClose } from "icons";
+import { useActiveConversation } from "../../hooks/useActiveConversation";
+import { useApiMutation } from "st/hooks/useApi";
+import { GetApi, SendApi } from "st/constants/api";
 
 type Props = {
   ref: ModalRefType;
@@ -11,6 +14,18 @@ type Props = {
 
 const DisableLinkModal = ({ ref }: Props) => {
   const { isOpen, setIsOpen } = useModalController({ ref });
+  const activeId = useActiveConversation().activeId;
+  const { mutate: disableLink, isPending } = useApiMutation({
+    url: SendApi.conversationAction(activeId, "revoke-link"),
+    invalidateQueries: [
+      GetApi.conversationDetail.key(activeId),
+      GetApi.conversations.key,
+    ],
+    method: "POST",
+    onSuccess: () => {
+      setIsOpen(false);
+    },
+  });
 
   return (
     <ResponsiveModal
@@ -46,7 +61,8 @@ const DisableLinkModal = ({ ref }: Props) => {
             size="lg"
             color="error"
             className="sm:order-2"
-            //   isPending={isPending}
+            onPress={() => disableLink(activeId)}
+            isPending={isPending}
           >
             تایید لغو
           </Button>

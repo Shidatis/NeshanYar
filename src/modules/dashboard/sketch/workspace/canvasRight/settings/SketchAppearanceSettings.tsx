@@ -21,7 +21,7 @@ import {
 import { applyAppearance } from "@/modules/dashboard/sketch/workspace/canvasRight/appearanceModel";
 import type { Stroke } from "@/modules/dashboard/sketch/domain/documents/appearance";
 import FormAccordion from "st/components/Accordion/FormAccordion";
-import StrokeWidthCombobox from "st/components/Form/Combobox/StrokeWidthCombobox";
+import StrokeWidthInput from "./StrokeWidthInput";
 import SketchWeldButton from "./SketchWeldButton";
 import SketchBreakApartButton from "./SketchBreakApartButton";
 import SketchConvertOutlineButton from "./SketchConvertOutlineButton";
@@ -105,7 +105,6 @@ const SketchAppearanceSettings = ({
   session,
   item,
   items,
-  displayUnit,
 }: Props) => {
   const targets = items ?? (item ? [item] : []);
 
@@ -134,29 +133,17 @@ const SketchAppearanceSettings = ({
       <div className="gap-16x p-16x flex flex-col ">
         <div className="gap-16x grid grid-cols-2">
           {/* عرض حاشیه (document px, see STROKE_WIDTH_UNIT_LABEL) */}
-          <StrokeWidthCombobox
+          <StrokeWidthInput
             value={
               !mixedStrokeWidth && typeof strokeWidth === "number"
                 ? strokeWidth
                 : null
             }
-            mode={
-              !mixedStrokeWidth && strokeMode === "hairline"
-                ? "hairline"
-                : "normal"
-            }
-            displayUnit={displayUnit}
             isDisabled={!editable || !hasStroke}
             onChange={(widthPx) => {
               applyAppearance(session, ids, {
                 target: "stroke-width",
                 value: widthPx,
-              });
-            }}
-            onHairlineChange={() => {
-              applyAppearance(session, ids, {
-                target: "stroke-mode",
-                value: "hairline",
               });
             }}
           />

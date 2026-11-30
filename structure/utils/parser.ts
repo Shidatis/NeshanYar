@@ -220,6 +220,12 @@ function extractHeadings(htmlWithIds: string): Heading[] {
 
   return headings;
 }
+function formatFileSize(bytes: number) {
+  const kb = bytes / 1024;
+  const text =
+    kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.round(kb)} KB`;
+  return text.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+}
 
 export {
   formatNumber,
@@ -241,4 +247,5 @@ export {
   cleanTextForId,
   addIdsToHeadings,
   extractHeadings,
+  formatFileSize,
 };

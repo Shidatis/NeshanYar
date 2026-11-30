@@ -4,19 +4,27 @@ import { ResponsiveModal } from "st/components/Modal";
 import { useModalController, useModalRef } from "st/hooks/ModalRef";
 import { CopyInviteLink } from "./CopyInviteLink";
 import Button from "st/components/Button";
+import { cn } from "st/utils/utils";
 
 type Props = {
   inviteLink: string;
+  className?: string;
 };
 
-const CopyInviteLinkModal = ({ inviteLink }: Props) => {
+const CopyInviteLinkModal = ({ inviteLink, className }: Props) => {
   const ref = useModalRef();
   const { isOpen, setIsOpen } = useModalController({ ref });
 
   const handleOpen = () => ref.current.open();
   return (
     <>
-      <Button size="lg" onPress={handleOpen} color="ghost" className="w-full">
+      <Button
+        size="lg"
+        onPress={handleOpen}
+        color="ghost"
+        variant="outlined"
+        className={cn("w-full", className)}
+      >
         لینک گفتگو
       </Button>
       <ResponsiveModal

@@ -1,0 +1,143 @@
+"use client";
+
+import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { GetApi } from "st/constants/api";
+import { useChatSocket } from "../ChatSocketProvider";
+import type {
+  ChatEvent,
+  Conversation,
+  CustomerConversation,
+  Message,
+} from "../types/chat";
+
+const invalidate = (
+  queryClient: ReturnType<typeof useQueryClient>,
+  queryKey: readonly unknown[],
+) => {
+  void queryClient.invalidateQueries({
+    queryKey,
+    exact: false,
+    refetchType: "active",
+  });
+};
+
+const appendMessage = <T extends { messages: Message[] }>(
+  current: T,
+  message: Message,
+): T => {
+  if (current.messages.some((item) => item.id === message.id)) return current;
+  return {
+    ...current,
+    messages: [...current.messages, message],
+  };
+};
+
+const patchStaffConversation = (
+  queryClient: ReturnType<typeof useQueryClient>,
+  message: Message,
+) => {
+  queryClient.setQueriesData<{ data: Conversation }>(
+    { queryKey: GetApi.conversationDetail.key(message.conversationId), exact: false },
+    (old) => {
+      if (!old?.data) return old;
+      const data = appendMessage(old.data, message);
+      return {
+        ...old,
+        data: {
+          ...data,
+          lastMessageAt: message.createdAt,
+          lastMessagePreview: message.body || data.lastMessagePreview,
+          isUnread: message.authorSide !== "staff" ? true : data.isUnread,
+        },
+      };
+    },
+  );
+};
+
+const patchCustomerConversation = (
+  queryClient: ReturnType<typeof useQueryClient>,
+  token: string,
+  message: Message,
+) => {
+  queryClient.setQueriesData<{ data: CustomerConversation }>(
+    { queryKey: GetApi.publicConversations.key(token), exact: false },
+    (old) => {
+      if (!old?.data) return old;
+      return {
+        ...old,
+        data: appendMessage(old.data, message),
+      };
+    },
+  );
+};
+
+const invalidateConversation = (
+  queryClient: ReturnType<typeof useQueryClient>,
+  conversationId?: string,
+) => {
+  invalidate(queryClient, GetApi.conversations.key);
+  if (conversationId) {
+    invalidate(queryClient, GetApi.conversationDetail.key(conversationId));
+    invalidate(queryClient, GetApi.conversationFiles.key(conversationId));
+    return;
+  }
+  void queryClient.invalidateQueries({
+    predicate: (query) =>
+      query.queryKey.some(
+        (part) =>
+          typeof part === "string" &&
+          part.startsWith("/conversations/") &&
+          part !== "/conversations",
+      ),
+    refetchType: "active",
+  });
+};
+
+/** Staff: refresh open conversation + conversation list on live events. */
+export function useStaffChatRealtime() {
+  const { subscribe } = useChatSocket();
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    return subscribe((event: ChatEvent) => {
+      if (event.type === "message.created") {
+        patchStaffConversation(queryClient, event.message);
+        invalidateConversation(queryClient, event.message.conversationId);
+        return;
+      }
+
+      if (event.type === "message.read") {
+        invalidateConversation(queryClient, event.conversationId);
+        return;
+      }
+
+      if (event.type === "conversation.updated") {
+        invalidateConversation(queryClient, event.conversationId);
+      }
+    });
+  }, [subscribe, queryClient]);
+}
+
+/** Customer invite link: refresh public conversation on live events. */
+export function useCustomerChatRealtime(token: string) {
+  const { subscribe } = useChatSocket();
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    return subscribe((event: ChatEvent) => {
+      if (event.type === "message.created") {
+        patchCustomerConversation(queryClient, token, event.message);
+        invalidate(queryClient, GetApi.publicConversations.key(token));
+        return;
+      }
+
+      if (
+        event.type === "message.read" ||
+        event.type === "conversation.updated"
+      ) {
+        invalidate(queryClient, GetApi.publicConversations.key(token));
+      }
+    });
+  }, [subscribe, queryClient, token]);
+}

@@ -23,19 +23,14 @@ type MobileNavDrawerProps = {
 
 const userMobileNavItems = [...UserNavConfig, ...UserSupportNavConfig];
 
-/** Design Studio is desktop-only; keep it out of the phone drawer. */
-const withoutDesignStudio = (items: NavItemConfig[]) =>
-  items.filter((item) => item.key !== "design");
-
 const MobileNavDrawer = ({
   isOpen,
   onOpenChange,
   items = userMobileNavItems,
 }: MobileNavDrawerProps) => {
   const pathname = usePathname();
-  const mobileItems = withoutDesignStudio(items);
-  const selectedKey = getSelectedNavKey(pathname, mobileItems);
-  const returnItem = mobileItems.find(({ key }) => key === "switchToUser");
+  const selectedKey = getSelectedNavKey(pathname, items);
+  const returnItem = items.find(({ key }) => key === "switchToUser");
 
   return (
     <LeftSheet
@@ -64,7 +59,7 @@ const MobileNavDrawer = ({
           className="min-h-0 flex-1 overflow-y-auto"
         >
           <ul className="gap-12x flex flex-col">
-            {mobileItems.filter((item) => item !== returnItem).map((item) => (
+            {items.filter((item) => item !== returnItem).map((item) => (
               <li key={item.key}>
                 {item.children?.length ? (
                   <SidebarNavGroup

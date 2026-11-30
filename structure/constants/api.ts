@@ -115,7 +115,14 @@ export const SendApi = {
   calculatePrice: "/price-quote/calculate",
   updateProformasPriceCalculation: (id: string, itemId: string) =>
     `/proformas/${id}/items/${itemId}`,
-
+  //conversation
+  pinUnpinConversation: (id: string, isPin: boolean) =>
+    `/conversations/${id}/${isPin ? "unpin" : "pin"}`,
+  //end conversation
+  conversationAction: (id: string, type: "end" | "revoke-link") =>
+    `/conversations/${id}/${type}`,
+  sendMessage: (id: string) => `/conversations/${id}/messages`,
+  /**************admin********************/
   // adminTicket
   adminTicketEdit: (id: string) => `/admin/tickets/${id}`,
   adminTicketMessage: (id: string) => `/admin/tickets/${id}/messages`,
@@ -130,6 +137,9 @@ export const SendApi = {
   // adminFaq
   createAdminFaq: "/admin/faqs",
   editOrDeleteFaq: (id: string) => `/admin/faqs/${id}`,
+  /*********** public api ************/
+  customerSendMessage: (token: string) =>
+    `/public/conversations/${token}/messages`,
 } as const;
 
 type GetApiItem<TKey extends string = string> = {
@@ -403,6 +413,23 @@ export const GetApi = {
     url: (id: string) => `/tickets/${id}`,
     key: (id: string) => ["/tickets", id] as const,
   },
+  //conversation
+  conversations: {
+    url: "/conversations",
+    key: ["/conversations"],
+  },
+  //conversation detail
+  conversationDetail: {
+    url: (id: string) => `/conversations/${id}`,
+    key: (id: string) => [`/conversations/${id}`],
+  },
+  //conversation files
+  conversationFiles: {
+    url: (id: string) => `/conversations/${id}/files`,
+    key: (id: string) => [`/conversations/${id}/files`],
+  },
+
+  /********************admin********************/
 
   adminTicket: {
     url: "/admin/tickets",
@@ -440,6 +467,7 @@ export const GetApi = {
     url: (id: string) => `/admin/faqs/${id}`,
     key: (id: string) => [`/admin/faqs/${id}`],
   },
+  /*********public apis **********/
   publicBlog: {
     url: "/blog/articles",
     key: ["/blog/articles"],
@@ -459,5 +487,9 @@ export const GetApi = {
   publicFaq: {
     url: "/faqs",
     key: ["/faqs"],
+  },
+  publicConversations: {
+    url: (token: string) => `/public/conversations/${token}`,
+    key: (token: string) => [`/public/conversations/${token}`],
   },
 } as const satisfies Record<string, GetApiItem>;

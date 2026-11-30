@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useCallback } from "react";
+import SketchPageSetup from "./components/SketchPageSetup";
 import SketchHeader from "./SketchHeader";
 import SketchToolbar from "@/modules/dashboard/sketch/SketchToolbar";
 import SketchWorkspace, {
@@ -61,9 +62,10 @@ const SketchContextLoader = ({
   const [boot, setBoot] = useState<SketchBoot | null>(null);
   useEffect(() => {
     let active = true;
-    const next = loadSketchBoot(opportunityId);
     queueMicrotask(() => {
-      if (active) setBoot(next);
+      // StrictMode cleanup must cancel loading before it writes a new design.
+      if (!active) return;
+      setBoot(loadSketchBoot(opportunityId));
     });
     return () => {
       active = false;
@@ -153,6 +155,7 @@ const SketchEditor = ({
     };
   }, []);
   const [clearOpen, setClearOpen] = useState(false);
+  const [measurementCount, setMeasurementCount] = useState(0);
   const canClearPage = useSyncExternalStore(
     session.documentStore.subscribe,
     () => session.documentStore.getState().getDocument().items.length > 0,
@@ -258,7 +261,7 @@ const SketchEditor = ({
       >
         <div className="shrink-0 overflow-x-auto">
           <SketchHeader
-            canClearPage={canClearPage}
+            canClearPage={canClearPage || measurementCount > 0}
             onClearPage={openClearDialog}
             onExport={handleExport}
             documentName={documentName}
@@ -283,9 +286,13 @@ const SketchEditor = ({
         </div>
         {/* محیط اصلی طراحی */}
         <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-          <SketchWorkspace ref={workspaceRef} session={session} />
+          <SketchWorkspace ref={workspaceRef} session={session} onMeasurementCountChange={setMeasurementCount} />
         </div>
       </div>
+      <SketchPageSetup
+        session={session}
+        initiallyOpen={boot.needsPageSetup}
+      />
       <Modal
         isOpen={clearOpen}
         onOpenChange={setClearOpen}

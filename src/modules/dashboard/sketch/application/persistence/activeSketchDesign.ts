@@ -19,7 +19,7 @@ const createDefaultDocument = (): SketchDocument => ({
     width: toDocumentUnit(210, "mm"),
     height: toDocumentUnit(297, "mm"),
   },
-  displayUnit: "mm",
+  displayUnit: "cm",
   items: [],
   customFonts: [],
 });
@@ -31,6 +31,8 @@ export interface SketchBoot {
   storage: SketchDocumentStorage;
   baseline: { savedAt: number; writerId: string; revision: number } | null;
   initiallySaved: boolean;
+  /** True when entry replaced the previous design (new/default doc) — ask for page size once. */
+  needsPageSetup: boolean;
   writerId: string;
   notice: string | null;
 }
@@ -57,6 +59,7 @@ export function loadSketchBoot(
       storage,
       baseline: { savedAt, writerId: storedWriter, revision },
       initiallySaved: true,
+      needsPageSetup: false,
       writerId,
       notice: null,
     };
@@ -88,6 +91,7 @@ export function loadSketchBoot(
     storage,
     baseline: saved ? { savedAt, revision, writerId } : baseline,
     initiallySaved: saved,
+    needsPageSetup: true,
     writerId,
     notice:
       notice ??

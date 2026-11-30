@@ -26,6 +26,7 @@ type EditableShape = Extract<
 type Payload = {
   property: ShapeProperty;
   value: number;
+  lockAspectRatio?: boolean;
 };
 
 function isEditableShape(item: SketchItem): item is EditableShape {
@@ -61,6 +62,7 @@ function parsePayload(value: unknown): Payload | null {
   return {
     property: data.property,
     value: data.value,
+    lockAspectRatio: data.lockAspectRatio === true,
   };
 }
 
@@ -169,10 +171,11 @@ export const setShapePropertyOperation: OperationDefinition = {
 
       const next = { ...transform };
 
-      if (data.property === "width") {
+      if (data.property === "width" || data.lockAspectRatio) {
         next.a *= ratio;
         next.b *= ratio;
-      } else {
+      }
+      if (data.property === "height" || data.lockAspectRatio) {
         next.c *= ratio;
         next.d *= ratio;
       }
@@ -233,10 +236,10 @@ export const setShapePropertyOperation: OperationDefinition = {
         ? Math.hypot(transform.a, transform.b)
         : Math.hypot(transform.c, transform.d);
 
-    const nextSize = {
-      ...item.size,
-      [data.property]: data.value / axisScale,
-    };
+    const ratio = data.value / current;
+    const nextSize = data.lockAspectRatio
+      ? { width: item.size.width * ratio, height: item.size.height * ratio }
+      : { ...item.size, [data.property]: data.value / axisScale };
 
     const nextTransform = {
       ...transform,

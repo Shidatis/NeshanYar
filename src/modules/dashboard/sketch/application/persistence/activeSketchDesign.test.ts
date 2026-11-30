@@ -42,6 +42,7 @@ describe("active design lifecycle", () => {
     autosave.dispose();
     const next = loadSketchBoot(after, storage);
     expect(next.document.name).toBe(reset ? "سند جدید" : "edited");
+    expect(next.needsPageSetup).toBe(reset);
     expect(next.opportunityId).toBe(after);
     expect(kv.data.size).toBe(1);
     const fresh = createSketchSession(next.document);

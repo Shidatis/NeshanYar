@@ -1,0 +1,35 @@
+"use client";
+import LoadingSpinner from "st/components/LoadingSpinner";
+import { useApiQuery } from "st/hooks/useApi";
+import MessageList from "src/modules/dashboard/chat/components/message/MessageList";
+import MessageInput from "src/modules/dashboard/chat/components/message/MessageInput";
+import { GetApi } from "st/constants/api";
+import { CustomerConversation } from "@/modules/dashboard/chat/types/chat";
+import { useCustomerChatRealtime } from "@/modules/dashboard/chat/hooks/useChatRealtime";
+
+const CustomerChat = ({ token }: { token: string }) => {
+  useCustomerChatRealtime(token);
+
+  const { data, isLoading, isError } = useApiQuery<{
+    data: CustomerConversation;
+  }>({
+    url: GetApi.publicConversations.url(token),
+    queryKey: GetApi.publicConversations.key(token),
+  });
+  const conversation = data?.data;
+
+  if (isLoading) return <LoadingSpinner />;
+  if (isError || !conversation)
+    return <div>این لینک معتبر نیست یا منقضی شده است.</div>;
+
+  const isClosed = conversation.status === "ended" || !conversation.canSend;
+
+  return (
+    <main className="bg-surface-default flex h-[calc(100dvh-4.5rem)] min-h-112 min-w-0 flex-col overflow-hidden">
+      <MessageList messages={conversation.messages} />
+      <MessageInput role="customer" activeId={token} disabled={isClosed} />
+    </main>
+  );
+};
+
+export default CustomerChat;

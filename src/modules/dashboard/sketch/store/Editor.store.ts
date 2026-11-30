@@ -25,6 +25,8 @@ export interface SketchEditorState {
    * اضافه کنیم.
    */
   activeToolId: string;
+  aspectRatioLocked: boolean;
+  setAspectRatioLocked: (locked: boolean) => void;
 
   selectItems: (
     ids: SketchItemId[],
@@ -95,6 +97,8 @@ export function createSketchEditorStore() {
     selectionStyleOwnerId: null,
 
     activeToolId: "select",
+    aspectRatioLocked: false,
+    setAspectRatioLocked: (locked) => set({ aspectRatioLocked: locked }),
 
     selectItems: (ids, mode = "replace", options = {}) => {
       set((state) => {
