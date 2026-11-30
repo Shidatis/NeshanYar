@@ -20,6 +20,7 @@ import {
   PRODUCT_TYPE_META,
   getProductStatus,
   getProductType,
+  toFiniteNumber,
   type AccountingProduct,
   type ProductStatus,
   type ProductType,
@@ -31,14 +32,21 @@ const formatPrice = (value?: number | null) =>
 const renderOpeningStock = (row: AccountingProduct) => {
   const stock = row.openingStock;
   if (!stock) return "—";
-  const total = stock.quantity * stock.unitCost;
+  const quantity = toFiniteNumber(stock.quantity);
+  const unitCost = toFiniteNumber(stock.unitCost);
+  const total =
+    toFiniteNumber(stock.value) ??
+    (quantity != null && unitCost != null ? quantity * unitCost : null);
+  if (quantity == null && total == null) return "—";
   return (
     <div className="gap-8x flex flex-col">
       <span className="text-font-brand body-base">
-        {`${formatNumber(stock.quantity, "en")} ${row.unit || ""}`.trim()}
+        {quantity == null
+          ? "—"
+          : `${formatNumber(quantity, "en")} ${row.unit || ""}`.trim()}
       </span>
       <span className="body-base text-font-neutral">
-        {`${formatNumber(total, "en")} تومان`}
+        {total == null ? "—" : `${formatNumber(total, "en")} ریال`}
       </span>
     </div>
   );

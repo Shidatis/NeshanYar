@@ -10,12 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import {
-  Controller,
-  useFieldArray,
-  useFormContext,
-  useWatch,
-} from "react-hook-form";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 import Button from "st/components/Button";
 import Checkbox from "st/components/Form/Checkbox";
 import TextInput from "st/components/Form/TextInput";
@@ -29,7 +24,9 @@ import {
   type ShellColumn,
 } from "st/components/Table/EditableTable";
 import EmptyStateDefault from "st/components/Table/EmptyStateDefault";
-import { formatNumber } from "st/utils/parser";
+import { useToast } from "st/hooks/useToast";
+import { formatNumber, normalizeDigits } from "st/utils/parser";
+import { formatPrice } from "st/utils/utils";
 
 export type AccountingInvoiceItem = {
   key?: string;
@@ -40,6 +37,25 @@ export type AccountingInvoiceItem = {
   unitPrice: number;
   rowDiscount: number;
   taxExempt: boolean;
+  isService: boolean;
+  currentStock: number | null;
+};
+
+export const lineBeforeDiscount = (
+  item: Pick<AccountingInvoiceItem, "quantity" | "unitPrice">,
+) => Math.max(0, (item.quantity || 0) * (item.unitPrice || 0));
+
+export const appliedRowDiscount = (
+  item: Pick<AccountingInvoiceItem, "quantity" | "unitPrice" | "rowDiscount">,
+) =>
+  Math.min(Math.max(0, item.rowDiscount || 0), lineBeforeDiscount(item));
+
+export const lineFinalUnitPrice = (
+  item: Pick<AccountingInvoiceItem, "quantity" | "unitPrice" | "rowDiscount">,
+) => {
+  const quantity = item.quantity || 0;
+  if (quantity <= 0) return 0;
+  return (lineBeforeDiscount(item) - appliedRowDiscount(item)) / quantity;
 };
 
 type ItemsForm = { items: AccountingInvoiceItem[] };
@@ -50,6 +66,7 @@ const amount = (value: number) => formatNumber(value, "en");
 const noop = () => {};
 
 const RemoveContext = createContext<(index: number) => void>(() => {});
+const LimitStockContext = createContext(false);
 
 /** EditableTable reads rows from ListContainer; feed it the local form rows. */
 const LocalList = ({
@@ -111,13 +128,27 @@ const columns: ShellColumn<AccountingInvoiceItem>[] = [
   className: "bg-surface-defaultWhite align-top",
 }));
 
+const parseAmount = (value: unknown) =>
+  Number(normalizeDigits(String(value ?? ""))) || 0;
+
 const useRowFields = (index: number) => {
   const { control } = useFormContext<ItemsForm>();
+  const { showToast } = useToast();
   const row = useWatch({ control, name: `items.${index}` });
   const remove = useContext(RemoveContext);
+  const limitStock = useContext(LimitStockContext);
   const quantity = row?.quantity ?? 0;
   const unitPrice = row?.unitPrice ?? 0;
-  const beforeDiscount = quantity * unitPrice;
+  const beforeDiscount = lineBeforeDiscount({ quantity, unitPrice });
+  const finalUnitPrice = lineFinalUnitPrice({
+    quantity,
+    unitPrice,
+    rowDiscount: row?.rowDiscount ?? 0,
+  });
+  const stockCap =
+    limitStock && row?.isService === false && row.currentStock != null
+      ? row.currentStock
+      : null;
 
   const field = (id: string): ReactNode => {
     switch (id) {
@@ -131,7 +162,29 @@ const useRowFields = (index: number) => {
         );
       case "quantity":
         return (
-          <p className="body-base text-font-brand text-right">{quantity}</p>
+          <Controller
+            control={control}
+            name={`items.${index}.quantity`}
+            render={({ field: f }) => (
+              <TextInput
+                value={amount(Number(f.value) || 0)}
+                onChange={(v) => {
+                  const next = parseAmount(v);
+                  if (stockCap != null && next > stockCap) {
+                    showToast({
+                      type: "error",
+                      content: "مقدار از موجودی کالا بیشتر است.",
+                      duration: 3000,
+                    });
+                    f.onChange(stockCap);
+                    return;
+                  }
+                  f.onChange(next);
+                }}
+                size="sm"
+              />
+            )}
+          />
         );
       case "unitPrice":
         return (
@@ -142,15 +195,13 @@ const useRowFields = (index: number) => {
               render={({ field: f }) => (
                 <TextInput
                   value={amount(Number(f.value) || 0)}
-                  onChange={(v) =>
-                    f.onChange(Number(String(v ?? "").replace(/,/g, "")) || 0)
-                  }
+                  onChange={(v) => f.onChange(parseAmount(v))}
                   size="sm"
                 />
               )}
             />
             <p className="body-xs text-font-brand text-right">
-              3 میلیون و 150 هزار تومان
+              {formatPrice(unitPrice, "rial")}
             </p>
           </div>
         );
@@ -162,9 +213,7 @@ const useRowFields = (index: number) => {
             render={({ field: f }) => (
               <TextInput
                 value={amount(Number(f.value) || 0)}
-                onChange={(v) =>
-                  f.onChange(Number(String(v ?? "").replace(/,/g, "")) || 0)
-                }
+                onChange={(v) => f.onChange(parseAmount(v))}
                 size="sm"
               />
             )}
@@ -187,7 +236,11 @@ const useRowFields = (index: number) => {
           </p>
         );
       case "finalUnitPrice":
-        return <p className="body-base text-font-brand text-right">-</p>;
+        return (
+          <p className="body-base text-font-brand text-right">
+            {rial(finalUnitPrice)}
+          </p>
+        );
       case "actions":
         return (
           <Button
@@ -202,7 +255,7 @@ const useRowFields = (index: number) => {
     }
   };
 
-  return { field, beforeDiscount, row, control };
+  return { field, beforeDiscount, finalUnitPrice, row, control };
 };
 
 const ItemRow = ({
@@ -240,7 +293,8 @@ const ItemCard = ({
   item: AccountingInvoiceItem;
   index: number;
 }) => {
-  const { field, beforeDiscount, row, control } = useRowFields(index);
+  const { field, beforeDiscount, finalUnitPrice, row, control } =
+    useRowFields(index);
   const remove = useContext(RemoveContext);
 
   return (
@@ -270,7 +324,7 @@ const ItemCard = ({
         </div>
         <div className="gap-4x flex flex-col items-start">
           <MobileLabel>قیمت نهایی هر واحد</MobileLabel>
-          <p className="body-md text-font-brand">-</p>
+          <p className="body-md text-font-brand">{rial(finalUnitPrice)}</p>
         </div>
       </div>
       <div className="p-12x flex items-start">
@@ -327,17 +381,22 @@ const EmptyItems = () => (
   />
 );
 
-const AccountingInvoiceItemsTable = () => {
-  const { control } = useFormContext<ItemsForm>();
-  const { fields, remove } = useFieldArray({
-    control,
-    name: "items",
-    keyName: "key",
-  });
+type Props = {
+  fields: AccountingInvoiceItem[];
+  remove: (index: number) => void;
+  limitStock?: boolean;
+};
+
+const AccountingInvoiceItemsTable = ({
+  fields,
+  remove,
+  limitStock = false,
+}: Props) => {
   const { ref, isNarrow } = useIsNarrow();
 
   return (
     <RemoveContext.Provider value={remove}>
+    <LimitStockContext.Provider value={limitStock}>
       <div ref={ref} className="min-w-0">
         <LocalList items={fields}>
           <EditableTableResponsive<AccountingInvoiceItem>
@@ -358,6 +417,7 @@ const AccountingInvoiceItemsTable = () => {
           />
         </LocalList>
       </div>
+    </LimitStockContext.Provider>
     </RemoveContext.Provider>
   );
 };

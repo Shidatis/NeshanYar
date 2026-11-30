@@ -78,7 +78,7 @@ export default function AccountingProductDetailsModal({ ref }: Props) {
             <DetailItem label="قیمت فروش پیش‌فرض">
               {product.defaultSalePrice == null
                 ? "—"
-                : `${formatNumber(product.defaultSalePrice, "en")} تومان`}
+                : `${formatNumber(product.defaultSalePrice, "en")} ریال`}
             </DetailItem>
             <DetailItem label="تاریخ ثبت">
               {product.createdAt ? toJalali(product.createdAt) : "—"}
