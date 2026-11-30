@@ -35,7 +35,7 @@ const toolbarTabs = [
   },
   {
     id: "svg",
-    label: "svg",
+    label: "افزودن svg",
     icon: <IconImport />,
     render: <></>,
   },

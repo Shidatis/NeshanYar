@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   useController,
   type Control,
@@ -112,13 +118,23 @@ function RichTextEditor<T extends FieldValues>({
 
   const insertUploadedImage = useCallback((url: string) => {
     const editor = editorInstanceRef.current;
+
     if (!editor || editor.isInDestruct) return;
+
     editor.s.focus();
+    editor.s.restore();
     editor.s.insertImage(url, null, 300);
+    editor.synchronizeValues();
   }, []);
 
   const openImageUpload = useCallback(() => {
-    imageUploadTriggerRef.current?.click();
+    const editor = editorInstanceRef.current;
+    const trigger = imageUploadTriggerRef.current;
+
+    if (!editor || !trigger || trigger.disabled) return;
+
+    editor.s.save();
+    trigger.click();
   }, []);
 
   useEffect(() => {
@@ -230,24 +246,19 @@ function RichTextEditor<T extends FieldValues>({
         ? mergedControlsRaw.preview
         : {};
 
-    const protoImage = defaultControls?.image;
     const controls = {
       ...mergedControlsRaw,
+
       preview: {
         ...basePreview,
         ...previewUser,
-        icon:
-          (previewUser.icon as string | undefined) ?? JODIT_PREVIEW_ICON_SVG,
-        text: (previewUser.text as string | undefined) ?? "پیش‌نمایش",
+        icon: previewUser.icon ?? JODIT_PREVIEW_ICON_SVG,
+        text: previewUser.text ?? "پیش‌نمایش",
       },
-      // آیکن native جودیت می‌ماند؛ به‌جای popup، FileUploadProvider تریگر می‌شود
-      image: {
-        tags: ["img"],
+
+      customImage: {
+        icon: "image",
         tooltip: "درج تصویر",
-        icon:
-          protoImage && typeof protoImage.icon !== "undefined"
-            ? protoImage.icon
-            : "image",
         exec: () => {
           openImageUpload();
         },
@@ -347,7 +358,7 @@ function RichTextEditor<T extends FieldValues>({
           }}
         />
 
-        <div className="sr-only" aria-hidden>
+        <div className="hidden">
           <RteImageUploadButton
             restType={uploadRestType}
             triggerRef={imageUploadTriggerRef}
