@@ -273,7 +273,7 @@ export default function AccountingJournalDetailModal({ ref }: Props) {
   >({ ref });
   const documentId = payload?.id ?? "";
 
-  const { data, isLoading, isError, refetch } = useApiQuery({
+  const { data, isLoading, isError, refetch } = useApiQuery<{ data: any }>({
     url: documentId ? GetApi.accountingDocument.url(documentId) : "",
     queryKey: documentId
       ? GetApi.accountingDocument.key(documentId)

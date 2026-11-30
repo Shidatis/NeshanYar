@@ -9,8 +9,7 @@ import FileUploadProvider, {
 interface RteImageUploadButtonProps {
   restType: RestType;
   onUploaded: (url: string) => void;
-  /** برای تریگر از دکمهٔ native جودیت */
-  triggerRef?: RefObject<HTMLButtonElement>;
+  triggerRef?: RefObject<HTMLButtonElement | null>;
 }
 
 /** آپلود تصویر RTE با FileUploadProvider (تریگر مخفی) */

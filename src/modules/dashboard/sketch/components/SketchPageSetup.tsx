@@ -16,7 +16,7 @@ import type { SketchSession } from "../application/editor/SketchSession";
 const units = [
   { id: "cm", label: "سانتی‌متر" },
   { id: "mm", label: "میلی‌متر" },
-  { id: "inch", label: "اینچ" },
+  // { id: "inch", label: "اینچ" },
 ];
 
 export default function SketchPageSetup({
@@ -36,16 +36,12 @@ export default function SketchPageSetup({
   const [unit, setUnit] = useState<DisplayUnit>(initialUnit);
   const [width, setWidth] = useState(() =>
     String(
-      Number(
-        fromDocumentUnit(initialDoc.page.width, initialUnit).toFixed(6),
-      ),
+      Number(fromDocumentUnit(initialDoc.page.width, initialUnit).toFixed(6)),
     ),
   );
   const [height, setHeight] = useState(() =>
     String(
-      Number(
-        fromDocumentUnit(initialDoc.page.height, initialUnit).toFixed(6),
-      ),
+      Number(fromDocumentUnit(initialDoc.page.height, initialUnit).toFixed(6)),
     ),
   );
   const [error, setError] = useState("");
@@ -58,7 +54,7 @@ export default function SketchPageSetup({
       desktopModalClassName="w-full max-w-[600px]"
     >
       <form
-        className="flex flex-col gap-16x"
+        className="gap-16x flex flex-col"
         onSubmit={(event) => {
           event.preventDefault();
           const w = toDocumentUnit(Number(width), unit);
@@ -87,7 +83,7 @@ export default function SketchPageSetup({
           portal
           onChange={(option) => {
             const next = option?.id;
-            if (next !== "cm" && next !== "mm" && next !== "inch") return;
+            if (next !== "cm" && next !== "mm") return;
             const convert = (value: string) =>
               value.trim() && Number.isFinite(Number(value))
                 ? String(
@@ -104,18 +100,18 @@ export default function SketchPageSetup({
             setUnit(next);
           }}
         />
-        <div className="grid grid-cols-2 gap-16x">
-          <NumberInput
-            label={"عرض (" + unit + ")"}
-            value={width}
-            onChange={(value) => setWidth(value ?? "")}
-            decimalLength={6}
-            allowNegative={false}
-          />
+        <div className="gap-16x grid grid-cols-2">
           <NumberInput
             label={"ارتفاع (" + unit + ")"}
             value={height}
             onChange={(value) => setHeight(value ?? "")}
+            decimalLength={6}
+            allowNegative={false}
+          />
+          <NumberInput
+            label={"عرض (" + unit + ")"}
+            value={width}
+            onChange={(value) => setWidth(value ?? "")}
             decimalLength={6}
             allowNegative={false}
           />

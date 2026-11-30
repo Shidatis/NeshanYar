@@ -1,5 +1,7 @@
 "use client";
 import { memo } from "react";
+import SketchAlignment from "./components/SketchAlignment";
+import type { Alignment } from "./operations/align-selection/definition";
 import type { SketchSession } from "./application/editor/SketchSession";
 import SketchSelectionProperties from "./SketchSelectionProperties";
 
@@ -29,6 +31,8 @@ export type SketchToolbarToolId =
 
 interface SketchToolbarProps {
   session: SketchSession;
+  onAlign: (mode: Alignment) => void;
+  onGroup: (ungroup: boolean) => void;
   canUndo: boolean;
   canRedo: boolean;
   handleUndo: () => void;
@@ -39,6 +43,8 @@ interface SketchToolbarProps {
 
 const SketchToolbar = ({
   session,
+  onAlign,
+  onGroup,
   canUndo,
   canRedo,
   handleUndo,
@@ -50,7 +56,7 @@ const SketchToolbar = ({
     activeToolId === id ? ("primary" as const) : ("ghost" as const);
 
   return (
-    <div className="p-16x gap-16x bg-surface-defaultWhite border-border-subtle flex items-center border">
+    <div className="p-16x gap-16x border-border-subtle bg-surface-defaultWhite flex items-center border">
       <div className="gap-8x flex w-full flex-row items-center">
         <Button
           color={toolColor("text")}
