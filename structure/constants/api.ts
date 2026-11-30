@@ -206,6 +206,10 @@ export const GetApi = {
     url: "/accounting/products",
     key: ["/accounting/products"],
   },
+  accountingProductOpeningStock: {
+    url: (id: string) => `/accounting/products/${id}/opening-stock`,
+    key: (id: string) => ["/accounting/products", id, "opening-stock"],
+  },
   /** Placeholder until accounting invoices API is ready. */
   accountingInvoices: {
     url: "/accounting/invoices",

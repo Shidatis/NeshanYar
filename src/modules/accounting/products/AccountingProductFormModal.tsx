@@ -44,10 +44,14 @@ const EMPTY_VALUES: FormValues = {
   hasInitialInventory: false,
 };
 
-type CreatedProduct = Pick<AccountingProduct, "id" | "name" | "unit">;
+type CreatedProduct = Pick<
+  AccountingProduct,
+  "id" | "name" | "unit" | "defaultSalePrice" | "isService"
+>;
 
 type Props = {
   ref: ModalRefType;
+  onCreated?: (product: CreatedProduct) => void;
   onCreatedWithInitialInventory?: (product: CreatedProduct) => void;
 };
 
@@ -60,6 +64,7 @@ const toOptionalNumber = (value: string) => {
 
 export default function AccountingProductFormModal({
   ref,
+  onCreated,
   onCreatedWithInitialInventory,
 }: Props) {
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
@@ -137,18 +142,32 @@ export default function AccountingProductFormModal({
       pendingInitialInventoryRef.current = false;
       close();
 
-      if (!openInitialInventory) return;
+      if (isEdit) return;
 
       const id =
         (response as { data?: { id?: string }; id?: string })?.data?.id ??
         (response as { id?: string })?.id;
       if (id == null) return;
 
-      onCreatedWithInitialInventory?.({
+      const payloadBody = body as {
+        name?: string;
+        unit?: string;
+        defaultSalePrice?: number;
+        isService?: boolean;
+      };
+      const created: CreatedProduct = {
         id: String(id),
-        name: (body as { name?: string })?.name ?? "",
-        unit: (body as { unit?: string })?.unit ?? "",
-      });
+        name: payloadBody.name ?? "",
+        unit: payloadBody.unit ?? "",
+        isService: payloadBody.isService === true,
+        defaultSalePrice:
+          typeof payloadBody.defaultSalePrice === "number"
+            ? payloadBody.defaultSalePrice
+            : null,
+      };
+
+      onCreated?.(created);
+      if (openInitialInventory) onCreatedWithInitialInventory?.(created);
     },
   });
 
