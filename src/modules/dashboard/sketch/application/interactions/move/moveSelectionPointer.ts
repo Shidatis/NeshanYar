@@ -46,6 +46,7 @@ export function createMoveSelectionPointerController() {
     pointerId: number;
     drag: MoveSelectionDrag;
     dragThreshold: number;
+    didDrag: boolean;
   } | null = null;
 
   return {
@@ -62,42 +63,43 @@ export function createMoveSelectionPointerController() {
 
       if (!drag) return false;
 
-      active = { pointerId, drag, dragThreshold };
+      active = { pointerId, drag, dragThreshold, didDrag: false };
       return true;
     },
 
-    preview(pointerId: number, point: Point): SketchDocument | null {
+    preview(pointerId: number, point: Point, resolvedPoint: Point = point): SketchDocument | null {
       if (!active || active.pointerId !== pointerId) {
         return null;
       }
 
-      if (!isRealDrag(active.drag, point, active.dragThreshold)) {
+      if (isRealDrag(active.drag, point, active.dragThreshold)) active.didDrag = true;
+      if (!active.didDrag) {
         return active.drag.initialDocument;
       }
 
-      return getMoveSelectionDragPreview(active.drag, point);
+      return getMoveSelectionDragPreview(active.drag, resolvedPoint);
     },
 
-    finish(pointerId: number, point: Point): MovePointerFinish | null {
+    finish(pointerId: number, point: Point, resolvedPoint: Point = point): MovePointerFinish | null {
       if (!active || active.pointerId !== pointerId) {
         return null;
       }
 
-      const { drag, dragThreshold } = active;
+      const { drag, dragThreshold, didDrag } = active;
       active = null;
 
-      if (!isRealDrag(drag, point, dragThreshold)) {
+      if (!didDrag && !isRealDrag(drag, point, dragThreshold)) {
         return {
           didDrag: false,
           change: null,
         };
       }
 
-      const delta = getMoveSelectionDragDelta(drag, point);
+      const delta = getMoveSelectionDragDelta(drag, resolvedPoint);
 
       if (!delta) {
         return {
-          didDrag: false,
+          didDrag: true,
           change: null,
         };
       }

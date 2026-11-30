@@ -31,7 +31,7 @@ export function createPolygonItem(
   return {
     id: context.id,
     type: "polygon",
-    name: `${sides} ضلعی`,
+    name: sides === 3 ? "مثلث" : `${sides} ضلعی`,
     visible: true,
 
     sides,

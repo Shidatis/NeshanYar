@@ -25,6 +25,10 @@ export interface SketchEditorState {
    * اضافه کنیم.
    */
   activeToolId: string;
+  alignmentGuidesEnabled: boolean;
+  objectSnapEnabled: boolean;
+  setAlignmentGuidesEnabled: (enabled: boolean) => void;
+  setObjectSnapEnabled: (enabled: boolean) => void;
   aspectRatioLocked: boolean;
   setAspectRatioLocked: (locked: boolean) => void;
 
@@ -97,6 +101,10 @@ export function createSketchEditorStore() {
     selectionStyleOwnerId: null,
 
     activeToolId: "select",
+    alignmentGuidesEnabled: true,
+    objectSnapEnabled: true,
+    setAlignmentGuidesEnabled: (enabled) => set({ alignmentGuidesEnabled: enabled }),
+    setObjectSnapEnabled: (enabled) => set({ objectSnapEnabled: enabled }),
     aspectRatioLocked: false,
     setAspectRatioLocked: (locked) => set({ aspectRatioLocked: locked }),
 

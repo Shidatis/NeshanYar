@@ -275,6 +275,8 @@ const SketchEditor = ({
         {/* نوار ابزار اصلی */}
         <div className="min-w-0 shrink-0 overflow-x-auto">
           <SketchToolbar
+            onGroup={(ungroup) => workspaceRef.current?.groupSelection(ungroup)}
+            onAlign={(mode) => workspaceRef.current?.alignSelection(mode)}
             session={session}
             canUndo={canUndo}
             canRedo={canRedo}

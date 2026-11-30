@@ -1,3 +1,5 @@
+import type { MoveGuide } from "../../../application/interactions/move/moveAlignment";
+import { alignmentCommands, type Alignment } from "../../../operations/align-selection/definition";
 import { ZOOM_FACTOR } from "../../../application/viewport/viewport";
 import { shouldSelectAllCanvasItems } from "../controllers/selectAllShortcut";
 import SketchVectorGraphic from "./SketchVectorGraphic";
@@ -103,12 +105,15 @@ installSvgTextMeasurer();
 
 export interface SketchCanvasHandle {
   endGestureForClear(): void;
+  isGestureActive(): boolean;
 }
 
 interface SketchCanvasProps {
   ref?: Ref<SketchCanvasHandle>;
   onDeleteSelection?: () => boolean;
   onSelectAll?: () => boolean;
+  onAlignSelection?: (mode: Alignment) => boolean;
+  onGroupSelection?: (ungroup: boolean) => boolean;
   onCopySelection?: () => boolean;
   onPasteSelection?: (target: Point) => boolean;
   onDuplicateSelection?: () => boolean;
@@ -153,6 +158,7 @@ interface SketchCanvasProps {
   onResizeCancel?: (pointerId: number) => void;
 
   marqueeBounds?: Rect | null;
+  moveGuides?: readonly MoveGuide[];
 
   onMarqueeStart?: (
     point: Point,
@@ -455,6 +461,10 @@ const SketchCanvas = ({
   ref,
   onDeleteSelection,
   onSelectAll,
+
+  onAlignSelection,
+
+  onGroupSelection,
   onCopySelection,
   onPasteSelection,
   onDuplicateSelection,
@@ -477,6 +487,7 @@ const SketchCanvas = ({
   onResizeCancel,
   onDocumentPointerDown,
   marqueeBounds = null,
+  moveGuides = [],
   onMarqueeStart,
   onMarqueeMove,
   onMarqueeEnd,
@@ -775,6 +786,7 @@ const SketchCanvas = ({
     latestCancelOwnedRef.current = cancelOwned;
   });
   useImperativeHandle(ref, () => ({
+    isGestureActive: () => ownership.getActive() !== null,
     endGestureForClear() {
       clearMeasure();
       if (measureActive) onActiveToolChange?.("select");
@@ -995,6 +1007,10 @@ const SketchCanvas = ({
     onActiveToolChange,
     onDeleteSelection,
     onSelectAll,
+
+    onAlignSelection,
+
+    onGroupSelection,
     onCopySelection,
     onPasteSelection,
     onDuplicateSelection,
@@ -1006,6 +1022,10 @@ const SketchCanvas = ({
       onActiveToolChange,
       onDeleteSelection,
       onSelectAll,
+
+      onAlignSelection,
+
+      onGroupSelection,
       onCopySelection,
       onPasteSelection,
       onDuplicateSelection,
@@ -1109,6 +1129,31 @@ const SketchCanvas = ({
         )
       ) {
         if (latestKeyToolRef.current.onSelectAll?.()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        return;
+      }
+
+      if ((event.code === "KeyG" || event.code === "KeyU") &&
+          (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey &&
+          !event.isComposing && !event.repeat && !event.defaultPrevented &&
+          sketchOwnsClipboardKeys && ownership.getActive() === null &&
+          !isInteractiveKeyTarget(event.target) && !isInteractiveKeyTarget(active) &&
+          !(event.target instanceof Element && event.target.closest('[role="dialog"], [role="alertdialog"], dialog'))) {
+        event.preventDefault();
+        event.stopPropagation();
+        latestKeyToolRef.current.onGroupSelection?.(event.code === "KeyU");
+        return;
+      }
+      const alignment = alignmentCommands.find(command => event.code === "Key" + command.key);
+      if (alignment && sketchOwnsClipboardKeys &&
+          (ownership.getActive() === null || (ownership.getActive()?.kind === "move" && alignment.id !== "page")) &&
+          !event.defaultPrevented && !event.isComposing && !event.repeat &&
+          !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey &&
+          !isInteractiveKeyTarget(event.target) && !isInteractiveKeyTarget(active) &&
+          !(event.target instanceof Element && event.target.closest('[role="dialog"], [role="alertdialog"], dialog'))) {
+        if (latestKeyToolRef.current.onAlignSelection?.(alignment.id)) {
           event.preventDefault();
           event.stopPropagation();
         }
@@ -1844,6 +1889,14 @@ const SketchCanvas = ({
             }}
             screenScale={screenScale}
           />
+          <g pointerEvents="none" data-alignment-guides>
+            {moveGuides.map(guide => <line key={guide.axis}
+              x1={guide.axis === "x" ? guide.value : guide.from}
+              y1={guide.axis === "y" ? guide.value : guide.from}
+              x2={guide.axis === "x" ? guide.value : guide.to}
+              y2={guide.axis === "y" ? guide.value : guide.to}
+              stroke="#D946EF" strokeWidth={1} strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />)}
+          </g>
           {marqueeBounds && (
             <rect
               data-marquee-selection

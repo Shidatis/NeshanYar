@@ -1,4 +1,8 @@
 "use client";
+import { groupSelectionOperation } from "../operations/group-selection/definition";
+import { ungroupSelectionOperation } from "../operations/ungroup-selection/definition";
+import { alignSelectionOperation, type Alignment } from "../operations/align-selection/definition";
+
 import {
   useSyncExternalStore,
   useEffect,
@@ -47,6 +51,8 @@ export type { SketchTransformPreview } from "./transformPreview";
 
 export interface SketchWorkspaceHandle {
   clearPage(): boolean;
+  alignSelection(mode: Alignment): boolean;
+  groupSelection(ungroup: boolean): boolean;
 }
 
 interface SketchWorkspaceProps {
@@ -179,8 +185,38 @@ const SketchWorkspace = ({
     return removed;
   };
 
+  const handleGroupSelection = (ungroup: boolean): boolean => {
+    if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive()) return false;
+    const store = session.documentStore.getState();
+    const editor = session.editorStore.getState();
+    const context = { document: store.getDocument(), selectedIds: editor.selectedIds };
+    const groupId = crypto.randomUUID();
+    const change = ungroup
+      ? ungroupSelectionOperation.buildChange(context)
+      : groupSelectionOperation.buildChange(context, { groupId });
+    if (!change) return false;
+    store.applyChange(change, ungroup ? "گروه باز شد" : "اشیا گروه‌بندی شدند");
+    editor.selectItems(ungroup ? (change.update ?? []).map(item => item.id) : [groupId], "replace");
+    return true;
+  };
+
+  const handleAlignSelection = (mode: Alignment): boolean => {
+    if (move.handleMoveAlign(mode)) return true;
+    if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive()) return false;
+    const store = session.documentStore.getState();
+    const change = alignSelectionOperation.buildChange({
+      document: store.getDocument(),
+      selectedIds: session.editorStore.getState().selectedIds,
+    }, mode);
+    if (!change) return false;
+    store.applyChange(change, "تراز اشیا");
+    return true;
+  };
+
   useImperativeHandle(ref, () => ({
     clearPage: handleClearPage,
+    alignSelection: handleAlignSelection,
+    groupSelection: handleGroupSelection,
   }));
 
   // ---------------------------------------------------------------------------
@@ -217,6 +253,8 @@ const SketchWorkspace = ({
           onMeasurementCountChange={onMeasurementCountChange}
           ref={canvasRef}
           onDeleteSelection={handleDeleteSelection}
+          onAlignSelection={handleAlignSelection}
+          onGroupSelection={handleGroupSelection}
           onDuplicateSelection={handleDuplicateSelection}
           onSelectAll={() => {
             if (session.textEdit.getSnapshot()) return false;
@@ -271,6 +309,7 @@ const SketchWorkspace = ({
           selectionBounds={selection.selectionBounds}
           rotationPivot={selection.rotationPivot}
           marqueeBounds={marquee.marqueeBounds}
+          moveGuides={move.moveGuides}
           onDocumentPointerDown={selection.handleDocumentPointerDown}
           onResizeStart={resize.handleResizeStart}
           onResizeMove={resize.handleResizeMove}
