@@ -254,6 +254,7 @@ export default function AccountingFundAccountLedgerModal({
   const accountName = account?.name?.trim() || "—";
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
 
