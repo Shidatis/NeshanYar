@@ -1,0 +1,272 @@
+"use client";
+
+import TableMenuAction from "@/components/TableMenuAction";
+import type { ActionMenuItem } from "st/components/ActionMenu";
+import Badge from "st/components/Badge";
+import Button from "st/components/Button";
+import {
+  TableResponsive,
+  type Column,
+  type MobileCardConfig,
+} from "st/components/Table";
+import { formatNumber } from "st/utils/parser";
+import { toJalali } from "st/utils/utils";
+import {
+  CHEQUE_STATUS_META,
+  CHEQUE_TYPE_META,
+  getChequeStatus,
+  getChequeType,
+  type AccountingCheque,
+  type ChequeStatus,
+  type ChequeType,
+} from "./cheques.types";
+
+const formatDate = (value?: string | null) => (value ? toJalali(value) : "—");
+
+const formatDateTime = (value?: string | null) => {
+  if (!value) return "—";
+  const parts = toJalali(value, true, true);
+  return typeof parts === "string" ? parts : `${parts.date}، ${parts.time}`;
+};
+
+const formatAmount = (value?: number | null) =>
+  value == null ? "—" : `${formatNumber(value, "en")} ریال`;
+
+const TypeLabel = ({ type }: { type: ChequeType }) => (
+  <span>{CHEQUE_TYPE_META[type].label}</span>
+);
+
+const StatusBadge = ({
+  status,
+  fullWidth,
+}: {
+  status: ChequeStatus;
+  fullWidth?: boolean;
+}) => {
+  const meta = CHEQUE_STATUS_META[status];
+  return (
+    <Badge
+      variant="filled"
+      size="sm"
+      color={meta.color}
+      className={fullWidth ? "w-full justify-center" : undefined}
+    >
+      {fullWidth ? `وضعیت: ${meta.label}` : meta.label}
+    </Badge>
+  );
+};
+
+type Props = {
+  onClear: (cheque: AccountingCheque) => void;
+  onTransfer: (cheque: AccountingCheque) => void;
+  onTransferHistory: (cheque: AccountingCheque) => void;
+  onBounce: (cheque: AccountingCheque) => void;
+  onRefund: (cheque: AccountingCheque) => void;
+  onHistory: (cheque: AccountingCheque) => void;
+};
+
+export default function AccountingFundChequesTable({
+  onClear,
+  onTransfer,
+  onTransferHistory,
+  onBounce,
+  onRefund,
+  onHistory,
+}: Props) {
+  const rowActions = (row: AccountingCheque): ActionMenuItem[] => [
+    {
+      id: "clear",
+      label: "وصول چک",
+      onAction: () => onClear(row),
+    },
+    {
+      id: "transfer",
+      label: "واگذاری چک",
+      onAction: () => onTransfer(row),
+    },
+    {
+      id: "transfer-history",
+      label: "سوابق واگذاری",
+      onAction: () => onTransferHistory(row),
+    },
+    {
+      id: "bounce",
+      label: "برگشت",
+      onAction: () => onBounce(row),
+    },
+    {
+      id: "refund",
+      label: "استرداد",
+      onAction: () => onRefund(row),
+    },
+    {
+      id: "history",
+      label: "تاریخچه",
+      onAction: () => onHistory(row),
+    },
+  ];
+
+  const columns: Column<AccountingCheque>[] = [
+    {
+      field: "row",
+      title: "ردیف",
+      width: 64,
+      render: ({ rowIndex }) => rowIndex + 1,
+    },
+    {
+      field: "type",
+      title: "نوع",
+      render: ({ rowData }) => {
+        const type = getChequeType(rowData.type);
+        return type ? <TypeLabel type={type} /> : "—";
+      },
+    },
+    {
+      field: "number",
+      title: "شماره چک",
+      render: ({ rowData }) => (
+        <span className="text-font-brand" title={rowData.number ?? ""}>
+          {rowData.number?.trim() || "—"}
+        </span>
+      ),
+    },
+    {
+      field: "bankName",
+      title: "بانک",
+      render: ({ rowData }) => rowData.bankName?.trim() || "—",
+    },
+    {
+      field: "partyName",
+      title: "شخص",
+      render: ({ rowData }) => (
+        <span className="truncate" title={rowData.partyName ?? ""}>
+          {rowData.partyName?.trim() || "—"}
+        </span>
+      ),
+    },
+    {
+      field: "amount",
+      title: "مبلغ",
+      render: ({ rowData }) => formatAmount(rowData.amount),
+    },
+    {
+      field: "dueDate",
+      title: "سررسید",
+      maxWidth: 120,
+      hasDateFormatter: true,
+    },
+    {
+      field: "status",
+      title: "وضعیت",
+      render: ({ rowData }) => {
+        const status = getChequeStatus(rowData.status);
+        return status ? <StatusBadge status={status} /> : "—";
+      },
+    },
+    {
+      field: "updatedAt",
+      title: "آخرین ویرایش",
+      maxWidth: 140,
+      responsive: { hideBelow: "lg" },
+      render: ({ rowData }) => formatDateTime(rowData.updatedAt),
+    },
+    {
+      field: "ac",
+      title: "عملیات",
+      width: 120,
+      hasFullSize: true,
+      render: ({ rowData }) => (
+        <TableMenuAction
+          items={rowActions(rowData)}
+          ariaLabel="عملیات چک"
+        />
+      ),
+    },
+  ];
+
+  const mobile: MobileCardConfig<AccountingCheque> = {
+    badge: (row) => {
+      const status = getChequeStatus(row.status);
+      return status ? <StatusBadge status={status} fullWidth /> : null;
+    },
+    title: {
+      field: "type",
+      render: ({ rowData }) => {
+        const type = getChequeType(rowData.type);
+        return (
+          <span className="text-font-brand">
+            {type ? CHEQUE_TYPE_META[type].label : "—"}
+          </span>
+        );
+      },
+    },
+    subtitle: {
+      field: "bankName",
+      render: ({ rowData }) =>
+        `بانک: ${rowData.bankName?.trim() || "—"}`,
+    },
+    summary: [
+      {
+        label: "شخص",
+        field: "partyName",
+        render: ({ rowData }) => (
+          <span className="text-font-brand">
+            {rowData.partyName?.trim() || "—"}
+          </span>
+        ),
+      },
+      {
+        label: "مبلغ",
+        field: "amount",
+        render: ({ rowData }) => (
+          <span className="text-font-brand">{formatAmount(rowData.amount)}</span>
+        ),
+      },
+      {
+        label: "سررسید",
+        field: "dueDate",
+        render: ({ rowData }) => (
+          <span className="text-font-brand">{formatDate(rowData.dueDate)}</span>
+        ),
+      },
+      {
+        label: "آخرین ویرایش",
+        field: "updatedAt",
+        render: ({ rowData }) => (
+          <span className="text-font-brand">
+            {formatDateTime(rowData.updatedAt)}
+          </span>
+        ),
+      },
+    ],
+    footer: ({ rowData }) => (
+      <div className="gap-4x grid grid-cols-2">
+        {rowActions(rowData).map((action) => (
+          <Button
+            key={action.id}
+            variant="outlined"
+            color="ghost"
+            className="w-full"
+            onPress={action.onAction}
+          >
+            {action.label}
+          </Button>
+        ))}
+      </div>
+    ),
+  };
+
+  return (
+    <TableResponsive
+      columns={columns}
+      mobile={mobile}
+      className="min-h-0 min-w-0 flex-1"
+      emptyState={{
+        title: "هنوز چکی ثبت نشده است",
+        subtitle: "چک‌های دریافتی و پرداختی اینجا نمایش داده می‌شوند.",
+        description:
+          "با ثبت چک جدید می‌توانید وصول، واگذاری و وضعیت چک‌ها را مدیریت کنید.",
+      }}
+    />
+  );
+}

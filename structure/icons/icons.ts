@@ -21,6 +21,7 @@ export { default as IconCalendar } from './src/Calendar';
 export { default as IconCalendarAdd } from './src/CalendarAdd';
 export { default as IconCallChatRounded } from './src/CallChatRounded';
 export { default as IconCase } from './src/Case';
+export { default as IconCashOut } from './src/CashOut';
 export { default as IconChart } from './src/Chart';
 export { default as IconChatLine } from './src/ChatLine';
 export { default as IconCheck } from './src/Check';

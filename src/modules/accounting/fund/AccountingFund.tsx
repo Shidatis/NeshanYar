@@ -1,0 +1,175 @@
+"use client";
+
+import { IconCashOut } from "icons";
+import { useState } from "react";
+import type { Key } from "react-stately";
+import { ListContainer } from "st/components/ListContainer";
+import RUnderlineTabs from "st/components/Tab/RUnderlineTabs";
+import { GetApi } from "st/constants/api";
+import { AllTab } from "st/constants/tabular";
+import { useModalRef } from "st/hooks/ModalRef";
+import AccountingFundAccountFormModal from "./AccountingFundAccountFormModal";
+import AccountingFundAccountLedgerModal from "./AccountingFundAccountLedgerModal";
+import AccountingFundAccounts, {
+  AccountingFundAddAccountButton,
+} from "./AccountingFundAccounts";
+import AccountingFundCheques, {
+  AccountingFundAddChequeButton,
+  AccountingFundChequesToolsButton,
+} from "./AccountingFundCheques";
+import AccountingFundKpis from "./AccountingFundKpis";
+import AccountingFundPayments, {
+  AccountingFundAddPaymentButton,
+} from "./AccountingFundPayments";
+import type { AccountingFundAccount } from "./fund.types";
+
+const ACCOUNTS_URL_FILTER_KEYS = ["search", "sortDir"] as const;
+const PAYMENTS_URL_FILTER_KEYS = [
+  "search",
+  "accountType",
+  "fromDate",
+  "toDate",
+  "sortDir",
+] as const;
+const CHEQUES_URL_FILTER_KEYS = [
+  "search",
+  "accountType",
+  "status",
+  "sortDir",
+] as const;
+
+export default function AccountingFund() {
+  const [tab, setTab] = useState<Key>("accounts");
+  const formRef = useModalRef();
+  const ledgerRef = useModalRef();
+  const isAccountsTab = tab === "accounts";
+  const isPaymentsTab = tab === "receipts-payments";
+  const isChequesTab = tab === "checks";
+
+  const openAddAccount = () => formRef.current.open();
+  const openEditAccount = (account: AccountingFundAccount) =>
+    formRef.current.open(account);
+  const openLedger = (account: AccountingFundAccount) =>
+    ledgerRef.current.open(account);
+
+  const addAccountButton = (
+    <AccountingFundAddAccountButton
+      className="w-full sm:w-auto"
+      onPress={openAddAccount}
+    />
+  );
+
+  const addPaymentButton = (
+    <AccountingFundAddPaymentButton
+      className="w-full sm:w-auto"
+      onPress={() => undefined}
+    />
+  );
+
+  const addChequeButton = (
+    <AccountingFundAddChequeButton
+      className="w-full sm:w-auto"
+      onPress={() => undefined}
+    />
+  );
+
+  const chequesToolsButton = (
+    <AccountingFundChequesToolsButton className="w-full sm:w-auto" />
+  );
+
+  const stickyButton = isAccountsTab
+    ? addAccountButton
+    : isPaymentsTab
+      ? addPaymentButton
+      : isChequesTab
+        ? addChequeButton
+        : null;
+
+  return (
+    <>
+      {stickyButton ? (
+        <div className="p-16x bg-surface-defaultWhite sticky top-0 z-50 shadow sm:hidden">
+          {stickyButton}
+        </div>
+      ) : null}
+      <div className="gap-16x p-16x text-font-default grid min-w-0 md:p-0">
+        <header className="gap-8x flex flex-col">
+          <h1 className="heading-b5 gap-8x flex items-center">
+            <IconCashOut aria-hidden="true" />
+            {AllTab.accountingFund.label}
+          </h1>
+          <p className="body-base">
+            حساب‌های بانکی، صندوق‌ها و تنخواه‌های کسب‌وکار را تعریف کنید.
+          </p>
+        </header>
+        <AccountingFundKpis />
+        <RUnderlineTabs
+          ariaLabel="بخش‌های صندوق و بانک"
+          items={[
+            {
+              id: "accounts",
+              label: "حساب‌ها",
+              render: (
+                <ListContainer
+                  url={GetApi.accountingFundAccounts.url}
+                  queryKey={GetApi.accountingFundAccounts.key}
+                  urlFilterPrefix="fa_"
+                  urlFilterKeys={ACCOUNTS_URL_FILTER_KEYS}
+                  defaultFilters={{ sortDir: "desc" }}
+                  enabled={isAccountsTab}
+                >
+                  <AccountingFundAccounts
+                    addButton={addAccountButton}
+                    onEdit={openEditAccount}
+                    onViewTurnover={openLedger}
+                  />
+                </ListContainer>
+              ),
+            },
+            {
+              id: "receipts-payments",
+              label: "دریافت و پرداخت",
+              render: (
+                <ListContainer
+                  url={GetApi.accountingPayments.url}
+                  queryKey={GetApi.accountingPayments.key}
+                  urlFilterPrefix="fp_"
+                  urlFilterKeys={PAYMENTS_URL_FILTER_KEYS}
+                  defaultFilters={{ sortDir: "desc" }}
+                  enabled={isPaymentsTab}
+                >
+                  <AccountingFundPayments addButton={addPaymentButton} />
+                </ListContainer>
+              ),
+            },
+            {
+              id: "checks",
+              label: "مدیریت چک‌ها",
+              render: (
+                <ListContainer
+                  url={GetApi.accountingCheques.url}
+                  queryKey={GetApi.accountingCheques.key}
+                  urlFilterPrefix="fc_"
+                  urlFilterKeys={CHEQUES_URL_FILTER_KEYS}
+                  defaultFilters={{ sortDir: "desc" }}
+                  enabled={isChequesTab}
+                >
+                  <AccountingFundCheques
+                    addButton={addChequeButton}
+                    toolsButton={chequesToolsButton}
+                  />
+                </ListContainer>
+              ),
+            },
+            { id: "balance-discrepancy", label: "مغایرت مانده‌ها" },
+          ]}
+          value={tab}
+          onSelectChange={setTab}
+          tabPanelClassName="pt-16x"
+        />
+      </div>
+      <AccountingFundAccountFormModal ref={formRef} />
+      <AccountingFundAccountLedgerModal ref={ledgerRef} />
+    </>
+  );
+}

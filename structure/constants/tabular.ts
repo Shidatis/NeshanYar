@@ -40,6 +40,10 @@ export const AllTab = {
     label: "کالاها و خدمات",
     link: "/accounting/products",
   },
+  accountingFund: {
+    label: "صندوق و بانک",
+    link: "/accounting/fund",
+  },
   accountingInventory: {
     label: "انبار",
     link: "/accounting/inventory",
