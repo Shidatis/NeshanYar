@@ -7,6 +7,7 @@ import {
   DialogTrigger,
   Popover,
 } from "react-aria-components";
+import { IconTrashBin } from "icons";
 import Button from "st/components/Button";
 import { ColorSwatch } from "st/components/Form/ColorPicker/model1/ColorSwatch";
 import { ColorArea } from "st/components/Form/ColorPicker/model1/ColorArea";
@@ -60,12 +61,14 @@ interface Props {
   context: TableContext;
   onAction: (action: TableAction, value?: string) => void;
   onOpenChange: (open: boolean) => void;
+  onDelete: () => void;
 }
 
 export default function RteTableColors({
   context,
   onAction,
   onOpenChange,
+  onDelete,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState<
@@ -212,6 +215,21 @@ export default function RteTableColors({
               </div>
             </ColorPicker>
           )}
+          <div className="border-border-subtle pt-8x border-t">
+            <Button
+              size="sm"
+              color="error"
+              variant="outlined"
+              className="w-full"
+              iconLeft={<IconTrashBin width={16} height={16} />}
+              onPress={() => {
+                changeOpen(false);
+                onDelete();
+              }}
+            >
+              حذف جدول
+            </Button>
+          </div>
         </Dialog>
       </Popover>
     </DialogTrigger>

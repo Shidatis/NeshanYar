@@ -107,6 +107,7 @@ export default function RteTableToolbar({
         context={context}
         onAction={onAction}
         onOpenChange={onMenuChange}
+        onDelete={onDelete}
       />
     </div>
   );

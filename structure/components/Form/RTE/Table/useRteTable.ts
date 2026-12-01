@@ -397,11 +397,30 @@ export function useRteTable() {
           matrix,
           columnBoundary(matrix, selected[0], action === "tableaddcolumnafter"),
         );
-      } else if (action === "top" || action === "middle" || action === "bottom")
-        selected.forEach((cell) => {
-          cell.style.verticalAlign = action;
+      } else if (
+        action === "justifyright" ||
+        action === "justifycenter" ||
+        action === "justifyleft" ||
+        action === "top" ||
+        action === "middle" ||
+        action === "bottom"
+      ) {
+        const cells = Array.from(
+          active.table.querySelectorAll<HTMLTableCellElement>("th, td"),
+        );
+        const textAlign =
+          action === "justifyright"
+            ? "right"
+            : action === "justifycenter"
+              ? "center"
+              : action === "justifyleft"
+                ? "left"
+                : null;
+        cells.forEach((cell) => {
+          if (textAlign) cell.style.textAlign = textAlign;
+          else cell.style.verticalAlign = action;
         });
-      else if (
+      } else if (
         action === "tableaddrowbefore" ||
         action === "tableaddrowafter"
       ) {
