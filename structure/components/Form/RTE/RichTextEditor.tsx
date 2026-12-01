@@ -13,12 +13,12 @@ import {
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
-import JoditEditor from "jodit-react";
-import { createRoot, type Root } from "react-dom/client";
+import dynamic from "next/dynamic";
+const JoditEditor = dynamic(() => import("jodit-react"), { ssr: false });
+import { createPortal } from "react-dom";
 import { MODE_SOURCE, MODE_WYSIWYG } from "jodit/esm/core/constants.js";
 import { Config } from "jodit/esm/config.js";
 import type { Config as ConfigType } from "jodit/esm/config";
-import type { IJodit } from "jodit/esm/types/jodit";
 
 import "./RichTextEditor.module.css";
 import {
@@ -29,12 +29,18 @@ import {
 import { BLOG_ARTICLE_CONTENT_CLASSNAME } from "st/constants/blogArticleContent";
 import Button from "st/components/Button";
 import type { RestType } from "st/components/Form/FileUpload/FileUploadProvider";
-import { ResponsiveModal } from "st/components/Modal";
+import { ResponsiveModal, ConfirmationModal } from "st/components/Modal";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { useTheme } from "st/hooks/useTheme";
 import { isDarkTheme } from "st/constants/theme";
 import { cn } from "st/utils/utils";
 import RteImageUploadButton from "./RteImageUploadButton";
+import { normalizeEditorValue } from "./normalizeEditorValue";
+import { useRteTable } from "./Table/useRteTable";
+import RteTableModal from "./Table/RteTableModal";
+import RteTableToolbar from "./Table/RteTableToolbar";
+import RteTableQuickActions from "./Table/RteTableQuickActions";
+import { replaceTableControl } from "./Table/table.utils";
 
 export interface EditorStyles {
   container?: React.CSSProperties;
@@ -68,22 +74,6 @@ export interface RichTextEditorProps<T extends FieldValues> {
 const EMPTY_STYLES: Partial<EditorStyles> = Object.freeze({});
 const EMPTY_CUSTOM_CONFIG: Partial<ConfigType> = Object.freeze({});
 
-type PreviewButtonEntry = {
-  host: HTMLElement;
-  root: Root;
-  nativeContainer: HTMLElement;
-};
-
-const normalizeEditorValue = (html: string): string => {
-  const withoutTags = html
-    .replace(/<[^>]*>/g, "")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/\u200B/g, "")
-    .trim();
-
-  return withoutTags.length > 0 ? html : "";
-};
-
 function RichTextEditor<T extends FieldValues>({
   name,
   control,
@@ -98,8 +88,26 @@ function RichTextEditor<T extends FieldValues>({
 
   const [isClient, setIsClient] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const previewButtonRootsRef = useRef<PreviewButtonEntry[]>([]);
-  const editorInstanceRef = useRef<IJodit | null>(null);
+  const {
+    editor: tableEditor,
+    editorRef: editorInstanceRef,
+    bindEditor,
+    context: tableContext,
+    overlayRef,
+    toolbarRef,
+    modalRef,
+    deleteRef,
+    openTable,
+    finishInsertion,
+    run,
+    append,
+    onMenuChange,
+    requestDelete,
+    confirmDelete,
+    onDeleteOpenChange,
+    escape,
+  } = useRteTable();
+  const [previewHosts, setPreviewHosts] = useState<HTMLElement[]>([]);
   const imageUploadTriggerRef = useRef<HTMLButtonElement>(null);
   const {
     field: { onChange, value, ref, onBlur },
@@ -116,94 +124,60 @@ function RichTextEditor<T extends FieldValues>({
     };
   }, []);
 
-  const insertUploadedImage = useCallback((url: string) => {
-    const editor = editorInstanceRef.current;
+  const insertUploadedImage = useCallback(
+    (url: string) => {
+      const editor = editorInstanceRef.current;
 
-    if (!editor || editor.isInDestruct) return;
+      if (!editor || editor.isInDestruct) return;
 
-    editor.s.focus();
-    editor.s.restore();
-    editor.s.insertImage(url, null, 300);
-    editor.synchronizeValues();
-  }, []);
+      editor.s.focus();
+      editor.s.restore();
+      editor.s.insertImage(url, null, 300);
+      editor.synchronizeValues();
+    },
+    [editorInstanceRef],
+  );
 
   const openImageUpload = useCallback(() => {
     const editor = editorInstanceRef.current;
     const trigger = imageUploadTriggerRef.current;
-
     if (!editor || !trigger || trigger.disabled) return;
-
     editor.s.save();
     trigger.click();
-  }, []);
+  }, [editorInstanceRef]);
 
   useEffect(() => {
-    if (!isClient) {
-      return;
-    }
-
-    let isActive = true;
-
-    const mountCustomPreviewButtons = () => {
-      if (!isActive) {
-        return;
-      }
-
-      const previewContainers = document.querySelectorAll<HTMLElement>(
-        ".jodit-toolbar-button[data-ref='preview']",
-      );
-
-      previewContainers.forEach((nativeContainer) => {
-        const parent = nativeContainer.parentElement;
-        if (!parent || parent.querySelector(".rte-custom-preview-host")) {
-          return;
-        }
-
-        nativeContainer.style.display = "none";
-
-        const host = document.createElement("span");
-        host.className = "rte-custom-preview-host pt-1";
-        parent.insertBefore(host, nativeContainer.nextSibling);
-
-        const root = createRoot(host);
-        root.render(
-          <Button
-            variant="default"
-            color="primary"
-            className="h-fit px-4 py-1"
-            onPress={() => setIsPreviewOpen(true)}
-          >
-            پیش‌نمایش
-          </Button>,
-        );
-
-        previewButtonRootsRef.current.push({
-          host,
-          root,
-          nativeContainer,
+    const editor = tableEditor;
+    if (!editor || editor.isInDestruct) return;
+    const entries: { host: HTMLElement; native: HTMLElement }[] = [];
+    const mount = () => {
+      let changed = false;
+      editor.container
+        .querySelectorAll<HTMLElement>(
+          ".jodit-toolbar-button[data-ref='preview']",
+        )
+        .forEach((native) => {
+          if (entries.some((entry) => entry.native === native)) return;
+          const host = editor.od.createElement("span");
+          host.className = "rte-custom-preview-host pt-1";
+          native.style.display = "none";
+          native.after(host);
+          entries.push({ host, native });
+          changed = true;
         });
-      });
+      if (changed) setPreviewHosts(entries.map((entry) => entry.host));
     };
-
-    mountCustomPreviewButtons();
-    const observer = new MutationObserver(mountCustomPreviewButtons);
-    observer.observe(document.body, { childList: true, subtree: true });
-
+    mount();
+    const observer = new MutationObserver(mount);
+    observer.observe(editor.container, { childList: true, subtree: true });
     return () => {
-      isActive = false;
       observer.disconnect();
-      const entries = previewButtonRootsRef.current;
-      previewButtonRootsRef.current = [];
-
-      queueMicrotask(() => {
-        entries.forEach(({ host, root, nativeContainer }) => {
-          root.unmount();
-          host.remove();
-          nativeContainer.style.display = "";
-        });
+      entries.forEach(({ host, native }) => {
+        host.remove();
+        native.style.display = "";
       });
     };
-  }, [isClient]);
+  }, [tableEditor]);
 
   const config = useMemo(() => {
     const merged = { ...DEFAULT_RTE_CONFIG, ...resolvedCustomConfig };
@@ -256,6 +230,11 @@ function RichTextEditor<T extends FieldValues>({
         text: previewUser.text ?? "پیش‌نمایش",
       },
 
+      customTable: {
+        icon: "table",
+        tooltip: "ایجاد جدول",
+        exec: openTable,
+      },
       customImage: {
         icon: "image",
         tooltip: "درج تصویر",
@@ -277,6 +256,21 @@ function RichTextEditor<T extends FieldValues>({
     return {
       ...merged,
       controls,
+      buttons: replaceTableControl(merged.buttons),
+      buttonsMD: replaceTableControl(merged.buttonsMD),
+      buttonsSM: replaceTableControl(merged.buttonsSM),
+      buttonsXS: replaceTableControl(merged.buttonsXS),
+      // Only hide the competing cell UI, retaining selection, keyboard and resize plugins.
+      toolbarInlineDisableFor: [
+        ...new Set([
+          ...(Array.isArray(merged.toolbarInlineDisableFor)
+            ? merged.toolbarInlineDisableFor
+            : typeof merged.toolbarInlineDisableFor === "string"
+              ? merged.toolbarInlineDisableFor.split(/[ ,]+/)
+              : []),
+          "cells",
+        ]),
+      ],
       // جلوگیری از مسیر blob/base64؛ آپلود تصویر فقط از FileUploadProvider
       enableDragAndDropFileToEditor: false,
       imageProcessor: {
@@ -311,10 +305,16 @@ function RichTextEditor<T extends FieldValues>({
         fontSize: resolvedStyles.fontSize ?? baseStyle.fontSize,
       },
     };
-  }, [appTheme, openImageUpload, resolvedCustomConfig, resolvedStyles]);
+  }, [
+    appTheme,
+    openImageUpload,
+    openTable,
+    resolvedCustomConfig,
+    resolvedStyles,
+  ]);
 
   const containerStyle: React.CSSProperties = {
-    borderRadius: "0.5rem",
+    borderRadius: "var(--radius-16r)",
     border: `1px solid ${resolvedStyles.borderColor ?? "var(--color-border-default)"}`,
     boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
     transition: "border-color 0.2s, box-shadow 0.2s",
@@ -348,9 +348,7 @@ function RichTextEditor<T extends FieldValues>({
           value={stringValue}
           config={config as Record<string, unknown>}
           tabIndex={1}
-          editorRef={(editor) => {
-            editorInstanceRef.current = editor;
-          }}
+          editorRef={bindEditor}
           onChange={(html) => onChange(normalizeEditorValue(html))}
           onBlur={(html) => {
             onChange(normalizeEditorValue(html));
@@ -375,6 +373,51 @@ function RichTextEditor<T extends FieldValues>({
           </p>
         )}
       </div>
+
+      {previewHosts.map((host, index) =>
+        createPortal(
+          <Button
+            variant="default"
+            color="primary"
+            className="h-fit px-4 py-1"
+            onPress={() => setIsPreviewOpen(true)}
+          >
+            پیش‌نمایش
+          </Button>,
+          host,
+          String(index),
+        ),
+      )}
+      {tableEditor &&
+        !tableEditor.isInDestruct &&
+        tableContext &&
+        createPortal(
+          <div ref={overlayRef} data-rte-table-controls>
+            <RteTableToolbar
+              context={tableContext}
+              toolbarRef={toolbarRef}
+              onAction={run}
+              onDelete={requestDelete}
+              onMenuChange={onMenuChange}
+              onEscape={escape}
+            />
+            <RteTableQuickActions context={tableContext} onAppend={append} />
+          </div>,
+          tableEditor.od.body,
+        )}
+      <RteTableModal
+        ref={modalRef}
+        onCreate={finishInsertion}
+        onCancel={() => finishInsertion()}
+      />
+      <ConfirmationModal
+        ref={deleteRef}
+        title="حذف جدول"
+        description="جدول و تمام محتوای سلول‌های آن حذف شود؟"
+        confirmButtonText="حذف جدول"
+        handleSubmit={confirmDelete}
+        onOpenChange={onDeleteOpenChange}
+      />
 
       <ResponsiveModal
         isOpen={isPreviewOpen}

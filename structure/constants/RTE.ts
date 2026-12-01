@@ -115,7 +115,7 @@ export const JODIT_FA_I18N: Record<string, string> = Object.freeze({
 });
 
 export const TOOLBAR_BUTTONS =
-  "bold,italic,underline,strikethrough,|,font,fontsize,brush,paragraph,|,align,|,ul,ol,outdent,indent,|,link,customImage,video,table,|,undo,redo,|,cut,copy,paste,find,selectall,|,source,print,fullsize,preview";
+  "bold,italic,underline,strikethrough,|,font,fontsize,brush,paragraph,|,align,|,ul,ol,outdent,indent,|,link,customImage,video,customTable,|,undo,redo,|,cut,copy,paste,find,selectall,|,source,print,fullsize,preview";
 
 export const DEFAULT_RTE_CONFIG = {
   readonly: false,

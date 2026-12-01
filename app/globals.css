@@ -1882,3 +1882,71 @@ h3 {
 .ease-linear {
   transition-timing-function: linear;
 }
+
+/* Shared semantic table presentation in the editor, preview and public articles. */
+:is(.jodit-wysiwyg, .rte-article-content) table.rte-table {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+  height: auto;
+}
+:is(.jodit-wysiwyg, .rte-article-content) table.rte-table-equal { table-layout: fixed; }
+:is(.jodit-wysiwyg, .rte-article-content) :is(td, th) {
+  border: 1px solid var(--color-border-subtle);
+  padding: 0.5rem;
+  overflow-wrap: anywhere;
+}
+:is(.jodit-wysiwyg, .rte-article-content) th { font-weight: 700; }
+.jodit-editor-container-wrapper, .jodit-react-container, .jodit-container { min-width: 0; max-width: 100%; }
+.jodit-container { position: relative; }
+.jodit-workplace { overflow-x: auto; }
+
+/* Outer table frame. Rounded tables cannot keep collapse+clip (corners look thinner);
+   use separate + overflow + real table border, and drop outer cell borders. */
+:is(.jodit-wysiwyg, .rte-article-content) table:is(.rte-table-rounded, .rte-table-border) {
+  --rte-border-color: var(--color-border-subtle);
+}
+:is(.jodit-wysiwyg, .rte-article-content) table.rte-table-rounded {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius-12r, 12px);
+  overflow: hidden;
+  border: 1px solid var(--rte-border-color);
+}
+/* Only draw end/bottom cell edges so separate mode stays 1px (no double borders). */
+:is(.jodit-wysiwyg, .rte-article-content) table.rte-table-rounded :is(td, th) {
+  border-top: none;
+  border-inline-start: none;
+  border-inline-end: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+:is(.jodit-wysiwyg, .rte-article-content)
+  table.rte-table-rounded
+  tr
+  > :is(td, th):last-child {
+  border-inline-end: none;
+}
+:is(.jodit-wysiwyg, .rte-article-content)
+  table.rte-table-rounded
+  > :last-child
+  > tr:last-child
+  > :is(td, th),
+:is(.jodit-wysiwyg, .rte-article-content)
+  table.rte-table-rounded
+  > tr:last-child
+  > :is(td, th) {
+  border-bottom: none;
+}
+/* Non-rounded colored frame only — overlay without clipping cell borders. */
+:is(.jodit-wysiwyg, .rte-article-content)
+  table.rte-table-border:not(.rte-table-rounded) {
+  position: relative;
+}
+:is(.jodit-wysiwyg, .rte-article-content)
+  table.rte-table-border:not(.rte-table-rounded)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px var(--rte-border-color);
+  pointer-events: none;
+}

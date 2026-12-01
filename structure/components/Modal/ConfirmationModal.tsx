@@ -22,6 +22,7 @@ interface IConfirmationModalProps {
   cancelButtonText?: string;
   modalClassName?: string;
   isSubmiting?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 const ConfirmationModal = forwardRef<
@@ -38,10 +39,15 @@ const ConfirmationModal = forwardRef<
       cancelButtonText = "لغو و بازگشت",
       modalClassName,
       isSubmiting,
+      onOpenChange,
     },
     ref,
   ) => {
-    const { setIsOpen, isOpen, close } = useModalController({ ref });
+    const { isOpen, close } = useModalController({
+      ref,
+      onOpen: () => onOpenChange?.(true),
+      onClose: () => onOpenChange?.(false),
+    });
 
     const onConfirm = () => {
       handleSubmit?.();
@@ -50,7 +56,7 @@ const ConfirmationModal = forwardRef<
     return (
       <Modal
         isOpen={isOpen}
-        onOpenChange={setIsOpen}
+        onOpenChange={(open) => { if (!open) close(); }}
         modalName={title ?? confirmButtonText}
         modalClassName={modalClassName ?? "w-[580px] max-w-[90vw]"}
         dialogClassName="items-center text-center"
