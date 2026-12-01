@@ -8,6 +8,7 @@ import { EQUAL_COLUMNS_CLASS } from "./table.constants";
 import {
   canMergeCells,
   canToggleHeaderRow,
+  cellsForColorScope,
   hasHeaderRow,
   toggleHeaderRow,
   cellFromNode,
@@ -18,8 +19,19 @@ import {
   ensureHeaderCells,
   setEqualColumns,
   splitMergedCells,
+  type ColorSelectionScope,
 } from "./table.utils";
 import type { TableAction, TableContext, TableOptions } from "./types";
+
+const colorScopeFromAction = (
+  action: TableAction,
+): ColorSelectionScope | null => {
+  if (action === "background" || action === "textColor") return "selection";
+  if (action === "backgroundRows" || action === "textColorRows") return "rows";
+  if (action === "backgroundColumns" || action === "textColorColumns")
+    return "columns";
+  return null;
+};
 
 type BundledTable = Pick<
   Table,
@@ -256,36 +268,41 @@ export function useRteTable() {
     }, 0);
   }, []);
 
-  const restore = useCallback((cells?: HTMLTableCellElement[]) => {
-    const instance = editorRef.current;
-    const active = current.current;
-    if (
-      !editable(instance) ||
-      !active ||
-      !instance.editor.contains(active.table)
-    )
-      return null;
-    const selected = (cells ?? active.cells).filter((cell) =>
-      instance.editor.contains(cell),
-    );
-    if (!selected.length) return null;
-    instance.s.focus();
-    const savedRange = range.current;
-    if (
-      !cells &&
-      savedRange &&
-      instance.editor.contains(savedRange.startContainer) &&
-      instance.editor.contains(savedRange.endContainer)
-    )
-      instance.s.selectRange(savedRange);
-    else instance.s.setCursorIn(selected[0], true);
-    const tableApi = tableModule(instance);
-    tableApi
-      .getAllSelectedCells()
-      .forEach((cell) => tableApi.removeSelection(cell));
-    selected.forEach((cell) => tableApi.addSelection(cell));
-    return { instance, active, tableApi, selected };
-  }, []);
+  const restore = useCallback(
+    (cells?: HTMLTableCellElement[], focusEditor = true) => {
+      const instance = editorRef.current;
+      const active = current.current;
+      if (
+        !editable(instance) ||
+        !active ||
+        !instance.editor.contains(active.table)
+      )
+        return null;
+      const selected = (cells ?? active.cells).filter((cell) =>
+        instance.editor.contains(cell),
+      );
+      if (!selected.length) return null;
+      if (focusEditor) {
+        instance.s.focus();
+        const savedRange = range.current;
+        if (
+          !cells &&
+          savedRange &&
+          instance.editor.contains(savedRange.startContainer) &&
+          instance.editor.contains(savedRange.endContainer)
+        )
+          instance.s.selectRange(savedRange);
+        else instance.s.setCursorIn(selected[0], true);
+      }
+      const tableApi = tableModule(instance);
+      tableApi
+        .getAllSelectedCells()
+        .forEach((cell) => tableApi.removeSelection(cell));
+      selected.forEach((cell) => tableApi.addSelection(cell));
+      return { instance, active, tableApi, selected };
+    },
+    [],
+  );
 
   const run = useCallback(
     (action: TableAction, value?: string) => {
@@ -293,8 +310,12 @@ export function useRteTable() {
       const rowOrColumn = /^table(addrow|addcolumn|binrow|bincolumn)/.test(
         action,
       );
+      const isColorAction =
+        action === "borderColor" || colorScopeFromAction(action) !== null;
+      // Keep the color popover open: focusing the editor would dismiss it.
       const state = restore(
         rowOrColumn && activeCell ? [activeCell] : undefined,
+        !(menuActive.current && isColorAction),
       );
       if (!state) return;
       const { instance, active, tableApi, selected } = state;
@@ -322,18 +343,38 @@ export function useRteTable() {
           tableApi.formalMatrix(active.table),
           selected,
         );
-      else if (action === "background")
-        selected.forEach((cell) => {
-          cell.style.backgroundColor = value ?? "";
+      else if (
+        action === "background" ||
+        action === "backgroundRows" ||
+        action === "backgroundColumns" ||
+        action === "textColor" ||
+        action === "textColorRows" ||
+        action === "textColorColumns"
+      ) {
+        const scope = colorScopeFromAction(action) ?? "selection";
+        const matrix = tableApi.formalMatrix(active.table);
+        const targets = cellsForColorScope(matrix, selected, scope);
+        const paintText = action.startsWith("textColor");
+        targets.forEach((cell) => {
+          if (paintText) cell.style.color = value ?? "";
+          else cell.style.backgroundColor = value ?? "";
         });
-      else if (action === "borderColor") {
+        tableApi
+          .getAllSelectedCells()
+          .forEach((cell) => tableApi.removeSelection(cell));
+        targets.forEach((cell) => tableApi.addSelection(cell));
+        if (current.current?.table === active.table) {
+          current.current = {
+            ...current.current,
+            cells: targets,
+            cell: targets[0] ?? current.current.cell,
+          };
+        }
+      } else if (action === "borderColor") {
         active.table.classList.toggle("rte-table-border", !!value);
         if (value) active.table.style.setProperty("--rte-border-color", value);
         else active.table.style.removeProperty("--rte-border-color");
-      } else if (action === "textColor")
-        selected.forEach((cell) => {
-          cell.style.color = value ?? "";
-        });
+      }
       else if (action === "tableheaderrow") {
         instance.s.save();
         selected.forEach((cell) => tableApi.removeSelection(cell));
@@ -387,9 +428,12 @@ export function useRteTable() {
         remaining[0] ??
         active.table.querySelector<HTMLTableCellElement>("th,td");
       if (instance.editor.contains(active.table) && nextCell) {
-        if (!cellFromNode(instance.s.sel?.anchorNode ?? null, instance.editor))
+        if (
+          !menuActive.current &&
+          !cellFromNode(instance.s.sel?.anchorNode ?? null, instance.editor)
+        )
           instance.s.setCursorIn(nextCell, true);
-        range.current = instance.s.range.cloneRange();
+        if (!menuActive.current) range.current = instance.s.range.cloneRange();
         current.current = {
           ...active,
           cell: nextCell,

@@ -12,6 +12,7 @@ import { ColorSwatch } from "st/components/Form/ColorPicker/model1/ColorSwatch";
 import { ColorArea } from "st/components/Form/ColorPicker/model1/ColorArea";
 import { ColorSlider } from "st/components/Form/ColorPicker/model1/ColorSlider";
 import { ColorField } from "st/components/Form/ColorPicker/model1/ColorField";
+import type { ColorSelectionScope } from "./table.utils";
 import type { TableAction, TableContext } from "./types";
 import styles from "./table.module.css";
 
@@ -34,6 +35,27 @@ const COLORS = [
   ["#a855f7", "بنفش"],
 ] as const;
 
+const SCOPES: { id: ColorSelectionScope; label: string }[] = [
+  { id: "selection", label: "انتخاب" },
+  { id: "rows", label: "سطر" },
+  { id: "columns", label: "ستون" },
+];
+
+const colorAction = (
+  target: "background" | "textColor" | "borderColor",
+  scope: ColorSelectionScope,
+): TableAction => {
+  if (target === "borderColor") return "borderColor";
+  if (target === "background") {
+    if (scope === "rows") return "backgroundRows";
+    if (scope === "columns") return "backgroundColumns";
+    return "background";
+  }
+  if (scope === "rows") return "textColorRows";
+  if (scope === "columns") return "textColorColumns";
+  return "textColor";
+};
+
 interface Props {
   context: TableContext;
   onAction: (action: TableAction, value?: string) => void;
@@ -49,6 +71,7 @@ export default function RteTableColors({
   const [target, setTarget] = useState<
     "background" | "textColor" | "borderColor"
   >("background");
+  const [scope, setScope] = useState<ColorSelectionScope>("selection");
   const [draft, setDraft] = useState("#ffffff");
   const [custom, setCustom] = useState(false);
   const currentColors = {
@@ -65,8 +88,7 @@ export default function RteTableColors({
     onOpenChange(next);
   };
   const apply = (color: string) => {
-    changeOpen(false);
-    onAction(target, color);
+    onAction(colorAction(target, scope), color);
   };
   return (
     <DialogTrigger isOpen={open} onOpenChange={changeOpen}>
@@ -115,6 +137,22 @@ export default function RteTableColors({
               </Button>
             ))}
           </div>
+          {target !== "borderColor" ? (
+            <div className="gap-4x flex" role="group" aria-label="محدوده اعمال">
+              {SCOPES.map(({ id, label }) => (
+                <Button
+                  key={id}
+                  size="sm"
+                  color={scope === id ? "primary" : "ghost"}
+                  aria-pressed={scope === id}
+                  className="min-w-0 flex-1 px-2 text-xs"
+                  onPress={() => setScope(id)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+          ) : null}
           <div className={styles.swatches} aria-label="رنگ‌های آماده">
             {COLORS.map(([color, label]) => (
               <Button

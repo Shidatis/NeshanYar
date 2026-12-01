@@ -63,6 +63,35 @@ export function canMergeCells(
   return true;
 }
 
+export type ColorSelectionScope = "selection" | "rows" | "columns";
+
+/** Expand a cell selection to whole rows or columns on the formal matrix. */
+export function cellsForColorScope(
+  matrix: HTMLTableCellElement[][],
+  cells: HTMLTableCellElement[],
+  scope: ColorSelectionScope,
+): HTMLTableCellElement[] {
+  const selected = [...new Set(cells)];
+  if (scope === "selection" || !selected.length) return selected;
+  const selectedSet = new Set(selected);
+  const indices = new Set<number>();
+  matrix.forEach((row, rowIndex) => {
+    row.forEach((cell, columnIndex) => {
+      if (!selectedSet.has(cell)) return;
+      indices.add(scope === "rows" ? rowIndex : columnIndex);
+    });
+  });
+  if (!indices.size) return selected;
+  const expanded = new Set<HTMLTableCellElement>();
+  matrix.forEach((row, rowIndex) => {
+    row.forEach((cell, columnIndex) => {
+      if (indices.has(scope === "rows" ? rowIndex : columnIndex))
+        expanded.add(cell);
+    });
+  });
+  return [...expanded];
+}
+
 export function columnBoundary(
   matrix: HTMLTableCellElement[][],
   cell: HTMLTableCellElement,

@@ -26,7 +26,11 @@ export type TableAction =
   | "middle"
   | "bottom"
   | "background"
+  | "backgroundRows"
+  | "backgroundColumns"
   | "textColor"
+  | "textColorRows"
+  | "textColorColumns"
   | "borderColor";
 
 export interface TableContext {

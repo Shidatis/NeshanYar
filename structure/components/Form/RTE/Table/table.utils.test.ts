@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canMergeCells,
+  cellsForColorScope,
   columnBoundary,
   createTableHtml,
   replaceTableControl,
@@ -50,6 +51,33 @@ describe("logical table selection", () => {
   });
   it("ignores a stale cell", () =>
     expect(columnBoundary(matrix, cell(), true)).toBe(-1));
+  it("keeps only the selected cells for selection scope", () =>
+    expect(cellsForColorScope(matrix, [a, d], "selection")).toEqual([a, d]));
+  it("expands selection to every cell in the occupied rows", () =>
+    expect(new Set(cellsForColorScope(matrix, [a], "rows"))).toEqual(
+      new Set([a, b]),
+    ));
+  it("expands selection to every cell in the occupied columns", () =>
+    expect(new Set(cellsForColorScope(matrix, [a, d], "columns"))).toEqual(
+      new Set([a, b, c, d]),
+    ));
+  it("expands through merged cells on the formal matrix", () => {
+    const merged = cell();
+    const side = cell();
+    const below = cell();
+    expect(
+      new Set(
+        cellsForColorScope(
+          [
+            [merged, side],
+            [merged, below],
+          ],
+          [side],
+          "columns",
+        ),
+      ),
+    ).toEqual(new Set([side, below]));
+  });
 });
 
 describe("table content", () => {
