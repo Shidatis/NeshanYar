@@ -1,7 +1,8 @@
 "use client";
 
 import { IconCashOut } from "icons";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import type { Key } from "react-stately";
 import { ListContainer } from "st/components/ListContainer";
 import RUnderlineTabs from "st/components/Tab/RUnderlineTabs";
@@ -13,6 +14,7 @@ import AccountingFundAccountLedgerModal from "./AccountingFundAccountLedgerModal
 import AccountingFundAccounts, {
   AccountingFundAddAccountButton,
 } from "./AccountingFundAccounts";
+import AccountingFundChequeFormModal from "./AccountingFundChequeFormModal";
 import AccountingFundCheques, {
   AccountingFundAddChequeButton,
   AccountingFundChequesToolsButton,
@@ -21,6 +23,7 @@ import AccountingFundKpis from "./AccountingFundKpis";
 import AccountingFundPayments, {
   AccountingFundAddPaymentButton,
 } from "./AccountingFundPayments";
+import type { AccountingCheque } from "./cheques.types";
 import type { AccountingFundAccount } from "./fund.types";
 
 const ACCOUNTS_URL_FILTER_KEYS = ["search", "sortDir"] as const;
@@ -33,24 +36,71 @@ const PAYMENTS_URL_FILTER_KEYS = [
 ] as const;
 const CHEQUES_URL_FILTER_KEYS = [
   "search",
-  "accountType",
+  "type",
   "status",
   "sortDir",
 ] as const;
 
+const FUND_TABS = [
+  "accounts",
+  "receipts-payments",
+  "checks",
+  "balance-discrepancy",
+] as const;
+
+type FundTab = (typeof FUND_TABS)[number];
+
+const isFundTab = (value: string | null): value is FundTab =>
+  !!value && (FUND_TABS as readonly string[]).includes(value);
+
+const readTabParam = (value: string | null): FundTab =>
+  isFundTab(value) ? value : "accounts";
+
 export default function AccountingFund() {
-  const [tab, setTab] = useState<Key>("accounts");
+  const searchParams = useSearchParams();
+  const [tab, setTab] = useState<FundTab>(() =>
+    readTabParam(searchParams.get("tab")),
+  );
+
   const formRef = useModalRef();
   const ledgerRef = useModalRef();
+  const chequeFormRef = useModalRef();
   const isAccountsTab = tab === "accounts";
   const isPaymentsTab = tab === "receipts-payments";
   const isChequesTab = tab === "checks";
+
+  // Sync when Next navigates here with a different ?tab=
+  useEffect(() => {
+    const next = readTabParam(searchParams.get("tab"));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTab((current) => (current === next ? current : next));
+  }, [searchParams]);
+
+  const changeTab = (key: Key) => {
+    const nextTab = String(key);
+    if (!isFundTab(nextTab)) return;
+    setTab(nextTab);
+
+    const next = new URLSearchParams(
+      typeof window !== "undefined" ? window.location.search : "",
+    );
+    next.set("tab", nextTab);
+    const qs = next.toString();
+    window.history.replaceState(
+      window.history.state,
+      "",
+      qs ? `?${qs}` : window.location.pathname,
+    );
+  };
 
   const openAddAccount = () => formRef.current.open();
   const openEditAccount = (account: AccountingFundAccount) =>
     formRef.current.open(account);
   const openLedger = (account: AccountingFundAccount) =>
     ledgerRef.current.open(account);
+  const openAddCheque = () => chequeFormRef.current.open();
+  const openEditCheque = (cheque: AccountingCheque) =>
+    chequeFormRef.current.open(cheque);
 
   const addAccountButton = (
     <AccountingFundAddAccountButton
@@ -69,7 +119,7 @@ export default function AccountingFund() {
   const addChequeButton = (
     <AccountingFundAddChequeButton
       className="w-full sm:w-auto"
-      onPress={() => undefined}
+      onPress={openAddCheque}
     />
   );
 
@@ -87,11 +137,6 @@ export default function AccountingFund() {
 
   return (
     <>
-      {stickyButton ? (
-        <div className="p-16x bg-surface-defaultWhite sticky top-0 z-50 shadow sm:hidden">
-          {stickyButton}
-        </div>
-      ) : null}
       <div className="gap-16x p-16x text-font-default grid min-w-0 md:p-0">
         <header className="gap-8x flex flex-col">
           <h1 className="heading-b5 gap-8x flex items-center">
@@ -103,6 +148,13 @@ export default function AccountingFund() {
           </p>
         </header>
         <AccountingFundKpis />
+      </div>
+      {stickyButton ? (
+        <div className="p-16x bg-surface-defaultWhite sticky top-0 z-50 shadow sm:hidden">
+          {stickyButton}
+        </div>
+      ) : null}
+      <div className="gap-16x p-16x text-font-default grid min-w-0 md:p-0">
         <RUnderlineTabs
           ariaLabel="بخش‌های صندوق و بانک"
           items={[
@@ -157,6 +209,7 @@ export default function AccountingFund() {
                   <AccountingFundCheques
                     addButton={addChequeButton}
                     toolsButton={chequesToolsButton}
+                    onEdit={openEditCheque}
                   />
                 </ListContainer>
               ),
@@ -164,12 +217,13 @@ export default function AccountingFund() {
             { id: "balance-discrepancy", label: "مغایرت مانده‌ها" },
           ]}
           value={tab}
-          onSelectChange={setTab}
+          onSelectChange={changeTab}
           tabPanelClassName="pt-16x"
         />
       </div>
       <AccountingFundAccountFormModal ref={formRef} />
       <AccountingFundAccountLedgerModal ref={ledgerRef} />
+      <AccountingFundChequeFormModal ref={chequeFormRef} />
     </>
   );
 }

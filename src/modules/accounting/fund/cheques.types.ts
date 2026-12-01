@@ -1,23 +1,41 @@
 import type { IBadgeColor } from "st/components/Badge";
 
 export type ChequeType = "received" | "issued";
-export type ChequeStatus =
-  | "pending"
-  | "cleared"
-  | "transferred"
-  | "bounced"
-  | "returned";
+export type ChequeStatus = "pending" | "settled" | "bounced" | "cancelled";
 
 export type AccountingCheque = {
   id: string;
   type: ChequeType;
   number?: string | null;
   bankName?: string | null;
+  sayadId?: string | null;
+  partyId?: string | null;
   partyName?: string | null;
   amount?: number | null;
   dueDate?: string | null;
   status: ChequeStatus;
   updatedAt?: string | null;
+};
+
+export type CreateChequeBody = {
+  type: ChequeType;
+  number: string;
+  bankName: string;
+  sayadId?: string;
+  amount: number;
+  dueDate: string;
+  partyId: string;
+};
+
+export type SettleChequeBody = {
+  date: string;
+  treasuryAccountId: string;
+};
+
+export type EndorseChequeBody = {
+  recipientPartyId: string;
+  date: string;
+  reason?: string;
 };
 
 export const CHEQUE_TYPE_META: Record<
@@ -28,15 +46,27 @@ export const CHEQUE_TYPE_META: Record<
   issued: { label: "پرداختی", color: "accent" },
 };
 
+/** Labels for create/edit form (DTO enum received / issued). */
+export const CHEQUE_TYPE_FORM_OPTIONS = [
+  { id: "received" as const, label: "دریافت" },
+  { id: "issued" as const, label: "پرداخت" },
+];
+
+export const CHEQUE_TYPE_OPTIONS = (
+  Object.keys(CHEQUE_TYPE_META) as ChequeType[]
+).map((id) => ({
+  id,
+  label: CHEQUE_TYPE_META[id].label,
+}));
+
 export const CHEQUE_STATUS_META: Record<
   ChequeStatus,
   { label: string; color: IBadgeColor }
 > = {
   pending: { label: "در انتظار", color: "warning" },
-  cleared: { label: "وصول‌شده", color: "success" },
-  transferred: { label: "واگذارشده", color: "info" },
+  settled: { label: "وصول‌شده", color: "success" },
   bounced: { label: "برگشتی", color: "error" },
-  returned: { label: "مستردشده", color: "neutral" },
+  cancelled: { label: "باطل‌شده", color: "neutral" },
 };
 
 export const CHEQUE_STATUS_OPTIONS = (
@@ -56,10 +86,9 @@ export const getChequeStatus = (
 ): ChequeStatus | null => {
   if (
     status === "pending" ||
-    status === "cleared" ||
-    status === "transferred" ||
+    status === "settled" ||
     status === "bounced" ||
-    status === "returned"
+    status === "cancelled"
   ) {
     return status;
   }

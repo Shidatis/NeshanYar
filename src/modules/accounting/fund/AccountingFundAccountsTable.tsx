@@ -1,6 +1,5 @@
 "use client";
 
-import PhoneLink from "@/components/PhoneLink";
 import TableMenuAction from "@/components/TableMenuAction";
 import { IconTrashBin } from "icons";
 import { useRef, useState } from "react";
@@ -124,15 +123,10 @@ export default function AccountingFundAccountsTable({
       render: ({ rowData }) => formatDate(rowData.updatedAt),
     },
     {
-      field: "updatedByPhone",
+      field: "updatedByName",
       title: "عامل آخرین تغییر",
       responsive: { hideBelow: "lg" },
-      render: ({ rowData }) =>
-        rowData.updatedByPhone ? (
-          <PhoneLink phone={rowData.updatedByPhone} />
-        ) : (
-          "—"
-        ),
+      render: ({ rowData }) => rowData.updatedByName?.trim() || "—",
     },
     {
       field: "ac",
@@ -182,13 +176,8 @@ export default function AccountingFundAccountsTable({
       },
       {
         label: "عامل آخرین تغییر",
-        field: "updatedByPhone",
-        render: ({ rowData }) =>
-          rowData.updatedByPhone ? (
-            <PhoneLink phone={rowData.updatedByPhone} />
-          ) : (
-            "—"
-          ),
+        field: "updatedByName",
+        render: ({ rowData }) => rowData.updatedByName?.trim() || "—",
       },
     ],
     footer: ({ rowData }) => (

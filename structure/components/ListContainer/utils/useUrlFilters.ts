@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import type { QueryParams } from "st/lib/api";
 import {
   cleanFilters,
@@ -19,9 +19,19 @@ type Options = {
   onChange?: () => void;
 };
 
+const currentSearchString = () => {
+  if (typeof window === "undefined") return "";
+  return window.location.search.startsWith("?")
+    ? window.location.search.slice(1)
+    : window.location.search;
+};
+
 /**
  * Optional URL sync for list filters.
  * `?f_status=open` ↔ `{ status: "open" }` when prefix is `"f_"`.
+ *
+ * Writes with `history.replaceState` (not Next router) so query-only updates
+ * do not soft-navigate and flash the document title / remount the page.
  */
 export function useUrlFilters({
   prefix,
@@ -29,7 +39,6 @@ export function useUrlFilters({
   defaultFilters = {},
   onChange,
 }: Options) {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const search = searchParams.toString();
@@ -44,14 +53,19 @@ export function useUrlFilters({
 
   const writeToUrl = (next: QueryParams) => {
     if (!prefix) return;
-    const nextSearch = writePrefixedFilters(search, prefix, next, keys);
-    if (nextSearch === search) return;
-    router.replace(nextSearch ? `${pathname}?${nextSearch}` : pathname, {
-      scroll: false,
-    });
+    const currentSearch = currentSearchString();
+    const nextSearch = writePrefixedFilters(
+      currentSearch,
+      prefix,
+      next,
+      keys,
+    );
+    if (nextSearch === currentSearch) return;
+    const url = nextSearch ? `${pathname}?${nextSearch}` : pathname;
+    window.history.replaceState(window.history.state, "", url);
   };
 
-  // URL → state (back button / external link)
+  // Next.js navigations (sidebar / link) → state
   useEffect(() => {
     if (!prefix) return;
 
@@ -66,9 +80,36 @@ export function useUrlFilters({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFiltersState(next);
     onChange?.();
-    // only react to URL search changes
+    // only react to URL search changes from the router
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, prefix, keys]);
+
+  // Keep filters in sync if the URL changes without Next router (back/forward)
+  useEffect(() => {
+    if (!prefix) return;
+
+    const onPopState = () => {
+      setFiltersState((current) => {
+        const next = filtersFromUrl({
+          current,
+          fromUrl: readPrefixedFilters(
+            new URLSearchParams(currentSearchString()),
+            prefix,
+            keys,
+          ),
+          defaultFilters,
+          allowedKeys: keys,
+        });
+        if (!filtersChanged(current, next)) return current;
+        onChange?.();
+        return next;
+      });
+    };
+
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefix, keys]);
 
   const setFilters = (
     newFilters: Record<string, string | number | null | undefined>,
