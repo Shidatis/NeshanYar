@@ -1882,3 +1882,282 @@ h3 {
 .ease-linear {
   transition-timing-function: linear;
 }
+
+/* Shared semantic table presentation in the editor, preview and public articles. */
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview) table.rte-table {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+  height: auto;
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview) table.rte-table-equal {
+  table-layout: fixed;
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview) :is(td, th) {
+  border: 1px solid var(--color-border-subtle);
+  padding: 0.5rem;
+  overflow-wrap: anywhere;
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview) th {
+  font-weight: 700;
+}
+.jodit-editor-container-wrapper, .jodit-react-container, .jodit-container { min-width: 0; max-width: 100%; }
+.jodit-container { position: relative; }
+.jodit-workplace { overflow-x: auto; }
+
+/* Outer table frame. Rounded tables cannot keep collapse+clip (corners look thinner);
+   use separate + overflow + real table border, and drop outer cell borders. */
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table:is(.rte-table-rounded, .rte-table-border) {
+  --rte-border-color: var(--color-border-subtle);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview) table.rte-table-rounded {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius-12r, 12px);
+  overflow: hidden;
+  border: 1px solid var(--rte-border-color);
+}
+/* Only draw end/bottom cell edges so separate mode stays 1px (no double borders). */
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-rounded
+  :is(td, th) {
+  border-top: none;
+  border-inline-start: none;
+  border-inline-end: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-rounded
+  tr
+  > :is(td, th):last-child {
+  border-inline-end: none;
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-rounded
+  > :last-child
+  > tr:last-child
+  > :is(td, th),
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-rounded
+  > tr:last-child
+  > :is(td, th) {
+  border-bottom: none;
+}
+/* Non-rounded colored frame only — overlay without clipping cell borders. */
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-border:not(.rte-table-rounded) {
+  position: relative;
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-border:not(.rte-table-rounded)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px var(--rte-border-color);
+  pointer-events: none;
+}
+
+/* Preset table themes (class on <table>; cell inline styles still override). */
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table[class*="rte-table-theme-"]
+  :is(td, th) {
+  border: none;
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-soft {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-primary-200);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-soft
+  :is(td, th) {
+  border-inline-end: 1px solid var(--color-primary-200);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-soft
+  tr
+  > :is(td, th):last-child {
+  border-inline-end: none;
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-soft
+  th {
+  background: var(--color-primary-100);
+  color: var(--color-font-default);
+  border-bottom: 1px solid var(--color-primary-200);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-soft
+  td {
+  background: #fff;
+}
+
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-minimal {
+  border: none;
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-minimal
+  th {
+  background: transparent;
+  border-bottom: 3px solid var(--color-secondary-200);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-minimal
+  td {
+  background: #fff;
+  border: none;
+}
+
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-rounded {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius-12r, 12px);
+  overflow: hidden;
+  border: 1px solid var(--color-primary-200);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-rounded
+  :is(td, th) {
+  border-inline-end: 1px solid var(--color-primary-200);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-rounded
+  tr
+  > :is(td, th):last-child {
+  border-inline-end: none;
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-rounded
+  th {
+  background: var(--color-primary-100);
+  border-bottom: 1px solid var(--color-primary-200);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-rounded
+  td {
+  background: #fff;
+}
+
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-light {
+  border: none;
+  border-block: 1px solid var(--color-border-subtle);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-light
+  th {
+  background: var(--color-secondary-50);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-light
+  td {
+  background: #fff;
+  border: none;
+}
+
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-solid {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius-8r, 8px);
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-solid
+  :is(td, th) {
+  border-inline-end: 1px solid var(--color-border-subtle);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-solid
+  tr
+  > :is(td, th):last-child {
+  border-inline-end: none;
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-solid
+  th {
+  background: var(--color-primary-500);
+  color: #fff;
+  border-inline-end-color: rgb(255 255 255 / 0.28);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-solid
+  td {
+  background: #fff;
+}
+
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-rows {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius-8r, 8px);
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-rows
+  :is(td, th) {
+  border-inline-end: 1px solid var(--color-border-subtle);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-rows
+  tr
+  > :is(td, th):last-child {
+  border-inline-end: none;
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-rows
+  th {
+  background: var(--color-primary-500);
+  color: #fff;
+  border-inline-end-color: rgb(255 255 255 / 0.28);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-rows
+  td {
+  background: #fff;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-rows
+  tbody
+  tr:last-child
+  > td {
+  border-bottom: none;
+}
+
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-zebra {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius-8r, 8px);
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-zebra
+  th {
+  background: var(--color-primary-100);
+  color: var(--color-font-default);
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-zebra
+  tbody
+  tr:nth-child(odd)
+  > td {
+  background: #fff;
+}
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-theme-zebra
+  tbody
+  tr:nth-child(even)
+  > td {
+  background: var(--color-primary-50);
+}

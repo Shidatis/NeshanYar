@@ -84,9 +84,17 @@
 }
 
 :global(.jodit-editor-container-wrapper) {
+  background-color: var(--color-surface-defaultWhite, #fff);
+  overflow: hidden;
   transition:
     box-shadow 0.2s,
     border-color 0.2s;
+}
+
+:global(.jodit-editor-container-wrapper .jodit-container) {
+  border: none !important;
+  border-radius: inherit;
+  background-color: transparent !important;
 }
 
 :global(.jodit-editor-container-wrapper):focus-within {

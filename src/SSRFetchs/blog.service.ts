@@ -1,4 +1,4 @@
-import { IBlogDetailBase } from "@/modules/admin/blog/blog.meta";
+import { IBlogDetailBase, IBlogFaq } from "@/modules/admin/blog/blog.meta";
 import { GetApi } from "st/constants/api";
 import { REVALIDATE_TIME } from "st/constants/constants";
 import { serverFetch } from "st/lib/server-fetch";
@@ -56,6 +56,7 @@ export type IBlogArticleDetail = IBlogDetailBase & {
   seoTitle?: string;
   metaDescription?: string;
   relatedArticles: IBlogDetailBase[];
+  faqs?: IBlogFaq[];
 };
 
 export interface IGetAllParams {
