@@ -7,4 +7,6 @@ export const AUTH_CONFIG = {
   meUrl: "/auth/me",
   /** Refresh endpoint – only used when mode is "bearer" */
   refreshUrl: "/auth/refresh",
+  /** Temporary kill-switch: keep signup code, but block access while false */
+  signupEnabled: false,
 } as const;

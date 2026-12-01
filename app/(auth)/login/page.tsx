@@ -14,6 +14,7 @@ import { useForm } from "react-hook-form";
 import RForm from "st/components/Form/RForm";
 import RSegmentedTabs from "st/components/Tab/RSegmentedTabs";
 import { SendApi } from "st/constants/api";
+import { AUTH_CONFIG } from "st/constants/auth";
 import { useWebOtp } from "st/hooks/otpWebhook";
 import { useApiMutation } from "st/hooks/useApi";
 import { applyAuthResponse, type AuthApiResponse } from "st/store/user";
@@ -148,12 +149,14 @@ const LoginPage = () => {
       <StepTransition stepKey={`${loginType}-${step}`}>
         {renderComponent}
       </StepTransition>
-      <Link
-        href="/sign-up"
-        className="body-Mbase text-center underline-offset-4 hover:underline "
-      >
-        ثبت‌نام در پلتفرم
-      </Link>
+      {AUTH_CONFIG.signupEnabled ? (
+        <Link
+          href="/sign-up"
+          className="body-Mbase text-center underline-offset-4 hover:underline "
+        >
+          ثبت‌نام در پلتفرم
+        </Link>
+      ) : null}
     </RForm>
   );
 };

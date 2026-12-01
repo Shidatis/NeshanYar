@@ -1,8 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import Button from "st/components/Button";
+import { AUTH_CONFIG } from "st/constants/auth";
+import { AllTab } from "st/constants/tabular";
 
 const FeaturesHero = () => {
+  const startHref = AUTH_CONFIG.signupEnabled
+    ? AllTab.signUp.link
+    : AllTab.login.link;
+
   return (
     <section
       data-snap="first"
@@ -48,7 +54,7 @@ const FeaturesHero = () => {
               </p>
             </div>
 
-            <Link href="/sign-up" className="self-start">
+            <Link href={startHref} className="self-start">
               <Button shape="rounded">شروع استفاده از تابلویار</Button>
             </Link>
           </div>
