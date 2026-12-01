@@ -11,7 +11,7 @@ export type AccountingFundAccount = {
   openingBalanceDate?: string | null;
   createdAt: string;
   updatedAt?: string | null;
-  updatedByPhone?: string | null;
+  updatedByName?: string | null;
 };
 
 export type AccountingFundSummary = {

@@ -1,0 +1,160 @@
+"use client";
+
+import ModalFooter from "@/components/modals/ModalFooter";
+import ModalHeader from "@/components/modals/ModalHeader";
+import dynamic from "next/dynamic";
+import { useForm } from "react-hook-form";
+import Combobox, { type ComboOption } from "st/components/Form/Combobox/Combobox";
+import ComboboxData from "st/components/Form/ComboboxData";
+import RField from "st/components/Form/RField";
+import RForm from "st/components/Form/RForm";
+import { ResponsiveModal } from "st/components/Modal";
+import { GetApi, SendApi } from "st/constants/api";
+import { validators } from "st/constants/validators";
+import { ModalRefType, useModalController } from "st/hooks/ModalRef";
+import { useApiMutation } from "st/hooks/useApi";
+import { formatNumber } from "st/utils/parser";
+import type { AccountingCheque, SettleChequeBody } from "./cheques.types";
+
+const CustomDatePicker = dynamic(
+  () => import("st/components/Form/DatePicker/CustomDatePicker"),
+  { ssr: false },
+);
+
+type FormValues = {
+  treasuryAccount: ComboOption | null;
+  date: string;
+};
+
+const EMPTY_VALUES: FormValues = {
+  treasuryAccount: null,
+  date: "",
+};
+
+const formatAmount = (value?: number | null) =>
+  value == null ? "—" : `${formatNumber(value, "en")} ریال`;
+
+export default function AccountingFundChequePassModal({
+  ref,
+}: {
+  ref: ModalRefType;
+}) {
+  const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
+
+  const {
+    isOpen,
+    close,
+    payload: cheque,
+  } = useModalController<AccountingCheque>({
+    ref,
+    onOpen: () => methods.reset(EMPTY_VALUES),
+    onClose: () => methods.reset(EMPTY_VALUES),
+  });
+
+  const chequeId = cheque?.id ?? "";
+
+  const { mutate, isPending } = useApiMutation({
+    url: SendApi.settleAccountingCheque(""),
+    method: "POST",
+    successMessage: "پاس شدن چک با موفقیت ثبت شد",
+    invalidateQueries: [
+      GetApi.accountingCheques.key,
+      GetApi.accountingFundAccounts.key,
+      GetApi.accountingFundSummary.key,
+    ],
+    onSuccess: () => {
+      close();
+    },
+  });
+
+  const handleOpenChange = (open: boolean) => {
+    if (!open) close();
+  };
+
+  const handleSubmit = (values: FormValues) => {
+    if (!chequeId || !values.treasuryAccount?.id || !values.date) return;
+
+    const body: SettleChequeBody = {
+      date: values.date,
+      treasuryAccountId: String(values.treasuryAccount.id),
+    };
+
+    mutate(body, SendApi.settleAccountingCheque(chequeId));
+  };
+
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onOpenChange={handleOpenChange}
+      modalClassName="max-w-[600px]"
+      modalName="accounting-fund-cheque-pass"
+    >
+      <RForm
+        methods={methods}
+        onSubmit={handleSubmit}
+        className="gap-24x flex flex-col"
+      >
+        <ModalHeader
+          title="پاس‌شدن چک پرداختی"
+          description="از این بخش می‌توانید عملیات پاس شدن چک را ثبت کنید"
+          onOpenChange={handleOpenChange}
+        />
+
+        <div className="bg-surface-default rounded-8r gap-24x p-16x flex flex-wrap items-center">
+          <div className="gap-4x flex items-baseline">
+            <span className="body-base text-font-neutral">شماره چک:</span>
+            <span className="body-base text-font-brand">
+              {cheque?.number?.trim() || "—"}
+            </span>
+          </div>
+          <div className="gap-4x flex items-baseline">
+            <span className="body-base text-font-neutral">مبلغ:</span>
+            <span className="body-base text-font-brand">
+              {formatAmount(cheque?.amount)}
+            </span>
+          </div>
+        </div>
+
+        <div className="gap-16x flex flex-col">
+          <ComboboxData
+            url={GetApi.accountingFundAccounts.url}
+            queryKey={[...GetApi.accountingFundAccounts.key, "cheque-pass"]}
+            datakey="data.items"
+            id="id"
+            label="name"
+            hasPagination
+          >
+            <RField
+              name="treasuryAccount"
+              label="حساب مقصد / پرداخت"
+              Component={Combobox}
+              placeholder="حساب صندوق یا بانک را انتخاب کنید"
+              canSearch
+              portal
+              validate={validators.required}
+            />
+          </ComboboxData>
+          <RField
+            name="date"
+            label="تاریخ واقعی عملیات"
+            placeholder="تاریخ را انتخاب کنید"
+            Component={CustomDatePicker}
+            validate={validators.required}
+            hasClear
+            portal
+          />
+          <p className="body-base text-font-error">
+            با تأیید، کل مبلغ چک از موجودی حساب انتخاب‌شده کم می‌شود.
+          </p>
+        </div>
+
+        <ModalFooter
+          onOpenChange={handleOpenChange}
+          cancelButtonText="لغو و بازگشت"
+          submitButtonText="ثبت عملیات"
+          isPending={isPending}
+        />
+      </RForm>
+    </ResponsiveModal>
+  );
+}

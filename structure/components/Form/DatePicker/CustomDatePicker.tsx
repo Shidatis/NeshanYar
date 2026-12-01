@@ -5,11 +5,7 @@ import React, {
   useState,
   Fragment,
 } from "react";
-import {
-  Calendar,
-  DateObject,
-  type HeaderItem,
-} from "react-multi-date-picker";
+import { Calendar, DateObject, type HeaderItem } from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
 import gregorian from "react-date-object/calendars/gregorian";
@@ -192,11 +188,7 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
       {isRange ? (
         <Calendar
           range
-          value={
-            props.value
-              ? stringToDateObjectRange(props.value)
-              : undefined
-          }
+          value={props.value ? stringToDateObjectRange(props.value) : undefined}
           onChange={(dates) => {
             if (!dates || dates.length === 0) {
               props.onChange(undefined);
@@ -305,7 +297,6 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
               <div
                 className={cn(
                   STEP_CLASS,
-                  // w-0 + min-w-full: fills the calendar width without widening it (chips wrap)
                   "rounded-12r bg-surface-default p-12x gap-12x flex w-0 min-w-full flex-col",
                   step !== "time" && HIDDEN_STEP_CLASS,
                 )}
@@ -327,7 +318,11 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
                   saveTime={saveTime}
                   onSaveTimeChange={handleSaveTimeChange}
                 />
-                <Button size="md" className="mt-auto w-full" onPress={closeAndSave}>
+                <Button
+                  size="md"
+                  className="mt-auto w-full"
+                  onPress={closeAndSave}
+                >
                   تأیید
                 </Button>
               </div>
@@ -404,7 +399,7 @@ function DatePickerPopup({
         style={{ ...positionProps.style }}
         onWheel={(e) => e.stopPropagation()}
         className={cn(
-          "custom-datepicker-popover rounded-12r bg-surface-default z-[9999] select-none origin-top border border-transparent shadow transition-opacity duration-150 ease-out",
+          "custom-datepicker-popover rounded-12r bg-surface-default z-[9999] origin-top border border-transparent shadow transition-opacity duration-150 ease-out select-none",
           state.isOpen && isReady
             ? "opacity-100"
             : "pointer-events-none opacity-0",
@@ -479,7 +474,11 @@ const formatDateTimeValue = (value?: SingleDate): string => {
 };
 
 // Title on the right, both month buttons grouped on the left (RTL).
-const HEADER_ORDER: HeaderItem[] = ["MONTH_YEAR", "LEFT_BUTTON", "RIGHT_BUTTON"];
+const HEADER_ORDER: HeaderItem[] = [
+  "MONTH_YEAR",
+  "LEFT_BUTTON",
+  "RIGHT_BUTTON",
+];
 
 const STEP_CLASS =
   "col-start-1 row-start-1 transition-[opacity,visibility] duration-150 motion-reduce:transition-none";

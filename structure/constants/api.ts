@@ -50,6 +50,13 @@ export const SendApi = {
   deleteAccountingFundAccount: (id: string) =>
     `/accounting/treasury-accounts/${id}`,
 
+  /** Placeholder until accounting cheques API is ready. */
+  createAccountingCheque: "/accounting/cheques",
+  editAccountingCheque: (id: string) => `/accounting/cheques/${id}`,
+  settleAccountingCheque: (id: string) => `/accounting/cheques/${id}/settle`,
+  endorseAccountingCheque: (id: string) =>
+    `/accounting/cheques/${id}/endorsements`,
+
   // Notifications
   notificationsReadAll: "/notifications/read",
   notificationRead: (id: string) => `/notifications/${id}/read`,

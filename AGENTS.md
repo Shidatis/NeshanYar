@@ -7,6 +7,12 @@
 - Keep existing shared components and utilities intact unless the requested change requires editing them.
 - Add UI copy, states, actions, forms, and API calls only when the request or an existing project convention requires them.
 
+## Forms, DTO, and screenshots
+
+- Do not invent fields, enums, labels, validations, or API body keys.
+- When a screenshot/UI and a DTO/API differ (missing field, extra field, rename, unclear mapping), ask the user before implementing. Do not guess or “fill the gap.”
+- Implement only fields the user confirmed (UI + DTO + answers). Optional DTO fields omitted from the UI stay omitted unless the user asks for them.
+
 ## Code quality
 
 - Prefer straightforward code with clear names and explicit data flow. Reuse existing components and utilities when they fit.

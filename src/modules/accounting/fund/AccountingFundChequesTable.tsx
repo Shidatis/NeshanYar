@@ -57,54 +57,123 @@ const StatusBadge = ({
 };
 
 type Props = {
-  onClear: (cheque: AccountingCheque) => void;
+  onSettle: (cheque: AccountingCheque) => void;
+  onPass: (cheque: AccountingCheque) => void;
   onTransfer: (cheque: AccountingCheque) => void;
   onTransferHistory: (cheque: AccountingCheque) => void;
+  onEdit: (cheque: AccountingCheque) => void;
   onBounce: (cheque: AccountingCheque) => void;
   onRefund: (cheque: AccountingCheque) => void;
   onHistory: (cheque: AccountingCheque) => void;
 };
 
 export default function AccountingFundChequesTable({
-  onClear,
+  onSettle,
+  onPass,
   onTransfer,
   onTransferHistory,
+  onEdit,
   onBounce,
   onRefund,
   onHistory,
 }: Props) {
-  const rowActions = (row: AccountingCheque): ActionMenuItem[] => [
-    {
-      id: "clear",
-      label: "وصول چک",
-      onAction: () => onClear(row),
-    },
-    {
-      id: "transfer",
-      label: "واگذاری چک",
-      onAction: () => onTransfer(row),
-    },
-    {
-      id: "transfer-history",
-      label: "سوابق واگذاری",
-      onAction: () => onTransferHistory(row),
-    },
-    {
-      id: "bounce",
-      label: "برگشت",
-      onAction: () => onBounce(row),
-    },
-    {
-      id: "refund",
-      label: "استرداد",
-      onAction: () => onRefund(row),
-    },
-    {
-      id: "history",
-      label: "تاریخچه",
-      onAction: () => onHistory(row),
-    },
-  ];
+  const isCancelled = (row: AccountingCheque) =>
+    getChequeStatus(row.status) === "cancelled";
+
+  const rowActions = (row: AccountingCheque): ActionMenuItem[] => {
+    if (isCancelled(row)) {
+      return [
+        {
+          id: "history",
+          label: "تاریخچه",
+          onAction: () => onHistory(row),
+        },
+      ];
+    }
+
+    const type = getChequeType(row.type);
+
+    if (type === "issued") {
+      return [
+        {
+          id: "pass",
+          label: "پاس شدن چک",
+          onAction: () => onPass(row),
+        },
+        {
+          id: "edit",
+          label: "ویرایش چک",
+          onAction: () => onEdit(row),
+        },
+        {
+          id: "bounce",
+          label: "برگشت",
+          onAction: () => onBounce(row),
+        },
+        {
+          id: "history",
+          label: "تاریخچه",
+          onAction: () => onHistory(row),
+        },
+      ];
+    }
+
+    return [
+      {
+        id: "settle",
+        label: "وصول چک",
+        onAction: () => onSettle(row),
+      },
+      {
+        id: "transfer",
+        label: "واگذاری چک",
+        onAction: () => onTransfer(row),
+      },
+      {
+        id: "transfer-history",
+        label: "سوابق واگذاری",
+        onAction: () => onTransferHistory(row),
+      },
+      {
+        id: "edit",
+        label: "ویرایش چک",
+        onAction: () => onEdit(row),
+      },
+      {
+        id: "bounce",
+        label: "برگشت",
+        onAction: () => onBounce(row),
+      },
+      {
+        id: "refund",
+        label: "استرداد",
+        onAction: () => onRefund(row),
+      },
+      {
+        id: "history",
+        label: "تاریخچه",
+        onAction: () => onHistory(row),
+      },
+    ];
+  };
+
+  const renderActions = (row: AccountingCheque) => {
+    if (isCancelled(row)) {
+      return (
+        <Button
+          variant="outlined"
+          color="ghost"
+          onPress={() => onHistory(row)}
+        >
+          تاریخچه
+        </Button>
+      );
+    }
+
+    return (
+      <TableMenuAction items={rowActions(row)} ariaLabel="عملیات چک" />
+    );
+  };
 
   const columns: Column<AccountingCheque>[] = [
     {
@@ -175,12 +244,7 @@ export default function AccountingFundChequesTable({
       title: "عملیات",
       width: 120,
       hasFullSize: true,
-      render: ({ rowData }) => (
-        <TableMenuAction
-          items={rowActions(rowData)}
-          ariaLabel="عملیات چک"
-        />
-      ),
+      render: ({ rowData }) => renderActions(rowData),
     },
   ];
 
@@ -202,8 +266,7 @@ export default function AccountingFundChequesTable({
     },
     subtitle: {
       field: "bankName",
-      render: ({ rowData }) =>
-        `بانک: ${rowData.bankName?.trim() || "—"}`,
+      render: ({ rowData }) => `بانک: ${rowData.bankName?.trim() || "—"}`,
     },
     summary: [
       {
@@ -239,21 +302,37 @@ export default function AccountingFundChequesTable({
         ),
       },
     ],
-    footer: ({ rowData }) => (
-      <div className="gap-4x grid grid-cols-2">
-        {rowActions(rowData).map((action) => (
+    footer: ({ rowData }) => {
+      if (isCancelled(rowData)) {
+        return (
           <Button
-            key={action.id}
             variant="outlined"
             color="ghost"
             className="w-full"
-            onPress={action.onAction}
+            onPress={() => onHistory(rowData)}
           >
-            {action.label}
+            تاریخچه
           </Button>
-        ))}
-      </div>
-    ),
+        );
+      }
+
+      const actions = rowActions(rowData);
+      return (
+        <div className="gap-4x grid grid-cols-2">
+          {actions.map((action) => (
+            <Button
+              key={action.id}
+              variant="outlined"
+              color="ghost"
+              className="w-full"
+              onPress={action.onAction}
+            >
+              {action.label}
+            </Button>
+          ))}
+        </div>
+      );
+    },
   };
 
   return (
