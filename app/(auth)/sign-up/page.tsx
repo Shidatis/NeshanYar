@@ -3,15 +3,35 @@
 import SignUpForm from "@/modules/auth/signUp/SignUpForm";
 import type { ISignUpStep } from "@/modules/auth/signUp/types";
 import { StepTransition } from "@/modules/auth/StepTransition";
+import Link from "next/link";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
+import Button from "st/components/Button";
 import RForm from "st/components/Form/RForm";
 import { SendApi } from "st/constants/api";
+import { AUTH_CONFIG } from "st/constants/auth";
+import { AllTab } from "st/constants/tabular";
 import { useWebOtp } from "st/hooks/otpWebhook";
 import { useApiMutation } from "st/hooks/useApi";
 import { applyAuthResponse, type AuthApiResponse } from "st/store/user";
 
-const SignUpPage = () => {
+const SignUpDisabled = () => (
+  <div className="gap-32x flex flex-col">
+    <div className="gap-4x flex flex-col text-center">
+      <h5 className="heading-5">ثبت‌نام موقتاً غیرفعال است</h5>
+      <p className="body-base">
+        در حال حاضر امکان ثبت‌نام جدید وجود ندارد. اگر حساب دارید، وارد شوید.
+      </p>
+    </div>
+    <Link href={AllTab.login.link} className="w-full">
+      <Button shape="rounded" className="w-full">
+        ورود به حساب
+      </Button>
+    </Link>
+  </div>
+);
+
+const SignUpEnabled = () => {
   const methods = useForm<any>({
     defaultValues: {
       acceptTerms: false,
@@ -97,6 +117,14 @@ const SignUpPage = () => {
       </StepTransition>
     </RForm>
   );
+};
+
+const SignUpPage = () => {
+  if (!AUTH_CONFIG.signupEnabled) {
+    return <SignUpDisabled />;
+  }
+
+  return <SignUpEnabled />;
 };
 
 export default SignUpPage;

@@ -1,12 +1,17 @@
 import Link from "next/link";
 import { IconArrowLeft } from "icons";
 import Button from "st/components/Button";
+import { AUTH_CONFIG } from "st/constants/auth";
 import { AllTab } from "st/constants/tabular";
 
 export default function HeroActions() {
+  const startHref = AUTH_CONFIG.signupEnabled
+    ? AllTab.signUp.link
+    : AllTab.login.link;
+
   return (
     <div className="gap-8x flex w-full flex-col items-stretch sm:flex-row sm:items-center">
-      <Link href="/sign-up" className="w-full sm:w-auto">
+      <Link href={startHref} className="w-full sm:w-auto">
         <Button
           shape="rounded"
           size="lg"
