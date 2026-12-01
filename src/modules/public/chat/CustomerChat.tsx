@@ -8,10 +8,13 @@ import { CustomerConversation } from "@/modules/dashboard/chat/types/chat";
 import { useChatSocket } from "@/modules/dashboard/chat/ChatSocketProvider";
 import { useCustomerChatRealtime } from "@/modules/dashboard/chat/hooks/useChatRealtime";
 import { useChatSocketRoom } from "@/modules/dashboard/chat/hooks/useChatSocketRoom";
+import { useLocalMessageActions } from "@/modules/dashboard/chat/hooks/useLocalMessageActions";
 
 const CustomerChat = ({ token }: { token: string }) => {
   useCustomerChatRealtime(token);
   const { status } = useChatSocket();
+  const { replyTo, setReplyTo, clearReply, likedIds, toggleLike } =
+    useLocalMessageActions();
 
   const { data, isLoading, isError } = useApiQuery<{
     data: CustomerConversation;
@@ -36,8 +39,17 @@ const CustomerChat = ({ token }: { token: string }) => {
       <MessageList
         messages={conversation.messages}
         viewerSide="customer"
+        likedIds={likedIds}
+        onReply={setReplyTo}
+        onToggleLike={toggleLike}
       />
-      <MessageInput role="customer" activeId={token} disabled={isClosed} />
+      <MessageInput
+        role="customer"
+        activeId={token}
+        disabled={isClosed}
+        replyTo={replyTo}
+        onClearReply={clearReply}
+      />
     </main>
   );
 };

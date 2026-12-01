@@ -26,7 +26,7 @@ const BlogHero = () => {
 
           <div className="hero-rise-in rounded-16r border-border-subtle from-surface-defaultWhite via-surface-brandSubtle to-surface-defaultWhite gap-24x px-24x py-32x relative z-10 mx-auto -mt-48 flex w-[min(100%,365px)] flex-col border bg-linear-to-b shadow-[0_16px_48px_rgba(178,178,178,0.5)] transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] [--hero-duration:800ms] hover:[transform:translateY(-4px)] motion-reduce:transition-none motion-reduce:hover:[transform:none] lg:absolute lg:top-1/2 lg:right-0 lg:mx-0 lg:mt-0 lg:w-[365px] lg:-translate-y-1/2">
             <div className="gap-24x flex flex-col">
-              <span className="heading-b6 text-font-brand">مجله نشانیار </span>
+              <span className="heading-b6 text-font-brand">مجله تابلویار </span>
 
               <div className="gap-8x relative flex flex-col">
                 <h1 className="heading-b4 font-kahroba! text-font-default flex flex-col font-bold!">
