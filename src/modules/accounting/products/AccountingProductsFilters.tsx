@@ -21,7 +21,7 @@ export default function AccountingProductsFilters() {
     <ListFiltersToolbar
       searchPlaceholder="جستجو براساس کد، نام یا واحد..."
       filters={[TYPE_FILTER, STATUS_FILTER]}
-      sortFilterKey="sort"
+      sortFilterKey="sortDir"
     />
   );
 }

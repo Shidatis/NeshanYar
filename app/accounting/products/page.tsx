@@ -6,7 +6,7 @@ import { AllTab } from "st/constants/tabular";
 
 export const metadata: Metadata = { title: AllTab.accountingProducts.label };
 
-const URL_FILTER_KEYS = ["search", "isService", "isActive", "sort"] as const;
+const URL_FILTER_KEYS = ["search", "isService", "isActive", "sortDir"] as const;
 
 export default function AccountingProductsPage() {
   return (
@@ -15,6 +15,7 @@ export default function AccountingProductsPage() {
       queryKey={GetApi.accountingProducts.key}
       urlFilterPrefix="f_"
       urlFilterKeys={URL_FILTER_KEYS}
+      defaultFilters={{ sortDir: "desc" }}
     >
       <AccountingProducts />
     </ListContainer>

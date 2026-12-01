@@ -38,10 +38,10 @@ export type AccountingDocument = {
 };
 
 export type AccountingDocumentsSummary = {
-  registered?: number;
-  totalDebit?: number;
-  totalCredit?: number;
-  unpricedInventory?: number;
+  documents?: number;
+  debitTotal?: string | number;
+  creditTotal?: string | number;
+  unpricedStockMovements?: number;
 };
 
 export const DOCUMENT_SOURCE_TYPE_META: Record<

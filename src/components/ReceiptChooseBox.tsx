@@ -56,6 +56,7 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
             variant="outlined"
             onPress={onDelete}
             isPending={isDeleting}
+            size="sm"
           />
         </div>
 
@@ -113,6 +114,7 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
         </div>
       </div>
       <div className="pt-8x border-border-default border-t">
+        {/* TODO: Implement the checkbox functionality */}
         <Checkbox
           label="ذخیره به عنوان پیش‌فاکتور نهایی"
           value={isMain}

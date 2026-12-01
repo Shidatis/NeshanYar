@@ -35,19 +35,25 @@ const stockLabel = (quantity?: number | null) =>
 
 type Props = {
   onKardex: (item: AccountingInventoryItem) => void;
+  onConsumption: (item: AccountingInventoryItem) => void;
+  onAdjust: (item: AccountingInventoryItem) => void;
 };
 
-export default function AccountingInventoryTable({ onKardex }: Props) {
-  const rowActions = (_row: AccountingInventoryItem): ActionMenuItem[] => [
+export default function AccountingInventoryTable({
+  onKardex,
+  onConsumption,
+  onAdjust,
+}: Props) {
+  const rowActions = (row: AccountingInventoryItem): ActionMenuItem[] => [
     {
       id: "adjust",
       label: "اصلاح موجودی",
-      onAction: () => {},
+      onAction: () => onAdjust(row),
     },
     {
       id: "consumption",
       label: "ثبت مصرف",
-      onAction: () => {},
+      onAction: () => onConsumption(row),
     },
   ];
 

@@ -30,14 +30,25 @@ export const SendApi = {
   deleteAccountingProduct: (id: string) => `/accounting/products/${id}`,
   createAccountingProductOpeningStock: (id: string) =>
     `/accounting/products/${id}/opening-stock`,
+  consumeAccountingInventory: (productId: string) =>
+    `/accounting/inventory/${productId}/consume`,
+  adjustAccountingInventory: (productId: string) =>
+    `/accounting/inventory/${productId}/adjust`,
 
-  /** Placeholder until accounting invoice settings API is ready. */
-  updateAccountingInvoiceSettings: "/accounting/invoices/settings",
+  updateAccountingInvoiceSettings: "/accounting/business-settings",
   /** Placeholder until accounting invoices API is ready. */
   createAccountingInvoice: "/accounting/invoices",
   editAccountingInvoice: (id: string) => `/accounting/invoices/${id}`,
   createAccountingInvoiceReturn: (id: string) =>
     `/accounting/invoices/${id}/returns`,
+  createAccountingWasteInvoice: "/accounting/invoices/waste",
+
+  /** Placeholder until accounting fund API is ready. */
+  createAccountingFundAccount: "/accounting/treasury-accounts",
+  editAccountingFundAccount: (id: string) =>
+    `/accounting/treasury-accounts/${id}`,
+  deleteAccountingFundAccount: (id: string) =>
+    `/accounting/treasury-accounts/${id}`,
 
   // Notifications
   notificationsReadAll: "/notifications/read",
@@ -213,6 +224,34 @@ export const GetApi = {
     url: (id: string) => `/accounting/products/${id}/opening-stock`,
     key: (id: string) => ["/accounting/products", id, "opening-stock"],
   },
+  /** Placeholder until accounting fund API is ready. */
+  accountingFundAccounts: {
+    url: "/accounting/treasury-accounts",
+    key: ["/accounting/treasury-accounts"],
+  },
+  accountingFundAccount: {
+    url: (id: string) => `/accounting/treasury-accounts/${id}`,
+    key: (id: string) => ["/accounting/treasury-accounts", id] as const,
+  },
+  accountingFundAccountLedger: {
+    url: (id: string) => `/accounting/treasury-accounts/${id}/ledger`,
+    key: (id: string) =>
+      ["/accounting/treasury-accounts", id, "ledger"] as const,
+  },
+  accountingFundSummary: {
+    url: "/accounting/treasury-accounts/summary",
+    key: ["/accounting/treasury-accounts/summary"],
+  },
+  /** Placeholder until accounting payments API is ready. */
+  accountingPayments: {
+    url: "/accounting/payments",
+    key: ["/accounting/payments"],
+  },
+  /** Placeholder until accounting cheques API is ready. */
+  accountingCheques: {
+    url: "/accounting/cheques",
+    key: ["/accounting/cheques"],
+  },
   accountingInventory: {
     url: "/accounting/inventory",
     key: ["/accounting/inventory"],
@@ -236,8 +275,8 @@ export const GetApi = {
     key: ["/accounting/invoices/summary"],
   },
   accountingInvoiceSettings: {
-    url: "/accounting/invoices/settings",
-    key: ["/accounting/invoices/settings"],
+    url: "/accounting/business-settings",
+    key: ["/accounting/business-settings"],
   },
   /** Placeholder until accounting journal API is ready. */
   accountingDocuments: {

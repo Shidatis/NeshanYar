@@ -6,8 +6,7 @@ import { useApiQuery } from "st/hooks/useApi";
 import type { AccountingInvoicesSummary } from "./invoices.types";
 
 type SummaryResponse =
-  | AccountingInvoicesSummary
-  | { data: AccountingInvoicesSummary };
+  AccountingInvoicesSummary | { data: AccountingInvoicesSummary };
 
 const isSummary = (
   value: SummaryResponse,

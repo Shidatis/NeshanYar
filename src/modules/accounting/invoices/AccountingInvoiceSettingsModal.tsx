@@ -12,6 +12,7 @@ import { ResponsiveModal } from "st/components/Modal";
 import { GetApi, SendApi } from "st/constants/api";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
+import { p2e } from "st/utils/parser";
 
 type FormValues = {
   businessName: string;
@@ -19,32 +20,45 @@ type FormValues = {
   defaultVatRate: string;
 };
 
-type SettingsPayload = {
-  businessName?: string | null;
-  logoUrl?: string | null;
-  defaultVatRate?: number | null;
-};
-
-type SettingsResponse = SettingsPayload | { data: SettingsPayload };
-
 const EMPTY_VALUES: FormValues = {
   businessName: "",
   logoUrl: null,
   defaultVatRate: "",
 };
 
-const isSettingsPayload = (value: SettingsResponse): value is SettingsPayload =>
-  !("data" in value);
+const textValue = (value: unknown) =>
+  typeof value === "string" ? value : "";
 
-const unwrapSettings = (value: SettingsResponse): SettingsPayload =>
-  isSettingsPayload(value) ? value : value.data;
+const asRecord = (value: unknown) =>
+  value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
 
-const toFormValues = (settings?: SettingsPayload | null): FormValues => ({
-  businessName: settings?.businessName ?? "",
-  logoUrl: settings?.logoUrl ?? null,
-  defaultVatRate:
-    settings?.defaultVatRate != null ? String(settings.defaultVatRate) : "",
-});
+const readRate = (value: unknown): string => {
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  if (typeof value === "string" && value.trim()) {
+    const rate = Number(p2e(value.trim()).replace(/,/g, ""));
+    if (Number.isFinite(rate)) return String(rate);
+  }
+  const record = asRecord(value);
+  if (!record) return "";
+  return readRate(record.value ?? record.rate ?? record.defaultVatRate);
+};
+
+const toFormValues = (response: unknown): FormValues => {
+  const root = asRecord(response);
+  const nested = asRecord(root?.data);
+  const source = nested ?? root;
+  return {
+    businessName: textValue(
+      source?.invoiceDisplayName ?? root?.invoiceDisplayName,
+    ),
+    logoUrl:
+      textValue(source?.invoiceLogoUrl ?? root?.invoiceLogoUrl) || null,
+    defaultVatRate:
+      readRate(source?.defaultVatRate) || readRate(root?.defaultVatRate),
+  };
+};
 
 export default function AccountingInvoiceSettingsModal({
   ref,
@@ -58,7 +72,7 @@ export default function AccountingInvoiceSettingsModal({
     onOpen: () => methods.reset(EMPTY_VALUES),
   });
 
-  const { data } = useApiQuery<SettingsResponse>({
+  const { data } = useApiQuery({
     url: GetApi.accountingInvoiceSettings.url,
     queryKey: GetApi.accountingInvoiceSettings.key,
     queryOptions: { enabled: isOpen },
@@ -66,7 +80,7 @@ export default function AccountingInvoiceSettingsModal({
 
   useEffect(() => {
     if (!isOpen || !data) return;
-    methods.reset(toFormValues(unwrapSettings(data)));
+    methods.reset(toFormValues(data));
   }, [data, isOpen, methods]);
 
   const { mutate, isPending } = useApiMutation({
@@ -86,12 +100,11 @@ export default function AccountingInvoiceSettingsModal({
   };
 
   const handleSubmit = (values: FormValues) => {
-    const trimmedRate = values.defaultVatRate.trim();
-    const rate = trimmedRate ? Number(trimmedRate) : null;
+    const rate = Number(p2e(values.defaultVatRate.trim()).replace(/,/g, ""));
     mutate({
-      businessName: values.businessName.trim() || null,
-      logoUrl: values.logoUrl || null,
-      defaultVatRate: rate != null && Number.isFinite(rate) ? rate : null,
+      invoiceDisplayName: values.businessName.trim(),
+      invoiceLogoUrl: values.logoUrl || "",
+      defaultVatRate: Number.isFinite(rate) ? rate : 0,
     });
   };
 

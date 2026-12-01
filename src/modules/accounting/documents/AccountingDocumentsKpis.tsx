@@ -11,23 +11,23 @@ type SummaryResponse =
 
 const isSummary = (
   value: SummaryResponse,
-): value is AccountingDocumentsSummary => "registered" in value;
+): value is AccountingDocumentsSummary => "documents" in value;
 
 const KPIS = [
   {
-    key: "registered" as const,
+    key: "documents" as const,
     title: "اسناد ثبت‌شده",
   },
   {
-    key: "totalDebit" as const,
+    key: "debitTotal" as const,
     title: "مجموع بدهکار (ریال)",
   },
   {
-    key: "totalCredit" as const,
+    key: "creditTotal" as const,
     title: "مجموع بستانکار (ریال)",
   },
   {
-    key: "unpricedInventory" as const,
+    key: "unpricedStockMovements" as const,
     title: "گردش انبار محصولات بدون قیمت",
   },
 ];

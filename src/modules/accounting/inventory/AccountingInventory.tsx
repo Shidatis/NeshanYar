@@ -4,6 +4,8 @@ import { IconGarage } from "icons";
 import Button from "st/components/Button";
 import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
+import AccountingInventoryAdjustModal from "./AccountingInventoryAdjustModal";
+import AccountingInventoryConsumeModal from "./AccountingInventoryConsumeModal";
 import AccountingInventoryFilters from "./AccountingInventoryFilters";
 import AccountingInventoryKardexModal from "./AccountingInventoryKardexModal";
 import AccountingInventoryKpis from "./AccountingInventoryKpis";
@@ -22,6 +24,8 @@ const headerActions = () => (
 
 export default function AccountingInventory() {
   const kardexRef = useModalRef();
+  const consumptionRef = useModalRef();
+  const adjustRef = useModalRef();
 
   return (
     <>
@@ -47,9 +51,13 @@ export default function AccountingInventory() {
         <AccountingInventoryFilters />
         <AccountingInventoryTable
           onKardex={(item) => kardexRef.current.open(item)}
+          onConsumption={(item) => consumptionRef.current.open(item)}
+          onAdjust={(item) => adjustRef.current.open(item)}
         />
       </div>
       <AccountingInventoryKardexModal ref={kardexRef} />
+      <AccountingInventoryConsumeModal ref={consumptionRef} />
+      <AccountingInventoryAdjustModal ref={adjustRef} />
     </>
   );
 }
