@@ -9,11 +9,13 @@ import TextInput from "st/components/Form/TextInput";
 import Checkbox from "st/components/Form/Checkbox";
 import { ResponsiveModal } from "st/components/Modal";
 import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
+import { cn } from "st/utils/utils";
 import {
   DEFAULT_TABLE_OPTIONS,
   MAX_TABLE_COLUMNS,
   MAX_TABLE_ROWS,
 } from "./table.constants";
+import { TABLE_THEMES, type TableThemeId } from "./table.themes";
 import { createTableHtml, validDimension } from "./table.utils";
 import type { TableOptions } from "./types";
 import styles from "./table.module.css";
@@ -37,7 +39,7 @@ export default function RteTableModal({ ref, onCreate, onCancel }: Props) {
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       modalName="ایجاد جدول"
-      desktopModalClassName="w-full max-w-[600px]"
+      desktopModalClassName="w-full max-w-[720px]"
     >
       <div
         className="gap-16x flex flex-col"
@@ -58,6 +60,26 @@ export default function RteTableModal({ ref, onCreate, onCancel }: Props) {
   );
 }
 
+function ThemePreview({ theme }: { theme: TableThemeId }) {
+  const html = createTableHtml(
+    {
+      rows: 3,
+      columns: 3,
+      header: theme !== "custom",
+      equalColumns: true,
+      theme,
+    },
+    "ـ",
+  );
+  return (
+    <div
+      className={cn("rte-table-preview", styles.themePreview)}
+      aria-hidden
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}
+
 function TableForm({
   onCreate,
   onOpenChange,
@@ -71,17 +93,25 @@ function TableForm({
       columns: String(DEFAULT_TABLE_OPTIONS.columns),
       header: DEFAULT_TABLE_OPTIONS.header,
       equalColumns: DEFAULT_TABLE_OPTIONS.equalColumns,
+      theme: DEFAULT_TABLE_OPTIONS.theme ?? "soft",
     },
   });
   const values = useWatch({ control: methods.control });
+  const theme = (values.theme ?? "custom") as TableThemeId;
   const valid =
     validDimension(values.rows, MAX_TABLE_ROWS) &&
     validDimension(values.columns, MAX_TABLE_COLUMNS);
-  const options = {
+  const options: TableOptions = {
     rows: Number(values.rows),
     columns: Number(values.columns),
     header: !!values.header,
     equalColumns: !!values.equalColumns,
+    theme,
+  };
+  const selectTheme = (next: TableThemeId) => {
+    methods.setValue("theme", next, { shouldDirty: true });
+    const meta = TABLE_THEMES.find((item) => item.id === next);
+    if (meta?.prefersHeader) methods.setValue("header", true);
   };
   return (
     <RForm
@@ -92,9 +122,37 @@ function TableForm({
           ...data,
           rows: Number(data.rows),
           columns: Number(data.columns),
+          theme: data.theme as TableThemeId,
         })
       }
     >
+      <div className="gap-8x flex flex-col">
+        <p className="body-base text-font-default">تم جدول</p>
+        <p className="body-xs text-font-neutral">
+          یک تم انتخاب کنید؛ بعد از ایجاد هم می‌توانید رنگ، تراز و تم را عوض
+          کنید. گزینه «دلخواه» بدون تم آماده است.
+        </p>
+        <div className={styles.themeGrid} role="listbox" aria-label="تم جدول">
+          {TABLE_THEMES.map((item) => {
+            const selected = theme === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="option"
+                aria-selected={selected}
+                className={cn(styles.themeCard, selected && styles.themeCardSelected)}
+                onClick={() => selectTheme(item.id)}
+              >
+                <ThemePreview theme={item.id} />
+                <span className="heading-b6">{item.label}</span>
+                <span className="body-xs text-font-neutral">{item.description}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="gap-16x grid grid-cols-2">
         <RField
           name="rows"
@@ -135,7 +193,10 @@ function TableForm({
         label="عرض ستون‌ها یکسان باشد"
         Component={Checkbox}
       />
-      <div className={styles.preview} aria-label="پیش‌نمایش ساختار جدول">
+      <div
+        className={cn("rte-table-preview", styles.preview)}
+        aria-label="پیش‌نمایش ساختار جدول"
+      >
         {valid ? (
           <div dangerouslySetInnerHTML={{ __html: createTableHtml(options) }} />
         ) : (

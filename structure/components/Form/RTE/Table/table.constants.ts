@@ -7,6 +7,7 @@ export const EQUAL_COLUMNS_CLASS = "rte-table-equal";
 export const DEFAULT_TABLE_OPTIONS: TableOptions = {
   rows: 3,
   columns: 3,
-  header: false,
+  header: true,
   equalColumns: true,
+  theme: "soft",
 };

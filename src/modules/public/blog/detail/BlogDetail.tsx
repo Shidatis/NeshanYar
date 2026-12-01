@@ -4,10 +4,11 @@ import BlogCard from "@/modules/public/home/blog/BlogCard";
 import { IconArrowLeft, IconClockCircle } from "icons";
 import Image from "next/image";
 import Link from "next/link";
+import FaqItem from "st/components/Accordion/FaqItem";
 import Button from "st/components/Button";
 import { BLOG_ARTICLE_CONTENT_CLASSNAME } from "st/constants/blogArticleContent";
 import { AllTab } from "st/constants/tabular";
-import { toPersianDateFull } from "st/utils/utils";
+import { cn, toPersianDateFull } from "st/utils/utils";
 import { blogArticleHref } from "../blogLinks";
 import BlogShare from "./BlogShare";
 import BlogToc, { type BlogTocItem } from "./BlogToc";
@@ -65,6 +66,7 @@ const BlogDetail = ({ article }: { article: IBlogArticleDetail }) => {
   const { html: articleContent, items: tocItems } = prepareArticleContent(
     article.content,
   );
+  console.log(article.faqs);
 
   return (
     <main className="home-section-x py-32x lg:py-48x gap-24x flex w-full flex-col print:p-0">
@@ -163,6 +165,31 @@ const BlogDetail = ({ article }: { article: IBlogArticleDetail }) => {
             className={BLOG_ARTICLE_CONTENT_CLASSNAME}
             dangerouslySetInnerHTML={{ __html: articleContent }}
           />
+
+          {article.faqs?.length ? (
+            <section
+              data-blog-print
+              className="gap-16x flex flex-col"
+              aria-label="سوالات متداول"
+            >
+              <SectionTitle>سوالات متداول</SectionTitle>
+              <div
+                className={cn(
+                  "gap-16x grid w-full grid-cols-1 items-start",
+                  article.faqs.length > 5 && "md:grid-cols-2",
+                )}
+              >
+                {article.faqs.map((faq, index) => (
+                  <FaqItem
+                    key={`${faq.question}-${index}`}
+                    title={faq.question}
+                  >
+                    {faq.answer}
+                  </FaqItem>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           {article.relatedArticles?.length ? (
             <section className="gap-16x flex flex-col items-start print:hidden">
