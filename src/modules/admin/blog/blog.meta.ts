@@ -7,6 +7,10 @@ export type IBlogSummary = {
   draft: number;
   scheduled: number;
 };
+export type IBlogFaq = {
+  question: string;
+  answer: string;
+};
 
 export type IBlogStatus = "draft" | "published" | "scheduled";
 
@@ -35,6 +39,7 @@ export type IBlogDto = {
   customAuthorName?: string;
   isFeatured?: boolean;
   readingTimeMinutes?: number;
+  faqs?: IBlogFaq[];
 };
 
 export type IBlogForm = {
@@ -51,6 +56,7 @@ export type IBlogForm = {
   scheduledAt?: string;
   category?: ComboOption;
   isFeatured?: boolean;
+  faqs?: IBlogFaq[];
 };
 
 export type IBlogDetailBase = {
@@ -72,4 +78,5 @@ export type IBlogDetailBase = {
   readingTimeMinutes: number;
   publishedAt: string;
   tags: string[];
+  faqs?: IBlogFaq[];
 };

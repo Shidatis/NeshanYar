@@ -1,8 +1,24 @@
 "use client";
-import { IconClose } from "icons";
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { IconAdd, IconClose, IconHamburgerMenu } from "icons";
 import Image from "next/image";
 import { Pressable } from "react-aria";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, useFieldArray } from "react-hook-form";
 import FormAccordion from "st/components/Accordion/FormAccordion";
 import BackButton from "st/components/BackButton";
 import Button from "st/components/Button";
@@ -28,10 +44,85 @@ import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { GetApi, SendApi } from "st/constants/api";
 import ComboboxData from "st/components/Form/ComboboxData";
 import LoadingSpinner from "st/components/LoadingSpinner";
-import { multiplyValidator } from "st/utils/utils";
+import { cn, multiplyValidator } from "st/utils/utils";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Checkbox from "st/components/Form/Checkbox";
+
+function SortableFaqItem({
+  id,
+  index,
+  onRemove,
+}: {
+  id: string;
+  index: number;
+  onRemove: () => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+      }}
+      className={cn(
+        "gap-16x p-16x rounded-12r border-border-default bg-surface-defaultWhite flex flex-col border",
+        isDragging && "z-10 shadow-md",
+      )}
+    >
+      <div className="gap-8x flex items-center justify-between">
+        <div className="gap-8x flex min-w-0 items-center">
+          <button
+            type="button"
+            className="text-font-neutral hover:text-font-default cursor-grab touch-none active:cursor-grabbing"
+            aria-label={`جابجایی سوال شماره ${index + 1}`}
+            {...attributes}
+            {...listeners}
+          >
+            <IconHamburgerMenu width={20} height={20} />
+          </button>
+          <h6 className="heading-b6">سوال شماره {index + 1}</h6>
+        </div>
+
+        <Button
+          type="button"
+          color="error"
+          variant="outlined"
+          size="sm"
+          iconLeft={<IconClose />}
+          onPress={onRemove}
+        >
+          حذف
+        </Button>
+      </div>
+
+      <RField
+        name={`faqs.${index}.question`}
+        label="عنوان سوال"
+        Component={TextInput}
+        placeholder="سوال مورد نظر را وارد کنید"
+        validate={validators.required}
+      />
+
+      <RField
+        name={`faqs.${index}.answer`}
+        label="پاسخ سوال"
+        Component={TextAreaInput}
+        placeholder="پاسخ سوال را وارد کنید"
+        validate={validators.required}
+      />
+    </div>
+  );
+}
 
 const AdminBlogForm = ({ id }: { id: string }) => {
   const { push } = useRouter();
@@ -52,8 +143,29 @@ const AdminBlogForm = ({ id }: { id: string }) => {
   const methods = useForm<IBlogForm>({
     defaultValues: {
       status: BlogStatusCombo[0],
+      faqs: [],
     },
   });
+  const { fields, append, remove, move } = useFieldArray({
+    control: methods.control,
+    name: "faqs",
+  });
+
+  const faqSensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
+
+  const handleFaqDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = fields.findIndex((field) => field.id === active.id);
+    const newIndex = fields.findIndex((field) => field.id === over.id);
+    if (oldIndex < 0 || newIndex < 0) return;
+    move(oldIndex, newIndex);
+  };
 
   const { mutate, isPending } = useApiMutation({
     url: isEdit ? SendApi.adminEditOrDeleteBlog(id) : SendApi.adminCreateBlog,
@@ -83,6 +195,10 @@ const AdminBlogForm = ({ id }: { id: string }) => {
       featuredImageUrl: values?.featuredImageUrl,
       imageAlt: values?.imageAlt,
       isFeatured: values?.isFeatured,
+      faqs: values?.faqs?.map((faq) => ({
+        question: faq?.question,
+        answer: faq?.answer,
+      })),
     };
     mutate(BlogDTO);
   };
@@ -125,6 +241,10 @@ const AdminBlogForm = ({ id }: { id: string }) => {
       featuredImageUrl: blogData?.featuredImageUrl,
       imageAlt: blogData?.imageAlt,
       isFeatured: blogData?.isFeatured,
+      faqs: blogData?.faqs?.map((faq) => ({
+        question: faq?.question,
+        answer: faq?.answer,
+      })),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSuccess]);
@@ -211,13 +331,61 @@ const AdminBlogForm = ({ id }: { id: string }) => {
               ])}
             />
           </FormAccordion>
-          <FormAccordion defaultOpen title="توضیحات مقاله" variant="admin">
+          <FormAccordion defaultOpen title="متن مقاله" variant="admin">
             <RField
               name="content"
               placeholder="متن اصلی مقاله را وارد کنید..."
               Component={RichTextEditor}
               validate={validators.required}
             />
+          </FormAccordion>
+          <FormAccordion
+            title="سوالات متداول"
+            variant="admin"
+            childrenClassName="gap-16x flex flex-col"
+            defaultOpen
+          >
+            <div className="gap-8x flex flex-col sm:flex-row sm:items-center sm:justify-between">
+              <p className="body-base text-font-neutral">
+                سوالات پرتکرار مرتبط با مقاله و پاسخ آن‌ها را وارد کنید. برای
+                تغییر ترتیب، آیکن کنار هر سوال را بکشید.
+              </p>
+
+              <Button
+                type="button"
+                className="shrink-0"
+                onPress={() =>
+                  append({
+                    question: "",
+                    answer: "",
+                  })
+                }
+                iconLeft={<IconAdd />}
+              >
+                افزودن سوال
+              </Button>
+            </div>
+            <DndContext
+              sensors={faqSensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleFaqDragEnd}
+            >
+              <SortableContext
+                items={fields.map((field) => field.id)}
+                strategy={verticalListSortingStrategy}
+              >
+                <div className="gap-16x flex flex-col">
+                  {fields.map((field, index) => (
+                    <SortableFaqItem
+                      key={field.id}
+                      id={field.id}
+                      index={index}
+                      onRemove={() => remove(index)}
+                    />
+                  ))}
+                </div>
+              </SortableContext>
+            </DndContext>
           </FormAccordion>
         </div>
         <div className="gap-16x xl:top-16x flex w-full shrink-0 flex-col-reverse sm:flex-col xl:sticky xl:h-fit xl:w-[400px] xl:self-start">

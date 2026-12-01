@@ -135,6 +135,7 @@ export const DEFAULT_RTE_CONFIG = {
   askBeforePasteHTML: false,
   askBeforePasteFromWord: false,
   defaultActionOnPaste: "insert_clear_html",
+  disablePlugins: ["add-new-line"],
   // آپلود تصویر از FileUploadProvider انجام می‌شود؛ مسیر base64/blob جودیت خاموش است
   uploader: {
     insertImageAsBase64URI: false,
