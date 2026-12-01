@@ -30,6 +30,10 @@ export const SendApi = {
   deleteAccountingProduct: (id: string) => `/accounting/products/${id}`,
   createAccountingProductOpeningStock: (id: string) =>
     `/accounting/products/${id}/opening-stock`,
+  consumeAccountingInventory: (productId: string) =>
+    `/accounting/inventory/${productId}/consume`,
+  adjustAccountingInventory: (productId: string) =>
+    `/accounting/inventory/${productId}/adjust`,
 
   /** Placeholder until accounting invoice settings API is ready. */
   updateAccountingInvoiceSettings: "/accounting/invoices/settings",
@@ -38,6 +42,7 @@ export const SendApi = {
   editAccountingInvoice: (id: string) => `/accounting/invoices/${id}`,
   createAccountingInvoiceReturn: (id: string) =>
     `/accounting/invoices/${id}/returns`,
+  createAccountingWasteInvoice: "/accounting/invoices/waste",
 
   // Notifications
   notificationsReadAll: "/notifications/read",

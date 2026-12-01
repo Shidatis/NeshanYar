@@ -7,6 +7,7 @@ import { useModalRef } from "st/hooks/ModalRef";
 import AccountingInvoiceDetailsModal from "./AccountingInvoiceDetailsModal";
 import AccountingInvoiceReturnModal from "./AccountingInvoiceReturnModal";
 import AccountingInvoiceFormModal from "./form/AccountingInvoiceFormModal";
+import AccountingWasteInvoiceModal from "./form/AccountingWasteInvoiceModal";
 import AccountingInvoiceSettingsModal from "./AccountingInvoiceSettingsModal";
 import AccountingInvoicesFilters from "./AccountingInvoicesFilters";
 import AccountingInvoicesKpis from "./AccountingInvoicesKpis";
@@ -18,6 +19,7 @@ export default function AccountingInvoices() {
   const returnRef = useModalRef();
   const saleInvoiceRef = useModalRef();
   const purchaseInvoiceRef = useModalRef();
+  const wasteInvoiceRef = useModalRef();
 
   return (
     <>
@@ -63,7 +65,7 @@ export default function AccountingInvoices() {
               color="ghost"
               className="max-sm:border-border-subtle"
               iconLeft={<IconBill />}
-              onPress={() => {}}
+              onPress={() => wasteInvoiceRef.current.open()}
             >
               ثبت فاکتور ضایعات
             </Button>
@@ -107,6 +109,7 @@ export default function AccountingInvoices() {
       <AccountingInvoiceReturnModal ref={returnRef} />
       <AccountingInvoiceFormModal ref={saleInvoiceRef} type="sale" />
       <AccountingInvoiceFormModal ref={purchaseInvoiceRef} type="purchase" />
+      <AccountingWasteInvoiceModal ref={wasteInvoiceRef} />
     </>
   );
 }
