@@ -61,6 +61,7 @@ const ConversationItem = ({
             <Button
               color="ghost"
               size="sm"
+              variant="outlined"
               iconOnly
               aria-label={
                 conversation.isPinned ? "برداشتن پین" : "پین کردن گفتگو"

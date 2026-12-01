@@ -12,6 +12,7 @@ import {
   IconUsersGroupRounded,
   IconUsersGroupTwoRounded,
   IconWalletMoney,
+  IconChatLine,
 } from "icons";
 import type { ComponentType } from "react";
 import type { TabKey } from "st/constants/tabular";
@@ -61,7 +62,11 @@ export const UserNavConfig: NavItemConfig[] = [
   {
     key: "communication",
     icon: IconCallChatRounded,
-    children: ["smsPanel", "tickets", "chatroom"],
+    children: ["smsPanel", "tickets"],
+  },
+  {
+    key: "chatroom",
+    icon: IconChatLine,
   },
   {
     key: "design",

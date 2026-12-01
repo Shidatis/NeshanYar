@@ -10,10 +10,16 @@ const MessageList = ({
   messages,
   search = "",
   viewerSide = "staff",
+  likedIds,
+  onReply,
+  onToggleLike,
 }: {
   messages: Message[];
   search?: string;
   viewerSide?: AuthorSide;
+  likedIds?: Record<string, true>;
+  onReply?: (message: Message) => void;
+  onToggleLike?: (messageId: string) => void;
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
@@ -77,6 +83,10 @@ const MessageList = ({
                 message={m}
                 isOwn={m.authorSide === viewerSide}
                 search={search}
+                viewerSide={viewerSide}
+                isLiked={Boolean(likedIds?.[m.id])}
+                onReply={onReply}
+                onToggleLike={onToggleLike}
               />
             ))}
           </Fragment>

@@ -6,6 +6,7 @@ import { GetApi } from "st/constants/api";
 import type { Conversation } from "../types/chat";
 import { useChatSocket } from "../ChatSocketProvider";
 import { useChatSocketRoom } from "../hooks/useChatSocketRoom";
+import { useLocalMessageActions } from "../hooks/useLocalMessageActions";
 import ChatHeader from "./ChatHeader";
 import MessageList from "./message/MessageList";
 import MessageInput from "./message/MessageInput";
@@ -17,6 +18,8 @@ export interface ChatViewProps {
 
 const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
   const [messageSearch, setMessageSearch] = useState("");
+  const { replyTo, setReplyTo, clearReply, likedIds, toggleLike } =
+    useLocalMessageActions();
   const { status } = useChatSocket();
   useChatSocketRoom(activeId);
 
@@ -39,6 +42,7 @@ const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
   useEffect(() => {
     setTimeout(() => {
       setMessageSearch("");
+      clearReply();
     }, 0);
   }, [activeId]);
 
@@ -75,8 +79,16 @@ const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
         messages={conversation.messages}
         search={messageSearch}
         viewerSide="staff"
+        likedIds={likedIds}
+        onReply={setReplyTo}
+        onToggleLike={toggleLike}
       />
-      <MessageInput activeId={activeId} disabled={isClosed} />
+      <MessageInput
+        activeId={activeId}
+        disabled={isClosed}
+        replyTo={replyTo}
+        onClearReply={clearReply}
+      />
     </section>
   );
 };

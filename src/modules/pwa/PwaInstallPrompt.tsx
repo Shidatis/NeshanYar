@@ -9,21 +9,21 @@ import { ResponsiveModal } from "st/components/Modal";
 import { usePwaInstallPrompt } from "./usePwaInstallPrompt";
 
 const IosSteps = () => (
-  <ol className="gap-12x body-base text-font-default flex list-decimal flex-col pe-16x ps-20x">
+  <ol className="gap-12x body-base text-font-default pe-16x ps-20x flex list-decimal flex-col">
     <li>
-      در نوار پایین Safari روی دکمه{" "}
-      <span className="heading-b6">Share</span> (مربع با فلش رو به بالا) بزن.
+      در نوار پایین Safari روی دکمه <span className="heading-b6">Share</span>{" "}
+      (مربع با فلش رو به بالا) بزن.
     </li>
     <li>
       گزینه{" "}
-      <span className="heading-b6 inline-flex items-center gap-4x">
+      <span className="heading-b6 gap-4x inline-flex items-center">
         Add to Home Screen
         <IconHome className="size-4 shrink-0" />
       </span>{" "}
       را انتخاب کن.
     </li>
     <li>
-      با زدن <span className="heading-b6">Add</span>، نشان‌یار مثل یک اپ روی
+      با زدن <span className="heading-b6">Add</span>، تابلویار مثل یک اپ روی
       صفحه اصلی موبایلت نصب می‌شود.
     </li>
   </ol>
@@ -51,17 +51,17 @@ const PwaInstallPrompt = () => {
     >
       <div className="gap-24x flex flex-col">
         <div className="gap-16x flex flex-col items-center text-center">
-          <div className="bg-surface-brandSubtle relative size-16 overflow-hidden rounded-12r">
+          <div className="bg-surface-brandSubtle rounded-12r relative size-16 overflow-hidden">
             <Image
               src="/icons/icon-192.png"
-              alt="نشان‌یار"
+              alt="تابلویار"
               fill
               sizes="64px"
               className="object-cover"
             />
           </div>
           <div className="gap-8x flex flex-col">
-            <h6 className="heading-b6">نشان‌یار را روی دستگاهت نصب کن</h6>
+            <h6 className="heading-b6">تابلویار را روی دستگاهت نصب کن</h6>
             <p className="body-base text-font-neutral">
               با نصب اپ، دسترسی سریع‌تری به داشبورد، مشتریان و فرصت‌های فروش
               داری — بدون نیاز به باز کردن مرورگر هر بار.
@@ -82,7 +82,7 @@ const PwaInstallPrompt = () => {
             <div className="gap-8x flex items-start">
               <IconDownload className="text-font-brand mt-0.5 shrink-0" />
               <p className="body-base text-font-default text-start">
-                با یک کلیک، نشان‌یار به صفحه اصلی یا منوی اپ‌های دستگاهت اضافه
+                با یک کلیک، تابلویار به صفحه اصلی یا منوی اپ‌های دستگاهت اضافه
                 می‌شود و مثل یک برنامه عادی باز می‌گردد.
               </p>
             </div>

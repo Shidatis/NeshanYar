@@ -9,17 +9,22 @@ import TextInput from "st/components/Form/TextInput";
 import { GetApi, SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
 import { formatFileSize } from "st/utils/parser";
+import type { Message } from "../../types/chat";
 
 interface MessageInputProps {
   activeId: string;
   disabled: boolean;
   role?: "staff" | "customer";
+  replyTo?: Message | null;
+  onClearReply?: () => void;
 }
 
 const MessageInput = ({
   activeId,
   disabled,
   role = "staff",
+  replyTo = null,
+  onClearReply,
 }: MessageInputProps) => {
   const [text, setText] = useState("");
   const [attachments, setAttachments] = useState<UploadedFileAttachment[]>([]);
@@ -44,6 +49,7 @@ const MessageInput = ({
     onSuccess: () => {
       setText("");
       setAttachments([]);
+      onClearReply?.();
     },
     hasToast: false,
     hasSuccessToast: false,
@@ -56,6 +62,7 @@ const MessageInput = ({
 
   const submit = () => {
     if (!canSubmit) return;
+    // replyTo فعلاً فقط UI است؛ بعد از آماده‌شدن API به payload اضافه می‌شود
     send({
       body: text.trim(),
       ...(attachments.length ? { attachments } : {}),
@@ -83,8 +90,35 @@ const MessageInput = ({
     );
   }
 
+  const replyPreview =
+    replyTo?.body?.trim() ||
+    (replyTo && replyTo.attachments.length > 0 ? "پیوست" : "");
+
   return (
     <footer className="p-16x gap-8x border-border-default bg-surface-defaultWhite flex shrink-0 flex-col border-t">
+      {replyTo && (
+        <div className="p-12x gap-8x border-border-brand bg-surface-brandSubtle rounded-8r flex items-start border-s-2">
+          <div className="min-w-0 flex-1 text-start">
+            <p className="body-xs text-font-brand">
+              پاسخ به {replyTo.authorName || "پیام"}
+            </p>
+            <p className="body-base text-font-default line-clamp-2">
+              {replyPreview || "پیام"}
+            </p>
+          </div>
+          <Button
+            iconOnly
+            color="ghost"
+            size="sm"
+            variant="outlined"
+            aria-label="لغو پاسخ"
+            className="px-4x!"
+            onPress={() => onClearReply?.()}
+            icon={<IconClose width={18} height={18} color="" />}
+          />
+        </div>
+      )}
+
       {attachments.length > 0 && (
         <ul className="gap-8x flex flex-wrap">
           {attachments.map((file) => (

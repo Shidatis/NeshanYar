@@ -30,7 +30,7 @@ const artistic: TextItem = {
   type: "text",
   mode: "artistic",
   visible: true,
-  text: "نشان‌یار",
+  text: "تابلویار",
   fontFamily: "sans-serif",
   fontSize: 24,
   letterSpacing: 1,
