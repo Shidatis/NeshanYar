@@ -94,6 +94,28 @@ describe("table content", () => {
     expect(html).toContain("<thead>");
     expect(html).not.toContain("style=");
   });
+  it("adds the selected theme class and keeps custom without one", () => {
+    expect(
+      createTableHtml({
+        rows: 2,
+        columns: 2,
+        header: true,
+        equalColumns: false,
+        theme: "zebra",
+      }),
+    ).toContain('class="rte-table rte-table-theme-zebra"');
+    expect(
+      createTableHtml({
+        rows: 2,
+        columns: 2,
+        header: false,
+        equalColumns: true,
+        theme: "custom",
+      }),
+    ).toBe(
+      '<table class="rte-table rte-table-equal"><tbody><tr><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td></tr></tbody></table>',
+    );
+  });
   it.each([0, -1, 1.5, 51, NaN, Infinity])(
     "rejects invalid row count %s",
     (rows) => {

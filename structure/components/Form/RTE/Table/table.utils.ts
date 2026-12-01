@@ -4,6 +4,7 @@ import {
   MAX_TABLE_ROWS,
   TABLE_CLASS,
 } from "./table.constants";
+import { themeClassName, type TableThemeId } from "./table.themes";
 import type { TableOptions } from "./types";
 
 export function validDimension(value: unknown, maximum: number): boolean {
@@ -11,8 +12,11 @@ export function validDimension(value: unknown, maximum: number): boolean {
   return Number.isInteger(number) && number >= 1 && number <= maximum;
 }
 
-export function createTableHtml(options: TableOptions): string {
-  const { rows, columns, header, equalColumns } = options;
+export function createTableHtml(
+  options: TableOptions,
+  cellHtml = "<br>",
+): string {
+  const { rows, columns, header, equalColumns, theme = "custom" } = options;
   if (
     !validDimension(rows, MAX_TABLE_ROWS) ||
     !validDimension(columns, MAX_TABLE_COLUMNS)
@@ -21,9 +25,19 @@ export function createTableHtml(options: TableOptions): string {
   }
   const row = (heading: boolean) =>
     `<tr>${Array.from({ length: columns }, () =>
-      heading ? '<th scope="col"><br></th>' : "<td><br></td>",
+      heading
+        ? `<th scope="col">${cellHtml}</th>`
+        : `<td>${cellHtml}</td>`,
     ).join("")}</tr>`;
-  return `<table class="${TABLE_CLASS}${equalColumns ? ` ${EQUAL_COLUMNS_CLASS}` : ""}">${
+  const themeClass = themeClassName(theme as TableThemeId);
+  const className = [
+    TABLE_CLASS,
+    equalColumns ? EQUAL_COLUMNS_CLASS : null,
+    themeClass,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return `<table class="${className}">${
     header ? `<thead>${row(true)}</thead>` : ""
   }<tbody>${Array.from({ length: rows - (header ? 1 : 0) }, () => row(false)).join("")}</tbody></table>`;
 }

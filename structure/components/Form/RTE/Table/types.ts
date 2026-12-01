@@ -1,8 +1,11 @@
+import type { TableThemeId } from "./table.themes";
+
 export interface TableOptions {
   rows: number;
   columns: number;
   header: boolean;
   equalColumns: boolean;
+  theme?: TableThemeId;
 }
 
 export type TableAction =
@@ -18,6 +21,7 @@ export type TableAction =
   | "equalColumns"
   | "roundedCorners"
   | "squareCorners"
+  | "setTheme"
   | "tablebin"
   | "justifyright"
   | "justifycenter"
@@ -53,4 +57,5 @@ export interface TableContext {
   backgroundColor: string;
   textColor: string;
   borderColor: string;
+  theme: TableThemeId;
 }

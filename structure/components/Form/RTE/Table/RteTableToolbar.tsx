@@ -4,6 +4,7 @@ import type { Ref } from "react";
 import Button from "st/components/Button";
 import ActionMenu, { type ActionMenuItem } from "st/components/ActionMenu";
 import RteTableColors from "./RteTableColors";
+import { TABLE_THEMES } from "./table.themes";
 import type { TableAction, TableContext } from "./types";
 import styles from "./table.module.css";
 
@@ -84,6 +85,17 @@ export default function RteTableToolbar({
         item("middle", "تراز عمودی وسط"),
         item("bottom", "تراز عمودی پایین"),
       ])}
+      {menu(
+        "تم",
+        TABLE_THEMES.map((theme) => ({
+          id: `theme-${theme.id}`,
+          label:
+            context.theme === theme.id
+              ? `✓ ${theme.label}`
+              : theme.label,
+          onAction: () => onAction("setTheme", theme.id),
+        })),
+      )}
       {menu("جدول", [
         item("roundedCorners", "گوشه‌های گرد"),
         item("squareCorners", "گوشه‌های تیز"),

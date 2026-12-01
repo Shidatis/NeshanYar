@@ -6,6 +6,11 @@ import type { Table } from "jodit/esm/modules/table/table";
 import { useModalRef } from "st/hooks/ModalRef";
 import { EQUAL_COLUMNS_CLASS } from "./table.constants";
 import {
+  applyTableTheme,
+  isTableThemeId,
+  readTableTheme,
+} from "./table.themes";
+import {
   canMergeCells,
   canToggleHeaderRow,
   cellsForColorScope,
@@ -177,6 +182,7 @@ export function useRteTable() {
         equalColumns: table.classList.contains(EQUAL_COLUMNS_CLASS),
         canMerge: canMergeCells(tableApi.formalMatrix(table), cells),
         canSplit: cells.some((cell) => cell.colSpan > 1 || cell.rowSpan > 1),
+        theme: readTableTheme(table),
       };
       current.current = next;
       setContext(next);
@@ -337,6 +343,8 @@ export function useRteTable() {
           action === "roundedCorners",
         );
         active.table.style.removeProperty("border-radius");
+      } else if (action === "setTheme") {
+        if (isTableThemeId(value)) applyTableTheme(active.table, value);
       } else if (action === "split")
         splitMergedCells(
           active.table,
