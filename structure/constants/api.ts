@@ -34,6 +34,7 @@ export const SendApi = {
     `/accounting/inventory/${productId}/consume`,
   adjustAccountingInventory: (productId: string) =>
     `/accounting/inventory/${productId}/adjust`,
+  stocktakeAccountingInventory: "/accounting/inventory/stocktake",
 
   updateAccountingInvoiceSettings: "/accounting/business-settings",
   /** Placeholder until accounting invoices API is ready. */
@@ -267,6 +268,10 @@ export const GetApi = {
     url: (productId: string) => `/accounting/inventory/${productId}/movements`,
     key: (productId: string) =>
       ["/accounting/inventory", productId, "movements"] as const,
+  },
+  accountingInventoryReport: {
+    url: "/accounting/inventory/report",
+    key: ["/accounting/inventory/report"],
   },
   /** Placeholder until accounting invoices API is ready. */
   accountingInvoices: {

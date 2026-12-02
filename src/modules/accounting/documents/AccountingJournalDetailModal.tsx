@@ -347,7 +347,7 @@ export default function AccountingJournalDetailModal({ ref }: Props) {
           ) : (
             <>
               <div className="gap-16x flex flex-col">
-                <div className="bg-surface-subtle rounded-8r p-16x gap-16x flex flex-wrap items-start justify-between">
+                <div className="bg-surface-default rounded-8r p-16x gap-16x flex flex-wrap items-start justify-between">
                   <MetaPair
                     label="تاریخ:"
                     value={formatDateTime(
