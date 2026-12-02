@@ -30,6 +30,7 @@ const SketchHeader = ({
   lastOperation,
   opportunityTitle,
   canExport,
+  isCompleting = false,
 }: {
   canClearPage: boolean;
   onClearPage: () => void;
@@ -40,6 +41,7 @@ const SketchHeader = ({
   lastOperation: string | null;
   opportunityTitle?: string | null;
   canExport: boolean;
+  isCompleting?: boolean;
 }) => {
   const router = useRouter();
   const [editingName, setEditingName] = useState<string | null>(null);
@@ -126,10 +128,10 @@ const SketchHeader = ({
             <IconDownload width={24} height={24} className="shrink-0" />
           }
           className="shrink-0"
-          isDisabled={!canExport}
+          isDisabled={!canExport || isCompleting}
           onPress={onExport}
         >
-          خروجی نهایی
+          {isCompleting ? "در حال ارسال طرح…" : "اتمام طراحی"}
         </Button>
         <Button
           color="ghost"

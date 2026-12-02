@@ -35,6 +35,7 @@ const PricingErrorBox = ({
 );
 
 const PricingForm = ({
+  initialFileAddress,
   source,
   proformaId,
   itemId,
@@ -42,6 +43,7 @@ const PricingForm = ({
   itemTitle,
   salesOpportunityId,
 }: {
+  initialFileAddress?: string | null;
   source?: "project" | "opportunity" | "performa";
   proformaId?: string | null;
   itemId?: string | null;
@@ -50,7 +52,7 @@ const PricingForm = ({
   salesOpportunityId?: string | null;
 }) => {
   const methods = useForm<PricingFormValues>({
-    defaultValues: getPricingInitialValues(),
+    defaultValues: { ...getPricingInitialValues(), fileAddress: initialFileAddress ?? null },
   });
 
   // تنظیمات قیمت‌گذاری بر اساس مقادیر فعلی فرم

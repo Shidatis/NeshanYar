@@ -108,3 +108,32 @@ export const SKETCH_UNITS: ComboOption[] = [
   //   label: "اینچ (in)",
   // },
 ];
+
+export const LOAN_STEPS: { id: string; label: string; description: string }[] =
+  [
+    {
+      id: "authentication",
+      label: "احراز هویت",
+      description: "تایید کدملی و شماره تماس",
+    },
+    {
+      id: "plan",
+      label: "انتخاب طرح",
+      description: "محاسبه اقساط",
+    },
+    {
+      id: "personal-information",
+      label: "اطلاعات فردی",
+      description: "مشخصات و آدرس",
+    },
+    {
+      id: "documents",
+      label: "مدارک",
+      description: "بارگذاری فایل‌ها",
+    },
+    {
+      id: "credit-verification",
+      label: "اعتبارسنجی",
+      description: "بررسی بانک",
+    },
+  ];

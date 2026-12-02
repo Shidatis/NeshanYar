@@ -47,6 +47,7 @@ const PricingPage = () => {
   const [selectedSalesOpportunity, setSelectedSalesOpportunity] =
     useState<SelectedSalesOpportunity>(null);
 
+  const incomingFileAddress = searchParams.get("fileAddress")?.trim() || null;
   const sourceParam = searchParams.get("source");
   const id = searchParams.get("id");
 
@@ -211,6 +212,8 @@ const PricingPage = () => {
         />
       )}
       <PricingForm
+        key={priceCalculationId ?? incomingFileAddress ?? "new"}
+        initialFileAddress={!priceCalculationId ? incomingFileAddress : null}
         source={source ?? undefined}
         proformaId={source === "performa" ? id : null}
         salesOpportunityId={salesOpportunityId}

@@ -6,6 +6,7 @@ import Button from "st/components/Button";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextInput from "st/components/Form/TextInput";
+import { useToast } from "st/hooks/useToast";
 
 type CopyInviteLinkForm = {
   chatLink: string;
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export function CopyInviteLink({ link, onClose }: Props) {
+  const { showToast } = useToast();
   const methods = useForm<CopyInviteLinkForm>({
     defaultValues: { chatLink: link },
   });
@@ -26,6 +28,13 @@ export function CopyInviteLink({ link, onClose }: Props) {
       size="sm"
       onPress={() => {
         navigator.clipboard.writeText(link);
+        showToast({
+          type: "success",
+          content: "لینک با موفقیت کپی شد",
+          hasClose: true,
+          duration: 2000,
+        });
+        onClose();
       }}
     >
       کپی کردن لینک

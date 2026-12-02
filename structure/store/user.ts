@@ -43,6 +43,10 @@ const EMPTY_PROGRESS: UserProgress = {
   hasSalesOpportunity: false,
 };
 
+export interface RecentActivity {
+  title: string;
+  createdAt: string;
+}
 export interface User {
   id: string;
   role: UserRole;
@@ -54,6 +58,8 @@ export interface User {
   progress: UserProgress;
   avatarUrl?: string;
   email?: string;
+  recentActivities?: RecentActivity[];
+  unreadConversationCount?: number;
 }
 
 export interface AuthUserDto {
@@ -65,6 +71,8 @@ export interface AuthUserDto {
   needsWorkspaceSelection: boolean;
   progress?: Partial<UserProgress> | null;
   role: UserRole;
+  recentActivities?: RecentActivity[];
+  unreadConversationCount?: number;
 }
 
 export type AuthApiResponse = {
@@ -203,6 +211,8 @@ function toUser(dto: AuthUserDto): User {
       hasCustomer: dto.progress?.hasCustomer ?? false,
       hasSalesOpportunity: dto.progress?.hasSalesOpportunity ?? false,
     },
+    recentActivities: dto.recentActivities ?? [],
+    unreadConversationCount: dto.unreadConversationCount ?? 0,
   };
 }
 
