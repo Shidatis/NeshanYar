@@ -41,6 +41,8 @@ import {
   SHIPPING_PAYER_OPTIONS,
   invoiceItemName,
   readDecimal,
+  readDefaultVatRate,
+  vatAmount,
   type AccountingInvoice,
   type AccountingInvoiceDetail,
   type InvoiceFormType,
@@ -246,12 +248,24 @@ export default function AccountingInvoiceFormModal({
       queryOptions: { enabled: isOpen && isEdit },
     });
   const detail = unwrapDetail(detailResponse);
+  const { data: settings } = useApiQuery({
+    url: GetApi.accountingInvoiceSettings.url,
+    queryKey: GetApi.accountingInvoiceSettings.key,
+    queryOptions: { enabled: isOpen },
+  });
+  const vatRate = readDefaultVatRate(settings);
 
   useEffect(() => {
     if (!isOpen || !isEdit || !detail) return;
     if (detail.id && detail.id !== invoiceId) return;
     methods.reset(toFormValues(detail));
   }, [detail, invoiceId, isEdit, isOpen, methods]);
+
+  useEffect(() => {
+    if (!isOpen || type !== "purchase" || !vatRate) return;
+    if (methods.getValues("taxRate")) return;
+    methods.setValue("taxRate", String(vatRate));
+  }, [detail, isOpen, methods, type, vatRate]);
 
   const extraCosts =
     parseAmount(scaffoldingCost) +
@@ -266,14 +280,14 @@ export default function AccountingInvoiceFormModal({
   const discountTotal =
     type === "purchase" ? parseAmount(overallDiscount) : rowDiscountTotal;
   const afterDiscount = itemsTotal - discountTotal;
-  const taxAmount = !detail
-    ? 0
-    : detail.taxAmount != null
-      ? readDecimal(detail.taxAmount)
-      : (detail.items ?? []).reduce(
-          (sum, item) => sum + readDecimal(item.taxAmount),
-          0,
-        );
+  const taxable = items.reduce((sum, line) => {
+    if (line.taxExempt) return sum;
+    return sum + lineBeforeDiscount(line) - appliedRowDiscount(line);
+  }, 0);
+  const taxAmount = vatAmount(
+    type === "purchase" ? taxable - parseAmount(overallDiscount) : taxable,
+    vatRate,
+  );
   const finalAmount = afterDiscount + taxAmount;
 
   const close = () => setIsOpen(false);
@@ -451,14 +465,19 @@ export default function AccountingInvoiceFormModal({
         onOpenChange={setIsOpen}
         modalName={copy.title}
         sheetBreakpoints={[]}
-        modalClassName="max-sm:w-screen max-sm:max-w-none max-sm:h-[100dvh] max-sm:max-h-[100dvh] max-sm:rounded-none max-sm:p-16x"
+        modalClassName="max-sm:h-auto! max-sm:max-h-none! max-sm:min-h-[100dvh] max-sm:w-screen max-sm:max-w-none! max-sm:overflow-visible! max-sm:rounded-none max-sm:p-16x"
+        overlayClassName="max-sm:items-start! max-sm:overflow-y-auto!"
+        desktopOverlayClassName={isZoomed ? "items-start! overflow-y-auto!" : undefined}
         desktopModalClassName={cn(
           "max-sm:shadow-none sm:transition-[max-width,width,max-height,height] sm:duration-300",
           isZoomed
-            ? "sm:w-screen sm:max-w-none! sm:h-[100dvh] sm:max-h-[100dvh]! sm:rounded-none!"
+            ? "sm:h-auto! sm:max-h-none! sm:min-h-[100dvh] sm:w-screen sm:max-w-none! sm:overflow-visible! sm:rounded-none!"
             : "sm:w-[min(1200px,92vw)] sm:max-w-[1200px]! sm:max-h-[90vh]",
         )}
-        dialogClassName="gap-16x max-sm:h-full"
+        dialogClassName={cn(
+          "gap-16x max-sm:h-auto! max-sm:max-h-none! max-sm:overflow-visible!",
+          isZoomed && "sm:h-auto! sm:max-h-none! sm:overflow-visible!",
+        )}
       >
         <div className="gap-16x flex items-start justify-between sm:items-center">
           <div className="gap-2x flex min-w-0 flex-1 flex-col">

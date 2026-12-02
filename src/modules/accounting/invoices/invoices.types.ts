@@ -32,6 +32,21 @@ export const readDecimal = (value: unknown) => {
   return 0;
 };
 
+export const readDefaultVatRate = (response: unknown) => {
+  const record =
+    response && typeof response === "object"
+      ? (response as Record<string, unknown>)
+      : null;
+  const nested =
+    record?.data && typeof record.data === "object"
+      ? (record.data as Record<string, unknown>)
+      : null;
+  return readDecimal(nested?.defaultVatRate ?? record?.defaultVatRate);
+};
+
+export const vatAmount = (base: number, rate: number) =>
+  Math.round(Math.max(0, base) * rate) / 100;
+
 export type AccountingInvoiceDetailItem = {
   id?: string | null;
   productId: string;

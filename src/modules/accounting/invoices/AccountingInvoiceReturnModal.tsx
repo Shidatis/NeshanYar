@@ -275,14 +275,19 @@ export default function AccountingInvoiceReturnModal({ ref }: Props) {
       onOpenChange={handleOpenChange}
       modalName={`برگشت از ${returnLabel}`}
       sheetBreakpoints={[]}
-      modalClassName="max-sm:w-screen max-sm:max-w-none max-sm:h-[100dvh] max-sm:max-h-[100dvh] max-sm:rounded-none max-sm:p-16x"
+      modalClassName="max-sm:h-auto! max-sm:max-h-none! max-sm:min-h-[100dvh] max-sm:w-screen max-sm:max-w-none! max-sm:overflow-visible! max-sm:rounded-none max-sm:p-16x"
+      overlayClassName="max-sm:items-start! max-sm:overflow-y-auto!"
+      desktopOverlayClassName={isZoomed ? "items-start! overflow-y-auto!" : undefined}
       desktopModalClassName={cn(
         "max-sm:shadow-none sm:transition-[max-width,width,max-height,height] sm:duration-300",
         isZoomed
-          ? "sm:w-screen sm:max-w-none! sm:h-[100dvh] sm:max-h-[100dvh]! sm:rounded-none!"
+          ? "sm:h-auto! sm:max-h-none! sm:min-h-[100dvh] sm:w-screen sm:max-w-none! sm:overflow-visible! sm:rounded-none!"
           : "sm:w-[min(1200px,92vw)] sm:max-w-[1200px]! sm:max-h-[90vh]",
       )}
-      dialogClassName="gap-16x max-sm:h-full"
+      dialogClassName={cn(
+        "gap-16x max-sm:h-auto! max-sm:max-h-none! max-sm:overflow-visible!",
+        isZoomed && "sm:h-auto! sm:max-h-none! sm:overflow-visible!",
+      )}
     >
       <div className="gap-16x flex items-start justify-between sm:items-center">
         <div className="gap-2x flex min-w-0 flex-1 flex-col">
