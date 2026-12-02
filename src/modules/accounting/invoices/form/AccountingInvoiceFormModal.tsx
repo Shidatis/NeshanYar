@@ -14,6 +14,11 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import type { AccountingInventoryItem } from "@/modules/accounting/inventory/inventory.types";
+import {
+  buildStockBase,
+  rowStockCap,
+  usageFromLines,
+} from "./invoiceStock";
 import FormAccordion from "st/components/Accordion/FormAccordion";
 import Button from "st/components/Button";
 import Combobox, {
@@ -160,9 +165,58 @@ const unwrapDetail = (response?: DetailResponse | null) => {
   return "data" in response ? response.data : response;
 };
 
+/** Quantities already deducted from warehouse for this saved invoice (sale lines + materials). */
+const reservedFromDetail = (detail: AccountingInvoiceDetail) => {
+  const saleLines =
+    detail.type === "sale"
+      ? (detail.items ?? []).map((item) => ({
+          id: item.productId,
+          quantity: readDecimal(item.quantity),
+          isService: item.isService === true,
+        }))
+      : [];
+  return usageFromLines(
+    saleLines,
+    (detail.materials ?? []).map((material) => ({
+      id: material.productId,
+      quantity: readDecimal(material.quantity),
+    })),
+  );
+};
+
+const applySharedStockCaps = (
+  values: FormValues,
+  stockBase: Map<string, number>,
+): FormValues => {
+  const usage = usageFromLines(values.items, values.consumables);
+  return {
+    ...values,
+    items: values.items.map((item) => {
+      if (item.isService) return { ...item, currentStock: null };
+      const total = usage.get(item.id) ?? 0;
+      return {
+        ...item,
+        currentStock: rowStockCap(stockBase, item.id, item.quantity || 0, total),
+      };
+    }),
+    consumables: values.consumables.map((line) => {
+      const total = usage.get(line.id) ?? 0;
+      return {
+        ...line,
+        currentStock: rowStockCap(
+          stockBase,
+          line.id,
+          line.quantity || 0,
+          total,
+        ),
+      };
+    }),
+  };
+};
+
 const toFormValues = (
   detail: AccountingInvoiceDetail,
-  stockByProductId?: Map<string, number>,
+  stockBase: Map<string, number>,
 ): FormValues => {
   const invoiceType = detail.type;
   const freight =
@@ -170,13 +224,8 @@ const toFormValues = (
   const payer =
     SHIPPING_PAYER_OPTIONS.find((option) => option.id === detail.freightPayer) ??
     SHIPPING_PAYER_OPTIONS[0];
-  const liveStock = (productId: string, isService?: boolean | null) => {
-    if (isService) return null;
-    if (!stockByProductId) return null;
-    return stockByProductId.get(productId) ?? 0;
-  };
 
-  return {
+  const draft: FormValues = {
     customer: detail.partyId
       ? {
           id: detail.partyId,
@@ -202,18 +251,18 @@ const toFormValues = (
       rowDiscount: readDecimal(item.discountAmount),
       taxExempt: item.isTaxExempt ?? true,
       isService: item.isService === true,
-      currentStock: liveStock(item.productId, item.isService),
+      currentStock: null,
     })),
     consumables: (detail.materials ?? []).map((material) => ({
       id: material.productId,
       name: material.name || material.productName || material.productId,
       unit: material.unit || "",
-      currentStock: stockByProductId
-        ? (stockByProductId.get(material.productId) ?? 0)
-        : readDecimal(material.quantity),
+      currentStock: 0,
       quantity: readDecimal(material.quantity),
     })),
   };
+
+  return applySharedStockCaps(draft, stockBase);
 };
 
 type Props = {
@@ -240,6 +289,8 @@ export default function AccountingInvoiceFormModal({
   const [isZoomed, setIsZoomed] = useState(false);
   const [costsOpen, setCostsOpen] = useState(true);
   const items = useWatch({ control: methods.control, name: "items" }) ?? [];
+  const consumables =
+    useWatch({ control: methods.control, name: "consumables" }) ?? [];
   const [scaffoldingCost, installCost, shippingCost, overallDiscount] =
     useWatch({
       control: methods.control,
@@ -250,6 +301,9 @@ export default function AccountingInvoiceFormModal({
         "overallDiscount",
       ],
     });
+  const [stockBase, setStockBase] = useState<Map<string, number>>(
+    () => new Map(),
+  );
 
   const { isOpen, setIsOpen, payload: invoice } =
     useModalController<AccountingInvoice>({
@@ -259,6 +313,7 @@ export default function AccountingInvoiceFormModal({
           ...EMPTY_VALUES,
           invoiceDate: row?.id ? "" : getTodayYmd(),
         });
+        setStockBase(new Map());
         setIsZoomed(false);
         setCostsOpen(true);
       },
@@ -284,7 +339,7 @@ export default function AccountingInvoiceFormModal({
     params: { limit: 500, page: 1, isActive: "true" },
     queryOptions: { enabled: isOpen },
   });
-  const stockByProductId = useMemo(() => {
+  const warehouseByProductId = useMemo(() => {
     const map = new Map<string, number>();
     for (const item of unwrapInventoryItems(inventoryResponse)) {
       map.set(String(item.id), Number(item.quantity) || 0);
@@ -292,13 +347,63 @@ export default function AccountingInvoiceFormModal({
     return map;
   }, [inventoryResponse]);
   const liveStock = (productId: string) =>
-    stockByProductId.get(productId) ?? 0;
+    warehouseByProductId.get(productId) ?? 0;
+
+  const lineItemsUsage = useMemo(
+    () => (type === "sale" ? usageFromLines(items, []) : new Map()),
+    [items, type],
+  );
 
   useEffect(() => {
-    if (!isOpen || !isEdit || !detail) return;
-    if (detail.id && detail.id !== invoiceId) return;
-    methods.reset(toFormValues(detail, stockByProductId));
-  }, [detail, invoiceId, isEdit, isOpen, methods, stockByProductId]);
+    if (!isOpen) return;
+    if (isEdit) {
+      if (!detail || (detail.id && detail.id !== invoiceId)) return;
+      const reserved = reservedFromDetail(detail);
+      const nextBase = buildStockBase(warehouseByProductId, reserved);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStockBase(nextBase);
+      methods.reset(toFormValues(detail, nextBase));
+      return;
+    }
+    setStockBase(buildStockBase(warehouseByProductId, new Map()));
+  }, [detail, invoiceId, isEdit, isOpen, methods, warehouseByProductId]);
+
+  useEffect(() => {
+    if (!isOpen || type !== "sale") return;
+    const usage = usageFromLines(items, consumables);
+    items.forEach((item, index) => {
+      if (item.isService) {
+        if (item.currentStock != null) {
+          methods.setValue(`items.${index}.currentStock`, null, {
+            shouldDirty: false,
+          });
+        }
+        return;
+      }
+      const total = usage.get(item.id) ?? 0;
+      const base =
+        stockBase.get(item.id) ?? warehouseByProductId.get(item.id) ?? 0;
+      const cap = rowStockCap(
+        new Map([[item.id, base]]),
+        item.id,
+        item.quantity || 0,
+        total,
+      );
+      if (item.currentStock !== cap) {
+        methods.setValue(`items.${index}.currentStock`, cap, {
+          shouldDirty: false,
+        });
+      }
+    });
+  }, [
+    consumables,
+    isOpen,
+    items,
+    methods,
+    stockBase,
+    type,
+    warehouseByProductId,
+  ]);
 
   useEffect(() => {
     if (!isOpen || type !== "purchase" || !vatRate) return;
@@ -367,12 +472,35 @@ export default function AccountingInvoiceFormModal({
     });
   };
 
+  const ensureStockBase = (productId: string) => {
+    const existing = stockBase.get(productId);
+    if (existing != null) return existing;
+    const warehouse = liveStock(productId);
+    setStockBase((prev) => {
+      if (prev.has(productId)) return prev;
+      const next = new Map(prev);
+      next.set(productId, warehouse);
+      return next;
+    });
+    return warehouse;
+  };
+
+  const remainingForProduct = (productId: string) => {
+    const base = ensureStockBase(productId);
+    const used =
+      usageFromLines(
+        methods.getValues("items"),
+        methods.getValues("consumables"),
+      ).get(productId) ?? 0;
+    return base - used;
+  };
+
   const handleProductSelect = (value: ComboOption | null) => {
     if (!value) return;
     const isService = value.isService === true;
     const productId = String(value.id);
-    const currentStock = liveStock(productId);
-    if (type === "sale" && !isService && currentStock <= 0) {
+    const remaining = isService ? null : remainingForProduct(productId);
+    if (type === "sale" && !isService && (remaining ?? 0) <= 0) {
       rejectOutOfStock();
       methods.setValue("productSearch", null);
       return;
@@ -382,7 +510,7 @@ export default function AccountingInvoiceFormModal({
       name: String(value.label ?? ""),
       unit: typeof value.unit === "string" ? value.unit : "",
       isService,
-      currentStock: isService ? null : currentStock,
+      currentStock: isService ? null : remaining,
       defaultSalePrice: readSalePrice(value.defaultSalePrice),
     });
     methods.setValue("productSearch", null);
@@ -395,12 +523,14 @@ export default function AccountingInvoiceFormModal({
     defaultSalePrice?: number | null;
     isService: boolean;
   }) => {
-    const currentStock = product.isService ? null : liveStock(product.id);
-    if (type === "sale" && !product.isService && (currentStock ?? 0) <= 0) {
+    const remaining = product.isService
+      ? null
+      : remainingForProduct(product.id);
+    if (type === "sale" && !product.isService && (remaining ?? 0) <= 0) {
       rejectOutOfStock();
       return;
     }
-    addProductRow({ ...product, currentStock });
+    addProductRow({ ...product, currentStock: remaining });
   };
 
   const handleSubmit = (values: FormValues) => {
@@ -430,6 +560,22 @@ export default function AccountingInvoiceFormModal({
       return;
     }
 
+    if (type === "sale") {
+      const usage = usageFromLines(values.items, values.consumables);
+      for (const [productId, used] of usage) {
+        const base =
+          stockBase.get(productId) ?? warehouseByProductId.get(productId) ?? 0;
+        if (used > base) {
+          showToast({
+            type: "error",
+            content: "جمع مقدار کالا و مواد مصرفی از موجودی بیشتر است.",
+            duration: 3000,
+          });
+          return;
+        }
+      }
+    }
+
     const scaffolding = parseAmount(values.scaffoldingCost);
     const installation = parseAmount(values.installCost);
     const freight = parseAmount(values.shippingCost);
@@ -443,13 +589,6 @@ export default function AccountingInvoiceFormModal({
       type,
       date: values.invoiceDate.slice(0, 10),
       partyId: String(values.customer.id),
-      discountAmount:
-        type === "purchase"
-          ? parseAmount(values.overallDiscount)
-          : values.items.reduce(
-              (sum, item) => sum + appliedRowDiscount(item),
-              0,
-            ),
       items: values.items.map((item) => ({
         productId: item.id,
         quantity: item.quantity,
@@ -458,25 +597,26 @@ export default function AccountingInvoiceFormModal({
         isTaxExempt: item.taxExempt,
       })),
     };
+    if (type === "purchase") {
+      payload.discountAmount = parseAmount(values.overallDiscount);
+    }
 
     if (description) payload.description = description;
-    if (scaffolding > 0) {
-      payload.scaffoldingCost = scaffolding;
-      payload.scaffoldingOnCustomer = true;
-    }
-    if (installation > 0) {
-      payload.installationCost = installation;
-      payload.installationOnCustomer = true;
-    }
-    if (type === "sale" && freight > 0) {
+
+    // Always send costs/materials so edit can clear prior values (0 / []).
+    payload.scaffoldingCost = scaffolding;
+    payload.scaffoldingOnCustomer = scaffolding > 0;
+    payload.installationCost = installation;
+    payload.installationOnCustomer = installation > 0;
+    if (type === "sale") {
       payload.saleFreightCost = freight;
-      payload.saleFreightOnCustomer = true;
+      payload.saleFreightOnCustomer = freight > 0;
     }
-    if (type === "purchase" && (freight > 0 || freightPayer !== "none")) {
+    if (type === "purchase") {
       payload.freightAmount = freight;
       payload.freightPayer = freightPayer;
     }
-    if (materials.length) payload.materials = materials;
+    payload.materials = materials;
 
     saveInvoice(payload);
   };
@@ -829,6 +969,9 @@ export default function AccountingInvoiceFormModal({
       <AccountingPartyFormModal ref={partyFormRef} />
       <AccountingConsumablesModal
         ref={consumablesRef}
+        stockBaseByProductId={stockBase}
+        lineItemsUsage={lineItemsUsage}
+        warehouseByProductId={warehouseByProductId}
         onAssign={(items) => methods.setValue("consumables", items)}
       />
     </>

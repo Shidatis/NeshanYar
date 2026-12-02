@@ -25,6 +25,7 @@ import { GetApi } from "st/constants/api";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useToast } from "st/hooks/useToast";
 import { formatNumber, normalizeDigits } from "st/utils/parser";
+import { rowStockCap, usageFromLines } from "./invoiceStock";
 
 export type AccountingConsumableItem = {
   key?: string;
@@ -42,6 +43,9 @@ type FormValues = {
 
 type Props = {
   ref: ModalRefType;
+  stockBaseByProductId: Map<string, number>;
+  lineItemsUsage: Map<string, number>;
+  warehouseByProductId: Map<string, number>;
   onAssign: (items: AccountingConsumableItem[]) => void;
 };
 
@@ -49,23 +53,8 @@ const amount = (value: number) => formatNumber(value, "en");
 const parseAmount = (value: unknown) =>
   Number(normalizeDigits(String(value ?? ""))) || 0;
 
-const readNumeric = (value: unknown) => {
-  const n = Number(value);
-  return Number.isFinite(n) ? n : 0;
-};
-
-const readStock = (option: ComboOption) => readNumeric(option.quantity);
-
 const productTitle = (name: string, unit: string) =>
   unit ? `${name} (${unit})` : name;
-
-const toConsumableItem = (option: ComboOption): AccountingConsumableItem => ({
-  id: String(option.id),
-  name: String(option.label ?? ""),
-  unit: typeof option.unit === "string" ? option.unit : "",
-  currentStock: readStock(option),
-  quantity: 1,
-});
 
 const TABLE_MIN_WIDTH = 640;
 
@@ -82,6 +71,29 @@ const useIsNarrow = () => {
     return () => observer.disconnect();
   }, []);
   return { ref, isNarrow };
+};
+
+const withCaps = (
+  items: AccountingConsumableItem[],
+  stockBase: Map<string, number>,
+  warehouseByProductId: Map<string, number>,
+  lineItemsUsage: Map<string, number>,
+) => {
+  const consumableUsage = usageFromLines([], items);
+  const base = new Map(stockBase);
+  for (const item of items) {
+    if (!base.has(item.id)) {
+      base.set(item.id, warehouseByProductId.get(item.id) ?? 0);
+    }
+  }
+  return items.map((item) => {
+    const total =
+      (lineItemsUsage.get(item.id) ?? 0) + (consumableUsage.get(item.id) ?? 0);
+    return {
+      ...item,
+      currentStock: rowStockCap(base, item.id, item.quantity || 0, total),
+    };
+  });
 };
 
 const QuantityInput = ({
@@ -185,7 +197,7 @@ const MobileCard = ({
         />
       </div>
       <div className="gap-4x flex flex-col">
-        <p className="body-base text-font-neutral">موجودی فعلی</p>
+        <p className="body-base text-font-neutral">موجودی قابل تخصیص</p>
         <p className="body-base text-font-default">
           {amount(row?.currentStock ?? 0)}
         </p>
@@ -198,7 +210,13 @@ const MobileCard = ({
   );
 };
 
-export default function AccountingConsumablesModal({ ref, onAssign }: Props) {
+export default function AccountingConsumablesModal({
+  ref,
+  stockBaseByProductId,
+  lineItemsUsage,
+  warehouseByProductId,
+  onAssign,
+}: Props) {
   const { showToast } = useToast();
   const methods = useForm<FormValues>({
     defaultValues: { search: null, items: [] },
@@ -208,17 +226,54 @@ export default function AccountingConsumablesModal({ ref, onAssign }: Props) {
     name: "items",
     keyName: "key",
   });
+  const watchedItems = useWatch({ control: methods.control, name: "items" }) ?? [];
   const { ref: narrowRef, isNarrow } = useIsNarrow();
+
+  const resolveBase = (productId: string) =>
+    stockBaseByProductId.get(productId) ??
+    warehouseByProductId.get(productId) ??
+    0;
 
   const { isOpen, setIsOpen, close } = useModalController<
     AccountingConsumableItem[]
   >({
     ref,
     onOpen: (items) => {
-      methods.reset({ search: null, items: items ?? [] });
-      replace(items ?? []);
+      const capped = withCaps(
+        items ?? [],
+        stockBaseByProductId,
+        warehouseByProductId,
+        lineItemsUsage,
+      );
+      methods.reset({ search: null, items: capped });
+      replace(capped);
     },
   });
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const capped = withCaps(
+      methods.getValues("items"),
+      stockBaseByProductId,
+      warehouseByProductId,
+      lineItemsUsage,
+    );
+    capped.forEach((item, index) => {
+      const current = methods.getValues(`items.${index}.currentStock`);
+      if (current !== item.currentStock) {
+        methods.setValue(`items.${index}.currentStock`, item.currentStock, {
+          shouldDirty: false,
+        });
+      }
+    });
+  }, [
+    isOpen,
+    lineItemsUsage,
+    methods,
+    stockBaseByProductId,
+    warehouseByProductId,
+    watchedItems,
+  ]);
 
   const handleOpenChange = (open: boolean) => {
     if (!open) close();
@@ -227,18 +282,20 @@ export default function AccountingConsumablesModal({ ref, onAssign }: Props) {
 
   const handleSelect = (value: ComboOption | null) => {
     if (!value) return;
-    const stock = readStock(value);
     const id = String(value.id);
-    const used = methods
+    const base = resolveBase(id);
+    const usedByLines = lineItemsUsage.get(id) ?? 0;
+    const usedByConsumables = methods
       .getValues("items")
       .filter((item) => item.id === id)
       .reduce((sum, item) => sum + (item.quantity || 0), 0);
+    const remaining = base - usedByLines - usedByConsumables;
 
-    if (stock <= 0 || used >= stock) {
+    if (base <= 0 || remaining <= 0) {
       showToast({
         type: "error",
         content:
-          stock <= 0
+          base <= 0
             ? "این کالا موجودی ندارد و قابل تخصیص نیست."
             : "موجودی این کالا برای تخصیص بیشتر کافی نیست.",
         duration: 3000,
@@ -247,35 +304,40 @@ export default function AccountingConsumablesModal({ ref, onAssign }: Props) {
       return;
     }
 
-    append(toConsumableItem(value));
+    append({
+      id,
+      name: String(value.label ?? ""),
+      unit: typeof value.unit === "string" ? value.unit : "",
+      currentStock: remaining,
+      quantity: 1,
+    });
     methods.setValue("search", null);
   };
 
   const handleSubmit = (values: FormValues) => {
-    const usedByProduct = new Map<string, { stock: number; quantity: number }>();
-    for (const item of values.items) {
-      const current = usedByProduct.get(item.id) ?? {
-        stock: item.currentStock,
-        quantity: 0,
-      };
-      current.quantity += item.quantity || 0;
-      usedByProduct.set(item.id, current);
+    const consumableUsage = usageFromLines([], values.items);
+    for (const [productId, usedConsumables] of consumableUsage) {
+      const base = resolveBase(productId);
+      const total = (lineItemsUsage.get(productId) ?? 0) + usedConsumables;
+      if (usedConsumables <= 0 || total > base) {
+        showToast({
+          type: "error",
+          content:
+            "میزان مصرف باید بیشتر از صفر و حداکثر به اندازه موجودی قابل تخصیص باشد.",
+          duration: 3000,
+        });
+        return;
+      }
     }
 
-    const invalid = [...usedByProduct.values()].some(
-      (item) =>
-        item.stock <= 0 || item.quantity <= 0 || item.quantity > item.stock,
+    onAssign(
+      withCaps(
+        values.items,
+        stockBaseByProductId,
+        warehouseByProductId,
+        lineItemsUsage,
+      ),
     );
-    if (invalid) {
-      showToast({
-        type: "error",
-        content: "میزان مصرف باید بیشتر از صفر و حداکثر به اندازه موجودی باشد.",
-        duration: 3000,
-      });
-      return;
-    }
-
-    onAssign(values.items);
     close();
   };
 
@@ -344,7 +406,7 @@ export default function AccountingConsumablesModal({ ref, onAssign }: Props) {
                       نام کالا
                     </th>
                     <th className="heading-6 text-font-default p-12x w-[120px] text-right font-medium">
-                      موجودی فعلی
+                      موجودی قابل تخصیص
                     </th>
                     <th className="heading-6 text-font-default p-12x w-[140px] text-right font-medium">
                       میزان مصرف
