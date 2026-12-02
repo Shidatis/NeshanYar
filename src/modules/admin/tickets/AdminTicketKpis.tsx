@@ -1,34 +1,51 @@
+"use client";
+
 import KpiCard from "@/components/KpiCard";
-import React from "react";
+import type { TicketsResponse } from "@/modules/dashboard/tickets/ticket.types";
+import { useListContainer } from "st/components/ListContainer";
+
+const EMPTY_SUMMARY = {
+  total: 0,
+  needsReply: 0,
+  inReview: 0,
+  closed: 0,
+};
 
 const AdminTicketKpis = () => {
+  const { data } = useListContainer();
+  const summary = (data as TicketsResponse | undefined)?.data?.summary ?? EMPTY_SUMMARY;
+
   return (
     <div className="gap-16x grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
       <KpiCard
-        title="مجموع تیکت‌ها"
-        value="300"
-        description="همه تیکت‌های ثبت شده"
+        title="کل تیکت‌ها"
+        value={summary.total}
+        description="در تمام وضعیت‌ها"
+        descriptionClassName="text-font-neutral"
         color="white"
         variant="outlined"
       />
       <KpiCard
-        title="مجموع تیکت‌های باز"
-        value="300"
-        description="تیکت‌ها در جریان"
+        title="نیازمند پاسخ"
+        value={summary.needsReply}
+        description="مورد تیکت در انتظار پاسخ شما است"
+        descriptionClassName="text-font-neutral"
         color="white"
         variant="outlined"
       />
       <KpiCard
-        title="تیکت‌های بحرانی"
-        value="300"
-        description="تیکت‌هایی که نیازمند پیگیری فوری هستند"
+        title="در حال بررسی"
+        value={summary.inReview}
+        description="در حال رسیدگی توسط تیم تابلویار"
+        descriptionClassName="text-font-neutral"
         color="white"
         variant="outlined"
       />
       <KpiCard
-        title="تیکت‌های در انتظار پاسخ کاربر"
-        value="300"
-        description="تیکت‌هایی که کاربر باید پاسخ دهد"
+        title="بسته شده"
+        value={summary.closed}
+        description="تیکت‌هایی که به نتیجه رسیده‌اند."
+        descriptionClassName="text-font-neutral"
         color="white"
         variant="outlined"
       />
