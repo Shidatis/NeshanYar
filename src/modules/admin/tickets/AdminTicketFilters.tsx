@@ -22,18 +22,20 @@ const AdminTicketFilters = () => {
   );
 
   return (
-    <div className=" gap-16x flex flex-col justify-between 2xl:flex-row ">
-      <div className="gap-16x flex flex-col sm:flex-row">
-        <SearchBar
-          search={filters["search"]}
-          onSearchChange={(search) => setFilters({ search }, "add")}
-          placeholder="جستجو بر اساس شناسه تیکت، کاربر یا کلمه کلیدی ..."
-          className="lg:min-w-[450px]"
-        />
+    <div className="gap-16x flex w-full min-w-0 flex-col flex-wrap justify-between 2xl:flex-row 2xl:items-center">
+      <div className="gap-16x flex w-full min-w-0 flex-1 flex-col sm:flex-row sm:items-center">
+        <div className="w-full min-w-[14rem] flex-1">
+          <SearchBar
+            search={filters["search"]}
+            onSearchChange={(search) => setFilters({ search }, "add")}
+            placeholder="جستجو بر اساس شناسه تیکت، کاربر یا کلمه کلیدی ..."
+            className="w-full"
+          />
+        </div>
         <FilterDropDown
           items={PRIORITY_ITEMS}
           title="اولویت: همه‌موارد"
-          className="min-w-[150px]"
+          className="w-full shrink-0 sm:w-[13rem]"
           onChange={(v) => setFilters({ priority: v?.id }, "add")}
         />
       </div>
