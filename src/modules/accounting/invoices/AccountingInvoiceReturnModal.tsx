@@ -25,6 +25,7 @@ import {
   INVOICE_TYPE_META,
   invoiceItemName,
   invoiceItemUnit,
+  readDecimal,
   type AccountingInvoice,
   type AccountingInvoiceDetail,
   type AccountingInvoiceDetailItem,
@@ -48,12 +49,24 @@ type Props = {
   ref: ModalRefType;
 };
 
-const rial = (value?: number | null) =>
-  value == null ? "—" : `${formatNumber(value, "en")} ریال`;
+const rial = (value: unknown) =>
+  value == null || value === ""
+    ? "—"
+    : `${formatNumber(readDecimal(value), "en")} ریال`;
 
 const unwrapDetail = (response?: DetailResponse | null) => {
   if (!response) return null;
   return "data" in response ? response.data : response;
+};
+
+const availableQuantity = (item: AccountingInvoiceDetailItem) => {
+  if (item.remainingQuantity != null && item.remainingQuantity !== "") {
+    return Math.max(readDecimal(item.remainingQuantity), 0);
+  }
+  return Math.max(
+    readDecimal(item.quantity) - readDecimal(item.returnedQuantity),
+    0,
+  );
 };
 
 type ProductRow = { id?: string; name?: string | null };
@@ -228,10 +241,7 @@ export default function AccountingInvoiceReturnModal({ ref }: Props) {
       [];
     for (const [index, item] of items.entries()) {
       const rowKey = item.id || `${item.productId}-${index}`;
-      const available = Math.max(
-        (item.quantity || 0) - (item.returnedQuantity ?? 0),
-        0,
-      );
+      const available = availableQuantity(item);
       const quantity = Math.min(
         Number(normalizeDigits(quantities[rowKey] ?? "")) || 0,
         available,
@@ -369,9 +379,9 @@ export default function AccountingInvoiceReturnModal({ ref }: Props) {
                     <tbody>
                       {items.map((item, index) => {
                         const rowKey = item.id || `${item.productId}-${index}`;
-                        const original = item.quantity || 0;
-                        const previous = item.returnedQuantity ?? 0;
-                        const available = Math.max(original - previous, 0);
+                        const original = readDecimal(item.quantity);
+                        const previous = readDecimal(item.returnedQuantity);
+                        const available = availableQuantity(item);
                         const current = quantities[rowKey] ?? "";
                         const productName =
                           invoiceItemName(item) ||
@@ -435,9 +445,43 @@ export default function AccountingInvoiceReturnModal({ ref }: Props) {
             </FormAccordion>
 
             <FormAccordion title="سوابق برگشت این فاکتور" defaultOpen>
-              <p className="body-base text-font-neutral text-right">
-                هیچ سند برگشتی ثبت نشده است.
-              </p>
+              {detail.returns?.length ? (
+                <div className="gap-12x flex flex-col">
+                  {detail.returns.map((record) => (
+                    <article
+                      key={record.id}
+                      className="border-border-subtle bg-surface-defaultWhite rounded-12r gap-8x p-16x flex flex-col border text-right"
+                    >
+                      <div className="gap-12x flex flex-wrap items-center justify-between">
+                        <p className="heading-6 text-font-default">
+                          {record.number || "—"}
+                        </p>
+                        <p className="body-base text-font-neutral">
+                          {record.date ? toJalali(record.date) : "—"}
+                        </p>
+                      </div>
+                      <p className="body-base text-font-default">
+                        {record.description?.trim() || "—"}
+                      </p>
+                      <p className="body-base text-font-brand">
+                        {rial(record.totalAmount)}
+                      </p>
+                      {record.items?.map((returnItem, index) => (
+                        <p
+                          key={`${record.id}-${index}`}
+                          className="body-base text-font-default"
+                        >
+                          {`${returnItem.name || "—"} — ${formatNumber(readDecimal(returnItem.quantity), "en")} ${returnItem.unit || ""} — ${rial(returnItem.totalAmount)}`}
+                        </p>
+                      ))}
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="body-base text-font-neutral text-right">
+                  هیچ سند برگشتی ثبت نشده است.
+                </p>
+              )}
             </FormAccordion>
           </div>
           <ModalFooter

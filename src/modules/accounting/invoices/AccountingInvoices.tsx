@@ -105,7 +105,10 @@ export default function AccountingInvoices() {
         />
       </div>
       <AccountingInvoiceSettingsModal ref={settingsRef} />
-      <AccountingInvoiceDetailsModal ref={detailsRef} />
+      <AccountingInvoiceDetailsModal
+        ref={detailsRef}
+        onReturn={(invoice) => returnRef.current.open(invoice)}
+      />
       <AccountingInvoiceReturnModal ref={returnRef} />
       <AccountingInvoiceFormModal ref={saleInvoiceRef} type="sale" />
       <AccountingInvoiceFormModal ref={purchaseInvoiceRef} type="purchase" />
