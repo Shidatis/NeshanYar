@@ -477,7 +477,12 @@
          * اگر چند حرف در یک path باشند، موقعیت نسبت به نزدیک‌ترین حرف سنجیده می‌شود.
          */
         function splitGlyphContours(d) {
-            const subs = splitPathSubpaths(d);
+            // Some fonts include move-only contours (e.g. IranNastaliq M...Z).
+            // They draw nothing, but strict Weld cannot materialize them as regions.
+            // Keep every contour containing a drawing command, including tiny details.
+            const subs = splitPathSubpaths(d).filter(function (sd) {
+                return /[LlHhVvCcSsQqTtAa]/.test(sd);
+            });
             if (!subs.length) {
                 return [];
             }

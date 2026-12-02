@@ -1,0 +1,97 @@
+"use client";
+import { useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import RForm from "st/components/Form/RForm";
+import RField from "st/components/Form/RField";
+import TextInput from "st/components/Form/TextInput";
+import { ResponsiveModal } from "st/components/Modal";
+import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
+import { useApiMutation } from "st/hooks/useApi";
+import { validators } from "st/constants/validators";
+import { SendApi } from "st/constants/api";
+import ModalHeader from "@/components/modals/ModalHeader";
+import ModalFooter from "@/components/modals/ModalFooter";
+import { useDesignSalesOp } from "../../opportunity/useSalesOpportunities";
+import type { SketchSession } from "../application/editor/SketchSession";
+import type { SketchDocument } from "../domain/documents";
+
+export default function CompleteOpportunityDesignModal({ ref, session, opportunityId, isCurrent, onComplete }: {
+  ref: ModalRefType;
+  session: SketchSession;
+  opportunityId: string;
+  isCurrent: () => boolean;
+  onComplete: (svgUrl: string) => void;
+}) {
+  const methods = useForm<{ title: string }>({ defaultValues: { title: "" } });
+  const busy = useRef(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const uploaded = useRef<{ document: SketchDocument; url: string } | null>(null);
+  const { isOpen, close } = useModalController({
+    ref,
+    onOpen: () => {
+      methods.reset({ title: "" });
+      setError("");
+      uploaded.current = null;
+    },
+  });
+  const upload = useApiMutation<{ data?: { url?: string } }, FormData>({
+    url: "/upload/file", method: "POST", hasSuccessToast: false, hasErrorToast: false,
+  });
+  const saveDesign = useDesignSalesOp(opportunityId);
+  const setOpen = (open: boolean) => { if (!open && !busy.current) close(); };
+  const submit = async ({ title }: { title: string }) => {
+    if (busy.current || !isCurrent()) return;
+    if (!title.trim()) { methods.setError("title", { message: "عنوان طرح را وارد کنید." }); return; }
+    busy.current = true;
+    setPending(true);
+    setError("");
+    try {
+      if (session.textEdit.getSnapshot()) throw new Error("ابتدا ویرایش متن را تمام کنید و متن را به منحنی تبدیل کنید.");
+      const document = session.documentStore.getState().getDocument();
+      if (uploaded.current?.document !== document) {
+        const { exportDocumentToSvg } = await import("../commands/export/exportDocumentToSvg");
+        const svg = await exportDocumentToSvg(document);
+        if (!isCurrent()) return;
+        const body = new FormData();
+        body.append("file", new File([svg], "Tabloyar-design.svg", { type: "image/svg+xml" }));
+        body.append("folder", "product");
+        const result = await upload.mutateAsync({ url: "/upload/file", body });
+        if (!isCurrent()) return;
+        const url = result.data?.url?.trim();
+        if (!url) throw new Error("آدرس فایل آپلودشده دریافت نشد.");
+        uploaded.current = { document, url };
+      }
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Tehran", calendar: "gregory", year: "numeric", month: "2-digit", day: "2-digit",
+      }).formatToParts(new Date());
+      const part = (type: string) => parts.find(value => value.type === type)?.value;
+      const designDate = [part("year"), part("month"), part("day")].join("-");
+      const response = await saveDesign.mutateAsync({
+        url: SendApi.designSalesOp(opportunityId),
+        body: { title: title.trim(), designDate, svgUrl: uploaded.current.url },
+      });
+      if (!isCurrent()) return;
+      const data = (response as { data?: { svgUrl?: unknown } } | null)?.data;
+      if (typeof data?.svgUrl !== "string" || !data.svgUrl.trim()) {
+        throw new Error("طرح ثبت شد، اما svgUrl در پاسخ ثبت طرح دریافت نشد.");
+      }
+      close();
+      onComplete(data.svgUrl.trim());
+    } catch (failure) {
+      if (isCurrent()) setError(failure instanceof Error ? failure.message : "ثبت طرح انجام نشد.");
+    } finally {
+      busy.current = false;
+      setPending(false);
+    }
+  };
+  return <ResponsiveModal isOpen={isOpen} onOpenChange={setOpen}
+    modalName="اتمام طراحی" desktopModalClassName="w-full max-w-[600px]">
+    <RForm methods={methods} onSubmit={submit} className="gap-16x flex flex-col">
+      <ModalHeader title="اتمام طراحی" onOpenChange={setOpen} />
+      <RField Component={TextInput} name="title" label="عنوان طرح" validate={validators.required} />
+      {error && <p role="alert" className="body-base text-font-error">{error}</p>}
+      <ModalFooter onOpenChange={setOpen} submitButtonText="ثبت طرح و محاسبه قیمت" isPending={pending} />
+    </RForm>
+  </ResponsiveModal>;
+}

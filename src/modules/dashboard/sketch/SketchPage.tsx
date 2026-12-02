@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useCallback } from "react";
+import { useModalRef } from "st/hooks/ModalRef";
+import CompleteOpportunityDesignModal from "./components/CompleteOpportunityDesignModal";
 import SketchPageSetup from "./components/SketchPageSetup";
 import SketchHeader from "./SketchHeader";
 import SketchToolbar from "@/modules/dashboard/sketch/SketchToolbar";
@@ -15,7 +17,8 @@ import { useState } from "react";
 import { createSketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 
 import { useSyncExternalStore } from "react";
-import { useSearchParams } from "next/navigation";
+import { useApiMutation } from "st/hooks/useApi";
+import { useRouter, useSearchParams } from "next/navigation";
 import Button from "st/components/Button";
 import Modal from "st/components/Modal/Modal";
 import {
@@ -210,10 +213,17 @@ const SketchEditor = ({
     () => session.editorStore.getState().activeToolId,
     () => "select",
   );
+  const router = useRouter();
+  const completeDesignRef = useModalRef();
+  const [isCompleting, setIsCompleting] = useState(false);
+  const uploadDesign = useApiMutation<{ data?: { url?: string } }, FormData>({
+    url: "/upload/file", method: "POST", hasSuccessToast: false, hasErrorToast: false,
+  });
   const handleExport = async (): Promise<void> => {
     if (exportInProgressRef.current) return;
 
     exportInProgressRef.current = true;
+    setIsCompleting(true);
 
     try {
       if (session.textEdit.getSnapshot()) {
@@ -225,22 +235,34 @@ const SketchEditor = ({
       // Capture the document before waiting for lazy imports.
       const document = session.documentStore.getState().getDocument();
 
-      const selectedIds = session.editorStore.getState().selectedIds.slice();
-      const { exportAndDownload } =
+      const { exportDocumentToSvg } =
         await import("./commands/export/exportDocumentToSvg");
       if (!liveRef.current || !isCurrent(boot.opportunityId)) return;
-      await exportAndDownload(document, selectedIds, "Tabloyar-design");
+      const svg = await exportDocumentToSvg(document);
       if (!liveRef.current || !isCurrent(boot.opportunityId)) return;
-      session.documentStore.getState().setLastOperation("خروجی SVG ایجاد شد");
+      const body = new FormData();
+      body.append("file", new File([svg], "Tabloyar-design.svg", { type: "image/svg+xml" }));
+      const uploaded = await uploadDesign.mutateAsync({ url: "/upload/file", body });
+      if (!liveRef.current || !isCurrent(boot.opportunityId)) return;
+      const fileAddress = uploaded.data?.url;
+      if (!fileAddress?.trim()) throw new Error("آدرس فایل آپلودشده دریافت نشد؛ دوباره تلاش کنید.");
+      const params = new URLSearchParams({ fileAddress });
+      if (boot.opportunityId) {
+        params.set("source", "opportunity"); params.set("id", boot.opportunityId);
+      }
+      router.push("/dashboard/pricing?" + params.toString());
+      if (!liveRef.current || !isCurrent(boot.opportunityId)) return;
+      session.documentStore.getState().setLastOperation("طرح آپلود شد");
     } catch (error) {
       if (!liveRef.current || !isCurrent(boot.opportunityId)) return;
       console.error("SVG export failed:", error);
 
       window.alert(
-        error instanceof Error ? error.message : "خطا در تولید خروجی SVG",
+        error instanceof Error ? error.message : "خطا در اتمام طراحی و آپلود طرح",
       );
     } finally {
       exportInProgressRef.current = false;
+      if (liveRef.current) setIsCompleting(false);
     }
   };
   const canExport = useSyncExternalStore(
@@ -263,13 +285,14 @@ const SketchEditor = ({
           <SketchHeader
             canClearPage={canClearPage || measurementCount > 0}
             onClearPage={openClearDialog}
-            onExport={handleExport}
+            onExport={() => boot.opportunityId ? completeDesignRef.current.open() : void handleExport()}
             documentName={documentName}
             onRename={handleRename}
             saveStatus={saveStatus}
             lastOperation={lastOperation}
             opportunityTitle={boot.opportunityId ? opportunity?.title : null}
             canExport={canExport}
+            isCompleting={isCompleting}
           />
         </div>
         {/* نوار ابزار اصلی */}
@@ -291,6 +314,16 @@ const SketchEditor = ({
           <SketchWorkspace ref={workspaceRef} session={session} onMeasurementCountChange={setMeasurementCount} />
         </div>
       </div>
+      {boot.opportunityId && <CompleteOpportunityDesignModal
+        ref={completeDesignRef}
+        session={session}
+        opportunityId={boot.opportunityId}
+        isCurrent={() => liveRef.current && isCurrent(boot.opportunityId)}
+        onComplete={(svgUrl) => {
+          const params = new URLSearchParams({ fileAddress: svgUrl, source: "opportunity", id: boot.opportunityId! });
+          router.push("/dashboard/pricing?" + params.toString());
+        }}
+      />}
       <SketchPageSetup
         session={session}
         initiallyOpen={boot.needsPageSetup}

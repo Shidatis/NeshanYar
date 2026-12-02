@@ -18,7 +18,7 @@ import type { ProformaListItem } from "../proforma.types";
 
 const toman = (value: number) => `${formatNumber(value)} تومان`;
 
-const BrandText = ({ children }: { children: string }) => (
+export const BrandText = ({ children }: { children: string }) => (
   <span className="text-font-brand">{children}</span>
 );
 
@@ -225,7 +225,9 @@ const PerformaInvoicesTable = () => {
         columns={columns}
         rowKey="id"
         mobile={mobile}
-        onRowClick={(row) => router.push(AllTab.performaInvoiceDetail.link(row.id))}
+        onRowClick={(row) =>
+          router.push(AllTab.performaInvoiceDetail.link(row.id))
+        }
       />
       <ConfirmationModal
         ref={deleteRef}

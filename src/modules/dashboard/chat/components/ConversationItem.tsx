@@ -6,6 +6,7 @@ import Button from "st/components/Button";
 import { IconPin } from "icons";
 import { useApiMutation } from "st/hooks/useApi";
 import { GetApi, SendApi } from "st/constants/api";
+import Badge from "st/components/Badge";
 
 export interface ConversationItemProps {
   conversation: Conversation;
@@ -31,7 +32,6 @@ const ConversationItem = ({
       isPin: !conversation.isPinned,
     });
   };
-
   return (
     <div
       role="button"
@@ -78,10 +78,22 @@ const ConversationItem = ({
           </div>
         </div>
       </div>
-
-      <p className="body-base text-font-neutral line-clamp-1">
-        {conversation.lastMessagePreview ?? "هنوز هیچ پیامی ارسال نشده است"}
-      </p>
+      <div className="flex flex-row items-center justify-between">
+        <p className="body-base text-font-neutral line-clamp-1">
+          {conversation.lastMessagePreview ?? "هنوز هیچ پیامی ارسال نشده است"}
+        </p>
+        {conversation.isUnread && !isActive && (
+          <Badge
+            color="primary"
+            variant="outlined"
+            size="sm"
+            shape="rounded"
+            className="flex h-6 w-6 items-center justify-center"
+          >
+            1{" "}
+          </Badge>
+        )}
+      </div>
     </div>
   );
 };

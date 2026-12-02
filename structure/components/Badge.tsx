@@ -25,7 +25,7 @@ const BadgeStyle = tv({
   variants: {
     variant: {
       outlined: "border",
-      filled: "",
+      filled: "border border-transparent",
     },
     color: {
       primary: "",

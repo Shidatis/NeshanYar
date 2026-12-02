@@ -4,29 +4,14 @@ import { IconDialog } from "icons";
 import { useRouter } from "next/navigation";
 import Button from "st/components/Button";
 import { cn } from "st/utils/utils";
-
-const ACTIVITIES = [
-  // {
-  //   title: "نسخه جدید طرح برای پروژه آریا ثبت شد",
-  //   time: "۱۰ دقیقه پیش · علی رضایی",
-  // },
-  // {
-  //   title: "پیش‌فاکتور شماره ۱۲۴ برای مشتری ارسال شد",
-  //   time: "۴۵ دقیقه پیش · علی رضایی",
-  // },
-  // {
-  //   title: "پرداخت ۳۰ میلیون تومان ثبت شد",
-  //   time: "۲ ساعت پیش · مریم احمدی",
-  // },
-  // {
-  //   title: "وضعیت پروژه روما از طراحی به قیمت‌گذاری تغییر کرد",
-  //   time: "۳ ساعت پیش · علی رضایی",
-  // },
-];
+import { useUserStore } from "st/store/user";
+import { lastUpdate } from "st/utils/parser";
 
 const RecentActivities = () => {
-  // if (!ACTIVITIES.length) return null;
   const router = useRouter();
+  const { user } = useUserStore();
+  const ACTIVITIES = user?.recentActivities ?? [];
+  const unreadConversationCount = user?.unreadConversationCount ?? 0;
   return (
     <div
       className={cn(
@@ -82,17 +67,19 @@ const RecentActivities = () => {
               aria-hidden="true"
               className="body-xs text-font-accent border-border-accent bg-surface-accentSubtle pointer-events-none absolute -start-1 -top-4 flex size-7 items-center justify-center rounded-full border-2 leading-none font-bold"
             >
-              3
+              {unreadConversationCount}
             </span>
           </span>
         </div>
 
         <div className="gap-12x flex w-full flex-col">
           {ACTIVITIES.map((item, index) => (
-            <div key={item.title} className="flex w-full flex-col">
+            <div key={index} className="flex w-full flex-col">
               <div className="gap-8x flex flex-col text-start">
                 <p className="heading-5 text-font-default">{item.title}</p>
-                <p className="body-base text-font-neutral">{item.time}</p>
+                <p className="body-base text-font-neutral">
+                  {lastUpdate(new Date(item.createdAt))}
+                </p>
               </div>
               {index < ACTIVITIES.length - 1 && (
                 <div className="border-border-subtle mt-12x w-full border-t" />

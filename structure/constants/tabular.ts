@@ -128,7 +128,10 @@ export const AllTab = {
     label: "صفحه طراحی",
     link: "/dashboard/designStudio",
   },
-
+  loans: {
+    label: "وام",
+    link: "/dashboard/loans",
+  },
   adminDashboard: {
     label: "داشبورد",
     link: "/admin",

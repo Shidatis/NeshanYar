@@ -149,6 +149,7 @@ export const SendApi = {
   conversationAction: (id: string, type: "end" | "revoke-link") =>
     `/conversations/${id}/${type}`,
   sendMessage: (id: string) => `/conversations/${id}/messages`,
+  readConversation: (id: string) => `/conversations/${id}/read`,
   /**************admin********************/
   // adminTicket
   adminTicketEdit: (id: string) => `/admin/tickets/${id}`,
