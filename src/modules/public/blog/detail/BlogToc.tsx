@@ -17,7 +17,7 @@ const TOC_CONTENT_ID = "blog-toc-content";
 const BlogToc = ({ items }: Props) => {
   const [activeId, setActiveId] = useState(items[0]?.id);
   const [isOpen, setIsOpen] = useState(true);
-
+  console.log(items);
   useEffect(() => {
     const ids = items.flatMap((item) => [
       item.id,
@@ -92,7 +92,7 @@ const BlogToc = ({ items }: Props) => {
                 >
                   {index + 1}. {item.title}
                 </a>
-                {item.children?.length ? (
+                {/* {item.children?.length ? (
                   <ul className="gap-4x ps-16x flex list-disc flex-col">
                     {item.children.map((child) => (
                       <li key={child.id}>
@@ -108,7 +108,7 @@ const BlogToc = ({ items }: Props) => {
                       </li>
                     ))}
                   </ul>
-                ) : null}
+                ) : null} */}
               </li>
             ))}
           </ol>
