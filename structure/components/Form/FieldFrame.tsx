@@ -15,8 +15,7 @@ const InputStyle = tv({
       disabled:
         "border-border-subtle text-font-neutral pointer-events-none hover:border-white",
       error: "border-error-500 text-font-error hover:border-error-700",
-      success:
-        "border-success-500 text-font-success hover:border-success-700",
+      success: "border-success-500 text-font-success hover:border-success-700",
       withValue:
         "border-border-strong focus-within:border-border-brandSubtle text-font-brand focus-within:text-font-brand",
     },
@@ -66,7 +65,7 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
       description,
       labelProps,
       hasStar,
-      starColor = "error",
+      starColor = "default",
       hasClear,
       clearValue,
       descriptionClassName,
@@ -92,7 +91,10 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
       >
         {label && (
           <Label
-            className={cn("field-frame-label heading-b6 text-font-default w-fit select-none", labelClassName)}
+            className={cn(
+              "field-frame-label heading-b6 text-font-default w-fit select-none",
+              labelClassName,
+            )}
             {...labelProps}
             onClick={onLabelClick}
           >
@@ -111,7 +113,9 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
                           ? "text-font-warning"
                           : starColor === "info"
                             ? "text-font-info"
-                            : "text-font-success",
+                            : starColor === "default"
+                              ? "text-font-default"
+                              : "text-font-success",
                 )}
               >
                 *
@@ -127,7 +131,7 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
         >
           {Right}
           {children}
-          <div className="gap-1x flex items-center">
+          <div className="gap-1x flex shrink-0 items-center">
             {hasClear && clearValue && state !== "disabled" && (
               <IconClose
                 className="text-error-400 cursor-pointer"

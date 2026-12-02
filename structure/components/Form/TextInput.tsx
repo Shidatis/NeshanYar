@@ -16,7 +16,8 @@ export interface ITextInputProps
   hasSeparator?: boolean;
   hasDecimal?: boolean;
   decimalLength?: number;
-  starColor?: "primary" | "accent" | "error" | "warning" | "info" | "success";
+  starColor?:
+    "primary" | "accent" | "error" | "warning" | "info" | "success" | "default";
   /** وقتی ست شود، به‌جای input تک‌خطی از textarea چندخطی استفاده می‌شود */
   rows?: number;
 }

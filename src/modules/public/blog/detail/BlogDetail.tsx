@@ -66,7 +66,6 @@ const BlogDetail = ({ article }: { article: IBlogArticleDetail }) => {
   const { html: articleContent, items: tocItems } = prepareArticleContent(
     article.content,
   );
-  console.log(article.faqs);
 
   return (
     <main className="home-section-x py-32x lg:py-48x gap-24x flex w-full flex-col print:p-0">

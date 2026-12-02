@@ -60,6 +60,7 @@ export { default as IconHandShake } from './src/HandShake';
 export { default as IconHeart } from './src/Heart';
 export { default as IconHelpIcon } from './src/HelpIcon';
 export { default as IconHome } from './src/Home';
+export { default as IconHourglass } from './src/Hourglass';
 export { default as IconIcClose } from './src/IcClose';
 export { default as IconImport } from './src/Import';
 export { default as IconInfoCircle } from './src/InfoCircle';

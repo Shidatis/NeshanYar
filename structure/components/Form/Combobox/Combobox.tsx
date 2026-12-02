@@ -36,7 +36,6 @@ interface IComboBoxProps extends DefaultFieldProps {
   onOpen?: () => void;
   isLoading?: boolean;
   isError?: boolean;
-  starColor?: "primary" | "accent" | "error" | "warning" | "info" | "success";
   hasPagination?: boolean;
   onScrollFetch?: VoidFunction;
   onSearch?: (search: string) => void;
@@ -83,6 +82,7 @@ export default function Combobox({
   parseCustomValue,
   colorOnly = false,
   labelClassName,
+  starColor = "default",
 }: IComboBoxProps) {
   const [search, setSearch] = React.useState("");
   const [draft, setDraft] = React.useState(value?.label ?? "");
@@ -196,7 +196,7 @@ export default function Combobox({
         ref={triggerRef}
         hasSub={hasSub}
         hasStar={hasStar}
-        // starColor={starColor}
+        starColor={starColor}
         onLabelClick={(e) => {
           e.preventDefault();
           if (!disabled) ComboState.toggle();

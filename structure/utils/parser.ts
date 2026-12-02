@@ -173,7 +173,7 @@ function addIdsToHeadings(html: string): string {
   const getUniqueId = createIdGenerator();
 
   return html.replace(
-    /<(h[1-6])([^>]*)>([\s\S]*?)<\/\1>/gi,
+    /<(h2)(?=\s|>)([^>]*)>([\s\S]*?)<\/\1>/gi,
     (match, tag, attrs, content) => {
       // اگه از قبل id داره، دست نمی‌زنیم بهش ولی همون id رو
       // توی شمارنده ثبت می‌کنیم که تصادفاً تکراری نشه
@@ -200,7 +200,7 @@ function extractHeadings(htmlWithIds: string): Heading[] {
   const doc = parser.parseFromString(htmlWithIds, "text/html");
 
   const headings: Heading[] = [];
-  const elements = doc.querySelectorAll("h1, h2, h3, h4, h5, h6");
+  const elements = doc.querySelectorAll("h2");
 
   elements.forEach((el) => {
     const text = el.textContent?.trim().replace(/\s+/g, " ") || "";
@@ -217,7 +217,7 @@ function extractHeadings(htmlWithIds: string): Heading[] {
       level: parseInt(el.tagName[1], 10),
     });
   });
-
+  console.log(headings);
   return headings;
 }
 function formatFileSize(bytes: number) {

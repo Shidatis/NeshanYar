@@ -250,7 +250,8 @@ type DefaultFieldProps = {
   className?: string;
   hasSub?: boolean;
   hasStar?: boolean;
-  starColor?: "primary" | "accent" | "error" | "warning" | "info" | "success";
+  starColor?:
+    "primary" | "accent" | "error" | "warning" | "info" | "success" | "default";
   hasClear?: boolean;
   clearValue?: VoidFunction;
 };
