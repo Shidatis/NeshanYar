@@ -38,6 +38,47 @@ export type EndorseChequeBody = {
   reason?: string;
 };
 
+/** UI shape for cheque history rows; wire when backend is ready. */
+export type ChequeHistoryEntry = {
+  id: string;
+  date?: string | null;
+  fromStatus?: string | null;
+  toStatus?: string | null;
+  reason?: string | null;
+};
+
+export type CreateChequeBookBody = {
+  treasuryAccountId: string;
+  title: string;
+  firstLeafNumber: string;
+  lastLeafNumber: string;
+};
+
+export type UpdateChequeSettingsBody = {
+  defaultIssuedBounceFee: number;
+};
+
+export type AccountingChequeBook = {
+  id: string;
+  title?: string | null;
+  treasuryAccountId?: string | null;
+  treasuryAccountName?: string | null;
+  accountName?: string | null;
+  firstLeafNumber?: string | null;
+  lastLeafNumber?: string | null;
+  total?: number | null;
+  used?: number | null;
+  remaining?: number | null;
+};
+
+export type ChequeBookLeaf = {
+  id: string;
+  leafNumber?: string | null;
+  status?: string | null;
+  chequeId?: string | null;
+  amount?: number | null;
+};
+
 export const CHEQUE_TYPE_META: Record<
   ChequeType,
   { label: string; color: IBadgeColor }

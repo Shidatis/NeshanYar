@@ -57,6 +57,11 @@ export const SendApi = {
   settleAccountingCheque: (id: string) => `/accounting/cheques/${id}/settle`,
   endorseAccountingCheque: (id: string) =>
     `/accounting/cheques/${id}/endorsements`,
+  inquireAccountingCheque: "/accounting/cheques/inquiry",
+  createAccountingChequeBook: "/accounting/cheques/books",
+  deleteAccountingChequeBook: (id: string) =>
+    `/accounting/cheques/books/${id}`,
+  updateAccountingChequeSettings: "/accounting/cheques/settings",
 
   // Notifications
   notificationsReadAll: "/notifications/read",
@@ -259,6 +264,14 @@ export const GetApi = {
   accountingCheques: {
     url: "/accounting/cheques",
     key: ["/accounting/cheques"],
+  },
+  accountingChequeBooks: {
+    url: "/accounting/cheques/books",
+    key: ["/accounting/cheques/books"],
+  },
+  accountingChequeSettings: {
+    url: "/accounting/cheques/settings",
+    key: ["/accounting/cheques/settings"],
   },
   accountingInventory: {
     url: "/accounting/inventory",

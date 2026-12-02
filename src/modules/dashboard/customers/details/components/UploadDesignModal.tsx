@@ -1,5 +1,5 @@
 "use client";
-import dynamic from "next/dynamic";
+import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 
 import { IconClose } from "icons";
 import { useForm, useWatch } from "react-hook-form";
@@ -15,10 +15,6 @@ import {
   useDesignSalesOp,
   type DesignSalesOpBody,
 } from "@/modules/dashboard/opportunity/useSalesOpportunities";
-
-const CustomDatePicker = dynamic(() => import("st/components/Form/DatePicker/CustomDatePicker"), {
-  ssr: false,
-});
 
 type UploadDesignForm = {
   title: string;

@@ -2,7 +2,7 @@
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
-import dynamic from "next/dynamic";
+import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import RadioGroup from "st/components/Form/RadioGroup/RadioGroup";
@@ -20,11 +20,6 @@ import { validators } from "st/constants/validators";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import type { AccountingParty } from "./parties.types";
-
-const CustomDatePicker = dynamic(
-  () => import("st/components/Form/DatePicker/CustomDatePicker"),
-  { ssr: false },
-);
 
 type OpeningSide = "debtor" | "creditor";
 

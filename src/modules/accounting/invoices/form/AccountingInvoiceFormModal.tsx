@@ -10,7 +10,7 @@ import {
   IconClose,
   IconMaximizeSquare,
 } from "icons";
-import dynamic from "next/dynamic";
+import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useEffect, useMemo, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import type { AccountingInventoryItem } from "@/modules/accounting/inventory/inventory.types";
@@ -61,11 +61,6 @@ import AccountingInvoiceItemsTable, {
   lineBeforeDiscount,
   type AccountingInvoiceItem,
 } from "./AccountingInvoiceItemsTable";
-
-const CustomDatePicker = dynamic(
-  () => import("st/components/Form/DatePicker/CustomDatePicker"),
-  { ssr: false },
-);
 
 type FormValues = {
   customer: ComboOption | null;

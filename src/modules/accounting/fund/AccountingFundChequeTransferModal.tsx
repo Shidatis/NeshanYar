@@ -2,7 +2,7 @@
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
-import dynamic from "next/dynamic";
+import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useForm } from "react-hook-form";
 import Combobox, { type ComboOption } from "st/components/Form/Combobox/Combobox";
 import ComboboxData from "st/components/Form/ComboboxData";
@@ -16,11 +16,6 @@ import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
 import type { AccountingCheque, EndorseChequeBody } from "./cheques.types";
-
-const CustomDatePicker = dynamic(
-  () => import("st/components/Form/DatePicker/CustomDatePicker"),
-  { ssr: false },
-);
 
 type FormValues = {
   recipientParty: ComboOption | null;
@@ -139,7 +134,7 @@ export default function AccountingFundChequeTransferModal({
               validate={validators.required}
             />
           </ComboboxData>
-          <p className="body-base text-font-error">
+          <p className="body-base text-font-accent">
             چک به شخص انتخاب شده واگذار می‌شود و مانده وی اصلاح خواهد شد.
           </p>
           <RField

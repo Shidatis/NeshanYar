@@ -5,7 +5,11 @@ import type { ReactNode } from "react";
 import ActionMenu from "st/components/ActionMenu";
 import Button from "st/components/Button";
 import { useModalRef } from "st/hooks/ModalRef";
+import AccountingFundChequeBooksModal from "./AccountingFundChequeBooksModal";
+import AccountingFundChequeHistoryModal from "./AccountingFundChequeHistoryModal";
+import AccountingFundChequeInquiryModal from "./AccountingFundChequeInquiryModal";
 import AccountingFundChequePassModal from "./AccountingFundChequePassModal";
+import AccountingFundChequeSettingsModal from "./AccountingFundChequeSettingsModal";
 import AccountingFundChequeSettleModal from "./AccountingFundChequeSettleModal";
 import AccountingFundChequeTransferModal from "./AccountingFundChequeTransferModal";
 import AccountingFundChequesFilters from "./AccountingFundChequesFilters";
@@ -14,24 +18,37 @@ import type { AccountingCheque } from "./cheques.types";
 
 type Props = {
   addButton: ReactNode;
-  toolsButton: ReactNode;
   onEdit: (cheque: AccountingCheque) => void;
 };
 
-export default function AccountingFundCheques({
-  addButton,
-  toolsButton,
-  onEdit,
-}: Props) {
+export default function AccountingFundCheques({ addButton, onEdit }: Props) {
   const settleRef = useModalRef();
   const passRef = useModalRef();
   const transferRef = useModalRef();
+  const historyRef = useModalRef();
+  const inquiryRef = useModalRef();
+  const booksRef = useModalRef();
+  const settingsRef = useModalRef();
 
   const openSettle = (cheque: AccountingCheque) =>
     settleRef.current.open(cheque);
   const openPass = (cheque: AccountingCheque) => passRef.current.open(cheque);
   const openTransfer = (cheque: AccountingCheque) =>
     transferRef.current.open(cheque);
+  const openHistory = (cheque: AccountingCheque) =>
+    historyRef.current.open(cheque);
+  const openInquiry = () => inquiryRef.current.open();
+  const openBooks = () => booksRef.current.open();
+  const openSettings = () => settingsRef.current.open();
+
+  const toolsButton = (
+    <AccountingFundChequesToolsButton
+      className="w-full sm:w-auto"
+      onBouncedInquiry={openInquiry}
+      onChequebookManagement={openBooks}
+      onChequeSettings={openSettings}
+    />
+  );
 
   return (
     <>
@@ -53,12 +70,16 @@ export default function AccountingFundCheques({
           onEdit={onEdit}
           onBounce={() => undefined}
           onRefund={() => undefined}
-          onHistory={() => undefined}
+          onHistory={openHistory}
         />
       </div>
       <AccountingFundChequeSettleModal ref={settleRef} />
       <AccountingFundChequePassModal ref={passRef} />
       <AccountingFundChequeTransferModal ref={transferRef} />
+      <AccountingFundChequeHistoryModal ref={historyRef} />
+      <AccountingFundChequeInquiryModal ref={inquiryRef} />
+      <AccountingFundChequeBooksModal ref={booksRef} />
+      <AccountingFundChequeSettingsModal ref={settingsRef} />
     </>
   );
 }
@@ -77,33 +98,16 @@ export function AccountingFundAddChequeButton({
   );
 }
 
-const CHEQUE_TOOLS_ITEMS = [
-  {
-    id: "inquiry-history",
-    label: "تاریخچه استعلام ها",
-    onAction: () => undefined,
-  },
-  {
-    id: "bounced-inquiry",
-    label: "استعلام چک برگشتی",
-    onAction: () => undefined,
-  },
-  {
-    id: "cheque-settings",
-    label: "تنظیمات چک‌ها",
-    onAction: () => undefined,
-  },
-  {
-    id: "chequebook-management",
-    label: "مدیریت دسته‌چک‌ها",
-    onAction: () => undefined,
-  },
-];
-
 export function AccountingFundChequesToolsButton({
   className,
+  onBouncedInquiry,
+  onChequebookManagement,
+  onChequeSettings,
 }: {
   className?: string;
+  onBouncedInquiry: () => void;
+  onChequebookManagement: () => void;
+  onChequeSettings: () => void;
 }) {
   return (
     <ActionMenu
@@ -118,7 +122,28 @@ export function AccountingFundChequesToolsButton({
           ابزارها
         </Button>
       }
-      items={CHEQUE_TOOLS_ITEMS}
+      items={[
+        {
+          id: "inquiry-history",
+          label: "تاریخچه استعلام ها",
+          onAction: () => undefined,
+        },
+        {
+          id: "bounced-inquiry",
+          label: "استعلام چک برگشتی",
+          onAction: onBouncedInquiry,
+        },
+        {
+          id: "cheque-settings",
+          label: "تنظیمات چک‌ها",
+          onAction: onChequeSettings,
+        },
+        {
+          id: "chequebook-management",
+          label: "مدیریت دسته‌چک‌ها",
+          onAction: onChequebookManagement,
+        },
+      ]}
     />
   );
 }

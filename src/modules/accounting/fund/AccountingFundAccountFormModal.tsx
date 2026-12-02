@@ -2,7 +2,7 @@
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
-import dynamic from "next/dynamic";
+import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
@@ -25,11 +25,6 @@ import {
   type CreateFundAccountBody,
   type FundAccountType,
 } from "./fund.types";
-
-const CustomDatePicker = dynamic(
-  () => import("st/components/Form/DatePicker/CustomDatePicker"),
-  { ssr: false },
-);
 
 type FormValues = {
   name: string;
