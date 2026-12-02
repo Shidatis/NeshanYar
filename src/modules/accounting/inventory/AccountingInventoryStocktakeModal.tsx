@@ -264,14 +264,22 @@ export default function AccountingInventoryStocktakeModal({
         ),
       },
       {
-        label: "اختلاف",
-        field: "diff",
-        render: ({ rowData }) => renderDiff(rowData),
+        type: "custom",
+        render: ({ rowData }) => (
+          <div className="gap-4x flex w-full flex-col">
+            <span className="body-base text-font-neutral">اختلاف</span>
+            {renderDiff(rowData)}
+          </div>
+        ),
       },
       {
-        label: "وضعیت",
-        field: "status",
-        render: ({ rowData }) => renderStatus(rowData),
+        type: "custom",
+        render: ({ rowData }) => (
+          <div className="gap-4x flex w-full flex-col">
+            <span className="body-base text-font-neutral">وضعیت</span>
+            {renderStatus(rowData)}
+          </div>
+        ),
       },
     ],
   };
