@@ -154,7 +154,7 @@ export default function AccountingFund() {
           {stickyButton}
         </div>
       ) : null}
-      <div className="gap-16x p-16x text-font-default grid min-w-0 md:p-0">
+      <div className="gap-16x p-16x text-font-default grid min-w-0 md:px-0 ">
         <RUnderlineTabs
           ariaLabel="بخش‌های صندوق و بانک"
           items={[
