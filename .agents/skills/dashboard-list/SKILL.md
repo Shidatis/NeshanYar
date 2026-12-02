@@ -17,7 +17,7 @@ description: Build dashboard list pages using ListContainer.
 <!-- محدودهٔ درخواست و الگوهای موجود -->
 - If anything is ambiguous, ask first — do not invent UI or details that are not in the request or an existing example.
 - Before editing, read the golden-map files above that match the request. Follow their route and component boundaries.
-- Use API-backed `ListContainer` and `TableResponsive`. Send search, filters, sort, and pagination through the API. If the API lacks a requested capability, report it. Do not use `TableResponsiveOffline` or local filtering, sorting, or pagination.
+- Use API-backed `ListContainer` and `TableResponsive`. Send search, filters, sort, and pagination through the API. If the API lacks a requested capability (e.g. exclude return invoices from the list), **ask / report the gap** — do not invent client-side row filters, wrap list context to drop items, or guess query params. Do not use `TableResponsiveOffline` or local filtering, sorting, or pagination.
 - Keep the page limited to the requested columns, filters, and KPIs. Always include row actions by default (see below); the user will remove them if that list should have none. Use the shared table defaults for loading, errors, and empty results. Add explanatory text, selection prompts, or custom states only when requested or required by the existing flow.
 - A request for an Add button alone covers the button and its placement. Add a form, modal, or API call only when the request includes that workflow.
 - For scoped edits to an existing list, preserve the rest of the page and its shared components.

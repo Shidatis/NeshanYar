@@ -11,8 +11,9 @@ import {
   IconMaximizeSquare,
 } from "icons";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import type { AccountingInventoryItem } from "@/modules/accounting/inventory/inventory.types";
 import FormAccordion from "st/components/Accordion/FormAccordion";
 import Button from "st/components/Button";
 import Combobox, {
@@ -125,11 +126,24 @@ const readSalePrice = (value: unknown) => {
   return null;
 };
 
-const readProductStock = (value: ComboOption) => {
-  const openingStock = value.openingStock as
-    { quantity?: number | string } | null | undefined;
-  const quantity = Number(openingStock?.quantity);
-  return Number.isFinite(quantity) ? quantity : 0;
+type InventoryListResponse =
+  | AccountingInventoryItem[]
+  | {
+      items?: AccountingInventoryItem[];
+      data?:
+        | AccountingInventoryItem[]
+        | { items?: AccountingInventoryItem[] };
+    };
+
+const unwrapInventoryItems = (response?: InventoryListResponse | null) => {
+  if (!response) return [];
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response.items)) return response.items;
+  if (Array.isArray(response.data)) return response.data;
+  if (response.data && Array.isArray(response.data.items)) {
+    return response.data.items;
+  }
+  return [];
 };
 
 const rial = (value: number) => `${formatNumber(value, "en")} ریال`;
@@ -146,13 +160,21 @@ const unwrapDetail = (response?: DetailResponse | null) => {
   return "data" in response ? response.data : response;
 };
 
-const toFormValues = (detail: AccountingInvoiceDetail): FormValues => {
+const toFormValues = (
+  detail: AccountingInvoiceDetail,
+  stockByProductId?: Map<string, number>,
+): FormValues => {
   const invoiceType = detail.type;
   const freight =
     invoiceType === "purchase" ? detail.freightAmount : detail.saleFreightCost;
   const payer =
     SHIPPING_PAYER_OPTIONS.find((option) => option.id === detail.freightPayer) ??
     SHIPPING_PAYER_OPTIONS[0];
+  const liveStock = (productId: string, isService?: boolean | null) => {
+    if (isService) return null;
+    if (!stockByProductId) return null;
+    return stockByProductId.get(productId) ?? 0;
+  };
 
   return {
     customer: detail.partyId
@@ -179,14 +201,16 @@ const toFormValues = (detail: AccountingInvoiceDetail): FormValues => {
       unitPrice: readDecimal(item.unitPrice),
       rowDiscount: readDecimal(item.discountAmount),
       taxExempt: item.isTaxExempt ?? true,
-      isService: false,
-      currentStock: null,
+      isService: item.isService === true,
+      currentStock: liveStock(item.productId, item.isService),
     })),
     consumables: (detail.materials ?? []).map((material) => ({
       id: material.productId,
       name: material.name || material.productName || material.productId,
       unit: material.unit || "",
-      currentStock: readDecimal(material.quantity),
+      currentStock: stockByProductId
+        ? (stockByProductId.get(material.productId) ?? 0)
+        : readDecimal(material.quantity),
       quantity: readDecimal(material.quantity),
     })),
   };
@@ -254,12 +278,27 @@ export default function AccountingInvoiceFormModal({
     queryOptions: { enabled: isOpen },
   });
   const vatRate = readDefaultVatRate(settings);
+  const { data: inventoryResponse } = useApiQuery<InventoryListResponse>({
+    url: GetApi.accountingInventory.url,
+    queryKey: [...GetApi.accountingInventory.key, "invoice-stock"],
+    params: { limit: 500, page: 1, isActive: "true" },
+    queryOptions: { enabled: isOpen },
+  });
+  const stockByProductId = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const item of unwrapInventoryItems(inventoryResponse)) {
+      map.set(String(item.id), Number(item.quantity) || 0);
+    }
+    return map;
+  }, [inventoryResponse]);
+  const liveStock = (productId: string) =>
+    stockByProductId.get(productId) ?? 0;
 
   useEffect(() => {
     if (!isOpen || !isEdit || !detail) return;
     if (detail.id && detail.id !== invoiceId) return;
-    methods.reset(toFormValues(detail));
-  }, [detail, invoiceId, isEdit, isOpen, methods]);
+    methods.reset(toFormValues(detail, stockByProductId));
+  }, [detail, invoiceId, isEdit, isOpen, methods, stockByProductId]);
 
   useEffect(() => {
     if (!isOpen || type !== "purchase" || !vatRate) return;
@@ -296,13 +335,14 @@ export default function AccountingInvoiceFormModal({
     url: isEdit
       ? SendApi.editAccountingInvoice(invoiceId)
       : SendApi.createAccountingInvoice,
-    method: isEdit ? "PATCH" : "POST",
+    method: isEdit ? "PUT" : "POST",
     successMessage: isEdit
       ? "فاکتور با موفقیت ویرایش شد"
       : "فاکتور با موفقیت ثبت شد",
     invalidateQueries: [
       GetApi.accountingInvoices.key,
       GetApi.accountingInvoicesSummary.key,
+      GetApi.accountingInventory.key,
       ...(isEdit ? [GetApi.accountingInvoice.key(invoiceId)] : []),
     ],
     onSuccess: () => close(),
@@ -330,14 +370,15 @@ export default function AccountingInvoiceFormModal({
   const handleProductSelect = (value: ComboOption | null) => {
     if (!value) return;
     const isService = value.isService === true;
-    const currentStock = readProductStock(value);
+    const productId = String(value.id);
+    const currentStock = liveStock(productId);
     if (type === "sale" && !isService && currentStock <= 0) {
       rejectOutOfStock();
       methods.setValue("productSearch", null);
       return;
     }
     addProductRow({
-      id: String(value.id),
+      id: productId,
       name: String(value.label ?? ""),
       unit: typeof value.unit === "string" ? value.unit : "",
       isService,
@@ -354,11 +395,12 @@ export default function AccountingInvoiceFormModal({
     defaultSalePrice?: number | null;
     isService: boolean;
   }) => {
-    if (type === "sale" && !product.isService) {
+    const currentStock = product.isService ? null : liveStock(product.id);
+    if (type === "sale" && !product.isService && (currentStock ?? 0) <= 0) {
       rejectOutOfStock();
       return;
     }
-    addProductRow(product);
+    addProductRow({ ...product, currentStock });
   };
 
   const handleSubmit = (values: FormValues) => {
@@ -397,13 +439,8 @@ export default function AccountingInvoiceFormModal({
       .map((line) => ({ productId: line.id, quantity: line.quantity }));
     const freightPayer = String(values.freightPayer?.id ?? "none");
 
-    const documentType =
-      isEdit &&
-      (detail?.type === "sales_return" || detail?.type === "purchase_return")
-        ? detail.type
-        : type;
     const payload: Record<string, unknown> = {
-      type: documentType,
+      type,
       date: values.invoiceDate.slice(0, 10),
       partyId: String(values.customer.id),
       discountAmount:
@@ -445,13 +482,9 @@ export default function AccountingInvoiceFormModal({
   };
 
   const title = isEdit
-    ? detail?.type === "sales_return"
-      ? "ویرایش برگشت از فروش"
-      : detail?.type === "purchase_return"
-        ? "ویرایش برگشت از خرید"
-        : type === "sale"
-          ? "ویرایش فاکتور فروش"
-          : "ویرایش فاکتور خرید"
+    ? type === "sale"
+      ? "ویرایش فاکتور فروش"
+      : "ویرایش فاکتور خرید"
     : copy.title;
   const subtitle = isEdit
     ? "اطلاعات فاکتور را ویرایش کنید"

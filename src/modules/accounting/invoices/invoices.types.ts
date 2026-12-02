@@ -1,11 +1,7 @@
 import type { IBadgeColor } from "st/components/Badge";
 
 export type InvoiceType =
-  | "sale"
-  | "purchase"
-  | "sales_return"
-  | "purchase_return"
-  | "waste";
+  "sale" | "purchase" | "sales_return" | "purchase_return" | "waste";
 export type InvoiceFormType = "sale" | "purchase";
 export type InvoiceStatus = "active" | "cancelled";
 
@@ -166,6 +162,16 @@ export const INVOICE_TYPE_META: Record<
   purchase_return: { label: "برگشت از خرید", color: "info" },
   waste: { label: "ضایعات", color: "error" },
 };
+
+/** Types shown in the main invoices list/filter. Returns only appear under the parent invoice history. */
+export const INVOICE_LIST_TYPES = ["sale", "purchase", "waste"] as const;
+
+export type InvoiceListType = (typeof INVOICE_LIST_TYPES)[number];
+
+export const INVOICE_LIST_TYPE_OPTIONS = INVOICE_LIST_TYPES.map((id) => ({
+  id,
+  label: INVOICE_TYPE_META[id].label,
+}));
 
 export const INVOICE_STATUS_META: Record<
   InvoiceStatus,
