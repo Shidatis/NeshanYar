@@ -18,7 +18,18 @@ export type AccountingInvoice = {
   finalAmount?: number | null;
   createdAt?: string | null;
   status: InvoiceStatus;
-  lastChangedBy?: string | null;
+  updatedByName?: string | null;
+};
+
+export type ApiDecimal = number | string | null | undefined;
+
+export const readDecimal = (value: unknown) => {
+  if (typeof value === "number") return Number.isFinite(value) ? value : 0;
+  if (typeof value === "string" && value.trim()) {
+    const parsed = Number(value.replace(/,/g, ""));
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  return 0;
 };
 
 export type AccountingInvoiceDetailItem = {
@@ -28,17 +39,24 @@ export type AccountingInvoiceDetailItem = {
   name?: string | null;
   title?: string | null;
   unit?: string | null;
+  isService?: boolean | null;
+  purchaseUnit?: string | null;
+  stockUnitsPerPurchaseUnit?: number | string | null;
   product?: {
     id?: string | null;
     name?: string | null;
     title?: string | null;
     unit?: string | null;
   } | null;
-  quantity: number;
-  unitPrice: number;
-  discountAmount?: number | null;
+  quantity: number | string;
+  unitPrice: number | string;
+  discountAmount?: ApiDecimal;
+  taxAmount?: ApiDecimal;
+  taxRate?: ApiDecimal;
   isTaxExempt?: boolean | null;
-  returnedQuantity?: number | null;
+  returnedQuantity?: ApiDecimal;
+  remainingQuantity?: ApiDecimal;
+  lineTotal?: ApiDecimal;
 };
 
 const itemText = (value: unknown) =>
@@ -56,9 +74,29 @@ export const invoiceItemUnit = (item: AccountingInvoiceDetailItem) =>
 
 export type AccountingInvoiceDetailMaterial = {
   productId: string;
+  name?: string | null;
   productName?: string | null;
   unit?: string | null;
-  quantity: number;
+  quantity: number | string;
+  costPerStockUnit?: ApiDecimal;
+};
+
+export type AccountingInvoiceReturnItem = {
+  name?: string | null;
+  unit?: string | null;
+  quantity?: ApiDecimal;
+  discountAmount?: ApiDecimal;
+  taxAmount?: ApiDecimal;
+  totalAmount?: ApiDecimal;
+};
+
+export type AccountingInvoiceReturnRecord = {
+  id: string;
+  number?: string | null;
+  date?: string | null;
+  description?: string | null;
+  totalAmount?: ApiDecimal;
+  items?: AccountingInvoiceReturnItem[] | null;
 };
 
 export type AccountingInvoiceDetail = {
@@ -72,21 +110,28 @@ export type AccountingInvoiceDetail = {
   personName?: string | null;
   partyMobile?: string | null;
   description?: string | null;
-  discountAmount?: number | null;
-  totalAmount?: number | null;
-  finalAmount?: number | null;
-  taxAmount?: number | null;
+  discountAmount?: ApiDecimal;
+  totalAmount?: ApiDecimal;
+  finalAmount?: ApiDecimal;
+  taxAmount?: ApiDecimal;
   isCancelled?: boolean | null;
+  cancellationReason?: string | null;
   status?: InvoiceStatus | null;
   createdAt?: string | null;
+  updatedByName?: string | null;
   lastChangedBy?: string | null;
-  scaffoldingCost?: number | null;
-  installationCost?: number | null;
-  saleFreightCost?: number | null;
-  freightAmount?: number | null;
+  scaffoldingCost?: ApiDecimal;
+  scaffoldingOnCustomer?: boolean | null;
+  installationCost?: ApiDecimal;
+  installationOnCustomer?: boolean | null;
+  saleFreightCost?: ApiDecimal;
+  saleFreightOnCustomer?: boolean | null;
+  freightAmount?: ApiDecimal;
   freightPayer?: "none" | "supplier" | "shop" | string | null;
+  originalInvoiceId?: string | null;
   items?: AccountingInvoiceDetailItem[] | null;
   materials?: AccountingInvoiceDetailMaterial[] | null;
+  returns?: AccountingInvoiceReturnRecord[] | null;
 };
 
 export type AccountingInvoicesSummary = {

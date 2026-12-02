@@ -23,13 +23,13 @@ function Option({ item, state, onSelect }) {
       dir="rtl"
       onClick={() => !disabled && onSelect(item.value)}
       onKeyDown={(e) =>
-        e.key === "Enter" ? (!disabled && onSelect(item.value)) : noOp
+        e.key === "Enter" ? !disabled && onSelect(item.value) : noOp
       }
       className={cn(
-        "p-8x body-base border-border-subtle flex h-11 cursor-pointer items-center justify-start gap-8x border-b last:border-b-0",
-        "border-b-border-light hover:bg-primary-500 hover:rounded-8r hover:text-font-defaultWhite",
+        "p-8x body-base border-border-subtle gap-8x flex h-11 cursor-pointer items-center justify-start border-b last:border-b-0",
+        "border-b-border-light hover:bg-primary-500 hover:rounded-8r hover:text-white",
         isSelected &&
-          "bg-surface-brandSubtle text-font-brand rounded-8r hover:text-white border-b-transparent",
+          "bg-surface-brandSubtle text-font-brand rounded-8r border-b-transparent hover:text-white",
         isFocusVisible &&
           !isSelected &&
           "bg-primary-500 rounded-8r text-font-defaultWhite border-b-transparent",
@@ -44,9 +44,7 @@ function Option({ item, state, onSelect }) {
             : "border-border-subtle bg-surface-defaultWhite",
         )}
       >
-        {isSelected && (
-          <span className="size-[6px] rounded-sm bg-white" />
-        )}
+        {isSelected && <span className="size-[6px] rounded-sm bg-white" />}
       </span>
       {item.rendered}
     </li>

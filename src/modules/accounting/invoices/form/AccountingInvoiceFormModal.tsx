@@ -40,6 +40,7 @@ import {
   INVOICE_PARTY_ROLE,
   SHIPPING_PAYER_OPTIONS,
   invoiceItemName,
+  readDecimal,
   type AccountingInvoice,
   type AccountingInvoiceDetail,
   type InvoiceFormType,
@@ -131,8 +132,8 @@ const readProductStock = (value: ComboOption) => {
 
 const rial = (value: number) => `${formatNumber(value, "en")} ریال`;
 const amount = (value: number) => formatNumber(value, "en");
-const moneyInput = (value?: number | null) =>
-  value == null ? "" : String(value);
+const moneyInput = (value: unknown) =>
+  value == null || value === "" ? "" : String(readDecimal(value));
 
 type DetailResponse =
   | AccountingInvoiceDetail
@@ -172,19 +173,19 @@ const toFormValues = (detail: AccountingInvoiceDetail): FormValues => {
       id: item.productId,
       title: invoiceItemName(item) || item.productId,
       unit: item.unit || "",
-      quantity: item.quantity,
-      unitPrice: item.unitPrice,
-      rowDiscount: item.discountAmount ?? 0,
+      quantity: readDecimal(item.quantity),
+      unitPrice: readDecimal(item.unitPrice),
+      rowDiscount: readDecimal(item.discountAmount),
       taxExempt: item.isTaxExempt ?? true,
       isService: false,
       currentStock: null,
     })),
     consumables: (detail.materials ?? []).map((material) => ({
       id: material.productId,
-      name: material.productName || material.productId,
+      name: material.name || material.productName || material.productId,
       unit: material.unit || "",
-      currentStock: material.quantity,
-      quantity: material.quantity,
+      currentStock: readDecimal(material.quantity),
+      quantity: readDecimal(material.quantity),
     })),
   };
 };
@@ -265,7 +266,14 @@ export default function AccountingInvoiceFormModal({
   const discountTotal =
     type === "purchase" ? parseAmount(overallDiscount) : rowDiscountTotal;
   const afterDiscount = itemsTotal - discountTotal;
-  const taxAmount = 0;
+  const taxAmount = !detail
+    ? 0
+    : detail.taxAmount != null
+      ? readDecimal(detail.taxAmount)
+      : (detail.items ?? []).reduce(
+          (sum, item) => sum + readDecimal(item.taxAmount),
+          0,
+        );
   const finalAmount = afterDiscount + taxAmount;
 
   const close = () => setIsOpen(false);

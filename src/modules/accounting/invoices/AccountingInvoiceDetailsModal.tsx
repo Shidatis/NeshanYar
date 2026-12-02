@@ -1,7 +1,7 @@
 "use client";
 
 import ModalHeader from "@/components/modals/ModalHeader";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Badge from "st/components/Badge";
 import Button from "st/components/Button";
 import { ResponsiveModal } from "st/components/Modal";
@@ -10,12 +10,14 @@ import { GetApi } from "st/constants/api";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiQuery } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
-import { toJalali } from "st/utils/utils";
+import { cn, toJalali } from "st/utils/utils";
+import AccountingSalePurchaseDetails from "./AccountingSalePurchaseDetails";
 import {
   INVOICE_STATUS_META,
   INVOICE_TYPE_META,
   SHIPPING_PAYER_OPTIONS,
   invoiceItemName,
+  readDecimal,
   type AccountingInvoice,
   type AccountingInvoiceDetail,
 } from "./invoices.types";
@@ -26,10 +28,16 @@ type DetailResponse =
 
 type Props = {
   ref: ModalRefType;
+  onReturn?: (invoice: AccountingInvoice) => void;
 };
 
-const rial = (value?: number | null) =>
-  value == null ? "—" : `${formatNumber(value, "en")} ریال`;
+const isTradeInvoice = (type?: string | null) =>
+  type === "sale" || type === "purchase";
+
+const rial = (value: unknown) =>
+  value == null || value === ""
+    ? "—"
+    : `${formatNumber(readDecimal(value), "en")} ریال`;
 
 const formatDate = (value?: string | null) => (value ? toJalali(value) : "—");
 
@@ -56,10 +64,12 @@ const DetailItem = ({
   </div>
 );
 
-export default function AccountingInvoiceDetailsModal({ ref }: Props) {
-  const { isOpen, close, payload: invoice } = useModalController<
-    Pick<AccountingInvoice, "id">
-  >({ ref });
+export default function AccountingInvoiceDetailsModal({ ref, onReturn }: Props) {
+  const [isZoomed, setIsZoomed] = useState(false);
+  const { isOpen, close, payload: invoice } = useModalController<AccountingInvoice>({
+    ref,
+    onOpen: () => setIsZoomed(false),
+  });
   const invoiceId = invoice?.id ?? "";
 
   const { data, isLoading, isError, refetch } = useApiQuery<DetailResponse>({
@@ -78,10 +88,52 @@ export default function AccountingInvoiceDetailsModal({ ref }: Props) {
   const partyName = detail?.partyName || detail?.personName || "—";
   const invoiceDate = detail?.date || detail?.invoiceDate;
   const finalAmount = detail?.totalAmount ?? detail?.finalAmount;
+  const trade = isTradeInvoice(detail?.type ?? invoice?.type);
 
   const handleOpenChange = (open: boolean) => {
     if (!open) close();
   };
+
+  if (trade) {
+    return (
+      <ResponsiveModal
+        isOpen={isOpen}
+        onOpenChange={handleOpenChange}
+        modalName="جزئیات فاکتور"
+        sheetBreakpoints={[]}
+        modalClassName="max-sm:w-screen max-sm:max-w-none max-sm:h-[100dvh] max-sm:max-h-[100dvh] max-sm:rounded-none max-sm:p-16x"
+        desktopModalClassName={cn(
+          "max-sm:shadow-none sm:transition-[max-width,width,max-height,height] sm:duration-300",
+          isZoomed
+            ? "sm:w-screen sm:max-w-none! sm:h-[100dvh] sm:max-h-[100dvh]! sm:rounded-none!"
+            : "sm:w-[min(1200px,92vw)] sm:max-w-[1200px]! sm:max-h-[90vh]",
+        )}
+        dialogClassName="gap-16x max-sm:h-full"
+      >
+        {isLoading ? (
+          <div className="py-48x flex items-center justify-center">
+            <Spinner />
+          </div>
+        ) : isError || !detail ? (
+          <div className="gap-8x flex flex-col">
+            <p role="alert">دریافت جزئیات فاکتور امکان‌پذیر نبود.</p>
+            <Button onPress={() => refetch()}>تلاش دوباره</Button>
+            <Button color="ghost" onPress={close}>
+              بستن
+            </Button>
+          </div>
+        ) : (
+          <AccountingSalePurchaseDetails
+            detail={detail}
+            isZoomed={isZoomed}
+            onToggleZoom={() => setIsZoomed((value) => !value)}
+            onClose={close}
+            onReturn={onReturn}
+          />
+        )}
+      </ResponsiveModal>
+    );
+  }
 
   return (
     <ResponsiveModal
@@ -211,7 +263,7 @@ export default function AccountingInvoiceDetailsModal({ ref }: Props) {
                       key={`${material.productId}-${material.quantity}`}
                       className="body-base text-font-default"
                     >
-                      {`${material.productName || material.productId} — ${formatNumber(material.quantity, "en")}${material.unit ? ` ${material.unit}` : ""}`}
+                      {`${material.name || material.productName || material.productId} — ${formatNumber(readDecimal(material.quantity), "en")}${material.unit ? ` ${material.unit}` : ""}${material.costPerStockUnit == null ? "" : ` — بهای واحد ${rial(material.costPerStockUnit)}`}`}
                     </li>
                   ))}
                 </ul>

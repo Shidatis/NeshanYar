@@ -98,7 +98,8 @@ export default function AccountingInvoicesTable({
         ? [
             {
               id: "return",
-              label: row.type === "purchase" ? "برگشت از خرید" : "برگشت از فروش",
+              label:
+                row.type === "purchase" ? "برگشت از خرید" : "برگشت از فروش",
               onAction: () => onReturn(row),
             },
           ]
@@ -161,10 +162,9 @@ export default function AccountingInvoicesTable({
       render: ({ value }) => <StatusBadge isCancelled={value} />,
     },
     {
-      field: "lastChangedBy",
+      field: "updatedByName",
       title: "آخرین تغییر توسط",
       responsive: { hideBelow: "xl" },
-      render: ({ rowData }) => rowData.lastChangedBy || "—",
     },
     {
       field: "ac",
@@ -221,8 +221,7 @@ export default function AccountingInvoicesTable({
       },
       {
         label: "آخرین تغییر توسط",
-        field: "lastChangedBy",
-        render: ({ rowData }) => rowData.lastChangedBy || "—",
+        field: "updatedByName",
       },
     ],
     footer: ({ rowData }) => (
