@@ -3,7 +3,7 @@
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { IconTrashBin } from "icons";
-import dynamic from "next/dynamic";
+import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useEffect, useRef, useState } from "react";
 import {
   Controller,
@@ -29,11 +29,6 @@ import { useToast } from "st/hooks/useToast";
 import { api } from "st/lib/api";
 import { formatNumber, normalizeDigits } from "st/utils/parser";
 import { getTodayYmd } from "st/utils/utils";
-
-const CustomDatePicker = dynamic(
-  () => import("st/components/Form/DatePicker/CustomDatePicker"),
-  { ssr: false },
-);
 
 type WasteItem = {
   id: string;

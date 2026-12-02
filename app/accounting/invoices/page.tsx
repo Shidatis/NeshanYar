@@ -9,7 +9,6 @@ export const metadata: Metadata = { title: AllTab.accountingInvoices.label };
 const URL_FILTER_KEYS = [
   "search",
   "type",
-  "status",
   "sort",
   "includeCancelled",
 ] as const;

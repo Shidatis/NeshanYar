@@ -1,9 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { IconAltArrowLeft, IconAltArrowRight } from "icons";
 import { cn } from "st/utils/utils";
-import { type TabKey } from "st/constants/tabular";
+import { AllTab, type TabKey } from "st/constants/tabular";
 import type { NavItemConfig } from "st/constants/Sidebar";
 import Button from "st/components/Button";
 import { useSidebarStore } from "st/store/sidebar";
@@ -43,7 +44,10 @@ const Sidebar = ({
           collapsed ? "flex-col justify-center" : "flex-row justify-between",
         )}
       >
-        <div className="gap-4x flex min-w-0 flex-row items-center">
+        <Link
+          href={AllTab.home.link}
+          className="gap-4x flex min-w-0 flex-row items-center"
+        >
           <h2 className="heading-b4 lg:heading-b2 shrink-0">لوگو</h2>
           <div
             className={cn(
@@ -60,7 +64,7 @@ const Sidebar = ({
               مسیر روشن کسب و کار شما
             </p>
           </div>
-        </div>
+        </Link>
         <Button
           onPress={toggleCollapsed}
           iconOnly

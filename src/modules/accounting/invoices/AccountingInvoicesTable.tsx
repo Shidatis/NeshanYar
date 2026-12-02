@@ -15,7 +15,6 @@ import {
   INVOICE_STATUS_META,
   INVOICE_TYPE_META,
   type AccountingInvoice,
-  type InvoiceStatus,
   type InvoiceType,
 } from "./invoices.types";
 
@@ -73,12 +72,8 @@ export default function AccountingInvoicesTable({
   onReturn,
 }: Props) {
   const rowActions = (row: AccountingInvoice): ActionMenuItem[] => {
-    const canEdit =
-      row.type === "sale" ||
-      row.type === "purchase" ||
-      row.type === "sales_return" ||
-      row.type === "purchase_return";
-    const canReturn = row.type === "sale" || row.type === "purchase";
+    const canEdit = row.type === "sale" || row.type === "purchase";
+    const canReturn = canEdit;
     return [
       {
         id: "details",

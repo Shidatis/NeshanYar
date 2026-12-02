@@ -34,6 +34,7 @@ export const SendApi = {
     `/accounting/inventory/${productId}/consume`,
   adjustAccountingInventory: (productId: string) =>
     `/accounting/inventory/${productId}/adjust`,
+  stocktakeAccountingInventory: "/accounting/inventory/stocktake",
 
   updateAccountingInvoiceSettings: "/accounting/business-settings",
   /** Placeholder until accounting invoices API is ready. */
@@ -56,6 +57,11 @@ export const SendApi = {
   settleAccountingCheque: (id: string) => `/accounting/cheques/${id}/settle`,
   endorseAccountingCheque: (id: string) =>
     `/accounting/cheques/${id}/endorsements`,
+  inquireAccountingCheque: "/accounting/cheques/inquiry",
+  createAccountingChequeBook: "/accounting/cheques/books",
+  deleteAccountingChequeBook: (id: string) =>
+    `/accounting/cheques/books/${id}`,
+  updateAccountingChequeSettings: "/accounting/cheques/settings",
 
   // Notifications
   notificationsReadAll: "/notifications/read",
@@ -259,6 +265,14 @@ export const GetApi = {
     url: "/accounting/cheques",
     key: ["/accounting/cheques"],
   },
+  accountingChequeBooks: {
+    url: "/accounting/cheques/books",
+    key: ["/accounting/cheques/books"],
+  },
+  accountingChequeSettings: {
+    url: "/accounting/cheques/settings",
+    key: ["/accounting/cheques/settings"],
+  },
   accountingInventory: {
     url: "/accounting/inventory",
     key: ["/accounting/inventory"],
@@ -267,6 +281,10 @@ export const GetApi = {
     url: (productId: string) => `/accounting/inventory/${productId}/movements`,
     key: (productId: string) =>
       ["/accounting/inventory", productId, "movements"] as const,
+  },
+  accountingInventoryReport: {
+    url: "/accounting/inventory/report",
+    key: ["/accounting/inventory/report"],
   },
   /** Placeholder until accounting invoices API is ready. */
   accountingInvoices: {

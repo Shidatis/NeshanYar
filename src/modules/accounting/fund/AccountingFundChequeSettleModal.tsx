@@ -2,7 +2,7 @@
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
-import dynamic from "next/dynamic";
+import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useForm } from "react-hook-form";
 import Combobox, { type ComboOption } from "st/components/Form/Combobox/Combobox";
 import ComboboxData from "st/components/Form/ComboboxData";
@@ -15,11 +15,6 @@ import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
 import type { AccountingCheque, SettleChequeBody } from "./cheques.types";
-
-const CustomDatePicker = dynamic(
-  () => import("st/components/Form/DatePicker/CustomDatePicker"),
-  { ssr: false },
-);
 
 type FormValues = {
   treasuryAccount: ComboOption | null;
@@ -149,7 +144,7 @@ export default function AccountingFundChequeSettleModal({
             hasClear
             portal
           />
-          <p className="body-base text-font-error">
+          <p className="body-base text-font-accent">
             با تأیید، کل مبلغ چک به موجودی حساب انتخاب‌شده اضافه می‌شود.
           </p>
         </div>

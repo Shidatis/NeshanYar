@@ -1,7 +1,7 @@
 "use client";
 
 import { IconClose, IconMaximizeSquare } from "icons";
-import dynamic from "next/dynamic";
+import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -31,11 +31,6 @@ import {
   type AccountingInvoiceDetailItem,
 } from "./invoices.types";
 import TextAreaInput from "st/components/Form/TextAreaInput";
-
-const CustomDatePicker = dynamic(
-  () => import("st/components/Form/DatePicker/CustomDatePicker"),
-  { ssr: false },
-);
 
 type DetailResponse =
   AccountingInvoiceDetail | { data: AccountingInvoiceDetail };

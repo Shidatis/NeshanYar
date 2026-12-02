@@ -3,8 +3,6 @@
 import { IconClose, IconMaximizeSquare } from "icons";
 import FormAccordion from "st/components/Accordion/FormAccordion";
 import Button from "st/components/Button";
-import { GetApi } from "st/constants/api";
-import { useApiQuery } from "st/hooks/useApi";
 import { useUserStore } from "st/store/user";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
@@ -14,8 +12,6 @@ import {
   invoiceItemName,
   invoiceItemUnit,
   readDecimal,
-  readDefaultVatRate,
-  vatAmount,
   type AccountingInvoice,
   type AccountingInvoiceDetail,
   type AccountingInvoiceDetailItem,
@@ -141,11 +137,6 @@ export default function AccountingSalePurchaseDetails({
   const workspaceName = useUserStore(
     (state) => state.user?.activeWorkspace?.name ?? "",
   );
-  const { data: settings } = useApiQuery({
-    url: GetApi.accountingInvoiceSettings.url,
-    queryKey: GetApi.accountingInvoiceSettings.key,
-  });
-  const vatRate = readDefaultVatRate(settings);
   const isSale = detail.type === "sale";
   const partyLabel = isSale ? "خریدار" : "تامین‌کننده";
   const partyName = detail.partyName || detail.personName || "—";
@@ -164,36 +155,18 @@ export default function AccountingSalePurchaseDetails({
     (sum, item) => sum + readDecimal(item.discountAmount),
     0,
   );
+  // Stored document values only — do not recompute VAT from current business settings.
   const discount =
-    detail.discountAmount == null ? rowDiscount : readDecimal(detail.discountAmount);
-  const taxable = items.reduce((sum, item) => {
-    if (item.isTaxExempt) return sum;
-    const net =
-      item.lineTotal == null || item.lineTotal === ""
-        ? readDecimal(item.quantity) * readDecimal(item.unitPrice) -
-          readDecimal(item.discountAmount)
-        : readDecimal(item.lineTotal);
-    return sum + Math.max(0, net);
-  }, 0);
-  const tax = vatAmount(
-    detail.type === "purchase" ? taxable - Math.max(0, discount - rowDiscount) : taxable,
-    vatRate,
-  );
-  const computedFinal =
-    itemsTotal +
-    readDecimal(detail.scaffoldingCost) +
-    readDecimal(detail.installationCost) +
-    freightValue -
-    discount +
-    tax;
-  const storedTax =
+    detail.discountAmount == null
+      ? isSale
+        ? rowDiscount
+        : 0
+      : readDecimal(detail.discountAmount);
+  const tax =
     detail.taxAmount == null
       ? items.reduce((sum, item) => sum + readDecimal(item.taxAmount), 0)
       : readDecimal(detail.taxAmount);
-  const finalAmount =
-    detail.totalAmount == null && detail.finalAmount == null
-      ? computedFinal
-      : readDecimal(detail.totalAmount ?? detail.finalAmount) - storedTax + tax;
+  const finalAmount = readDecimal(detail.totalAmount ?? detail.finalAmount);
   const returned = returns.reduce(
     (sum, record) => sum + readDecimal(record.totalAmount),
     0,

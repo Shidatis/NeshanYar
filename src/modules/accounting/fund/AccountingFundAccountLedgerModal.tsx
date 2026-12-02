@@ -1,7 +1,7 @@
 "use client";
 
 import ModalHeader from "@/components/modals/ModalHeader";
-import dynamic from "next/dynamic";
+import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import Button from "st/components/Button";
@@ -25,11 +25,6 @@ import {
   type AccountingFundLedgerEntry,
   type FundLedgerKind,
 } from "./fund.types";
-
-const CustomDatePicker = dynamic(
-  () => import("st/components/Form/DatePicker/CustomDatePicker"),
-  { ssr: false },
-);
 
 const PRINT_CSS = `@media print {
   @page {

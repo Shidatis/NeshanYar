@@ -17,7 +17,6 @@ import AccountingFundAccounts, {
 import AccountingFundChequeFormModal from "./AccountingFundChequeFormModal";
 import AccountingFundCheques, {
   AccountingFundAddChequeButton,
-  AccountingFundChequesToolsButton,
 } from "./AccountingFundCheques";
 import AccountingFundKpis from "./AccountingFundKpis";
 import AccountingFundPayments, {
@@ -123,10 +122,6 @@ export default function AccountingFund() {
     />
   );
 
-  const chequesToolsButton = (
-    <AccountingFundChequesToolsButton className="w-full sm:w-auto" />
-  );
-
   const stickyButton = isAccountsTab
     ? addAccountButton
     : isPaymentsTab
@@ -208,7 +203,6 @@ export default function AccountingFund() {
                 >
                   <AccountingFundCheques
                     addButton={addChequeButton}
-                    toolsButton={chequesToolsButton}
                     onEdit={openEditCheque}
                   />
                 </ListContainer>

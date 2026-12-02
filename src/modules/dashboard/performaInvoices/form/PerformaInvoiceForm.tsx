@@ -1,11 +1,12 @@
 "use client";
 import dynamic from "next/dynamic";
+import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   unwrapSalesOpList,
   type SalesOpListResponse,
 } from "@/modules/dashboard/opportunity/opportunity.types";
-import { IconAdd, IconUser, IconUserPlus } from "icons";
+import { IconAdd, IconUserPlus } from "icons";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useForm, useWatch } from "react-hook-form";
@@ -54,10 +55,6 @@ const AddSaleChanceModal = dynamic(
     ssr: false,
   },
 );
-const CustomDatePicker = dynamic(
-  () => import("st/components/Form/DatePicker/CustomDatePicker"),
-);
-
 type PerformaInvoiceFormValues = {
   customer?: ComboOption | null;
   saleOp?: ComboOption | null;

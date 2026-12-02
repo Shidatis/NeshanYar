@@ -3,14 +3,9 @@
 import ListFiltersToolbar, {
   createListFilter,
 } from "@/components/ListFiltersToolbar";
-import dynamic from "next/dynamic";
+import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useListContainer } from "st/components/ListContainer";
 import { FUND_ACCOUNT_TYPE_OPTIONS } from "./fund.types";
-
-const CustomDatePicker = dynamic(
-  () => import("st/components/Form/DatePicker/CustomDatePicker"),
-  { ssr: false },
-);
 
 const ACCOUNT_TYPE_FILTER = createListFilter(
   "accountType",

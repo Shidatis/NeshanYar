@@ -67,3 +67,20 @@ export const movementTypeLabel = (type?: string | null) => {
   if (!type?.trim()) return "—";
   return MOVEMENT_TYPE_LABELS[type as InventoryMovementType] ?? type;
 };
+
+export type AccountingInventoryReportItem = {
+  id: string;
+  name: string;
+  unit: string;
+  inward: number;
+  outward: number;
+  quantity: number;
+  waste: number;
+  movements: number;
+  stocktakes: number;
+};
+
+export type AccountingInventoryStocktakeLine = {
+  productId: string;
+  actualQuantity: number;
+};
