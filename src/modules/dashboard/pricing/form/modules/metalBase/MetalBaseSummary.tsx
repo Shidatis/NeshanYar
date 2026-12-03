@@ -5,7 +5,10 @@ import { useFormContext, useWatch } from "react-hook-form";
 
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
-import { SummaryRow } from "@/modules/dashboard/pricing/form/components/SummaryRow";
+import {
+  formatSummaryValue,
+  SummaryRow,
+} from "@/modules/dashboard/pricing/form/components/SummaryRow";
 
 const METAL_BASE_CATEGORIES = [
   "SimpleIron",
@@ -15,9 +18,6 @@ const METAL_BASE_CATEGORIES = [
   "RingSteel",
   "VacuumSteelRing",
 ];
-
-const hasValue = (value: unknown) =>
-  value != null && value !== "";
 
 const MetalBaseSummary = () => {
   const { control } = useFormContext<PricingFormValues>();
@@ -79,7 +79,7 @@ const MetalBaseSummary = () => {
 
             <SummaryRow
               label="ارتفاع پایه"
-              value={`${metalBase.baseHeight} میلی‌متر`}
+              value={formatSummaryValue(metalBase.baseHeight, "میلی‌متر")}
             />
           </div>
         )}
@@ -98,17 +98,16 @@ const MetalBaseSummary = () => {
 
             <SummaryRow
               label="ضخامت دوغی"
-              value={
-                hasValue(metalBase.doughy.thickness)
-                  ? `${metalBase.doughy.thickness} میلی‌متر`
-                  : null
-              }
+              value={formatSummaryValue(
+                metalBase.doughy.thickness,
+                "میلی‌متر",
+              )}
             />
 
-            {metalBase.doughy.margin && <SummaryRow
+            <SummaryRow
               label="حاشیه دوغی"
-              value={`${metalBase.doughy.margin} میلی‌متر`}
-            />}
+              value={formatSummaryValue(metalBase.doughy.margin, "میلی‌متر")}
+            />
           </div>
         )}
 
@@ -121,7 +120,10 @@ const MetalBaseSummary = () => {
 
             <SummaryRow
               label="سایز رینگی دو لبه"
-              value={`${metalBase.doubleEdgeRing.edgeSize} میلی‌متر`}
+              value={formatSummaryValue(
+                metalBase.doubleEdgeRing.edgeSize,
+                "میلی‌متر",
+              )}
             />
           </div>
         )}
@@ -131,18 +133,21 @@ const MetalBaseSummary = () => {
               {`${category.includes("Iron") ? "آهن" : "استیل"} پلاست`}
             </h6>
 
-            {metalBase.metalPlastic.brandName && <SummaryRow
-                label="برند پلاستیک"
-                value={metalBase.metalPlastic.brandName}
-              />}
-            {metalBase.metalPlastic.edgeColor && <SummaryRow
-                label="رنگ لبه پلاستیک"
-                value={metalBase.metalPlastic.edgeColor}
-              />}
-            {metalBase.metalPlastic.edgeSize && <SummaryRow
-                label="سایز لبه پلاستیک"
-                value={`${metalBase.metalPlastic.edgeSize} میلی‌متر`}
-              />}
+            <SummaryRow
+              label="برند پلاستیک"
+              value={metalBase.metalPlastic.brandName}
+            />
+            <SummaryRow
+              label="رنگ لبه پلاستیک"
+              value={metalBase.metalPlastic.edgeColor}
+            />
+            <SummaryRow
+              label="سایز لبه پلاستیک"
+              value={formatSummaryValue(
+                metalBase.metalPlastic.edgeSize,
+                "میلی‌متر",
+              )}
+            />
           </div>
         )}
       </div>

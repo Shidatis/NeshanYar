@@ -47,7 +47,7 @@ const OrderDetails = ({
       ? "دولایه"
       : layerMode === "Single"
         ? "تک‌لایه"
-        : "انتخاب نشده";
+        : "--";
 
   const enabledCutGlue = useWatch({
     control,
@@ -69,7 +69,7 @@ const OrderDetails = ({
           <span className="body-base text-font-neutral">نوع تابلو</span>
 
           <span className="body-base text-font-default">
-            {boardType?.label ?? "انتخاب نشده"}
+            {boardType?.label ?? "--"}
           </span>
         </div>
 

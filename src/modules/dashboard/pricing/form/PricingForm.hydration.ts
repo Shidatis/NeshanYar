@@ -55,6 +55,7 @@ export type PricingSavedInput = {
       edgeColor2?: string | null;
       edgeThickness?: SavedNumber;
       edgeSize?: SavedNumber;
+      implementationModel?: string | null;
     } | null;
   } | null;
 
@@ -246,6 +247,9 @@ export const mapPricingInputToFormValues = (
         edgeThickness: asString(input.edge?.property?.edgeThickness),
 
         edgeSize: asString(input.edge?.property?.edgeSize),
+
+        implementationModel:
+          input.edge?.property?.implementationModel ?? null,
 
         enablePunch: input.edge?.enablePunch ?? false,
 

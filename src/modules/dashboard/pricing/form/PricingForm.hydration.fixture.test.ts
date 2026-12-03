@@ -286,6 +286,8 @@ describe("PricingForm hydration — real API input", () => {
 
       edgeSize: "1",
 
+      implementationModel: null,
+
       enablePunch: true,
 
       punchId: "7",

@@ -1,40 +1,30 @@
 "use client";
-import PhoneLink from "@/components/PhoneLink";
-import TableMenuAction from "@/components/TableMenuAction";
-import { IconTrashBin } from "icons";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import React, { useRef, useState } from "react";
+// import { useRouter } from "next/navigation";
 import Badge from "st/components/Badge";
 import Button from "st/components/Button";
-import { ConfirmationModal, ConfirmationModalRef } from "st/components/Modal";
 import { Column, MobileCardConfig, TableResponsive } from "st/components/Table";
-import { GetApi, SendApi } from "st/constants/api";
-import { AllTab } from "st/constants/tabular";
-import { useApiMutation } from "st/hooks/useApi";
-import { toSearchParamsFull } from "st/lib/api";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
-import { cn } from "tailwind-variants";
 import { BrandText } from "../performaInvoices/list/PerformaInvoicesTable";
 
 type LoanDetailRow = {
   id: string;
   customerName: string;
-  creditTitle: string;
+  planTitle: string;
   status: string;
-  amount: number;
+  statusLabel: string;
+  requestedAmountToman: number;
   createdAt: string;
   description: string;
   unreadMessagesCount: number;
 };
 
 const LoansTable = () => {
-  const router = useRouter();
+  // const router = useRouter();
 
   const columns: Column<LoanDetailRow>[] = [
     {
-      field: "creditTitle",
+      field: "planTitle",
       title: "طرح تسهیلات",
     },
     {
@@ -42,25 +32,27 @@ const LoansTable = () => {
       title: "نام مشتری",
     },
     {
-      field: "amount",
+      field: "requestedAmountToman",
       title: "مبلغ کل",
       hasSeparator: true,
       render: ({ rowData }) => (
-        <span className="body-base">{formatNumber(rowData.amount)} تومان</span>
+        <span className="body-base">
+          {formatNumber(rowData.requestedAmountToman)} تومان
+        </span>
       ),
     },
     {
       field: "createdAt",
       title: "تاریخ ثبت درخواست",
       hasDateFormatter: true,
-      //   maxWidth: 120,
+      maxWidth: 120,
     },
     {
       field: "status",
       title: "وضعیت",
       render: ({ rowData }) => (
         <Badge color={rowData.status === "active" ? "success" : "error"}>
-          {rowData.status}
+          {rowData.statusLabel}
         </Badge>
       ),
     },
@@ -73,9 +65,8 @@ const LoansTable = () => {
       field: "ac",
       title: "عملیات",
       hasFullSize: true,
-      width: 175,
       render: ({ rowData }) => (
-        <Button color="ghost">
+        <Button color="ghost" isDisabled>
           گفتگو‌ها
           {rowData.unreadMessagesCount > 0 && (
             <span className="text-font-accent">
@@ -93,27 +84,28 @@ const LoansTable = () => {
         color={row.status === "active" ? "success" : "error"}
         className="w-full"
       >
-        {row.status}
+        {row.statusLabel}
       </Badge>
     ),
     title: {
-      field: "creditTitle",
+      field: "planTitle",
       render: ({ rowData }) => (
-        <BrandText>{rowData.creditTitle ?? ("---" as string)}</BrandText>
+        <BrandText>{rowData.planTitle ?? ("---" as string)}</BrandText>
       ),
     },
     subtitle: {
-      field: "amount",
-      render: ({ rowData }) => rowData.customerName ?? "---",
+      field: "requestedAmountToman",
+      render: ({ rowData }) => rowData.requestedAmountToman ?? "---",
       label: "طرح تسهیلات",
     },
     summary: [
       {
-        field: "amount",
+        field: "requestedAmountToman",
         label: "مبلغ کل",
         render: ({ rowData }) => (
           <BrandText>
-            {formatNumber(rowData.amount).toString() ?? ("---" as string)}
+            {formatNumber(rowData.requestedAmountToman).toString() ??
+              ("---" as string)}
           </BrandText>
         ),
       },
@@ -140,7 +132,7 @@ const LoansTable = () => {
       {
         type: "custom",
         render: ({ rowData }) => (
-          <Button color="ghost" className="w-full">
+          <Button color="ghost" className="w-full" isDisabled>
             گفتگو‌ها
             {rowData.unreadMessagesCount > 0 && (
               <span className="text-font-accent">

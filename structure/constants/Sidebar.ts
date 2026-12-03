@@ -54,10 +54,10 @@ export const UserNavConfig: NavItemConfig[] = [
     key: "customers",
     icon: IconUsersGroupTwoRounded,
   },
-  // {
-  //   key: "loans",
-  //   icon: IconWalletMoney,
-  // },
+  {
+    key: "loans",
+    icon: IconWalletMoney,
+  },
   {
     key: "registerOrder",
     icon: IconTarget,

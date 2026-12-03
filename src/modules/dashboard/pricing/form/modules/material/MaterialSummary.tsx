@@ -9,7 +9,10 @@ import type {
 } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
 import { getMaterialCategoryRule } from "@/modules/dashboard/pricing/form/modules/material/MaterialRules";
-import { SummaryRow } from "@/modules/dashboard/pricing/form/components/SummaryRow";
+import {
+  formatSummaryValue,
+  SummaryRow,
+} from "@/modules/dashboard/pricing/form/components/SummaryRow";
 import WoodSummary from "@/modules/dashboard/pricing/form/modules/wood/WoodSummary";
 
 type Props = {
@@ -68,10 +71,10 @@ const LayerSummary = ({
 
       <SummaryRow label="رنگ" value={material.materialColor} />
 
-      {showThickness && material.materialThickness && (
+      {showThickness && (
         <SummaryRow
           label="ضخامت"
-          value={`${material.materialThickness} میلی‌متر`}
+          value={formatSummaryValue(material.materialThickness, "میلی‌متر")}
         />
       )}
 

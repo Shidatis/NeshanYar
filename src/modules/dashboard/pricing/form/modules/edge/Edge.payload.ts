@@ -17,7 +17,8 @@ import type {
       edgeColor2: string | null;
       edgeThickness: number | null;
       edgeSize: number | null;
-    },
+      implementationModel: string | null;
+    };
     enablePunch: boolean;
     punchId: number | null;
   };
@@ -68,7 +69,10 @@ import type {
     // ضخامت لبه فقط برای دسته‌های فلزی
     const canHaveThickness =
       rule?.showEdgeThickness === true;
-  
+
+    const canHaveImplementationModel =
+      rule?.showEdgeImplementationModel === true || category === "Plastic";
+
     // بررسی مجاز بودن پانچ لبه
     const canEdgePunch =
       rule?.canEdgePunch !== false;
@@ -105,11 +109,13 @@ import type {
         : null,
   
       edgeSize: toNumber(edge.edgeSize),
-  
-      // پانچ لبه
+
+      implementationModel: canHaveImplementationModel
+        ? edge.implementationModel
+        : null,
     },
     enablePunch,
-    punchId
+    punchId,
     };
   };
   

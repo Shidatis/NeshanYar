@@ -18,6 +18,8 @@ type EdgeModuleProps = {
   category: string;
   punches: EdgePunchDto[];
   requiresSecondColor: boolean;
+  /** مدل‌های اجرا از کانفیگ اولیه دسته (مثلاً پلاستیک) */
+  configImplementationModels?: unknown[];
 };
 
 const toItems = (values: (string | number)[]) =>
@@ -26,10 +28,29 @@ const toItems = (values: (string | number)[]) =>
     label: String(value),
   }));
 
+/** نرمال‌سازی مدل‌های اجرا از کانفیگ/options (رشته یا آبجکت value/label) */
+const normalizeImplementationModels = (values: unknown): string[] => {
+  if (!Array.isArray(values)) return [];
+  return values
+    .map((item) => {
+      if (typeof item === "string" || typeof item === "number") {
+        return String(item);
+      }
+      if (item && typeof item === "object") {
+        const record = item as Record<string, unknown>;
+        const id = record.value ?? record.id ?? record.label;
+        return id == null ? null : String(id);
+      }
+      return null;
+    })
+    .filter((item): item is string => Boolean(item));
+};
+
 const EdgeModule = ({
   category,
   punches,
   requiresSecondColor,
+  configImplementationModels = [],
 }: EdgeModuleProps) => {
   const { control, getValues, setValue, clearErrors } =
     useFormContext<PricingFormValues>();
@@ -38,6 +59,10 @@ const EdgeModule = ({
   const rule = getMaterialCategoryRule(category);
   const canEdgePunch = rule?.canEdgePunch !== false && punches.length > 0;
   const showEdgeThickness = rule?.showEdgeThickness === true;
+  const showImplementationModel =
+    rule?.showEdgeImplementationModel === true ||
+    category === "Plastic" ||
+    configImplementationModels.length > 0;
 
   // مقادیر انتخاب‌شده
   const brandName = useWatch({
@@ -63,6 +88,11 @@ const EdgeModule = ({
   const edgeSize = useWatch({
     control,
     name: "modules.edge.edgeSize",
+  });
+
+  const implementationModel = useWatch({
+    control,
+    name: "modules.edge.implementationModel",
   });
 
   const enablePunch = useWatch({
@@ -95,6 +125,7 @@ const EdgeModule = ({
       "modules.edge.secondEdgeColor",
       "modules.edge.edgeThickness",
       "modules.edge.edgeSize",
+      "modules.edge.implementationModel",
     ] as const;
 
     for (const path of dependentFields) {
@@ -164,6 +195,7 @@ const EdgeModule = ({
       edgeThickness:
         showEdgeThickness && edgeThickness ? Number(edgeThickness) : null,
       edgeSize: edgeSize ? Number(edgeSize) : null,
+      implementationModel: showImplementationModel ? implementationModel : null,
     });
 
   const options = edgeOptionsResponse?.data;
@@ -172,6 +204,14 @@ const EdgeModule = ({
   const edgeColors2 = options?.edgeColors2 ?? [];
   const edgeThicknesses = options?.edgeThicknesses ?? [];
   const edgeSizes = options?.edgeSizes ?? [];
+  // مدل اجرا از جواب کانفیگ دسته می‌آید؛ edge-cost فقط fallback است
+  const implementationModels = (() => {
+    const fromConfig = normalizeImplementationModels(
+      configImplementationModels,
+    );
+    if (fromConfig.length > 0) return fromConfig;
+    return normalizeImplementationModels(options?.implementationModels);
+  })();
 
   // پاک‌سازی رنگ دوم در صورت عدم نیاز
   useEffect(() => {
@@ -201,6 +241,20 @@ const EdgeModule = ({
     clearErrors(path);
   }, [showEdgeThickness, getValues, setValue, clearErrors]);
 
+  // پاک‌سازی مدل اجرا در دسته‌های غیرمجاز
+  useEffect(() => {
+    if (showImplementationModel) return;
+
+    const path = "modules.edge.implementationModel" as const;
+    if (getValues(path) != null) {
+      setValue(path, null, {
+        shouldDirty: false,
+        shouldValidate: false,
+      });
+    }
+    clearErrors(path);
+  }, [showImplementationModel, getValues, setValue, clearErrors]);
+
   // بررسی اعتبار گزینه‌های انتخاب‌شده
   useEffect(() => {
     if (!options || isEdgeOptionsFetching) return;
@@ -211,7 +265,8 @@ const EdgeModule = ({
         | "edgeColor"
         | "secondEdgeColor"
         | "edgeThickness"
-        | "edgeSize",
+        | "edgeSize"
+        | "implementationModel",
       availableValues: (string | number)[],
     ) => {
       const path = `modules.edge.${field}` as const;
@@ -239,11 +294,16 @@ const EdgeModule = ({
       validateSelection("edgeThickness", options.edgeThicknesses);
     }
     validateSelection("edgeSize", options.edgeSizes);
+    if (showImplementationModel) {
+      validateSelection("implementationModel", implementationModels);
+    }
   }, [
     options,
     isEdgeOptionsFetching,
     requiresSecondColor,
     showEdgeThickness,
+    showImplementationModel,
+    implementationModels,
     getValues,
     setValue,
     clearErrors,
@@ -385,6 +445,20 @@ const EdgeModule = ({
               edgeThickness === null)
           }
         />
+
+        {/* مدل اجرای لبه — پلاستیک / وقتی API مدل برمی‌گرداند */}
+        {showImplementationModel && (
+          <RField
+            name="modules.edge.implementationModel"
+            label="مدل اجرای لبه"
+            Component={ComboboxById}
+            items={toItems(implementationModels)}
+            validate={validators.required}
+            portal
+            size="sm"
+            isDisabled={implementationModels.length === 0}
+          />
+        )}
       </div>
 
       {/* فعال‌سازی پانچ لبه */}

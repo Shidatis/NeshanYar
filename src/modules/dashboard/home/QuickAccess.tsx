@@ -9,25 +9,43 @@ import { useModalRef } from "st/hooks/ModalRef";
 import { useUserProgress } from "st/store/user";
 import { cn } from "st/utils/utils";
 
-const AddCustomerModal = dynamic(() => import("@/components/modals/AddCustomerModal"), {
-  ssr: false,
-});
+const AddCustomerModal = dynamic(
+  () => import("@/components/modals/AddCustomerModal"),
+  {
+    ssr: false,
+  },
+);
 
-const AddSaleChanceModal = dynamic(() => import("@/components/modals/AddSaleChanceModal"), {
-  ssr: false,
-});
+const AddSaleChanceModal = dynamic(
+  () => import("@/components/modals/AddSaleChanceModal"),
+  {
+    ssr: false,
+  },
+);
+
+const SelectLoanCustomerModal = dynamic(
+  () => import("@/modules/dashboard/loans/components/SelectLoanCustomerModal"),
+  {
+    ssr: false,
+  },
+);
 
 const QuickAccess = () => {
   const customerRef = useModalRef();
   const customerTutorialRef = useModalRef();
   const saleChanceRef = useModalRef();
   const saleChanceTutorialRef = useModalRef();
+  const loanCustomerRef = useModalRef();
   const { hasCustomer, hasSalesOpportunity } = useUserProgress();
 
   const openAddCustomer = () =>
     (hasCustomer ? customerRef : customerTutorialRef).current.open();
   const openAddSaleChance = () =>
-    (hasSalesOpportunity ? saleChanceRef : saleChanceTutorialRef).current.open();
+    (hasSalesOpportunity
+      ? saleChanceRef
+      : saleChanceTutorialRef
+    ).current.open();
+  const openLoan = () => loanCustomerRef.current.open();
 
   return (
     <div className="gap-8x lg:gap-16x p-24x col-span-2 flex flex-col md:p-0 lg:col-span-1 lg:h-full">
@@ -71,6 +89,7 @@ const QuickAccess = () => {
               className="flex-1"
               color="secondary"
               iconLeft={<IconAdd className="shrink-0" />}
+              isDisabled
             >
               تولید و نصب
             </Button>
@@ -79,6 +98,7 @@ const QuickAccess = () => {
               variant="outlined"
               color="secondary"
               iconLeft={<IconWalletMoney className="shrink-0" />}
+              onPress={openLoan}
             >
               دریافت وام
             </Button>
@@ -113,7 +133,12 @@ const QuickAccess = () => {
           <Button className="px-8x w-full" color="secondary">
             تولید و نصب
           </Button>
-          <Button className="px-8x w-full" variant="outlined" color="secondary">
+          <Button
+            className="px-8x w-full"
+            variant="outlined"
+            color="secondary"
+            onPress={openLoan}
+          >
             دریافت وام
           </Button>
           <Button
@@ -129,6 +154,7 @@ const QuickAccess = () => {
       <AddCustomerTutorialModal ref={customerTutorialRef} />
       <AddSaleChanceModal ref={saleChanceRef} />
       <AddSaleChanceTutorialModal ref={saleChanceTutorialRef} />
+      <SelectLoanCustomerModal ref={loanCustomerRef} />
     </div>
   );
 };

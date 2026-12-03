@@ -7,6 +7,7 @@ export const getEdgeDefaults = (): EdgeFormValues => ({
   secondEdgeColor: null,
   edgeThickness: null,
   edgeSize: null,
+  implementationModel: null,
   enablePunch: false,
   punchId: null,
 });

@@ -113,7 +113,7 @@ const PricingForm = ({
 
         <Requirements config={currentConfig} />
 
-        <DesignAndDescription />
+        <DesignAndDescription salesOpportunityId={salesOpportunityId} />
       </div>
 
       <OrderDetails

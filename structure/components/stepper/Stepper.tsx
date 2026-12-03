@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { cn } from "st/utils/utils";
 import StepperCounter from "./StepperCounter";
 
@@ -22,7 +23,7 @@ const Stepper = ({ currentStep, steps }: StepperProps) => {
               : "pending";
         const isLast = index === steps.length - 1;
         return (
-          <>
+          <Fragment key={step.id}>
             <li className="gap-8x flex flex-row items-center">
               <StepperCounter
                 currentStep={index + 1}
@@ -54,7 +55,7 @@ const Stepper = ({ currentStep, steps }: StepperProps) => {
                 )}
               />
             )}
-          </>
+          </Fragment>
         );
       })}
     </ol>
