@@ -42,10 +42,7 @@ const DesignAndDescription = ({ salesOpportunityId }: Props) => {
   );
 
   const selectItems = useMemo(
-    () => [
-      ...designItems,
-      { id: CUSTOM_UPLOAD, label: "آپلود طرح دلخواه" },
-    ],
+    () => [...designItems, { id: CUSTOM_UPLOAD, label: "آپلود طرح دلخواه" }],
     [designItems],
   );
 
@@ -57,17 +54,23 @@ const DesignAndDescription = ({ salesOpportunityId }: Props) => {
 
   useEffect(() => {
     if (!hasDesignList) {
-      setDesignChoice(null);
+      setTimeout(() => {
+        setDesignChoice(null);
+      }, 0);
       return;
     }
 
     const current = typeof fileAddress === "string" ? fileAddress : null;
     if (current && designItems.some((item) => item.id === current)) {
-      setDesignChoice(current);
+      setTimeout(() => {
+        setDesignChoice(current);
+      }, 0);
       return;
     }
     if (current) {
-      setDesignChoice(CUSTOM_UPLOAD);
+      setTimeout(() => {
+        setDesignChoice(CUSTOM_UPLOAD);
+      }, 0);
     }
   }, [hasDesignList, designItems, fileAddress]);
 
