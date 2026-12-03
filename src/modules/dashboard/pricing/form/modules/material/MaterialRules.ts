@@ -15,6 +15,7 @@ export type MaterialCategoryRule = {
   canEdgePunch?: boolean;
   showLayer2Thickness?: boolean;
   showEdgeThickness?: boolean;
+  showEdgeImplementationModel?: boolean;
 };
 
 export const materialCategoryRules: Record<string, MaterialCategoryRule> = {
@@ -52,6 +53,7 @@ export const materialCategoryRules: Record<string, MaterialCategoryRule> = {
       layer1: "پلکسی",
     },
     canMaterialPunch: true,
+    showEdgeImplementationModel: true,
   },
 
   // استیل ساده

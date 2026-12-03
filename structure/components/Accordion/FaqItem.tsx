@@ -122,6 +122,7 @@ type Props = {
   children: React.ReactNode;
   defaultOpen?: boolean;
   className?: string;
+  isDisabled?: boolean;
 } & AccordionVariants;
 
 export default function FaqItem({
@@ -131,6 +132,7 @@ export default function FaqItem({
   size,
   variant,
   className,
+  isDisabled = false,
 }: Props) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
@@ -146,6 +148,7 @@ export default function FaqItem({
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         className={styles.trigger()}
+        disabled={isDisabled}
       >
         <span className={styles.title()}>{title}</span>
 

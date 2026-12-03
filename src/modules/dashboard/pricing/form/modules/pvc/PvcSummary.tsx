@@ -8,14 +8,16 @@ import type {
   PricingConfigData,
 } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
-import { SummaryRow } from "@/modules/dashboard/pricing/form/components/SummaryRow";
+import {
+  formatSummaryValue,
+  SummaryRow,
+} from "@/modules/dashboard/pricing/form/components/SummaryRow";
 
 type Props = {
   config: PricingConfigData | null;
 };
 
-const hasValue = (value: unknown) =>
-  value != null && value !== "";
+const hasValue = (value: unknown) => value != null && value !== "";
 
 const PvcSummary = ({ config }: Props) => {
   const { control } = useFormContext<PricingFormValues>();
@@ -70,11 +72,7 @@ const PvcSummary = ({ config }: Props) => {
 
             <SummaryRow
               label="ضخامت PVC"
-              value={
-                hasValue(pvc.thickness)
-                  ? `${pvc.thickness} میلی‌متر`
-                  : null
-              }
+              value={formatSummaryValue(pvc.thickness, "میلی‌متر")}
             />
           </div>
         )}
@@ -92,20 +90,12 @@ const PvcSummary = ({ config }: Props) => {
 
             <SummaryRow
               label="ضخامت PVC"
-              value={
-                hasValue(backlight.thickness)
-                  ? `${backlight.thickness} میلی‌متر`
-                  : null
-              }
+              value={formatSummaryValue(backlight.thickness, "میلی‌متر")}
             />
 
             <SummaryRow
               label="حاشیه بکلایت"
-              value={
-                hasValue(backlight.margin)
-                  ? backlight.margin
-                  : null
-              }
+              value={backlight.margin}
             />
           </div>
         )}

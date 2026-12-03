@@ -59,8 +59,7 @@ export const SendApi = {
     `/accounting/cheques/${id}/endorsements`,
   inquireAccountingCheque: "/accounting/cheques/inquiry",
   createAccountingChequeBook: "/accounting/cheques/books",
-  deleteAccountingChequeBook: (id: string) =>
-    `/accounting/cheques/books/${id}`,
+  deleteAccountingChequeBook: (id: string) => `/accounting/cheques/books/${id}`,
   updateAccountingChequeSettings: "/accounting/cheques/settings",
 
   // Notifications
@@ -145,11 +144,13 @@ export const SendApi = {
   //conversation
   pinUnpinConversation: (id: string, isPin: boolean) =>
     `/conversations/${id}/${isPin ? "unpin" : "pin"}`,
-  //end conversation
   conversationAction: (id: string, type: "end" | "revoke-link") =>
     `/conversations/${id}/${type}`,
   sendMessage: (id: string) => `/conversations/${id}/messages`,
   readConversation: (id: string) => `/conversations/${id}/read`,
+
+  //Loans
+  authenticateCustomer: "/loans/shahkar",
   /**************admin********************/
   // adminTicket
   adminTicketEdit: (id: string) => `/admin/tickets/${id}`,
@@ -507,22 +508,22 @@ export const GetApi = {
     url: (id: string) => `/tickets/${id}`,
     key: (id: string) => ["/tickets", id] as const,
   },
-  //conversation
+  //conversations
   conversations: {
     url: "/conversations",
     key: ["/conversations"],
   },
-  //conversation detail
   conversationDetail: {
     url: (id: string) => `/conversations/${id}`,
     key: (id: string) => [`/conversations/${id}`],
   },
-  //conversation files
   conversationFiles: {
     url: (id: string) => `/conversations/${id}/files`,
     key: (id: string) => [`/conversations/${id}/files`],
   },
-
+  //loans
+  loans: { url: "/loans", key: ["loans"] },
+  loanPlans: { url: "/loans/plans", key: ["loans/plans"] },
   /********************admin********************/
 
   adminTicket: {

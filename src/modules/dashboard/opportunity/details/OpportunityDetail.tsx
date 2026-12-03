@@ -84,6 +84,13 @@ const OpportunityDetail = () => {
 
   const openProformaForm = () => router.push(newProformaHref(opportunity));
 
+  const openLoanForm = () => {
+    if (!opportunity.customerId) return;
+    router.push(
+      `${AllTab.loans.link}/new?${new URLSearchParams({ customerId: opportunity.customerId })}`,
+    );
+  };
+
   const openPricing = () =>
     router.push(
       `${AllTab.pricing.link}?${new URLSearchParams({ source: "opportunity", id: opportunity.id })}`,
@@ -96,7 +103,12 @@ const OpportunityDetail = () => {
 
   const headerActions = (
     <>
-      <Button variant="outlined" className="w-full sm:w-auto">
+      <Button
+        variant="outlined"
+        className="w-full sm:w-auto"
+        onPress={openLoanForm}
+        isDisabled={!opportunity.customerId}
+      >
         اعطای وام
       </Button>
 
@@ -147,7 +159,13 @@ const OpportunityDetail = () => {
           </div>
           <div className="gap-8x flex flex-col sm:hidden">
             <BackButton fallbackHref={listHref} className="w-full" />
-            <Button variant="outlined" color="primary" className="w-full">
+            <Button
+              variant="outlined"
+              color="primary"
+              className="w-full"
+              onPress={openLoanForm}
+              isDisabled={!opportunity.customerId}
+            >
               اعطای وام
             </Button>
           </div>

@@ -1,64 +1,33 @@
-import React, { useState } from "react";
-import { useForm } from "react-hook-form";
-import RForm from "st/components/Form/RForm";
-import LoanStepShell from "../LoanStepShell";
-import Button from "st/components/Button";
-import RField from "st/components/Form/RField";
-import TextInput from "st/components/Form/TextInput";
-import { multiplyValidator } from "st/utils/utils";
-import { validators } from "st/constants/validators";
-import FaqItem from "st/components/Accordion/FaqItem";
-import ComboboxData from "st/components/Form/ComboboxData";
-import { GetApi } from "st/constants/api";
-import Combobox from "st/components/Form/Combobox/Combobox";
-import LoadingSpinner from "st/components/LoadingSpinner";
-import { formatNumber } from "st/utils/parser";
+"use client";
+import type { NewLoanForm } from "@/modules/dashboard/loans/new/newLoan.types";
 import { IconHourglass } from "icons";
+import { useWatch } from "react-hook-form";
+import Button from "st/components/Button";
+import LoanStepShell from "../LoanStepShell";
 
-type VerificationForm = {
-  planId: string;
-  amountAsking: number;
-  numberOfInstallments: number;
-  installmentMonthStep: number;
-};
-const mockConditions = ["داشتن رتبه اعتباری A/B", "تاییدی سریع"];
-const Verification = ({
-  //   onNext,
-  onPrevious,
-}: {
-  //   onNext: () => void;
-  onPrevious: () => void;
-}) => {
-  const [result, setResult] = useState<"idle" | "calculating" | "success">(
-    "idle",
-  );
+const Verification = ({ onPrevious }: { onPrevious: () => void }) => {
+  const mobile = useWatch<NewLoanForm, "mobile">({ name: "mobile" });
 
-  const handleSubmit = async (data: VerificationForm) => {
-    setResult("success");
-  };
-  const methods = useForm<VerificationForm>();
-  //   const handleSubmit = (data: AuthenticationForm) => {};
   return (
-    <RForm
-      methods={methods}
-      onSubmit={handleSubmit}
-      className="gap-24x flex flex-col md:w-[655px]"
-    >
+    <div className="gap-24x flex w-full flex-col md:w-163.75">
       <LoanStepShell
         title="اعتبارسنجی"
         footer={
           <div className="gap-16x border-border-subtle pt-16x flex flex-col border-t sm:flex-row-reverse sm:items-center sm:justify-between">
-            <Button color="error" onPress={() => console.log("canceled")}>
-              لغو اعتبارسنجی
-            </Button>
-            <Button
-              type="button"
-              color="ghost"
-              variant="outlined"
-              onPress={onPrevious}
-            >
-              مرحله قبل
-            </Button>
+            <Button isDisabled>مرحله بعد </Button>
+            <div className="gap-16x flex items-center">
+              <Button
+                type="button"
+                color="ghost"
+                variant="outlined"
+                onPress={onPrevious}
+              >
+                مرحله قبل
+              </Button>
+              <Button color="error" onPress={() => undefined}>
+                لغو اعتبارسنجی
+              </Button>
+            </div>
           </div>
         }
       >
@@ -78,13 +47,14 @@ const Verification = ({
           <div className="p-12x rounded-10r bg-surface accentSubtle border-border-accent border">
             <p className="body-base text-font-accent">
               همچنین در نظر داشته باشید در صورت نیاز به دریافت کد تایید
-              کارشناسان تابلویار با مشتری ثبت شده به شماره تماس +۹۸۹۱۱۲۳۴۵۶۷
-              برای این وام درخواستی تماس خواهند گرفت. نمایید.
+              کارشناسان تابلویار با مشتری ثبت شده به شماره تماس{" "}
+              <span dir="ltr">{mobile || "—"}</span> برای این وام درخواستی تماس
+              خواهند گرفت.
             </p>
           </div>
         </div>
       </LoanStepShell>
-    </RForm>
+    </div>
   );
 };
 

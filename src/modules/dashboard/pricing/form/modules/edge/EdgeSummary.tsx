@@ -8,7 +8,10 @@ import type {
 } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
 import { getMaterialCategoryRule } from "@/modules/dashboard/pricing/form/modules/material/MaterialRules";
-import { SummaryRow } from "@/modules/dashboard/pricing/form/components/SummaryRow";
+import {
+  formatSummaryValue,
+  SummaryRow,
+} from "@/modules/dashboard/pricing/form/components/SummaryRow";
 
 type Props = {
   config: PricingConfigData | null;
@@ -41,6 +44,7 @@ const EdgeSummary = ({ config }: Props) => {
 
   // ضخامت لبه فقط برای فلزات
   const showEdgeThickness = rule?.showEdgeThickness === true;
+  const showImplementationModel = rule?.showEdgeImplementationModel === true;
 
   // پانچ لبه برای دسته‌های مجاز
   const canEdgePunch =
@@ -65,6 +69,7 @@ const EdgeSummary = ({ config }: Props) => {
       edge.secondEdgeColor,
       edge.edgeThickness,
       edgeSize,
+      edge.implementationModel,
       // punchInsteadOfScrew,
     ].some(hasValue) ||
     (edge.enablePunch && !!punch);
@@ -94,11 +99,21 @@ const EdgeSummary = ({ config }: Props) => {
         {showEdgeThickness && (
           <SummaryRow
             label="ضخامت لبه"
-            value={`${edge.edgeThickness} میلی‌متر`}
+            value={formatSummaryValue(edge.edgeThickness, "میلی‌متر")}
           />
         )}
 
-        <SummaryRow label="سایز لبه" value={`${edgeSize} میلی‌متر`} />
+        <SummaryRow
+          label="سایز لبه"
+          value={formatSummaryValue(edgeSize, "میلی‌متر")}
+        />
+
+        {showImplementationModel && (
+          <SummaryRow
+            label="مدل اجرای لبه"
+            value={edge.implementationModel}
+          />
+        )}
 
         {/* پانچ لبه */}
         {canEdgePunch && <SummaryRow label="پانچ لبه" value={punchLabel} />}

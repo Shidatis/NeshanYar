@@ -75,12 +75,13 @@ const BuildDetailsContent = ({
         {currentConfig.edge && (
           <EdgeModule
             category={category}
-            // brandNames={currentConfig.edge.brandNames ?? []}
             punches={currentConfig.edgePunches ?? []}
             requiresSecondColor={currentConfig.edgeRequiresSecondColor}
+            configImplementationModels={
+              currentConfig.edge.implementationModels ?? []
+            }
           />
         )}
-        {/* مدل اجرای لبه روی حروف */}
         <RField
           name="layerMode"
           label="تعداد لایه‌ها"

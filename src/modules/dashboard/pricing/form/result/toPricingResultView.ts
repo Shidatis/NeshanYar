@@ -109,6 +109,7 @@ export const calculationInputSections = (
     addRow(edgeRows, "اندازه لبه", property?.edgeSize);
     addRow(edgeRows, "ضخامت لبه", property?.edgeThickness);
     addRow(edgeRows, "رنگ دوم لبه", property?.edgeColor2);
+    addRow(edgeRows, "مدل اجرای لبه", property?.implementationModel);
     addRow(edgeRows, "پانچ لبه", input.edge.enablePunch);
   }
   sections.push(...section("لبه", edgeRows));

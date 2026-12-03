@@ -3,7 +3,10 @@
 import { useFormContext, useWatch } from "react-hook-form";
 
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
-import { SummaryRow } from "@/modules/dashboard/pricing/form/components/SummaryRow";
+import {
+  formatSummaryValue,
+  SummaryRow,
+} from "@/modules/dashboard/pricing/form/components/SummaryRow";
 
 const WoodSummary = () => {
   const { control } = useFormContext<PricingFormValues>();
@@ -36,7 +39,7 @@ const WoodSummary = () => {
 
         <SummaryRow
           label="ضخامت چوب"
-          value={wood.thickness ? `${wood.thickness} میلی‌متر` : null}
+          value={formatSummaryValue(wood.thickness, "میلی‌متر")}
         />
       </div>
     </div>

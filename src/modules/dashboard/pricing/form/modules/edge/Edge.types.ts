@@ -5,7 +5,7 @@ export type EdgeOptionsDto = {
   edgeColors2: string[];
   edgeThicknesses: number[];
   edgeSizes: number[];
-  implementationModels: unknown[];
+  implementationModels: string[];
 };
 
 export type EdgePunchDto = {
@@ -27,7 +27,8 @@ export type EdgeFormValues = {
   edgeColor: string | null;
   secondEdgeColor: string | null;
   edgeThickness: string | null;
-  edgeSize: string | null;  
+  edgeSize: string | null;
+  implementationModel: string | null;
   enablePunch: boolean;
   punchId: string | null;
 };

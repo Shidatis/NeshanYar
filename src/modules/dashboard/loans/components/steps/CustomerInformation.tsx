@@ -1,34 +1,18 @@
-import React, { useState } from "react";
-import { useForm } from "react-hook-form";
-import RForm from "st/components/Form/RForm";
-import LoanStepShell from "../LoanStepShell";
+"use client";
+import {
+  NEW_LOAN_STEP_FIELDS,
+  type NewLoanForm,
+} from "@/modules/dashboard/loans/new/newLoan.types";
+import { useFormContext } from "react-hook-form";
 import Button from "st/components/Button";
+import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import RField from "st/components/Form/RField";
 import TextInput from "st/components/Form/TextInput";
-import { multiplyValidator } from "st/utils/utils";
-import { validators } from "st/constants/validators";
-import FaqItem from "st/components/Accordion/FaqItem";
-import ComboboxData from "st/components/Form/ComboboxData";
-import { GetApi } from "st/constants/api";
-import Combobox from "st/components/Form/Combobox/Combobox";
-import LoadingSpinner from "st/components/LoadingSpinner";
-import { formatNumber } from "st/utils/parser";
 import { persianMonths } from "st/constants/constants";
+import { validators } from "st/constants/validators";
+import { multiplyValidator } from "st/utils/utils";
+import LoanStepShell from "../LoanStepShell";
 
-type CustomerInformationForm = {
-  fullName: string;
-  fatherName: string;
-  idCode: string;
-  cityOfIdIssuance: string;
-  postalCode: string;
-  job: string;
-  workshopAddress: string;
-  livingAddress: string;
-  dayOfBirth: number;
-  monthOfBirth: string;
-  yearOfBirth: number;
-};
-const mockConditions = ["داشتن رتبه اعتباری A/B", "تاییدی سریع"];
 const CustomerInformation = ({
   onNext,
   onPrevious,
@@ -36,23 +20,24 @@ const CustomerInformation = ({
   onNext: () => void;
   onPrevious: () => void;
 }) => {
-  const handleSubmit = async (data: CustomerInformationForm) => {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    onNext();
+  const { trigger } = useFormContext<NewLoanForm>();
+
+  const handleNext = async () => {
+    const isValid = await trigger([
+      ...NEW_LOAN_STEP_FIELDS["personal-information"],
+    ]);
+    if (isValid) onNext();
   };
-  const methods = useForm<CustomerInformationForm>();
-  //   const handleSubmit = (data: AuthenticationForm) => {};
+
   return (
-    <RForm
-      methods={methods}
-      onSubmit={handleSubmit}
-      className="gap-24x flex w-full flex-col md:w-[655px]"
-    >
+    <div className="gap-24x flex w-full flex-col md:w-163.75">
       <LoanStepShell
         title="مشخصات مشتری"
         footer={
           <div className="gap-16x border-border-subtle pt-16x flex flex-col border-t sm:flex-row-reverse sm:items-center sm:justify-between">
-            <Button type="submit">مرحله بعد</Button>
+            <Button type="button" onPress={() => void handleNext()}>
+              مرحله بعد
+            </Button>
             <Button
               type="button"
               color="ghost"
@@ -90,7 +75,7 @@ const CustomerInformation = ({
             ])}
           />
           <RField
-            name="idCode"
+            name="identityNumber"
             label="شماره شناسنامه"
             Component={TextInput}
             placeholder="شماره شناسنامه معتبر را وارد کنید"
@@ -99,7 +84,7 @@ const CustomerInformation = ({
             validate={validators.required}
           />
           <RField
-            name="cityOfIdIssuance"
+            name="identityIssueCity"
             label="شهر صدور شناسنامه"
             Component={TextInput}
             placeholder="شهر صدور شناسنامه معتبر را وارد کنید"
@@ -129,7 +114,7 @@ const CustomerInformation = ({
             validate={validators.required}
           />
           <RField
-            name="workshopAddress"
+            name="workAddress"
             label="آدرس محل فعالیت"
             Component={TextInput}
             placeholder="آدرس معتبر را وارد کنید"
@@ -142,7 +127,7 @@ const CustomerInformation = ({
             className="md:col-span-2"
           />
           <RField
-            name="livingAddress"
+            name="homeAddress"
             label="آدرس محل سکونت"
             Component={TextInput}
             placeholder="آدرس معتبر را وارد کنید"
@@ -156,9 +141,9 @@ const CustomerInformation = ({
           />
           <div className="gap-16x grid grid-cols-1 md:col-span-2 md:grid-cols-3">
             <RField
-              name="dayOfBirth"
+              name="birthDay"
               label="روز تولد"
-              Component={Combobox}
+              Component={ComboboxById}
               items={Array.from({ length: 31 }, (_, index) => ({
                 id: String(index + 1),
                 label: String(index + 1),
@@ -169,11 +154,11 @@ const CustomerInformation = ({
               validate={validators.required}
             />
             <RField
-              name="monthOfBirth"
+              name="birthMonth"
               label="ماه تولد"
-              Component={Combobox}
-              items={persianMonths.map((month) => ({
-                id: month,
+              Component={ComboboxById}
+              items={persianMonths.map((month, index) => ({
+                id: String(index + 1),
                 label: month,
               }))}
               placeholder="ماه تولد را انتخاب کنید"
@@ -182,7 +167,7 @@ const CustomerInformation = ({
               validate={validators.required}
             />
             <RField
-              name="yearOfBirth"
+              name="birthYear"
               label="سال تولد"
               Component={TextInput}
               placeholder="سال تولد را وارد کنید"
@@ -195,7 +180,7 @@ const CustomerInformation = ({
           </div>
         </div>
       </LoanStepShell>
-    </RForm>
+    </div>
   );
 };
 

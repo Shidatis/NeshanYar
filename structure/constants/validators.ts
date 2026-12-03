@@ -184,4 +184,21 @@ export const validators = {
     if (!urlRegex.test(v)) return "آدرس اینترنتی نامعتبر است";
     return;
   },
+  dividesInstallmentCount: (
+    step: unknown,
+    values?: { installmentCount?: unknown; numberOfInstallments?: unknown },
+  ) => {
+    if (step == null || step === "") return;
+    const interval = Number(step);
+    const countRaw = values?.installmentCount ?? values?.numberOfInstallments;
+    const count = Number(
+      countRaw && typeof countRaw === "object" && "id" in countRaw
+        ? (countRaw as { id: string | number }).id
+        : countRaw,
+    );
+    if (!interval || !count) return;
+    if (count % interval !== 0) {
+      return "فاصله اقساط باید مقسوم‌علیه تعداد اقساط باشد";
+    }
+  },
 };
