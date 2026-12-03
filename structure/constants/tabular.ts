@@ -196,11 +196,11 @@ export const AllTab = {
   },
   about: {
     label: "درباره ما",
-    link: "/about",
+    link: "/about-us",
   },
   contact: {
     label: "تماس با ما",
-    link: "/contact",
+    link: "/contact-us",
   },
   blog: {
     label: "مقالات",

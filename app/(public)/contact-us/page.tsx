@@ -11,7 +11,7 @@ export const metadata = publicMetadata({
   title: "ارتباط با ما",
   description:
     "راه‌های ارتباط با تیم تابلویار: تماس تلفنی، ایمیل، ثبت تیکت پشتیبانی و فرم تماس با ما.",
-  path: "/contact",
+  path: "/contact-us",
 });
 
 const ContactPage = () => {
