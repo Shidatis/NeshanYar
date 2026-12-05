@@ -19,21 +19,31 @@ const LoanManagementDetail = () => {
   const router = useRouter();
   const loanData = data?.data as LoanManagementDetailData | undefined;
   const { mutate: changeStatus } = useApiMutation({
-    url: SendApi.changeLoanStatus(loanData?.id),
-    invalidateQueries: [GetApi.loans.key],
+    url: SendApi.adminChangeStatus(loanData?.id),
     method: "PATCH",
+    invalidateQueries: [GetApi.adminLoans.key],
     onSuccess: () => {
       router.push("/admin/loan-management");
     },
   });
+
+  const openLoanChat = () => {
+    if (!loanData?.chatUrl) return;
+    window.location.href = loanData.chatUrl;
+  };
 
   if (isLoading) return <LoadingSpinner />;
   return (
     <div className="gap-32x flex flex-col">
       <div className="gap-32x flex flex-col lg:flex-row lg:items-center lg:justify-between">
         <div className="p-16x shadow-bDefault2 md:hidden md:p-0 md:shadow-none">
-          <Button className="w-full" variant="outlined">
-            صفحه گفتگو<span className="text-font-accent">(2 پیام جدید)</span>
+          <Button
+            className="w-full"
+            variant="outlined"
+            onPress={openLoanChat}
+            isDisabled
+          >
+            صفحه گفتگو
           </Button>
         </div>
         <div className="px-16x w-full md:hidden">
@@ -65,8 +75,13 @@ const LoanManagementDetail = () => {
           >
             رد درخواست وام
           </Button>
-          <Button variant="outlined" className="hidden md:block">
-            صفحه گفتگو<span className="text-font-accent">(2 پیام جدید)</span>
+          <Button
+            variant="outlined"
+            className="hidden md:block"
+            onPress={openLoanChat}
+            isDisabled
+          >
+            صفحه گفتگو
           </Button>
         </div>
       </div>

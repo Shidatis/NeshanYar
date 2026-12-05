@@ -39,6 +39,7 @@ export type LoanManagementDetailData = {
   birthMonth: number;
   birthDay: number;
   conversationNote: string | null;
+  chatUrl: string | null;
   documents: LoanManagementDetailDocument[];
   updatedAt: string;
 };

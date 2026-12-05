@@ -15,8 +15,8 @@ const LoanManagementDetailPage = async ({
 
   return (
     <ListContainer
-      url={GetApi.loanDetail.url(id)}
-      queryKey={GetApi.loanDetail.key(id)}
+      url={GetApi.adminLoanDetail.url(id)}
+      queryKey={GetApi.adminLoanDetail.key(id)}
     >
       <LoanManagementDetail />
     </ListContainer>

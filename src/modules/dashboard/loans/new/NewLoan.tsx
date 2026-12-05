@@ -37,6 +37,7 @@ const NewLoan = () => {
   const { mutate: requestLoanMutation } = useApiMutation({
     url: GetApi.loans.url,
     method: "POST",
+    invalidateQueries: [GetApi.loans.key],
     onSuccess: () => {
       router.push(returnTo ?? `/dashboard/loans`);
     },
