@@ -1,4 +1,5 @@
 "use client";
+import styles from "./SketchResponsiveControls.module.css";
 
 import { IconArrowLeft, IconDownload, IconRulerCrossPen } from "icons";
 import { useRouter } from "next/navigation";
@@ -58,12 +59,18 @@ const SketchHeader = ({
   };
   const [dotColor, textColor] = SAVE_COLORS[saveStatus.state];
   return (
-    <div className="py-12x px-16x gap-24x bg-surface-subtle flex items-center  justify-between">
-      <div className="gap-8x text-font-brand flex shrink-0 flex-row items-center">
+    <div
+      className={`${styles.header} py-12x px-16x gap-24x bg-surface-subtle flex items-center justify-between`}
+    >
+      <div
+        className={`${styles.brand} gap-8x text-font-brand flex shrink-0 flex-row items-center`}
+      >
         <IconRulerCrossPen width={24} height={24} color="" />
         <h6 className="heading-5">استودیو طراحی تابلویار</h6>
       </div>
-      <div className="gap-8x flex w-full flex-row items-center">
+      <div
+        className={`${styles.document} gap-8x flex w-full flex-row items-center`}
+      >
         {opportunityTitle ? (
           <p className="bg-surface-defaultWhite p-8x rounded-8r border-border-subtle body-base text-font-neutral border">
             طرح تابلو - {opportunityTitle}
@@ -107,16 +114,25 @@ const SketchHeader = ({
           className={`body-base ${textColor}`}
           title={saveStatus.message ?? undefined}
         >
-          {saveStatus.state === "error"
-            ? `${SAVE_LABELS.error}: ${saveStatus.message ?? ""}`
-            : (lastOperation ?? "آماده طراحی")}
+          <span className={styles.desktopStatus}>
+            {saveStatus.state === "error"
+              ? `${SAVE_LABELS.error}: ${saveStatus.message ?? ""}`
+              : (lastOperation ?? "آماده طراحی")}
+          </span>
+          <span className={styles.mobileStatus}>
+            {saveStatus.state === "saved"
+              ? "ذخیره شد"
+              : SAVE_LABELS[saveStatus.state]}
+          </span>
         </p>
       </div>
-      <div className="gap-8x flex flex-row items-center">
+      <div
+        className={`${styles.headerActions} gap-8x flex flex-row items-center`}
+      >
         <Button
           size="lg"
           color="error"
-          className="shrink-0"
+          className={`${styles.desktopAction} shrink-0`}
           isDisabled={!canClearPage}
           onPress={onClearPage}
         >
@@ -127,7 +143,7 @@ const SketchHeader = ({
           iconRight={
             <IconDownload width={24} height={24} className="shrink-0" />
           }
-          className="shrink-0"
+          className={`${styles.desktopAction} shrink-0`}
           isDisabled={!canExport || isCompleting}
           onPress={onExport}
         >
@@ -136,7 +152,7 @@ const SketchHeader = ({
         <Button
           color="ghost"
           size="lg"
-          className="px-16x"
+          className={`${styles.dashboard} px-16x`}
           iconLeft={<IconArrowLeft className="shrink-0" />}
           onClick={() => router.push("/dashboard")}
           // isDisabled={}

@@ -1,3 +1,4 @@
+import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
 
 import type { SketchItem } from "../store/Sketch.types";
 
@@ -8,7 +9,7 @@ export const createSketchText = (
   y: number
 ): TextItem => {
   return {
-    id: crypto.randomUUID(),
+    id: createSketchId(),
     type: "text",
     name: "متن جدید",
     text: "متن جدید",

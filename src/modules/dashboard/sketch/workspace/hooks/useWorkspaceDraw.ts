@@ -1,3 +1,4 @@
+import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import type {
@@ -83,7 +84,7 @@ export function useWorkspaceDraw({
       tool,
       point,
       pointerId,
-      crypto.randomUUID(),
+      createSketchId(),
       {
         dragThreshold: threshold,
         clickSize: getShapeClickSize(tool.id, units),

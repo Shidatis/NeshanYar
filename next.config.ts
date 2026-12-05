@@ -9,6 +9,7 @@ const withBundleAnalyzer = bundleAnalyzer({
 });
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["192.168.100.25"],
   output: "standalone",
   experimental: {
     optimizePackageImports: [

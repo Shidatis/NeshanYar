@@ -1,3 +1,4 @@
+import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
 import {
   type SketchDocument,
   type SketchItem,
@@ -208,7 +209,7 @@ export async function weldWithDesignNext(
       boxes,
       geometry,
 
-      allocateId: () => crypto.randomUUID(),
+      allocateId: () => createSketchId(),
 
       getSelectedBoxes: () => boxes.slice(),
 

@@ -1,4 +1,6 @@
 "use client";
+import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
+
 import { groupSelectionOperation } from "../operations/group-selection/definition";
 import { ungroupSelectionOperation } from "../operations/ungroup-selection/definition";
 import { alignSelectionOperation, type Alignment } from "../operations/align-selection/definition";
@@ -190,7 +192,7 @@ const SketchWorkspace = ({
     const store = session.documentStore.getState();
     const editor = session.editorStore.getState();
     const context = { document: store.getDocument(), selectedIds: editor.selectedIds };
-    const groupId = crypto.randomUUID();
+    const groupId = createSketchId();
     const change = ungroup
       ? ungroupSelectionOperation.buildChange(context)
       : groupSelectionOperation.buildChange(context, { groupId });

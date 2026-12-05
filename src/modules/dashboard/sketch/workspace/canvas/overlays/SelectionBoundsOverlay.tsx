@@ -1,3 +1,4 @@
+import styles from "./SelectionBoundsOverlay.module.css";
 import type { Point, Rect } from "@/modules/dashboard/sketch/domain/documents";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import type { ResizeHandle } from "@/modules/dashboard/sketch/application/interactions/resize/resizeHandle";
@@ -71,6 +72,16 @@ export default function SelectionBoundsOverlay({
 
   const handleSize = getHandleDocumentSize(HANDLE_SIZE, screenScale);
 
+  // Cap adjacent targets at their spacing on small selections.
+  const touchHandleSize = Math.max(
+    handleSize,
+    Math.min(
+      getHandleDocumentSize(44, screenScale),
+      bounds.width / 2,
+      bounds.height / 2,
+    ),
+  );
+
   const arrowScale = getHandleDocumentSize(1, screenScale);
 
   const pivotOuterRadius = getHandleDocumentSize(7, screenScale);
@@ -104,29 +115,50 @@ export default function SelectionBoundsOverlay({
 
       {mode === "resize" &&
         handles.map((handle) => (
-          <rect
-            key={handle.id}
-            data-resize-handle={handle.id}
-            x={handle.x - handleSize / 2}
-            y={handle.y - handleSize / 2}
-            width={handleSize}
-            height={handleSize}
-            fill="#ffffff"
-            stroke={SELECTION_COLOR}
-            strokeWidth={1}
-            vectorEffect="non-scaling-stroke"
-            pointerEvents="all"
-            style={{
-              cursor: panMode ? "inherit" : getResizeCursor(handle.id),
-            }}
-            onPointerDown={(event) => {
-              if (event.button !== 0) return;
+          <g key={handle.id}>
+            <rect
+              className={styles.touchResizeTarget}
+              data-touch-resize-handle={handle.id}
+              x={handle.x - touchHandleSize / 2}
+              y={handle.y - touchHandleSize / 2}
+              width={touchHandleSize}
+              height={touchHandleSize}
+              fill="transparent"
+              pointerEvents="all"
+              onPointerDown={(event) => {
+                if (event.pointerType !== "touch") return;
+                event.stopPropagation();
+                if (!event.isPrimary) return;
+                onHandlePointerDown?.(handle.id, event);
+              }}
+            />
+            <rect
+              data-resize-handle={handle.id}
+              x={handle.x - handleSize / 2}
+              y={handle.y - handleSize / 2}
+              width={handleSize}
+              height={handleSize}
+              fill="#ffffff"
+              stroke={SELECTION_COLOR}
+              strokeWidth={1}
+              vectorEffect="non-scaling-stroke"
+              pointerEvents="all"
+              style={{
+                cursor: panMode ? "inherit" : getResizeCursor(handle.id),
+              }}
+              onPointerDown={(event) => {
+                if (event.pointerType === "touch" && !event.isPrimary) {
+                  event.stopPropagation();
+                  return;
+                }
+                if (event.button !== 0) return;
 
-              event.stopPropagation();
+                event.stopPropagation();
 
-              onHandlePointerDown?.(handle.id, event);
-            }}
-          />
+                onHandlePointerDown?.(handle.id, event);
+              }}
+            />
+          </g>
         ))}
 
       {mode === "rotate" && (
@@ -162,6 +194,7 @@ export default function SelectionBoundsOverlay({
                   vectorEffect="non-scaling-stroke"
                 />
                 <circle
+                  className={styles.rotationTarget}
                   data-rotation-hit-target={handle.id}
                   cx={-13}
                   cy={-13}
@@ -170,6 +203,10 @@ export default function SelectionBoundsOverlay({
                   pointerEvents="all"
                   style={{ cursor: panMode ? "inherit" : "grab" }}
                   onPointerDown={(event) => {
+                    if (event.pointerType === "touch" && !event.isPrimary) {
+                      event.stopPropagation();
+                      return;
+                    }
                     if (event.button !== 0) return;
 
                     event.stopPropagation();

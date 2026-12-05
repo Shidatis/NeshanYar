@@ -1,3 +1,4 @@
+import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import { createSketchOperationRegistry } from "@/modules/dashboard/sketch/operations/createSketchOperationRegistry";
 import {
@@ -68,7 +69,7 @@ export function duplicateSelectedItems(
 
   if (originals.length === 0) return false;
 
-  const ids = originals.map(() => crypto.randomUUID());
+  const ids = originals.map(() => createSketchId());
 
   const change = registry.buildChange(
     "duplicate-selection",

@@ -1,3 +1,4 @@
+import { useTouchNavigation } from "../hooks/useTouchNavigation";
 import type { MoveGuide } from "../../../application/interactions/move/moveAlignment";
 import { alignmentCommands, type Alignment } from "../../../operations/align-selection/definition";
 import { ZOOM_FACTOR } from "../../../application/viewport/viewport";
@@ -9,6 +10,8 @@ import {
   type ViewportState,
 } from "@/modules/dashboard/sketch/application/viewport/viewport";
 import {
+  memo,
+  useMemo,
   useCallback,
   useRef,
   type PointerEvent as ReactPointerEvent,
@@ -89,7 +92,7 @@ import SketchCanvasToolbar from "@/modules/dashboard/sketch/workspace/canvas/chr
 import { getSelectionVisualBounds } from "@/modules/dashboard/sketch/workspace/canvas/selectionVisualBounds";
 import { shouldDeleteCanvasSelection } from "@/modules/dashboard/sketch/workspace/canvas/controllers/deleteShortcut";
 import SketchAlignedShape from "@/modules/dashboard/sketch/workspace/canvas/render/SketchAlignedShape";
-import { isItemEffectivelyVisible } from "@/modules/dashboard/sketch/domain/groups/groupTree";
+import { createItemVisibilityResolver } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 import { resolveClipboardShortcut } from "@/modules/dashboard/sketch/workspace/canvas/controllers/clipboardShortcuts";
 import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 import SketchImportedSvgGraphic from "@/modules/dashboard/sketch/workspace/canvas/render/SketchImportedSvgGraphic";
@@ -457,6 +460,15 @@ function renderItem(item: SketchItem, zoom: number) {
   );
 }
 
+const CanvasItem = memo(function CanvasItem({ item, zoom }: {
+  item: SketchItem;
+  zoom: number;
+  // Invalidate memoized text after a font finishes loading.
+  textMetricsVersion: number;
+}) {
+  return renderItem(item, zoom);
+});
+
 const SketchCanvas = ({
   ref,
   onDeleteSelection,
@@ -522,7 +534,8 @@ const SketchCanvas = ({
 }: SketchCanvasProps) => {
   const { width, height } = document.page;
   // Re-render text when real font metrics change (font loading).
-  useSyncExternalStore(subscribeTextMetrics, getTextMetricsVersion, () => 0);
+  const textMetricsVersion = useSyncExternalStore(subscribeTextMetrics, getTextMetricsVersion, () => 0);
+  const isItemVisible = useMemo(() => createItemVisibilityResolver(document.items), [document.items]);
   //refs
   const svgRef = useRef<SVGSVGElement>(null);
   // View-only ruler toggle (toolbar "ruler"): no Document / History change.
@@ -785,9 +798,26 @@ const SketchCanvas = ({
   useEffect(() => {
     latestCancelOwnedRef.current = cancelOwned;
   });
+  const touchNavigation = useTouchNavigation({
+    viewport,
+    setViewport: onViewportRestore,
+    activeToolId,
+    cancelEditing: () => {
+      const gesture = ownership.getActive();
+      // A hand drag keeps its current viewport when the second finger joins.
+      if (gesture?.kind === "pan") {
+        finishOwnedPan(ownership, gesture.pointerId, finishPanCleanup(svgRef.current, gesture.pointerId));
+      } else {
+        latestCancelOwnedRef.current();
+      }
+      setMeasureStart(null);
+      setMeasurePointer(null);
+    },
+  });
   useImperativeHandle(ref, () => ({
-    isGestureActive: () => ownership.getActive() !== null,
+    isGestureActive: () => ownership.getActive() !== null || touchNavigation.isActive(),
     endGestureForClear() {
+      touchNavigation.reset();
       clearMeasure();
       if (measureActive) onActiveToolChange?.("select");
       const gesture = ownership.getActive();
@@ -858,6 +888,7 @@ const SketchCanvas = ({
   };
 
   const handlePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (event.pointerType === "touch" && !event.isPrimary) return;
     panAuxClickGuardRef.current = false;
     // Priority: middle > Space + left > Hand + left > normal tool path.
     // A busy ownership rejects every pan start (no fall-through).
@@ -987,6 +1018,8 @@ const SketchCanvas = ({
     ) {
       return;
     }
+
+    if (event.pointerType === "touch") event.preventDefault();
 
     if (result.kind === "draw") {
       activeDrawPointerRef.current = pointerId;
@@ -1257,7 +1290,7 @@ const SketchCanvas = ({
           interactive,
           inSketch,
           activeToolId: tool,
-          gestureActive: ownership.getActive() !== null,
+          gestureActive: ownership.getActive() !== null || touchNavigation.isActive(),
         })
       ) {
         event.preventDefault();
@@ -1275,7 +1308,7 @@ const SketchCanvas = ({
           editable,
           interactive,
           inSketch,
-          gestureActive: ownership.getActive() !== null,
+          gestureActive: ownership.getActive() !== null || touchNavigation.isActive(),
         })
       ) {
         event.preventDefault();
@@ -1482,6 +1515,7 @@ const SketchCanvas = ({
           preserveAspectRatio="xMinYMin meet"
           data-active-tool={activeToolId}
           className="bg-surface-defaultWhite min-h-0 w-full flex-1"
+          {...touchNavigation.handlers}
           onPointerDown={handlePointerDown}
           onMouseDown={(event) => {
             // Compat mousedown of a started quick pan: block autoscroll.
@@ -1512,6 +1546,9 @@ const SketchCanvas = ({
           }}
           shapeRendering="geometricPrecision"
           style={{
+            // Keep the browser from taking over a finger drag and cancelling it.
+            touchAction: "none",
+            userSelect: "none",
             cursor: isPanning
               ? "grabbing"
               : measureActive && !isSpacePan
@@ -1729,11 +1766,11 @@ const SketchCanvas = ({
             style={{ filter: "drop-shadow(0 2px 4px rgb(0 0 0 / 0.15))" }}
           />
           {document.items.map((item) =>
-            !isItemEffectivelyVisible(document.items, item.id)
+            !isItemVisible(item.id)
               ? null
               : textDraft && item.id === textDraft.id
                 ? null
-                : renderItem(item, viewport.zoom),
+                : <CanvasItem key={item.id} item={item} zoom={viewport.zoom} textMetricsVersion={textMetricsVersion} />,
           )}
           {textDraft && (
             <SketchTextEditor

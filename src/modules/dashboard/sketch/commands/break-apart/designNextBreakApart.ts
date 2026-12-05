@@ -1,3 +1,4 @@
+import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
 import {
   isEditableVectorItem,
   type ImportedSvgItem,
@@ -173,7 +174,7 @@ export async function breakApartWithDesignNext(
       if (!part) continue;
 
       const base: ImportedSvgItem = {
-        id: crypto.randomUUID(),
+        id: createSketchId(),
         type: "svg",
         convertedFromText: !!part.convertedFromText,
         name: part.name,

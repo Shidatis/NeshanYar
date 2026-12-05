@@ -298,6 +298,9 @@ const SketchEditor = ({
         {/* نوار ابزار اصلی */}
         <div className="min-w-0 shrink-0 overflow-x-auto">
           <SketchToolbar
+            onExport={() => boot.opportunityId ? completeDesignRef.current.open() : void handleExport()}
+            canExport={canExport}
+            isCompleting={isCompleting}
             onGroup={(ungroup) => workspaceRef.current?.groupSelection(ungroup)}
             onAlign={(mode) => workspaceRef.current?.alignSelection(mode)}
             session={session}
