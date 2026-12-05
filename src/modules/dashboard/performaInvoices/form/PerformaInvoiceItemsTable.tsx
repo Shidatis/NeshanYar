@@ -40,9 +40,11 @@ import {
   type ShellColumn,
 } from "st/components/Table/EditableTable";
 import ComboboxData from "st/components/Form/ComboboxData";
+import { ConfirmationModal } from "st/components/Modal";
 import EmptyStateDefault from "st/components/Table/EmptyStateDefault";
 import { renderRowAction } from "st/components/Table/shared/renderRowAction";
 import { GetApi } from "st/constants/api";
+import { useModalRef } from "st/hooks/ModalRef";
 import { formatNumber } from "st/utils/parser";
 import { cn } from "st/utils/utils";
 
@@ -467,13 +469,14 @@ const PerformaInvoiceItemsTable = ({
 }: {
   pricingButton?: ReactNode;
 }) => {
-  const { control } = useFormContext<ItemsForm>();
+  const { control, getValues } = useFormContext<ItemsForm>();
   const { fields, append, remove } = useFieldArray({
     control,
     name: "items",
     keyName: "key",
   });
   const { ref, isNarrow } = useIsNarrow();
+  const deleteRef = useModalRef();
   const [pricingView, setPricingView] = useState<PricingResultView | null>(
     null,
   );
@@ -485,9 +488,25 @@ const PerformaInvoiceItemsTable = ({
     setPricingOpen(true);
   };
 
+  const requestRemove = (index: number) => {
+    const item = getValues(`items.${index}`);
+    if (item?.productType?.id === PRODUCT_TYPE_PRODUCT.id) {
+      deleteRef.current.open(index);
+      return;
+    }
+    remove(index);
+  };
+
+  const handleConfirmDelete = () => {
+    const index = deleteRef.current.payload;
+    if (index == null) return;
+    remove(index);
+    deleteRef.current.close();
+  };
+
   return (
     <OpenPricingContext.Provider value={openPricing}>
-      <RemoveContext.Provider value={remove}>
+      <RemoveContext.Provider value={requestRemove}>
         <div ref={ref} className="min-w-0">
           <LocalList items={fields}>
             <EditableTableResponsive<PerformaInvoiceItem>
@@ -525,6 +544,13 @@ const PerformaInvoiceItemsTable = ({
         isOpen={pricingOpen}
         onClose={() => setPricingOpen(false)}
         result={pricingView}
+      />
+      <ConfirmationModal
+        ref={deleteRef}
+        title="حذف ردیف محصول"
+        description="در صورت تایید، این ردیف محصول از پیش‌فاکتور حذف می‌شود."
+        confirmButtonText="تایید حذف"
+        handleSubmit={handleConfirmDelete}
       />
     </OpenPricingContext.Provider>
   );
