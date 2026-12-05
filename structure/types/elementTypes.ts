@@ -134,6 +134,7 @@ interface IKpiCardProps {
   variant?: "default" | "outlined" | "shadow";
   description?: string;
   descriptionClassName?: string;
+  valueClassName?: string;
 }
 
 type StatusColor =

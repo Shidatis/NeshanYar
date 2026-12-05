@@ -9,8 +9,8 @@ const LoanManagementPage = () => {
 
   return (
     <ListContainer
-      url={GetApi.customers.url}
-      queryKey={GetApi.customers.key}
+      url={GetApi.loans.url}
+      queryKey={GetApi.loans.key}
       urlFilterPrefix="f_"
       urlFilterKeys={URL_FILTER_KEYS}
     >

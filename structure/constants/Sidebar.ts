@@ -43,6 +43,10 @@ export const adminNavConfig: NavItemConfig[] = [
     icon: IconCallChatRounded,
     children: ["adminSmsPanel", "adminTickets"],
   },
+  {
+    key: "adminLoans",
+    icon: IconWalletMoney,
+  },
 ];
 
 export const UserNavConfig: NavItemConfig[] = [

@@ -461,6 +461,7 @@ const KpiCard = ({
   value,
   valueText,
   descriptionClassName,
+  valueClassName,
 
   onPress,
 }: IKpiCardProps) => {
@@ -520,13 +521,15 @@ const KpiCard = ({
 
       {/* Value */}
       <div className={valueClass()}>
-        <div className={valueContent()}>
+        <div className={cn(valueContent(), valueClassName)}>
           {icon && iconLocation === "value" && (
             <span className={iconClass()}>{icon}</span>
           )}
 
           {value !== undefined && value !== null ? (
-            <span>{formatNumber(value)}</span>
+            <span>
+              {typeof value === "number" ? formatNumber(value) : value}
+            </span>
           ) : !valueText ? (
             <span>---</span>
           ) : null}

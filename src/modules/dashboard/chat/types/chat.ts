@@ -23,6 +23,7 @@ export interface Conversation {
   isUnread: boolean;
   accessRevoked: boolean;
   messages: Message[];
+  unreadCount: number;
 }
 export interface CustomerConversation {
   id: string;

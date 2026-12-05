@@ -73,18 +73,18 @@ const LoanManagementFilters = () => {
         isActive={sortBy === "created_at" && sortDir === "asc"}
         onChange={(next) => applySort("created_at", next)}
       />
-      <SortToggle
+      {/* <SortToggle
         title="بیشترین مبلغ"
         sort={sortOption("highest_amount")}
         SortItems={sortBy === "highest_amount" ? SORT_CYCLE : ["newest"]}
         isActive={sortBy === "highest_amount"}
         onChange={(next) => applySort("highest_amount", next)}
-      />
+      /> */}
     </>
   );
 
   return (
-    <div className="gap-16x flex w-full flex-col">
+    <div className="gap-16x px-16x flex w-full flex-col">
       <SearchBar
         placeholder="جستجو براساس مشتری،مبلغ تسهیلات ..."
         className="w-full md:hidden"
