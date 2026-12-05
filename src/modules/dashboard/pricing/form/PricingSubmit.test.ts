@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   MissingCalculationIdError,
+  omitUpdateSaveFields,
   resolvePricingSubmitMode,
   runPricingSubmit,
   type PricingCalculationPayload,
@@ -79,6 +80,15 @@ it("keeps both IDs when adding to an existing proforma", () => {
     saveTarget: "proforma",
     proformaId: "p1",
     salesOpportunityId: "o1",
+  });
+});
+
+describe("omitUpdateSaveFields", () => {
+  it("forces saveTarget calculate and drops proformaId", () => {
+    const result = omitUpdateSaveFields(payload);
+    expect(result.saveTarget).toBe("calculate");
+    expect(result).not.toHaveProperty("proformaId");
+    expect(payload).toEqual(payloadSnapshot);
   });
 });
 

@@ -74,11 +74,12 @@ const DesignAndDescription = ({ salesOpportunityId }: Props) => {
     }
   }, [hasDesignList, designItems, fileAddress]);
 
-  // وقتی طرح از لیست انتخاب شده، fileAddress را جدا ثبت کن (آپلود خودش RField دارد)
+  // وقتی طرح از لیست انتخاب شده، fileAddress را جدا ثبت کن (آپلود خودش RField دارد).
+  // keepValue: با سوییچ به FileInput لینک ذخیره‌شده پاک نشود.
   useEffect(() => {
     if (showUpload) return;
     register("fileAddress", { validate: validators.required });
-    return () => unregister("fileAddress");
+    return () => unregister("fileAddress", { keepValue: true });
   }, [showUpload, register, unregister]);
 
   return (
