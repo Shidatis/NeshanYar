@@ -1,130 +1,78 @@
 "use client";
 
-import FilterDropDown from "st/components/Form/Combobox/components/FilterDropDown";
+import ListFiltersToolbar, {
+  createListFilter,
+} from "@/components/ListFiltersToolbar";
+import { useEffect } from "react";
 import { useListContainer } from "st/components/ListContainer";
-import { SearchBar, SortToggle } from "st/components/Table";
 import type { SortOption } from "st/components/Table/TableRelated/SortToggle";
-import Tag from "st/components/Tag";
 
-const TABS = [
-  { id: "all", label: "همه" },
-  { id: "new", label: "جدید" },
-  { id: "most_loans", label: "بیشترین تسهیلات" },
-] as const;
-
-const STATUS_OPTIONS = [
+const STATUS_FILTER = createListFilter("status", "وضعیت:همه وضعیت‌ها", [
   { id: "all", label: "همه وضعیت‌ها" },
-  { id: "accepted", label: "تایید شده" },
+  { id: "approved", label: "تایید شده" },
   { id: "rejected", label: "رد شده" },
-];
+  { id: "under_review", label: "در انتظار تایید" },
+  { id: "disbursed", label: "پرداخت‌شده" },
+  { id: "cancelled", label: "لغو شده" },
+]);
 
-const SORT_CYCLE: SortOption[] = ["newest", "oldest"];
+const SORT_BY = {
+  newest: "newest",
+  amount: "amount",
+} as const;
+
+type LoanSortBy = (typeof SORT_BY)[keyof typeof SORT_BY];
+
+const SORT_OPTIONS = {
+  newest: "newest",
+  amount: "amount_desc",
+} as const satisfies Record<LoanSortBy, SortOption>;
+
+const SORT_ITEMS: SortOption[] = [SORT_OPTIONS.newest, SORT_OPTIONS.amount];
+
+const SORT_LABELS: Partial<Record<SortOption, string>> = {
+  [SORT_OPTIONS.newest]: "جدیدترین",
+  [SORT_OPTIONS.amount]: "بیشترین مبلغ",
+};
+
+const isLoanSortBy = (value: unknown): value is LoanSortBy =>
+  value === SORT_BY.newest || value === SORT_BY.amount;
 
 const LoansFilters = () => {
   const { filters, setFilters } = useListContainer();
 
-  const activeTab = filters.tab ?? "all";
-  const sortBy = filters.sortBy ?? "created_at";
-  const sortDir = filters.sortDir ?? "desc";
-  const status = typeof filters.status === "string" ? filters.status : null;
+  useEffect(() => {
+    if (isLoanSortBy(filters.sortBy) || filters.sortBy == null) return;
 
-  const sortOption = (field: string): SortOption =>
-    sortBy === field && sortDir === "asc" ? "oldest" : "newest";
+    // Clear stale values like created_at / sortDir from older filter versions.
+    setFilters({ sortBy: SORT_BY.newest, sortDir: undefined }, "add");
+    // setFilters identity is not stable; only react to the sort value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters.sortBy]);
 
-  const applySort = (
-    field: "created_at" | "highest_amount",
-    next: SortOption,
-  ) => {
-    setFilters(
-      {
-        sortBy: field,
-        sortDir: next === "oldest" ? "asc" : "desc",
-      },
-      "add",
-    );
-  };
-
-  const statusDropdown = (
-    <FilterDropDown
-      title="وضعیت:همه وضعیت‌ها"
-      items={STATUS_OPTIONS}
-      value={status}
-      onChange={(option) =>
-        setFilters(
-          {
-            status:
-              option?.id == null || option.id === "all"
-                ? undefined
-                : String(option.id),
-          },
-          "add",
-        )
-      }
-      className="w-full min-w-[10rem] shrink-0 sm:w-auto sm:max-w-[13rem]"
-    />
-  );
-
-  const sortToggles = (
-    <>
-      <SortToggle
-        title="جدیدترین"
-        sort={sortOption("created_at")}
-        SortItems={sortBy === "created_at" ? SORT_CYCLE : ["newest"]}
-        isActive={sortBy === "created_at" && sortDir === "asc"}
-        onChange={(next) => applySort("created_at", next)}
-      />
-      <SortToggle
-        title="بیشترین مبلغ"
-        sort={sortOption("highest_amount")}
-        SortItems={sortBy === "highest_amount" ? SORT_CYCLE : ["newest"]}
-        isActive={sortBy === "highest_amount"}
-        onChange={(next) => applySort("highest_amount", next)}
-      />
-    </>
-  );
+  const sortBy: LoanSortBy = isLoanSortBy(filters.sortBy)
+    ? filters.sortBy
+    : SORT_BY.newest;
 
   return (
-    <div className="gap-16x px-16x flex w-full flex-col">
-      <SearchBar
-        placeholder="جستجو براساس مشتری،مبلغ تسهیلات ..."
-        className="w-full md:hidden"
-        search={filters["search"]}
-        onSearchChange={(search) => setFilters({ search }, "add")}
-        clear
+    <div className="px-16x w-full">
+      <ListFiltersToolbar
+        searchPlaceholder="جستجو براساس مشتری،مبلغ تسهیلات ..."
+        filters={[STATUS_FILTER]}
+        sortItems={SORT_ITEMS}
+        sortLabels={SORT_LABELS}
+        sort={SORT_OPTIONS[sortBy]}
+        onSortChange={(next) =>
+          setFilters(
+            {
+              sortBy:
+                next === SORT_OPTIONS.amount ? SORT_BY.amount : SORT_BY.newest,
+              sortDir: undefined,
+            },
+            "add",
+          )
+        }
       />
-
-      {/* موبایل: سه Tag */}
-      <div className="gap-12x flex w-full flex-wrap md:hidden">
-        {TABS.map((it) => (
-          <Tag
-            key={it.id}
-            selected={activeTab === it.id}
-            onChange={() =>
-              setFilters({ tab: it.id === "all" ? undefined : it.id }, "add")
-            }
-          >
-            {it.label}
-          </Tag>
-        ))}
-      </div>
-
-      {/* md+: وضعیت + دو سورت کنار هم؛ از xl وضعیت کنار سرچ */}
-      <div className="md:gap-16x hidden w-full md:flex md:flex-col xl:flex-row xl:items-center xl:justify-between">
-        <div className="gap-8x flex min-w-0 flex-1 flex-col xl:flex-row xl:items-center">
-          <SearchBar
-            placeholder="جستجو براساس مشتری،مبلغ تسهیلات ..."
-            className="w-full max-w-113"
-            search={filters["search"]}
-            onSearchChange={(search) => setFilters({ search }, "add")}
-            clear
-          />
-          <div className="hidden xl:block">{statusDropdown}</div>
-        </div>
-        <div className="gap-8x flex flex-row flex-wrap items-center">
-          <div className="xl:hidden">{statusDropdown}</div>
-          {sortToggles}
-        </div>
-      </div>
     </div>
   );
 };

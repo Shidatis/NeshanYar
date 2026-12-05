@@ -17,6 +17,10 @@ const DashboardMainArea = ({ children }: PropsWithChildren) => {
   const isMobile = useIsChildLayerMobile();
   const showMobileLayer = hasPage && isMobile;
   const [slotEl, setSlotEl] = useState<HTMLDivElement | null>(null);
+  const pathname = usePathname();
+  const isFullBleedChat =
+    pathname === "/dashboard/chat" ||
+    pathname.startsWith("/admin/conversations/");
 
   return (
     <div className="relative min-h-0 min-w-0 flex-1">
@@ -24,7 +28,7 @@ const DashboardMainArea = ({ children }: PropsWithChildren) => {
         data-dashboard-scroll
         className={cn(
           "scroll-stable h-full min-h-0 min-w-0 overflow-y-auto",
-          usePathname() === "/dashboard/chat" ? "p-0" : "md:p-16x",
+          isFullBleedChat ? "p-0" : "md:p-16x",
           showMobileLayer && "pointer-events-none invisible",
         )}
         inert={showMobileLayer ? true : undefined}

@@ -5,12 +5,12 @@ import { ListContainer } from "st/components/ListContainer";
 import { GetApi } from "st/constants/api";
 
 const LoanManagementPage = () => {
-  const URL_FILTER_KEYS = ["search", "status", "tab"] as const;
+  const URL_FILTER_KEYS = ["search", "status", "sortBy", "planId"] as const;
 
   return (
     <ListContainer
-      url={GetApi.loans.url}
-      queryKey={GetApi.loans.key}
+      url={GetApi.adminLoans.url}
+      queryKey={GetApi.adminLoans.key}
       urlFilterPrefix="f_"
       urlFilterKeys={URL_FILTER_KEYS}
     >

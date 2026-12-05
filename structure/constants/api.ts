@@ -42,6 +42,8 @@ export const SendApi = {
   editAccountingInvoice: (id: string) => `/accounting/invoices/${id}`,
   createAccountingInvoiceReturn: (id: string) =>
     `/accounting/invoices/${id}/returns`,
+  cancelAccountingInvoice: (id: string) =>
+    `/accounting/invoices/${id}/cancel`,
   createAccountingWasteInvoice: "/accounting/invoices/waste",
 
   /** Placeholder until accounting fund API is ready. */
@@ -169,7 +171,8 @@ export const SendApi = {
   editOrDeleteFaq: (id: string) => `/admin/faqs/${id}`,
 
   //adminLoan
-  adminChangeStatus: (id: string) => `admin/loans/${id}/status`,
+  adminChangeStatus: (id: string) => `/admin/loans/${id}/status`,
+  adminLoanMessages: (id: string) => `/admin/loans/${id}/chat/messages`,
   /*********** public api ************/
   customerSendMessage: (token: string) =>
     `/public/conversations/${token}/messages`,
@@ -569,6 +572,23 @@ export const GetApi = {
   adminFaqDetail: {
     url: (id: string) => `/admin/faqs/${id}`,
     key: (id: string) => [`/admin/faqs/${id}`],
+  },
+  //loans
+  adminLoans: {
+    url: "/admin/loans",
+    key: ["/admin/loans"],
+  },
+  adminLoanDetail: {
+    url: (id: string) => `/admin/loans/${id}`,
+    key: (id: string) => [`/admin/loans/${id}`],
+  },
+  adminLoanChats: {
+    url: (id: string) => `/admin/loans/${id}/chat`,
+    key: (id: string) => [`/admin/loans/${id}/chat`],
+  },
+  adminLoanPlans: {
+    url: "/admin/loans/plans",
+    key: ["admin-loans-plans"],
   },
   /*********public apis **********/
   publicBlog: {

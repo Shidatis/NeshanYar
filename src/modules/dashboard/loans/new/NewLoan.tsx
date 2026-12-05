@@ -19,12 +19,14 @@ import {
 } from "./newLoan.types";
 import { useApiMutation } from "st/hooks/useApi";
 import { GetApi } from "st/constants/api";
+import { RETURN_TO_PARAM, readReturnTo } from "@/modules/dashboard/returnTo";
 
 const NewLoan = () => {
   const [step, setStep] = useState<NewLoanStep>("authentication");
   const router = useRouter();
   const searchParams = useSearchParams();
   const customerIdFromUrl = searchParams.get("customerId");
+  const returnTo = readReturnTo(searchParams.get(RETURN_TO_PARAM));
 
   const defaultValues = useMemo(
     () => getNewLoanDefaultValues(customerIdFromUrl),
@@ -35,8 +37,9 @@ const NewLoan = () => {
   const { mutate: requestLoanMutation } = useApiMutation({
     url: GetApi.loans.url,
     method: "POST",
+    invalidateQueries: [GetApi.loans.key],
     onSuccess: () => {
-      router.push(`/dashboard/loans`);
+      router.push(returnTo ?? `/dashboard/loans`);
     },
   });
   return (

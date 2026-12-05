@@ -2,6 +2,7 @@
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
+import { RFieldRialTomanHint } from "@/modules/accounting/RialTomanHint";
 import { useEffect, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import Checkbox from "st/components/Form/Checkbox";
@@ -46,7 +47,7 @@ const EMPTY_VALUES: FormValues = {
 
 type CreatedProduct = Pick<
   AccountingProduct,
-  "id" | "name" | "unit" | "defaultSalePrice" | "isService"
+  "id" | "name" | "unit" | "purchaseUnit" | "defaultSalePrice" | "isService"
 >;
 
 type Props = {
@@ -98,11 +99,25 @@ export default function AccountingProductFormModal({
 
   const isEdit = !!product;
   const isGoods = isService !== "true";
+  const hasPurchaseUnit = !!(purchaseUnit ?? "").trim();
 
   useEffect(() => {
     if (isEdit || isGoods) return;
     methods.setValue("hasInitialInventory", false);
   }, [isEdit, isGoods, methods]);
+
+  useEffect(() => {
+    if (isGoods) return;
+    if (purchaseUnit) methods.setValue("purchaseUnit", "");
+    if (stockUnitsPerPurchaseUnit) {
+      methods.setValue("stockUnitsPerPurchaseUnit", "");
+    }
+  }, [isGoods, purchaseUnit, stockUnitsPerPurchaseUnit, methods]);
+
+  useEffect(() => {
+    if (!isGoods || hasPurchaseUnit || !stockUnitsPerPurchaseUnit) return;
+    methods.setValue("stockUnitsPerPurchaseUnit", "");
+  }, [isGoods, hasPurchaseUnit, stockUnitsPerPurchaseUnit, methods]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -136,7 +151,10 @@ export default function AccountingProductFormModal({
     successMessage: isEdit
       ? "کالا یا خدمت با موفقیت ویرایش شد"
       : "کالا یا خدمت با موفقیت افزوده شد",
-    invalidateQueries: [GetApi.accountingProducts.key],
+    invalidateQueries: [
+      GetApi.accountingProducts.key,
+      ...(!isEdit && isGoods ? [GetApi.accountingInventory.key] : []),
+    ],
     onSuccess: (response, body) => {
       const openInitialInventory = pendingInitialInventoryRef.current;
       pendingInitialInventoryRef.current = false;
@@ -152,6 +170,7 @@ export default function AccountingProductFormModal({
       const payloadBody = body as {
         name?: string;
         unit?: string;
+        purchaseUnit?: string;
         defaultSalePrice?: number;
         isService?: boolean;
       };
@@ -159,6 +178,10 @@ export default function AccountingProductFormModal({
         id: String(id),
         name: payloadBody.name ?? "",
         unit: payloadBody.unit ?? "",
+        purchaseUnit:
+          typeof payloadBody.purchaseUnit === "string"
+            ? payloadBody.purchaseUnit
+            : null,
         isService: payloadBody.isService === true,
         defaultSalePrice:
           typeof payloadBody.defaultSalePrice === "number"
@@ -188,11 +211,13 @@ export default function AccountingProductFormModal({
       isActive: isEdit ? values.isActive : true,
     };
 
-    const purchaseUnitValue = values.purchaseUnit.trim();
+    const purchaseUnitValue = isGoods ? values.purchaseUnit.trim() : "";
     if (purchaseUnitValue) payload.purchaseUnit = purchaseUnitValue;
 
     const stockUnits = toOptionalNumber(values.stockUnitsPerPurchaseUnit);
-    if (stockUnits != null) payload.stockUnitsPerPurchaseUnit = stockUnits;
+    if (purchaseUnitValue && stockUnits != null) {
+      payload.stockUnitsPerPurchaseUnit = stockUnits;
+    }
 
     const salePrice = toOptionalNumber(values.defaultSalePrice);
     if (salePrice != null) payload.defaultSalePrice = salePrice;
@@ -202,7 +227,8 @@ export default function AccountingProductFormModal({
 
   const conversionCount = toOptionalNumber(stockUnitsPerPurchaseUnit ?? "");
   const showConversionPreview =
-    !!(purchaseUnit ?? "").trim() &&
+    isGoods &&
+    hasPurchaseUnit &&
     conversionCount != null &&
     !!(unit ?? "").trim();
 
@@ -256,31 +282,42 @@ export default function AccountingProductFormModal({
               portal
             />
 
-            <RField
-              name="purchaseUnit"
-              label="واحد خرید"
-              placeholder="مثلا: ورق"
-              Component={TextInput}
-            />
-            <RField
-              name="stockUnitsPerPurchaseUnit"
-              label="در صورت تفاوت واحد فروش با واحد خرید پر شود"
-              placeholder="مثلا: 400"
-              Component={TextInput}
-              number
-              hasSeparator={false}
-            />
+            {isGoods ? (
+              <>
+                <RField
+                  name="purchaseUnit"
+                  label="واحد خرید"
+                  placeholder="مثلا: ورق"
+                  Component={TextInput}
+                />
+                <RField
+                  name="stockUnitsPerPurchaseUnit"
+                  label="در صورت تفاوت واحد فروش با واحد خرید پر شود"
+                  placeholder="مثلا: 400"
+                  Component={TextInput}
+                  number
+                  hasSeparator={false}
+                  isDisabled={!hasPurchaseUnit}
+                  validate={(value) =>
+                    hasPurchaseUnit ? validators.required(value) : undefined
+                  }
+                />
+              </>
+            ) : null}
 
-            <RField
-              name="defaultSalePrice"
-              label="قیمت فروش پیش‌فرض — اختیاری"
-              placeholder="در صورت نیاز وارد کنید"
-              Component={TextInput}
-              number
-              Left={
-                <span className="text-font-neutral body-base ps-4x">ریال</span>
-              }
-            />
+            <div className="gap-8x flex flex-col">
+              <RField
+                name="defaultSalePrice"
+                label="قیمت فروش پیش‌فرض — اختیاری"
+                placeholder="در صورت نیاز وارد کنید"
+                Component={TextInput}
+                number
+                Left={
+                  <span className="text-font-neutral body-base ps-4x">ریال</span>
+                }
+              />
+              <RFieldRialTomanHint name="defaultSalePrice" />
+            </div>
           </div>
           {isEdit ? (
             <RField

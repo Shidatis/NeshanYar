@@ -6,6 +6,7 @@ import { useApiMutation } from "st/hooks/useApi";
 import { useToast } from "st/hooks/useToast";
 
 import { FOLLOW_UP_RETURN_PARAM } from "@/components/modals/FollowUpModal/followUpReturn";
+import { copyReturnTo } from "@/modules/dashboard/returnTo";
 import { buildPricingPayload } from "./Pricing.payload";
 import type { PricingConfigData, PricingFormValues } from "./PricingForm.types";
 import {
@@ -26,14 +27,12 @@ function getRedirectRoute(source: PricingSource, id: string): string {
     case "opportunity":
       return `/dashboard/opportunity/${id}?tab=proformas`;
     case "performa": {
+      const current = new URLSearchParams(window.location.search);
       const params = new URLSearchParams({ id });
-      if (
-        new URLSearchParams(window.location.search).get(
-          FOLLOW_UP_RETURN_PARAM,
-        ) === "1"
-      ) {
+      if (current.get(FOLLOW_UP_RETURN_PARAM) === "1") {
         params.set(FOLLOW_UP_RETURN_PARAM, "1");
       }
+      copyReturnTo(current, params);
       return `/dashboard/performa-invoices/form?${params}`;
     }
     default: {

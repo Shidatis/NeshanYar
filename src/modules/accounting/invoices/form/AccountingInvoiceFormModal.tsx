@@ -1,5 +1,6 @@
 "use client";
 
+import { RFieldRialTomanHint } from "@/modules/accounting/RialTomanHint";
 import AccountingPartyFormModal from "@/modules/accounting/parties/AccountingPartyFormModal";
 import AccountingProductFormModal from "@/modules/accounting/products/AccountingProductFormModal";
 import AccountingProductInitialInventoryModal from "@/modules/accounting/products/AccountingProductInitialInventoryModal";
@@ -92,11 +93,17 @@ const EMPTY_VALUES: FormValues = {
   consumables: [],
 };
 
+const purchaseLineUnit = (
+  saleUnit?: string | null,
+  purchaseUnit?: string | null,
+) => purchaseUnit?.trim() || saleUnit || "";
+
 const toInvoiceItem = (
   product: {
     id: string;
     name: string;
     unit?: string | null;
+    purchaseUnit?: string | null;
     defaultSalePrice?: number | null;
     isService?: boolean;
     currentStock?: number | null;
@@ -105,7 +112,10 @@ const toInvoiceItem = (
 ): AccountingInvoiceItem => ({
   id: product.id,
   title: product.name,
-  unit: product.unit || "",
+  unit:
+    type === "purchase"
+      ? purchaseLineUnit(product.unit, product.purchaseUnit)
+      : product.unit || "",
   quantity: 1,
   unitPrice: type === "purchase" ? 0 : (product.defaultSalePrice ?? 0),
   rowDiscount: 0,
@@ -240,7 +250,10 @@ const toFormValues = (
     items: (detail.items ?? []).map((item) => ({
       id: item.productId,
       title: invoiceItemName(item) || item.productId,
-      unit: item.unit || "",
+      unit:
+        invoiceType === "purchase" || invoiceType === "purchase_return"
+          ? purchaseLineUnit(item.unit, item.purchaseUnit)
+          : item.unit || "",
       quantity: readDecimal(item.quantity),
       unitPrice: readDecimal(item.unitPrice),
       rowDiscount: readDecimal(item.discountAmount),
@@ -286,16 +299,10 @@ export default function AccountingInvoiceFormModal({
   const items = useWatch({ control: methods.control, name: "items" }) ?? [];
   const consumables =
     useWatch({ control: methods.control, name: "consumables" }) ?? [];
-  const [scaffoldingCost, installCost, shippingCost, overallDiscount] =
-    useWatch({
-      control: methods.control,
-      name: [
-        "scaffoldingCost",
-        "installCost",
-        "shippingCost",
-        "overallDiscount",
-      ],
-    });
+  const [scaffoldingCost, installCost, shippingCost] = useWatch({
+    control: methods.control,
+    name: ["scaffoldingCost", "installCost", "shippingCost"],
+  });
   const [stockBase, setStockBase] = useState<Map<string, number>>(
     () => new Map(),
   );
@@ -407,8 +414,9 @@ export default function AccountingInvoiceFormModal({
   }, [detail, isOpen, methods, type, vatRate]);
 
   const extraCosts =
-    parseAmount(scaffoldingCost) +
-    parseAmount(installCost) +
+    (type === "purchase"
+      ? 0
+      : parseAmount(scaffoldingCost) + parseAmount(installCost)) +
     parseAmount(shippingCost);
   const itemsTotal =
     items.reduce((sum, line) => sum + lineBeforeDiscount(line), 0) + extraCosts;
@@ -416,17 +424,13 @@ export default function AccountingInvoiceFormModal({
     (sum, line) => sum + appliedRowDiscount(line),
     0,
   );
-  const discountTotal =
-    type === "purchase" ? parseAmount(overallDiscount) : rowDiscountTotal;
+  const discountTotal = rowDiscountTotal;
   const afterDiscount = itemsTotal - discountTotal;
   const taxable = items.reduce((sum, line) => {
     if (line.taxExempt) return sum;
     return sum + lineBeforeDiscount(line) - appliedRowDiscount(line);
   }, 0);
-  const taxAmount = vatAmount(
-    type === "purchase" ? taxable - parseAmount(overallDiscount) : taxable,
-    vatRate,
-  );
+  const taxAmount = vatAmount(taxable, vatRate);
   const finalAmount = afterDiscount + taxAmount;
 
   const close = () => setIsOpen(false);
@@ -452,6 +456,7 @@ export default function AccountingInvoiceFormModal({
     id: string;
     name: string;
     unit?: string | null;
+    purchaseUnit?: string | null;
     defaultSalePrice?: number | null;
     isService?: boolean;
     currentStock?: number | null;
@@ -504,6 +509,8 @@ export default function AccountingInvoiceFormModal({
       id: productId,
       name: String(value.label ?? ""),
       unit: typeof value.unit === "string" ? value.unit : "",
+      purchaseUnit:
+        typeof value.purchaseUnit === "string" ? value.purchaseUnit : "",
       isService,
       currentStock: isService ? null : remaining,
       defaultSalePrice: readSalePrice(value.defaultSalePrice),
@@ -515,6 +522,7 @@ export default function AccountingInvoiceFormModal({
     id: string;
     name: string;
     unit?: string | null;
+    purchaseUnit?: string | null;
     defaultSalePrice?: number | null;
     isService: boolean;
   }) => {
@@ -571,14 +579,18 @@ export default function AccountingInvoiceFormModal({
       }
     }
 
-    const scaffolding = parseAmount(values.scaffoldingCost);
-    const installation = parseAmount(values.installCost);
+    const scaffolding =
+      type === "purchase" ? 0 : parseAmount(values.scaffoldingCost);
+    const installation =
+      type === "purchase" ? 0 : parseAmount(values.installCost);
     const freight = parseAmount(values.shippingCost);
     const description = values.description.trim();
-    const materials = values.consumables
-      .filter((line) => line.quantity > 0)
-      .map((line) => ({ productId: line.id, quantity: line.quantity }));
-    const freightPayer = String(values.freightPayer?.id ?? "none");
+    const materials =
+      type === "purchase"
+        ? []
+        : values.consumables
+            .filter((line) => line.quantity > 0)
+            .map((line) => ({ productId: line.id, quantity: line.quantity }));
 
     const payload: Record<string, unknown> = {
       type,
@@ -593,7 +605,10 @@ export default function AccountingInvoiceFormModal({
       })),
     };
     if (type === "purchase") {
-      payload.discountAmount = parseAmount(values.overallDiscount);
+      payload.discountAmount = values.items.reduce(
+        (sum, item) => sum + appliedRowDiscount(item),
+        0,
+      );
     }
 
     if (description) payload.description = description;
@@ -609,7 +624,6 @@ export default function AccountingInvoiceFormModal({
     }
     if (type === "purchase") {
       payload.freightAmount = freight;
-      payload.freightPayer = freightPayer;
     }
     payload.materials = materials;
 
@@ -690,7 +704,9 @@ export default function AccountingInvoiceFormModal({
               defaultOpen
               className="bg-surface-defaultWhite"
             >
-              <div className="gap-16x grid grid-cols-1 md:grid-cols-2">
+              <div
+                className={`gap-16x grid grid-cols-1 ${type === "purchase" ? "md:grid-cols-3" : "md:grid-cols-2"}`}
+              >
                 <div className="gap-8x flex flex-col">
                   <ComboboxData
                     url={GetApi.accountingParties.url}
@@ -722,7 +738,11 @@ export default function AccountingInvoiceFormModal({
                   <button
                     type="button"
                     className="text-font-brand body-base gap-4x flex cursor-pointer items-center"
-                    onClick={() => partyFormRef.current.open()}
+                    onClick={() =>
+                      partyFormRef.current.open({
+                        defaultRole: INVOICE_PARTY_ROLE[type],
+                      })
+                    }
                   >
                     {type === "sale" ? "ثبت مشتری جدید" : "ثبت شخص جدید"}
                     <IconAdd />
@@ -734,6 +754,18 @@ export default function AccountingInvoiceFormModal({
                   Component={CustomDatePicker}
                   size="sm"
                 />
+                {type === "purchase" ? (
+                  <div className="gap-8x flex flex-col">
+                    <RField
+                      name="shippingCost"
+                      label="هزینه باربری (ریال)"
+                      Component={TextInput}
+                      placeholder="مبلغ را به ریال وارد کنید"
+                      size="sm"
+                    />
+                    <RFieldRialTomanHint name="shippingCost" />
+                  </div>
+                ) : null}
               </div>
             </FormAccordion>
 
@@ -792,75 +824,77 @@ export default function AccountingInvoiceFormModal({
               className="bg-surface-defaultWhite"
             >
               <div className="gap-16x flex flex-col">
-                <div className="border-border-subtle bg-surface-default rounded-10r overflow-hidden border">
-                  <button
-                    type="button"
-                    className="border-border-subtle bg-surface-defaultWhite p-16x gap-16x flex w-full items-center border-b"
-                    onClick={() => setCostsOpen((prev) => !prev)}
-                  >
-                    <span className="heading-6 text-font-default flex-1 text-right">
-                      هزینه‌ها
-                    </span>
+                {type === "sale" ? (
+                  <div className="border-border-subtle bg-surface-default rounded-10r overflow-hidden border">
+                    <button
+                      type="button"
+                      className="border-border-subtle bg-surface-defaultWhite p-16x gap-16x flex w-full items-center border-b"
+                      onClick={() => setCostsOpen((prev) => !prev)}
+                    >
+                      <span className="heading-6 text-font-default flex-1 text-right">
+                        هزینه‌ها
+                      </span>
+                      {costsOpen ? (
+                        <IconAltArrowUp className="size-6 shrink-0" />
+                      ) : (
+                        <IconAltArrowDown className="size-6 shrink-0" />
+                      )}
+                    </button>
                     {costsOpen ? (
-                      <IconAltArrowUp className="size-6 shrink-0" />
-                    ) : (
-                      <IconAltArrowDown className="size-6 shrink-0" />
-                    )}
-                  </button>
-                  {costsOpen ? (
-                    <div className="gap-16x p-16x grid grid-cols-1 md:grid-cols-3">
-                      <RField
-                        name="scaffoldingCost"
-                        label="هزینه داربست ( ریال )"
-                        Component={TextInput}
-                        placeholder="مبلغ را به ریال وارد کنید"
-                        size="sm"
-                      />
-                      <RField
-                        name="installCost"
-                        label="هزینه نصب (ریال)"
-                        Component={TextInput}
-                        placeholder="مبلغ را به ریال وارد کنید"
-                        size="sm"
-                      />
-                      <RField
-                        name="shippingCost"
-                        label="هزینه باربری (ریال)"
-                        Component={TextInput}
-                        placeholder="مبلغ را به ریال وارد کنید"
-                        size="sm"
-                      />
-                      {type === "purchase" ? (
-                        <RField
-                          name="freightPayer"
-                          label="پرداخت‌کننده باربری"
-                          Component={Combobox}
-                          items={[...SHIPPING_PAYER_OPTIONS]}
-                          hasClear={false}
-                          portal
-                          size="sm"
-                        />
-                      ) : null}
-                    </div>
-                  ) : null}
-                </div>
+                      <div className="gap-16x p-16x grid grid-cols-1 md:grid-cols-3">
+                        <div className="gap-8x flex flex-col">
+                          <RField
+                            name="scaffoldingCost"
+                            label="هزینه داربست ( ریال )"
+                            Component={TextInput}
+                            placeholder="مبلغ را به ریال وارد کنید"
+                            size="sm"
+                          />
+                          <RFieldRialTomanHint name="scaffoldingCost" />
+                        </div>
+                        <div className="gap-8x flex flex-col">
+                          <RField
+                            name="installCost"
+                            label="هزینه نصب (ریال)"
+                            Component={TextInput}
+                            placeholder="مبلغ را به ریال وارد کنید"
+                            size="sm"
+                          />
+                          <RFieldRialTomanHint name="installCost" />
+                        </div>
+                        <div className="gap-8x flex flex-col">
+                          <RField
+                            name="shippingCost"
+                            label="هزینه باربری (ریال)"
+                            Component={TextInput}
+                            placeholder="مبلغ را به ریال وارد کنید"
+                            size="sm"
+                          />
+                          <RFieldRialTomanHint name="shippingCost" />
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
 
-                <div className="gap-8x flex flex-col items-start">
-                  <Button
-                    iconLeft={<IconAdd />}
-                    onPress={() =>
-                      consumablesRef.current.open(
-                        methods.getValues("consumables"),
-                      )
-                    }
-                  >
-                    افزودن مواد مصرفی
-                  </Button>
-                  <p className="heading-6 text-font-default text-right">
-                    مواد مصرفی علاوه بر اقلام کالایی فاکتور از انبار کسر
-                    می‌شوند.
-                  </p>
-                </div>
+                {type === "sale" ? (
+                  <div className="gap-8x flex flex-col items-start">
+                    <Button
+                      iconLeft={<IconAdd />}
+                      onPress={() =>
+                        consumablesRef.current.open(
+                          methods.getValues("consumables"),
+                        )
+                      }
+                    >
+                      افزودن مواد مصرفی
+                    </Button>
+                    <p className="heading-6 text-font-default text-right">
+                      مواد مصرفی علاوه بر اقلام کالایی فاکتور از انبار کسر
+                      می‌شوند.
+                    </p>
+                  </div>
+                ) : null}
 
                 <RField
                   name="description"
@@ -871,34 +905,6 @@ export default function AccountingInvoiceFormModal({
                 />
               </div>
             </FormAccordion>
-
-            {type === "purchase" ? (
-              <FormAccordion
-                title="تخفیف، مالیات"
-                defaultOpen
-                className="bg-surface-defaultWhite"
-              >
-                <div className="gap-16x grid grid-cols-1 md:grid-cols-2">
-                  <RField
-                    name="overallDiscount"
-                    label="تخفیف کلی (ریال)"
-                    Component={TextInput}
-                    placeholder="مبلغ را به ریال وارد کنید"
-                    size="sm"
-                    number
-                  />
-                  <RField
-                    name="taxRate"
-                    label="نرخ مالیات (٪)"
-                    Component={TextInput}
-                    placeholder="درصد را وارد کنید"
-                    size="sm"
-                    number
-                    hasSeparator={false}
-                  />
-                </div>
-              </FormAccordion>
-            ) : null}
 
             <div className="bg-surface-default border-border-subtle rounded-12r gap-16x px-16x py-24x flex flex-col border-t">
               <div className="border-border-subtle py-16x border-b">
@@ -961,7 +967,16 @@ export default function AccountingInvoiceFormModal({
         }
       />
       <AccountingProductInitialInventoryModal ref={inventoryRef} />
-      <AccountingPartyFormModal ref={partyFormRef} />
+      <AccountingPartyFormModal
+        ref={partyFormRef}
+        onCreated={(party) =>
+          methods.setValue(
+            "customer",
+            { id: party.id, label: party.name },
+            { shouldDirty: true, shouldValidate: true },
+          )
+        }
+      />
       <AccountingConsumablesModal
         ref={consumablesRef}
         stockBaseByProductId={stockBase}

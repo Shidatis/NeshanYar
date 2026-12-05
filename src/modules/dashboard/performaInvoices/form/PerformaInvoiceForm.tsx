@@ -41,6 +41,11 @@ import { getTodayYmd } from "st/utils/utils";
 import { useUserStore } from "st/store/user";
 import BackButton from "st/components/BackButton";
 import { AllTab } from "st/constants/tabular";
+import {
+  RETURN_TO_PARAM,
+  copyReturnTo,
+  readReturnTo,
+} from "@/modules/dashboard/returnTo";
 
 const AddCustomerModal = dynamic(
   () => import("@/components/modals/AddCustomerModal"),
@@ -366,6 +371,16 @@ const PerformaInvoiceForm = () => {
     return savedIdOf(res);
   };
 
+  const returnTo = readReturnTo(searchParams.get(RETURN_TO_PARAM));
+  const afterSaveHref = returnTo ?? AllTab.performaInvoices.link;
+
+  const keepNavigation = (params: URLSearchParams) => {
+    if (searchParams.get(FOLLOW_UP_RETURN_PARAM) === "1") {
+      params.set(FOLLOW_UP_RETURN_PARAM, "1");
+    }
+    copyReturnTo(searchParams, params);
+  };
+
   const handleSubmit = async (values: PerformaInvoiceFormValues) => {
     if (isPending) return;
     const returnHref =
@@ -375,9 +390,7 @@ const PerformaInvoiceForm = () => {
     try {
       await saveProforma(values);
       router.push(
-        returnHref
-          ? hrefWithFollowUpReturn(returnHref)
-          : AllTab.performaInvoices.link,
+        returnHref ? hrefWithFollowUpReturn(returnHref) : afterSaveHref,
       );
     } catch {
       /* toast from useApiMutation */
@@ -395,19 +408,18 @@ const PerformaInvoiceForm = () => {
     try {
       const savedId = await saveProforma(values);
       if (!savedId) return;
-      const keepReturn = searchParams.get(FOLLOW_UP_RETURN_PARAM) === "1";
       const pricingParams = new URLSearchParams({
         source: "performa",
         id: savedId,
       });
-      if (keepReturn) pricingParams.set(FOLLOW_UP_RETURN_PARAM, "1");
+      keepNavigation(pricingParams);
       const pricingHref = `/dashboard/pricing?${pricingParams}`;
       if (isEdit) {
         router.push(pricingHref);
         return;
       }
       const formParams = new URLSearchParams({ id: savedId });
-      if (keepReturn) formParams.set(FOLLOW_UP_RETURN_PARAM, "1");
+      keepNavigation(formParams);
       router.replace(`${AllTab.performaInvoicesForm.link}?${formParams}`);
       setTimeout(() => router.push(pricingHref), 150);
     } catch {
@@ -447,7 +459,7 @@ const PerformaInvoiceForm = () => {
             </h6>
             <span className="body-base text-font-neutral">{workspaceName}</span>
           </div>
-          <BackButton fallbackHref={AllTab.performaInvoices.link} />
+          <BackButton fallbackHref={afterSaveHref} />
         </div>
         <ComboboxData
           url={GetApi.customers.url}

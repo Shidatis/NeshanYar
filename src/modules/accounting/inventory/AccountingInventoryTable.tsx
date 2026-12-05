@@ -59,6 +59,13 @@ export default function AccountingInventoryTable({
 
   const columns: Column<AccountingInventoryItem>[] = [
     {
+      field: "code",
+      title: "کد کالا",
+      render: ({ rowData }) => (
+        <span className="text-font-brand">{rowData.code || "—"}</span>
+      ),
+    },
+    {
       field: "name",
       title: "نام کالا",
       hasFullSize: true,
@@ -128,15 +135,19 @@ export default function AccountingInventoryTable({
       ),
     },
     subtitle: {
-      field: "quantity",
-      render: ({ rowData }) =>
-        `موجودی فعلی: ${formatQuantity(rowData.quantity)}`,
+      label: "کد کالا",
+      field: "code",
+      render: ({ rowData }) => rowData.code || "—",
     },
     summary: [
       {
+        label: "موجودی فعلی",
+        field: "quantity",
+        render: ({ rowData }) => formatQuantity(rowData.quantity),
+      },
+      {
         label: "واحد",
         field: "unit",
-        cols: 2,
         render: ({ rowData }) => (
           <span className="text-font-brand">{rowData.unit || "—"}</span>
         ),

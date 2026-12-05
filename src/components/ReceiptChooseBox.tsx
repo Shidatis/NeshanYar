@@ -18,6 +18,7 @@ interface IReceiptChooseBoxProps {
   isDeleting?: boolean;
   isMain?: boolean;
   onMainChange?: (data: boolean) => void;
+  isMainPending?: boolean;
 }
 
 const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
@@ -33,6 +34,7 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
   isDeleting,
   isMain,
   onMainChange,
+  isMainPending,
 }) => {
   const title = "پیش‌فاکتور #" + propTitle;
   const amountTitle = formatPrice(amount);
@@ -114,11 +116,11 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
         </div>
       </div>
       <div className="pt-8x border-border-default border-t">
-        {/* TODO: Implement the checkbox functionality */}
         <Checkbox
           label="ذخیره به عنوان پیش‌فاکتور نهایی"
           value={isMain}
           onChange={onMainChange}
+          isDisabled={isMainPending || !onMainChange}
         />
       </div>
     </div>

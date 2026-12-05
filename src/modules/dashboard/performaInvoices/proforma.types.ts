@@ -16,6 +16,7 @@ export type ProformaListItem = {
   statusLabel: string;
   validUntil: string;
   createdAt: string;
+  isFinal: boolean;
 };
 
 export type ProformaListPayload = {

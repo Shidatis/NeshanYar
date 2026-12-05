@@ -2,9 +2,10 @@
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
+import { RFieldRialTomanHint } from "@/modules/accounting/RialTomanHint";
 import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import Combobox, { type ComboOption } from "st/components/Form/Combobox/Combobox";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import ComboboxData from "st/components/Form/ComboboxData";
@@ -27,6 +28,8 @@ import {
 type FormValues = {
   party: ComboOption | null;
   type: string | null;
+  chequeBook: ComboOption | null;
+  freeLeaf: ComboOption | null;
   number: string;
   sayadId: string;
   bankName: string;
@@ -37,6 +40,8 @@ type FormValues = {
 const EMPTY_VALUES: FormValues = {
   party: null,
   type: "received",
+  chequeBook: null,
+  freeLeaf: null,
   number: "",
   sayadId: "",
   bankName: "",
@@ -80,6 +85,8 @@ const toFormValues = (cheque?: AccountingCheque | null): FormValues => {
           }
         : null,
     type: cheque.type ?? "received",
+    chequeBook: null,
+    freeLeaf: null,
     number: cheque.number ?? "",
     sayadId: cheque.sayadId ?? "",
     bankName: cheque.bankName ?? "",
@@ -108,10 +115,31 @@ export default function AccountingFundChequeFormModal({
   const isEdit = !!cheque;
   const chequeId = cheque?.id ?? "";
 
+  const selectedType = useWatch({ control: methods.control, name: "type" });
+  const selectedChequeBook = useWatch({
+    control: methods.control,
+    name: "chequeBook",
+  });
+  const isIssued =
+    (isEdit ? (cheque?.type ?? selectedType) : selectedType) === "issued";
+
   useEffect(() => {
     if (!isOpen) return;
     methods.reset(isEdit ? toFormValues(cheque) : EMPTY_VALUES);
   }, [isOpen, isEdit, cheque, methods]);
+
+  useEffect(() => {
+    if (!isOpen || isEdit) return;
+    if (selectedType !== "issued") {
+      methods.setValue("chequeBook", null);
+      methods.setValue("freeLeaf", null);
+    }
+  }, [isOpen, isEdit, selectedType, methods]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    methods.setValue("freeLeaf", null);
+  }, [isOpen, selectedChequeBook?.id, methods]);
 
   const { mutate, isPending } = useApiMutation({
     url: isEdit
@@ -124,6 +152,7 @@ export default function AccountingFundChequeFormModal({
     invalidateQueries: [
       GetApi.accountingCheques.key,
       GetApi.accountingFundSummary.key,
+      GetApi.accountingChequeBooks.key,
     ],
     onSuccess: () => {
       close();
@@ -137,12 +166,16 @@ export default function AccountingFundChequeFormModal({
   const handleSubmit = (values: FormValues) => {
     if (!values.party?.id || !values.type || !values.dueDate) return;
 
-    const amount = toNumber(values.amount);
-    if (amount == null) return;
-
     const lockedType = (
       isEdit ? (cheque?.type ?? values.type) : values.type
     ) as ChequeType;
+
+    if (lockedType === "issued") {
+      if (!values.chequeBook?.id || !values.freeLeaf?.id) return;
+    }
+
+    const amount = toNumber(values.amount);
+    if (amount == null) return;
 
     const body: CreateChequeBody = {
       type: lockedType,
@@ -155,6 +188,8 @@ export default function AccountingFundChequeFormModal({
 
     const sayadId = values.sayadId.trim();
     if (sayadId) body.sayadId = sayadId;
+
+    // Issued: chequeBook / freeLeaf body keys TBD when leaf API is ready
 
     if (isEdit) {
       mutate(body, SendApi.editAccountingCheque(chequeId));
@@ -216,6 +251,46 @@ export default function AccountingFundChequeFormModal({
               portal
               isDisabled={isEdit}
             />
+            {isIssued ? (
+              <>
+                <ComboboxData
+                  url={GetApi.accountingChequeBooks.url}
+                  queryKey={[
+                    ...GetApi.accountingChequeBooks.key,
+                    "cheque-form",
+                  ]}
+                  datakey="data"
+                  id="id"
+                  label="title"
+                  hasPagination
+                >
+                  <RField
+                    name="chequeBook"
+                    label="دسته چک"
+                    Component={Combobox}
+                    placeholder="دسته‌چک را انتخاب کنید"
+                    canSearch
+                    portal
+                    validate={validators.required}
+                  />
+                </ComboboxData>
+                <RField
+                  name="freeLeaf"
+                  label="شماره برگه آزاد"
+                  Component={Combobox}
+                  placeholder={
+                    selectedChequeBook?.id
+                      ? "شماره برگه را انتخاب کنید"
+                      : "ابتدا دسته‌چک را انتخاب کنید"
+                  }
+                  items={[]}
+                  canSearch
+                  portal
+                  isDisabled={!selectedChequeBook?.id}
+                  validate={validators.required}
+                />
+              </>
+            ) : null}
             <RField
               name="number"
               label="شماره چک"
@@ -240,22 +315,25 @@ export default function AccountingFundChequeFormModal({
               Component={TextInput}
               validate={validators.required}
             />
-            <RField
-              name="amount"
-              label="مبلغ"
-              placeholder="مبلغ چک را وارد کنید"
-              Component={TextInput}
-              number
-              validate={validators.required}
-              Left={
-                <span className="text-font-neutral body-base ps-4x">
-                  ریال
-                </span>
-              }
-            />
+            <div className="gap-8x flex flex-col">
+              <RField
+                name="amount"
+                label="مبلغ"
+                placeholder="مبلغ چک را وارد کنید"
+                Component={TextInput}
+                number
+                validate={validators.required}
+                Left={
+                  <span className="text-font-neutral body-base ps-4x">
+                    ریال
+                  </span>
+                }
+              />
+              <RFieldRialTomanHint name="amount" />
+            </div>
             <RField
               name="dueDate"
-              label="تاریخ عملیات"
+              label="تاریخ سررسید"
               placeholder="تاریخ را انتخاب کنید"
               Component={CustomDatePicker}
               validate={validators.required}

@@ -1,5 +1,5 @@
 "use client";
-// import { useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Badge from "st/components/Badge";
 import Button from "st/components/Button";
 import { Column, MobileCardConfig, TableResponsive } from "st/components/Table";
@@ -11,6 +11,7 @@ import {
   loanStatusLabel,
   type LoanStatus,
 } from "./loanStatus";
+import { IconEye } from "icons";
 
 type LoanDetailRow = {
   id: string;
@@ -22,10 +23,18 @@ type LoanDetailRow = {
   createdAt: string;
   description: string;
   unreadMessagesCount: number;
+  chatUrl: string | null;
 };
 
 const LoansTable = () => {
-  // const router = useRouter();
+  const router = useRouter();
+  const openLoanResult = (id: string) => {
+    router.push(`/dashboard/loans/${id}`);
+  };
+  const openLoanChat = (chatUrl?: string | null) => {
+    if (!chatUrl) return;
+    window.location.href = chatUrl;
+  };
 
   const columns: Column<LoanDetailRow>[] = [
     {
@@ -50,7 +59,8 @@ const LoansTable = () => {
       field: "createdAt",
       title: "تاریخ ثبت درخواست",
       hasDateFormatter: true,
-      maxWidth: 120,
+      minWidth: 120,
+      maxWidth: 160,
     },
     {
       field: "status",
@@ -71,14 +81,19 @@ const LoansTable = () => {
       title: "عملیات",
       hasFullSize: true,
       render: ({ rowData }) => (
-        <Button color="ghost" isDisabled>
-          گفتگو‌ها
-          {rowData.unreadMessagesCount > 0 && (
-            <span className="text-font-accent">
-              ({rowData.unreadMessagesCount} پیام جدید)
-            </span>
-          )}
-        </Button>
+        <div className="iems-center gap-8x px-8x flex flex-row">
+          <Button
+            icon={<IconEye />}
+            iconOnly
+            onPress={() => openLoanResult(rowData.id)}
+          />
+          <Button
+            color="ghost"
+            onPress={() => openLoanChat(rowData.chatUrl)}
+          >
+            گفتگو‌ها
+          </Button>
+        </div>
       ),
     },
   ];
@@ -134,14 +149,23 @@ const LoansTable = () => {
       {
         type: "custom",
         render: ({ rowData }) => (
-          <Button color="ghost" className="w-full" isDisabled>
-            گفتگو‌ها
-            {rowData.unreadMessagesCount > 0 && (
-              <span className="text-font-accent">
-                ({rowData.unreadMessagesCount} پیام جدید)
-              </span>
-            )}
-          </Button>
+          <div className="gap-8x flex w-full flex-col">
+            <Button
+              color="ghost"
+              className="w-full"
+              icon={<IconEye />}
+              onPress={() => openLoanResult(rowData.id)}
+            >
+              مشاهده نتیجه
+            </Button>
+            <Button
+              color="ghost"
+              className="w-full"
+              onPress={() => openLoanChat(rowData.chatUrl)}
+            >
+              گفتگو‌ها
+            </Button>
+          </div>
         ),
       },
     ],
@@ -161,6 +185,13 @@ const LoansTable = () => {
         }}
         mobileBreakpoints={["xs", "sm"]}
         mobile={mobileCard}
+        mobileActions={[
+          {
+            label: "مشاهده نتیجه",
+            icon: <IconEye />,
+            onPress: (rowData) => openLoanResult(rowData.id),
+          },
+        ]}
       />
     </>
   );

@@ -18,6 +18,8 @@ import CustomerGeneralInfoCard from "./components/CustomerGeneralInfoCard";
 import CustomerOrders from "./components/CustomerOrders";
 import DesignVersions from "./components/DesignVersions";
 import { CustomerDetailResponse, isCustomerDetail } from "./customer";
+import CustomerLoans from "./components/CustomerLoans";
+import { ListContainer } from "st/components/ListContainer";
 
 const CustomerDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -138,7 +140,19 @@ const CustomerDetail = () => {
             label: "نسخه‌های طراحی‌ها",
             render: <DesignVersions customerId={id} />,
           },
-          { id: "loans", label: "وام‌ها" },
+          {
+            id: "loans",
+            label: "وام‌ها",
+            render: (
+              <ListContainer
+                url={GetApi.loans.url}
+                queryKey={GetApi.loans.key}
+                params={{ customerId: id }}
+              >
+                <CustomerLoans />
+              </ListContainer>
+            ),
+          },
           {
             id: "followups",
             label: "اقدامات",
