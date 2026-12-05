@@ -89,8 +89,8 @@ export const CHEQUE_TYPE_META: Record<
 
 /** Labels for create/edit form (DTO enum received / issued). */
 export const CHEQUE_TYPE_FORM_OPTIONS = [
-  { id: "received" as const, label: "دریافت" },
-  { id: "issued" as const, label: "پرداخت" },
+  { id: "received" as const, label: "دریافتی" },
+  { id: "issued" as const, label: "پرداختی" },
 ];
 
 export const CHEQUE_TYPE_OPTIONS = (
