@@ -5,7 +5,7 @@ import { GetApi } from "st/constants/api";
 export const metadata: Metadata = {
   title: "وام‌ها",
 };
-const URL_FILTER_KEYS = ["search", "status", "tab"] as const;
+const URL_FILTER_KEYS = ["search", "status", "sortBy"] as const;
 const LoansPage = () => {
   return (
     <ListContainer

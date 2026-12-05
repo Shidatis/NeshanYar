@@ -2,8 +2,31 @@ import type { IBadgeColor } from "st/components/Badge";
 
 export type LoanStatus = "under_review" | "approved" | "rejected" | "disbursed";
 
-export const loanStatusLabel = (status: string): string => {
+/** API may return snake_case or camelCase status values. */
+export const normalizeLoanStatus = (
+  status?: string | null,
+): LoanStatus | string => {
   switch (status) {
+    case "under_review":
+    case "underReview":
+      return "under_review";
+    case "approved":
+    case "accepted":
+      return "approved";
+    case "rejected":
+      return "rejected";
+    case "disbursed":
+      return "disbursed";
+    default:
+      return status ?? "";
+  }
+};
+
+export const isLoanUnderReview = (status?: string | null): boolean =>
+  normalizeLoanStatus(status) === "under_review";
+
+export const loanStatusLabel = (status: string): string => {
+  switch (normalizeLoanStatus(status)) {
     case "under_review":
       return "در انتظار تایید";
     case "approved":
@@ -18,7 +41,7 @@ export const loanStatusLabel = (status: string): string => {
 };
 
 export const loanStatusBadgeColor = (status: string): IBadgeColor => {
-  switch (status) {
+  switch (normalizeLoanStatus(status)) {
     case "under_review":
       return "warning";
     case "approved":
