@@ -275,6 +275,7 @@ export const isSalesOpActionRelatedType = (
 export type SalesOpActionRelatedOption = {
   id: string;
   title?: string | null;
+  numberLabel?: string | null;
   label?: string | null;
   name?: string | null;
   code?: string | null;
@@ -295,7 +296,7 @@ export const unwrapSalesOpActionRelatedOptions = (
   const items = Array.isArray(data) ? data : (data?.items ?? []);
   return items.map((item) => ({
     id: item.id,
-    label: item.title || item.label || item.name || item.code || item.id,
+    label: item.numberLabel || item.title || item.name || item.code || item.id,
   }));
 };
 

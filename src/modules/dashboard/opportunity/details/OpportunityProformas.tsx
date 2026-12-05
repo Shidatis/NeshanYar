@@ -100,6 +100,17 @@ const OpportunityProformas = ({ opportunity }: Props) => {
     onSuccess: () => deleteRef.current.close(),
   });
 
+  const {
+    mutate: setProformaFinal,
+    isPending: isSettingFinal,
+    variables: finalVars,
+  } = useApiMutation<{ isFinal: boolean }, { isFinal: boolean }>({
+    url: SendApi.editProforma(""),
+    method: "PATCH",
+    invalidateQueries: [GetApi.proformas.key],
+    successMessage: "وضعیت پیش‌فاکتور نهایی به‌روزرسانی شد",
+  });
+
   const handleDelete = (item: ProformaListItem) => {
     deleteRef.current.open(item);
   };
@@ -108,6 +119,11 @@ const OpportunityProformas = ({ opportunity }: Props) => {
     const item = deleteRef.current.payload;
     if (!item) return;
     deleteProforma(undefined, SendApi.editProforma(item.id));
+  };
+
+  const handleFinalChange = (item: ProformaListItem, isFinal: boolean) => {
+    if (isSettingFinal) return;
+    setProformaFinal({ isFinal }, SendApi.editProforma(item.id));
   };
 
   return (
@@ -168,6 +184,12 @@ const OpportunityProformas = ({ opportunity }: Props) => {
                   isDeleting={
                     isDeleting &&
                     deletingVars?.url === SendApi.editProforma(item.id)
+                  }
+                  isMain={item.isFinal === true}
+                  onMainChange={(isFinal) => handleFinalChange(item, isFinal)}
+                  isMainPending={
+                    isSettingFinal &&
+                    finalVars?.url === SendApi.editProforma(item.id)
                   }
                 />
               ))}
