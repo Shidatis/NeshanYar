@@ -132,7 +132,7 @@ const TaskCard = ({
           className="px-16x flex-1 shrink-0 xl:flex-none"
           onPress={() => onFollowUp(task)}
         >
-          پیگیری
+          نتیجه پیگیری
         </Button>
         <Button
           size="md"
