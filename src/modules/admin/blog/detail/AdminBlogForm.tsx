@@ -48,6 +48,8 @@ import { cn, multiplyValidator } from "st/utils/utils";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Checkbox from "st/components/Form/Checkbox";
+import { ConfirmationModal } from "st/components/Modal";
+import { useModalRef } from "st/hooks/ModalRef";
 
 function SortableFaqItem({
   id,
@@ -150,6 +152,18 @@ const AdminBlogForm = ({ id }: { id: string }) => {
     control: methods.control,
     name: "faqs",
   });
+  const deleteFaqRef = useModalRef();
+
+  const requestRemoveFaq = (index: number) => {
+    deleteFaqRef.current.open(index);
+  };
+
+  const handleConfirmRemoveFaq = () => {
+    const index = deleteFaqRef.current.payload;
+    if (index == null) return;
+    remove(index);
+    deleteFaqRef.current.close();
+  };
 
   const faqSensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -380,7 +394,7 @@ const AdminBlogForm = ({ id }: { id: string }) => {
                       key={field.id}
                       id={field.id}
                       index={index}
-                      onRemove={() => remove(index)}
+                      onRemove={() => requestRemoveFaq(index)}
                     />
                   ))}
                 </div>
@@ -505,6 +519,13 @@ const AdminBlogForm = ({ id }: { id: string }) => {
           </div>
         </div>
       </div>
+      <ConfirmationModal
+        ref={deleteFaqRef}
+        title="حذف سوال"
+        description="در صورت تایید، این سوال از فرم مقاله حذف می‌شود."
+        confirmButtonText="تایید حذف"
+        handleSubmit={handleConfirmRemoveFaq}
+      />
     </RForm>
   );
 };

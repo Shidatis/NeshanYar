@@ -2,6 +2,7 @@
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
+import { RFieldRialTomanHint } from "@/modules/accounting/RialTomanHint";
 import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -210,19 +211,22 @@ export default function AccountingProductInitialInventoryModal({ ref }: Props) {
                     </span>
                   }
                 />
-                <RField
-                  name="unitCost"
-                  label="قیمت هر واحد"
-                  placeholder="قیمت هر واحد از محصول"
-                  Component={TextInput}
-                  number
-                  validate={validators.required}
-                  Left={
-                    <span className="text-font-neutral body-base ps-4x">
-                      ریال
-                    </span>
-                  }
-                />
+                <div className="gap-8x flex flex-col">
+                  <RField
+                    name="unitCost"
+                    label="قیمت هر واحد"
+                    placeholder="قیمت هر واحد از محصول"
+                    Component={TextInput}
+                    number
+                    validate={validators.required}
+                    Left={
+                      <span className="text-font-neutral body-base ps-4x">
+                        ریال
+                      </span>
+                    }
+                  />
+                  <RFieldRialTomanHint name="unitCost" />
+                </div>
               </div>
               <RField
                 name="date"

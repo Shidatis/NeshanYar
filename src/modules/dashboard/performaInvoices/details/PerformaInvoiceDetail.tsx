@@ -8,7 +8,7 @@ import {
   type PricingResultView,
 } from "@/modules/dashboard/pricing/form/result/toPricingResultView";
 import { IconAdd, IconPlain, IconTarget, IconUser } from "icons";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import ProformaStatusBadge from "../ProformaStatusBadge";
 import Button from "st/components/Button";
@@ -29,6 +29,11 @@ import {
 import { toDetailData, type PerformaInvoiceItemRow } from "./detailData";
 import { isProformaProductItem } from "./productItem";
 import BackButton from "st/components/BackButton";
+import {
+  RETURN_TO_PARAM,
+  readReturnTo,
+  withReturnTo,
+} from "@/modules/dashboard/returnTo";
 
 const formHref =
   typeof AllTab.performaInvoicesForm.link === "string"
@@ -140,6 +145,9 @@ const PerformaItemMobileCard = ({
 const PerformaInvoiceDetail = () => {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnTo = readReturnTo(searchParams.get(RETURN_TO_PARAM));
+  const backHref = returnTo ?? AllTab.performaInvoices.link;
 
   const [pricingResult, setPricingResult] = useState<PricingResultView | null>(
     null,
@@ -184,14 +192,17 @@ const PerformaInvoiceDetail = () => {
     return (
       <div className="p-16x gap-16x flex flex-col">
         <p className="body-base">پیش‌فاکتور یافت نشد.</p>
-        <BackButton fallbackHref={AllTab.performaInvoices.link} />
+        <BackButton fallbackHref={backHref} />
       </div>
     );
   }
 
   const invoice = toDetailData(detail);
 
-  const editHref = `${formHref}?id=${encodeURIComponent(invoice.id)}`;
+  const editHref = withReturnTo(
+    `${formHref}?id=${encodeURIComponent(invoice.id)}`,
+    returnTo,
+  );
   const goToEdit = () => router.push(editHref);
 
   const itemColumns: Column<PerformaInvoiceItemRow>[] = [
@@ -257,7 +268,7 @@ const PerformaInvoiceDetail = () => {
     },
   ];
 
-  const backButton = <BackButton fallbackHref={AllTab.performaInvoices.link} />;
+  const backButton = <BackButton fallbackHref={backHref} />;
 
   const editButton = (
     <Button className="w-full sm:w-auto" onPress={goToEdit}>
@@ -429,7 +440,10 @@ const PerformaInvoiceDetail = () => {
             className="w-full sm:w-auto"
             onPress={() =>
               router.push(
-                `/dashboard/pricing?source=performa&id=${encodeURIComponent(invoice.id)}`,
+                withReturnTo(
+                  `/dashboard/pricing?source=performa&id=${encodeURIComponent(invoice.id)}`,
+                  returnTo,
+                ),
               )
             }
           >

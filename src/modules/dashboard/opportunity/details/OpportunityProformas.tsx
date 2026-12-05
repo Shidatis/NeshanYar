@@ -1,13 +1,5 @@
 "use client";
 
-import { IconAdd } from "icons";
-import { useRouter } from "next/navigation";
-import Button from "st/components/Button";
-import { ListContainer } from "st/components/ListContainer";
-import { ListContent } from "st/components/ListContainer/ListContent";
-import { GetApi, SendApi } from "st/constants/api";
-import { AllTab } from "st/constants/tabular";
-import { useApiMutation } from "st/hooks/useApi";
 import ReceiptChooseBox from "@/components/ReceiptChooseBox";
 import AddFollowUpModal, {
   toCreateSalesOpActionBody,
@@ -15,9 +7,19 @@ import AddFollowUpModal, {
 } from "@/components/modals/AddFollowUpModal/AddFollowUpModal";
 import { getFollowUpType } from "@/components/modals/AddFollowUpModal/followUp.constants";
 import { useCreateSalesOpAction } from "@/modules/dashboard/opportunity/useSalesOpportunities";
+import type { ProformaListItem } from "@/modules/dashboard/performaInvoices/proforma.types";
+import { IconAdd } from "icons";
+import { useRouter } from "next/navigation";
+import Button from "st/components/Button";
+import { ListContainer } from "st/components/ListContainer";
+import { ListContent } from "st/components/ListContainer/ListContent";
+import { ConfirmationModal } from "st/components/Modal";
+import { GetApi, SendApi } from "st/constants/api";
+import { AllTab } from "st/constants/tabular";
+import { useApiMutation } from "st/hooks/useApi";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useUserStore } from "st/store/user";
-import type { ProformaListItem } from "@/modules/dashboard/performaInvoices/proforma.types";
+import { currentPageHref, withReturnTo } from "@/modules/dashboard/returnTo";
 import type { SalesOpDetail } from "../opportunity.types";
 
 type ProformaOpportunity = Pick<
@@ -29,7 +31,10 @@ type Props = {
   opportunity: ProformaOpportunity;
 };
 
-export const newProformaHref = (opportunity: ProformaOpportunity) => {
+export const newProformaHref = (
+  opportunity: ProformaOpportunity,
+  returnTo?: string | null,
+) => {
   const params = new URLSearchParams({
     opportunityId: opportunity.id,
     opportunityTitle: opportunity.title,
@@ -38,11 +43,18 @@ export const newProformaHref = (opportunity: ProformaOpportunity) => {
     params.set("customerId", opportunity.customerId);
     params.set("customerName", opportunity.customerName ?? "");
   }
-  return `${AllTab.performaInvoicesForm.link}?${params}`;
+  return withReturnTo(
+    `${AllTab.performaInvoicesForm.link}?${params}`,
+    returnTo,
+  );
 };
+
+export const proformaDetailHref = (id: string, returnTo?: string | null) =>
+  withReturnTo(AllTab.performaInvoiceDetail.link(id), returnTo);
 
 const OpportunityProformas = ({ opportunity }: Props) => {
   const router = useRouter();
+  const deleteRef = useModalRef();
 
   const followUpRef = useModalRef();
   const { mutate: createAction, isPending: isCreatingAction } =
@@ -76,12 +88,27 @@ const OpportunityProformas = ({ opportunity }: Props) => {
     successMessage: "پیش‌فاکتور برای مشتری ارسال شد",
   });
 
-  const { mutate: DeletePerforma, isPending: isDeleting } = useApiMutation({
+  const {
+    mutate: deleteProforma,
+    isPending: isDeleting,
+    variables: deletingVars,
+  } = useApiMutation({
     url: SendApi.editProforma(""),
     hasSuccessToast: false,
     method: "DELETE",
     invalidateQueries: [GetApi.proformas.key],
+    onSuccess: () => deleteRef.current.close(),
   });
+
+  const handleDelete = (item: ProformaListItem) => {
+    deleteRef.current.open(item);
+  };
+
+  const handleConfirmDelete = () => {
+    const item = deleteRef.current.payload;
+    if (!item) return;
+    deleteProforma(undefined, SendApi.editProforma(item.id));
+  };
 
   return (
     <ListContainer
@@ -106,7 +133,9 @@ const OpportunityProformas = ({ opportunity }: Props) => {
                 </div>
                 <Button
                   iconLeft={<IconAdd className="shrink-0" />}
-                  onPress={() => router.push(newProformaHref(opportunity))}
+                  onPress={() =>
+                    router.push(newProformaHref(opportunity, currentPageHref()))
+                  }
                 >
                   افزودن پیش‌فاکتور جدید
                 </Button>
@@ -124,7 +153,7 @@ const OpportunityProformas = ({ opportunity }: Props) => {
                   createdAt={item.createdAt}
                   validUntil={item.validUntil}
                   onView={() =>
-                    router.push(AllTab.performaInvoiceDetail.link(item.id))
+                    router.push(proformaDetailHref(item.id, currentPageHref()))
                   }
                   onFollowUp={() => openFollowUp(item)}
                   onSend={() => {
@@ -135,10 +164,11 @@ const OpportunityProformas = ({ opportunity }: Props) => {
                     isSending &&
                     sendingVars?.url === SendApi.sendProforma(item.id)
                   }
-                  onDelete={() =>
-                    DeletePerforma(undefined, SendApi.editProforma(item.id))
+                  onDelete={() => handleDelete(item)}
+                  isDeleting={
+                    isDeleting &&
+                    deletingVars?.url === SendApi.editProforma(item.id)
                   }
-                  isDeleting={isDeleting}
                 />
               ))}
             </div>
@@ -149,6 +179,14 @@ const OpportunityProformas = ({ opportunity }: Props) => {
           opportunityId={opportunity.id}
           isPending={isCreatingAction}
           onSubmit={handleFollowUpSubmit}
+        />
+        <ConfirmationModal
+          ref={deleteRef}
+          title="حذف پیش‌فاکتور"
+          description="در صورت تایید، این پیش‌فاکتور به طور کامل حذف شده و قابل بازگشت نیست. از انجام این عملیات اطمینان حاصل فرمایید."
+          confirmButtonText="تایید حذف"
+          isSubmiting={isDeleting}
+          handleSubmit={handleConfirmDelete}
         />
       </div>
     </ListContainer>

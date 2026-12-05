@@ -1,6 +1,6 @@
 import { IconCheck } from "icons";
-import Button from "st/components/Button";
 import SectionTitle from "@/components/SectionTitle";
+import Badge from "st/components/Badge";
 
 const items = [
   {
@@ -32,8 +32,8 @@ const OurAudience = () => {
         <div className="gap-24x flex flex-col">
           <p className="heading-b6 text-font-brand">مخاطبان ما</p>
           <SectionTitle>
-              برای تابلوسازهایی که می‌خواهند منظم‌تر رشد کنند
-            </SectionTitle>
+            برای تابلوسازهایی که می‌خواهند منظم‌تر رشد کنند
+          </SectionTitle>
           <p className="body-base">
             تابلویار برای کسب‌وکارهای تابلوسازی طراحی شده است؛ از کارگاه‌های
             کوچک و تیم‌های فروش تا مجموعه‌هایی که هم‌زمان چندین مشتری، فرصت فروش
@@ -86,7 +86,7 @@ const OurAudience = () => {
                   <p className="body-xs text-font-neutral">{it.description}</p>
                 </div>
               </div>
-              <Button variant="outlined">{it.btnText}</Button>
+              <Badge variant="outlined">{it.btnText}</Badge>
             </div>
           ))}
         </div>

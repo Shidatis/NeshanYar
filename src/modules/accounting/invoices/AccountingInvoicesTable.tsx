@@ -64,23 +64,27 @@ type Props = {
   onDetails: (invoice: AccountingInvoice) => void;
   onEdit: (invoice: AccountingInvoice) => void;
   onReturn: (invoice: AccountingInvoice) => void;
+  onCancel: (invoice: AccountingInvoice) => void;
 };
 
 export default function AccountingInvoicesTable({
   onDetails,
   onEdit,
   onReturn,
+  onCancel,
 }: Props) {
   const rowActions = (row: AccountingInvoice): ActionMenuItem[] => {
     const canEdit = row.type === "sale" || row.type === "purchase";
     const canReturn = canEdit;
+    const isCancelled =
+      row.isCancelled === true || row.status === "cancelled";
     return [
       {
         id: "details",
         label: "جزئیات",
         onAction: () => onDetails(row),
       },
-      ...(canEdit
+      ...(canEdit && !isCancelled
         ? [
             {
               id: "edit",
@@ -89,7 +93,7 @@ export default function AccountingInvoicesTable({
             },
           ]
         : []),
-      ...(canReturn
+      ...(canReturn && !isCancelled
         ? [
             {
               id: "return",
@@ -99,12 +103,16 @@ export default function AccountingInvoicesTable({
             },
           ]
         : []),
-      {
-        id: "cancel",
-        label: "ابطال فاکتور",
-        tone: "danger",
-        onAction: () => {},
-      },
+      ...(!isCancelled
+        ? [
+            {
+              id: "cancel",
+              label: "ابطال فاکتور",
+              tone: "danger" as const,
+              onAction: () => onCancel(row),
+            },
+          ]
+        : []),
     ];
   };
 

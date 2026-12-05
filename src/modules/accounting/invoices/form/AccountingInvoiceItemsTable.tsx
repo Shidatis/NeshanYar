@@ -25,8 +25,8 @@ import {
 } from "st/components/Table/EditableTable";
 import EmptyStateDefault from "st/components/Table/EmptyStateDefault";
 import { useToast } from "st/hooks/useToast";
+import { RialTomanHint } from "@/modules/accounting/RialTomanHint";
 import { formatNumber, normalizeDigits } from "st/utils/parser";
-import { formatPrice } from "st/utils/utils";
 
 export type AccountingInvoiceItem = {
   key?: string;
@@ -231,24 +231,25 @@ const useRowFields = (index: number) => {
                 />
               )}
             />
-            <p className="body-xs text-font-brand text-right">
-              {formatPrice(unitPrice, "rial")}
-            </p>
+            <RialTomanHint value={unitPrice} />
           </div>
         );
       case "rowDiscount":
         return (
-          <Controller
-            control={control}
-            name={`items.${index}.rowDiscount`}
-            render={({ field: f }) => (
-              <TextInput
-                value={amount(Number(f.value) || 0)}
-                onChange={(v) => f.onChange(parseAmount(v))}
-                size="sm"
-              />
-            )}
-          />
+          <div className="gap-8x flex flex-col items-start">
+            <Controller
+              control={control}
+              name={`items.${index}.rowDiscount`}
+              render={({ field: f }) => (
+                <TextInput
+                  value={amount(Number(f.value) || 0)}
+                  onChange={(v) => f.onChange(parseAmount(v))}
+                  size="sm"
+                />
+              )}
+            />
+            <RialTomanHint value={row?.rowDiscount ?? 0} />
+          </div>
         );
       case "taxExempt":
         return (

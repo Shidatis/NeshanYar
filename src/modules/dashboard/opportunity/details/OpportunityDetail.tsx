@@ -8,6 +8,7 @@ import BackButton from "st/components/BackButton";
 import Button from "st/components/Button";
 import RUnderlineTabs from "st/components/Tab/RUnderlineTabs";
 import { AllTab } from "st/constants/tabular";
+import { currentPageHref, withReturnTo } from "@/modules/dashboard/returnTo";
 import { useSalesOpportunityDetail } from "../useSalesOpportunities";
 import CustomerJourney from "./CustomerJourney";
 import OpportunityBasicInfoCard from "./OpportunityBasicInfoCard";
@@ -82,12 +83,16 @@ const OpportunityDetail = () => {
   const changeTab = (key: string | number) =>
     router.replace(`?tab=${String(key)}`, { scroll: false });
 
-  const openProformaForm = () => router.push(newProformaHref(opportunity));
+  const openProformaForm = () =>
+    router.push(newProformaHref(opportunity, currentPageHref()));
 
   const openLoanForm = () => {
     if (!opportunity.customerId) return;
     router.push(
-      `${AllTab.loans.link}/new?${new URLSearchParams({ customerId: opportunity.customerId })}`,
+      withReturnTo(
+        `${AllTab.loans.link}/new?${new URLSearchParams({ customerId: opportunity.customerId })}`,
+        currentPageHref(),
+      ),
     );
   };
 

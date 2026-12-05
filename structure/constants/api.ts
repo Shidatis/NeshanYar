@@ -42,6 +42,8 @@ export const SendApi = {
   editAccountingInvoice: (id: string) => `/accounting/invoices/${id}`,
   createAccountingInvoiceReturn: (id: string) =>
     `/accounting/invoices/${id}/returns`,
+  cancelAccountingInvoice: (id: string) =>
+    `/accounting/invoices/${id}/cancel`,
   createAccountingWasteInvoice: "/accounting/invoices/waste",
 
   /** Placeholder until accounting fund API is ready. */

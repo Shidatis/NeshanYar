@@ -2,6 +2,7 @@
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
+import { RFieldRialTomanHint } from "@/modules/accounting/RialTomanHint";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import RField from "st/components/Form/RField";
@@ -126,19 +127,22 @@ export default function AccountingFundChequeSettingsModal({
         ) : (
           <>
             <div className="gap-16x flex flex-col">
-              <RField
-                name="defaultIssuedBounceFee"
-                label="مبلغ"
-                placeholder="0"
-                Component={TextInput}
-                number
-                validate={validators.required}
-                Left={
-                  <span className="text-font-neutral body-base ps-4x">
-                    ریال
-                  </span>
-                }
-              />
+              <div className="gap-8x flex flex-col">
+                <RField
+                  name="defaultIssuedBounceFee"
+                  label="مبلغ"
+                  placeholder="0"
+                  Component={TextInput}
+                  number
+                  validate={validators.required}
+                  Left={
+                    <span className="text-font-neutral body-base ps-4x">
+                      ریال
+                    </span>
+                  }
+                />
+                <RFieldRialTomanHint name="defaultIssuedBounceFee" />
+              </div>
               <p className="body-base text-font-accent">
                 این مبلغ پیش‌فرض است؛ هنگام برگشت چک می‌توان آن را تغییر داد.
                 ذخیره تنظیمات به‌تنهایی گردش مالی ایجاد نمی‌کند.
