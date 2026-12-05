@@ -37,9 +37,9 @@ const LoanManagementKPI = () => {
   const summary = data ? (isSummary(data) ? data : data.data) : undefined;
 
   return (
-    <div className="gap-16x grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="gap-16x px-16x grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
       <KpiCard
-        title="کل وام‌های فعال"
+        title="کل درخواست‌ها"
         description="همه مشتریان ثبت شده"
         descriptionClassName="text-font-neutral"
         value={summary?.active}

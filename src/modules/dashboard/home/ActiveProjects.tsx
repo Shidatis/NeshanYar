@@ -134,7 +134,7 @@ const ProjectProgress = ({
       </div>
       <p
         className={cn(
-          "caption-md shrink-0 whitespace-nowrap font-medium",
+          "caption-md shrink-0 font-medium whitespace-nowrap",
           DEADLINE_CLASS[deadlineTone],
         )}
       >
@@ -180,8 +180,7 @@ const ProjectRow = ({ item }: { item: IProjectItem }) => (
         trackClassName="bg-surface-default md:bg-surface-defaultWhite"
       />
       <p className="body-base text-font-neutral text-start">
-        اقدام بعدی:{" "}
-        <span className="text-font-default">{item.nextAction}</span>
+        اقدام بعدی: <span className="text-font-default">{item.nextAction}</span>
       </p>
     </div>
   </div>
@@ -249,7 +248,9 @@ const ActiveProjects = ({ state = "empty" }: IActiveProjectsProps) => {
                 دنبال کنید.
               </p>
             </div>
-            <Button className="px-16x w-fit">ایجاد اولین پروژه</Button>
+            <Button className="px-16x w-fit" isDisabled>
+              ایجاد اولین پروژه
+            </Button>
           </>
         )}
       </DashboardCard>

@@ -84,7 +84,7 @@ const LoansFilters = () => {
   );
 
   return (
-    <div className="gap-16x flex w-full flex-col">
+    <div className="gap-16x px-16x flex w-full flex-col">
       <SearchBar
         placeholder="جستجو براساس مشتری،مبلغ تسهیلات ..."
         className="w-full md:hidden"

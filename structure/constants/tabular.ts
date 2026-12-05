@@ -175,6 +175,10 @@ export const AllTab = {
     label: "پنل پیامکی",
     link: "/admin/sms",
   },
+  adminLoans: {
+    label: "مدیریت وام‌ها",
+    link: "/admin/loan-management",
+  },
   // Sidebar switch between the user and admin dashboards
   switchToAdmin: {
     label: "پنل مدیریت",
