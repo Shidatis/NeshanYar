@@ -6,9 +6,6 @@ import { GetApi } from "st/constants/api";
 import { useApiQuery } from "st/hooks/useApi";
 import type { FollowUpProforma } from "./followUpModal.types";
 
-// ASSUMPTION: the list has no "final" flag; an approved proforma counts as the final version.
-const isFinalProforma = (item: ProformaListItem) => item.status === "approved";
-
 /** The only place an API proforma is mapped to the modal's shape */
 const toFollowUpProforma = (item: ProformaListItem): FollowUpProforma => ({
   id: item.id,
@@ -20,7 +17,7 @@ const toFollowUpProforma = (item: ProformaListItem): FollowUpProforma => ({
   amountToman: item.finalToman,
   status: item.status,
   statusLabel: item.statusLabel,
-  isFinal: isFinalProforma(item),
+  isFinal: item.isFinal === true,
   createdAt: item.createdAt,
   validUntil: item.validUntil,
   // PLACEHOLDER: the list has no public link (customer page: GET /proformas/public/{token}).

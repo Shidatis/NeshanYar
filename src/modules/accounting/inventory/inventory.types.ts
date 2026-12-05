@@ -4,6 +4,7 @@ export type InventoryStatus = "active" | "inactive";
 
 export type AccountingInventoryItem = {
   id: string;
+  code?: string | null;
   name: string;
   unit: string;
   isActive: boolean;
