@@ -2,18 +2,6 @@
 
 import KpiCard from "@/components/KpiCard";
 import { useListContainer } from "st/components/ListContainer";
-import { GetApi } from "st/constants/api";
-import { useApiQuery } from "st/hooks/useApi";
-import { formatNumber } from "st/utils/parser";
-
-type CustomerSummary = {
-  totalCount: number;
-  underReviewCount: number;
-  approvedCount: number;
-  rejectedCount: number;
-  disbursedCount: number;
-  totalRequestedAmountToman: number;
-};
 
 // const newCountHint = (percent?: number) => {
 //   if (percent == null) return "درصد تغییر نسبت به ۳۰ روز قبل";
@@ -28,7 +16,7 @@ const LoansKPI = () => {
   const summary = data?.data?.summary ?? {};
   console.log(summary);
   return (
-    <div className="gap-16x grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="gap-16x p-16x grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
       <KpiCard
         title="کل وام‌های فعال"
         description="همه مشتریان ثبت شده"

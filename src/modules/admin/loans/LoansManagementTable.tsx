@@ -1,43 +1,58 @@
 "use client";
 import { BrandText } from "@/modules/dashboard/performaInvoices/list/PerformaInvoicesTable";
+import {
+  loanStatusBadgeColor,
+  loanStatusLabel,
+  type LoanStatus,
+} from "@/modules/dashboard/loans/loanStatus";
 import Badge from "st/components/Badge";
 import Button from "st/components/Button";
 import { Column, MobileCardConfig, TableResponsive } from "st/components/Table";
+import { useRouter } from "next/navigation";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
 
 type LoanDetailRow = {
   id: string;
   customerName: string;
-  creditTitle: string;
-  status: string;
-  amount: number;
+  planTitle: string;
+  status: LoanStatus | string;
+  statusLabel: string;
+  requestedAmountToman: number;
   createdAt: string;
   description: string;
   unreadMessagesCount: number;
 };
 
 const LoanManagementTable = () => {
+  const router = useRouter();
   const columns: Column<LoanDetailRow>[] = [
     {
-      field: "creditTitle",
-      title: "طرح تسهیلات",
+      field: "id",
+      title: "شماره پرونده",
+      hasTruncate: true,
     },
     {
       field: "customerName",
-      title: "نام مشتری",
+      title: "مشتری/تابلوساز",
     },
     {
-      field: "amount",
-      title: "مبلغ کل",
+      field: "planTitle",
+      title: "طرح تسهیلات",
+    },
+    {
+      field: "requestedAmountToman",
+      title: "مبلغ (تومان)",
       hasSeparator: true,
       render: ({ rowData }) => (
-        <span className="body-base">{formatNumber(rowData.amount)} تومان</span>
+        <span className="body-base">
+          {formatNumber(rowData.requestedAmountToman)} تومان
+        </span>
       ),
     },
     {
       field: "createdAt",
-      title: "تاریخ ثبت درخواست",
+      title: "تاریخ",
       hasDateFormatter: true,
       //   maxWidth: 120,
     },
@@ -45,8 +60,8 @@ const LoanManagementTable = () => {
       field: "status",
       title: "وضعیت",
       render: ({ rowData }) => (
-        <Badge color={rowData.status === "active" ? "success" : "error"}>
-          {rowData.status}
+        <Badge color={loanStatusBadgeColor(rowData.status)}>
+          {loanStatusLabel(rowData.status)}
         </Badge>
       ),
     },
@@ -59,10 +74,14 @@ const LoanManagementTable = () => {
       field: "ac",
       title: "عملیات",
       hasFullSize: true,
-      width: 175,
+      minWidth: 100,
+      maxWidth: 120,
       render: ({ rowData }) => (
-        <Button color="ghost">
-          گفتگو‌ها
+        <Button
+          color="ghost"
+          onPress={() => router.push(`/admin/loan-management/${rowData.id}`)}
+        >
+          بررسی پرونده
           {rowData.unreadMessagesCount > 0 && (
             <span className="text-font-accent">
               ({rowData.unreadMessagesCount} پیام جدید)
@@ -75,31 +94,29 @@ const LoanManagementTable = () => {
 
   const mobileCard: MobileCardConfig<LoanDetailRow> = {
     badge: (row) => (
-      <Badge
-        color={row.status === "active" ? "success" : "error"}
-        className="w-full"
-      >
-        {row.status}
+      <Badge color={loanStatusBadgeColor(row.status)} className="w-full">
+        {loanStatusLabel(row.status)}
       </Badge>
     ),
     title: {
-      field: "creditTitle",
+      field: "planTitle",
       render: ({ rowData }) => (
-        <BrandText>{rowData.creditTitle ?? ("---" as string)}</BrandText>
+        <BrandText>{rowData.planTitle ?? ("---" as string)}</BrandText>
       ),
     },
     subtitle: {
-      field: "amount",
+      field: "requestedAmountToman",
       render: ({ rowData }) => rowData.customerName ?? "---",
       label: "طرح تسهیلات",
     },
     summary: [
       {
-        field: "amount",
+        field: "requestedAmountToman",
         label: "مبلغ کل",
         render: ({ rowData }) => (
           <BrandText>
-            {formatNumber(rowData.amount).toString() ?? ("---" as string)}
+            {formatNumber(rowData.requestedAmountToman).toString() ??
+              ("---" as string)}
           </BrandText>
         ),
       },
@@ -126,13 +143,12 @@ const LoanManagementTable = () => {
       {
         type: "custom",
         render: ({ rowData }) => (
-          <Button color="ghost" className="w-full">
-            گفتگو‌ها
-            {rowData.unreadMessagesCount > 0 && (
-              <span className="text-font-accent">
-                ({rowData.unreadMessagesCount} پیام جدید)
-              </span>
-            )}
+          <Button
+            color="ghost"
+            className="w-full"
+            onPress={() => router.push(`/admin/loan-management/${rowData.id}`)}
+          >
+            بررسی پرونده{" "}
           </Button>
         ),
       },
@@ -144,7 +160,7 @@ const LoanManagementTable = () => {
       <TableResponsive
         // onRowClick={handleViewProfile}
         columns={columns}
-        className="min-h-0 min-w-0 flex-1"
+        className="px-16x min-h-0 min-w-0 flex-1"
         emptyState={{
           title: "مشتری اولت رو ثبت کن!",
           subtitle: "اطلاعات مشتریانت این بالا اضافه میشه و همیشه در دسترسه.",

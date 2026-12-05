@@ -151,6 +151,7 @@ export const SendApi = {
 
   //Loans
   authenticateCustomer: "/loans/shahkar",
+  changeLoanStatus: (id: string) => `/loans/${id}/status`,
   /**************admin********************/
   // adminTicket
   adminTicketEdit: (id: string) => `/admin/tickets/${id}`,
@@ -524,6 +525,10 @@ export const GetApi = {
   //loans
   loans: { url: "/loans", key: ["loans"] },
   loanPlans: { url: "/loans/plans", key: ["loans/plans"] },
+  loanDetail: {
+    url: (id: string) => `/loans/${id}`,
+    key: (id: string) => [`/loans/${id}`],
+  },
   /********************admin********************/
 
   adminTicket: {

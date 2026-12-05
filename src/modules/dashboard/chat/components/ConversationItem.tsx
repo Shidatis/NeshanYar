@@ -90,7 +90,7 @@ const ConversationItem = ({
             shape="rounded"
             className="flex h-6 w-6 items-center justify-center"
           >
-            1{" "}
+            {conversation.unreadCount}
           </Badge>
         )}
       </div>

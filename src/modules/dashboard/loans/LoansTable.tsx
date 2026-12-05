@@ -6,12 +6,17 @@ import { Column, MobileCardConfig, TableResponsive } from "st/components/Table";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
 import { BrandText } from "../performaInvoices/list/PerformaInvoicesTable";
+import {
+  loanStatusBadgeColor,
+  loanStatusLabel,
+  type LoanStatus,
+} from "./loanStatus";
 
 type LoanDetailRow = {
   id: string;
   customerName: string;
   planTitle: string;
-  status: string;
+  status: LoanStatus | string;
   statusLabel: string;
   requestedAmountToman: number;
   createdAt: string;
@@ -51,8 +56,8 @@ const LoansTable = () => {
       field: "status",
       title: "وضعیت",
       render: ({ rowData }) => (
-        <Badge color={rowData.status === "active" ? "success" : "error"}>
-          {rowData.statusLabel}
+        <Badge color={loanStatusBadgeColor(rowData.status)}>
+          {loanStatusLabel(rowData.status)}
         </Badge>
       ),
     },
@@ -80,11 +85,8 @@ const LoansTable = () => {
 
   const mobileCard: MobileCardConfig<LoanDetailRow> = {
     badge: (row) => (
-      <Badge
-        color={row.status === "active" ? "success" : "error"}
-        className="w-full"
-      >
-        {row.statusLabel}
+      <Badge color={loanStatusBadgeColor(row.status)} className="w-full">
+        {loanStatusLabel(row.status)}
       </Badge>
     ),
     title: {
@@ -150,7 +152,7 @@ const LoansTable = () => {
       <TableResponsive
         // onRowClick={handleViewProfile}
         columns={columns}
-        className="min-h-0 min-w-0 flex-1"
+        className="px-16x min-h-0 min-w-0 flex-1"
         emptyState={{
           title: "مشتری اولت رو ثبت کن!",
           subtitle: "اطلاعات مشتریانت این بالا اضافه میشه و همیشه در دسترسه.",
