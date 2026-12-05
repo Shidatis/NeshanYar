@@ -19,7 +19,7 @@ type ListResponse =
 const KPIS = [
   {
     key: "total" as const,
-    title: "کل محصولات",
+    title: "کل کالاها و خدمات",
     description: "مجموع کالاها و خدمات",
   },
   {
@@ -29,12 +29,12 @@ const KPIS = [
   },
   {
     key: "services" as const,
-    title: "کل خدمات ثبت‌شده",
+    title: "کل خدمات",
     description: "مجموع خدمات ثبت‌شده",
   },
   {
     key: "active" as const,
-    title: "کل فعال‌ها",
+    title: "تعداد کالاها و خدمات فعال",
     description: "اقلام فعال",
   },
 ];

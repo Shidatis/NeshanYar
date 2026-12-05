@@ -56,36 +56,72 @@ const EMPTY_VALUES: FormValues = {
   roles: [],
 };
 
+type CreatedParty = Pick<AccountingParty, "id" | "name">;
+
+type PartyFormPayload =
+  | AccountingParty
+  | { defaultRole?: PartyRole };
+
 type Props = {
   ref: ModalRefType;
-  onCreatedWithPriorBalance?: (
-    party: Pick<AccountingParty, "id" | "name">,
-  ) => void;
+  onCreated?: (party: CreatedParty) => void;
+  onCreatedWithPriorBalance?: (party: CreatedParty) => void;
+};
+
+const isPartyEdit = (
+  payload?: PartyFormPayload | null,
+): payload is AccountingParty =>
+  !!payload && "id" in payload && typeof payload.id === "string" && !!payload.id;
+
+const createDefaults = (payload?: PartyFormPayload | null): FormValues => {
+  const role =
+    payload && "defaultRole" in payload && payload.defaultRole
+      ? payload.defaultRole
+      : null;
+  return {
+    ...EMPTY_VALUES,
+    roles: role ? [role] : [],
+  };
+};
+
+const createdParty = (response: unknown, body: unknown): CreatedParty | null => {
+  const record = response as {
+    data?: { id?: string; name?: string };
+    id?: string;
+    name?: string;
+  };
+  const source = record?.data ?? record;
+  if (source?.id == null) return null;
+  const submittedName = (body as { name?: string })?.name ?? "";
+  return {
+    id: String(source.id),
+    name: source.name || submittedName,
+  };
 };
 
 export default function AccountingPartyFormModal({
   ref,
+  onCreated,
   onCreatedWithPriorBalance,
 }: Props) {
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
   const selectedRoles = useWatch({ control: methods.control, name: "roles" });
   const pendingPriorBalanceRef = useRef(false);
 
-  const { isOpen, close, payload: party } = useModalController<AccountingParty>(
-    {
-      ref,
-      onOpen: () => {
-        pendingPriorBalanceRef.current = false;
-        methods.reset(EMPTY_VALUES);
-      },
-      onClose: () => {
-        pendingPriorBalanceRef.current = false;
-        methods.reset(EMPTY_VALUES);
-      },
+  const { isOpen, close, payload } = useModalController<PartyFormPayload>({
+    ref,
+    onOpen: (next) => {
+      pendingPriorBalanceRef.current = false;
+      methods.reset(createDefaults(next));
     },
-  );
+    onClose: () => {
+      pendingPriorBalanceRef.current = false;
+      methods.reset(EMPTY_VALUES);
+    },
+  });
 
-  const isEdit = !!party;
+  const isEdit = isPartyEdit(payload);
+  const party = isEdit ? payload : null;
   const partyId = party?.id ?? "";
   const detailKey = GetApi.accountingParty.key(partyId);
 
@@ -130,17 +166,13 @@ export default function AccountingPartyFormModal({
       pendingPriorBalanceRef.current = false;
       close();
 
-      if (!openPriorBalance) return;
+      if (isEdit) return;
 
-      const id =
-        (response as { data?: { id?: string }; id?: string })?.data?.id ??
-        (response as { id?: string })?.id;
-      if (id == null) return;
+      const created = createdParty(response, body);
+      if (!created) return;
 
-      onCreatedWithPriorBalance?.({
-        id: String(id),
-        name: (body as { name?: string })?.name ?? "",
-      });
+      onCreated?.(created);
+      if (openPriorBalance) onCreatedWithPriorBalance?.(created);
     },
   });
 

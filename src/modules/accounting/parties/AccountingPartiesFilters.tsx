@@ -16,7 +16,7 @@ export default function AccountingPartiesFilters() {
     <ListFiltersToolbar
       searchPlaceholder="جستجو براساس نام یا شماره تماس..."
       filters={[ROLE_FILTER]}
-      sortFilterKey="sort"
+      sortFilterKey="sortDir"
     />
   );
 }

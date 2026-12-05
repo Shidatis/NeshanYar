@@ -18,6 +18,7 @@ export default function AccountingUsers() {
       url={GetApi.workspaceMembers.url(workspaceId)}
       queryKey={GetApi.workspaceMembers.key(workspaceId)}
       enabled={Boolean(workspaceId)}
+      params={{ joined: true }}
       hasPagination={false}
     >
       <div className="gap-16x p-16x text-font-default grid min-w-0 md:p-0">

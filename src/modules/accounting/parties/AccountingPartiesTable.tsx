@@ -139,7 +139,7 @@ export default function AccountingPartiesTable({
     },
     {
       id: "settle",
-      label: "تسویه حساب",
+      label: "گردش حساب",
       onAction: () => onSettle(row),
     },
     {
