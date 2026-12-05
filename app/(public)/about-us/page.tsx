@@ -12,7 +12,7 @@ export const metadata = publicMetadata({
   title: "درباره ما",
   description:
     "داستان تابلویار، مأموریت و ارزش‌های ما؛ پلتفرمی که برای مدیریت منظم‌تر کسب‌وکار تابلوسازان ساخته شده است.",
-  path: "/about",
+  path: "/about-us",
 });
 
 const AboutPage = () => {
