@@ -19,6 +19,7 @@ import { AllTab } from "st/constants/tabular";
 import { useApiMutation } from "st/hooks/useApi";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useUserStore } from "st/store/user";
+import { currentPageHref, withReturnTo } from "@/modules/dashboard/returnTo";
 import type { SalesOpDetail } from "../opportunity.types";
 
 type ProformaOpportunity = Pick<
@@ -30,7 +31,10 @@ type Props = {
   opportunity: ProformaOpportunity;
 };
 
-export const newProformaHref = (opportunity: ProformaOpportunity) => {
+export const newProformaHref = (
+  opportunity: ProformaOpportunity,
+  returnTo?: string | null,
+) => {
   const params = new URLSearchParams({
     opportunityId: opportunity.id,
     opportunityTitle: opportunity.title,
@@ -39,8 +43,14 @@ export const newProformaHref = (opportunity: ProformaOpportunity) => {
     params.set("customerId", opportunity.customerId);
     params.set("customerName", opportunity.customerName ?? "");
   }
-  return `${AllTab.performaInvoicesForm.link}?${params}`;
+  return withReturnTo(
+    `${AllTab.performaInvoicesForm.link}?${params}`,
+    returnTo,
+  );
 };
+
+export const proformaDetailHref = (id: string, returnTo?: string | null) =>
+  withReturnTo(AllTab.performaInvoiceDetail.link(id), returnTo);
 
 const OpportunityProformas = ({ opportunity }: Props) => {
   const router = useRouter();
@@ -123,7 +133,9 @@ const OpportunityProformas = ({ opportunity }: Props) => {
                 </div>
                 <Button
                   iconLeft={<IconAdd className="shrink-0" />}
-                  onPress={() => router.push(newProformaHref(opportunity))}
+                  onPress={() =>
+                    router.push(newProformaHref(opportunity, currentPageHref()))
+                  }
                 >
                   افزودن پیش‌فاکتور جدید
                 </Button>
@@ -141,7 +153,7 @@ const OpportunityProformas = ({ opportunity }: Props) => {
                   createdAt={item.createdAt}
                   validUntil={item.validUntil}
                   onView={() =>
-                    router.push(AllTab.performaInvoiceDetail.link(item.id))
+                    router.push(proformaDetailHref(item.id, currentPageHref()))
                   }
                   onFollowUp={() => openFollowUp(item)}
                   onSend={() => {

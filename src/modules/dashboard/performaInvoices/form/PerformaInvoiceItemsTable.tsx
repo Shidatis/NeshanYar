@@ -1,6 +1,7 @@
 "use client";
 
 import { FOLLOW_UP_RETURN_PARAM } from "@/components/modals/FollowUpModal/followUpReturn";
+import { copyReturnTo } from "@/modules/dashboard/returnTo";
 import PricingResultModal from "@/modules/dashboard/pricing/form/result/PricingResultModal";
 import {
   canShowProductPricing,
@@ -138,17 +139,19 @@ const useRowFields = (index: number, includeEye = true) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const proformaId = searchParams.get("id") ?? "";
+  const pricingParams = new URLSearchParams({
+    source: "performa",
+    id: proformaId,
+    ItemId: row?.itemId ?? "",
+    priceCalculationId: row?.priceCalculationId ?? "",
+  });
+  if (searchParams.get(FOLLOW_UP_RETURN_PARAM) === "1") {
+    pricingParams.set(FOLLOW_UP_RETURN_PARAM, "1");
+  }
+  copyReturnTo(searchParams, pricingParams);
   const pricingEditHref =
     proformaId && row?.itemId && row?.priceCalculationId
-      ? `${AllTab.pricing.link}?${new URLSearchParams({
-          source: "performa",
-          id: proformaId,
-          ItemId: row.itemId,
-          priceCalculationId: row.priceCalculationId,
-          ...(searchParams.get(FOLLOW_UP_RETURN_PARAM) === "1"
-            ? { [FOLLOW_UP_RETURN_PARAM]: "1" }
-            : {}),
-        }).toString()}`
+      ? `${AllTab.pricing.link}?${pricingParams.toString()}`
       : "";
   const savedRow = row?.itemId
     ? formState.defaultValues?.items?.find((d) => d?.itemId === row.itemId)
