@@ -121,7 +121,7 @@ export const usePricingSubmit = ({
         id: source === "performa" ? proformaId : opportunityId ?? proformaId,
         salesOpportunityId: opportunityId,
       });
-      // ایجاد: payload کامل؛ ویرایش آیتم (itemId): بدون saveTarget و proformaId
+      // ایجاد: payload کامل؛ ویرایش آیتم (itemId): saveTarget=calculate بدون proformaId
       payload = mode.kind === "update" ? omitUpdateSaveFields(built) : built;
       console.log("payload", payload);
     } catch (error) {

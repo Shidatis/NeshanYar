@@ -3,7 +3,7 @@ import type { PricingResultResponse } from "./result/PricingResult.types";
 
 type PricingBuiltPayload = ReturnType<typeof buildPricingPayload>;
 
-// ویرایش آیتم (itemId): saveTarget و proformaId در درخواست محاسبه ارسال نمی‌شوند
+// ویرایش آیتم (itemId): فقط محاسبه؛ بدون اتصال دوباره به پیش‌فاکتور
 export type PricingCalculationPayload = Omit<
   PricingBuiltPayload,
   "saveTarget" | "proformaId"
@@ -11,14 +11,15 @@ export type PricingCalculationPayload = Omit<
   Partial<Pick<PricingBuiltPayload, "saveTarget" | "proformaId">>;
 
 /**
- * درخواست محاسبه در حالت ویرایش آیتم: saveTarget و proformaId کاملاً حذف می‌شوند
- * (نه null و نه undefined). مسیر ایجاد بدون تغییر است.
+ * درخواست محاسبه در حالت ویرایش آیتم:
+ * saveTarget = "calculate" و proformaId حذف می‌شود تا پیش‌فاکتور جدید صادر نشود.
+ * مسیر ایجاد بدون تغییر است.
  */
 export const omitUpdateSaveFields = (
   payload: PricingCalculationPayload,
 ): PricingCalculationPayload => {
   const body = { ...payload };
-  delete body.saveTarget;
+  body.saveTarget = "calculate";
   delete body.proformaId;
   return body;
 };

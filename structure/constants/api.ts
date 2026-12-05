@@ -167,6 +167,9 @@ export const SendApi = {
   // adminFaq
   createAdminFaq: "/admin/faqs",
   editOrDeleteFaq: (id: string) => `/admin/faqs/${id}`,
+
+  //adminLoan
+  adminChangeStatus: (id: string) => `admin/loans/${id}/status`,
   /*********** public api ************/
   customerSendMessage: (token: string) =>
     `/public/conversations/${token}/messages`,
