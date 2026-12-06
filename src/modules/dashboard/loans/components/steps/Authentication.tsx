@@ -174,6 +174,7 @@ const Authentication = ({
                         description:
                           "برای افزودن مشتری، روی دکمه + کلیک کنید.",
                         icon: <IconUserPlus width={16} height={16} />,
+                        tooltip: "افزودن مشتری",
                         onAction: () => addCustomerRef.current.open(),
                       }
                 }

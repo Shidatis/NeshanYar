@@ -46,6 +46,7 @@ interface IButtonProps extends Omit<AriaButtonProps, "children" | "className"> {
   type?: "button" | "submit" | "reset";
   shape?: ButtonShape;
   size?: ButtonSizes;
+  title?: string;
 }
 interface IButtonLProps extends Omit<
   AriaButtonProps,
