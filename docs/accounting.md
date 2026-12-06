@@ -10,6 +10,7 @@
 
 ### 2026-12-06
 
+- تب «مغایرت مانده‌ها» در `/accounting/fund` برای حساب‌های صندوق و بانک اضافه شد (جدول دسکتاپ + کارت موبایل، جستجو/سورت محلی، دکمه‌های چاپ گزارش و بررسی مجدد). فعلاً بدون REST و با دادهٔ موقت فرانت؛ اتصال API بعداً.
 - استعلام چک برگشتی: `POST /accounting/cheques/inquiry` با `{ nationalCode }`؛ در صورت وجود `chequeList`/`count` مدال جزئیات آکاردئونی باز می‌شود (مدل پاسخ شامل `personName`, `sumBouncedAmount`, اقلام با `chequeNumber`/`chequeID`/`chequeDate` شمسی YYYYMMDD و …).
 - تاریخچه استعلام: `GET /accounting/cheques/inquiry/history` (فیلتر `search` / `fromDate` / `toDate`) و جزئیات با `GET .../history/{id}` → همان مدال آکاردئون؛ ستون‌های «نوع استعلام» و «کاربر» فعلاً `—` (فیلد نام‌دار در API نیست).
 - ویرایش چک: فرم از `GET /accounting/cheques/{id}` پر می‌شود، نه از ردیف لیست.
@@ -122,6 +123,7 @@
 ## صندوق / چک / دریافت‌پرداخت
 
 - حساب خزانه: `cash` \| `bank` \| `petty_cash`؛ افتتاحیه در create با `openingBalance` + `openingBalanceDate`
+- مغایرت مانده‌ها (صندوق/بانک): UI در تب `balance-discrepancy`؛ ستون‌ها موجودی اولیه / مانده محاسبه‌شده / مانده گردش / اختلاف / نتیجه؛ فعلاً mock و بدون endpoint
 - چک: `received` / `issued`؛ وصول دریافتی و پاس پرداختی → `POST .../cheques/{id}/settle`؛ واگذاری → `.../endorsements`
 - استعلام چک برگشتی: `POST /accounting/cheques/inquiry` → `{ nationalCode }`؛ پاسخ ذخیره‌شده با `chequeList[]` (مبلغ/شماره/صیادی/حساب/شعبه/علت/تاریخ شمسی و …) در مدال جزئیات نمایش داده می‌شود
 - تاریخچه استعلام: `GET /accounting/cheques/inquiry/history` و `GET .../history/{id}`؛ دکمه «اطلاعات» جزئیات را از API می‌گیرد و همان مدال نتیجه را باز می‌کند
@@ -147,3 +149,4 @@
 4. پایه VAT فرم: آیا داربست/نصب/باربری داخل پایه مالیات باشند؟ (نگه‌داشته تا تأیید)
 5. `taxRate` خرید: فعلاً نمایشی از تنظیمات؛ منتظر قرارداد بک‌اند
 6. برچسب کاردکس `sales_return` (فعلاً ول شده)
+7. API مغایرت مانده‌های صندوق/بانک (جایگزین mock فعلی)

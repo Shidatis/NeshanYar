@@ -23,6 +23,7 @@ import AccountingFundPaymentFormModal from "./AccountingFundPaymentFormModal";
 import AccountingFundPayments, {
   AccountingFundAddPaymentButton,
 } from "./AccountingFundPayments";
+import AccountingFundBalanceDiscrepancy from "./AccountingFundBalanceDiscrepancy";
 import type { AccountingCheque } from "./cheques.types";
 import type { AccountingFundAccount } from "./fund.types";
 
@@ -211,7 +212,11 @@ export default function AccountingFund() {
                 </ListContainer>
               ),
             },
-            { id: "balance-discrepancy", label: "مغایرت مانده‌ها" },
+            {
+              id: "balance-discrepancy",
+              label: "مغایرت مانده‌ها",
+              render: <AccountingFundBalanceDiscrepancy />,
+            },
           ]}
           value={tab}
           onSelectChange={changeTab}
