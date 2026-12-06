@@ -10,6 +10,8 @@ import Button from "st/components/Button";
 import type { AuthorSide, Message } from "../../types/chat";
 import { splitForHighlight } from "../../utils/messageSearch";
 import AttachmentItem from "./AttachmentItem";
+import VoicePlayer from "./VoicePlayer";
+import { attachmentsPreviewLabel, isVoiceAttachment } from "../../utils/voice";
 
 export interface MessageBubbleProps {
   message: Message;
@@ -64,21 +66,28 @@ const AuthorInitials = ({ name }: { name: string }) => {
   );
 };
 
-const OwnAuthorAvatar = ({ name }: { name: string }) => {
+const OwnAuthorAvatar = ({
+  name,
+  authorId,
+}: {
+  name: string;
+  authorId: string;
+}) => {
   const user = useUserStore((state) => state.user);
-  const userAvatar = user?.avatarUrl;
+  const authorUser = authorId && user?.id === authorId ? user : null;
+  const userAvatar = authorUser?.avatarUrl;
   if (userAvatar) {
     return (
       <Image
         src={userAvatar}
-        alt={name || user?.fullName || "avatar"}
+        alt={name || authorUser?.fullName || "avatar"}
         width={28}
         height={28}
         className="size-7 shrink-0 rounded-full object-cover"
       />
     );
   }
-  return <AuthorInitials name={name || user?.fullName || ""} />;
+  return <AuthorInitials name={name || authorUser?.fullName || ""} />;
 };
 
 function MessageBubble({
@@ -86,6 +95,7 @@ function MessageBubble({
   replyTo,
   isOwn,
   search,
+  viewerSide = "staff",
   isLiked = false,
   likeCount = 0,
   onReply,
@@ -97,13 +107,16 @@ function MessageBubble({
   const didLongPress = useRef(false);
 
   const authorName = message.authorName;
-  const author = isOwn ? (
-    <OwnAuthorAvatar name={authorName} />
-  ) : (
-    <AuthorInitials name={authorName} />
-  );
+  const author =
+    isOwn && viewerSide !== "customer" ? (
+      <OwnAuthorAvatar name={authorName} authorId={message.authorId} />
+    ) : (
+      <AuthorInitials name={authorName} />
+    );
   const preview =
-    message.body?.trim() || (message.attachments.length > 0 ? "پیوست" : "پیام");
+    message.body?.trim() ||
+    attachmentsPreviewLabel(message.attachments) ||
+    "پیام";
 
   const clearLongPress = () => {
     if (longPressTimer.current != null) {
@@ -160,7 +173,6 @@ function MessageBubble({
           aria-label={`پاسخ به ${preview}`}
           className="border-border-subtle bg-surface-defaultWhite shadow-xs"
           icon={<IconReply width={16} height={16} />}
-          preventFocusOnPress
           onPress={() => {
             onReply(message);
             setMobileActionsOpen(false);
@@ -180,7 +192,6 @@ function MessageBubble({
             isLiked && "text-font-accent bg-surface-accentSubtle",
           )}
           icon={<IconLike width={16} height={16} color="" />}
-          preventFocusOnPress
           onPress={() => {
             onToggleLike(message.id);
             setMobileActionsOpen(false);
@@ -235,9 +246,13 @@ function MessageBubble({
           )}
           {message.attachments.length > 0 && (
             <div className="gap-8x flex flex-col">
-              {message.attachments.map((a) => (
-                <AttachmentItem key={a.id} attachment={a} search={search} />
-              ))}
+              {message.attachments.map((a) =>
+                isVoiceAttachment(a) ? (
+                  <VoicePlayer key={a.id} attachment={a} />
+                ) : (
+                  <AttachmentItem key={a.id} attachment={a} search={search} />
+                ),
+              )}
             </div>
           )}
           {message.body && (

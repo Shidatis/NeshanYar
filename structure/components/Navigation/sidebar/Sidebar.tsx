@@ -10,6 +10,7 @@ import Button from "st/components/Button";
 import { useSidebarStore } from "st/store/sidebar";
 import SidebarNavGroup from "./NavGroup";
 import SidebarNavItem from "./NavItem";
+import Image from "next/image";
 
 type SidebarProps = {
   items: NavItemConfig[];
@@ -19,19 +20,14 @@ type SidebarProps = {
   className?: string;
 };
 
-const Sidebar = ({
-  items,
-  selectedKey,
-  footer,
-  className,
-}: SidebarProps) => {
+const Sidebar = ({ items, selectedKey, footer, className }: SidebarProps) => {
   const collapsed = useSidebarStore((s) => s.collapsed);
   const toggleCollapsed = useSidebarStore((s) => s.toggleCollapsed);
 
   return (
     <aside
       className={cn(
-        "hidden h-full shrink-0 flex-col overflow-hidden border-e border-border-subtle bg-linear-to-b from-surface-defaultWhite from-40% to-surface-brandSubtle transition-[width] duration-300 ease-in-out motion-reduce:transition-none md:flex sticky top-0",
+        "border-border-subtle from-surface-defaultWhite to-surface-brandSubtle sticky top-0 hidden h-full shrink-0 flex-col overflow-hidden border-e bg-linear-to-b from-40% transition-[width] duration-300 ease-in-out motion-reduce:transition-none md:flex",
         collapsed ? "w-20" : "w-56 lg:w-68",
         className,
       )}
@@ -48,22 +44,13 @@ const Sidebar = ({
           href={AllTab.home.link}
           className="gap-4x flex min-w-0 flex-row items-center"
         >
-          <h2 className="heading-b4 lg:heading-b2 shrink-0">لوگو</h2>
-          <div
-            className={cn(
-              "gap-2x flex flex-col overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ease-in-out motion-reduce:transition-none",
-              collapsed
-                ? "max-w-0 opacity-0"
-                : "max-w-32 opacity-100 lg:max-w-48",
-            )}
-          >
-            <h6 className="heading-b6 text-font-default truncate">
-              تابلویار
-            </h6>
-            <p className="body-xs text-font-default! truncate">
-              مسیر روشن کسب و کار شما
-            </p>
-          </div>
+          <Image
+            src="/images/LogoType.svg"
+            alt="لوگو تابلویار"
+            width={130}
+            height={100}
+            className="aspect-[2/1] h-fit"
+          />
         </Link>
         <Button
           onPress={toggleCollapsed}

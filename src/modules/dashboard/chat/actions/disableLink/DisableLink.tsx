@@ -4,7 +4,13 @@ import { useModalRef } from "st/hooks/ModalRef";
 import DisableLinkModal from "./DisableLinkModal";
 import { cn } from "st/utils/utils";
 
-const DisableLink = ({ className }: { className?: string }) => {
+const DisableLink = ({
+  className,
+  isDisabled,
+}: {
+  className?: string;
+  isDisabled?: boolean;
+}) => {
   const ref = useModalRef();
 
   const handleOpen = () => ref.current.open();
@@ -16,6 +22,7 @@ const DisableLink = ({ className }: { className?: string }) => {
         onPress={handleOpen}
         color="error"
         className={cn("w-full", className)}
+        isDisabled={isDisabled}
       >
         لغو لینک دسترسی
       </Button>

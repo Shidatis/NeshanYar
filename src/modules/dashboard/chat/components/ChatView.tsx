@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import LoadingSpinner from "st/components/LoadingSpinner";
 import { useApiQuery } from "st/hooks/useApi";
 import { GetApi } from "st/constants/api";
-import { useUserStore } from "st/store/user";
 import type { Conversation, Message } from "../types/chat";
 import { useChatSocket } from "../ChatSocketProvider";
 import { useChatSocketRoom } from "../hooks/useChatSocketRoom";
@@ -26,7 +25,6 @@ export interface ChatViewProps {
 }
 
 const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
-  const currentUserId = useUserStore((state) => state.user?.id);
   const [messageSearch, setMessageSearch] = useState("");
   const { status } = useChatSocket();
   useChatSocketRoom(activeId);
@@ -94,7 +92,9 @@ const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
       <ChatHeader
         contactName={conversation.displayName}
         inviteLink={
-          conversation.accessRevoked ? undefined : conversation.inviteLink
+          isClosed || conversation.accessRevoked
+            ? undefined
+            : conversation.inviteLink
         }
         messageSearch={messageSearch}
         onMessageSearchChange={(value) => setMessageSearch(value ?? "")}
@@ -104,7 +104,6 @@ const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
         messages={messages}
         search={messageSearch}
         viewerSide="staff"
-        viewerId={currentUserId ?? null}
         isMessageLiked={isMessageLiked}
         getMessageLikeCount={getMessageLikeCount}
         onReply={setReplyTo}

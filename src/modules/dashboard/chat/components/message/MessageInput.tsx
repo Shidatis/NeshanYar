@@ -1,11 +1,6 @@
 "use client";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useLayoutEffect, useState } from "react";
+import { useToast } from "st/hooks/useToast";
 import { IconClose, IconPaperclip, IconPlain } from "icons";
 import Button from "st/components/Button";
 import FileUploadProvider, {
@@ -16,6 +11,22 @@ import { GetApi, SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
 import { formatFileSize } from "st/utils/parser";
 import type { Message } from "../../types/chat";
+import {
+  useVoiceRecorder,
+  type VoiceRecorderError,
+} from "../../hooks/useVoiceRecorder";
+import { uploadVoiceFile } from "../../utils/uploadVoice";
+import { attachmentsPreviewLabel } from "../../utils/voice";
+import VoiceRecorderBar from "./VoiceRecorderBar";
+import { MicIcon } from "./VoiceIcons";
+
+const VOICE_ERRORS: Record<VoiceRecorderError, string> = {
+  unsupported:
+    "مرورگر شما ضبط صدا را پشتیبانی نمی‌کند (یا صفحه روی HTTPS نیست).",
+  denied: "دسترسی به میکروفون داده نشد. از تنظیمات مرورگر آن را فعال کنید.",
+  "no-device": "میکروفونی پیدا نشد.",
+  failed: "ضبط صدا شروع نشد. دوباره تلاش کنید.",
+};
 
 interface MessageInputProps {
   activeId: string;
@@ -39,46 +50,8 @@ const MessageInput = ({
   const [text, setText] = useState("");
   const [attachments, setAttachments] = useState<UploadedFileAttachment[]>([]);
   const [isUploading, setIsUploading] = useState(false);
-  const inputWrapRef = useRef<HTMLDivElement>(null);
-
-  const focusComposer = useCallback(
-    (force = false) => {
-      if (disabled) return;
-
-      const active = document.activeElement;
-      if (
-        !force &&
-        active instanceof HTMLElement &&
-        inputWrapRef.current &&
-        !inputWrapRef.current.contains(active) &&
-        (active.tagName === "INPUT" ||
-          active.tagName === "TEXTAREA" ||
-          active.isContentEditable)
-      ) {
-        return;
-      }
-
-      const field =
-        inputWrapRef.current?.querySelector<HTMLTextAreaElement>("textarea");
-      if (!field || field.disabled) return;
-      field.focus({ preventScroll: true });
-    },
-    [disabled],
-  );
-
-  useEffect(() => {
-    if (disabled) return;
-
-    // RAC Button can restore focus after press; run past that tick.
-    const timers = [
-      window.setTimeout(() => focusComposer(true), 0),
-      window.setTimeout(() => focusComposer(true), 32),
-    ];
-
-    return () => {
-      for (const timer of timers) window.clearTimeout(timer);
-    };
-  }, [activeId, disabled, focusComposer, replyTo]);
+  const [isSendingVoice, setIsSendingVoice] = useState(false);
+  const { showToast } = useToast();
 
   const link =
     sendUrl ??
@@ -102,11 +75,44 @@ const MessageInput = ({
       setText("");
       setAttachments([]);
       onClearReply?.();
-      window.setTimeout(() => focusComposer(true), 0);
     },
     hasToast: false,
     hasSuccessToast: false,
   });
+
+  const sendVoice = async () => {
+    if (isSendingVoice) return;
+    const recording = await recorder.stop();
+    if (!recording) {
+      showToast({ type: "error", content: "ویس خیلی کوتاه بود." });
+      return;
+    }
+    setIsSendingVoice(true);
+    try {
+      const uploaded = await uploadVoiceFile(recording.file);
+      const voice = { ...uploaded, duration: recording.duration };
+      send({
+        body: "",
+        attachments: [voice],
+        ...(replyTo?.id ? { replyToMessageId: replyTo.id } : {}),
+      });
+    } catch {
+      showToast({
+        type: "error",
+        content: "ارسال ویس انجام نشد. دوباره تلاش کنید.",
+      });
+    } finally {
+      setIsSendingVoice(false);
+    }
+  };
+
+  const recorder = useVoiceRecorder({
+    onMaxReached: () => void sendVoice(),
+    onError: (code) =>
+      showToast({ type: "error", content: VOICE_ERRORS[code] }),
+  });
+  const isVoiceMode = recorder.state !== "idle" || isSendingVoice;
+  const showMic = !text.trim() && attachments.length === 0;
 
   const canSubmit =
     (Boolean(text.trim()) || attachments.length > 0) &&
@@ -143,9 +149,10 @@ const MessageInput = ({
     );
   }
 
+  console.log(replyTo?.replyTo);
   const replyPreview =
-    replyTo?.body?.trim() ||
-    (replyTo && replyTo.attachments.length > 0 ? "پیوست" : "");
+    replyTo?.replyTo?.bodyPreview.trim() ||
+    attachmentsPreviewLabel(replyTo?.attachments ?? []);
 
   return (
     <footer className="p-16x gap-8x border-border-default bg-surface-defaultWhite flex shrink-0 flex-col border-t">
@@ -199,56 +206,77 @@ const MessageInput = ({
       )}
 
       {/* FileTrigger نباید داخل TextField باشد؛ وگرنه value روی input[type=file] ست می‌شود و کرش می‌کند */}
-      <div ref={inputWrapRef} className="gap-8x flex w-full items-end">
-        <FileUploadProvider
-          restType="ticket"
-          slug="/upload/file"
-          onSelect={(url, file) => {
-            setAttachments((prev) => [
-              ...prev,
-              {
-                key: file.key ?? "",
-                url,
-                originalName: file.originalName || file.name,
-                mimeType: file.mimeType || file.type,
-                size: Number(file.size) || 0,
-              },
-            ]);
-          }}
-        >
-          {({ isUploading: uploading }) => (
-            <AttachmentButton
-              uploading={uploading}
-              onUploadingChange={setIsUploading}
-              isDisabled={isPending || uploading}
-            />
-          )}
-        </FileUploadProvider>
-
-        <TextInput
-          value={text}
-          onChange={(value) => setText(value ?? "")}
-          onKeyDown={handleKeyDown}
-          rows={1}
-          placeholder="متن پیام را وارد کنید"
-          className="w-full"
-          groupClassName="items-end"
-          isDisabled={isPending}
-          Left={
-            <Button
-              iconOnly
-              color="primary"
-              size="sm"
-              aria-label="ارسال پیام"
-              preventFocusOnPress
-              onPress={submit}
-              isPending={isPending}
-              isDisabled={!canSubmit}
-              icon={<IconPlain width={20} height={20} />}
-            />
-          }
+      {isVoiceMode ? (
+        <VoiceRecorderBar
+          seconds={recorder.seconds}
+          requesting={recorder.state === "requesting"}
+          sending={isSendingVoice || isPending}
+          onCancel={recorder.cancel}
+          onSend={() => void sendVoice()}
         />
-      </div>
+      ) : (
+        <div className="gap-8x flex w-full items-end">
+          <FileUploadProvider
+            restType="ticket"
+            slug="/upload/file"
+            onSelect={(url, file) => {
+              setAttachments((prev) => [
+                ...prev,
+                {
+                  key: file.key ?? "",
+                  url,
+                  originalName: file.originalName || file.name,
+                  mimeType: file.mimeType || file.type,
+                  size: Number(file.size) || 0,
+                },
+              ]);
+            }}
+          >
+            {({ isUploading: uploading }) => (
+              <AttachmentButton
+                uploading={uploading}
+                onUploadingChange={setIsUploading}
+                isDisabled={isPending || uploading}
+              />
+            )}
+          </FileUploadProvider>
+
+          <TextInput
+            value={text}
+            onChange={(value) => setText(value ?? "")}
+            onKeyDown={handleKeyDown}
+            rows={1}
+            placeholder="متن پیام را وارد کنید"
+            className="w-full"
+            groupClassName="items-end"
+            isDisabled={isPending}
+            Left={
+              showMic ? (
+                <Button
+                  iconOnly
+                  color="primary"
+                  size="sm"
+                  aria-label="ضبط ویس"
+                  onPress={() => void recorder.start()}
+                  isDisabled={isPending}
+                  icon={<MicIcon size={20} />}
+                />
+              ) : (
+                <Button
+                  iconOnly
+                  color="primary"
+                  size="sm"
+                  aria-label="ارسال پیام"
+                  onPress={submit}
+                  isPending={isPending}
+                  isDisabled={!canSubmit}
+                  icon={<IconPlain width={20} height={20} />}
+                />
+              )
+            }
+          />
+        </div>
+      )}
       <p className="body-xs text-font-neutral">
         برای خط جدید Shift + Enter · برای ارسال Enter
       </p>

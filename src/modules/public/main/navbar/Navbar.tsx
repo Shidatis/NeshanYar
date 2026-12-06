@@ -14,6 +14,7 @@ import Button from "st/components/Button";
 import { AllTab } from "st/constants/tabular";
 import HambugerMenu from "./HambugerMenu";
 import { isNavItemActive, navItemLink, SidebarItems } from "./navItems";
+import Image from "next/image";
 
 const Navbar = () => {
   const pathname = usePathname();
@@ -103,9 +104,13 @@ const Navbar = () => {
         </span>
         {/* Mobile */}
         <div className="content-container py-16x gap-24x pointer-events-auto flex items-center justify-between  transition-transform duration-300 ease-out motion-reduce:transition-none lg:hidden">
-          <span className="heading-b4 text-font-default flex-1 origin-right text-right transition-transform duration-300 ease-out motion-reduce:transition-none">
-            تابلویار
-          </span>
+          <Image
+            src="/images/LogoType.svg"
+            alt="لوگو تابلویار"
+            width={90}
+            height={20}
+            className="h-fit"
+          />
           <div className="gap-8x flex items-center">
             <Link href={AllTab.buySubscription.link}>
               <Button shape="rounded">{AllTab.buySubscription.label}</Button>
@@ -115,10 +120,14 @@ const Navbar = () => {
         </div>
 
         {/* Desktop */}
-        <div className="content-container pt-32x pb-16x gap-24x pointer-events-auto hidden items-center justify-between transition-transform duration-300 ease-out motion-reduce:transition-none lg:flex lg:group-data-scrolled/nav:-translate-y-24x">
-          <span className="heading-b4 text-font-default">
-            تابلویار
-          </span>
+        <div className="content-container pt-32x pb-16x gap-24x lg:group-data-scrolled/nav:-translate-y-24x pointer-events-auto hidden items-center justify-between transition-transform duration-300 ease-out motion-reduce:transition-none lg:flex">
+          <Image
+            src="/images/LogoType.svg"
+            alt="لوگو تابلویار"
+            width={90}
+            height={20}
+            className="h-fit"
+          />
           <div
             ref={navRef}
             className="bg-surface-default p-8x gap-8x relative flex max-w-[550px] flex-1 items-center justify-between rounded-full"

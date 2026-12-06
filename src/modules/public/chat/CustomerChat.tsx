@@ -41,7 +41,11 @@ const CustomerChat = ({ token }: { token: string }) => {
 
   if (isLoading) return <LoadingSpinner />;
   if (isError || !conversation)
-    return <div>این لینک معتبر نیست یا منقضی شده است.</div>;
+    return (
+      <div className="body-base p-16x text-font-error flex items-center justify-center ">
+        این لینک معتبر نیست یا منقضی شده است.
+      </div>
+    );
 
   const isClosed = conversation.status === "ended" || !conversation.canSend;
 

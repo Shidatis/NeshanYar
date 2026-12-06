@@ -13,6 +13,7 @@ const InfoPanel = () => {
     data: {
       related: { typeLabel: string; stageLabel: string };
       status: string;
+      accessRevoked: boolean;
       customerPhone: string;
       displayName: string;
       subject: string;
@@ -27,6 +28,7 @@ const InfoPanel = () => {
   const conversationInfoData = data?.data as {
     related: { typeLabel: string; stageLabel: string };
     status: string;
+    accessRevoked: boolean;
     customerPhone: string;
     displayName: string;
     subject: string;
@@ -48,10 +50,21 @@ const InfoPanel = () => {
       />
       <div className="gap-8x p-16x flex shrink-0 flex-col">
         <h6 className="heading-b6 text-font-default">مدیریت گفتگو</h6>
-        {conversationInfoData?.status !== "ended" && (
-          <EndConversation className="w-full" />
+        {conversationInfoData && (
+          <EndConversation
+            className="w-full"
+            isDisabled={
+              conversationInfoData.accessRevoked ||
+              conversationInfoData.status?.toLowerCase() === "ended"
+            }
+          />
         )}
-        <DisableLink className="w-full" />
+        {conversationInfoData && (
+          <DisableLink
+            className="w-full"
+            isDisabled={conversationInfoData.accessRevoked}
+          />
+        )}
       </div>
     </aside>
   );

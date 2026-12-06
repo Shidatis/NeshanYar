@@ -25,6 +25,7 @@ const ConverastionInfoModal = ({ ref }: Props) => {
     data: {
       related: { typeLabel: string; stageLabel: string };
       status: string;
+      accessRevoked: boolean;
       customerPhone: string;
       displayName: string;
       subject: string;
@@ -39,6 +40,7 @@ const ConverastionInfoModal = ({ ref }: Props) => {
   const conversationInfoData = data?.data as {
     related: { typeLabel: string; stageLabel: string };
     status: string;
+    accessRevoked: boolean;
     customerPhone: string;
     displayName: string;
     subject: string;
@@ -63,8 +65,21 @@ const ConverastionInfoModal = ({ ref }: Props) => {
         }}
       />
       <div className="gap-16x pt-12x border-border-subtle grid w-full grid-cols-2 border-t border-dashed md:grid-cols-3">
-        <EndConversation className="md:order-2" />
-        <DisableLink className="md:order-3" />
+        {conversationInfoData && (
+          <EndConversation
+            className="md:order-2"
+            isDisabled={
+              conversationInfoData.accessRevoked ||
+              conversationInfoData.status?.toLowerCase() === "ended"
+            }
+          />
+        )}
+        {conversationInfoData && (
+          <DisableLink
+            className="md:order-3"
+            isDisabled={conversationInfoData.accessRevoked}
+          />
+        )}
         <Button
           size="lg"
           color="ghost"

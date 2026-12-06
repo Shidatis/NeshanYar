@@ -104,7 +104,7 @@ export const useLocalMessageActions = (options: Options = {}) => {
 
   return {
     replyTo,
-    setReplyTo: (message: Message) => setReplyTo({ ...message }),
+    setReplyTo,
     clearReply,
     isMessageLiked,
     getMessageLikeCount,

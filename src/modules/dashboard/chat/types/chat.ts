@@ -56,6 +56,7 @@ export interface MessageAttachment {
   mimeType: string;
   size: number; // بایت
   createdAt: string;
+  duration?: number; // ثانیه؛ فقط برای ویس (اگر بک‌اند برگرداند)
 }
 
 export interface Message {
