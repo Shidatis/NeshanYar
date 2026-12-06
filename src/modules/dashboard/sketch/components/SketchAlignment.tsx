@@ -5,28 +5,56 @@ import Button from "st/components/Button";
 import { groupSelectionOperation } from "../operations/group-selection/definition";
 import { ungroupSelectionOperation } from "../operations/ungroup-selection/definition";
 import type { SketchSession } from "../application/editor/SketchSession";
-import { alignmentCommands, alignSelectionOperation, type Alignment } from "../operations/align-selection/definition";
+import {
+  alignmentCommands,
+  alignSelectionOperation,
+  type Alignment,
+} from "../operations/align-selection/definition";
 
-export default function SketchAlignment({ session, onAlign, onGroup }: {
+export default function SketchAlignment({
+  session,
+  onAlign,
+  onGroup,
+  compact = false,
+}: {
   session: SketchSession;
+  compact?: boolean;
   onGroup: (ungroup: boolean) => void;
   onAlign: (mode: Alignment) => void;
 }) {
-  const document = useSyncExternalStore(session.documentStore.subscribe, () => session.documentStore.getState().getDocument(), () => session.documentStore.getState().getDocument());
-  const editor = useSyncExternalStore(session.editorStore.subscribe, session.editorStore.getState, session.editorStore.getState);
-  const draft = useSyncExternalStore(session.textEdit.subscribe, session.textEdit.getSnapshot, session.textEdit.getSnapshot);
+  const document = useSyncExternalStore(
+    session.documentStore.subscribe,
+    () => session.documentStore.getState().getDocument(),
+    () => session.documentStore.getState().getDocument(),
+  );
+  const editor = useSyncExternalStore(
+    session.editorStore.subscribe,
+    session.editorStore.getState,
+    session.editorStore.getState,
+  );
+  const draft = useSyncExternalStore(
+    session.textEdit.subscribe,
+    session.textEdit.getSnapshot,
+    session.textEdit.getSnapshot,
+  );
   const context = { document, selectedIds: editor.selectedIds };
+  const alignmentItems: ActionMenuItem[] = alignmentCommands.map((command) => ({
+    id: command.id,
+    label: command.label,
+    isDisabled:
+      !!draft || !alignSelectionOperation.canExecute(context, command.id),
+    onAction: () => onAlign(command.id),
+  }));
   const layoutItems: ActionMenuItem[] = [
-    ...alignmentCommands.map(command => ({
-      id: command.id,
-      label: command.label,
-      isDisabled: !!draft || !alignSelectionOperation.canExecute(context, command.id),
-      onAction: () => onAlign(command.id),
-    })),
+    ...alignmentItems,
     {
       id: "group",
       label: "گروه‌بندی",
-      isDisabled: !!draft || !groupSelectionOperation.canExecute(context, { groupId: "__group_availability__" }),
+      isDisabled:
+        !!draft ||
+        !groupSelectionOperation.canExecute(context, {
+          groupId: "__group_availability__",
+        }),
       onAction: () => onGroup(false),
     },
     {
@@ -54,13 +82,42 @@ export default function SketchAlignment({ session, onAlign, onGroup }: {
       },
     },
   ];
+  if (compact) {
+    return (
+      <ActionMenu
+        ariaLabel="تراز اشیا"
+        items={alignmentItems}
+        placement="top"
+        className="max-h-[min(60dvh,420px)]"
+        trigger={
+          <Button color="ghost" size="md">
+            تراز
+          </Button>
+        }
+      />
+    );
+  }
   return (
     <div className="gap-8x flex shrink-0 items-center">
-      <ActionMenu ariaLabel="چیدمان" items={layoutItems}
+      <ActionMenu
+        ariaLabel="چیدمان"
+        items={layoutItems}
         className="max-h-[min(70dvh,480px)]"
-        trigger={<Button color="ghost" size="sm">چیدمان</Button>} />
-      <ActionMenu ariaLabel="تنظیمات نمایش" items={displayItems}
-        trigger={<Button color="ghost" size="sm">تنظیمات نمایش</Button>} />
+        trigger={
+          <Button color="ghost" size="sm">
+            چیدمان
+          </Button>
+        }
+      />
+      <ActionMenu
+        ariaLabel="تنظیمات نمایش"
+        items={displayItems}
+        trigger={
+          <Button color="ghost" size="sm">
+            تنظیمات نمایش
+          </Button>
+        }
+      />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
 import type { SketchSession } from "../../application/editor/SketchSession";
 
 /**
@@ -29,7 +30,7 @@ export async function importSvgTextIntoSession(
     throw new Error("ابتدا ویرایش متن را به پایان برسانید.");
   }
   const items = boxes.map((box) =>
-    designNextBoxToSketchItem(box, crypto.randomUUID()),
+    designNextBoxToSketchItem(box, createSketchId()),
   );
   if (!items.length) throw new Error("هیچ شیئی ساخته نشد.");
 

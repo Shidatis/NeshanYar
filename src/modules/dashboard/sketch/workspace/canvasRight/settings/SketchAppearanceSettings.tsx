@@ -94,6 +94,7 @@ type Props = {
   item?: SketchItem;
   displayUnit: DisplayUnit;
   items?: readonly SketchItem[];
+  onActionComplete?: () => void;
 };
 
 /**
@@ -105,6 +106,7 @@ const SketchAppearanceSettings = ({
   session,
   item,
   items,
+  onActionComplete,
 }: Props) => {
   const targets = items ?? (item ? [item] : []);
 
@@ -232,17 +234,17 @@ const SketchAppearanceSettings = ({
               />
             )}
           </div>
-          <SketchConvertOutlineButton session={session} />
+          <SketchConvertOutlineButton session={session} onActionComplete={onActionComplete} />
         </div>
 
         <div className="gap-8x flex flex-col">
-          <SketchWeldButton session={session} />
+          <SketchWeldButton session={session} onActionComplete={onActionComplete} />
           <p className="caption-sm text-font-neutral">
             شکل‌های انتخاب‌شده را به یک منحنی و شکل واحد تبدیل می‌کند.
           </p>
         </div>
         <div className="gap-8x flex flex-col">
-          <SketchBreakApartButton session={session} />
+          <SketchBreakApartButton session={session} onActionComplete={onActionComplete} />
           <p className="caption-sm text-font-neutral">
             قبل از جدا کردن حروف، قسمت‌های بدنهٔ حروفی که روی هم افتاده‌اند به
             هم متصل می‌شوند؛ اما نقطه‌ها جدا باقی می‌مانند.

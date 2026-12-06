@@ -1,3 +1,4 @@
+import { useTouchNavigation } from "../hooks/useTouchNavigation";
 import type { MoveGuide } from "../../../application/interactions/move/moveAlignment";
 import { alignmentCommands, type Alignment } from "../../../operations/align-selection/definition";
 import { ZOOM_FACTOR } from "../../../application/viewport/viewport";
@@ -9,6 +10,8 @@ import {
   type ViewportState,
 } from "@/modules/dashboard/sketch/application/viewport/viewport";
 import {
+  memo,
+  useMemo,
   useCallback,
   useRef,
   type PointerEvent as ReactPointerEvent,
@@ -17,6 +20,7 @@ import {
   useSyncExternalStore,
   useImperativeHandle,
   type Ref,
+  type ReactNode,
 } from "react";
 import type { Point } from "@/modules/dashboard/sketch/domain/documents";
 import {
@@ -89,7 +93,7 @@ import SketchCanvasToolbar from "@/modules/dashboard/sketch/workspace/canvas/chr
 import { getSelectionVisualBounds } from "@/modules/dashboard/sketch/workspace/canvas/selectionVisualBounds";
 import { shouldDeleteCanvasSelection } from "@/modules/dashboard/sketch/workspace/canvas/controllers/deleteShortcut";
 import SketchAlignedShape from "@/modules/dashboard/sketch/workspace/canvas/render/SketchAlignedShape";
-import { isItemEffectivelyVisible } from "@/modules/dashboard/sketch/domain/groups/groupTree";
+import { createItemVisibilityResolver } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 import { resolveClipboardShortcut } from "@/modules/dashboard/sketch/workspace/canvas/controllers/clipboardShortcuts";
 import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 import SketchImportedSvgGraphic from "@/modules/dashboard/sketch/workspace/canvas/render/SketchImportedSvgGraphic";
@@ -99,6 +103,7 @@ import MeasureOverlay, {
   type MeasureResult,
 } from "../overlays/MeasureOverlay";
 import Button from "st/components/Button";
+import { IconTrashBin } from "icons";
 
 // Stage 40-B: real (browser) text measurement for Artistic text geometry.
 installSvgTextMeasurer();
@@ -109,6 +114,8 @@ export interface SketchCanvasHandle {
 }
 
 interface SketchCanvasProps {
+  quickSelectionControls?: ReactNode;
+  multiSelect?: boolean;
   ref?: Ref<SketchCanvasHandle>;
   onDeleteSelection?: () => boolean;
   onSelectAll?: () => boolean;
@@ -457,7 +464,34 @@ function renderItem(item: SketchItem, zoom: number) {
   );
 }
 
+function getCanvasItemZoom(item: SketchItem, zoom: number): number {
+  switch (item.type) {
+    case "rectangle":
+    case "ellipse":
+    case "polygon":
+    case "star":
+      // Only aligned hairlines calculate a zoom-dependent mask.
+      return item.stroke?.mode === "hairline" &&
+        (item.stroke.position === "inside" || item.stroke.position === "outside")
+        ? zoom
+        : 1;
+    default:
+      return zoom;
+  }
+}
+
+const CanvasItem = memo(function CanvasItem({ item, zoom }: {
+  item: SketchItem;
+  zoom: number;
+  // Invalidate memoized text after a font finishes loading.
+  textMetricsVersion: number;
+}) {
+  return renderItem(item, zoom);
+});
+
 const SketchCanvas = ({
+  quickSelectionControls,
+  multiSelect = false,
   ref,
   onDeleteSelection,
   onSelectAll,
@@ -521,8 +555,30 @@ const SketchCanvas = ({
   onMeasurementCountChange,
 }: SketchCanvasProps) => {
   const { width, height } = document.page;
+  const editingTextId = textDraft?.id;
+  useEffect(() => {
+    if (!editingTextId || !onPan || !window.matchMedia("(pointer: coarse)").matches) return;
+    const visible = window.visualViewport;
+    if (!visible) return;
+    const keepEditorVisible = () => {
+      const svg = svgRef.current;
+      const editor = svg?.querySelector("[data-sketch-text-editor]");
+      if (!svg || !editor || window.document.activeElement !== editor) return;
+      const canvas = svg.getBoundingClientRect();
+      const bounds = editor.getBoundingClientRect();
+      const top = Math.max(canvas.top, visible.offsetTop) + 8;
+      const bottom = Math.min(canvas.bottom, visible.offsetTop + visible.height) - 56;
+      if (bottom <= top) return;
+      const lastTop = Math.max(top, bottom - bounds.height);
+      const dy = Math.min(lastTop, Math.max(top, bounds.top)) - bounds.top;
+      if (Math.abs(dy) > 1) onPan(0, dy);
+    };
+    visible.addEventListener("resize", keepEditorVisible);
+    return () => visible.removeEventListener("resize", keepEditorVisible);
+  }, [editingTextId, onPan]);
   // Re-render text when real font metrics change (font loading).
-  useSyncExternalStore(subscribeTextMetrics, getTextMetricsVersion, () => 0);
+  const textMetricsVersion = useSyncExternalStore(subscribeTextMetrics, getTextMetricsVersion, () => 0);
+  const isItemVisible = useMemo(() => createItemVisibilityResolver(document.items), [document.items]);
   //refs
   const svgRef = useRef<SVGSVGElement>(null);
   // View-only ruler toggle (toolbar "ruler"): no Document / History change.
@@ -666,17 +722,18 @@ const SketchCanvas = ({
     setActiveResizeHandle(null);
   };
 
+  const [canQuickPaste, setCanQuickPaste] = useState(false);
   const [isMoving, setIsMoving] = useState(false);
   const [isHoveringShape, setIsHoveringShape] = useState(false);
 
   const [isRotating, setIsRotating] = useState(false);
   const [screenScale, setScreenScale] = useState(viewport.zoom);
-  const selectionVisualBounds =
-    selectionBounds && activeToolId === "select"
-      ? selectedIds === undefined
-        ? selectionBounds
-        : getSelectionVisualBounds(document, selectedIds, screenScale)
-      : null;
+  const selectionVisualBounds = useMemo(() => {
+    if (!selectionBounds || activeToolId !== "select") return null;
+    if (selectedIds === undefined) return selectionBounds;
+    return getSelectionVisualBounds(document, selectedIds, screenScale);
+    // Font measurement updates can change the painted bounds of text.
+  }, [selectionBounds, activeToolId, selectedIds, document, screenScale, textMetricsVersion]);
   const handleFooterZoomChange = useCallback(
     (percent: number) => {
       if (!canvasSize || !Number.isFinite(percent) || percent <= 0) return;
@@ -785,9 +842,26 @@ const SketchCanvas = ({
   useEffect(() => {
     latestCancelOwnedRef.current = cancelOwned;
   });
+  const touchNavigation = useTouchNavigation({
+    viewport,
+    setViewport: onViewportRestore,
+    activeToolId,
+    cancelEditing: () => {
+      const gesture = ownership.getActive();
+      // A hand drag keeps its current viewport when the second finger joins.
+      if (gesture?.kind === "pan") {
+        finishOwnedPan(ownership, gesture.pointerId, finishPanCleanup(svgRef.current, gesture.pointerId));
+      } else {
+        latestCancelOwnedRef.current();
+      }
+      setMeasureStart(null);
+      setMeasurePointer(null);
+    },
+  });
   useImperativeHandle(ref, () => ({
-    isGestureActive: () => ownership.getActive() !== null,
+    isGestureActive: () => ownership.getActive() !== null || touchNavigation.isActive(),
     endGestureForClear() {
+      touchNavigation.reset();
       clearMeasure();
       if (measureActive) onActiveToolChange?.("select");
       const gesture = ownership.getActive();
@@ -858,6 +932,7 @@ const SketchCanvas = ({
   };
 
   const handlePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (event.pointerType === "touch" && !event.isPrimary) return;
     panAuxClickGuardRef.current = false;
     // Priority: middle > Space + left > Hand + left > normal tool path.
     // A busy ownership rejects every pan start (no fall-through).
@@ -937,6 +1012,14 @@ const SketchCanvas = ({
     //   return;
     // }
 
+    if (multiSelect && activeToolId === "select" && event.pointerType === "touch") {
+      if (!ownership.getActive() && hitTestDocument(document, point, viewport.zoom)) {
+        onDocumentPointerDown?.(point, true);
+      }
+      event.preventDefault();
+      return;
+    }
+
     const result = routeCanvasPointerDown({
       ownership,
       pointerId,
@@ -987,6 +1070,8 @@ const SketchCanvas = ({
     ) {
       return;
     }
+
+    if (event.pointerType === "touch") event.preventDefault();
 
     if (result.kind === "draw") {
       activeDrawPointerRef.current = pointerId;
@@ -1178,6 +1263,7 @@ const SketchCanvas = ({
               : callbacks.onDuplicateSelection?.();
 
         if (handled) {
+          if (shortcut === "copy") setCanQuickPaste(true);
           event.preventDefault();
           event.stopPropagation();
         }
@@ -1257,7 +1343,7 @@ const SketchCanvas = ({
           interactive,
           inSketch,
           activeToolId: tool,
-          gestureActive: ownership.getActive() !== null,
+          gestureActive: ownership.getActive() !== null || touchNavigation.isActive(),
         })
       ) {
         event.preventDefault();
@@ -1275,7 +1361,7 @@ const SketchCanvas = ({
           editable,
           interactive,
           inSketch,
-          gestureActive: ownership.getActive() !== null,
+          gestureActive: ownership.getActive() !== null || touchNavigation.isActive(),
         })
       ) {
         event.preventDefault();
@@ -1356,34 +1442,29 @@ const SketchCanvas = ({
     };
   }, [ownership]);
 
-  useEffect(() => {
+  const updateScreenScale = useCallback(() => {
     const svg = svgRef.current;
     if (!svg) return;
 
-    const updateScreenScale = () => {
-      const rect = svg.getBoundingClientRect();
+    const unitsPerCssPixel = getDocumentUnitsPerCssPixel(svg);
+    if (unitsPerCssPixel === null) return;
+    const nextScale = 1 / unitsPerCssPixel;
+    setScreenScale((previous) =>
+      Math.abs(previous - nextScale) < 0.000001 ? previous : nextScale,
+    );
+  }, []);
 
-      if (rect.width <= 0) {
-        return;
-      }
-
-      // The measured viewBox follows the CSS viewport without letterboxing.
-      const unitsPerCssPixel = getDocumentUnitsPerCssPixel(svg);
-      if (unitsPerCssPixel === null) return;
-      const nextScale = 1 / unitsPerCssPixel;
-
-      setScreenScale((previous) =>
-        Math.abs(previous - nextScale) < 0.000001 ? previous : nextScale,
-      );
-    };
-
+  useEffect(() => {
     updateScreenScale();
+  }, [canvasSize, viewport.zoom, updateScreenScale]);
 
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
     const observer = new ResizeObserver(updateScreenScale);
     observer.observe(svg);
-
     return () => observer.disconnect();
-  }, [canvasSize, viewport.zoom]);
+  }, [updateScreenScale]);
 
   // Any real tool change cancels an active gesture (central path).
   // Every gesture is started under exactly one tool (draw: rectangle,
@@ -1482,6 +1563,7 @@ const SketchCanvas = ({
           preserveAspectRatio="xMinYMin meet"
           data-active-tool={activeToolId}
           className="bg-surface-defaultWhite min-h-0 w-full flex-1"
+          {...touchNavigation.handlers}
           onPointerDown={handlePointerDown}
           onMouseDown={(event) => {
             // Compat mousedown of a started quick pan: block autoscroll.
@@ -1512,6 +1594,9 @@ const SketchCanvas = ({
           }}
           shapeRendering="geometricPrecision"
           style={{
+            // Keep the browser from taking over a finger drag and cancelling it.
+            touchAction: "none",
+            userSelect: "none",
             cursor: isPanning
               ? "grabbing"
               : measureActive && !isSpacePan
@@ -1726,14 +1811,21 @@ const SketchCanvas = ({
             strokeWidth={1}
             vectorEffect="non-scaling-stroke"
             pointerEvents="none"
-            style={{ filter: "drop-shadow(0 2px 4px rgb(0 0 0 / 0.15))" }}
+            className="[@media(pointer:fine)]:[filter:drop-shadow(0_2px_4px_rgb(0_0_0_/_0.15))]"
           />
           {document.items.map((item) =>
-            !isItemEffectivelyVisible(document.items, item.id)
+            !isItemVisible(item.id)
               ? null
               : textDraft && item.id === textDraft.id
                 ? null
-                : renderItem(item, viewport.zoom),
+                : (
+                    <CanvasItem
+                      key={item.id}
+                      item={item}
+                      zoom={getCanvasItemZoom(item, viewport.zoom)}
+                      textMetricsVersion={item.type === "text" ? textMetricsVersion : 0}
+                    />
+                  ),
           )}
           {textDraft && (
             <SketchTextEditor
@@ -1956,6 +2048,52 @@ const SketchCanvas = ({
             />
           )}
         </svg>
+        {(selectionVisualBounds || (canQuickPaste && onPasteSelection)) && activeToolId === "select" && !textDraft &&
+          !isMoving && !isRotating && !activeResizeHandle && (
+          <div
+            role="group"
+            aria-label="عملیات سریع بوم"
+            className="absolute inset-x-0 bottom-2 mx-auto flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-lg border border-border-subtle bg-surface-defaultWhite p-1 shadow-sm lg:[@media(pointer:fine)]:hidden"
+          >
+            {selectionVisualBounds && quickSelectionControls}
+            {selectionVisualBounds && onCopySelection && (
+              <Button size="md" color="ghost" onPress={() => {
+                if (onCopySelection()) setCanQuickPaste(true);
+              }}>کپی</Button>
+            )}
+            {canQuickPaste && onPasteSelection && (
+              <Button size="md" color="ghost" onPress={() => {
+                const svg = svgRef.current;
+                const target = svg && resolvePasteTarget(svg, null);
+                if (target) onPasteSelection(target);
+              }}>چسباندن</Button>
+            )}
+            {selectionVisualBounds && onDuplicateSelection && (
+              <Button size="md" color="ghost" onPress={() => onDuplicateSelection()}>تکثیر</Button>
+            )}
+            {selectionVisualBounds && onDeleteSelection && (
+              <Button
+                size="md"
+                color="error"
+                variant="outlined"
+                iconOnly
+                icon={<IconTrashBin width={20} height={20} />}
+                aria-label="حذف انتخاب"
+                className="w-9 px-0"
+                onPress={() => onDeleteSelection()}
+              />
+            )}
+          </div>
+        )}
+        {textDraft && onTextDraftCommit && (
+          <Button
+            className="absolute start-2 top-2 [@media(pointer:fine)]:hidden"
+            size="md"
+            onPress={onTextDraftCommit}
+          >
+            پایان ویرایش متن
+          </Button>
+        )}
         {measureA && measureB && (
           <div
             className="absolute bottom-3 left-3 rounded-md border bg-white p-3 text-xs text-[#132845] shadow-sm"

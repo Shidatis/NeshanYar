@@ -10,7 +10,7 @@ import { lastUpdate } from "st/utils/parser";
 const RecentActivities = () => {
   const router = useRouter();
   const { user } = useUserStore();
-  const ACTIVITIES = user?.recentActivities ?? [];
+  const ACTIVITIES = user?.recentActivities.slice(0, 5) ?? [];
   const unreadConversationCount = user?.unreadConversationCount ?? 0;
   return (
     <div

@@ -79,6 +79,7 @@ const WorkspaceDrawers = ({
           session={session}
           previewDocument={settingsPreviewDocument}
           onCommitText={onCommitText}
+          onActionComplete={closeDrawer}
         />
       </div>
     </Sheet>

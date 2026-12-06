@@ -1,3 +1,4 @@
+import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import type {
@@ -32,7 +33,7 @@ export function useWorkspaceDraw({
     rotate: rotateController,
     draw: drawController,
   },
-  preview: { setPreviewDocument },
+  preview: { setPreviewDocument, previewFrames },
   text,
   setTransformMode,
 }: {
@@ -83,7 +84,7 @@ export function useWorkspaceDraw({
       tool,
       point,
       pointerId,
-      crypto.randomUUID(),
+      createSketchId(),
       {
         dragThreshold: threshold,
         clickSize: getShapeClickSize(tool.id, units),
@@ -101,19 +102,19 @@ export function useWorkspaceDraw({
   };
 
   const handleDrawMove = (pointerId: number, point: Point) => {
-    const preview = drawController.preview(pointerId, point);
+    previewFrames.schedule(() => {
+      if (text.isTextCreatePointer(pointerId)) {
+        text.previewTextCreate(point);
+        return;
+      }
 
-    if (text.isTextCreatePointer(pointerId)) {
-      text.previewTextCreate(point);
-      return;
-    }
-
-    if (preview) {
-      setPreviewDocument(preview);
-    }
+      const preview = drawController.preview(pointerId, point);
+      if (preview) setPreviewDocument(preview);
+    });
   };
 
   const handleDrawEnd = (pointerId: number, point: Point) => {
+    previewFrames.cancel();
     if (text.isTextCreatePointer(pointerId)) {
       text.finishTextCreate(pointerId, point);
       return;
@@ -141,6 +142,7 @@ export function useWorkspaceDraw({
   };
 
   const handleDrawCancel = (pointerId: number) => {
+    previewFrames.cancel();
     text.cancelTextCreate(pointerId);
 
     if (!drawController.cancel(pointerId)) {

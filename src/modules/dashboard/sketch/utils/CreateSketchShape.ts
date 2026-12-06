@@ -1,3 +1,4 @@
+import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
 import type { SketchItem } from "@/modules/dashboard/sketch/store/Sketch.types";
 import { DEFAULT_SHAPE_DIMENSIONS } from "../constants/SketchShapeDefaults";
 
@@ -26,7 +27,7 @@ export const createSketchShape = (
   const { width, height } = dimensions;
 
   return {
-    id: crypto.randomUUID(),
+    id: createSketchId(),
 
     type,
     name: DEFAULT_SHAPE_NAMES[type],

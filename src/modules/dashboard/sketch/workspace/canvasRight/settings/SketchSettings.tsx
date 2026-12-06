@@ -22,6 +22,7 @@ type Props = {
    */
   previewDocument?: SketchDocument | null;
   onCommitText?: () => void;
+  onActionComplete?: () => void;
 };
 
 const noopSubscribe = () => () => {};
@@ -30,6 +31,7 @@ const SketchSettings = ({
   session,
   previewDocument = null,
   onCommitText,
+  onActionComplete,
 }: Props) => {
   // Same subscription pattern as SketchWorkspace / SketchLayers.
   // Snapshots are stable references owned by the stores.
@@ -78,8 +80,8 @@ const SketchSettings = ({
           aria-label="بازنشانی ظاهر"
           isDisabled={!canReset}
           onClick={() => {
-            if (canReset) {
-              resetSelectedAppearance(session);
+            if (canReset && resetSelectedAppearance(session)) {
+              onActionComplete?.();
             }
           }}
         />
@@ -93,6 +95,7 @@ const SketchSettings = ({
           selectionCount={selectedIds.length}
           displayUnit={displayUnit}
           onCommitText={onCommitText}
+          onActionComplete={onActionComplete}
         />
       </div>
     </SketchCollapsiblePanel>

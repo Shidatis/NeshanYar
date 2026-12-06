@@ -1,3 +1,4 @@
+import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
 import {
   useEffect,
   useRef,
@@ -139,7 +140,7 @@ export function useWorkspaceText({
   ): boolean => {
     if (session.textEdit.getSnapshot()) commitTextDraft();
 
-    const id = crypto.randomUUID();
+    const id = createSketchId();
     let draft =
       decision.kind === "paragraph"
         ? createParagraphDraft(textTool, id, decision.rect)
@@ -208,7 +209,7 @@ export function useWorkspaceText({
       textFrameTool,
       point,
       pointerId,
-      crypto.randomUUID(),
+      createSketchId(),
       { dragThreshold: CLICK_DRAG_THRESHOLD_CSS_PX * units, clickSize: null },
     );
 

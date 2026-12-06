@@ -1,3 +1,4 @@
+import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
 import type { Point } from "../../domain/documents";
 import { getPasteTranslation } from "./pastePosition";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
@@ -46,7 +47,7 @@ export function pasteSketchClipboard(session: SketchSession, target: Point): boo
   const translation = getPasteTranslation(originals, target);
   if (!translation) return false;
 
-  const ids = originals.map(() => crypto.randomUUID());
+  const ids = originals.map(() => createSketchId());
 
   const copies = cloneItems(originals, ids, translation.x, translation.y);
 
@@ -82,7 +83,7 @@ export function duplicateSketchSelection(session: SketchSession): boolean {
 
   const selectedIds = originals.map((item) => item.id);
 
-  const ids = originals.map(() => crypto.randomUUID());
+  const ids = originals.map(() => createSketchId());
 
   const change = registry.buildChange(
     "duplicate-selection",

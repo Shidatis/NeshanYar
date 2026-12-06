@@ -12,9 +12,10 @@ import { canWeldSelectedItems, weldSelectedItems } from "./selectionActions";
 
 type Props = {
   session: SketchSession;
+  onActionComplete?: () => void;
 };
 
-export default function SketchWeldButton({ session }: Props) {
+export default function SketchWeldButton({ session, onActionComplete }: Props) {
   const [busy, setBusy] = useState(false);
 
   async function handleWeld() {
@@ -23,7 +24,7 @@ export default function SketchWeldButton({ session }: Props) {
     setBusy(true);
 
     try {
-      await weldSelectedItems(session);
+      if (await weldSelectedItems(session)) onActionComplete?.();
     } catch (error) {
       console.error(error);
 

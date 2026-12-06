@@ -14,8 +14,10 @@ import {
 
 export default function SketchConvertOutlineButton({
   session,
+  onActionComplete,
 }: {
   session: SketchSession;
+  onActionComplete?: () => void;
 }) {
   const [busy, setBusy] = useState(false);
 
@@ -27,7 +29,9 @@ export default function SketchConvertOutlineButton({
     try {
       const converted = await convertSelectedOutline(session);
 
-      if (!converted) {
+      if (converted) {
+        onActionComplete?.();
+      } else {
         console.info("حاشیه قابل تبدیل پیدا نشد.");
       }
     } catch (error) {

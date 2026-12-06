@@ -1,3 +1,4 @@
+import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
 import {
   type SketchDocument,
   type SketchItem,
@@ -188,7 +189,7 @@ export async function convertOutlineWithDesignNext(
       boxes,
       geometry,
 
-      allocateId: () => crypto.randomUUID(),
+      allocateId: () => createSketchId(),
 
       getSelectedBoxes: () => originals.slice(),
 

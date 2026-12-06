@@ -1,0 +1,380 @@
+.mobileStatus {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 16px;
+    padding: 12px 16px;
+    background: #e2e2e2;
+  }
+  .brand {
+    grid-column: 1;
+    gap: 8px;
+  }
+  .brand h6 {
+    max-width: 90px;
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 400;
+  }
+  .document {
+    grid-column: 2;
+    min-width: 0;
+    justify-content: flex-start;
+  }
+  .document > p:first-child,
+  .document > input {
+    min-width: 0;
+    max-width: 230px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border: 0;
+    border-radius: 8px;
+  }
+  .document > p:last-child {
+    white-space: nowrap;
+    color: #171717;
+    font-size: 14px;
+  }
+  .headerActions {
+    grid-column: 3;
+  }
+  .dashboard {
+    background: #f7f7f7;
+    padding-inline: 14px;
+  }
+  .desktopStatus {
+    display: none;
+  }
+  .mobileStatus {
+    display: inline;
+  }
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    padding: 16px;
+    border: 0;
+  }
+  .tools {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 8px;
+    width: auto;
+  }
+  .toolButton {
+    width: 48px;
+    min-width: 0;
+    flex-shrink: 0;
+    padding-inline: 0;
+    background: #f7f7f7;
+  }
+  .toolButton[aria-pressed="true"] {
+    background: #0c9e9e;
+    color: white;
+  }
+  .toolButton > div > div {
+    justify-content: center;
+    gap: 0;
+  }
+  .toolLabel {
+    display: none;
+  }
+  .history {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .history button {
+    background: #f7f7f7;
+  }
+  .selectionProperties {
+    grid-column: 1 / -1;
+    overflow-x: auto;
+  }
+  .selectionProperties[data-has-selection="false"] {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 26px;
+  }
+  .brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .headerActions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .document {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .document > p:first-child,
+  .document > input {
+    max-width: calc(100% - 115px);
+  }
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .tools {
+    grid-column: 1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .toolButton {
+    width: 100%;
+  }
+  .toolButton > div > div {
+    gap: 8px;
+    flex-direction: row-reverse;
+  }
+  .toolButton[data-tool-id="ellipse"] > div > div {
+    flex-direction: row;
+  }
+  .toolLabel {
+    display: inline;
+  }
+  .toolButton[data-tool-id="triangle"] {
+    order: 1;
+  }
+  .toolButton[data-tool-id="pentagon"] {
+    order: 2;
+  }
+  .toolButton[data-tool-id="circle"] {
+    order: 3;
+  }
+  .toolButton[data-tool-id="ellipse"] {
+    order: 4;
+  }
+  .toolButton[data-tool-id="text"] {
+    order: 5;
+  }
+  .toolButton[data-tool-id="rectangle"] {
+    order: 6;
+  }
+  .toolButton[data-tool-id="star"] {
+    order: 7;
+    grid-column: 1 / -1;
+  }
+  .history {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .history > div {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .history button {
+    width: 100%;
+  }
+}
+
+.toolsPanel {
+  display: contents;
+}
+
+@media (max-width: 1023px) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding-block: 8px;
+  }
+
+  .toolsPanel {
+    display: flex;
+    grid-column: 1;
+    grid-row: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    direction: rtl;
+    padding-block: 4px;
+  }
+
+  .toolsPanel > * {
+    flex: none;
+    direction: rtl;
+  }
+
+  .toolsPanel .tools,
+  .toolsPanel .history > div {
+    display: flex;
+    width: auto;
+  }
+
+  .toolsPanel .tools {
+    direction: rtl;
+  }
+
+  .toolsPanel .toolButton[data-tool-id] {
+    order: 0;
+    width: auto;
+    min-width: 48px;
+    padding-inline: 8px;
+    direction: rtl;
+  }
+
+  .toolsPanel .history button {
+    width: auto;
+  }
+}
+
+.mobileSelectionActions {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .mobileSelectionActions {
+    display: flex;
+    gap: 8px;
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .headerActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .clearAction {
+    order: 1;
+  }
+}
+
+.headerToggle {
+  display: none;
+}
+
+.headerPanel {
+  display: contents;
+}
+
+@media (max-width: 1023px) {
+  .headerToggle {
+    display: inline-flex;
+  }
+
+  .headerPanel[data-open="false"] {
+    display: none;
+  }
+
+  .header:has(.headerPanel[data-open="false"]) {
+    gap: 8px;
+    padding-block: 4px;
+  }
+
+  .header:has(.headerPanel[data-open="false"]) .brand h6 {
+    max-width: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .brand {
+    grid-column: 1 / -1;
+  }
+  .headerActions {
+    grid-row: 2;
+  }
+  .document {
+    grid-column: 1;
+    grid-row: 2;
+    flex-wrap: wrap;
+  }
+  .document > p:first-child,
+  .document > input {
+    max-width: 100%;
+  }
+}
+
+.mobileFileActions {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .mobileFileActions {
+    display: flex;
+    gap: 8px;
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Match the workspace settings buttons (Button size="sm"). */
+  .toolbar button {
+    height: calc(var(--spacing, 4px) * 7);
+  }
+
+  .toolbar button svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .headerActions {
+    grid-column: 3;
+    grid-row: 1;
+    gap: 4px;
+  }
+
+  .headerExport,
+  .clearAction,
+  .dashboard {
+    height: calc(var(--spacing, 4px) * 8);
+  }
+
+  .headerExport {
+    order: 0;
+  }
+  .clearAction {
+    order: 1;
+  }
+  .dashboard {
+    order: 2;
+  }
+
+  .header:has(.headerPanel[data-open="false"]) .dashboard {
+    display: none;
+  }
+
+  .toolsPanel {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 639px) {
+  .header {
+    row-gap: 8px;
+  }
+  .brand {
+    grid-column: 1;
+    min-width: 0;
+  }
+  .headerActions {
+    grid-column: 2;
+  }
+  .document {
+    grid-column: 1 / -1;
+  }
+  .header:has(.headerPanel[data-open="false"]) .brand h6 {
+    max-width: 90px;
+  }
+}

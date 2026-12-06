@@ -3,12 +3,15 @@ import { memo } from "react";
 
 import { SKETCH_UNITS } from "@/constants/constants";
 import {
+  IconAltArrowDown,
   IconCursor,
   IconFolderOpen,
   IconHandShake,
   IconImport,
   IconRuler,
 } from "icons";
+import ActionMenu from "st/components/ActionMenu";
+import Button from "st/components/Button";
 import Combobox from "st/components/Form/Combobox/Combobox";
 import RTabs from "st/components/Tab/RTabs";
 import { Tab, TabList, Tabs } from "st/components/Tab/Tab";
@@ -142,14 +145,43 @@ const SketchCanvasToolbar = ({
   measureActive,
   onToggleMeasure,
 }: SketchCanvasToolbarProps) => {
+  const interactionId = measureActive
+    ? "ruler"
+    : resolveCanvasInteractionTabValue(activeToolId);
+  const interaction = toolbarTabs.find((tab) => tab.id === interactionId);
   return (
     <div
       data-rulers-visible={measureActive ? "true" : "false"}
-      className="gap-16x px-16x py-16x sticky top-0 z-10 flex w-full flex-row items-center justify-center-safe overflow-x-auto border-transparent bg-conic-0"
+      className="gap-16x px-16x py-16x sticky top-0 z-10 flex w-full flex-row items-center justify-start overflow-x-auto border-transparent bg-conic-0 max-lg:gap-2 max-lg:px-2 max-lg:py-2 lg:justify-center-safe"
     >
+      <div className="flex shrink-0 self-stretch lg:hidden">
+        <ActionMenu
+          ariaLabel="ابزار بوم"
+          items={toolbarTabs.slice(0, 3).map((tool) => ({
+            id: tool.id,
+            label: tool.label,
+            onAction: () => {
+              if (tool.id === "ruler") onToggleMeasure?.();
+              else onToolChange?.(tool.id);
+            },
+          }))}
+          trigger={
+            <Button
+              size="lg"
+              color="ghost"
+              variant="outlined"
+              className="h-auto min-h-11 self-stretch"
+              iconRight={interaction?.icon ?? <IconCursor />}
+              iconLeft={<IconAltArrowDown width={16} height={16} />}
+            >
+              {interaction?.label ?? "ابزار بوم"}
+            </Button>
+          }
+        />
+      </div>
       <Tabs
         selectedKey={resolveCanvasInteractionSelectedKey(activeToolId)}
-        className="shrink-0 overflow-hidden"
+        className="hidden shrink-0 overflow-hidden lg:block"
       >
         <TabList
           aria-label="canvas-interaction-tools"
@@ -173,7 +205,7 @@ const SketchCanvasToolbar = ({
                 id={tab.id}
                 variant="filled"
                 shape="default"
-                className={`h-11 min-w-fit select-none ${
+                className={`h-11 min-w-fit select-none ${id === "open" || id === "svg" ? "max-lg:hidden" : ""} ${
                   id === "ruler" && measureActive
                     ? "bg-[#0C9E9E]/15 text-[#0C9E9E]"
                     : ""
@@ -212,7 +244,7 @@ const SketchCanvasToolbar = ({
           })}
         </TabList>
       </Tabs>
-      <div className="gap-8x p-8x rounded-12r bg-surface-defaultWhite border-border-subtle flex shrink-0 flex-row items-center border">
+      <div className="gap-8x p-8x rounded-12r bg-surface-defaultWhite border-border-subtle flex shrink-0 flex-row items-center border max-lg:p-1">
         <RTabs
           items={paperTabs}
           variant="filled"
@@ -227,7 +259,7 @@ const SketchCanvasToolbar = ({
           portal
           items={SKETCH_UNITS}
           placeholder="انتخاب واحد"
-          className="w-37.5"
+          className="w-24 sm:w-37.5"
           value={{ id: displayUnit, label: displayUnit }}
           onChange={(item) => {
             if (item.id === "mm" || item.id === "cm" || item.id === "inch") {

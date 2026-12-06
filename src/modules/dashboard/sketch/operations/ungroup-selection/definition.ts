@@ -14,17 +14,17 @@ function buildUngroupChange(
   const items = context.document.items;
   const selectedIds = new Set(context.selectedIds);
 
-  const groups = items.filter(
-    (item) => selectedIds.has(item.id) && item.type === "group",
-  );
+  const byId = new Map(items.map((item) => [item.id, item] as const));
+  const removedIds = new Set<string>();
 
-  if (groups.length === 0) {
-    return null;
+  for (const id of selectedIds) {
+    const item = byId.get(id);
+    if (!item) continue;
+    const group = item.type === "group" ? item : byId.get(item.parentId ?? "");
+    if (group?.type === "group") removedIds.add(group.id);
   }
 
-  const removedIds = new Set(groups.map((group) => group.id));
-
-  const byId = new Map(items.map((item) => [item.id, item] as const));
+  if (removedIds.size === 0) return null;
 
   // Find the first parent that is not being removed.
   const resolveParent = (

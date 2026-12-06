@@ -125,13 +125,12 @@ export function getRenderableSelectionIds(
   selectedIds: readonly string[],
 ): string[] {
   const expanded = new Set(expandGroupSelection(items, selectedIds));
+  const isVisible = createItemVisibilityResolver(items);
 
   return items
     .filter(
       (item) =>
-        expanded.has(item.id) &&
-        item.type !== "group" &&
-        isItemEffectivelyVisible(items, item.id),
+        expanded.has(item.id) && item.type !== "group" && isVisible(item.id),
     )
     .map((item) => item.id);
 }
@@ -143,27 +142,34 @@ export function isItemEffectivelyVisible(
   items: readonly SketchItem[],
   itemId: string,
 ): boolean {
+  return createItemVisibilityResolver(items)(itemId);
+}
+
+/** Build the item index once when checking a whole document for rendering. */
+export function createItemVisibilityResolver(items: readonly SketchItem[]) {
   const byId = new Map(items.map((item) => [item.id, item] as const));
 
-  const visited = new Set<string>();
-  let current = byId.get(itemId);
+  return (itemId: string): boolean => {
+    const visited = new Set<string>();
+    let current = byId.get(itemId);
 
-  if (!current) return false;
+    if (!current) return false;
 
-  while (current) {
-    if (visited.has(current.id)) return false;
-    visited.add(current.id);
+    while (current) {
+      if (visited.has(current.id)) return false;
+      visited.add(current.id);
 
-    if (current.visible === false) return false;
+      if (current.visible === false) return false;
 
-    const parentId = current.parentId;
-    if (parentId == null) return true;
+      const parentId = current.parentId;
+      if (parentId == null) return true;
 
-    const parent = byId.get(parentId);
-    if (!parent || parent.type !== "group") return false;
+      const parent = byId.get(parentId);
+      if (!parent || parent.type !== "group") return false;
 
-    current = parent;
-  }
+      current = parent;
+    }
 
-  return false;
+    return false;
+  };
 }

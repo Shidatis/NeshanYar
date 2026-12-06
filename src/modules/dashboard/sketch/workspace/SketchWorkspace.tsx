@@ -1,4 +1,6 @@
 "use client";
+import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
+
 import { groupSelectionOperation } from "../operations/group-selection/definition";
 import { ungroupSelectionOperation } from "../operations/ungroup-selection/definition";
 import { alignSelectionOperation, type Alignment } from "../operations/align-selection/definition";
@@ -47,15 +49,22 @@ import WorkspaceDrawers, {
 } from "./components/WorkspaceDrawers";
 import WorkspaceOpenDialog from "./components/WorkspaceOpenDialog";
 import { restoreCustomFonts } from "../commands/fonts/customFonts";
+import SketchAlignment from "../components/SketchAlignment";
+import ActionMenu from "st/components/ActionMenu";
+import Button from "st/components/Button";
+import SketchSelectionProperties from "../SketchSelectionProperties";
 export type { SketchTransformPreview } from "./transformPreview";
 
 export interface SketchWorkspaceHandle {
   clearPage(): boolean;
+  openSvg(): void;
+  importSvg(): void;
   alignSelection(mode: Alignment): boolean;
   groupSelection(ungroup: boolean): boolean;
 }
 
 interface SketchWorkspaceProps {
+  multiSelect?: boolean;
   ref?: Ref<SketchWorkspaceHandle>;
   onMeasurementCountChange?: (count: number) => void;
   session: SketchSession;
@@ -63,6 +72,7 @@ interface SketchWorkspaceProps {
 }
 
 const SketchWorkspace = ({
+  multiSelect,
   onMeasurementCountChange,
   ref,
   session,
@@ -190,13 +200,17 @@ const SketchWorkspace = ({
     const store = session.documentStore.getState();
     const editor = session.editorStore.getState();
     const context = { document: store.getDocument(), selectedIds: editor.selectedIds };
-    const groupId = crypto.randomUUID();
+    const groupId = createSketchId();
     const change = ungroup
       ? ungroupSelectionOperation.buildChange(context)
       : groupSelectionOperation.buildChange(context, { groupId });
     if (!change) return false;
     store.applyChange(change, ungroup ? "گروه باز شد" : "اشیا گروه‌بندی شدند");
-    editor.selectItems(ungroup ? (change.update ?? []).map(item => item.id) : [groupId], "replace");
+    const firstUngroupedItem = change.update?.[0];
+    const nextSelection = ungroup
+      ? (firstUngroupedItem ? [firstUngroupedItem.id] : [])
+      : [groupId];
+    editor.selectItems(nextSelection, "replace");
     return true;
   };
 
@@ -213,7 +227,19 @@ const SketchWorkspace = ({
     return true;
   };
 
+  const handleImportSvg = () => pickAndImportSvg(session);
+  const handleOpenSvg = () => {
+    if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive()) return;
+    if (session.documentStore.getState().getDocument().items.length > 0) {
+      setOpenSvgConfirmOpen(true);
+      return;
+    }
+    pickAndImportSvg(session, "replace");
+  };
+
   useImperativeHandle(ref, () => ({
+    openSvg: handleOpenSvg,
+    importSvg: handleImportSvg,
     clearPage: handleClearPage,
     alignSelection: handleAlignSelection,
     groupSelection: handleGroupSelection,
@@ -250,10 +276,39 @@ const SketchWorkspace = ({
           />
         )}
         <SketchCanvas
+          multiSelect={multiSelect}
           onMeasurementCountChange={onMeasurementCountChange}
           ref={canvasRef}
           onDeleteSelection={handleDeleteSelection}
           onAlignSelection={handleAlignSelection}
+          quickSelectionControls={
+            <>
+              <SketchAlignment compact session={session} onAlign={handleAlignSelection} onGroup={handleGroupSelection} />
+              <details className="static">
+                <summary className="body-base focus-ring flex h-9 cursor-pointer list-none items-center rounded-8r bg-surface-default px-2">
+                  ابعاد و زاویه
+                </summary>
+                <div className="absolute inset-x-0 bottom-full mb-1 overflow-x-auto rounded-lg border border-border-subtle bg-surface-defaultWhite p-2 shadow-sm">
+                  <SketchSelectionProperties session={session} />
+                </div>
+              </details>
+              {drawerPanels.some((panel) => panel === "settings" || panel === "layers") && (
+                <ActionMenu
+                  ariaLabel="ابزارهای بیشتر"
+                  placement="top"
+                  trigger={<Button color="ghost" size="md">بیشتر</Button>}
+                  items={drawerPanels.flatMap((panel) => {
+                    if (panel === "palette") return [];
+                    return [{
+                      id: panel,
+                      label: panel === "settings" ? "تنظیمات شکل" : "لایه‌ها",
+                      onAction: () => setOpenPanel(panel),
+                    }];
+                  })}
+                />
+              )}
+            </>
+          }
           onGroupSelection={handleGroupSelection}
           onDuplicateSelection={handleDuplicateSelection}
           onSelectAll={() => {
@@ -296,14 +351,8 @@ const SketchWorkspace = ({
               "واحد نمایش تغییر کرد",
             );
           }}
-          onImportSvg={() => pickAndImportSvg(session)}
-          onOpenSvg={() => {
-            if (document.items.length > 0) {
-              setOpenSvgConfirmOpen(true);
-              return;
-            }
-            pickAndImportSvg(session, "replace");
-          }}
+          onImportSvg={handleImportSvg}
+          onOpenSvg={handleOpenSvg}
           document={renderDocument}
           selectedIds={selectedIds}
           selectionBounds={selection.selectionBounds}

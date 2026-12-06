@@ -125,6 +125,17 @@ describe("Stage 6: SVG Import (DesignNext adapter)", () => {
     expect(s.documentStore.getState().getDocument().items).toEqual(after.items);
   });
 
+  it("replaces the current design only after a successful import and supports undo", async () => {
+    const s = session();
+    const before = s.documentStore.getState().getDocument();
+    boxes.value = [box()];
+    const ids = await importSvgTextIntoSession(s, "<svg/>", "replacement.svg", "replace");
+    expect(s.documentStore.getState().getDocument().items.map((item) => item.id)).toEqual(ids);
+    expect(s.editorStore.getState().selectedIds).toEqual(ids);
+    s.documentStore.getState().undo();
+    expect(s.documentStore.getState().getDocument()).toEqual(before);
+  });
+
   it("a failed import leaves document and History untouched", async () => {
     const s = session();
     boxes.value = [];
