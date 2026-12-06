@@ -17,7 +17,7 @@ const page = () => {
     <main className="w-full">
       <PlansHero />
       <SelectPlan />
-      <ComparePlans />
+      {/* <ComparePlans /> */}
       <FaqPlans />
     </main>
   );
