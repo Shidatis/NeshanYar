@@ -7,6 +7,8 @@ import type { Key } from "react-stately";
 import Button from "st/components/Button";
 import RUnderlineTabs from "st/components/Tab/RUnderlineTabs";
 import { AllTab } from "st/constants/tabular";
+import { useModalRef } from "st/hooks/ModalRef";
+import AddCustomProductModal from "./product-pricing/AddCustomProductModal";
 import ProductPricing from "./product-pricing/ProductPricing";
 
 const SETTINGS_TABS = [
@@ -54,8 +56,13 @@ export default function Settings() {
     );
   };
 
+  const addProductRef = useModalRef();
   const addButton = (
-    <Button className="w-full sm:w-auto" iconLeft={<IconAdd />}>
+    <Button
+      className="w-full sm:w-auto"
+      iconLeft={<IconAdd />}
+      onPress={() => addProductRef.current.open()}
+    >
       افزودن محصول دلخواه
     </Button>
   );
@@ -98,6 +105,7 @@ export default function Settings() {
           ]}
         />
       </div>
+      <AddCustomProductModal ref={addProductRef} />
     </>
   );
 }
