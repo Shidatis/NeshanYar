@@ -23,7 +23,7 @@ const CustomerOrders = () => {
     },
     {
       field: "endDate",
-      title: "تاریخ پایین",
+      title: "تاریخ پایان",
     },
     {
       field: "ProjectProgress",

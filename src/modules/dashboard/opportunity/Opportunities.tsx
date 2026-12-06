@@ -1,7 +1,8 @@
 "use client";
 import { useOpenOnNewParam } from "@/modules/dashboard/useOpenOnNewParam";
 import dynamic from "next/dynamic";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { AllTab } from "st/constants/tabular";
 
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
 import BoardDemo from "@/modules/dashboard/components/BoardDemo";
@@ -47,7 +48,9 @@ const formatPipelineValue = (valueToman?: number | null) =>
   valueToman != null ? formatCompactPrice(valueToman) : undefined;
 
 const Opportunities = () => {
-  const urlSearch = useSearchParams().get("search") ?? "";
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlSearch = searchParams.get("search") ?? "";
   const [search, setSearch] = useState(urlSearch);
   const [syncedUrlSearch, setSyncedUrlSearch] = useState(urlSearch);
   if (urlSearch !== syncedUrlSearch) {
@@ -59,8 +62,16 @@ const Opportunities = () => {
   const tutorialRef = useModalRef();
   const importRef = useModalRef();
   const tourRef = useModalRef();
-  const [view, setView] = useState<"board" | "lost">("board");
-  const isLostView = view === "lost";
+  const isLostView = searchParams.get("view") === "lost";
+  const setView = (next: "board" | "lost") => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "lost") params.set("view", "lost");
+    else params.delete("view");
+    const query = params.toString();
+    router.replace(
+      query ? `${AllTab.Opportunity.link}?${query}` : AllTab.Opportunity.link,
+    );
+  };
   const { hasSalesOpportunity } = useUserProgress();
   const {
     checklist,
@@ -194,55 +205,63 @@ const Opportunities = () => {
           readyToConvert={summary?.readyToConvertCount}
         />
 
-        {isPipelineEmpty ? (
+        {isLostView ? (
+          <div className="gap-32x flex w-full max-w-full min-w-0 flex-col">
+            {renderChecklist("w-full max-w-lg self-center lg:self-stretch")}
+            <LostOpportunities onBack={() => setView("board")} />
+          </div>
+        ) : isPipelineEmpty ? (
           <div
             className={cn(
               "gap-32x lg:gap-64x flex w-full flex-col items-center lg:flex-row lg:items-center lg:justify-center",
             )}
           >
             {renderChecklist("w-full shrink-0 lg:w-auto lg:max-w-sm")}
-            <OpportunityEmptyState className="min-w-0 flex-1" />
+            <div className="gap-16x flex min-w-0 flex-1 flex-col items-center lg:items-start">
+              <OpportunityEmptyState className="w-full" />
+              <Button
+                color="secondary"
+                className="rounded-8r h-44x bg-secondary-500 w-full justify-center text-center text-white sm:w-auto"
+                onPress={() => setView("lost")}
+              >
+                مشاهده فرصت‌های از دست‌رفته
+              </Button>
+            </div>
           </div>
         ) : (
           <div className="gap-32x flex w-full max-w-full min-w-0 flex-col">
             {renderChecklist("w-full max-w-lg self-center lg:self-stretch")}
-            {isLostView ? (
-              <LostOpportunities onBack={() => setView("board")} />
+            <OpportunityFilters
+              search={search}
+              onSearchChange={setSearch}
+              activeFilter={filter}
+              onFilterChange={setFilter}
+              counts={filterCounts}
+            />
+            <Button
+              color="secondary"
+              className="rounded-8r h-44x bg-secondary-500 w-full justify-center text-center text-white sm:w-auto sm:self-start"
+              onPress={() => setView("lost")}
+            >
+              مشاهده فرصت‌های از دست‌رفته
+            </Button>
+            {isLoading ? (
+              <p className="body-base text-font-neutral py-32x text-center">
+                در حال دریافت فرصت‌های فروش...
+              </p>
             ) : (
-              <>
-                <OpportunityFilters
-                  search={search}
-                  onSearchChange={setSearch}
-                  activeFilter={filter}
-                  onFilterChange={setFilter}
-                  counts={filterCounts}
-                />
-                <Button
-                  color="secondary"
-                  className="rounded-8r h-44x bg-secondary-500 w-full justify-center text-center text-white sm:w-auto sm:self-start"
-                  onPress={() => setView("lost")}
-                >
-                  مشاهده فرصت‌های از دست‌رفته
-                </Button>
-                {isLoading ? (
-                  <p className="body-base text-font-neutral py-32x text-center">
-                    در حال دریافت فرصت‌های فروش...
-                  </p>
-                ) : (
-                  <div
-                    className={cn(
-                      "max-w-full min-w-0 transition-opacity",
-                      isFetching && "opacity-70",
-                    )}
-                  >
-                    <BoardDemo
-                      items={boardItems}
-                      columns={boardColumns}
-                      syncKey={dataUpdatedAt}
-                    />
-                  </div>
+              <div
+                className={cn(
+                  "max-w-full min-w-0 transition-opacity",
+                  isFetching && "opacity-70",
                 )}
-              </>
+              >
+                <BoardDemo
+                  items={boardItems}
+                  columns={boardColumns}
+                  syncKey={dataUpdatedAt}
+                />
+              </div>
             )}
           </div>
         )}
