@@ -1,6 +1,5 @@
 "use client";
 
-import PhoneLink from "@/components/PhoneLink";
 import TableMenuAction from "@/components/TableMenuAction";
 import type { ActionMenuItem } from "st/components/ActionMenu";
 import Button from "st/components/Button";
@@ -81,15 +80,10 @@ export default function AccountingFundPaymentsTable({
       render: ({ rowData }) => formatDateTime(rowData.createdAt),
     },
     {
-      field: "createdByPhone",
+      field: "createdByName",
       title: "مسئول ثبت سند",
       responsive: { hideBelow: "lg" },
-      render: ({ rowData }) =>
-        rowData.createdByPhone ? (
-          <PhoneLink phone={rowData.createdByPhone} />
-        ) : (
-          "—"
-        ),
+      render: ({ rowData }) => rowData.createdByName?.trim() || "—",
     },
     {
       field: "ac",

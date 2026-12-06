@@ -10,6 +10,7 @@
 
 ### 2026-12-06
 
+- برگه‌های دسته‌چک: هر آیتم `data.leaves` علاوه بر `number`/`used` شامل `chequeId`، `status`، `sayadId`، `amount` است؛ لیست برگه‌ها وضعیت، شناسه صیاد و مبلغ را نشان می‌دهد (برای برگ آزاد این‌ها `null` هستند).
 - تب «مغایرت مانده‌ها» در `/accounting/fund` برای حساب‌های صندوق و بانک اضافه شد (جدول دسکتاپ + کارت موبایل، جستجو/سورت محلی، دکمه‌های چاپ گزارش و بررسی مجدد). فعلاً بدون REST و با دادهٔ موقت فرانت؛ اتصال API بعداً.
 - استعلام چک برگشتی: `POST /accounting/cheques/inquiry` با `{ nationalCode }`؛ در صورت وجود `chequeList`/`count` مدال جزئیات آکاردئونی باز می‌شود (مدل پاسخ شامل `personName`, `sumBouncedAmount`, اقلام با `chequeNumber`/`chequeID`/`chequeDate` شمسی YYYYMMDD و …).
 - تاریخچه استعلام: `GET /accounting/cheques/inquiry/history` (فیلتر `search` / `fromDate` / `toDate`) و جزئیات با `GET .../history/{id}` → همان مدال آکاردئون؛ ستون‌های «نوع استعلام» و «کاربر» فعلاً `—` (فیلد نام‌دار در API نیست).

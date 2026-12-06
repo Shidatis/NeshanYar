@@ -13,7 +13,10 @@ import {
 import { GetApi } from "st/constants/api";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiQuery } from "st/hooks/useApi";
+import { formatNumber } from "st/utils/parser";
 import {
+  CHEQUE_STATUS_META,
+  getChequeStatus,
   type AccountingChequeBook,
   type ChequeBookLeaf,
 } from "./cheques.types";
@@ -40,8 +43,17 @@ const unwrapLeaves = (response?: LeavesResponse | null): ChequeBookLeaf[] => {
   return [];
 };
 
-const formatUsedLabel = (used?: boolean) =>
-  used === true ? "استفاده‌شده" : used === false ? "آزاد" : "—";
+const formatAmount = (value?: string | number | null) => {
+  if (value == null || value === "") return "—";
+  const numeric = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(numeric)) return "—";
+  return `${formatNumber(numeric, "en")} ریال`;
+};
+
+const formatStatus = (status?: string | null) => {
+  const parsed = getChequeStatus(status);
+  return parsed ? CHEQUE_STATUS_META[parsed].label : "—";
+};
 
 const columns: Column<ChequeBookLeaf>[] = [
   {
@@ -50,10 +62,23 @@ const columns: Column<ChequeBookLeaf>[] = [
     render: ({ rowData }) => rowData.number?.trim() || "—",
   },
   {
-    field: "used",
+    field: "status",
     title: "وضعیت",
     render: ({ rowData }) => (
-      <span className="text-font-brand">{formatUsedLabel(rowData.used)}</span>
+      <span className="text-font-brand">{formatStatus(rowData.status)}</span>
+    ),
+  },
+  {
+    field: "sayadId",
+    title: "شناسه چک",
+    render: ({ rowData }) => rowData.sayadId?.trim() || "—",
+  },
+  {
+    field: "amount",
+    title: "مبلغ",
+    hasSeparator: true,
+    render: ({ rowData }) => (
+      <span className="text-font-brand">{formatAmount(rowData.amount)}</span>
     ),
   },
 ];
@@ -67,12 +92,24 @@ const mobile: MobileCardConfig<ChequeBookLeaf> = {
       </span>
     ),
   },
+  subtitle: {
+    field: "amount",
+    render: ({ rowData }) => (
+      <span className="text-font-brand">مبلغ: {formatAmount(rowData.amount)}</span>
+    ),
+  },
   summary: [
     {
       label: "وضعیت",
-      field: "used",
-      cols: 2,
-      render: ({ rowData }) => formatUsedLabel(rowData.used),
+      field: "status",
+      cols: 1,
+      render: ({ rowData }) => formatStatus(rowData.status),
+    },
+    {
+      label: "شناسه چک",
+      field: "sayadId",
+      cols: 1,
+      render: ({ rowData }) => rowData.sayadId?.trim() || "—",
     },
   ],
 };

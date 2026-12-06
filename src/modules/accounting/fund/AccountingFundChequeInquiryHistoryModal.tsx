@@ -41,10 +41,8 @@ type Props = {
 function InquiryHistoryFilters() {
   const { filters, setFilters } = useListContainer();
 
-  const fromDate =
-    typeof filters.fromDate === "string" ? filters.fromDate : undefined;
-  const toDate =
-    typeof filters.toDate === "string" ? filters.toDate : undefined;
+  const from = typeof filters.from === "string" ? filters.from : undefined;
+  const to = typeof filters.to === "string" ? filters.to : undefined;
   const search =
     typeof filters.search === "string" ? filters.search : undefined;
 
@@ -61,17 +59,15 @@ function InquiryHistoryFilters() {
       />
       <CustomDatePicker
         label="از تاریخ"
-        value={fromDate}
-        onChange={(value) =>
-          setFilters({ fromDate: value || undefined }, "add")
-        }
+        value={from}
+        onChange={(value) => setFilters({ from: value || undefined }, "add")}
         hasClear
         portal
       />
       <CustomDatePicker
         label="تا تاریخ"
-        value={toDate}
-        onChange={(value) => setFilters({ toDate: value || undefined }, "add")}
+        value={to}
+        onChange={(value) => setFilters({ to: value || undefined }, "add")}
         hasClear
         portal
       />

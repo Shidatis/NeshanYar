@@ -24,7 +24,7 @@ export type AccountingPayment = {
   /** تاریخ ثبت سند */
   createdAt?: string | null;
   /** مسئول ثبت سند */
-  createdByPhone?: string | null;
+  createdByName?: string | null;
 };
 
 export type PaymentDestinationLineBody = {

@@ -126,6 +126,10 @@ export type AccountingChequeBook = {
 export type ChequeBookLeaf = {
   number: string;
   used: boolean;
+  chequeId?: string | null;
+  status?: ChequeStatus | string | null;
+  sayadId?: string | null;
+  amount?: string | number | null;
 };
 
 export const CHEQUE_TYPE_META: Record<
