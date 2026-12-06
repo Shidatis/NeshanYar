@@ -5,7 +5,7 @@ import ConverastionInfoModal from "./ConverastionInfoModal";
 import { IconInfoCircle } from "icons";
 
 interface Props {
-  onTogglePanel: () => void; // دسکتاپ: پنل کناری را باز/بسته می‌کند
+  onTogglePanel?: () => void; // دسکتاپ: پنل کناری را باز/بسته می‌کند
   // related: Related;
 }
 
@@ -15,7 +15,7 @@ const ConversationInfo = ({ onTogglePanel }: Props) => {
   const handlePress = () => {
     // 1024 را با breakpoint واقعی lg پروژه یکی کنید
     const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
-    if (isDesktop) onTogglePanel();
+    if (isDesktop && onTogglePanel) onTogglePanel();
     else ref.current.open();
   };
 

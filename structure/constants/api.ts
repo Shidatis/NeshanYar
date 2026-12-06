@@ -42,8 +42,7 @@ export const SendApi = {
   editAccountingInvoice: (id: string) => `/accounting/invoices/${id}`,
   createAccountingInvoiceReturn: (id: string) =>
     `/accounting/invoices/${id}/returns`,
-  cancelAccountingInvoice: (id: string) =>
-    `/accounting/invoices/${id}/cancel`,
+  cancelAccountingInvoice: (id: string) => `/accounting/invoices/${id}/cancel`,
   createAccountingWasteInvoice: "/accounting/invoices/waste",
 
   /** Placeholder until accounting fund API is ready. */
@@ -151,6 +150,8 @@ export const SendApi = {
     `/conversations/${id}/${type}`,
   sendMessage: (id: string) => `/conversations/${id}/messages`,
   readConversation: (id: string) => `/conversations/${id}/read`,
+  addOrRemoveLike: (token: string, messageId: string) =>
+    `/conversations/${token}/messages/${messageId}/like`,
 
   //Loans
   authenticateCustomer: "/loans/shahkar",
@@ -174,9 +175,13 @@ export const SendApi = {
   //adminLoan
   adminChangeStatus: (id: string) => `/admin/loans/${id}/status`,
   adminLoanMessages: (id: string) => `/admin/loans/${id}/chat/messages`,
+  adminLoanLike: (id: string, messageId: string) =>
+    `/admin/loans/${id}/chat/messages/${messageId}/like`,
   /*********** public api ************/
   customerSendMessage: (token: string) =>
     `/public/conversations/${token}/messages`,
+  publicAddOrRemoveLike: (token: string, messageId: string) =>
+    `/public/conversations/${token}/messages/${messageId}/like`,
 } as const;
 
 type GetApiItem<TKey extends string = string> = {

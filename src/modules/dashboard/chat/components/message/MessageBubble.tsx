@@ -13,10 +13,12 @@ import AttachmentItem from "./AttachmentItem";
 
 export interface MessageBubbleProps {
   message: Message;
+  replyTo?: Message["replyTo"];
   isOwn: boolean;
   search?: string;
   viewerSide?: AuthorSide;
   isLiked?: boolean;
+  likeCount?: number;
   onReply?: (message: Message) => void;
   onToggleLike?: (messageId: string) => void;
 }
@@ -81,10 +83,11 @@ const OwnAuthorAvatar = ({ name }: { name: string }) => {
 
 function MessageBubble({
   message,
+  replyTo,
   isOwn,
   search,
-  viewerSide = "staff",
   isLiked = false,
+  likeCount = 0,
   onReply,
   onToggleLike,
 }: MessageBubbleProps) {
@@ -94,12 +97,11 @@ function MessageBubble({
   const didLongPress = useRef(false);
 
   const authorName = message.authorName;
-  const author =
-    isOwn && viewerSide === "staff" ? (
-      <OwnAuthorAvatar name={authorName} />
-    ) : (
-      <AuthorInitials name={authorName} />
-    );
+  const author = isOwn ? (
+    <OwnAuthorAvatar name={authorName} />
+  ) : (
+    <AuthorInitials name={authorName} />
+  );
   const preview =
     message.body?.trim() || (message.attachments.length > 0 ? "پیوست" : "پیام");
 
@@ -124,15 +126,14 @@ function MessageBubble({
     if (!onReply && !onToggleLike) return;
     if (event.pointerType === "mouse") return;
     didLongPress.current = false;
-    pointerStart.current = { x: event.clientX, y: event.clientY };
     clearLongPress();
+    pointerStart.current = { x: event.clientX, y: event.clientY };
     longPressTimer.current = window.setTimeout(() => {
       didLongPress.current = true;
       if (typeof navigator !== "undefined" && "vibrate" in navigator) {
         navigator.vibrate(12);
       }
       setMobileActionsOpen(true);
-      if (onReply) onReply(message);
       longPressTimer.current = null;
     }, LONG_PRESS_MS);
   };
@@ -159,6 +160,7 @@ function MessageBubble({
           aria-label={`پاسخ به ${preview}`}
           className="border-border-subtle bg-surface-defaultWhite shadow-xs"
           icon={<IconReply width={16} height={16} />}
+          preventFocusOnPress
           onPress={() => {
             onReply(message);
             setMobileActionsOpen(false);
@@ -178,6 +180,7 @@ function MessageBubble({
             isLiked && "text-font-accent bg-surface-accentSubtle",
           )}
           icon={<IconLike width={16} height={16} color="" />}
+          preventFocusOnPress
           onPress={() => {
             onToggleLike(message.id);
             setMobileActionsOpen(false);
@@ -220,6 +223,16 @@ function MessageBubble({
             }
           }}
         >
+          {(replyTo || message.replyToMessageId) && (
+            <div className="ps-12x border-border-brand flex min-w-0 flex-col border-s-2">
+              <p className="body-xs text-font-brand">
+                پاسخ به {replyTo?.authorName || "پیام"}
+              </p>
+              <p className="body-base text-font-neutral line-clamp-2 wrap-break-word whitespace-pre-wrap">
+                {replyTo?.bodyPreview?.trim() || "پیام"}
+              </p>
+            </div>
+          )}
           {message.attachments.length > 0 && (
             <div className="gap-8x flex flex-col">
               {message.attachments.map((a) => (
@@ -236,10 +249,10 @@ function MessageBubble({
             <p className="body-xs text-font-neutral">
               {toJalali(message.createdAt, true, false, true)}
             </p>
-            {isLiked && (
+            {likeCount > 0 && (
               <span className="gap-4x text-font-accent flex items-center">
                 <IconLike width={14} height={14} color="" />
-                <span className="caption-md">1</span>
+                <span className="caption-md">{likeCount}</span>
               </span>
             )}
           </div>

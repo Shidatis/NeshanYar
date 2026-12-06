@@ -11,7 +11,7 @@ import { formatFileSize } from "st/utils/parser";
 import { downloadFile } from "../../utils/downloadFIle";
 
 const ConversationInfoContent = ({ data }: { data: ConversationInfoData }) => {
-  const chatId = useActiveConversation().activeId;
+  const chatId = useActiveConversation().activeId ?? "";
   const [searchValue, setSearchValue] = useState("");
   const { data: conversationFilesData } = useApiQuery<{
     data: {
@@ -28,13 +28,16 @@ const ConversationInfoContent = ({ data }: { data: ConversationInfoData }) => {
       limit: number;
     };
   }>({
-    url: GetApi.conversationFiles.url(chatId),
-    queryKey: GetApi.conversationFiles.key(chatId),
+    url: chatId ? GetApi.conversationFiles.url(chatId) : "",
+    queryKey: chatId
+      ? GetApi.conversationFiles.key(chatId)
+      : ["conversation-files-empty"],
     params: {
       page: 1,
       pageSize: 10,
       search: searchValue,
     },
+    queryOptions: { enabled: Boolean(chatId) },
   });
   const files = conversationFilesData?.data.items ?? [];
   return (

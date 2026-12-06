@@ -46,7 +46,7 @@ export type ChatEvent =
   | { type: "typing"; conversationId: string; senderId: string }
   /** Fallback when payload shape is partial but UI should refresh */
   | { type: "conversation.updated"; conversationId?: string };
-export type AuthorSide = "staff" | "customer"; // مقدار customer حدسی است
+export type AuthorSide = "staff" | "customer" | "admin";
 
 export interface MessageAttachment {
   id: string;
@@ -65,6 +65,18 @@ export interface Message {
   authorName: string;
   authorId: string;
   body: string;
+  replyToMessageId?: string | null;
+  replyTo?: {
+    id: string;
+    authorName: string;
+    authorSide: AuthorSide;
+    bodyPreview: string;
+  } | null;
   attachments: MessageAttachment[];
+  isRead?: boolean;
+  likeCount?: number;
+  likedByMe?: boolean;
+  likedByStaff?: boolean;
+  likedByCustomer?: boolean;
   createdAt: string;
 }

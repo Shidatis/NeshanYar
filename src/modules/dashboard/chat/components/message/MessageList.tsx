@@ -10,16 +10,20 @@ const MessageList = ({
   messages,
   search = "",
   viewerSide = "staff",
-  likedIds,
+  viewerId,
+  isMessageLiked,
+  getMessageLikeCount,
   onReply,
   onToggleLike,
 }: {
   messages: Message[];
   search?: string;
   viewerSide?: AuthorSide;
-  likedIds?: Record<string, true>;
+  viewerId?: string | null;
+  isMessageLiked?: (message: Message) => boolean;
+  getMessageLikeCount?: (message: Message) => number;
   onReply?: (message: Message) => void;
-  onToggleLike?: (messageId: string) => void;
+  onToggleLike?: (messageId: string, message: Message) => void;
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
@@ -27,8 +31,35 @@ const MessageList = ({
     () => filterMessagesBySearch(messages, search),
     [messages, search],
   );
+  const replyPreviewsById = useMemo(
+    () =>
+      new Map(
+        messages.map((message) => [
+          message.id,
+          {
+            id: message.id,
+            authorName: message.authorName,
+            authorSide: message.authorSide,
+            bodyPreview:
+              message.body?.trim() ||
+              (message.attachments?.length ? "پیوست" : "پیام"),
+          },
+        ]),
+      ),
+    [messages],
+  );
   const groups = useMemo(() => groupMessagesByDay(filtered), [filtered]);
   const isSearching = search.trim().length > 0;
+
+  const isOwnMessage = (message: Message) => {
+    if (viewerId !== undefined) {
+      return Boolean(viewerId) && message.authorId === viewerId;
+    }
+    return (
+      String(message.authorSide ?? "").toLowerCase() ===
+      String(viewerSide ?? "").toLowerCase()
+    );
+  };
 
   const handleScroll = () => {
     const el = scrollRef.current;
@@ -65,7 +96,7 @@ const MessageList = ({
       onScroll={handleScroll}
       className="p-16x min-h-0 flex-1 overflow-y-auto bg-transparent "
     >
-      <div className="gap-16x flex flex-col">
+      <div className="gap-16x flex w-full flex-col">
         {groups.map((g) => (
           <Fragment key={g.dayKey}>
             <div className="flex items-center justify-center">
@@ -81,12 +112,29 @@ const MessageList = ({
               <MessageBubble
                 key={m.id}
                 message={m}
-                isOwn={m.authorSide === viewerSide}
+                replyTo={
+                  m.replyTo ??
+                  (m.replyToMessageId
+                    ? replyPreviewsById.get(m.replyToMessageId)
+                    : undefined)
+                }
+                isOwn={isOwnMessage(m)}
                 search={search}
                 viewerSide={viewerSide}
-                isLiked={Boolean(likedIds?.[m.id])}
+                isLiked={
+                  isMessageLiked ? isMessageLiked(m) : Boolean(m.likedByMe)
+                }
+                likeCount={
+                  getMessageLikeCount
+                    ? getMessageLikeCount(m)
+                    : (m.likeCount ?? 0)
+                }
                 onReply={onReply}
-                onToggleLike={onToggleLike}
+                onToggleLike={
+                  onToggleLike
+                    ? (messageId) => onToggleLike(messageId, m)
+                    : undefined
+                }
               />
             ))}
           </Fragment>

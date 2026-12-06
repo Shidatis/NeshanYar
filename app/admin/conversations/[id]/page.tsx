@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { DefaultPageProps } from "st/types/elementTypes";
 
 export const metadata: Metadata = {
-  title: "گفتگو",
+  title: "گفتگوی پرونده وام",
 };
 
 const AdminConversationPage = async ({
@@ -18,7 +18,7 @@ const AdminConversationPage = async ({
       namespace="/customer-chat"
       withCredentials
     >
-      <AdminConversationChat conversationId={id} />
+      <AdminConversationChat loanId={id} />
     </ChatSocketProvider>
   );
 };

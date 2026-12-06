@@ -4,12 +4,18 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useApiMutation } from "st/hooks/useApi";
 import { GetApi, SendApi } from "st/constants/api";
 
+const adminConversationId = (pathname: string) => {
+  const match = pathname.match(/^\/admin\/conversations\/([^/]+)/);
+  return match?.[1] ?? null;
+};
+
 export function useActiveConversation() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const activeId = searchParams.get("c");
+  // Dashboard uses ?c=; admin loan chat uses /admin/conversations/:id
+  const activeId = searchParams.get("c") ?? adminConversationId(pathname);
 
   const { mutate: markAsRead } = useApiMutation({
     url: SendApi.readConversation(""),

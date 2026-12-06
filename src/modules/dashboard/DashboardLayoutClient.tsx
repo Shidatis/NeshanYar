@@ -21,8 +21,8 @@ export default function DashboardLayoutClient({
   const navItems = accounting ? AccountingNavConfig : undefined;
 
   const isDesignPage =
-    pathname === "/dashboard/designStudio" ||
-    pathname.startsWith("/dashboard/designStudio/");
+    pathname === "/dashboard/design" ||
+    pathname.startsWith("/dashboard/design/");
 
   useEffect(() => {
     if (!isDesignPage) return;

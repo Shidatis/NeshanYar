@@ -48,7 +48,8 @@ const patchStaffConversation = (
           ...data,
           lastMessageAt: message.createdAt,
           lastMessagePreview: message.body || data.lastMessagePreview,
-          isUnread: message.authorSide !== "staff" ? true : data.isUnread,
+          isUnread:
+            message.authorSide === "customer" ? true : data.isUnread,
         },
       };
     },
@@ -117,6 +118,56 @@ export function useStaffChatRealtime() {
       }
     });
   }, [subscribe, queryClient]);
+}
+
+const patchAdminLoanChat = (
+  queryClient: ReturnType<typeof useQueryClient>,
+  loanId: string,
+  message: Message,
+) => {
+  queryClient.setQueriesData<{ data: { messages?: Message[] } | Message[] }>(
+    { queryKey: GetApi.adminLoanChats.key(loanId), exact: false },
+    (old) => {
+      if (!old?.data) return old;
+      if (Array.isArray(old.data)) {
+        if (old.data.some((item) => item.id === message.id)) return old;
+        return { ...old, data: [...old.data, message] };
+      }
+      const messages = old.data.messages ?? [];
+      if (messages.some((item) => item.id === message.id)) return old;
+      return {
+        ...old,
+        data: {
+          ...old.data,
+          messages: [...messages, message],
+        },
+      };
+    },
+  );
+};
+
+/** Admin loan chat: keep `/admin/loans/:id/chat` in sync with socket events. */
+export function useAdminLoanChatRealtime(loanId: string) {
+  const { subscribe } = useChatSocket();
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!loanId) return;
+    return subscribe((event: ChatEvent) => {
+      if (event.type === "message.created") {
+        patchAdminLoanChat(queryClient, loanId, event.message);
+        invalidate(queryClient, GetApi.adminLoanChats.key(loanId));
+        return;
+      }
+
+      if (
+        event.type === "message.read" ||
+        event.type === "conversation.updated"
+      ) {
+        invalidate(queryClient, GetApi.adminLoanChats.key(loanId));
+      }
+    });
+  }, [subscribe, queryClient, loanId]);
 }
 
 /** Customer invite link: refresh public conversation on live events. */

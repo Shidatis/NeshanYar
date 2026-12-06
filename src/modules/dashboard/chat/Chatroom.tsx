@@ -12,10 +12,14 @@ const Chatroom = () => {
 
   if (isMobile === undefined) return null;
 
-  return isMobile ? (
-    <MobileLayout activeId={activeId} onSelect={select} onBack={clear} />
-  ) : (
-    <DesktopTabletLayout activeId={activeId} onSelect={select} />
+  return (
+    <div className="h-full min-h-0">
+      {isMobile ? (
+        <MobileLayout activeId={activeId} onSelect={select} onBack={clear} />
+      ) : (
+        <DesktopTabletLayout activeId={activeId} onSelect={select} />
+      )}
+    </div>
   );
 };
 

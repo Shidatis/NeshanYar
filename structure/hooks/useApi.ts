@@ -152,7 +152,7 @@ export const useApiMutation = <TData = unknown, TVariables = unknown>({
         onSuccess?.(data, body);
       },
       onError: (err, { body }, context) => {
-        if ((err as any)?.name === "AbortError") return;
+        if (isAbortError(err)) return;
 
         if (hasErrorToast)
           showToast({
@@ -310,10 +310,22 @@ export const useApiInfiniteQuery = <
       }),
   };
 };
-export const isAbortError = (err: unknown): boolean =>
-  err instanceof Error &&
-  err.cause instanceof DOMException &&
-  err.cause.name === "AbortError";
+export const isAbortError = (err: unknown): boolean => {
+  if (!err || typeof err !== "object") return false;
+  const error = err as { name?: string; message?: string; cause?: unknown };
+
+  if (error.name === "AbortError") return true;
+  if (
+    typeof error.message === "string" &&
+    /aborted a request|The operation was aborted|AbortError/i.test(
+      error.message,
+    )
+  ) {
+    return true;
+  }
+  if (error.cause) return isAbortError(error.cause);
+  return false;
+};
 
 const cleanObject = (obj) => {
   if (obj)
