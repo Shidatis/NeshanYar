@@ -387,6 +387,7 @@ export default function AccountingInventoryStocktakeModal({
           cancelButtonText="لغو و بازگشت"
           submitButtonText="ثبت انبارگردانی"
           isPending={isPending}
+          actionsEnd
         />
       </form>
     </ResponsiveModal>

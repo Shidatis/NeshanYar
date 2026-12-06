@@ -344,6 +344,7 @@ export default function AccountingFundPaymentFormModal({
           cancelButtonText="لغو و بازگشت"
           submitButtonText="ثبت سند"
           isPending={isPending}
+          actionsEnd
         />
       </RForm>
     </ResponsiveModal>

@@ -419,6 +419,7 @@ export default function AccountingJournalDetailModal({ ref }: Props) {
                 onOpenChange={handleOpenChange}
                 submitButtonText="چاپ / ذخیره PDF"
                 cancelButtonText="بازگشت"
+                actionsEnd
               />
             </>
           )}

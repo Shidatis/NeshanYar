@@ -492,6 +492,7 @@ export default function AccountingInvoiceReturnModal({ ref }: Props) {
             submitButtonText="ثبت برگشت"
             cancelButtonText="لغو و بازگشت"
             isPending={isPending}
+            actionsEnd
           />
         </RForm>
       )}

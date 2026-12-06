@@ -463,6 +463,7 @@ export default function AccountingFundChequeFormModal({
               cancelButtonText="لغو و بازگشت"
               submitButtonText={isEdit ? "ذخیره تغییرات" : "ثبت چک"}
               isPending={isPending}
+              actionsEnd
             />
           </>
         )}
