@@ -1,14 +1,15 @@
 import Chatroom from "@/modules/dashboard/chat/Chatroom";
 import { ChatSocketProvider } from "@/modules/dashboard/chat/ChatSocketProvider";
-import { ListContainer } from "st/components/ListContainer";
+import { InfiniteListContainer } from "st/components/ListContainer";
 import { GetApi } from "st/constants/api";
 
 const ChatPage = () => {
   return (
-    <ListContainer
+    <InfiniteListContainer
       url={GetApi.conversations.url}
       queryKey={GetApi.conversations.key}
       params={{ readFilter: "all" }}
+      defaultPageSize={20}
     >
       <ChatSocketProvider
         url={process.env.NEXT_PUBLIC_API_URL!}
@@ -17,7 +18,7 @@ const ChatPage = () => {
       >
         <Chatroom />
       </ChatSocketProvider>
-    </ListContainer>
+    </InfiniteListContainer>
   );
 };
 

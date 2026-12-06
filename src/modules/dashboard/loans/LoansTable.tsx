@@ -33,6 +33,14 @@ const LoansTable = () => {
   };
   const openLoanChat = (chatUrl?: string | null) => {
     if (!chatUrl) return;
+    try {
+      sessionStorage.setItem(
+        "chat-like-token",
+        chatUrl.trim().replace(/\/+$/, "").slice(-5),
+      );
+    } catch {
+      // ignore storage failures
+    }
     window.location.href = chatUrl;
   };
 

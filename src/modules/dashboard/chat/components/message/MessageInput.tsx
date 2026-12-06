@@ -1,5 +1,11 @@
 "use client";
-import { useLayoutEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { IconClose, IconPaperclip, IconPlain } from "icons";
 import Button from "st/components/Button";
 import FileUploadProvider, {
@@ -15,6 +21,8 @@ interface MessageInputProps {
   activeId: string;
   disabled: boolean;
   role?: "staff" | "customer";
+  sendUrl?: string;
+  invalidateQueries?: readonly (readonly unknown[])[];
   replyTo?: Message | null;
   onClearReply?: () => void;
 }
@@ -23,25 +31,69 @@ const MessageInput = ({
   activeId,
   disabled,
   role = "staff",
+  sendUrl,
+  invalidateQueries,
   replyTo = null,
   onClearReply,
 }: MessageInputProps) => {
   const [text, setText] = useState("");
   const [attachments, setAttachments] = useState<UploadedFileAttachment[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const inputWrapRef = useRef<HTMLDivElement>(null);
+
+  const focusComposer = useCallback(
+    (force = false) => {
+      if (disabled) return;
+
+      const active = document.activeElement;
+      if (
+        !force &&
+        active instanceof HTMLElement &&
+        inputWrapRef.current &&
+        !inputWrapRef.current.contains(active) &&
+        (active.tagName === "INPUT" ||
+          active.tagName === "TEXTAREA" ||
+          active.isContentEditable)
+      ) {
+        return;
+      }
+
+      const field =
+        inputWrapRef.current?.querySelector<HTMLTextAreaElement>("textarea");
+      if (!field || field.disabled) return;
+      field.focus({ preventScroll: true });
+    },
+    [disabled],
+  );
+
+  useEffect(() => {
+    if (disabled) return;
+
+    // RAC Button can restore focus after press; run past that tick.
+    const timers = [
+      window.setTimeout(() => focusComposer(true), 0),
+      window.setTimeout(() => focusComposer(true), 32),
+    ];
+
+    return () => {
+      for (const timer of timers) window.clearTimeout(timer);
+    };
+  }, [activeId, disabled, focusComposer, replyTo]);
 
   const link =
-    role === "staff"
+    sendUrl ??
+    (role === "staff"
       ? SendApi.sendMessage(activeId)
-      : SendApi.customerSendMessage(activeId);
+      : SendApi.customerSendMessage(activeId));
   const invalidQueries =
-    role === "staff"
+    invalidateQueries ??
+    (role === "staff"
       ? [
           GetApi.conversationDetail.key(activeId),
           GetApi.conversations.key,
           GetApi.conversationFiles.key(activeId),
         ]
-      : [GetApi.publicConversations.key(activeId)];
+      : [GetApi.publicConversations.key(activeId)]);
 
   const { mutate: send, isPending } = useApiMutation({
     url: link,
@@ -50,6 +102,7 @@ const MessageInput = ({
       setText("");
       setAttachments([]);
       onClearReply?.();
+      window.setTimeout(() => focusComposer(true), 0);
     },
     hasToast: false,
     hasSuccessToast: false,
@@ -62,10 +115,10 @@ const MessageInput = ({
 
   const submit = () => {
     if (!canSubmit) return;
-    // replyTo فعلاً فقط UI است؛ بعد از آماده‌شدن API به payload اضافه می‌شود
     send({
       body: text.trim(),
       ...(attachments.length ? { attachments } : {}),
+      ...(replyTo?.id ? { replyToMessageId: replyTo.id } : {}),
     });
   };
 
@@ -99,7 +152,7 @@ const MessageInput = ({
       {replyTo && (
         <div className="p-12x gap-8x border-border-brand bg-surface-brandSubtle rounded-8r flex items-start border-s-2">
           <div className="min-w-0 flex-1 text-start">
-            <p className="body-xs text-font-brand">
+            <p className="body-base text-font-brand">
               پاسخ به {replyTo.authorName || "پیام"}
             </p>
             <p className="body-base text-font-default line-clamp-2">
@@ -146,7 +199,7 @@ const MessageInput = ({
       )}
 
       {/* FileTrigger نباید داخل TextField باشد؛ وگرنه value روی input[type=file] ست می‌شود و کرش می‌کند */}
-      <div className="gap-8x flex w-full items-end">
+      <div ref={inputWrapRef} className="gap-8x flex w-full items-end">
         <FileUploadProvider
           restType="ticket"
           slug="/upload/file"
@@ -187,6 +240,7 @@ const MessageInput = ({
               color="primary"
               size="sm"
               aria-label="ارسال پیام"
+              preventFocusOnPress
               onPress={submit}
               isPending={isPending}
               isDisabled={!canSubmit}

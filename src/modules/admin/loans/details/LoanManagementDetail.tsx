@@ -28,8 +28,28 @@ const LoanManagementDetail = () => {
   });
 
   const openLoanChat = () => {
-    if (!loanData?.chatUrl) return;
-    window.location.href = loanData.chatUrl;
+    if (!loanData?.id) return;
+    const params = new URLSearchParams();
+    if (loanData.chatUrl) {
+      const chatUrl = loanData.chatUrl.trim();
+      params.set("token", chatUrl.replace(/\/+$/, "").slice(-5));
+      try {
+        const url = new URL(chatUrl, window.location.origin);
+        const fromPath = url.pathname.match(
+          /\/(?:admin\/)?conversations\/([^/]+)/,
+        )?.[1];
+        const conversationId = url.searchParams.get("c") || fromPath;
+        if (conversationId && conversationId !== loanData.id) {
+          params.set("c", conversationId);
+        }
+      } catch {
+        // token-only query is enough for like API
+      }
+    }
+    const qs = params.toString();
+    router.push(
+      `/admin/conversations/${loanData.id}${qs ? `?${qs}` : ""}`,
+    );
   };
 
   if (isLoading) return <LoadingSpinner />;
@@ -41,7 +61,7 @@ const LoanManagementDetail = () => {
             className="w-full"
             variant="outlined"
             onPress={openLoanChat}
-            // isDisabled
+            isDisabled={!loanData?.id}
           >
             صفحه گفتگو
           </Button>
@@ -79,7 +99,7 @@ const LoanManagementDetail = () => {
             variant="outlined"
             className="hidden md:block"
             onPress={openLoanChat}
-            // isDisabled
+            isDisabled={!loanData?.id}
           >
             صفحه گفتگو
           </Button>

@@ -1,4 +1,5 @@
 import type { AuthorSide, ChatEvent, Message } from "../types/chat";
+import { normalizeAuthorSide } from "./authorSide";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -7,6 +8,18 @@ const asString = (value: unknown): string | undefined => {
   if (typeof value === "string" && value.length > 0) return value;
   if (typeof value === "number" && Number.isFinite(value)) return String(value);
   return undefined;
+};
+
+const normalizeReply = (value: unknown): Message["replyTo"] => {
+  if (!isRecord(value)) return null;
+  const id = asString(value.id);
+  if (!id) return null;
+  return {
+    id,
+    authorName: asString(value.authorName) ?? "",
+    authorSide: normalizeAuthorSide(value.authorSide),
+    bodyPreview: typeof value.bodyPreview === "string" ? value.bodyPreview : "",
+  };
 };
 
 const normalizeMessage = (value: unknown): Message | null => {
@@ -24,12 +37,23 @@ const normalizeMessage = (value: unknown): Message | null => {
         ? ""
         : String(value.body);
 
-  const authorSide =
-    value.authorSide === "staff" || value.authorSide === "customer"
-      ? (value.authorSide as AuthorSide)
-      : value.author_side === "staff" || value.author_side === "customer"
-        ? (value.author_side as AuthorSide)
-        : "customer";
+  const rawSide =
+    asString(value.authorSide) ?? asString(value.author_side) ?? "";
+  const normalizedSide = rawSide.toLowerCase();
+  const authorSide: AuthorSide =
+    normalizedSide === "staff" ||
+    normalizedSide === "customer" ||
+    normalizedSide === "admin"
+      ? normalizedSide
+      : "customer";
+
+  const likeCountRaw = value.likeCount ?? value.like_count;
+  const likeCount =
+    typeof likeCountRaw === "number"
+      ? likeCountRaw
+      : typeof likeCountRaw === "string" && likeCountRaw !== ""
+        ? Number(likeCountRaw)
+        : undefined;
 
   return {
     id,
@@ -38,9 +62,21 @@ const normalizeMessage = (value: unknown): Message | null => {
     authorName: asString(value.authorName) ?? asString(value.author_name) ?? "",
     authorId: asString(value.authorId) ?? asString(value.author_id) ?? "",
     body,
+    replyToMessageId: asString(value.replyToMessageId) ?? null,
+    replyTo: normalizeReply(value.replyTo),
     attachments: Array.isArray(value.attachments)
       ? (value.attachments as Message["attachments"])
       : [],
+    isRead: typeof value.isRead === "boolean" ? value.isRead : undefined,
+    likeCount: Number.isFinite(likeCount) ? likeCount : undefined,
+    likedByMe:
+      typeof value.likedByMe === "boolean" ? value.likedByMe : undefined,
+    likedByStaff:
+      typeof value.likedByStaff === "boolean" ? value.likedByStaff : undefined,
+    likedByCustomer:
+      typeof value.likedByCustomer === "boolean"
+        ? value.likedByCustomer
+        : undefined,
     createdAt:
       asString(value.createdAt) ??
       asString(value.created_at) ??
@@ -127,8 +163,7 @@ export function parseChatEvent(
     if (!isRecord(payload)) return null;
     const conversationId =
       asString(payload.conversationId) ?? asString(payload.conversation_id);
-    const senderId =
-      asString(payload.senderId) ?? asString(payload.sender_id);
+    const senderId = asString(payload.senderId) ?? asString(payload.sender_id);
     if (conversationId && senderId) {
       return { type: "typing", conversationId, senderId };
     }

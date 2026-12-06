@@ -8,7 +8,7 @@ import { GetApi } from "st/constants/api";
 import LoadingSpinner from "st/components/LoadingSpinner";
 
 const InfoPanel = () => {
-  const chatId = useActiveConversation().activeId;
+  const chatId = useActiveConversation().activeId ?? "";
   const { data, isLoading } = useApiQuery<{
     data: {
       related: { typeLabel: string; stageLabel: string };
@@ -18,8 +18,11 @@ const InfoPanel = () => {
       subject: string;
     };
   }>({
-    url: GetApi.conversationDetail.url(chatId),
-    queryKey: GetApi.conversationDetail.key(chatId),
+    url: chatId ? GetApi.conversationDetail.url(chatId) : "",
+    queryKey: chatId
+      ? GetApi.conversationDetail.key(chatId)
+      : ["conversation-detail-empty"],
+    queryOptions: { enabled: Boolean(chatId) },
   });
   const conversationInfoData = data?.data as {
     related: { typeLabel: string; stageLabel: string };

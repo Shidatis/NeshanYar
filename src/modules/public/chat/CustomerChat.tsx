@@ -13,14 +13,25 @@ import { useLocalMessageActions } from "@/modules/dashboard/chat/hooks/useLocalM
 const CustomerChat = ({ token }: { token: string }) => {
   useCustomerChatRealtime(token);
   const { status } = useChatSocket();
-  const { replyTo, setReplyTo, clearReply, likedIds, toggleLike } =
-    useLocalMessageActions();
+  const {
+    replyTo,
+    setReplyTo,
+    clearReply,
+    isMessageLiked,
+    getMessageLikeCount,
+    toggleLike,
+  } = useLocalMessageActions({
+    getTargetId: () => token,
+    mode: "customer",
+    invalidateQueries: [GetApi.publicConversations.key(token)],
+  });
 
   const { data, isLoading, isError } = useApiQuery<{
     data: CustomerConversation;
   }>({
     url: GetApi.publicConversations.url(token),
     queryKey: GetApi.publicConversations.key(token),
+    hasToast: false,
     queryOptions: {
       refetchInterval: status === "open" ? 8_000 : 3_000,
     },
@@ -39,7 +50,8 @@ const CustomerChat = ({ token }: { token: string }) => {
       <MessageList
         messages={conversation.messages}
         viewerSide="customer"
-        likedIds={likedIds}
+        isMessageLiked={isMessageLiked}
+        getMessageLikeCount={getMessageLikeCount}
         onReply={setReplyTo}
         onToggleLike={toggleLike}
       />

@@ -1,15 +1,24 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import LoadingSpinner from "st/components/LoadingSpinner";
 import { useApiQuery } from "st/hooks/useApi";
 import { GetApi } from "st/constants/api";
-import type { Conversation } from "../types/chat";
+import { useUserStore } from "st/store/user";
+import type { Conversation, Message } from "../types/chat";
 import { useChatSocket } from "../ChatSocketProvider";
 import { useChatSocketRoom } from "../hooks/useChatSocketRoom";
 import { useLocalMessageActions } from "../hooks/useLocalMessageActions";
+import { normalizeAuthorSide } from "../utils/authorSide";
 import ChatHeader from "./ChatHeader";
 import MessageList from "./message/MessageList";
 import MessageInput from "./message/MessageInput";
+
+const normalizeMessages = (messages: Message[] | undefined): Message[] =>
+  (messages ?? []).map((message) => ({
+    ...message,
+    authorSide: normalizeAuthorSide(message.authorSide),
+    attachments: message.attachments ?? [],
+  }));
 
 export interface ChatViewProps {
   activeId: string;
@@ -17,9 +26,8 @@ export interface ChatViewProps {
 }
 
 const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
+  const currentUserId = useUserStore((state) => state.user?.id);
   const [messageSearch, setMessageSearch] = useState("");
-  const { replyTo, setReplyTo, clearReply, likedIds, toggleLike } =
-    useLocalMessageActions();
   const { status } = useChatSocket();
   useChatSocketRoom(activeId);
 
@@ -32,12 +40,30 @@ const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
   }>({
     url: GetApi.conversationDetail.url(activeId),
     queryKey: GetApi.conversationDetail.key(activeId),
+    hasToast: false,
     queryOptions: {
-      // Safety net when socket is down or server does not push events.
       refetchInterval: status === "open" ? 8_000 : 3_000,
     },
   });
   const conversation = conversationData?.data;
+  const {
+    replyTo,
+    setReplyTo,
+    clearReply,
+    isMessageLiked,
+    getMessageLikeCount,
+    toggleLike,
+  } = useLocalMessageActions({
+    mode: "staff",
+    invalidateQueries: [
+      GetApi.conversationDetail.key(activeId),
+      GetApi.conversations.key,
+    ],
+  });
+  const messages = useMemo(
+    () => normalizeMessages(conversation?.messages),
+    [conversation?.messages],
+  );
 
   useEffect(() => {
     setTimeout(() => {
@@ -61,8 +87,7 @@ const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
     );
   }
 
-  const isClosed =
-    conversation.status === "ended" || conversation.accessRevoked;
+  const isClosed = conversation.status?.toLowerCase() === "ended";
 
   return (
     <section className="bg-surface-default flex h-full min-h-0 min-w-0 flex-1 flex-col">
@@ -76,10 +101,12 @@ const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
         onTogglePanel={onTogglePanel}
       />
       <MessageList
-        messages={conversation.messages}
+        messages={messages}
         search={messageSearch}
         viewerSide="staff"
-        likedIds={likedIds}
+        viewerId={currentUserId ?? null}
+        isMessageLiked={isMessageLiked}
+        getMessageLikeCount={getMessageLikeCount}
         onReply={setReplyTo}
         onToggleLike={toggleLike}
       />
