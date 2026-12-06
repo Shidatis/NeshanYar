@@ -1335,6 +1335,10 @@ h6,
 
 /* Mobile / full-page print: hide admin chrome, show order print source only */
 @media print {
+  html {
+    color-scheme: light;
+  }
+
   [data-admin-print-hide] {
     display: none !important;
   }
