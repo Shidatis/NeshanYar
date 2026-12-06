@@ -12,6 +12,11 @@ import { validators } from "st/constants/validators";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
 import { multiplyValidator } from "st/utils/utils";
+import {
+  unwrapChequeInquiry,
+  type AccountingChequeInquiry,
+  type AccountingChequeInquiryResponse,
+} from "./cheques.types";
 
 type FormValues = {
   nationalCode: string;
@@ -21,10 +26,15 @@ const EMPTY_VALUES: FormValues = {
   nationalCode: "",
 };
 
+const hasBouncedCheques = (inquiry?: AccountingChequeInquiry | null) =>
+  (inquiry?.chequeList?.length ?? 0) > 0 || (inquiry?.count ?? 0) > 0;
+
 export default function AccountingFundChequeInquiryModal({
   ref,
+  onInquiryResult,
 }: {
   ref: ModalRefType;
+  onInquiryResult: (inquiry: AccountingChequeInquiry) => void;
 }) {
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
 
@@ -34,12 +44,19 @@ export default function AccountingFundChequeInquiryModal({
     onClose: () => methods.reset(EMPTY_VALUES),
   });
 
-  const { mutate, isPending } = useApiMutation({
+  const { mutate, isPending } = useApiMutation<
+    AccountingChequeInquiryResponse,
+    FormValues
+  >({
     url: SendApi.inquireAccountingCheque,
     method: "POST",
-    successMessage: "استعلام با موفقیت انجام شد",
-    onSuccess: () => {
-      // Result UI after response model is confirmed
+    hasSuccessToast: false,
+    onSuccess: (response) => {
+      const inquiry = unwrapChequeInquiry(response);
+      if (!inquiry || !hasBouncedCheques(inquiry)) return;
+      close();
+      // Let the form overlay finish dismissing before opening the result modal.
+      queueMicrotask(() => onInquiryResult(inquiry));
     },
   });
 

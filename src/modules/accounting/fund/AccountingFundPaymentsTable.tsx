@@ -44,7 +44,7 @@ export default function AccountingFundPaymentsTable({
 
   const columns: Column<AccountingPayment>[] = [
     {
-      field: "operationDate",
+      field: "date",
       title: "تاریخ عملیات",
       maxWidth: 120,
       hasDateFormatter: true,
@@ -62,11 +62,6 @@ export default function AccountingFundPaymentsTable({
           {rowData.partyName?.trim() || "—"}
         </span>
       ),
-    },
-    {
-      field: "accountName",
-      title: "حساب",
-      render: ({ rowData }) => rowData.accountName?.trim() || "—",
     },
     {
       field: "amount",
@@ -120,9 +115,8 @@ export default function AccountingFundPaymentsTable({
       ),
     },
     subtitle: {
-      field: "operationDate",
-      render: ({ rowData }) =>
-        `تاریخ عملیات: ${formatDate(rowData.operationDate)}`,
+      field: "date",
+      render: ({ rowData }) => `تاریخ عملیات: ${formatDate(rowData.date)}`,
     },
     summary: [
       {
@@ -139,15 +133,6 @@ export default function AccountingFundPaymentsTable({
         field: "amount",
         render: ({ rowData }) => (
           <span className="text-font-brand">{formatAmount(rowData.amount)}</span>
-        ),
-      },
-      {
-        label: "حساب",
-        field: "accountName",
-        render: ({ rowData }) => (
-          <span className="text-font-brand">
-            {rowData.accountName?.trim() || "—"}
-          </span>
         ),
       },
       {

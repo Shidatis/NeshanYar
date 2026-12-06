@@ -3,6 +3,7 @@
 import KpiCard from "@/components/KpiCard";
 import { GetApi } from "st/constants/api";
 import { useApiQuery } from "st/hooks/useApi";
+import { formatNumber } from "st/utils/parser";
 import type { AccountingDocumentsSummary } from "./documents.types";
 
 type SummaryResponse =
@@ -32,6 +33,11 @@ const KPIS = [
   },
 ];
 
+const formatKpiValue = (value?: string | number | null) => {
+  if (value == null || value === "") return undefined;
+  return formatNumber(value, "en");
+};
+
 export default function AccountingDocumentsKpis() {
   const { data } = useApiQuery<SummaryResponse>({
     url: GetApi.accountingDocumentsSummary.url,
@@ -46,7 +52,7 @@ export default function AccountingDocumentsKpis() {
         <KpiCard
           key={key}
           title={title}
-          value={summary?.[key]}
+          value={formatKpiValue(summary?.[key])}
           color="white"
           variant="outlined"
         />

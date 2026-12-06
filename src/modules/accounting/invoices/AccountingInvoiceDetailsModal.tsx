@@ -283,6 +283,12 @@ export default function AccountingInvoiceDetailsModal({ ref, onReturn }: Props) 
               {detail.description?.trim() || "—"}
             </DetailItem>
 
+            {isCancelled ? (
+              <DetailItem label="علت ابطال">
+                {detail.cancellationReason?.trim() || "—"}
+              </DetailItem>
+            ) : null}
+
             <Button color="ghost" className="w-full" onPress={close}>
               بستن
             </Button>

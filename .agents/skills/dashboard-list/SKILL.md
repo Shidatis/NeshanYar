@@ -50,6 +50,8 @@ Define desktop columns and a mobile card layout that share the same list data an
 
 Omit row-selection controls shown in mockups, including checkboxes and Select buttons, unless the user requests a selection workflow.
 
+**Dates and numbers in list cells:** use the column/summary format options (`hasDateFormatter`, optional `hasTime`, and `hasSeparator`) from `Column` / `MobileCardConfig` instead of per-file helpers (`formatDate`, `formatAmount`, `toJalali` in `render`, `formatNumber` wrappers). Use `hasDateFormatter` for date fields and `hasSeparator` for numeric fields (e.g. amounts); they are mutually exclusive on one field. Add a custom `render` only when the cell needs extra markup (badge, link, unit suffix such as `ریال`) that the options cannot express. Reference: `field: "dueDate", hasDateFormatter: true` in `AccountingFundChequesTable.tsx`.
+
 By default, every list gets row actions on both desktop and mobile—even when the request does not mention actions.
 
 **Desktop must use `TableMenuAction`** (`@/components/TableMenuAction`): last column `field: "ac"`, `title: "عملیات"`, `render` returns `<TableMenuAction items={...} ariaLabel="..." />`. Do not replace it with a lone icon `Button`, plain `ActionMenu`, or custom kebab. Share one `rowActions(row)` (or equivalent) so desktop menu items and mobile footer buttons stay in sync. Mobile: the same actions in `mobile.footer` as a button stack (`PerformaInvoicesTable` / `CustomerTable` / `AccountingPartiesTable`). Wire placeholders when concrete handlers are not specified yet; do not omit the column or footer. Only skip actions if the user explicitly says the list has none.
