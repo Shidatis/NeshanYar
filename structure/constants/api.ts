@@ -156,6 +156,9 @@ export const SendApi = {
   //Loans
   authenticateCustomer: "/loans/shahkar",
   changeLoanStatus: (id: string) => `/loans/${id}/status`,
+
+  //supplies
+  deleteSupply: (id: string) => `/supplies/${id}`,
   /**************admin********************/
   // adminTicket
   adminTicketEdit: (id: string) => `/admin/tickets/${id}`,
@@ -307,8 +310,7 @@ export const GetApi = {
   },
   accountingChequeInquiryHistoryDetail: {
     url: (id: string) => `/accounting/cheques/inquiry/history/${id}`,
-    key: (id: string) =>
-      ["/accounting/cheques/inquiry/history", id] as const,
+    key: (id: string) => ["/accounting/cheques/inquiry/history", id] as const,
   },
   accountingInventory: {
     url: "/accounting/inventory",

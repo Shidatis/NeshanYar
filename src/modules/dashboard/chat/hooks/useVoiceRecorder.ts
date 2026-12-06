@@ -42,8 +42,11 @@ export const useVoiceRecorder = ({
   const cancelledRef = useRef(false);
   const onMaxRef = useRef(onMaxReached);
   const onErrorRef = useRef(onError);
-  onMaxRef.current = onMaxReached;
-  onErrorRef.current = onError;
+
+  useEffect(() => {
+    onMaxRef.current = onMaxReached;
+    onErrorRef.current = onError;
+  }, [onMaxReached, onError]);
 
   const clearTimer = () => {
     if (timerRef.current != null) {
