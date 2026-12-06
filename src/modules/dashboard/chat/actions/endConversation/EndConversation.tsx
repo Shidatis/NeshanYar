@@ -4,7 +4,13 @@ import { useModalRef } from "st/hooks/ModalRef";
 import DisableLinkModal from "./EndConversationModal";
 import { cn } from "st/utils/utils";
 
-const EndConversation = ({ className }: { className?: string }) => {
+const EndConversation = ({
+  className,
+  isDisabled,
+}: {
+  className?: string;
+  isDisabled?: boolean;
+}) => {
   const ref = useModalRef();
 
   const handleOpen = () => ref.current.open();
@@ -16,6 +22,7 @@ const EndConversation = ({ className }: { className?: string }) => {
         onPress={handleOpen}
         color="ghost"
         className={cn("w-full", className)}
+        isDisabled={isDisabled}
       >
         خاتمه گفتگو
       </Button>

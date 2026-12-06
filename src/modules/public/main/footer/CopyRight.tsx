@@ -13,7 +13,8 @@ const CopyRight = () => {
               src="/images/copy-right-logo.svg"
               alt="وب‌سایت شیداتیس"
               width={117}
-              height={24}
+              height={1}
+              className="h-fit"
             />
           </a>
         </p>

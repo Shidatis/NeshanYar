@@ -5,12 +5,12 @@ import { dayLabel, groupMessagesByDay } from "../../utils/MessageDays";
 import { filterMessagesBySearch } from "../../utils/messageSearch";
 import MessageBubble from "./MessageBubble";
 import Badge from "st/components/Badge";
+import { attachmentsPreviewLabel } from "../../utils/voice";
 
 const MessageList = ({
   messages,
   search = "",
   viewerSide = "staff",
-  viewerId,
   isMessageLiked,
   getMessageLikeCount,
   onReply,
@@ -19,7 +19,6 @@ const MessageList = ({
   messages: Message[];
   search?: string;
   viewerSide?: AuthorSide;
-  viewerId?: string | null;
   isMessageLiked?: (message: Message) => boolean;
   getMessageLikeCount?: (message: Message) => number;
   onReply?: (message: Message) => void;
@@ -42,7 +41,8 @@ const MessageList = ({
             authorSide: message.authorSide,
             bodyPreview:
               message.body?.trim() ||
-              (message.attachments?.length ? "پیوست" : "پیام"),
+              attachmentsPreviewLabel(message.attachments ?? []) ||
+              "پیام",
           },
         ]),
       ),
@@ -51,15 +51,9 @@ const MessageList = ({
   const groups = useMemo(() => groupMessagesByDay(filtered), [filtered]);
   const isSearching = search.trim().length > 0;
 
-  const isOwnMessage = (message: Message) => {
-    if (viewerId !== undefined) {
-      return Boolean(viewerId) && message.authorId === viewerId;
-    }
-    return (
-      String(message.authorSide ?? "").toLowerCase() ===
-      String(viewerSide ?? "").toLowerCase()
-    );
-  };
+  const isOwnMessage = (message: Message) =>
+    String(message.authorSide ?? "").toLowerCase() ===
+    String(viewerSide ?? "").toLowerCase();
 
   const handleScroll = () => {
     const el = scrollRef.current;
