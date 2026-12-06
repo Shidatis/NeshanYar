@@ -126,7 +126,7 @@ export const AllTab = {
   },
   design: {
     label: "صفحه طراحی",
-    link: "/dashboard/designStudio",
+    link: "/dashboard/design",
   },
   loans: {
     label: "وام",
