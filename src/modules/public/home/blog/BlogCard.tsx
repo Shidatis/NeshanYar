@@ -1,5 +1,7 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Button from "st/components/Button";
 import { cn, toPersianDateFull } from "st/utils/utils";
 
@@ -31,7 +33,7 @@ const BlogCard = ({
   className,
 }: BlogCardProps) => {
   const isHorizontal = variant === "horizontal";
-
+  const router = useRouter();
   const media = (
     <div
       className={cn(
@@ -162,9 +164,14 @@ const BlogCard = ({
   return (
     <article
       className={cn(
-        "border-border-subtle bg-surface-defaultWhite rounded-16r gap-16x p-16x hover:border-border-brand flex w-[300px] max-w-full shrink-0 flex-col border transition-[border-color,box-shadow] duration-300 ease-in-out hover:shadow-[0_4px_12px_rgba(178,178,178,0.35)] lg:w-auto lg:max-w-none",
+        "border-border-subtle bg-surface-defaultWhite rounded-16r gap-16x p-16x hover:border-border-brand flex w-[300px] max-w-full shrink-0 cursor-pointer flex-col border transition-[border-color,box-shadow] duration-300 ease-in-out hover:shadow-[0_4px_12px_rgba(178,178,178,0.35)] lg:w-auto lg:max-w-none",
         className,
       )}
+      onClick={() => {
+        if (href) {
+          router.push(href);
+        }
+      }}
     >
       <div className="gap-8x flex flex-col">
         {media}

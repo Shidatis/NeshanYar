@@ -20,7 +20,7 @@ type Props = {
 
 const ConverastionInfoModal = ({ ref }: Props) => {
   const { isOpen, setIsOpen } = useModalController({ ref });
-  const chatId = useActiveConversation().activeId;
+  const chatId = useActiveConversation().activeId ?? "";
   const { data } = useApiQuery<{
     data: {
       related: { typeLabel: string; stageLabel: string };
@@ -30,8 +30,11 @@ const ConverastionInfoModal = ({ ref }: Props) => {
       subject: string;
     };
   }>({
-    url: GetApi.conversationDetail.url(chatId),
-    queryKey: GetApi.conversationDetail.key(chatId),
+    url: chatId ? GetApi.conversationDetail.url(chatId) : "",
+    queryKey: chatId
+      ? GetApi.conversationDetail.key(chatId)
+      : ["conversation-detail-empty"],
+    queryOptions: { enabled: Boolean(chatId) },
   });
   const conversationInfoData = data?.data as {
     related: { typeLabel: string; stageLabel: string };

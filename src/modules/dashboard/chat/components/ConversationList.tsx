@@ -1,11 +1,13 @@
 "use client";
-import { useListContainer } from "st/components/ListContainer";
+import { useCallback } from "react";
+import { useInfiniteList } from "st/components/ListContainer";
 import { IconDialog } from "icons";
 import AddConversation from "@/modules/dashboard/chat/actions/createConversation/AddConversation";
 import Tag from "st/components/Tag";
-import { EmptyStateDefault, SearchBar } from "st/components/Table";
+import { EmptyStateDefault, LoadMoreTrigger, SearchBar } from "st/components/Table";
 import LoadingSpinner from "st/components/LoadingSpinner";
 import ConversationItem from "./ConversationItem";
+import type { Conversation } from "../types/chat";
 
 const ConversationList = ({
   activeId,
@@ -14,8 +16,16 @@ const ConversationList = ({
   activeId: string;
   onSelect: (id: string) => void;
 }) => {
-  const { data, setFilters, filters, isLoading } = useListContainer();
-  const conversations = data?.data?.items ?? [];
+  const {
+    data,
+    setFilters,
+    filters,
+    isLoading,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = useInfiniteList();
+  const conversations = (data ?? []) as Conversation[];
 
   const filtersData: { id: string; label: string }[] = [
     { id: "all", label: "همه" },
@@ -23,11 +33,17 @@ const ConversationList = ({
     { id: "read", label: "خوانده شده" },
   ];
   const readFilter = filters["readFilter"] ?? "all";
+
+  const handleLoadMore = useCallback(() => {
+    if (!hasNextPage || isFetchingNextPage) return;
+    fetchNextPage();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+
   if (isLoading) return <LoadingSpinner />;
 
   return (
-    <aside className="border-border-subtle py-16x flex flex-col border-l md:w-67.5 lg:w-[320px]">
-      <div className="gap-16x p-16x flex flex-col">
+    <aside className="border-border-subtle flex flex-col border-l py-16x md:h-full md:min-h-0 md:w-67.5 lg:w-[320px]">
+      <div className="gap-16x p-16x flex shrink-0 flex-col">
         <div className="flex flex-row items-center justify-between">
           <div className="gap-8x flex flex-row items-center">
             <IconDialog width={24} height={24} />
@@ -60,32 +76,34 @@ const ConversationList = ({
           onSearchChange={(search) => setFilters({ search }, "add")}
         />
       </div>
-      <>
-        {isLoading ? (
-          <LoadingSpinner />
-        ) : conversations.length > 0 ? (
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            {conversations.map((conv) => (
-              <ConversationItem
-                key={conv.id}
-                conversation={conv}
-                isActive={conv.id === activeId}
-                onSelect={onSelect}
-              />
-            ))}
-          </div>
-        ) : (
-          <EmptyStateDefault
-            description={
-              filters["readFilter"] === "all"
-                ? "هنوز هیچ گفتگویی آغاز نکرده اید"
-                : filters["readFilter"] === "unread"
-                  ? "گفتگوی خوانده نشده‌ای ندارید"
-                  : "گفتگوی خوانده شده‌ای ندارید"
-            }
-          />
-        )}
-      </>
+      {conversations.length > 0 ? (
+        <div className="min-h-0 md:flex-1 md:overflow-y-auto">
+          {conversations.map((conv) => (
+            <ConversationItem
+              key={conv.id}
+              conversation={conv}
+              isActive={conv.id === activeId}
+              onSelect={onSelect}
+            />
+          ))}
+          {hasNextPage ? <LoadMoreTrigger onVisible={handleLoadMore} /> : null}
+          {isFetchingNextPage ? (
+            <div className="py-12x flex justify-center">
+              <LoadingSpinner />
+            </div>
+          ) : null}
+        </div>
+      ) : (
+        <EmptyStateDefault
+          description={
+            filters["readFilter"] === "all"
+              ? "هنوز هیچ گفتگویی آغاز نکرده اید"
+              : filters["readFilter"] === "unread"
+                ? "گفتگوی خوانده نشده‌ای ندارید"
+                : "گفتگوی خوانده شده‌ای ندارید"
+          }
+        />
+      )}
     </aside>
   );
 };

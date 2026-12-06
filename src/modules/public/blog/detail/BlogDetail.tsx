@@ -32,27 +32,36 @@ const decodeHeadingText = (value: string) =>
 
 const prepareArticleContent = (content: string) => {
   const items: BlogTocItem[] = [];
+  const usedIds = new Set<string>();
   let headingIndex = 0;
-  let currentParent: BlogTocItem | undefined;
+
+  const nextId = (preferred?: string) => {
+    const base =
+      preferred?.trim().replace(/\s+/g, "-") ||
+      `article-heading-${++headingIndex}`;
+    let id = base;
+    let suffix = 2;
+    while (usedIds.has(id)) {
+      id = `${base}-${suffix}`;
+      suffix += 1;
+    }
+    usedIds.add(id);
+    return id;
+  };
 
   const html = content.replace(
     /<h([23])([^>]*)>([\s\S]*?)<\/h\1>/gi,
     (_match, level: string, attributes: string, innerHtml: string) => {
-      headingIndex += 1;
       const existingId = attributes.match(/\sid=["']([^"']+)["']/i)?.[1];
-      const id = existingId || `article-heading-${headingIndex}`;
-      const title = decodeHeadingText(innerHtml);
-      const attributesWithId = existingId
-        ? attributes
-        : `${attributes} id="${id}"`;
-      const item: BlogTocItem = { id, title };
+      const id = nextId(existingId);
+      const attributesWithoutId = attributes.replace(
+        /\s*id=["'][^"']*["']/i,
+        "",
+      );
+      const attributesWithId = `${attributesWithoutId} id="${id}"`;
 
-      if (level === "2" || !currentParent) {
-        items.push(item);
-        currentParent = item;
-      } else {
-        currentParent.children ??= [];
-        currentParent.children.push(item);
+      if (level === "2") {
+        items.push({ id, title: decodeHeadingText(innerHtml) });
       }
 
       return `<h${level}${attributesWithId}>${innerHtml}</h${level}>`;

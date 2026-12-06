@@ -7,37 +7,55 @@ import { cn } from "st/utils/utils";
 export type BlogTocItem = {
   id: string;
   title: string;
-  children?: BlogTocItem[];
 };
 
 type Props = { items: BlogTocItem[] };
 
 const TOC_CONTENT_ID = "blog-toc-content";
 
+const readNavbarOffset = () => {
+  const styles = getComputedStyle(document.documentElement);
+  const raw =
+    styles.getPropertyValue("--navbar-height-scrolled").trim() ||
+    styles.getPropertyValue("--navbar-height").trim() ||
+    "72px";
+  const parsed = Number.parseFloat(raw);
+  // Match sticky offset used by the article layout (+16px breathing room).
+  return Number.isFinite(parsed) ? parsed + 16 : 88;
+};
+
 const BlogToc = ({ items }: Props) => {
   const [activeId, setActiveId] = useState(items[0]?.id);
   const [isOpen, setIsOpen] = useState(true);
-  console.log(items);
+
   useEffect(() => {
-    const ids = items.flatMap((item) => [
-      item.id,
-      ...(item.children ?? []).map((child) => child.id),
-    ]);
-    const headings = ids
-      .map((id) => document.getElementById(id))
+    const headings = items
+      .map((item) => document.getElementById(item.id))
       .filter((el): el is HTMLElement => el !== null);
     if (!headings.length) return;
 
-    // Active = the last heading that has crossed the upper part of the viewport.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting);
-        if (visible.length) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: "-20% 0px -70% 0px" },
-    );
-    headings.forEach((heading) => observer.observe(heading));
-    return () => observer.disconnect();
+    const updateActive = () => {
+      const offset = readNavbarOffset();
+      let currentId = headings[0].id;
+
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top - offset <= 0) {
+          currentId = heading.id;
+          continue;
+        }
+        break;
+      }
+
+      setActiveId((prev) => (prev === currentId ? prev : currentId));
+    };
+
+    updateActive();
+    window.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive);
+    return () => {
+      window.removeEventListener("scroll", updateActive);
+      window.removeEventListener("resize", updateActive);
+    };
   }, [items]);
 
   const linkClass = (id: string) =>
@@ -84,31 +102,15 @@ const BlogToc = ({ items }: Props) => {
           <div className="border-border-subtle mt-12x border-t" />
           <ol className="gap-12x body-base mt-12x flex flex-col">
             {items.map((item, index) => (
-              <li key={item.id} className="gap-4x flex flex-col">
+              <li key={item.id}>
                 <a
                   href={`#${item.id}`}
                   aria-current={item.id === activeId ? "location" : undefined}
                   className={linkClass(item.id)}
+                  onClick={() => setActiveId(item.id)}
                 >
                   {index + 1}. {item.title}
                 </a>
-                {/* {item.children?.length ? (
-                  <ul className="gap-4x ps-16x flex list-disc flex-col">
-                    {item.children.map((child) => (
-                      <li key={child.id}>
-                        <a
-                          href={`#${child.id}`}
-                          aria-current={
-                            child.id === activeId ? "location" : undefined
-                          }
-                          className={linkClass(child.id)}
-                        >
-                          {child.title}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null} */}
               </li>
             ))}
           </ol>

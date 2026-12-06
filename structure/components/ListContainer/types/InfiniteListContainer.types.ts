@@ -34,6 +34,8 @@ export interface IInfiniteListContainerProps extends PropsWithChildren {
   defaultFilters?: QueryParams;
   needParamsForFetch?: string[];
   defaultSortBy?: string;
+  /** Path to the items array on each page response. Defaults to `data.items`. */
+  datakey?: string;
   hasNextPageKey?: string;
   urlFilterPrefix?: string;
   urlFilterKeys?: readonly string[];

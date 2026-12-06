@@ -12,6 +12,28 @@ import { getNestedValue } from "st/utils/utils";
 import { useUrlFilters } from "./utils/useUrlFilters";
 import { cleanFilters, filtersChanged } from "./utils/urlFilters";
 
+const getPageItems = (page: unknown, datakey?: string) => {
+  if (datakey) {
+    const keyed = getNestedValue(page, datakey);
+    return Array.isArray(keyed) ? keyed : [];
+  }
+
+  if (!page || typeof page !== "object") return [];
+
+  const record = page as Record<string, unknown>;
+  if (Array.isArray(record.items)) return record.items;
+  if (
+    record.data &&
+    typeof record.data === "object" &&
+    Array.isArray((record.data as Record<string, unknown>).items)
+  ) {
+    return (record.data as { items: unknown[] }).items;
+  }
+  if (Array.isArray(record.data)) return record.data;
+  if (Array.isArray(record.result)) return record.result;
+  return [];
+};
+
 const InfiniteListContainer = ({
   url,
   queryKey,
@@ -20,6 +42,7 @@ const InfiniteListContainer = ({
   defaultFilters = {},
   needParamsForFetch,
   defaultSortBy,
+  datakey = "data.items",
   hasNextPageKey = "data.pagination.hasNextPage",
   children,
   urlFilterPrefix,
@@ -46,7 +69,7 @@ const InfiniteListContainer = ({
       ...filters,
       sortBy,
       sortOrder: sortAscending ? "ASC" : "DESC",
-      PageSize: pageSize,
+      limit: pageSize,
     }),
     [initParams, filters, sortBy, sortAscending, pageSize],
   );
@@ -77,17 +100,15 @@ const InfiniteListContainer = ({
         return hasNext ? allPages.length + 1 : undefined;
       }
 
-      const items = lastPage?.items ?? lastPage?.data ?? lastPage?.result ?? [];
+      const items = getPageItems(lastPage, datakey);
       return items.length < pageSize ? undefined : allPages.length + 1;
     },
   });
 
   const data = useMemo(
     () =>
-      query.data?.pages.flatMap(
-        (page) => page?.items ?? page?.data ?? page?.result ?? [],
-      ) ?? [],
-    [query.data],
+      query.data?.pages.flatMap((page) => getPageItems(page, datakey)) ?? [],
+    [datakey, query.data],
   );
 
   const setSorting = (ascending: boolean, newSortBy?: string | "reset") => {
