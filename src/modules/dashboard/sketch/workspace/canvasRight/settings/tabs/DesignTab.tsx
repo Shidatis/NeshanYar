@@ -17,6 +17,7 @@ type Props = {
   selectionCount?: number;
   displayUnit: DisplayUnit;
   onCommitText?: () => void;
+  onActionComplete?: () => void;
 };
 
 const DesignTab = ({
@@ -25,8 +26,12 @@ const DesignTab = ({
   selectionCount = 0,
   displayUnit,
   onCommitText,
+  onActionComplete,
   selectedItems,
 }: Props) => {
+  const mirror = (axis: "horizontal" | "vertical") => {
+    if (mirrorSelectedItems(session, axis)) onActionComplete?.();
+  };
   if (selectedItem === undefined && selectionCount > 1) {
     return (
       <div>
@@ -36,7 +41,7 @@ const DesignTab = ({
             size="lg"
             iconLeft={<IconSortHorizontal width={24} height={24} />}
             className="w-full"
-            onPress={() => mirrorSelectedItems(session, "horizontal")}
+            onPress={() => mirror("horizontal")}
           >
             آینه افقی
           </Button>
@@ -46,7 +51,7 @@ const DesignTab = ({
             size="lg"
             iconLeft={<IconSortVertical width={24} height={24} />}
             className="w-full"
-            onPress={() => mirrorSelectedItems(session, "vertical")}
+            onPress={() => mirror("vertical")}
           >
             آینه عمودی
           </Button>
@@ -56,6 +61,7 @@ const DesignTab = ({
           session={session}
           items={selectedItems}
           displayUnit={displayUnit}
+          onActionComplete={onActionComplete}
         />
       </div>
     );
@@ -79,6 +85,7 @@ const DesignTab = ({
         session={session}
         item={selectedItem}
         onCommitText={onCommitText}
+        onActionComplete={onActionComplete}
       />
       <div className="border-border-subtle gap-8x p-8x flex flex-row items-center border-y">
         <Button
@@ -87,7 +94,7 @@ const DesignTab = ({
           iconLeft={<IconSortHorizontal width={24} height={24} />}
           // isDisabled
           className="w-full"
-          onPress={() => mirrorSelectedItems(session, "horizontal")}
+          onPress={() => mirror("horizontal")}
         >
           آینه افقی
         </Button>
@@ -97,7 +104,7 @@ const DesignTab = ({
           iconLeft={<IconSortVertical width={24} height={24} />}
           // isDisabled
           className="w-full"
-          onPress={() => mirrorSelectedItems(session, "vertical")}
+          onPress={() => mirror("vertical")}
         >
           آینه عمودی
         </Button>
@@ -106,6 +113,7 @@ const DesignTab = ({
         session={session}
         item={selectedItem}
         displayUnit={displayUnit}
+          onActionComplete={onActionComplete}
       />
     </div>
   );

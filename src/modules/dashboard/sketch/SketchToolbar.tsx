@@ -1,15 +1,12 @@
 "use client";
 import styles from "./SketchResponsiveControls.module.css";
-import { memo, useId, useState, useSyncExternalStore } from "react";
-import SketchAlignment from "./components/SketchAlignment";
+import { memo, useSyncExternalStore } from "react";
+import { ungroupSelectionOperation } from "./operations/ungroup-selection/definition";
 import type { Alignment } from "./operations/align-selection/definition";
 import type { SketchSession } from "./application/editor/SketchSession";
 import SketchSelectionProperties from "./SketchSelectionProperties";
 
 import {
-  IconAltArrowDown,
-  IconAltArrowUp,
-  IconDownload,
   IconEllipse,
   IconEllipsePill,
   IconPolygon,
@@ -34,9 +31,10 @@ export type SketchToolbarToolId =
   | "star";
 
 interface SketchToolbarProps {
-  onExport: () => void;
-  canExport: boolean;
-  isCompleting?: boolean;
+  multiSelect: boolean;
+  onToggleMultiSelect: () => void;
+  onOpenSvg: () => void;
+  onImportSvg: () => void;
   session: SketchSession;
   onAlign: (mode: Alignment) => void;
   onGroup: (ungroup: boolean) => void;
@@ -49,9 +47,10 @@ interface SketchToolbarProps {
 }
 
 const SketchToolbar = ({
-  onExport,
-  canExport,
-  isCompleting = false,
+  multiSelect,
+  onToggleMultiSelect,
+  onOpenSvg,
+  onImportSvg,
   session,
   onAlign,
   onGroup,
@@ -62,15 +61,28 @@ const SketchToolbar = ({
   activeToolId = "select",
   onToolChange,
 }: SketchToolbarProps) => {
-  const [toolsOpen, setToolsOpen] = useState(false);
-  const toolsPanelId = useId();
   const selectTool = (toolId: SketchToolbarToolId) => {
     onToolChange(toolId);
-    setToolsOpen(false);
   };
-  const hasSelection = useSyncExternalStore(
+  const selectionCount = useSyncExternalStore(
     session.editorStore.subscribe,
-    () => session.editorStore.getState().selectedIds.length > 0,
+    () => session.editorStore.getState().selectedIds.length,
+    () => 0,
+  );
+  const canUngroup = useSyncExternalStore(
+    (listener) => {
+      const stopDocument = session.documentStore.subscribe(listener);
+      const stopSelection = session.editorStore.subscribe(listener);
+      return () => {
+        stopDocument();
+        stopSelection();
+      };
+    },
+    () =>
+      ungroupSelectionOperation.canExecute({
+        document: session.documentStore.getState().getDocument(),
+        selectedIds: session.editorStore.getState().selectedIds,
+      }),
     () => false,
   );
   const toolColor = (id: SketchToolbarToolId) =>
@@ -80,36 +92,10 @@ const SketchToolbar = ({
     <div
       className={`${styles.toolbar} p-16x gap-16x border-border-subtle bg-surface-defaultWhite flex items-center border`}
     >
-      <Button
-        className={styles.exportButton}
-        size="lg"
-        iconLeft={<IconDownload width={24} height={24} />}
-        onPress={onExport}
-        isDisabled={!canExport || isCompleting}
-      >
-        {isCompleting ? "در حال ارسال طرح…" : "خروجی گرفتن"}
-      </Button>
-      <Button
-        className={styles.toolsToggle}
-        color="ghost"
-        size="lg"
-        aria-expanded={toolsOpen}
-        aria-controls={toolsPanelId}
-        onPress={() => setToolsOpen((open) => !open)}
-        iconLeft={
-          toolsOpen ? (
-            <IconAltArrowUp width={20} height={20} />
-          ) : (
-            <IconAltArrowDown width={20} height={20} />
-          )
-        }
-      >
-        ابزارهای طراحی
-      </Button>
       <div
-        id={toolsPanelId}
         className={styles.toolsPanel}
-        data-open={toolsOpen}
+        role="group"
+        aria-label="ابزارهای طراحی"
       >
         <div
           className={`${styles.tools} gap-8x flex w-full flex-row items-center`}
@@ -220,9 +206,60 @@ const SketchToolbar = ({
           </Button>
         </div>
 
+        <div className={styles.mobileFileActions}>
+          <Button
+            size="lg"
+            color="ghost"
+            onPress={() => {
+              onOpenSvg();
+            }}
+          >
+            باز کردن فایل SVG
+          </Button>
+          <Button
+            size="lg"
+            color="ghost"
+            onPress={() => {
+              onImportSvg();
+            }}
+          >
+            افزودن فایل SVG
+          </Button>
+        </div>
+
+        <div className={styles.mobileSelectionActions}>
+          <Button
+            color={multiSelect ? "primary" : "ghost"}
+            aria-pressed={multiSelect}
+            onPress={() => {
+              onToggleMultiSelect();
+            }}
+          >
+            {multiSelect ? "پایان انتخاب چندتایی" : "انتخاب چندتایی"}
+          </Button>
+          <Button
+            color="ghost"
+            isDisabled={selectionCount < 2}
+            onPress={() => {
+              onGroup(false);
+            }}
+          >
+            گروه‌بندی
+          </Button>
+          <Button
+            color="ghost"
+            isDisabled={!canUngroup}
+            onPress={() => {
+              onGroup(true);
+            }}
+          >
+            باز کردن گروه
+          </Button>
+        </div>
+
         <div
           className={styles.selectionProperties}
-          data-has-selection={hasSelection}
+          data-has-selection={selectionCount > 0}
         >
           <SketchSelectionProperties session={session} />
         </div>

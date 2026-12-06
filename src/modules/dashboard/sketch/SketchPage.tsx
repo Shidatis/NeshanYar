@@ -148,6 +148,7 @@ const SketchEditor = ({
   );
 
   const [previewStore] = useState(createTransformPreviewStore);
+  const [multiSelect, setMultiSelect] = useState(false);
   const workspaceRef = useRef<SketchWorkspaceHandle>(null);
   const exportInProgressRef = useRef(false);
   const liveRef = useRef(true);
@@ -205,7 +206,10 @@ const SketchEditor = ({
   }, [session]);
 
   const handleToolChange = useCallback(
-    (toolId: string) => session.editorStore.getState().setActiveTool(toolId),
+    (toolId: string) => {
+      setMultiSelect(false);
+      session.editorStore.getState().setActiveTool(toolId);
+    },
     [session],
   );
   const activeToolId = useSyncExternalStore(
@@ -298,9 +302,13 @@ const SketchEditor = ({
         {/* نوار ابزار اصلی */}
         <div className="min-w-0 shrink-0 overflow-x-auto">
           <SketchToolbar
-            onExport={() => boot.opportunityId ? completeDesignRef.current.open() : void handleExport()}
-            canExport={canExport}
-            isCompleting={isCompleting}
+            onOpenSvg={() => workspaceRef.current?.openSvg()}
+            onImportSvg={() => workspaceRef.current?.importSvg()}
+            multiSelect={multiSelect && activeToolId === "select"}
+            onToggleMultiSelect={() => {
+              session.editorStore.getState().setActiveTool("select");
+              setMultiSelect(!(multiSelect && activeToolId === "select"));
+            }}
             onGroup={(ungroup) => workspaceRef.current?.groupSelection(ungroup)}
             onAlign={(mode) => workspaceRef.current?.alignSelection(mode)}
             session={session}
@@ -314,7 +322,7 @@ const SketchEditor = ({
         </div>
         {/* محیط اصلی طراحی */}
         <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-          <SketchWorkspace ref={workspaceRef} session={session} onMeasurementCountChange={setMeasurementCount} />
+          <SketchWorkspace multiSelect={multiSelect && activeToolId === "select"} ref={workspaceRef} session={session} onMeasurementCountChange={setMeasurementCount} />
         </div>
       </div>
       {boot.opportunityId && <CompleteOpportunityDesignModal

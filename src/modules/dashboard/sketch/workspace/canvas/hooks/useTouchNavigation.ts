@@ -22,6 +22,7 @@ export function useTouchNavigation({
 }) {
   const [navigation] = useState(createTouchNavigation);
   const [viewportFrames] = useState(() => createPreviewFrameScheduler());
+  const origin = useRef({ left: 0, top: 0 });
   const svgRef = useRef<SVGSVGElement | null>(null);
   const reset = () => {
     viewportFrames.cancel();
@@ -48,7 +49,7 @@ export function useTouchNavigation({
     };
   }, [navigation, viewportFrames, activeToolId]);
   const point = (event: ReactPointerEvent<SVGSVGElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
+    const rect = origin.current;
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   };
   const stop = (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -70,6 +71,12 @@ export function useTouchNavigation({
     handlers: {
       onPointerDownCapture(event: ReactPointerEvent<SVGSVGElement>) {
         if (event.pointerType !== "touch" || !setViewport) return;
+        // Preserve the native caret and selection handles in the text editor.
+        if (typeof Element !== "undefined" && event.target instanceof Element && event.target.closest("[data-sketch-text-editor]")) return;
+        if (navigation.ids().length === 0) {
+          const { left, top } = event.currentTarget.getBoundingClientRect();
+          origin.current = { left, top };
+        }
         svgRef.current = event.currentTarget;
         if (navigation.down(event.pointerId, point(event))) {
           cancelEditing();

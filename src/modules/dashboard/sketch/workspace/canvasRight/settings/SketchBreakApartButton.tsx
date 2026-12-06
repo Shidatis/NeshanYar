@@ -15,8 +15,10 @@ import {
 
 export default function SketchBreakApartButton({
   session,
+  onActionComplete,
 }: {
   session: SketchSession;
+  onActionComplete?: () => void;
 }) {
   const [busy, setBusy] = useState(false);
 
@@ -60,10 +62,11 @@ export default function SketchBreakApartButton({
     setBusy(true);
 
     try {
-      await breakApartSelectedItems(session, {
+      const changed = await breakApartSelectedItems(session, {
         target: checked.target,
         parts: checked.parts,
       });
+      if (changed) onActionComplete?.();
     } catch (error) {
       console.error(error);
 

@@ -1,20 +1,31 @@
 "use client";
 
-import { GridListItem } from "react-aria-components";
+import type { PointerEvent } from "react";
+import { Button as AriaButton, GridListItem } from "react-aria-components";
 
 import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 import { cn } from "st/utils/utils";
 import { getSketchElementMeta } from "@/modules/dashboard/sketch/utils/SketchElementMeta";
 import Button from "st/components/Button";
-import { IconEye, IconEyeClosed } from "icons";
+import { IconEye, IconEyeClosed, IconHamburgerMenu } from "icons";
 import { getLayerName } from "./layersModel";
 
 type Props = {
   item: SketchItem;
+  onTouchDragStart?: (
+    event: PointerEvent<HTMLButtonElement>,
+    id: string,
+  ) => void;
+  dropPosition?: "before" | "after";
   onToggleVisibility: (id: string, visible: boolean) => void;
 };
 
-export default function SketchLayerItem({ item, onToggleVisibility }: Props) {
+export default function SketchLayerItem({
+  item,
+  onToggleVisibility,
+  onTouchDragStart,
+  dropPosition,
+}: Props) {
   const { label, icon } = getSketchElementMeta(String(item.type), "layer");
 
   const name = getLayerName(item);
@@ -24,6 +35,7 @@ export default function SketchLayerItem({ item, onToggleVisibility }: Props) {
   return (
     <GridListItem
       id={item.id}
+      data-sketch-layer-id={item.id}
       textValue={name}
       className={({ isSelected, isFocusVisible }) =>
         cn(
@@ -33,25 +45,25 @@ export default function SketchLayerItem({ item, onToggleVisibility }: Props) {
           "border-border-subtle",
           "bg-surface-defaultWhite hover:bg-surface-default",
           isSelected && "border-border-brand bg-surface-default",
+          dropPosition === "before" && "border-t-primary-500 border-t-2",
+          dropPosition === "after" && "border-b-primary-500 border-b-2",
           isFocusVisible && "ring-primary-500 ring-2",
         )
       }
     >
-      {({ isSelected }) => (
+      {({ isSelected, allowsDragging }) => (
         <>
           <div className="gap-8x flex items-center">
-            {/* {allowsDragging && (
-              // React Aria drag handle (keyboard / screen reader).
-              // Pointer drag works on the row; eye and row selection
-              // stay independent.
+            {allowsDragging && (
               <AriaButton
                 slot="drag"
+                onPointerDown={(event) => onTouchDragStart?.(event, item.id)}
                 aria-label={`جابه‌جایی ${name}`}
-                className="text-font-neutral flex shrink-0 cursor-grab items-center justify-center outline-none"
+                className="text-font-neutral focus-ring flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md lg:hidden"
               >
                 <IconHamburgerMenu width={14} height={14} />
               </AriaButton>
-            )} */}
+            )}
             <span
               aria-hidden="true"
               className={cn(

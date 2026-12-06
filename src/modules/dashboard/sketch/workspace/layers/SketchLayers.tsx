@@ -1,8 +1,16 @@
 "use client";
 import { memo } from "react";
+import Button from "st/components/Button";
+import { getGroupDescendantIds } from "../../domain/groups/groupTree";
 import SketchCollapsiblePanel from "@/modules/dashboard/sketch/workspace/SketchCollapsiblePanel";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type PointerEvent,
+} from "react";
 
 import { GridList, useDragAndDrop } from "react-aria-components";
 
@@ -78,6 +86,84 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
     },
   });
 
+  const touchDrag = useRef<{
+    id: number;
+    layerId: string;
+    startY: number;
+  } | null>(null);
+  const [touchDrop, setTouchDrop] = useState<{
+    layerId: string;
+    position: "before" | "after";
+  } | null>(null);
+
+  const handleTouchDragStart = (
+    event: PointerEvent<HTMLButtonElement>,
+    layerId: string,
+  ) => {
+    if (
+      event.pointerType !== "touch" ||
+      !event.isPrimary ||
+      !isReorderEnabled(search)
+    )
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    touchDrag.current = { id: event.pointerId, layerId, startY: event.clientY };
+  };
+
+  const getTouchDrop = (event: PointerEvent<HTMLElement>) => {
+    const drag = touchDrag.current;
+    if (
+      !drag ||
+      drag.id !== event.pointerId ||
+      Math.abs(event.clientY - drag.startY) < 6
+    )
+      return null;
+    const row = event.currentTarget.ownerDocument
+      .elementFromPoint(event.clientX, event.clientY)
+      ?.closest<HTMLElement>("[data-sketch-layer-id]");
+    const layerId = row?.dataset.sketchLayerId;
+    if (
+      !row ||
+      !layerId ||
+      layerId === drag.layerId ||
+      !event.currentTarget.contains(row)
+    )
+      return null;
+    const bounds = row.getBoundingClientRect();
+    const position =
+      event.clientY < bounds.top + bounds.height / 2 ? "before" : "after";
+    return { layerId, position } as const;
+  };
+
+  const clearTouchDrag = (pointerId: number) => {
+    if (touchDrag.current?.id !== pointerId) return;
+    touchDrag.current = null;
+    setTouchDrop(null);
+  };
+
+  const selectedLayer =
+    selectedIds.length === 1
+      ? items.find((item) => item.id === selectedIds[0])
+      : undefined;
+  const movingIds =
+    selectedLayer && isReorderEnabled(search)
+      ? [
+          selectedLayer.id,
+          ...(selectedLayer.type === "group"
+            ? getGroupDescendantIds(items, selectedLayer.id)
+            : []),
+        ]
+      : [];
+  const movingSet = new Set(movingIds);
+  const firstMovingIndex = items.findIndex((item) => movingSet.has(item.id));
+  const topLayer = [...items]
+    .reverse()
+    .findIndex((item) => movingSet.has(item.id));
+  const above = topLayer >= 0 ? items[items.length - topLayer] : undefined;
+  const below = firstMovingIndex > 0 ? items[firstMovingIndex - 1] : undefined;
+
   return (
     <SketchCollapsiblePanel
       title="لایه‌ها"
@@ -130,6 +216,33 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
             session.editorStore.getState().clearSelection();
           }
         }}
+        onPointerMove={(event) => {
+          if (touchDrag.current?.id !== event.pointerId) return;
+          const next = getTouchDrop(event);
+          setTouchDrop((previous) =>
+            previous?.layerId === next?.layerId &&
+            previous?.position === next?.position
+              ? previous
+              : next,
+          );
+        }}
+        onPointerUp={(event) => {
+          const drag = touchDrag.current;
+          if (!drag || drag.id !== event.pointerId) return;
+          const target = getTouchDrop(event);
+          clearTouchDrag(event.pointerId);
+          if (!target || !isReorderEnabled(search)) return;
+          const currentItems = session.documentStore
+            .getState()
+            .getDocument().items;
+          const ids = [
+            drag.layerId,
+            ...getGroupDescendantIds(currentItems, drag.layerId),
+          ];
+          reorderLayers(session, ids, target.layerId, target.position);
+        }}
+        onPointerCancel={(event) => clearTouchDrag(event.pointerId)}
+        onLostPointerCapture={(event) => clearTouchDrag(event.pointerId)}
         dragAndDropHooks={dragAndDropHooks}
         className="gap-8x py-8x px-16x flex min-h-0 flex-1 flex-col overflow-y-auto outline-none"
         renderEmptyState={() => (
@@ -143,12 +256,38 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
         {(item) => (
           <SketchLayerItem
             item={item}
+            onTouchDragStart={handleTouchDragStart}
+            dropPosition={
+              touchDrop?.layerId === item.id ? touchDrop.position : undefined
+            }
             onToggleVisibility={(id, visible) => {
               setLayerVisibility(session, id, visible);
             }}
           />
         )}
       </GridList>
+      <div className="flex flex-wrap gap-2 px-4 py-2 lg:[@media(pointer:fine)]:hidden">
+        <Button
+          color="ghost"
+          size="sm"
+          isDisabled={!above}
+          onPress={() => {
+            if (above) reorderLayers(session, movingIds, above.id, "before");
+          }}
+        >
+          یک لایه بالاتر
+        </Button>
+        <Button
+          color="ghost"
+          size="sm"
+          isDisabled={!below}
+          onPress={() => {
+            if (below) reorderLayers(session, movingIds, below.id, "after");
+          }}
+        >
+          یک لایه پایین‌تر
+        </Button>
+      </div>
       <SketchLayerQuickActions
         hasSelection={selectedIds.length > 0}
         hasItems={items.length > 0}

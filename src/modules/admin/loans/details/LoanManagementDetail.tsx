@@ -41,7 +41,7 @@ const LoanManagementDetail = () => {
             className="w-full"
             variant="outlined"
             onPress={openLoanChat}
-            isDisabled
+            // isDisabled
           >
             صفحه گفتگو
           </Button>
@@ -79,7 +79,7 @@ const LoanManagementDetail = () => {
             variant="outlined"
             className="hidden md:block"
             onPress={openLoanChat}
-            isDisabled
+            // isDisabled
           >
             صفحه گفتگو
           </Button>

@@ -46,6 +46,7 @@ type Props = {
   session: SketchSession;
   item: SketchItem;
   onCommitText?: () => void;
+  onActionComplete?: () => void;
 };
 
 /**
@@ -248,7 +249,7 @@ const LayerNameField = ({ session, item }: Props) => {
   );
 };
 
-const SketchLayerSettings = ({ session, item, onCommitText }: Props) => {
+const SketchLayerSettings = ({ session, item, onCommitText, onActionComplete }: Props) => {
   const { label, icon } = getSketchElementMeta(String(item.type), "settings");
   const [isConverting, setIsConverting] = useState(false);
   const [isUploadingFont, setIsUploadingFont] = useState(false);
@@ -288,7 +289,7 @@ const SketchLayerSettings = ({ session, item, onCommitText }: Props) => {
         onCommitText?.();
       }
 
-      await convertSelectedTextToCurves(session);
+      if (await convertSelectedTextToCurves(session)) onActionComplete?.();
     } catch (error) {
       console.error("Convert to curves failed:", error);
 
