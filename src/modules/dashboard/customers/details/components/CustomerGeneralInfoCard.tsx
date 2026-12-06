@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { IconBillList } from "icons";
 import { PERSON_TYPE_ITEMS } from "@/constants/constants";
 import DetailCard, {
@@ -114,6 +114,12 @@ const toEditForm = (
 
 const nullableText = (value?: string | null) => textOf(value) || null;
 
+const LEGAL_ONLY_FIELDS = new Set<keyof CustomerGeneralInfo>([
+  "address",
+  "ceo",
+  "lastInteraction",
+]);
+
 const CustomerGeneralInfoCard = ({
   customer,
 }: {
@@ -124,6 +130,14 @@ const CustomerGeneralInfoCard = ({
   const methods = useForm<CustomerEditForm>({
     defaultValues: toEditForm(viewInfo, customer),
   });
+  const watchedCustomerType = useWatch({
+    control: methods.control,
+    name: "customerType",
+  });
+  const customerType = isEditing
+    ? watchedCustomerType || viewInfo.customerType
+    : viewInfo.customerType;
+  const isIndividual = customerType === "individual";
 
   const { mutate: updateCustomer, isPending } = useApiMutation({
     url: customer?.id ? SendApi.customerEd(customer.id) : "",
@@ -139,7 +153,7 @@ const CustomerGeneralInfoCard = ({
     onSuccess: () => setIsEditing(false),
   });
 
-  const fields: DetailField<CustomerGeneralInfo>[] = [
+  const allFields: DetailField<CustomerGeneralInfo>[] = [
     {
       field: "customerName",
       label: "نام مشتری",
@@ -283,6 +297,9 @@ const CustomerGeneralInfoCard = ({
       editable: false,
     },
   ];
+  const fields = allFields.filter(
+    (field) => !(isIndividual && LEGAL_ONLY_FIELDS.has(field.field)),
+  );
 
   const startEdit = () => {
     methods.reset(toEditForm(viewInfo, customer));

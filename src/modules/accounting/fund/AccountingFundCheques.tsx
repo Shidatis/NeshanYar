@@ -7,14 +7,19 @@ import Button from "st/components/Button";
 import { useModalRef } from "st/hooks/ModalRef";
 import AccountingFundChequeBooksModal from "./AccountingFundChequeBooksModal";
 import AccountingFundChequeHistoryModal from "./AccountingFundChequeHistoryModal";
+import AccountingFundChequeInquiryHistoryModal from "./AccountingFundChequeInquiryHistoryModal";
 import AccountingFundChequeInquiryModal from "./AccountingFundChequeInquiryModal";
+import AccountingFundChequeInquiryResultModal from "./AccountingFundChequeInquiryResultModal";
 import AccountingFundChequePassModal from "./AccountingFundChequePassModal";
 import AccountingFundChequeSettingsModal from "./AccountingFundChequeSettingsModal";
 import AccountingFundChequeSettleModal from "./AccountingFundChequeSettleModal";
 import AccountingFundChequeTransferModal from "./AccountingFundChequeTransferModal";
 import AccountingFundChequesFilters from "./AccountingFundChequesFilters";
 import AccountingFundChequesTable from "./AccountingFundChequesTable";
-import type { AccountingCheque } from "./cheques.types";
+import type {
+  AccountingCheque,
+  AccountingChequeInquiry,
+} from "./cheques.types";
 
 type Props = {
   addButton: ReactNode;
@@ -27,6 +32,8 @@ export default function AccountingFundCheques({ addButton, onEdit }: Props) {
   const transferRef = useModalRef();
   const historyRef = useModalRef();
   const inquiryRef = useModalRef();
+  const inquiryHistoryRef = useModalRef();
+  const inquiryResultRef = useModalRef();
   const booksRef = useModalRef();
   const settingsRef = useModalRef();
 
@@ -38,12 +45,16 @@ export default function AccountingFundCheques({ addButton, onEdit }: Props) {
   const openHistory = (cheque: AccountingCheque) =>
     historyRef.current.open(cheque);
   const openInquiry = () => inquiryRef.current.open();
+  const openInquiryHistory = () => inquiryHistoryRef.current.open();
+  const openInquiryResult = (inquiry: AccountingChequeInquiry) =>
+    inquiryResultRef.current.open(inquiry);
   const openBooks = () => booksRef.current.open();
   const openSettings = () => settingsRef.current.open();
 
   const toolsButton = (
     <AccountingFundChequesToolsButton
       className="w-full sm:w-auto"
+      onInquiryHistory={openInquiryHistory}
       onBouncedInquiry={openInquiry}
       onChequebookManagement={openBooks}
       onChequeSettings={openSettings}
@@ -65,11 +76,15 @@ export default function AccountingFundCheques({ addButton, onEdit }: Props) {
         <AccountingFundChequesTable
           onSettle={openSettle}
           onPass={openPass}
+          onCorrectSettlement={() => undefined}
+          onRepresent={() => undefined}
+          onCorrectBounce={() => undefined}
           onTransfer={openTransfer}
           onTransferHistory={() => undefined}
           onEdit={onEdit}
           onBounce={() => undefined}
           onRefund={() => undefined}
+          onCancel={() => undefined}
           onHistory={openHistory}
         />
       </div>
@@ -77,7 +92,15 @@ export default function AccountingFundCheques({ addButton, onEdit }: Props) {
       <AccountingFundChequePassModal ref={passRef} />
       <AccountingFundChequeTransferModal ref={transferRef} />
       <AccountingFundChequeHistoryModal ref={historyRef} />
-      <AccountingFundChequeInquiryModal ref={inquiryRef} />
+      <AccountingFundChequeInquiryModal
+        ref={inquiryRef}
+        onInquiryResult={openInquiryResult}
+      />
+      <AccountingFundChequeInquiryHistoryModal
+        ref={inquiryHistoryRef}
+        onOpenResult={openInquiryResult}
+      />
+      <AccountingFundChequeInquiryResultModal ref={inquiryResultRef} />
       <AccountingFundChequeBooksModal ref={booksRef} />
       <AccountingFundChequeSettingsModal ref={settingsRef} />
     </>
@@ -100,11 +123,13 @@ export function AccountingFundAddChequeButton({
 
 export function AccountingFundChequesToolsButton({
   className,
+  onInquiryHistory,
   onBouncedInquiry,
   onChequebookManagement,
   onChequeSettings,
 }: {
   className?: string;
+  onInquiryHistory: () => void;
   onBouncedInquiry: () => void;
   onChequebookManagement: () => void;
   onChequeSettings: () => void;
@@ -126,7 +151,7 @@ export function AccountingFundChequesToolsButton({
         {
           id: "inquiry-history",
           label: "تاریخچه استعلام ها",
-          onAction: () => undefined,
+          onAction: onInquiryHistory,
         },
         {
           id: "bounced-inquiry",

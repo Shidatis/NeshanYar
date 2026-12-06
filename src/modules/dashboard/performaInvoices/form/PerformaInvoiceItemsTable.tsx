@@ -299,13 +299,18 @@ const useRowFields = (index: number, includeEye = true) => {
         );
       case "unitPrice":
         return (
-          <span className="body-base text-font-brand whitespace-nowrap">
+          <span
+            className="body-base text-font-brand whitespace-nowrap"
+          >
             {toman(unitPrice)}
           </span>
         );
       case "total":
         return (
-          <span className="body-base text-font-brand whitespace-nowrap">
+          <span
+            className="body-base text-font-brand whitespace-nowrap"
+            dir="ltr"
+          >
             {formatNumber(count * unitPrice)}
           </span>
         );
@@ -358,12 +363,24 @@ const useRowFields = (index: number, includeEye = true) => {
 };
 
 const columns: ShellColumn<PerformaInvoiceItem>[] = [
-  { id: "productType", title: "نوع محصول", headerClassName: "w-[22%]" },
-  { id: "product", title: "نام محصول", headerClassName: "w-[22%]" },
-  { id: "count", title: "تعداد", headerClassName: "w-[18%]" },
-  { id: "unitPrice", title: "مبلغ واحد", headerClassName: "w-[18%]" },
-  { id: "total", title: "مجموع مبلغ" },
-  { id: "actions", title: "", headerClassName: "w-[148px]" },
+  { id: "productType", title: "نوع محصول", headerClassName: "w-[18%]" },
+  { id: "product", title: "نام محصول", headerClassName: "w-[20%]" },
+  { id: "count", title: "تعداد", headerClassName: "w-[12%]", minWidth: 112 },
+  {
+    id: "unitPrice",
+    title: "مبلغ واحد",
+    headerClassName: "w-[18%] min-w-[140px]",
+    className: "min-w-[140px]",
+    minWidth: 140,
+  },
+  {
+    id: "total",
+    title: "مجموع مبلغ",
+    headerClassName: "w-[18%] min-w-[140px]",
+    className: "min-w-[140px]",
+    minWidth: 140,
+  },
+  { id: "actions", title: "", headerClassName: "w-[148px]", minWidth: 148 },
 ].map((col) => ({
   ...col,
   headerClassName: cn("text-start", col.headerClassName),

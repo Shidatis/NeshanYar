@@ -1,6 +1,5 @@
 "use client";
 
-import PhoneLink from "@/components/PhoneLink";
 import TableMenuAction from "@/components/TableMenuAction";
 import type { ActionMenuItem } from "st/components/ActionMenu";
 import Button from "st/components/Button";
@@ -44,7 +43,7 @@ export default function AccountingFundPaymentsTable({
 
   const columns: Column<AccountingPayment>[] = [
     {
-      field: "operationDate",
+      field: "date",
       title: "تاریخ عملیات",
       maxWidth: 120,
       hasDateFormatter: true,
@@ -64,11 +63,6 @@ export default function AccountingFundPaymentsTable({
       ),
     },
     {
-      field: "accountName",
-      title: "حساب",
-      render: ({ rowData }) => rowData.accountName?.trim() || "—",
-    },
-    {
       field: "amount",
       title: "مبلغ",
       render: ({ rowData }) => formatAmount(rowData.amount),
@@ -86,15 +80,10 @@ export default function AccountingFundPaymentsTable({
       render: ({ rowData }) => formatDateTime(rowData.createdAt),
     },
     {
-      field: "createdByPhone",
+      field: "createdByName",
       title: "مسئول ثبت سند",
       responsive: { hideBelow: "lg" },
-      render: ({ rowData }) =>
-        rowData.createdByPhone ? (
-          <PhoneLink phone={rowData.createdByPhone} />
-        ) : (
-          "—"
-        ),
+      render: ({ rowData }) => rowData.createdByName?.trim() || "—",
     },
     {
       field: "ac",
@@ -120,9 +109,8 @@ export default function AccountingFundPaymentsTable({
       ),
     },
     subtitle: {
-      field: "operationDate",
-      render: ({ rowData }) =>
-        `تاریخ عملیات: ${formatDate(rowData.operationDate)}`,
+      field: "date",
+      render: ({ rowData }) => `تاریخ عملیات: ${formatDate(rowData.date)}`,
     },
     summary: [
       {
@@ -139,15 +127,6 @@ export default function AccountingFundPaymentsTable({
         field: "amount",
         render: ({ rowData }) => (
           <span className="text-font-brand">{formatAmount(rowData.amount)}</span>
-        ),
-      },
-      {
-        label: "حساب",
-        field: "accountName",
-        render: ({ rowData }) => (
-          <span className="text-font-brand">
-            {rowData.accountName?.trim() || "—"}
-          </span>
         ),
       },
       {

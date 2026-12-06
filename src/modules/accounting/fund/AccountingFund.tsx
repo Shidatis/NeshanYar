@@ -19,9 +19,11 @@ import AccountingFundCheques, {
   AccountingFundAddChequeButton,
 } from "./AccountingFundCheques";
 import AccountingFundKpis from "./AccountingFundKpis";
+import AccountingFundPaymentFormModal from "./AccountingFundPaymentFormModal";
 import AccountingFundPayments, {
   AccountingFundAddPaymentButton,
 } from "./AccountingFundPayments";
+import AccountingFundBalanceDiscrepancy from "./AccountingFundBalanceDiscrepancy";
 import type { AccountingCheque } from "./cheques.types";
 import type { AccountingFundAccount } from "./fund.types";
 
@@ -64,6 +66,7 @@ export default function AccountingFund() {
   const formRef = useModalRef();
   const ledgerRef = useModalRef();
   const chequeFormRef = useModalRef();
+  const paymentFormRef = useModalRef();
   const isAccountsTab = tab === "accounts";
   const isPaymentsTab = tab === "receipts-payments";
   const isChequesTab = tab === "checks";
@@ -100,6 +103,7 @@ export default function AccountingFund() {
   const openAddCheque = () => chequeFormRef.current.open();
   const openEditCheque = (cheque: AccountingCheque) =>
     chequeFormRef.current.open(cheque);
+  const openAddPayment = () => paymentFormRef.current.open();
 
   const addAccountButton = (
     <AccountingFundAddAccountButton
@@ -111,7 +115,7 @@ export default function AccountingFund() {
   const addPaymentButton = (
     <AccountingFundAddPaymentButton
       className="w-full sm:w-auto"
-      onPress={() => undefined}
+      onPress={openAddPayment}
     />
   );
 
@@ -208,7 +212,11 @@ export default function AccountingFund() {
                 </ListContainer>
               ),
             },
-            { id: "balance-discrepancy", label: "مغایرت مانده‌ها" },
+            {
+              id: "balance-discrepancy",
+              label: "مغایرت مانده‌ها",
+              render: <AccountingFundBalanceDiscrepancy />,
+            },
           ]}
           value={tab}
           onSelectChange={changeTab}
@@ -218,6 +226,7 @@ export default function AccountingFund() {
       <AccountingFundAccountFormModal ref={formRef} />
       <AccountingFundAccountLedgerModal ref={ledgerRef} />
       <AccountingFundChequeFormModal ref={chequeFormRef} />
+      <AccountingFundPaymentFormModal ref={paymentFormRef} />
     </>
   );
 }

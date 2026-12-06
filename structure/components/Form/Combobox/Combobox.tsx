@@ -24,6 +24,7 @@ export type ComboEmptyAction = {
   description?: React.ReactNode | ((search: string) => React.ReactNode);
   onAction: (search: string) => void;
   icon?: React.ReactNode;
+  tooltip?: string;
   closeOnAction?: boolean;
 };
 
@@ -156,22 +157,35 @@ export default function Combobox({
         Left={
           <>
             {emptyAction && !disabled && (
-              <Button
-                color="ghost"
-                size="sm"
-                className="h-7 w-7 shrink-0 !p-0"
-                icon={emptyAction.icon ?? <IconAdd width={16} height={16} />}
-                iconOnly
-                aria-label="افزودن"
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                }}
-                onPress={() => {
-                  emptyAction.onAction(search);
-                  if (emptyAction.closeOnAction !== false) ComboState.close();
-                }}
-              />
+              <span className="group/empty-action relative inline-flex shrink-0">
+                <Button
+                  color="ghost"
+                  size="sm"
+                  className="h-7 w-7 shrink-0 !p-0"
+                  icon={emptyAction.icon ?? <IconAdd width={16} height={16} />}
+                  iconOnly
+                  aria-label={emptyAction.tooltip ?? "افزودن"}
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                  }}
+                  onPress={() => {
+                    emptyAction.onAction(search);
+                    if (emptyAction.closeOnAction !== false) ComboState.close();
+                  }}
+                />
+                <span
+                  role="tooltip"
+                  className={cn(
+                    "body-xs pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-50 -translate-x-1/2",
+                    "whitespace-nowrap rounded-8r bg-neutral-900 px-8x py-4x text-white shadow-sm",
+                    "opacity-0 transition-opacity duration-150",
+                    "group-hover/empty-action:opacity-100 group-focus-within/empty-action:opacity-100",
+                  )}
+                >
+                  {emptyAction.tooltip ?? "افزودن"}
+                </span>
+              </span>
             )}
             {!isDisabled && (
               <button

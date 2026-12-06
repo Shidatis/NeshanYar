@@ -8,6 +8,17 @@
 
 ## Changelog
 
+### 2026-12-06
+
+- برگه‌های دسته‌چک: هر آیتم `data.leaves` علاوه بر `number`/`used` شامل `chequeId`، `status`، `sayadId`، `amount` است؛ لیست برگه‌ها وضعیت، شناسه صیاد و مبلغ را نشان می‌دهد (برای برگ آزاد این‌ها `null` هستند).
+- تب «مغایرت مانده‌ها» در `/accounting/fund` برای حساب‌های صندوق و بانک اضافه شد (جدول دسکتاپ + کارت موبایل، جستجو/سورت محلی، دکمه‌های چاپ گزارش و بررسی مجدد). فعلاً بدون REST و با دادهٔ موقت فرانت؛ اتصال API بعداً.
+- استعلام چک برگشتی: `POST /accounting/cheques/inquiry` با `{ nationalCode }`؛ در صورت وجود `chequeList`/`count` مدال جزئیات آکاردئونی باز می‌شود (مدل پاسخ شامل `personName`, `sumBouncedAmount`, اقلام با `chequeNumber`/`chequeID`/`chequeDate` شمسی YYYYMMDD و …).
+- تاریخچه استعلام: `GET /accounting/cheques/inquiry/history` (فیلتر `search` / `fromDate` / `toDate`) و جزئیات با `GET .../history/{id}` → همان مدال آکاردئون؛ ستون‌های «نوع استعلام» و «کاربر» فعلاً `—` (فیلد نام‌دار در API نیست).
+- ویرایش چک: فرم از `GET /accounting/cheques/{id}` پر می‌شود، نه از ردیف لیست.
+- تاریخچه چک: `GET /accounting/cheques/{id}/history` با اقلام `{ id, fromStatus, toStatus, date, reason, createdByName, ... }`.
+- ثبت دریافت/پرداخت: `POST /accounting/payments` با `CreatePaymentDto` (`type`, `purpose`, `date`, `amount`, `partyId`, `lines[{ treasuryAccountId, amount }]`)؛ جمع اقلام باید برابر مبلغ سند باشد.
+
+
 ### 2026-12-02
 
 - موجودی قابل‌فروش در فرم فاکتور از **موجودی فعلی انبار** (`GET /accounting/inventory` → `quantity`) خوانده می‌شود، نه از `openingStock` کالا.
@@ -113,8 +124,13 @@
 ## صندوق / چک / دریافت‌پرداخت
 
 - حساب خزانه: `cash` \| `bank` \| `petty_cash`؛ افتتاحیه در create با `openingBalance` + `openingBalanceDate`
+- مغایرت مانده‌ها (صندوق/بانک): UI در تب `balance-discrepancy`؛ ستون‌ها موجودی اولیه / مانده محاسبه‌شده / مانده گردش / اختلاف / نتیجه؛ فعلاً mock و بدون endpoint
 - چک: `received` / `issued`؛ وصول دریافتی و پاس پرداختی → `POST .../cheques/{id}/settle`؛ واگذاری → `.../endorsements`
-- بدهی فنی: ثبت سند دریافت/پرداخت، تاریخچه/برگشت/استرداد چک، و گیت وضعیت lifecycle هنوز کامل نیست؛ ویرایش حساب ممکن است opening را دوباره بفرستد
+- استعلام چک برگشتی: `POST /accounting/cheques/inquiry` → `{ nationalCode }`؛ پاسخ ذخیره‌شده با `chequeList[]` (مبلغ/شماره/صیادی/حساب/شعبه/علت/تاریخ شمسی و …) در مدال جزئیات نمایش داده می‌شود
+- تاریخچه استعلام: `GET /accounting/cheques/inquiry/history` و `GET .../history/{id}`؛ دکمه «اطلاعات» جزئیات را از API می‌گیرد و همان مدال نتیجه را باز می‌کند
+- تاریخچه چک: `GET /accounting/cheques/{id}/history`
+- ثبت دریافت/پرداخت: `POST /accounting/payments`
+- بدهی فنی: برگشت/استرداد چک، و گیت وضعیت lifecycle هنوز کامل نیست؛ ویرایش حساب ممکن است opening را دوباره بفرستد
 
 ---
 
@@ -134,3 +150,4 @@
 4. پایه VAT فرم: آیا داربست/نصب/باربری داخل پایه مالیات باشند؟ (نگه‌داشته تا تأیید)
 5. `taxRate` خرید: فعلاً نمایشی از تنظیمات؛ منتظر قرارداد بک‌اند
 6. برچسب کاردکس `sales_return` (فعلاً ول شده)
+7. API مغایرت مانده‌های صندوق/بانک (جایگزین mock فعلی)

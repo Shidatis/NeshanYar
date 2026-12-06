@@ -361,6 +361,7 @@ export default function AccountingProductFormModal({
           cancelButtonText="لغو و بازگشت"
           submitButtonText="ذخیره"
           isPending={isPending}
+          actionsEnd
         />
       </RForm>
     </ResponsiveModal>

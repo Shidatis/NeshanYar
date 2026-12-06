@@ -59,50 +59,113 @@ const StatusBadge = ({
 type Props = {
   onSettle: (cheque: AccountingCheque) => void;
   onPass: (cheque: AccountingCheque) => void;
+  onCorrectSettlement: (cheque: AccountingCheque) => void;
+  onRepresent: (cheque: AccountingCheque) => void;
+  onCorrectBounce: (cheque: AccountingCheque) => void;
   onTransfer: (cheque: AccountingCheque) => void;
   onTransferHistory: (cheque: AccountingCheque) => void;
   onEdit: (cheque: AccountingCheque) => void;
   onBounce: (cheque: AccountingCheque) => void;
   onRefund: (cheque: AccountingCheque) => void;
+  onCancel: (cheque: AccountingCheque) => void;
   onHistory: (cheque: AccountingCheque) => void;
 };
 
 export default function AccountingFundChequesTable({
   onSettle,
   onPass,
+  onCorrectSettlement,
+  onRepresent,
+  onCorrectBounce,
   onTransfer,
   onTransferHistory,
   onEdit,
   onBounce,
   onRefund,
+  onCancel,
   onHistory,
 }: Props) {
-  const isCancelled = (row: AccountingCheque) =>
-    getChequeStatus(row.status) === "cancelled";
-
   const rowActions = (row: AccountingCheque): ActionMenuItem[] => {
-    if (isCancelled(row)) {
+    const status = getChequeStatus(row.status);
+    const type = getChequeType(row.type);
+    const historyAction: ActionMenuItem = {
+      id: "history",
+      label: "تاریخچه",
+      onAction: () => onHistory(row),
+    };
+
+    if (status === "cancelled" && type === "received") {
       return [
         {
-          id: "history",
-          label: "تاریخچه",
-          onAction: () => onHistory(row),
+          id: "transfer-history",
+          label: "سوابق واگذاری",
+          onAction: () => onTransferHistory(row),
         },
+        historyAction,
       ];
     }
 
-    const type = getChequeType(row.type);
+    if (status === "cancelled") {
+      return [historyAction];
+    }
 
-    if (type === "issued") {
+    if (status === "bounced" && type === "issued") {
+      return [
+        {
+          id: "represent",
+          label: "ارائه مجدد",
+          onAction: () => onRepresent(row),
+        },
+        {
+          id: "correct-bounce",
+          label: "اصلاح برگشت",
+          onAction: () => onCorrectBounce(row),
+        },
+        {
+          id: "cancel",
+          label: "ابطال",
+          onAction: () => onCancel(row),
+        },
+        historyAction,
+      ];
+    }
+
+    if (status === "bounced" && type === "received") {
+      return [
+        {
+          id: "transfer-history",
+          label: "سوابق واگذاری",
+          onAction: () => onTransferHistory(row),
+        },
+        {
+          id: "represent",
+          label: "ارائه مجدد",
+          onAction: () => onRepresent(row),
+        },
+        {
+          id: "correct-bounce",
+          label: "اصلاح برگشت",
+          onAction: () => onCorrectBounce(row),
+        },
+        {
+          id: "refund",
+          label: "استرداد",
+          onAction: () => onRefund(row),
+        },
+        historyAction,
+      ];
+    }
+
+    if (status === "pending" && type === "issued") {
       return [
         {
           id: "pass",
-          label: "پاس شدن چک",
+          label: "پاس‌شدن چک",
           onAction: () => onPass(row),
         },
         {
           id: "edit",
-          label: "ویرایش چک",
+          label: "ویرایش",
           onAction: () => onEdit(row),
         },
         {
@@ -111,69 +174,83 @@ export default function AccountingFundChequesTable({
           onAction: () => onBounce(row),
         },
         {
-          id: "history",
-          label: "تاریخچه",
-          onAction: () => onHistory(row),
+          id: "cancel",
+          label: "ابطال",
+          onAction: () => onCancel(row),
         },
+        historyAction,
       ];
     }
 
-    return [
-      {
-        id: "settle",
-        label: "وصول چک",
-        onAction: () => onSettle(row),
-      },
-      {
-        id: "transfer",
-        label: "واگذاری چک",
-        onAction: () => onTransfer(row),
-      },
-      {
-        id: "transfer-history",
-        label: "سوابق واگذاری",
-        onAction: () => onTransferHistory(row),
-      },
-      {
-        id: "edit",
-        label: "ویرایش چک",
-        onAction: () => onEdit(row),
-      },
-      {
-        id: "bounce",
-        label: "برگشت",
-        onAction: () => onBounce(row),
-      },
-      {
-        id: "refund",
-        label: "استرداد",
-        onAction: () => onRefund(row),
-      },
-      {
-        id: "history",
-        label: "تاریخچه",
-        onAction: () => onHistory(row),
-      },
-    ];
-  };
-
-  const renderActions = (row: AccountingCheque) => {
-    if (isCancelled(row)) {
-      return (
-        <Button
-          variant="outlined"
-          color="ghost"
-          onPress={() => onHistory(row)}
-        >
-          تاریخچه
-        </Button>
-      );
+    if (status === "pending" && type === "received") {
+      return [
+        {
+          id: "settle",
+          label: "وصول چک",
+          onAction: () => onSettle(row),
+        },
+        {
+          id: "edit",
+          label: "ویرایش",
+          onAction: () => onEdit(row),
+        },
+        {
+          id: "transfer",
+          label: "واگذاری چک",
+          onAction: () => onTransfer(row),
+        },
+        {
+          id: "transfer-history",
+          label: "سوابق واگذاری",
+          onAction: () => onTransferHistory(row),
+        },
+        {
+          id: "bounce",
+          label: "برگشت",
+          onAction: () => onBounce(row),
+        },
+        {
+          id: "refund",
+          label: "استرداد",
+          onAction: () => onRefund(row),
+        },
+        historyAction,
+      ];
     }
 
-    return (
-      <TableMenuAction items={rowActions(row)} ariaLabel="عملیات چک" />
-    );
+    if (status === "settled" && type === "issued") {
+      return [
+        {
+          id: "correct-settlement",
+          label: "اصلاح وصول",
+          onAction: () => onCorrectSettlement(row),
+        },
+        historyAction,
+      ];
+    }
+
+    if (status === "settled" && type === "received") {
+      return [
+        {
+          id: "transfer-history",
+          label: "سوابق واگذاری",
+          onAction: () => onTransferHistory(row),
+        },
+        {
+          id: "correct-settlement",
+          label: "اصلاح وصول",
+          onAction: () => onCorrectSettlement(row),
+        },
+        historyAction,
+      ];
+    }
+
+    return [historyAction];
   };
+
+  const renderActions = (row: AccountingCheque) => (
+    <TableMenuAction items={rowActions(row)} ariaLabel="عملیات چک" />
+  );
 
   const columns: Column<AccountingCheque>[] = [
     {
@@ -303,19 +380,6 @@ export default function AccountingFundChequesTable({
       },
     ],
     footer: ({ rowData }) => {
-      if (isCancelled(rowData)) {
-        return (
-          <Button
-            variant="outlined"
-            color="ghost"
-            className="w-full"
-            onPress={() => onHistory(rowData)}
-          >
-            تاریخچه
-          </Button>
-        );
-      }
-
       const actions = rowActions(rowData);
       return (
         <div className="gap-4x grid grid-cols-2">

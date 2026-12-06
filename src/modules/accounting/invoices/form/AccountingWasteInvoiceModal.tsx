@@ -390,6 +390,7 @@ export default function AccountingWasteInvoiceModal({ ref }: Props) {
           submitButtonText="ثبت ضایعات و صدور سند"
           cancelButtonText="لغو و بازگشت"
           isPending={isPending}
+          actionsEnd
         />
       </RForm>
     </ResponsiveModal>

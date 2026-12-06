@@ -11,6 +11,8 @@ export type AccountingCheque = {
   sayadId?: string | null;
   partyId?: string | null;
   partyName?: string | null;
+  chequeBookId?: string | null;
+  chequeBookTitle?: string | null;
   amount?: number | null;
   dueDate?: string | null;
   status: ChequeStatus;
@@ -25,6 +27,7 @@ export type CreateChequeBody = {
   amount: number;
   dueDate: string;
   partyId: string;
+  chequeBookId?: string;
 };
 
 export type SettleChequeBody = {
@@ -38,13 +41,61 @@ export type EndorseChequeBody = {
   reason?: string;
 };
 
-/** UI shape for cheque history rows; wire when backend is ready. */
+/** Item from GET /accounting/cheques/{id}/history */
 export type ChequeHistoryEntry = {
   id: string;
   date?: string | null;
-  fromStatus?: string | null;
-  toStatus?: string | null;
+  fromStatus?: ChequeStatus | null;
+  toStatus?: ChequeStatus | null;
   reason?: string | null;
+  createdByUserId?: string | null;
+  createdByName?: string | null;
+  createdAt?: string | null;
+};
+
+/** Response of POST /accounting/cheques/inquiry when bounced cheques exist. */
+export type AccountingChequeInquiryItem = {
+  accountNumber?: string | null;
+  amount?: string | null;
+  bouncedAmount?: string | null;
+  bankCode?: string | null;
+  branchCode?: string | null;
+  branchDescription?: string | null;
+  dishonoringBranchName?: string | null;
+  dishonorReason?: string | null;
+  branchCodeBounced?: string | null;
+  chequeDate?: string | null;
+  backDate?: string | null;
+  chequeID?: string | null;
+  chequeNumber?: string | null;
+};
+
+export type AccountingChequeInquiry = {
+  id: string;
+  nationalCode?: string | null;
+  personName?: string | null;
+  legalId?: string | null;
+  count?: number | null;
+  sumAmount?: string | null;
+  sumBouncedAmount?: string | null;
+  createdByUserId?: string | null;
+  chequeList?: AccountingChequeInquiryItem[] | null;
+  createdAt?: string | null;
+  inquiryType?: string;
+};
+
+export type AccountingChequeInquiryResponse =
+  AccountingChequeInquiry | { data: AccountingChequeInquiry };
+
+export const unwrapChequeInquiry = (
+  response?: AccountingChequeInquiryResponse | null,
+): AccountingChequeInquiry | null => {
+  if (!response) return null;
+  if ("chequeList" in response || "nationalCode" in response) {
+    return response as AccountingChequeInquiry;
+  }
+  if ("data" in response) return response.data ?? null;
+  return null;
 };
 
 export type CreateChequeBookBody = {
@@ -71,12 +122,14 @@ export type AccountingChequeBook = {
   remaining?: number | null;
 };
 
+/** Item from GET /accounting/cheques/books/{id}/leaves → data.leaves */
 export type ChequeBookLeaf = {
-  id: string;
-  leafNumber?: string | null;
-  status?: string | null;
+  number: string;
+  used: boolean;
   chequeId?: string | null;
-  amount?: number | null;
+  status?: ChequeStatus | string | null;
+  sayadId?: string | null;
+  amount?: string | number | null;
 };
 
 export const CHEQUE_TYPE_META: Record<

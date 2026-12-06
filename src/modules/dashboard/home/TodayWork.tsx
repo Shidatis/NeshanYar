@@ -257,16 +257,16 @@ const TodayWork = () => {
   const content = EMPTY_STATE_CONTENT[isFirst ? "first" : "empty"];
 
   const renderActions = () => (
-    <div className="gap-8x flex shrink-0 items-center">
+    <div className="gap-8x flex shrink-0 flex-wrap items-center">
       <Button
         className="px-16x"
         onPress={
           isFirst ? openAddCustomer : () => router.push(AllTab.Opportunity.link)
         }
       >
-        {isFirst ? "ثبت مشتری" : "ثبت پیگیری"}
+        {isFirst ? "ثبت مشتری" : "ثبت اقدام"}
       </Button>
-      {isFirst && (
+      {isFirst ? (
         <Button
           color="ghost"
           className="px-16x"
@@ -274,6 +274,17 @@ const TodayWork = () => {
           variant="outlined"
         >
           فرصت فروش
+        </Button>
+      ) : (
+        <Button
+          color="ghost"
+          className="px-16x"
+          variant="outlined"
+          onPress={() =>
+            router.push(`${AllTab.Opportunity.link}?view=lost`)
+          }
+        >
+          مشاهده فرصت‌های از دست‌رفته
         </Button>
       )}
     </div>

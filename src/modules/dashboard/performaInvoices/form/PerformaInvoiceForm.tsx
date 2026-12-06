@@ -479,6 +479,7 @@ const PerformaInvoiceForm = () => {
               title: "مشتری پیدا نشد!",
               description: "برای افزودن مشتری، روی دکمه + کلیک کنید.",
               icon: <IconUserPlus width={16} height={16} />,
+              tooltip: "افزودن مشتری",
               onAction: () => addCustomerRef.current.open(),
             }}
             onChange={() => methods.setValue("saleOp", null)}
@@ -514,6 +515,7 @@ const PerformaInvoiceForm = () => {
               title: "فرصت فروشی پیدا نشد!",
               description: "برای افزودن فرصت فروش، روی دکمه + کلیک کنید.",
               icon: <IconAdd />,
+              tooltip: "افزودن فرصت فروش",
               onAction: () => addSaleOpRef.current.open(),
             }}
             size="sm"

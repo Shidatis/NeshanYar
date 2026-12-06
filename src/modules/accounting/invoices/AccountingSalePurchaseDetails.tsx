@@ -186,12 +186,8 @@ export default function AccountingSalePurchaseDetails({
           <p className="body-base text-font-neutral">
             تمام اطلاعات مربوط به فاکتور را مشاهده کنید.
           </p>
-          {detail.isCancelled ? (
-            <p className="body-base text-font-error text-right">
-              {detail.cancellationReason?.trim()
-                ? `باطل شده — ${detail.cancellationReason.trim()}`
-                : "باطل شده"}
-            </p>
+          {detail.isCancelled || detail.status === "cancelled" ? (
+            <p className="body-base text-font-error text-right">باطل شده</p>
           ) : null}
         </div>
         <div className="gap-8x flex shrink-0 items-center">
@@ -406,6 +402,19 @@ export default function AccountingSalePurchaseDetails({
               {detail.description?.trim() || "توضیحی یادداشت نشده است ..."}
             </p>
           </FormAccordion>
+
+          {detail.isCancelled || detail.status === "cancelled" ? (
+            <FormAccordion
+              title="علت ابطال"
+              defaultOpen
+              className="bg-surface-defaultWhite"
+            >
+              <p className="body-base text-font-neutral text-right">
+                {detail.cancellationReason?.trim() ||
+                  "توضیحی یادداشت نشده است ..."}
+              </p>
+            </FormAccordion>
+          ) : null}
 
           <FormAccordion
             title="دریافت‌های قبلی قابل تخصیص"

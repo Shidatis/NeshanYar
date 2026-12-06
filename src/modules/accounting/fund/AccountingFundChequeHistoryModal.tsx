@@ -1,14 +1,18 @@
 "use client";
 
 import ModalHeader from "@/components/modals/ModalHeader";
+import { useMemo } from "react";
 import Button from "st/components/Button";
 import { ResponsiveModal } from "st/components/Modal";
+import Spinner from "st/components/Spinner";
 import {
   TableResponsiveOffline,
   type Column,
   type MobileCardConfig,
 } from "st/components/Table";
+import { GetApi } from "st/constants/api";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
+import { useApiQuery } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
 import {
@@ -17,6 +21,30 @@ import {
   type AccountingCheque,
   type ChequeHistoryEntry,
 } from "./cheques.types";
+
+type HistoryResponse =
+  | ChequeHistoryEntry[]
+  | {
+      items?: ChequeHistoryEntry[];
+      data?:
+        | ChequeHistoryEntry[]
+        | {
+            items?: ChequeHistoryEntry[];
+          };
+    };
+
+const unwrapHistory = (
+  response?: HistoryResponse | null,
+): ChequeHistoryEntry[] => {
+  if (!response) return [];
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response.items)) return response.items;
+  if (Array.isArray(response.data)) return response.data;
+  if (response.data && Array.isArray(response.data.items)) {
+    return response.data.items;
+  }
+  return [];
+};
 
 const formatDate = (value?: string | null) => (value ? toJalali(value) : "—");
 
@@ -69,13 +97,11 @@ const mobile: MobileCardConfig<ChequeHistoryEntry> = {
     {
       label: "از وضعیت",
       field: "fromStatus",
-      cols: 2,
       render: ({ rowData }) => formatStatusLabel(rowData.fromStatus),
     },
     {
       label: "به وضعیت",
       field: "toStatus",
-      cols: 2,
       render: ({ rowData }) => (
         <span className="text-font-brand">
           {formatStatusLabel(rowData.toStatus)}
@@ -102,12 +128,21 @@ export default function AccountingFundChequeHistoryModal({
     payload: cheque,
   } = useModalController<AccountingCheque>({ ref });
 
+  const chequeId = cheque?.id ?? "";
+
+  const { data, isLoading, isError, refetch } = useApiQuery<HistoryResponse>({
+    url: GetApi.accountingChequeHistory.url(chequeId),
+    queryKey: GetApi.accountingChequeHistory.key(chequeId),
+    queryOptions: { enabled: isOpen && !!chequeId },
+  });
+
+  const entries = useMemo(() => unwrapHistory(data), [data]);
+
   const handleOpenChange = (open: boolean) => {
     if (!open) close();
   };
 
   const chequeNumber = cheque?.number?.trim() || "—";
-  const entries: ChequeHistoryEntry[] = [];
 
   return (
     <ResponsiveModal
@@ -136,15 +171,26 @@ export default function AccountingFundChequeHistoryModal({
           </div>
         </div>
 
-        <TableResponsiveOffline
-          columns={columns}
-          data={entries}
-          mobile={mobile}
-          rowKey="id"
-          variant="primary"
-          className="min-w-0"
-          emptyState={{ title: "تاریخچه‌ای برای این چک ثبت نشده است" }}
-        />
+        {isLoading ? (
+          <div className="py-48x flex items-center justify-center">
+            <Spinner />
+          </div>
+        ) : isError ? (
+          <div className="gap-8x flex flex-col">
+            <p role="alert">خطا در دریافت تاریخچه چک.</p>
+            <Button onPress={() => refetch()}>تلاش مجدد</Button>
+          </div>
+        ) : (
+          <TableResponsiveOffline
+            columns={columns}
+            data={entries}
+            mobile={mobile}
+            rowKey="id"
+            variant="primary"
+            className="min-w-0"
+            emptyState={{ title: "تاریخچه‌ای برای این چک ثبت نشده است" }}
+          />
+        )}
 
         <div className="pt-12x border-border-subtle border-t border-dashed">
           <Button color="ghost" className="w-full" onPress={close}>

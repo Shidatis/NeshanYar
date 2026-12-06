@@ -150,7 +150,7 @@ const DesignVersionCard = ({
       isDisabled={!canManage}
       onPress={() => onAddFollowUp(item)}
     >
-      افزودن پیگیری
+      افزودن اقدام
     </Button>
   </article>
 );

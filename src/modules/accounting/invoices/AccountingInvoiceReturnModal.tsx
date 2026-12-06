@@ -193,7 +193,10 @@ export default function AccountingInvoiceReturnModal({ ref }: Props) {
       GetApi.accountingInvoice.key(invoiceId),
       GetApi.accountingInventory.key,
     ],
-    onSuccess: () => close(),
+    onSuccess: () => {
+      methods.reset({ date: getTodayYmd(), reason: "" });
+      setQuantities({});
+    },
   });
 
   const handleOpenChange = (open: boolean) => {
@@ -489,6 +492,7 @@ export default function AccountingInvoiceReturnModal({ ref }: Props) {
             submitButtonText="ثبت برگشت"
             cancelButtonText="لغو و بازگشت"
             isPending={isPending}
+            actionsEnd
           />
         </RForm>
       )}

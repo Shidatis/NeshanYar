@@ -431,6 +431,7 @@ export default function AccountingConsumablesModal({
         </div>
 
         <ModalFooter
+          actionsEnd
           onOpenChange={handleOpenChange}
           submitButtonText="تخصیص به فاکتور"
           cancelButtonText="لغو و بازگشت"

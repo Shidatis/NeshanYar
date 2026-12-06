@@ -46,6 +46,7 @@ export const SendApi = {
   createAccountingWasteInvoice: "/accounting/invoices/waste",
 
   /** Placeholder until accounting fund API is ready. */
+  createAccountingPayment: "/accounting/payments",
   createAccountingFundAccount: "/accounting/treasury-accounts",
   editAccountingFundAccount: (id: string) =>
     `/accounting/treasury-accounts/${id}`,
@@ -279,13 +280,35 @@ export const GetApi = {
     url: "/accounting/cheques",
     key: ["/accounting/cheques"],
   },
+  accountingCheque: {
+    url: (id: string) => `/accounting/cheques/${id}`,
+    key: (id: string) => ["/accounting/cheques", id] as const,
+  },
+  accountingChequeHistory: {
+    url: (id: string) => `/accounting/cheques/${id}/history`,
+    key: (id: string) => ["/accounting/cheques", id, "history"] as const,
+  },
   accountingChequeBooks: {
     url: "/accounting/cheques/books",
     key: ["/accounting/cheques/books"],
   },
+  accountingChequeBookLeaves: {
+    url: (bookId: string) => `/accounting/cheques/books/${bookId}/leaves`,
+    key: (bookId: string) =>
+      ["/accounting/cheques/books", bookId, "leaves"] as const,
+  },
   accountingChequeSettings: {
     url: "/accounting/cheques/settings",
     key: ["/accounting/cheques/settings"],
+  },
+  accountingChequeInquiryHistory: {
+    url: "/accounting/cheques/inquiry/history",
+    key: ["/accounting/cheques/inquiry/history"],
+  },
+  accountingChequeInquiryHistoryDetail: {
+    url: (id: string) => `/accounting/cheques/inquiry/history/${id}`,
+    key: (id: string) =>
+      ["/accounting/cheques/inquiry/history", id] as const,
   },
   accountingInventory: {
     url: "/accounting/inventory",
