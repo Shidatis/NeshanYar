@@ -15,7 +15,7 @@ export default async function Page({
   const { token } = await params; // اگر Next 14 است، params مستقیم است
   return (
     <ChatSocketProvider
-      url={process.env.NEXT_PUBLIC_API_URL!} // https://tamp-back.namta.ir
+      url={process.env.NEXT_PUBLIC_API_URL!}
       namespace="/customer-chat"
       token={token}
     >

@@ -11,6 +11,8 @@ import { ResponsiveModal } from "st/components/Modal";
 import { validators } from "st/constants/validators";
 import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
 import type { CatalogKind } from "./catalog.types";
+import { GetApi } from "st/constants/api";
+import { useApiMutation } from "st/hooks/useApi";
 
 const CATEGORY_OPTIONS: { id: CatalogKind; label: string }[] = [
   { id: "supplies", label: "ملزومات" },
@@ -39,8 +41,28 @@ const AddCustomProductModal = ({ ref }: { ref: ModalRefType }) => {
     onOpen: () => methods.reset(DEFAULT_VALUES),
   });
 
-  const handleSubmit = (_values: AddCustomProductValues) => {
-    console.log(_values);
+  const { mutate: addCustomProduct, isPending } = useApiMutation({
+    url: "/supplies", // فقط fallback
+    method: "POST",
+    invalidateQueries: [GetApi.supplies.key, GetApi.services.key],
+    onSuccess: () => setIsOpen(false),
+  });
+
+  const handleSubmit = (values: AddCustomProductValues) => {
+    if (!values.category || values.category === "categories") return;
+
+    const url =
+      values.category === "services"
+        ? GetApi.services.url // "/services"
+        : GetApi.supplies.url; // "/supplies"
+
+    addCustomProduct(
+      {
+        name: values.name,
+        feeToman: Number(values.feeToman || 0),
+      },
+      url,
+    );
   };
 
   return (
@@ -87,6 +109,11 @@ const AddCustomProductModal = ({ ref }: { ref: ModalRefType }) => {
             hasSeparator
             placeholder="قیمت محصول را به تومان وارد کنید"
             validate={validators.required}
+            Left={
+              <span className="body-base text-font-neutral shrink-0">
+                تومان
+              </span>
+            }
           />
         </div>
 
@@ -94,6 +121,7 @@ const AddCustomProductModal = ({ ref }: { ref: ModalRefType }) => {
           onOpenChange={setIsOpen}
           submitButtonText="افزودن محصول"
           cancelButtonText="لغو و بازگشت"
+          isPending={isPending}
         />
       </RForm>
     </ResponsiveModal>

@@ -171,11 +171,7 @@ export function Table<T extends Record<string, any>>({
   const OtherMode = data.length === 0 || isLoading || isError;
 
   const showIllustratedEmpty =
-    !isLoading &&
-    !isError &&
-    data.length === 0 &&
-    !hasFilter &&
-    !!emptyState;
+    !isLoading && !isError && data.length === 0 && !hasFilter && !!emptyState;
   const awaitingFirstResult = !!isLoading && data.length === 0;
   const showSkeleton = useDeferredLoading(awaitingFirstResult);
 
@@ -232,10 +228,10 @@ export function Table<T extends Record<string, any>>({
     <div className={cn("flex min-w-0 flex-col", className)}>
       <div
         className={cn(
-          "custom-rac-table border-border-subtle w-full min-w-0 overflow-hidden rounded-12r border",
+          "custom-rac-table border-border-subtle rounded-12r w-full min-w-0 overflow-hidden border",
         )}
       >
-        <div className="w-full min-w-0 max-w-full overflow-x-auto">
+        <div className="w-full max-w-full min-w-0 overflow-x-auto">
           <RacTable
             aria-label="Data table"
             className={cn(tableStyle())}
@@ -359,7 +355,7 @@ export function Table<T extends Record<string, any>>({
                   (canClickRow?.(rowData) ?? true)
                     ? () => onRowClick(rowData)
                     : undefined;
-                const canExpand = !isActionRow && useDetailRow ;
+                const canExpand = !isActionRow && useDetailRow;
 
                 return (
                   <Row
@@ -375,7 +371,10 @@ export function Table<T extends Record<string, any>>({
                     )}
                     onAction={
                       canExpand
-                        ? () => setExpandedKey((prev) => prev === rowId ? null : rowId)
+                        ? () =>
+                            setExpandedKey((prev) =>
+                              prev === rowId ? null : rowId,
+                            )
                         : undefined
                     }
                     render={rowAction ? renderRowAction(rowAction) : undefined}

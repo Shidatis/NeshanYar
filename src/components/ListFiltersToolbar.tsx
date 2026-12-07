@@ -23,7 +23,7 @@ export const createListFilter = (
 ): ListFilterConfig => ({
   key,
   title,
-  items: [ ...options],
+  items: [...options],
 });
 
 const DEFAULT_SORT_LABELS: Partial<Record<SortOption, string>> = {
@@ -39,6 +39,7 @@ type Props = {
   sortLabels?: Partial<Record<SortOption, string>>;
   /** Controlled sort when API values are not the default newest/oldest mapping */
   sort?: SortOption;
+  isDisabled?: boolean;
   onSortChange?: (sort: SortOption) => void;
 };
 
@@ -61,6 +62,7 @@ const ListFiltersToolbar = ({
   sortLabels = DEFAULT_SORT_LABELS,
   sort: sortProp,
   onSortChange,
+  isDisabled = false,
 }: Props) => {
   const { filters, setFilters } = useListContainer();
   const sort: SortOption =
@@ -77,7 +79,7 @@ const ListFiltersToolbar = ({
     <div className="@container w-full min-w-0">
       <div className="gap-8x @min-[40rem]:gap-16x flex w-full min-w-0 flex-col @min-[40rem]:flex-row @min-[40rem]:items-start @min-[40rem]:justify-between">
         <div className="gap-8x @min-[40rem]:gap-16x flex min-w-0 flex-1 flex-col @min-[40rem]:flex-row @min-[40rem]:flex-wrap">
-          <div className="w-full min-w-0 @min-[40rem]:min-w-[14rem] @min-[40rem]:flex-[1_1_18rem] @min-[40rem]:max-w-[24rem]">
+          <div className="w-full min-w-0 @min-[40rem]:max-w-[24rem] @min-[40rem]:min-w-[14rem] @min-[40rem]:flex-[1_1_18rem]">
             <SearchBar
               search={
                 typeof filters.search === "string" ? filters.search : undefined
@@ -86,6 +88,7 @@ const ListFiltersToolbar = ({
               placeholder={searchPlaceholder}
               className="w-full min-w-0 flex-none"
               clear
+              isDisabled={isDisabled}
             />
           </div>
           {filterConfigs.map(({ key, title, items }) => {
@@ -93,7 +96,7 @@ const ListFiltersToolbar = ({
             return (
               <div
                 key={key}
-                className="w-full min-w-0 @min-[40rem]:min-w-[10rem] @min-[40rem]:max-w-[13rem] @min-[40rem]:flex-[1_0_10rem]"
+                className="w-full min-w-0 @min-[40rem]:max-w-[13rem] @min-[40rem]:min-w-[10rem] @min-[40rem]:flex-[1_0_10rem]"
               >
                 <FilterDropDown
                   title={title}
