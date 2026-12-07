@@ -275,18 +275,7 @@ const TodayWork = () => {
         >
           فرصت فروش
         </Button>
-      ) : (
-        <Button
-          color="ghost"
-          className="px-16x"
-          variant="outlined"
-          onPress={() =>
-            router.push(`${AllTab.Opportunity.link}?view=lost`)
-          }
-        >
-          مشاهده فرصت‌های از دست‌رفته
-        </Button>
-      )}
+      ) : null}
     </div>
   );
 

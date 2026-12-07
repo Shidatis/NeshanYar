@@ -5,6 +5,7 @@ import Button from "st/components/Button";
 import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import AccountingInvoiceCancelModal from "./AccountingInvoiceCancelModal";
+import AccountingInvoiceCreditModal from "./AccountingInvoiceCreditModal";
 import AccountingInvoiceDetailsModal from "./AccountingInvoiceDetailsModal";
 import AccountingInvoiceReturnModal from "./AccountingInvoiceReturnModal";
 import AccountingInvoiceFormModal from "./form/AccountingInvoiceFormModal";
@@ -22,6 +23,7 @@ export default function AccountingInvoices() {
   const saleInvoiceRef = useModalRef();
   const purchaseInvoiceRef = useModalRef();
   const wasteInvoiceRef = useModalRef();
+  const creditRef = useModalRef();
 
   return (
     <>
@@ -89,7 +91,9 @@ export default function AccountingInvoices() {
             </Button>
           </div>
         </header>
-        <AccountingInvoicesKpis />
+        <AccountingInvoicesKpis
+          onBuyCredit={() => creditRef.current.open()}
+        />
         <AccountingInvoicesFilters />
         <AccountingInvoicesTable
           onDetails={(invoice) => detailsRef.current.open(invoice)}
@@ -116,6 +120,7 @@ export default function AccountingInvoices() {
       <AccountingInvoiceFormModal ref={saleInvoiceRef} type="sale" />
       <AccountingInvoiceFormModal ref={purchaseInvoiceRef} type="purchase" />
       <AccountingWasteInvoiceModal ref={wasteInvoiceRef} />
+      <AccountingInvoiceCreditModal ref={creditRef} />
     </>
   );
 }

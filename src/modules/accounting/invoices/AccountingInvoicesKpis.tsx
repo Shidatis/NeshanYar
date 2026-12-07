@@ -3,6 +3,7 @@
 import KpiCard from "@/components/KpiCard";
 import { GetApi } from "st/constants/api";
 import { useApiQuery } from "st/hooks/useApi";
+import AccountingInvoiceCreditCard from "./AccountingInvoiceCreditCard";
 import type { AccountingInvoicesSummary } from "./invoices.types";
 
 type SummaryResponse =
@@ -35,7 +36,11 @@ const KPIS = [
   },
 ];
 
-export default function AccountingInvoicesKpis() {
+export default function AccountingInvoicesKpis({
+  onBuyCredit,
+}: {
+  onBuyCredit: () => void;
+}) {
   const { data } = useApiQuery<SummaryResponse>({
     url: GetApi.accountingInvoicesSummary.url,
     queryKey: GetApi.accountingInvoicesSummary.key,
@@ -44,7 +49,7 @@ export default function AccountingInvoicesKpis() {
   const summary = data ? (isSummary(data) ? data : data.data) : undefined;
 
   return (
-    <div className="gap-16x grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="gap-16x grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
       {KPIS.map(({ key, title, description }) => (
         <KpiCard
           key={key}
@@ -56,6 +61,7 @@ export default function AccountingInvoicesKpis() {
           variant="outlined"
         />
       ))}
+      <AccountingInvoiceCreditCard onBuy={onBuyCredit} />
     </div>
   );
 }
