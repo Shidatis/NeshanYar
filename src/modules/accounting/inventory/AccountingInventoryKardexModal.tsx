@@ -114,14 +114,14 @@ export default function AccountingInventoryKardexModal({
       render: ({ rowData }) => movementTypeLabel(rowData.type),
     },
     {
-      field: "quantityIn",
+      field: "inward",
       title: "ورود",
-      render: ({ rowData }) => formatQuantity(rowData.quantityIn),
+      render: ({ rowData }) => formatQuantity(rowData.inward),
     },
     {
-      field: "quantityOut",
+      field: "outward",
       title: "خروج",
-      render: ({ rowData }) => formatQuantity(rowData.quantityOut),
+      render: ({ rowData }) => formatQuantity(rowData.outward),
     },
     {
       field: "balance",
@@ -159,16 +159,16 @@ export default function AccountingInventoryKardexModal({
     summary: [
       {
         label: "ورود",
-        field: "quantityIn",
+        field: "inward",
         render: ({ rowData }) => (
-          <QuantityValue value={rowData.quantityIn} unit={unit} />
+          <QuantityValue value={rowData.inward} unit={unit} />
         ),
       },
       {
         label: "خروج",
-        field: "quantityOut",
+        field: "outward",
         render: ({ rowData }) => (
-          <QuantityValue value={rowData.quantityOut} unit={unit} />
+          <QuantityValue value={rowData.outward} unit={unit} />
         ),
       },
       {

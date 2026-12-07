@@ -16,6 +16,7 @@ export type AccountingCheque = {
   amount?: number | null;
   dueDate?: string | null;
   status: ChequeStatus;
+  createdAt?: string | null;
   updatedAt?: string | null;
 };
 
@@ -35,10 +36,41 @@ export type SettleChequeBody = {
   treasuryAccountId: string;
 };
 
+export type ReverseSettleChequeBody = {
+  date: string;
+  reason?: string;
+};
+
+export type RefundChequeBody = {
+  date: string;
+  reason?: string;
+};
+
+/** Issued cheque: the backend settles from the cheque book account. */
+export type PassChequeBody = {
+  date: string;
+};
+
 export type EndorseChequeBody = {
   recipientPartyId: string;
   date: string;
   reason?: string;
+};
+
+/** Item from GET /accounting/cheques/{id}/endorsements */
+export type ChequeEndorsement = {
+  id: string;
+  recipientPartyId?: string | null;
+  recipientPartyName?: string | null;
+  date?: string | null;
+  reason?: string | null;
+  invoiceId?: string | null;
+  invoiceNumber?: string | null;
+  allocatedAmount?: string | number | null;
+  isReversed?: boolean | null;
+  reverseDate?: string | null;
+  reverseReason?: string | null;
+  createdAt?: string | null;
 };
 
 /** Item from GET /accounting/cheques/{id}/history */

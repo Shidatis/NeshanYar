@@ -59,6 +59,9 @@ export const SendApi = {
   settleAccountingCheque: (id: string) => `/accounting/cheques/${id}/settle`,
   endorseAccountingCheque: (id: string) =>
     `/accounting/cheques/${id}/endorsements`,
+  reverseSettleAccountingCheque: (id: string) =>
+    `/accounting/cheques/${id}/settle/reverse`,
+  refundAccountingCheque: (id: string) => `/accounting/cheques/${id}/refund`,
   inquireAccountingCheque: "/accounting/cheques/inquiry",
   createAccountingChequeBook: "/accounting/cheques/books",
   deleteAccountingChequeBook: (id: string) => `/accounting/cheques/books/${id}`,
@@ -290,6 +293,10 @@ export const GetApi = {
   accountingChequeHistory: {
     url: (id: string) => `/accounting/cheques/${id}/history`,
     key: (id: string) => ["/accounting/cheques", id, "history"] as const,
+  },
+  accountingChequeEndorsements: {
+    url: (id: string) => `/accounting/cheques/${id}/endorsements`,
+    key: (id: string) => ["/accounting/cheques", id, "endorsements"] as const,
   },
   accountingChequeBooks: {
     url: "/accounting/cheques/books",
