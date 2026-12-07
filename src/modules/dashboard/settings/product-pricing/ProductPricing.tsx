@@ -1,22 +1,56 @@
 "use client";
 
-import { IconHome } from "icons";
 import type { ReactNode } from "react";
 import { useRef, useState } from "react";
-import Button from "st/components/Button";
-import { ListContainer } from "st/components/ListContainer";
+import type { Key } from "react-stately";
+import { ListContainer, useListContainer } from "st/components/ListContainer";
+import LoadingSpinner from "st/components/LoadingSpinner";
 import {
   ConfirmationModal,
   type ConfirmationModalRef,
 } from "st/components/Modal";
+import RFilledTabs from "st/components/Tab/RFilledTabs";
 import { GetApi, SendApi } from "st/constants/api";
-import { cn } from "st/utils/utils";
-import type { CatalogKind, CatalogProduct } from "./catalog.types";
+import { useApiMutation } from "st/hooks/useApi";
+import type {
+  CatalogKind,
+  CatalogProduct,
+  CategoryInterest,
+} from "./catalog.types";
 import ProductPricingFilters from "./ProductPricingFilters";
 import ProductPricingTable from "./ProductPricingTable";
-import { useApiMutation } from "st/hooks/useApi";
+import CategoryInterestTable from "./CategoryInterestTable";
 
-const URL_FILTER_KEYS = ["search", "sortDir"] as const;
+const ProductPricingPanel = ({
+  onDelete,
+  onEdit,
+}: {
+  onDelete: (row: CatalogProduct) => void;
+  onEdit: (row: CatalogProduct) => void | Promise<unknown>;
+}) => {
+  const { isLoading } = useListContainer();
+
+  if (isLoading) return <LoadingSpinner />;
+
+  return (
+    <div className="gap-16x grid min-w-0">
+      <ProductPricingFilters />
+      <ProductPricingTable onDelete={onDelete} onEdit={onEdit} />
+    </div>
+  );
+};
+
+const CategoryInterestPanel = ({
+  onEdit,
+}: {
+  onEdit: (row: CategoryInterest) => void | Promise<unknown>;
+}) => {
+  const { isLoading } = useListContainer();
+
+  if (isLoading) return <LoadingSpinner />;
+
+  return <CategoryInterestTable onEdit={onEdit} />;
+};
 
 const CATALOGS: {
   id: CatalogKind;
@@ -42,6 +76,14 @@ const CATALOGS: {
     queryKey: GetApi.services.key,
     prefix: "se_",
   },
+  {
+    id: "categories",
+    label: "دسته بندی ها",
+    hint: "مانند چنلیوم، استیل و ...",
+    url: GetApi.categoryPrices.url,
+    queryKey: GetApi.categoryPrices.key,
+    prefix: "se_",
+  },
 ];
 
 type Props = {
@@ -49,32 +91,78 @@ type Props = {
   enabled: boolean;
 };
 
+type CatalogEditableKind = "services" | "supplies";
+
 export default function ProductPricing({ addButton, enabled }: Props) {
   const [catalog, setCatalog] = useState<CatalogKind>("supplies");
   const deleteRef = useRef<ConfirmationModalRef>(null);
   const [productToDelete, setProductToDelete] = useState<CatalogProduct | null>(
     null,
   );
+  const [deleteKind, setDeleteKind] = useState<CatalogEditableKind>("supplies");
 
-  const openRemoveProduct = (row: CatalogProduct) => {
+  const openRemoveProduct = (
+    row: CatalogProduct,
+    type: CatalogEditableKind,
+  ) => {
     setProductToDelete(row);
+    setDeleteKind(type);
     deleteRef.current?.open();
   };
 
-  const { mutate: deleteSupply } = useApiMutation({
-    url: SendApi.deleteSupply(productToDelete?.id),
+  const { mutate: deleteProduct, isPending: isDeleting } = useApiMutation({
+    url: SendApi.deleteSupply(""),
     method: "DELETE",
-    invalidateQueries: [GetApi.supplies.key],
+    invalidateQueries: [GetApi.supplies.key, GetApi.services.key],
     onSuccess: () => {
+      setProductToDelete(null);
       deleteRef.current?.close();
     },
   });
+  const { mutateAsync: editProduct } = useApiMutation({
+    url: SendApi.editSupply(""),
+    method: "PATCH",
+    invalidateQueries: [GetApi.supplies.key, GetApi.services.key],
+  });
   const handleConfirmDelete = () => {
-    if (!productToDelete) return;
-    deleteSupply(productToDelete.id);
-    // setProductToDelete(null);
+    if (!productToDelete || isDeleting) return;
+    deleteProduct(
+      undefined,
+      deleteKind === "services"
+        ? SendApi.deleteService(productToDelete.id)
+        : SendApi.deleteSupply(productToDelete.id),
+    );
+  };
+  const handleEditProduct = (row: CatalogProduct, type: CatalogEditableKind) =>
+    editProduct({
+      body: { name: row.name, feeToman: row.feeToman },
+      url:
+        type === "services"
+          ? SendApi.editService(row.id)
+          : SendApi.editSupply(row.id),
+    });
+
+  const changeCatalog = (key: Key) => {
+    const next = String(key);
+    if (!CATALOGS.some((item) => item.id === next)) return;
+    setCatalog(next as CatalogKind);
   };
 
+  const { mutate: editCategoryInterest } = useApiMutation({
+    url: GetApi.categoryPrices.url,
+    method: "PUT",
+    invalidateQueries: [GetApi.categoryPrices.key],
+  });
+  const handleEditCategoryInterest = (row: CategoryInterest) =>
+    editCategoryInterest({
+      items: [
+        {
+          category: row.category,
+          percentAdjustment: row.percentAdjustment,
+          includeWage: row.includeWage,
+        },
+      ],
+    });
   return (
     <>
       <div className="gap-16x grid min-w-0">
@@ -89,56 +177,43 @@ export default function ProductPricing({ addButton, enabled }: Props) {
           <div className="hidden shrink-0 sm:block">{addButton}</div>
         </div>
 
-        {CATALOGS.map((item) =>
-          catalog === item.id ? (
-            <ListContainer
-              key={item.id}
-              url={item.url}
-              queryKey={item.queryKey}
-              urlFilterPrefix={item.prefix}
-              urlFilterKeys={URL_FILTER_KEYS}
-              defaultFilters={{ sortDir: "desc" }}
-              enabled={enabled}
-            >
-              <div className="gap-16x grid min-w-0">
-                <div className="gap-16x flex min-w-0 flex-col xl:flex-row xl:items-start">
-                  <div className="gap-8x grid w-full grid-cols-2 xl:w-[28rem] xl:shrink-0">
-                    {CATALOGS.map((option) => {
-                      const selected = option.id === catalog;
-                      return (
-                        <Button
-                          key={option.id}
-                          variant={selected ? "default" : "outlined"}
-                          color="primary"
-                          aria-pressed={selected}
-                          className="py-12x h-auto whitespace-normal"
-                          iconLeft={<IconHome className="size-5 shrink-0" />}
-                          onPress={() => setCatalog(option.id)}
-                        >
-                          <span className="gap-2x flex min-w-0 flex-col items-start text-start">
-                            <span>{option.label}</span>
-                            <span
-                              className={cn(
-                                "body-xs",
-                                selected ? "text-white/80" : "text-font-brand",
-                              )}
-                            >
-                              {option.hint}
-                            </span>
-                          </span>
-                        </Button>
-                      );
-                    })}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <ProductPricingFilters />
-                  </div>
-                </div>
-                <ProductPricingTable onDelete={openRemoveProduct} />
-              </div>
-            </ListContainer>
-          ) : null,
-        )}
+        <RFilledTabs
+          ariaLabel="تنظیمات محصولات"
+          value={catalog}
+          onSelectChange={changeCatalog}
+          tabListClassName="xl:max-w-55 xl:shrink-0 flex flex-row items-center gap-8x p-8x rounded-8r xl:flex-col justify-between"
+          className="gap-16x flex min-w-0 flex-col xl:flex-row xl:items-start"
+          tabPanelClassName="pt-16x min-w-0 flex-1"
+          items={CATALOGS.map((item) => ({
+            id: item.id,
+            label: item.label,
+            hint: item.hint,
+            render: (
+              <ListContainer
+                url={item.url}
+                queryKey={item.queryKey}
+                params={{}}
+                hasPagination={item.id !== "categories"}
+                enabled={enabled && catalog === item.id}
+              >
+                {item.id !== "categories" ? (
+                  <ProductPricingPanel
+                    onDelete={(row) =>
+                      openRemoveProduct(row, item.id as CatalogEditableKind)
+                    }
+                    onEdit={(row) =>
+                      handleEditProduct(row, item.id as CatalogEditableKind)
+                    }
+                  />
+                ) : (
+                  <CategoryInterestPanel
+                    onEdit={(row) => handleEditCategoryInterest(row)}
+                  />
+                )}
+              </ListContainer>
+            ),
+          }))}
+        />
       </div>
       <ConfirmationModal
         ref={deleteRef}
@@ -146,6 +221,7 @@ export default function ProductPricing({ addButton, enabled }: Props) {
         description="در صورت تایید، این محصول حذف می‌شود و قابل بازگشت نیست. از انجام عملیات اطمینان حاصل کنید."
         confirmButtonText="تایید حذف"
         handleSubmit={handleConfirmDelete}
+        isSubmiting={isDeleting}
       />
     </>
   );

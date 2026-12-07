@@ -159,6 +159,10 @@ export const SendApi = {
 
   //supplies
   deleteSupply: (id: string) => `/supplies/${id}`,
+  editSupply: (id: string) => `/supplies/${id}`,
+  //services
+  deleteService: (id: string) => `/services/${id}`,
+  editService: (id: string) => `/services/${id}`,
   /**************admin********************/
   // adminTicket
   adminTicketEdit: (id: string) => `/admin/tickets/${id}`,
@@ -449,6 +453,10 @@ export const GetApi = {
   services: {
     url: "/services",
     key: ["/services"],
+  },
+  categoryPrices: {
+    url: "/settings/category-prices",
+    key: ["/settings/category-prices"],
   },
   proformaPaymentTerms: {
     url: "/proformas/payment-terms",
