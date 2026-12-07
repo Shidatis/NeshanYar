@@ -4,7 +4,7 @@ import { PLANS } from "./plans";
 
 const Pricing = () => {
   return (
-    <section id="pricing" className="py-40x scroll-mt-24">
+    <section id="pricing" className="bg-surface-default py-40x scroll-mt-24">
       <div className="home-section-x gap-40x flex flex-col">
         <div className="gap-40x flex flex-col">
           <p className="text-font-brand heading-b6">تعرفه‌ها و اشتراک</p>

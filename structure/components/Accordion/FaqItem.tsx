@@ -76,7 +76,7 @@ export const accordionVariants = tv({
       isOpen: true,
       variant: "default",
       class: {
-        root: "border-border-strong",
+        root: "border-border-subtle",
         title: "text-font-default",
         icon: "text-font-default",
       },
