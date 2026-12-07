@@ -15,6 +15,8 @@ export type SortOption =
   | "amount_desc"
   | "balance_asc"
   | "balance_desc"
+  | "name_asc"
+  | "name_desc"
   | "active"
   | "deActive";
 
@@ -49,6 +51,8 @@ const SORT_LABELS: Record<SortOption, string> = {
   amount_desc: "کمترین مبلغ",
   balance_asc: "پیشترین مجموع واریزی",
   balance_desc: "کمترین مجموع واریزی",
+  name_asc: "نام (الفبا)",
+  name_desc: "نام (معکوس)",
   active: "فعال",
   deActive: "غیرفعال",
 };
