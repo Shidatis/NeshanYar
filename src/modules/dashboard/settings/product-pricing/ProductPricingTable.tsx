@@ -1,55 +1,152 @@
 "use client";
 
-import { IconTrashBin } from "icons";
-import { useState } from "react";
+import { IconPen, IconTrashBin } from "icons";
+import { useRef, useState } from "react";
 import Button from "st/components/Button";
-import Checkbox from "st/components/Form/Checkbox";
 import TextInput from "st/components/Form/TextInput";
 import {
   TableResponsive,
   type Column,
   type MobileCardConfig,
 } from "st/components/Table";
-import { formatNumber } from "st/utils/parser";
 import { cn } from "st/utils/utils";
 import type { CatalogProduct } from "./catalog.types";
 
 type Draft = {
+  name?: string;
+  feeToman?: string;
   newPrice?: string;
   percent?: string;
   includeWage?: boolean;
 };
 
-const toman = (value?: number) =>
-  typeof value === "number" ? `${formatNumber(value, "en")} تومان` : "—";
-
-const isChanged = (draft: Draft | undefined) => {
+const isChanged = (row: CatalogProduct, draft: Draft | undefined) => {
   if (!draft) return false;
+  const nameChanged =
+    draft.name !== undefined && draft.name !== (row.name ?? "");
+  const feeChanged =
+    draft.feeToman !== undefined &&
+    Number(draft.feeToman || 0) !== Number(row.feeToman ?? 0);
   const price = Number(draft.newPrice || 0);
   const percent = Number(draft.percent || 0);
-  return price !== 0 || percent !== 0 || !!draft.includeWage;
+  return (
+    nameChanged ||
+    feeChanged ||
+    price !== 0 ||
+    percent !== 0 ||
+    !!draft.includeWage
+  );
 };
 
-const StatusText = ({ changed }: { changed: boolean }) => (
-  <span className={changed ? "text-font-error" : "text-font-default"}>
-    {changed ? "تغییر کرده" : "بدون تغییر"}
-  </span>
-);
+/** Local state so typing does not rebuild the whole React Aria table body. */
+const NameField = ({
+  initialValue,
+  onValueChange,
+}: {
+  initialValue: string;
+  onValueChange: (value: string) => void;
+}) => {
+  const [value, setValue] = useState(initialValue);
+  return (
+    <TextInput
+      size="sm"
+      value={value}
+      onChange={(next) => {
+        const valueNext = next ?? "";
+        setValue(valueNext);
+        onValueChange(valueNext);
+      }}
+      placeholder="عنوان محصول"
+      aria-label="عنوان"
+    />
+  );
+};
+
+const FeeField = ({
+  initialValue,
+  onValueChange,
+}: {
+  initialValue: string;
+  onValueChange: (value: string) => void;
+}) => {
+  const [value, setValue] = useState(initialValue);
+  return (
+    <TextInput
+      number
+      hasSeparator
+      size="sm"
+      value={value}
+      onChange={(next) => {
+        const valueNext = next ?? "";
+        setValue(valueNext);
+        onValueChange(valueNext);
+      }}
+      Left={<span className="body-base text-font-neutral shrink-0">تومان</span>}
+
+      placeholder="0"
+      aria-label="قیمت"
+    />
+  );
+};
 
 type Props = {
   onDelete: (row: CatalogProduct) => void;
+  onEdit: (row: CatalogProduct) => void | Promise<unknown>;
 };
 
-export default function ProductPricingTable({ onDelete }: Props) {
-  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+const EditButton = ({
+  row,
+  iconOnly,
+  getDraft,
+  onEdit,
+}: {
+  row: CatalogProduct;
+  iconOnly: boolean;
+  getDraft: () => Draft | undefined;
+  onEdit: (row: CatalogProduct) => void | Promise<unknown>;
+}) => {
+  const [isPending, setIsPending] = useState(false);
 
-  const draftOf = (id: string) => drafts[id];
+  return (
+    <Button
+      color="primary"
+      variant={iconOnly ? "default" : "outlined"}
+      size={iconOnly ? "sm" : "lg"}
+      iconOnly={iconOnly}
+      className={iconOnly ? "size-10" : "w-full"}
+      aria-label="ویرایش محصول"
+      isPending={isPending}
+      onPress={() => {
+        if (isPending) return;
+        const draft = getDraft();
+        setIsPending(true);
+        void Promise.resolve(
+          onEdit({
+            ...row,
+            name: draft?.name ?? row.name,
+            feeToman:
+              draft?.feeToman !== undefined
+                ? Number(draft.feeToman || 0)
+                : row.feeToman,
+          }),
+        ).finally(() => setIsPending(false));
+      }}
+    >
+      {iconOnly ? <IconPen width={16} height={16} /> : "ویرایش"}
+    </Button>
+  );
+};
+
+export default function ProductPricingTable({ onDelete, onEdit }: Props) {
+  const draftsRef = useRef<Record<string, Draft>>({});
+
+  const draftOf = (id: string) => draftsRef.current[id];
 
   const patchDraft = (id: string, patch: Partial<Draft>) => {
-    setDrafts((current) => ({
-      ...current,
-      [id]: { ...current[id], ...patch },
-    }));
+    draftsRef.current = {
+      ...draftsRef.current,
+      [id]: { ...draftsRef.current[id], ...patch },
+    };
   };
 
   const deleteButton = (row: CatalogProduct, iconOnly: boolean) => (
@@ -62,40 +159,32 @@ export default function ProductPricingTable({ onDelete }: Props) {
       aria-label="حذف محصول"
       onPress={() => onDelete(row)}
     >
-      {iconOnly ? <IconTrashBin /> : "حذف محصول"}
+      {iconOnly ? <IconTrashBin width={16} height={16} /> : "حذف محصول"}
     </Button>
   );
-
-  const priceInput = (row: CatalogProduct) => (
-    <TextInput
-      number
-      hasSeparator
-      size="sm"
-      value={draftOf(row.id)?.newPrice ?? ""}
-      onChange={(value) => patchDraft(row.id, { newPrice: value })}
-      placeholder="0"
-      aria-label="قیمت جدید"
+  const editButton = (row: CatalogProduct, iconOnly: boolean) => (
+    <EditButton
+      row={row}
+      iconOnly={iconOnly}
+      getDraft={() => draftOf(row.id)}
+      onEdit={onEdit}
     />
   );
 
-  const percentInput = (row: CatalogProduct) => (
-    <TextInput
-      number
-      hasSeparator={false}
-      size="sm"
-      value={draftOf(row.id)?.percent ?? ""}
-      onChange={(value) => patchDraft(row.id, { percent: value })}
-      placeholder="0"
-      aria-label="افزایش یا کاهش قیمت پیش‌فرض"
-      Left={<span className="text-font-neutral">%</span>}
+  const nameInput = (row: CatalogProduct) => (
+    <NameField
+      initialValue={draftOf(row.id)?.name ?? row.name ?? ""}
+      onValueChange={(value) => patchDraft(row.id, { name: value })}
     />
   );
 
-  const wageInput = (row: CatalogProduct, label = "لحاظ شود") => (
-    <Checkbox
-      label={label}
-      value={!!draftOf(row.id)?.includeWage}
-      onChange={(value) => patchDraft(row.id, { includeWage: value })}
+  const feeInput = (row: CatalogProduct) => (
+    <FeeField
+      initialValue={
+        draftOf(row.id)?.feeToman ??
+        (typeof row.feeToman === "number" ? String(row.feeToman) : "")
+      }
+      onValueChange={(value) => patchDraft(row.id, { feeToman: value })}
     />
   );
 
@@ -104,51 +193,30 @@ export default function ProductPricingTable({ onDelete }: Props) {
       field: "name",
       title: "عنوان",
       hasFullSize: true,
-      render: ({ rowData }) => (
-        <span className="text-font-brand truncate" title={rowData.name}>
-          {rowData.name || "—"}
-        </span>
-      ),
+      minWidth: 180,
+      render: ({ rowData }) => nameInput(rowData),
+      className: "!text-center",
     },
     {
       field: "feeToman",
-      title: "قیمت پیش‌فرض",
-      render: ({ rowData }) => (
-        <span className="text-font-brand whitespace-nowrap">
-          {toman(rowData.feeToman)}
-        </span>
-      ),
-    },
-    {
-      field: "newPrice",
-      title: "قیمت جدید",
+      title: "قیمت",
       minWidth: 140,
-      render: ({ rowData }) => priceInput(rowData),
-    },
-    {
-      field: "percent",
-      title: "افزایش/کاهش قیمت پیش فرض (درصدی)",
-      minWidth: 160,
-      render: ({ rowData }) => percentInput(rowData),
-    },
-    {
-      field: "includeWage",
-      title: "دستمزد",
-      minWidth: 140,
-      render: ({ rowData }) => wageInput(rowData),
+      render: ({ rowData }) => feeInput(rowData),
     },
     {
       field: "status",
       title: "وضعیت",
-      render: ({ rowData }) => (
-        <StatusText changed={isChanged(draftOf(rowData.id))} />
-      ),
     },
     {
       field: "ac",
       title: "عملیات",
-      width: 88,
-      render: ({ rowData }) => deleteButton(rowData, true),
+      width: 140,
+      render: ({ rowData }) => (
+        <div className="gap-8x flex items-center">
+          {editButton(rowData, true)}
+          {deleteButton(rowData, true)}
+        </div>
+      ),
     },
   ];
 
@@ -157,63 +225,41 @@ export default function ProductPricingTable({ onDelete }: Props) {
       <div
         className={cn(
           "rounded-8r body-base px-12x py-8x w-full border text-center",
-          isChanged(draftOf(row.id))
+          isChanged(row, draftOf(row.id))
             ? "border-border-errorSubtle text-font-error bg-surface-errorSubtle"
             : "border-border-subtle text-font-default bg-surface-defaultWhite",
         )}
       >
-        وضعیت: {isChanged(draftOf(row.id)) ? "تغییر کرده" : "بدون تغییر"}
+        وضعیت: {isChanged(row, draftOf(row.id)) ? "تغییر کرده" : "بدون تغییر"}
       </div>
     ),
     title: {
       field: "name",
       render: ({ rowData }) => (
-        <span className="text-font-brand">عنوان: {rowData.name || "—"}</span>
+        <div className="gap-8x flex flex-col">
+          <span className="body-base text-font-default">عنوان</span>
+          {nameInput(rowData)}
+        </div>
       ),
     },
     summary: [
       {
-        label: "قیمت پیش‌فرض",
-        field: "feeToman",
-        cols: 2,
-        render: ({ rowData }) => (
-          <span className="text-font-brand">{toman(rowData.feeToman)}</span>
-        ),
-      },
-      {
         type: "custom",
         cols: 2,
         render: ({ rowData }) => (
           <div className="gap-8x flex flex-col">
-            <span className="body-base text-font-default">قیمت جدید</span>
-            {priceInput(rowData)}
-          </div>
-        ),
-      },
-      {
-        type: "custom",
-        cols: 2,
-        render: ({ rowData }) => (
-          <div className="gap-8x flex flex-col">
-            <span className="body-base text-font-default">
-              افزایش/کاهش قیمت پیش فرض
-            </span>
-            {percentInput(rowData)}
-          </div>
-        ),
-      },
-      {
-        type: "custom",
-        cols: 2,
-        render: ({ rowData }) => (
-          <div className="flex items-center justify-between">
-            <span className="body-base text-font-default">دستمزد</span>
-            {wageInput(rowData)}
+            <span className="body-base text-font-default">قیمت</span>
+            {feeInput(rowData)}
           </div>
         ),
       },
     ],
-    footer: ({ rowData }) => deleteButton(rowData, false),
+    footer: ({ rowData }) => (
+      <div className="gap-8x flex w-full flex-col">
+        {editButton(rowData, false)}
+        {deleteButton(rowData, false)}
+      </div>
+    ),
   };
 
   return (
@@ -222,6 +268,7 @@ export default function ProductPricingTable({ onDelete }: Props) {
       mobile={mobile}
       title="محصولات"
       className="min-h-0 min-w-0 flex-1"
+      showPagination={false}
     />
   );
 }

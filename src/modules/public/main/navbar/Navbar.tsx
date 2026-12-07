@@ -124,7 +124,7 @@ const Navbar = () => {
           <Image
             src="/images/Logotype.svg"
             alt="لوگو تابلویار"
-            width={90}
+            width={110}
             height={20}
             className="h-fit"
           />

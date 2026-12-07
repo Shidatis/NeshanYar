@@ -46,6 +46,7 @@ interface ITableResponsiveProps<T, TActions = unknown> extends Omit<
 
   mobileActions?: TActions;
   mobileBreakpoints?: Breakpoint[];
+  showPagination?: boolean;
 }
 
 export function TableResponsive<T extends Record<string, any>, TActions = any>({
@@ -56,6 +57,7 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
   mobile,
   mobileActions,
   mobileBreakpoints = ["xs", "sm"],
+  showPagination = true,
   ...props
 }: ITableResponsiveProps<T, TActions>) {
   const breakpoint = useBreakpoint();
@@ -159,7 +161,7 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
         pageNumber={pageNumber}
         setPageNumber={setPageNumber}
         pageSize={pageSize}
-        hasPagination={hasPagination}
+        hasPagination={showPagination && hasPagination}
         paginationPlacement={props.paginationPlacement}
         className={props.className}
         rowKey={rowKey}
@@ -185,7 +187,7 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
       data={extractedData}
       isLoading={isLoading}
       isError={isError}
-      hasPagination={hasPagination}
+      hasPagination={showPagination && hasPagination}
       pageNumber={pageNumber}
       pageSize={pageSize}
       setPageNumber={setPageNumber}
