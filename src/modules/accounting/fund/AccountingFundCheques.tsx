@@ -7,11 +7,13 @@ import Button from "st/components/Button";
 import { useModalRef } from "st/hooks/ModalRef";
 import AccountingFundChequeBooksModal from "./AccountingFundChequeBooksModal";
 import AccountingFundChequeHistoryModal from "./AccountingFundChequeHistoryModal";
+import AccountingFundChequeCorrectBounceModal from "./AccountingFundChequeCorrectBounceModal";
 import AccountingFundChequeCorrectSettlementModal from "./AccountingFundChequeCorrectSettlementModal";
 import AccountingFundChequeInquiryHistoryModal from "./AccountingFundChequeInquiryHistoryModal";
 import AccountingFundChequeInquiryModal from "./AccountingFundChequeInquiryModal";
 import AccountingFundChequeInquiryResultModal from "./AccountingFundChequeInquiryResultModal";
 import AccountingFundChequePassModal from "./AccountingFundChequePassModal";
+import AccountingFundChequeBounceModal from "./AccountingFundChequeBounceModal";
 import AccountingFundChequeCancelModal from "./AccountingFundChequeCancelModal";
 import AccountingFundChequeRefundModal from "./AccountingFundChequeRefundModal";
 import AccountingFundChequeSettingsModal from "./AccountingFundChequeSettingsModal";
@@ -35,8 +37,10 @@ export default function AccountingFundCheques({ addButton, onEdit }: Props) {
   const passRef = useModalRef();
   const transferRef = useModalRef();
   const correctSettlementRef = useModalRef();
+  const correctBounceRef = useModalRef();
   const refundRef = useModalRef();
   const cancelRef = useModalRef();
+  const bounceRef = useModalRef();
   const transferHistoryRef = useModalRef();
   const historyRef = useModalRef();
   const inquiryRef = useModalRef();
@@ -52,8 +56,12 @@ export default function AccountingFundCheques({ addButton, onEdit }: Props) {
     transferRef.current.open(cheque);
   const openCorrectSettlement = (cheque: AccountingCheque) =>
     correctSettlementRef.current.open(cheque);
+  const openCorrectBounce = (cheque: AccountingCheque) =>
+    correctBounceRef.current.open(cheque);
   const openRefund = (cheque: AccountingCheque) =>
     refundRef.current.open(cheque);
+  const openBounce = (cheque: AccountingCheque) =>
+    bounceRef.current.open(cheque);
   const openCancel = (cheque: AccountingCheque) =>
     cancelRef.current.open(cheque);
   const openTransferHistory = (cheque: AccountingCheque) =>
@@ -94,11 +102,11 @@ export default function AccountingFundCheques({ addButton, onEdit }: Props) {
           onPass={openPass}
           onCorrectSettlement={openCorrectSettlement}
           onRepresent={() => undefined}
-          onCorrectBounce={() => undefined}
+          onCorrectBounce={openCorrectBounce}
           onTransfer={openTransfer}
           onTransferHistory={openTransferHistory}
           onEdit={onEdit}
-          onBounce={() => undefined}
+          onBounce={openBounce}
           onRefund={openRefund}
           onCancel={openCancel}
           onHistory={openHistory}
@@ -108,8 +116,10 @@ export default function AccountingFundCheques({ addButton, onEdit }: Props) {
       <AccountingFundChequePassModal ref={passRef} />
       <AccountingFundChequeTransferModal ref={transferRef} />
       <AccountingFundChequeCorrectSettlementModal ref={correctSettlementRef} />
+      <AccountingFundChequeCorrectBounceModal ref={correctBounceRef} />
       <AccountingFundChequeRefundModal ref={refundRef} />
       <AccountingFundChequeCancelModal ref={cancelRef} />
+      <AccountingFundChequeBounceModal ref={bounceRef} />
       <AccountingFundChequeTransferHistoryModal ref={transferHistoryRef} />
       <AccountingFundChequeHistoryModal ref={historyRef} />
       <AccountingFundChequeInquiryModal

@@ -59,6 +59,9 @@ export const SendApi = {
   settleAccountingCheque: (id: string) => `/accounting/cheques/${id}/settle`,
   endorseAccountingCheque: (id: string) =>
     `/accounting/cheques/${id}/endorsements`,
+  bounceAccountingCheque: (id: string) => `/accounting/cheques/${id}/bounce`,
+  reverseBounceAccountingCheque: (id: string) =>
+    `/accounting/cheques/${id}/bounce/reverse`,
   reverseSettleAccountingCheque: (id: string) =>
     `/accounting/cheques/${id}/settle/reverse`,
   refundAccountingCheque: (id: string) => `/accounting/cheques/${id}/refund`,

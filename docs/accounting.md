@@ -14,6 +14,8 @@
 
 ### 2026-12-06
 
+- اصلاح برگشت چک: `POST /accounting/cheques/{id}/bounce/reverse` با `{ date, reason? }` برای هر دو نوع چک (دریافتی و پرداختی)؛ مدال فقط تاریخ و شرح/علت می‌گیرد.
+- برگشت چک: `POST /accounting/cheques/{id}/bounce` با `{ date, reason?, bounceFee, bounceFeeBankAccountId? }`؛ برای چک پرداختی مبلغ کارمزد از `defaultIssuedBounceFee` تنظیمات چک پیش‌فرض می‌شود (قابل تغییر؛ صفر = بدون کارمزد) و حساب کسر کارمزد وقتی کارمزد > 0 است الزامی است. برای چک دریافتی فقط `date` و `reason?` ارسال می‌شود (بدون `bounceFee` و حساب کارمزد).
 - اصلاح وصول چک: `POST /accounting/cheques/{id}/settle/reverse` با `{ date, reason? }`؛ از عملیات «اصلاح وصول» منوی ردیف مدال تاریخ + شرح باز می‌شود.
 - خلاصهٔ صندوق: `GET /accounting/treasury-accounts/summary` → `data: { accounts, receipts, payments, cheques }` (کلید چک‌ها `cheques` است).
 - استرداد چک: `POST /accounting/cheques/{id}/refund` با `{ date, reason? }`؛ از عملیات «استرداد» منوی ردیف مدال تاریخ + شرح باز می‌شود.

@@ -36,6 +36,18 @@ export type SettleChequeBody = {
   treasuryAccountId: string;
 };
 
+export type BounceChequeBody = {
+  date: string;
+  reason?: string;
+  bounceFee?: number;
+  bounceFeeBankAccountId?: string;
+};
+
+export type ReverseBounceChequeBody = {
+  date: string;
+  reason?: string;
+};
+
 export type ReverseSettleChequeBody = {
   date: string;
   reason?: string;

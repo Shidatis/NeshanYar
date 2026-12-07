@@ -1,8 +1,35 @@
 export type PartyStatementAmount = string | number | null | undefined;
 
+export const PARTY_STATEMENT_ENTRY_KINDS = [
+  "opening",
+  "invoice",
+  "payment",
+  "cheque",
+  "cheque-status",
+  "cheque-endorsement",
+] as const;
+
+export type PartyStatementEntryKind = (typeof PARTY_STATEMENT_ENTRY_KINDS)[number];
+
+export const PARTY_STATEMENT_ENTRY_KIND_LABELS: Record<
+  PartyStatementEntryKind,
+  string
+> = {
+  opening: "مانده افتتاحیه",
+  invoice: "فاکتور",
+  payment: "دریافت / پرداخت",
+  cheque: "چک",
+  "cheque-status": "وضعیت چک",
+  "cheque-endorsement": "واگذاری چک",
+};
+
+export const getPartyStatementEntryKindLabel = (
+  kind: PartyStatementEntryKind,
+): string => PARTY_STATEMENT_ENTRY_KIND_LABELS[kind];
+
 export type PartyStatementEntry = {
   documentId: string;
-  kind: string;
+  kind: PartyStatementEntryKind;
   date: string;
   number: string;
   title: string;
