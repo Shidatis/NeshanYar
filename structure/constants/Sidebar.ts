@@ -47,6 +47,10 @@ export const adminNavConfig: NavItemConfig[] = [
     key: "adminLoans",
     icon: IconWalletMoney,
   },
+  {
+    key: "accountingDashboard",
+    icon: IconBillCheck,
+  },
 ];
 
 export const UserNavConfig: NavItemConfig[] = [

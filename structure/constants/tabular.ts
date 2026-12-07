@@ -179,6 +179,10 @@ export const AllTab = {
     label: "مدیریت وام‌ها",
     link: "/admin/loan-management",
   },
+  adminSettings: {
+    label: "تنظیمات",
+    link: "/admin/settings",
+  },
   // Sidebar switch between the user and admin dashboards
   switchToAdmin: {
     label: "پنل مدیریت",
