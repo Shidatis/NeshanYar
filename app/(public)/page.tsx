@@ -1,4 +1,5 @@
 import BlogSection from "@/modules/public/home/blog/BlogSection";
+import FaqSection from "@/modules/public/home/faq/FaqSection";
 import Hero from "@/modules/public/home/hero/Hero";
 import JourneySteps from "@/modules/public/home/journey/JourneySteps";
 import PlatformAdvantage from "@/modules/public/home/platform-advantage/PlatformAdvantage";
@@ -27,6 +28,7 @@ export default function Page() {
       <PlatformAdvantage />
       <WorkingMethod />
       <Pricing />
+      <FaqSection />
       <BlogSection />
       <RevealObserver />
     </main>

@@ -1,4 +1,5 @@
 import PrViewBody from "@/modules/public/pr-view/PrViewBody";
+import PrViewConfirmCard from "@/modules/public/pr-view/PrViewConfirmCard";
 import PrViewTop from "@/modules/public/pr-view/PrViewTop";
 import {
   unwrapPublicProforma,
@@ -27,7 +28,15 @@ const page = async ({ params }: { params: Promise<{ slug: string }> }) => {
     <>
       <div className="p-32x lg:px-128x lg:py-48x gap-32x flex flex-col">
         <PrViewTop workspaceName={proforma.workspaceName} />
-        <PrViewBody proforma={proforma} />
+        <div className="gap-32x flex flex-col print:block lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
+          <PrViewBody proforma={proforma} />
+          <aside className="print:hidden lg:sticky lg:top-32x">
+            <PrViewConfirmCard
+              finalToman={proforma.finalToman}
+              workspacePhone={proforma.workspacePhone}
+            />
+          </aside>
+        </div>
       </div>
     </>
   );

@@ -161,7 +161,9 @@ export default function AccountingFundChequeHistoryModal({
         <div className="bg-surface-default rounded-8r gap-24x p-16x flex flex-wrap items-center">
           <div className="gap-4x flex items-baseline">
             <span className="body-base text-font-neutral">تاریخ ثبت چک:</span>
-            <span className="body-base text-font-brand">—</span>
+            <span className="body-base text-font-brand">
+              {formatDate(cheque?.createdAt)}
+            </span>
           </div>
           <div className="gap-4x flex items-baseline">
             <span className="body-base text-font-neutral">مبلغ:</span>

@@ -18,6 +18,7 @@ import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
 import type { AccountingParty } from "./parties.types";
 import {
+  getPartyStatementEntryKindLabel,
   PARTY_STATEMENT_DISCLAIMER,
   PARTY_STATEMENT_INTRO,
   type PartyStatement,
@@ -199,8 +200,8 @@ const columns: Column<PartyStatementEntry>[] = [
   {
     field: "kind",
     title: "سند",
-    maxWidth: 80,
-    render: ({ rowData }) => rowData.kind || rowData.title || "—",
+    maxWidth: 140,
+    render: ({ rowData }) => getPartyStatementEntryKindLabel(rowData.kind),
   },
   {
     field: "number",
@@ -272,7 +273,7 @@ const mobile: MobileCardConfig<PartyStatementEntry> = {
     {
       label: "سند",
       field: "kind",
-      render: ({ rowData }) => rowData.kind || rowData.title || "—",
+      render: ({ rowData }) => getPartyStatementEntryKindLabel(rowData.kind),
     },
   ],
 };
@@ -329,12 +330,12 @@ const PartyLedgerPrintFrame = ({
           <tbody>
             {entries.map((row) => (
               <tr
-                key={row.documentId || `${row.date}-${row.number}`}
+                key={row.documentId}
                 className="border-border-subtle border-t"
               >
                 <td className="body-base p-8x">{formatDate(row.date)}</td>
                 <td className="body-base p-8x">
-                  {row.kind || row.title || "—"}
+                  {getPartyStatementEntryKindLabel(row.kind)}
                 </td>
                 <td className="body-base p-8x">{row.number || "—"}</td>
                 <td className="body-base p-8x">{entryDescription(row)}</td>
@@ -460,12 +461,10 @@ export default function AccountingPartyLedgerModal({
               <TableResponsiveOffline
                 columns={columns}
                 data={entries}
+                rowKey="documentId"
                 mobile={mobile}
                 variant="primary"
                 className="min-w-0"
-                hasPagination
-                paginateLocally
-                pageSize={4}
                 emptyState={{ title: "گردشی ثبت نشده است" }}
               />
             </div>

@@ -7,7 +7,6 @@ interface Props {
   submitButtonText: string;
   cancelButtonText?: string;
   isPending?: boolean;
-  /** Desktop: shrink action buttons and align end (use on wide modals) */
   actionsEnd?: boolean;
   type?: "delete" | "default";
 }
@@ -35,7 +34,7 @@ const ModalFooter: React.FC<Props> = ({
         {cancelButtonText}
       </Button>
       <Button
-        className="w-full"
+        className={cn("w-full", actionsEnd && "sm:w-fit")}
         type="submit"
         color={type === "delete" ? "error" : "primary"}
         isPending={isPending}

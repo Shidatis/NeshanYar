@@ -4,6 +4,8 @@ import Button from "st/components/Button";
 import { IMAGE_HOVER_ZOOM } from "../home/cardSurface";
 import InfoCard from "@/components/InfoCard";
 import SectionTitle from "@/components/SectionTitle";
+import Link from "next/link";
+import { AllTab } from "st/constants/tabular";
 
 const toTelHref = (value: string) =>
   `tel:${value
@@ -78,13 +80,13 @@ const ContactWay = () => {
             <div className="gap-8x flex flex-col">
               <InfoRow
                 label="شماره تماس"
-                value="۰۹۱۲۱۲۳۴۵۶۷"
-                href={toTelHref("۰۹۱۲۱۲۳۴۵۶۷")}
+                value="0900 7777 342"
+                href={toTelHref("09007777342")}
               />
               <InfoRow
                 label="شماره ثابت"
-                value="۰۲۱۲۳۴۵۶۷۸"
-                href={toTelHref("۰۲۱۲۳۴۵۶۷۸")}
+                value="0900 7777 342"
+                href={toTelHref("09007777342")}
               />
             </div>
           </InfoCard>
@@ -96,8 +98,8 @@ const ContactWay = () => {
           >
             <InfoRow
               label="ایمیل"
-              value="Tabloyar@info.com"
-              href="mailto:Tabloyar@info.com"
+              value="info@tabloyar.com"
+              href="mailto:info@tabloyar.com"
             />
           </InfoCard>
         </div>
@@ -107,7 +109,9 @@ const ContactWay = () => {
           title="ثبت تیکت پشتیبانی"
           description="اگر از کاربران تابلویار هستی، درخواست یا مشکل خودت را ثبت کن تا امکان پیگیری آن در حساب کاربری‌ات فراهم باشد."
         >
-          <Button>ثبت تیکت پشتیبانی</Button>
+          <Link href={AllTab.tickets.link}>
+            <Button>ثبت تیکت پشتیبانی</Button>
+          </Link>
         </InfoCard>
       </div>
     </section>

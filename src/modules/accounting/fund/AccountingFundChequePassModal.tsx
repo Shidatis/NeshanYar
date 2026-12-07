@@ -2,10 +2,8 @@
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
-import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useForm } from "react-hook-form";
-import Combobox, { type ComboOption } from "st/components/Form/Combobox/Combobox";
-import ComboboxData from "st/components/Form/ComboboxData";
+import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import { ResponsiveModal } from "st/components/Modal";
@@ -14,15 +12,13 @@ import { validators } from "st/constants/validators";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
-import type { AccountingCheque, SettleChequeBody } from "./cheques.types";
+import type { AccountingCheque, PassChequeBody } from "./cheques.types";
 
 type FormValues = {
-  treasuryAccount: ComboOption | null;
   date: string;
 };
 
 const EMPTY_VALUES: FormValues = {
-  treasuryAccount: null,
   date: "",
 };
 
@@ -67,12 +63,9 @@ export default function AccountingFundChequePassModal({
   };
 
   const handleSubmit = (values: FormValues) => {
-    if (!chequeId || !values.treasuryAccount?.id || !values.date) return;
+    if (!chequeId || !values.date) return;
 
-    const body: SettleChequeBody = {
-      date: values.date,
-      treasuryAccountId: String(values.treasuryAccount.id),
-    };
+    const body: PassChequeBody = { date: values.date };
 
     mutate(body, SendApi.settleAccountingCheque(chequeId));
   };
@@ -111,24 +104,6 @@ export default function AccountingFundChequePassModal({
         </div>
 
         <div className="gap-16x flex flex-col">
-          <ComboboxData
-            url={GetApi.accountingFundAccounts.url}
-            queryKey={[...GetApi.accountingFundAccounts.key, "cheque-pass"]}
-            datakey="data.items"
-            id="id"
-            label="name"
-            hasPagination
-          >
-            <RField
-              name="treasuryAccount"
-              label="حساب مقصد / پرداخت"
-              Component={Combobox}
-              placeholder="حساب صندوق یا بانک را انتخاب کنید"
-              canSearch
-              portal
-              validate={validators.required}
-            />
-          </ComboboxData>
           <RField
             name="date"
             label="تاریخ واقعی عملیات"
@@ -139,7 +114,7 @@ export default function AccountingFundChequePassModal({
             portal
           />
           <p className="body-base text-font-accent">
-            با تأیید، کل مبلغ چک از موجودی حساب انتخاب‌شده کم می‌شود.
+            با تأیید، کل مبلغ چک از موجودی حساب دسته‌چک کم می‌شود.
           </p>
         </div>
 

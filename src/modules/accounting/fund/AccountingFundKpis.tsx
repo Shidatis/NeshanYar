@@ -29,7 +29,7 @@ const KPIS = [
     description: "مجموع پرداختی‌های ثبت شده",
   },
   {
-    key: "checks" as const,
+    key: "cheques" as const,
     title: "همه چک‌ها",
     description: "مجموع چک‌های ثبت شده",
   },
