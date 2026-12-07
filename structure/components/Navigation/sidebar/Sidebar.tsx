@@ -45,7 +45,7 @@ const Sidebar = ({ items, selectedKey, footer, className }: SidebarProps) => {
           className="gap-4x flex min-w-0 flex-row items-center"
         >
           <Image
-            src="/images/LogoType.svg"
+            src="/images/Logotype.svg"
             alt="لوگو تابلویار"
             width={130}
             height={100}

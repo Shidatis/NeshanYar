@@ -105,7 +105,7 @@ const Navbar = () => {
         {/* Mobile */}
         <div className="content-container py-16x gap-24x pointer-events-auto flex items-center justify-between  transition-transform duration-300 ease-out motion-reduce:transition-none lg:hidden">
           <Image
-            src="/images/LogoType.svg"
+            src="/images/Logotype.svg"
             alt="لوگو تابلویار"
             width={90}
             height={20}
@@ -122,7 +122,7 @@ const Navbar = () => {
         {/* Desktop */}
         <div className="content-container pt-32x pb-16x gap-24x lg:group-data-scrolled/nav:-translate-y-24x pointer-events-auto hidden items-center justify-between transition-transform duration-300 ease-out motion-reduce:transition-none lg:flex">
           <Image
-            src="/images/LogoType.svg"
+            src="/images/Logotype.svg"
             alt="لوگو تابلویار"
             width={90}
             height={20}
