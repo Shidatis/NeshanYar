@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { IconAltArrowLeft, IconAltArrowRight } from "icons";
 import { cn } from "st/utils/utils";
 import { AllTab, type TabKey } from "st/constants/tabular";
@@ -11,6 +12,11 @@ import { useSidebarStore } from "st/store/sidebar";
 import SidebarNavGroup from "./NavGroup";
 import SidebarNavItem from "./NavItem";
 import Image from "next/image";
+import {
+  sidebarTone,
+  sidebarToneFromPath,
+  type SidebarTone,
+} from "./styles";
 
 type SidebarProps = {
   items: NavItemConfig[];
@@ -18,16 +24,26 @@ type SidebarProps = {
   /** محتوای فوتر؛ collapsed را می‌گیرد تا خودش را جمع کند */
   footer?: (collapsed: boolean) => ReactNode;
   className?: string;
+  tone?: SidebarTone;
 };
 
-const Sidebar = ({ items, selectedKey, footer, className }: SidebarProps) => {
+const Sidebar = ({
+  items,
+  selectedKey,
+  footer,
+  className,
+  tone,
+}: SidebarProps) => {
+  const pathname = usePathname();
+  const resolvedTone = tone ?? sidebarToneFromPath(pathname);
   const collapsed = useSidebarStore((s) => s.collapsed);
   const toggleCollapsed = useSidebarStore((s) => s.toggleCollapsed);
 
   return (
     <aside
       className={cn(
-        "border-border-subtle from-surface-defaultWhite to-surface-brandSubtle sticky top-0 hidden h-full shrink-0 flex-col overflow-hidden border-e bg-linear-to-b from-40% transition-[width] duration-300 ease-in-out motion-reduce:transition-none md:flex",
+        "border-border-subtle sticky top-0 hidden h-full shrink-0 flex-col overflow-hidden border-e transition-[width] duration-300 ease-in-out motion-reduce:transition-none md:flex",
+        sidebarTone({ tone: resolvedTone }),
         collapsed ? "w-20" : "w-56 lg:w-68",
         className,
       )}
@@ -47,9 +63,9 @@ const Sidebar = ({ items, selectedKey, footer, className }: SidebarProps) => {
           <Image
             src="/images/Logotype.svg"
             alt="لوگو تابلویار"
-            width={130}
-            height={100}
-            className="aspect-[2/1] h-fit"
+            width={80}
+            height={40}
+            className="aspect-[2/1] h-7 w-auto"
           />
         </Link>
         <Button

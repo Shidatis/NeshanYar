@@ -14,7 +14,7 @@ export type DocumentSourceType =
 export type AccountingDocumentLine = {
   id?: string;
   accountCode?: string | null;
-  accountName?: string | null;
+  treasuryAccountName?: string | null;
   /** شخص / بانک و صندوق */
   partyName?: string | null;
   debit?: string | number | null;
