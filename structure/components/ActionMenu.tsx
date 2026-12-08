@@ -93,8 +93,18 @@ const ActionMenu = ({
     const spaceBelow = window.innerHeight - rect.bottom - offset;
     const spaceAbove = rect.top - offset;
 
-    if (spaceBelow < menuHeight && spaceAbove > spaceBelow) {
-      return flipPlacement(placement);
+    if (placement.startsWith("bottom")) {
+      if (spaceBelow < menuHeight && spaceAbove > spaceBelow) {
+        return flipPlacement(placement);
+      }
+      return placement;
+    }
+
+    if (placement.startsWith("top")) {
+      if (spaceAbove < menuHeight && spaceBelow > spaceAbove) {
+        return flipPlacement(placement);
+      }
+      return placement;
     }
 
     return placement;

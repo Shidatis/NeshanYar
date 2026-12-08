@@ -47,9 +47,9 @@ const Sidebar = ({ items, selectedKey, footer, className }: SidebarProps) => {
           <Image
             src="/images/Logotype.svg"
             alt="لوگو تابلویار"
-            width={130}
-            height={100}
-            className="aspect-[2/1] h-fit"
+            width={80}
+            height={40}
+            className="aspect-[2/1] h-7 w-auto"
           />
         </Link>
         <Button

@@ -129,7 +129,7 @@ html:has(.sheet-overlay-left) body {
   width: 100%;
   max-width: min(80%, 550px);
   height: 100%;
-  background-color: var(--color-surface-defaultWhite);
+  background: var(--color-surface-defaultWhite);
   outline: none;
   box-shadow: 4px 0 24px 0px #0000001a;
 }
