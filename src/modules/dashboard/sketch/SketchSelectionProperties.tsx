@@ -88,7 +88,7 @@ const PropertyInput = memo(function PropertyInput({
     >
       <TextInput
         name={property}
-        size="sm"
+        // size="sm"
         value={editing && !readOnly ? draft : displayedNumber}
         onChange={(next) => setDraft(String(next ?? ""))}
         placeholder={labels[property]}
@@ -191,7 +191,7 @@ const SelectionProperties = memo(function SelectionProperties({
       <div className="gap-8x flex flex-row items-center">
         <Button
           color="ghost"
-          size="lg"
+          // size="lg"
           aria-label="قفل نسبت ابعاد"
           aria-pressed={aspectRatioLocked}
           onPress={() =>
@@ -199,13 +199,14 @@ const SelectionProperties = memo(function SelectionProperties({
               .getState()
               .setAspectRatioLocked(!aspectRatioLocked)
           }
-          iconRight={
+          icon={
             aspectRatioLocked ? (
               <IconLock width={24} height={24} />
             ) : (
               <IconUnlock width={24} height={24} />
             )
           }
+          iconOnly
         />
         <PropertyInput
           key={`${propertyValues?.id ?? "none"}-rotation`}

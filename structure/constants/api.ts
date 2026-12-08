@@ -10,6 +10,12 @@ export const SendApi = {
   resetForgetPassword: "/auth/password/forgot/reset",
   logout: "/auth/logout",
   editProfile: "/auth/me",
+  /** PATCH — body: `{ currentPassword, newPassword, confirmPassword }` */
+  changePassword: "/auth/password",
+  /** DELETE — revoke one session */
+  revokeSession: (sessionId: string) => `/auth/sessions/${sessionId}`,
+  /** POST — revoke all sessions except current */
+  revokeOtherSessions: "/auth/sessions/revoke-others",
 
   // Dashboard
   createCustomer: "/customers",
@@ -217,6 +223,10 @@ export const GetApi = {
   notifications: {
     url: "/notifications",
     key: ["/notifications"],
+  },
+  authSessions: {
+    url: "/auth/sessions",
+    key: ["/auth/sessions"],
   },
   jobCategories: {
     url: "/lookups/job-categories",
@@ -498,6 +508,10 @@ export const GetApi = {
   categoryPrices: {
     url: "/settings/category-prices",
     key: ["/settings/category-prices"],
+  },
+  settingsNotifications: {
+    url: "/settings/notifications",
+    key: ["/settings/notifications"],
   },
   proformaPaymentTerms: {
     url: "/proformas/payment-terms",

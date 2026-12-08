@@ -8,6 +8,8 @@ import Button from "st/components/Button";
 import RUnderlineTabs from "st/components/Tab/RUnderlineTabs";
 import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
+import AccountSecurity from "./account-security/AccountSecurity";
+import NotificationSettings from "./notifications/NotificationSettings";
 import AddCustomProductModal from "./product-pricing/AddCustomProductModal";
 import ProductPricing from "./product-pricing/ProductPricing";
 
@@ -24,7 +26,7 @@ const isSettingsTab = (value: string | null): value is SettingsTab =>
   !!value && (SETTINGS_TABS as readonly string[]).includes(value);
 
 const readTabParam = (value: string | null): SettingsTab =>
-  isSettingsTab(value) ? value : "product-pricing";
+  isSettingsTab(value) ? value : "notifications";
 
 export default function Settings() {
   const searchParams = useSearchParams();
@@ -32,6 +34,8 @@ export default function Settings() {
     readTabParam(searchParams.get("tab")),
   );
   const isPricingTab = tab === "product-pricing";
+  const isNotificationsTab = tab === "notifications";
+  const isAccountSecurityTab = tab === "account-security";
 
   useEffect(() => {
     const next = readTabParam(searchParams.get("tab"));
@@ -89,11 +93,20 @@ export default function Settings() {
         <RUnderlineTabs
           ariaLabel="بخش‌های تنظیمات"
           value={tab}
+          defaultValue={"notifications"}
           onSelectChange={changeTab}
           tabPanelClassName="pt-16x"
           items={[
-            { id: "notifications", label: "اعلان‌ها" },
-            { id: "account-security", label: "امنیت حساب" },
+            {
+              id: "notifications",
+              label: "اعلان‌ها",
+              render: <NotificationSettings enabled={isNotificationsTab} />,
+            },
+            {
+              id: "account-security",
+              label: "امنیت حساب",
+              render: <AccountSecurity enabled={isAccountSecurityTab} />,
+            },
             { id: "form-settings", label: "تنظیمات فرم‌ها" },
             {
               id: "product-pricing",

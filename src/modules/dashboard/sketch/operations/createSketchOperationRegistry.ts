@@ -1,3 +1,4 @@
+import { arrangeSelectionOperation } from "./arrange-selection/definition";
 import { alignSelectionOperation } from "./align-selection/definition";
 import { resolveSketchGeometryBounds } from "@/modules/dashboard/sketch/domain/transform/sketchBoundsResolver";
 
@@ -43,6 +44,7 @@ export function createSketchOperationRegistry(): OperationRegistry {
     setShapePropertyOperation,
     setItemVisibilityOperation,
     reorderItemsOperation,
+    arrangeSelectionOperation,
     setItemNameOperation,
     setItemAppearanceOperation,
     resetAppearanceOperation,

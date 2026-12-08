@@ -1,4 +1,8 @@
 "use client";
+import SketchShapeTools from "./components/SketchShapeTools";
+import SketchArrange from "./components/SketchArrange";
+import type { PredefinedShapeId } from "./tools/predefinedShapes";
+import type { ArrangeMode } from "./operations/arrange-selection/definition";
 import styles from "./SketchResponsiveControls.module.css";
 import { memo, useSyncExternalStore } from "react";
 import { ungroupSelectionOperation } from "./operations/ungroup-selection/definition";
@@ -7,13 +11,6 @@ import type { SketchSession } from "./application/editor/SketchSession";
 import SketchSelectionProperties from "./SketchSelectionProperties";
 
 import {
-  IconEllipse,
-  IconEllipsePill,
-  IconPolygon,
-  IconRectangle,
-  IconStar,
-  IconText,
-  IconTriangle,
   IconUndoLeft,
   IconUndoRight,
 } from "icons";
@@ -21,6 +18,7 @@ import {
 import Button from "st/components/Button";
 
 export type SketchToolbarToolId =
+  | PredefinedShapeId
   | "select"
   | "text"
   | "rectangle"
@@ -33,6 +31,8 @@ export type SketchToolbarToolId =
 interface SketchToolbarProps {
   multiSelect: boolean;
   onToggleMultiSelect: () => void;
+  onPageSetup: () => void;
+  onArrange: (mode: ArrangeMode) => void;
   onOpenSvg: () => void;
   onImportSvg: () => void;
   session: SketchSession;
@@ -49,6 +49,8 @@ interface SketchToolbarProps {
 const SketchToolbar = ({
   multiSelect,
   onToggleMultiSelect,
+  onPageSetup,
+  onArrange,
   onOpenSvg,
   onImportSvg,
   session,
@@ -61,9 +63,6 @@ const SketchToolbar = ({
   activeToolId = "select",
   onToolChange,
 }: SketchToolbarProps) => {
-  const selectTool = (toolId: SketchToolbarToolId) => {
-    onToolChange(toolId);
-  };
   const selectionCount = useSyncExternalStore(
     session.editorStore.subscribe,
     () => session.editorStore.getState().selectedIds.length,
@@ -85,8 +84,6 @@ const SketchToolbar = ({
       }),
     () => false,
   );
-  const toolColor = (id: SketchToolbarToolId) =>
-    activeToolId === id ? ("primary" as const) : ("ghost" as const);
 
   return (
     <div
@@ -100,110 +97,14 @@ const SketchToolbar = ({
         <div
           className={`${styles.tools} gap-8x flex w-full flex-row items-center`}
         >
-          <Button
-            className={styles.toolButton}
-            data-tool-id="text"
-            aria-label="متن"
+          <SketchShapeTools activeToolId={activeToolId} onToolChange={onToolChange} />
+        </div>
 
-            color={toolColor("text")}
-            size="lg"
-            iconRight={<IconText width={24} height={24} />}
-            onPress={() => selectTool("text")}
-            aria-pressed={activeToolId === "text"}
-            data-active-tool={activeToolId === "text" ? "true" : undefined}
-          >
-            <span className={styles.toolLabel}>متن</span>
+        <div className="gap-8x flex shrink-0 items-center">
+          <Button className={styles.pageSetupAction} size="lg" color="ghost" onPress={onPageSetup}>
+            ابعاد زمینه
           </Button>
-
-          <Button
-            className={styles.toolButton}
-            data-tool-id="rectangle"
-            aria-label="مستطیل"
-
-            color={toolColor("rectangle")}
-            size="lg"
-            iconRight={<IconRectangle width={24} height={24} />}
-            onPress={() => selectTool("rectangle")}
-            aria-pressed={activeToolId === "rectangle"}
-            data-active-tool={activeToolId === "rectangle" ? "true" : undefined}
-          >
-            <span className={styles.toolLabel}>مستطیل</span>
-          </Button>
-
-          <Button
-            className={styles.toolButton}
-            data-tool-id="circle"
-            aria-label="دایره"
-
-            color={toolColor("circle")}
-            size="lg"
-            iconRight={<IconEllipse width={24} height={24} />}
-            onPress={() => selectTool("circle")}
-            aria-pressed={activeToolId === "circle"}
-            data-active-tool={activeToolId === "circle" ? "true" : undefined}
-          >
-            <span className={styles.toolLabel}>دایره</span>
-          </Button>
-
-          <Button
-            className={styles.toolButton}
-            data-tool-id="ellipse"
-            aria-label="بیضی"
-
-            color={toolColor("ellipse")}
-            size="lg"
-            iconLeft={<IconEllipsePill width={24} height={24} />}
-            onPress={() => selectTool("ellipse")}
-            aria-pressed={activeToolId === "ellipse"}
-            data-active-tool={activeToolId === "ellipse" ? "true" : undefined}
-          >
-            <span className={styles.toolLabel}>بیضی</span>
-          </Button>
-
-          <Button
-            className={styles.toolButton}
-            data-tool-id="triangle"
-            aria-label="مثلث"
-
-            color={toolColor("triangle")}
-            size="lg"
-            iconRight={<IconTriangle width={24} height={24} />}
-            onPress={() => selectTool("triangle")}
-            aria-pressed={activeToolId === "triangle"}
-            data-active-tool={activeToolId === "triangle" ? "true" : undefined}
-          >
-            <span className={styles.toolLabel}>مثلث</span>
-          </Button>
-
-          <Button
-            className={styles.toolButton}
-            data-tool-id="pentagon"
-            aria-label="5ضلعی"
-
-            color={toolColor("pentagon")}
-            size="lg"
-            iconRight={<IconPolygon width={24} height={24} />}
-            onPress={() => selectTool("pentagon")}
-            aria-pressed={activeToolId === "pentagon"}
-            data-active-tool={activeToolId === "pentagon" ? "true" : undefined}
-          >
-            <span className={styles.toolLabel}>5ضلعی</span>
-          </Button>
-
-          <Button
-            className={styles.toolButton}
-            data-tool-id="star"
-            aria-label="ستاره"
-
-            color={toolColor("star")}
-            size="lg"
-            iconRight={<IconStar width={24} height={24} />}
-            onPress={() => selectTool("star")}
-            aria-pressed={activeToolId === "star"}
-            data-active-tool={activeToolId === "star" ? "true" : undefined}
-          >
-            <span className={styles.toolLabel}>ستاره</span>
-          </Button>
+          <SketchArrange session={session} onArrange={onArrange} />
         </div>
 
         <div className={styles.mobileFileActions}>
@@ -270,23 +171,25 @@ const SketchToolbar = ({
           <div className="gap-8x flex flex-row items-center">
             <Button
               color="ghost"
-              size="lg"
-              iconRight={<IconUndoRight width={24} height={24} />}
+              // size="lg"
+              icon={<IconUndoRight width={24} height={24} />}
+              iconOnly
               onPress={handleRedo}
               isDisabled={!canRedo}
-            >
-              بازانجام
-            </Button>
+            />
+            {/* بازانجام
+            </Button> */}
 
             <Button
               color="ghost"
-              size="lg"
-              iconLeft={<IconUndoLeft width={24} height={24} />}
+              // size="lg"
+              icon={<IconUndoLeft width={24} height={24} />}
+              iconOnly
               onPress={handleUndo}
               isDisabled={!canUndo}
-            >
-              بازگردانی
-            </Button>
+            />
+            {/* بازگردانی
+            </Button> */}
           </div>
         </div>
       </div>

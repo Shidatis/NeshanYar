@@ -54,7 +54,7 @@ describe("Sketch Shape Tools", () => {
 
   it("shape draw registry excludes text/hand/ruler", () => {
     const registry = createShapeDrawToolRegistry();
-    expect(registry.getAll()).toHaveLength(6);
+    expect(registry.getAll()).toHaveLength(13);
     expect(isShapeDrawToolId("rectangle")).toBe(true);
     expect(isShapeDrawToolId("circle")).toBe(true);
     expect(isShapeDrawToolId("text")).toBe(false);
@@ -67,6 +67,7 @@ describe("Sketch Shape Tools", () => {
       "triangle",
       "pentagon",
       "star",
+      "roundedRectangle", "diamond", "hexagon", "octagon", "arrow", "doubleArrow", "bentArrow",
     ]);
   });
 

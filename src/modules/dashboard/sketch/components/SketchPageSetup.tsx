@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
 import { ResponsiveModal } from "st/components/Modal";
 import ModalHeader from "@/components/modals/ModalHeader";
 import ModalFooter from "@/components/modals/ModalFooter";
@@ -21,13 +22,11 @@ const units = [
 
 export default function SketchPageSetup({
   session,
-  initiallyOpen = false,
+  ref,
 }: {
   session: SketchSession;
-  /** Only when boot created a new design (context change / clear). */
-  initiallyOpen?: boolean;
+  ref: ModalRefType;
 }) {
-  const [open, setOpen] = useState(initiallyOpen);
   const initialDoc = session.documentStore.getState().getDocument();
   const initialUnit: DisplayUnit =
     initialDoc.displayUnit === "mm" || initialDoc.displayUnit === "inch"
@@ -45,6 +44,17 @@ export default function SketchPageSetup({
     ),
   );
   const [error, setError] = useState("");
+  const { isOpen: open, setIsOpen: setOpen } = useModalController({
+    ref,
+    onOpen: () => {
+      const document = session.documentStore.getState().getDocument();
+      const nextUnit = document.displayUnit ?? "cm";
+      setUnit(nextUnit);
+      setWidth(String(Number(fromDocumentUnit(document.page.width, nextUnit).toFixed(6))));
+      setHeight(String(Number(fromDocumentUnit(document.page.height, nextUnit).toFixed(6))));
+      setError("");
+    },
+  });
 
   return (
     <ResponsiveModal
@@ -123,7 +133,7 @@ export default function SketchPageSetup({
         )}
         <ModalFooter
           onOpenChange={setOpen}
-          submitButtonText="اعمال و شروع طراحی"
+          submitButtonText="اعمال ابعاد"
         />
       </form>
     </ResponsiveModal>

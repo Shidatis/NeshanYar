@@ -12,10 +12,12 @@ import WorkspaceDrawerHeader, { PANEL_TITLE } from "./WorkspaceDrawerHeader";
 
 /** E-41-F-1: open buttons for the panels that are not in the layout. */
 export const WorkspacePanelBar = ({
+  onPageSetup,
   drawerPanels,
   drawerPanel,
   setOpenPanel,
 }: {
+  onPageSetup?: () => void;
   drawerPanels: readonly WorkspacePanel[];
   drawerPanel: WorkspacePanel | null;
   setOpenPanel: (panel: WorkspacePanel) => void;
@@ -39,6 +41,12 @@ export const WorkspacePanelBar = ({
         {PANEL_TITLE[panel]}
       </Button>
     ))}
+    {drawerPanels.includes("layers") && onPageSetup && (
+      <Button color="ghost" variant="outlined" size="sm" className="shrink-0"
+        aria-haspopup="dialog" onPress={onPageSetup}>
+        ابعاد زمینه
+      </Button>
+    )}
   </div>
 );
 

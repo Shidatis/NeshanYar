@@ -94,12 +94,12 @@ const RFilledTabs: React.FC<IRFilledTabs> = ({
         })}
       </TabList>
       {hasPanels ? (
-        <TabPanels>
+        <TabPanels className="min-w-0 w-full flex-1">
           {items.map((tab) => (
             <TabPanel
               key={"children" + String(tab.id)}
               id={tab.id}
-              className={tabPanelClassName}
+              className={cn("min-w-0 w-full", tabPanelClassName)}
             >
               {tab.render}
             </TabPanel>

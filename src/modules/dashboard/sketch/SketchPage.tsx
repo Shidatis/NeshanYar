@@ -219,6 +219,10 @@ const SketchEditor = ({
   );
   const router = useRouter();
   const completeDesignRef = useModalRef();
+  const pageSetupRef = useModalRef();
+  useEffect(() => {
+    if (boot.needsPageSetup) pageSetupRef.current.open();
+  }, [boot.needsPageSetup, pageSetupRef]);
   const [isCompleting, setIsCompleting] = useState(false);
   const uploadDesign = useApiMutation<{ data?: { url?: string } }, FormData>({
     url: "/upload/file", method: "POST", hasSuccessToast: false, hasErrorToast: false,
@@ -302,6 +306,8 @@ const SketchEditor = ({
         {/* نوار ابزار اصلی */}
         <div className="min-w-0 shrink-0 overflow-x-auto">
           <SketchToolbar
+            onArrange={(mode) => workspaceRef.current?.arrangeSelection(mode)}
+            onPageSetup={() => pageSetupRef.current.open()}
             onOpenSvg={() => workspaceRef.current?.openSvg()}
             onImportSvg={() => workspaceRef.current?.importSvg()}
             multiSelect={multiSelect && activeToolId === "select"}
@@ -322,7 +328,7 @@ const SketchEditor = ({
         </div>
         {/* محیط اصلی طراحی */}
         <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-          <SketchWorkspace multiSelect={multiSelect && activeToolId === "select"} ref={workspaceRef} session={session} onMeasurementCountChange={setMeasurementCount} />
+          <SketchWorkspace onPageSetup={() => pageSetupRef.current.open()} multiSelect={multiSelect && activeToolId === "select"} ref={workspaceRef} session={session} onMeasurementCountChange={setMeasurementCount} />
         </div>
       </div>
       {boot.opportunityId && <CompleteOpportunityDesignModal
@@ -337,7 +343,7 @@ const SketchEditor = ({
       />}
       <SketchPageSetup
         session={session}
-        initiallyOpen={boot.needsPageSetup}
+        ref={pageSetupRef}
       />
       <Modal
         isOpen={clearOpen}
