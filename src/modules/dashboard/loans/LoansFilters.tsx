@@ -3,9 +3,11 @@
 import ListFiltersToolbar, {
   createListFilter,
 } from "@/components/ListFiltersToolbar";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useListContainer } from "st/components/ListContainer";
 import type { SortOption } from "st/components/Table/TableRelated/SortToggle";
+import { GetApi } from "st/constants/api";
+import { useApiQuery } from "st/hooks/useApi";
 
 const STATUS_FILTER = createListFilter("status", "وضعیت:همه وضعیت‌ها", [
   { id: "all", label: "همه وضعیت‌ها" },
@@ -38,8 +40,35 @@ const SORT_LABELS: Partial<Record<SortOption, string>> = {
 const isLoanSortBy = (value: unknown): value is LoanSortBy =>
   value === SORT_BY.newest || value === SORT_BY.amount;
 
+type LoanOptionsPlan = {
+  id: string;
+  name: string;
+};
+
+type LoanOptionsResponse = {
+  data?: {
+    plans?: LoanOptionsPlan[];
+  };
+};
+
 const LoansFilters = () => {
   const { filters, setFilters } = useListContainer();
+  const { data: optionsResponse } = useApiQuery<LoanOptionsResponse>({
+    url: GetApi.loanOptions.url,
+    queryKey: GetApi.loanOptions.key,
+    hasToast: false,
+  });
+
+  const planFilter = useMemo(() => {
+    const plans = optionsResponse?.data?.plans ?? [];
+    return createListFilter("planId", "طرح: همه طرح‌ها", [
+      { id: "all", label: "همه طرح‌ها" },
+      ...plans.map((plan) => ({
+        id: plan.id,
+        label: plan.name,
+      })),
+    ]);
+  }, [optionsResponse]);
 
   useEffect(() => {
     if (isLoanSortBy(filters.sortBy) || filters.sortBy == null) return;
@@ -58,7 +87,7 @@ const LoansFilters = () => {
     <div className="px-16x w-full">
       <ListFiltersToolbar
         searchPlaceholder="جستجو براساس مشتری،مبلغ تسهیلات ..."
-        filters={[STATUS_FILTER]}
+        filters={[STATUS_FILTER, planFilter]}
         sortItems={SORT_ITEMS}
         sortLabels={SORT_LABELS}
         sort={SORT_OPTIONS[sortBy]}

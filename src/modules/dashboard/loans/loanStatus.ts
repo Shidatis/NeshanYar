@@ -35,6 +35,10 @@ export const loanStatusLabel = (status: string): string => {
       return "رد شده";
     case "disbursed":
       return "دریافت شده";
+    case "cancelled":
+      return "لغو شده";
+    case "draft":
+      return "پیش نویس";
     default:
       return status;
   }
@@ -50,6 +54,10 @@ export const loanStatusBadgeColor = (status: string): IBadgeColor => {
       return "error";
     case "disbursed":
       return "success";
+    case "cancelled":
+      return "error";
+    case "draft":
+      return "neutral";
     default:
       return "neutral";
   }

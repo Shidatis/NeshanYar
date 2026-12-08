@@ -48,10 +48,12 @@ const LoansTable = () => {
     {
       field: "planTitle",
       title: "طرح تسهیلات",
+      hasFullSize: true,
     },
     {
       field: "customerName",
       title: "نام مشتری",
+      hasFullSize: true,
     },
     {
       field: "requestedAmountToman",
@@ -95,10 +97,7 @@ const LoansTable = () => {
             iconOnly
             onPress={() => openLoanResult(rowData.id)}
           />
-          <Button
-            color="ghost"
-            onPress={() => openLoanChat(rowData.chatUrl)}
-          >
+          <Button color="ghost" onPress={() => openLoanChat(rowData.chatUrl)}>
             گفتگو‌ها
           </Button>
         </div>
@@ -191,6 +190,7 @@ const LoansTable = () => {
           description:
             "با ثبت اولین مشتری، می‌تونی فاکتورها، تاریخچه سفارش‌ها و مشخصاتش رو یک‌جا مدیریت کنی.",
         }}
+        title="درخواست‌های وام"
         mobileBreakpoints={["xs", "sm"]}
         mobile={mobileCard}
         mobileActions={[

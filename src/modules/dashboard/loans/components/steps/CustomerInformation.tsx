@@ -1,15 +1,19 @@
 "use client";
 import {
   NEW_LOAN_STEP_FIELDS,
+  toUpdateLoanPersonalPayload,
   type NewLoanForm,
+  type UpdateLoanPersonalPayload,
 } from "@/modules/dashboard/loans/new/newLoan.types";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import Button from "st/components/Button";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import RField from "st/components/Form/RField";
 import TextInput from "st/components/Form/TextInput";
 import { persianMonths } from "st/constants/constants";
+import { SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
+import { useApiMutation } from "st/hooks/useApi";
 import { multiplyValidator } from "st/utils/utils";
 import LoanStepShell from "../LoanStepShell";
 
@@ -20,13 +24,34 @@ const CustomerInformation = ({
   onNext: () => void;
   onPrevious: () => void;
 }) => {
-  const { trigger } = useFormContext<NewLoanForm>();
+  const { trigger, getValues } = useFormContext<NewLoanForm>();
+  const loanId = useWatch<NewLoanForm, "loanId">({ name: "loanId" });
+
+  const { mutate: savePersonal, isPending: isSaving } = useApiMutation<
+    unknown,
+    UpdateLoanPersonalPayload
+  >({
+    url: SendApi.loanPersonal(loanId ?? ""),
+    method: "PATCH",
+    hasSuccessToast: false,
+    onSuccess: () => {
+      onNext();
+    },
+  });
 
   const handleNext = async () => {
     const isValid = await trigger([
       ...NEW_LOAN_STEP_FIELDS["personal-information"],
     ]);
-    if (isValid) onNext();
+    if (!isValid) return;
+
+    const values = getValues();
+    if (!values.loanId) return;
+
+    savePersonal(
+      toUpdateLoanPersonalPayload(values),
+      SendApi.loanPersonal(values.loanId),
+    );
   };
 
   return (
@@ -35,13 +60,19 @@ const CustomerInformation = ({
         title="مشخصات مشتری"
         footer={
           <div className="gap-16x border-border-subtle pt-16x flex flex-col border-t sm:flex-row-reverse sm:items-center sm:justify-between">
-            <Button type="button" onPress={() => void handleNext()}>
+            <Button
+              type="button"
+              isPending={isSaving}
+              isDisabled={isSaving}
+              onPress={() => void handleNext()}
+            >
               مرحله بعد
             </Button>
             <Button
               type="button"
               color="ghost"
               variant="outlined"
+              isDisabled={isSaving}
               onPress={onPrevious}
             >
               مرحله قبل

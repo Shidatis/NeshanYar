@@ -13,20 +13,20 @@ import Plan from "../components/steps/Plan";
 import Verification from "../components/steps/Verification";
 import {
   getNewLoanDefaultValues,
-  toCreateLoanPayload,
+  toLoanDocumentsPayload,
+  type LoanDocumentsPayload,
   type NewLoanForm,
   type NewLoanStep,
 } from "./newLoan.types";
 import { useApiMutation } from "st/hooks/useApi";
-import { GetApi } from "st/constants/api";
-import { RETURN_TO_PARAM, readReturnTo } from "@/modules/dashboard/returnTo";
+import { GetApi, SendApi } from "st/constants/api";
 
 const NewLoan = () => {
   const [step, setStep] = useState<NewLoanStep>("authentication");
+  const [isSubmittingDocuments, setIsSubmittingDocuments] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const customerIdFromUrl = searchParams.get("customerId");
-  const returnTo = readReturnTo(searchParams.get(RETURN_TO_PARAM));
 
   const defaultValues = useMemo(
     () => getNewLoanDefaultValues(customerIdFromUrl),
@@ -34,17 +34,53 @@ const NewLoan = () => {
   );
 
   const methods = useForm<NewLoanForm>({ defaultValues });
-  const { mutate: requestLoanMutation } = useApiMutation({
-    url: GetApi.loans.url,
+
+  const uploadDocumentsMutation = useApiMutation<
+    unknown,
+    LoanDocumentsPayload
+  >({
+    url: SendApi.loanDocuments(""),
     method: "POST",
     invalidateQueries: [GetApi.loans.key],
-    onSuccess: () => {
-      router.push(returnTo ?? `/dashboard/loans`);
-    },
+    hasSuccessToast: false,
   });
+
+  const submitLoanMutation = useApiMutation<unknown, Record<string, never>>({
+    url: SendApi.loanSubmit(""),
+    method: "POST",
+    invalidateQueries: [GetApi.loans.key],
+    hasSuccessToast: false,
+  });
+
+  const handleDocumentsSubmit = async () => {
+    const loanId = methods.getValues("loanId");
+    if (!loanId) return;
+
+    const documents = methods.getValues("documents") ?? [];
+
+    setIsSubmittingDocuments(true);
+    try {
+      if (documents.length > 0) {
+        await uploadDocumentsMutation.mutateAsync({
+          body: toLoanDocumentsPayload(documents),
+          url: SendApi.loanDocuments(loanId),
+        });
+      }
+      await submitLoanMutation.mutateAsync({
+        body: {},
+        url: SendApi.loanSubmit(loanId),
+      });
+      setStep("credit-verification");
+    } catch {
+      // toast از useApiMutation
+    } finally {
+      setIsSubmittingDocuments(false);
+    }
+  };
+
   return (
     <div className="px-16x py-32x sm:py-16x gap-24x md:gap-16x flex flex-col">
-      <div className="p-16x shadow-sm md:hidden">
+      <div className="p-16x -mx-16x shadow-sm md:hidden">
         <Button
           iconLeft={<IconArrowLeft width={24} height={24} />}
           onPress={() => router.back()}
@@ -54,7 +90,7 @@ const NewLoan = () => {
           بازگشت
         </Button>
       </div>
-      <div className="gap-16x flex flex-col">
+      <div className="gap-16x flex flex-col lg:flex-row lg:items-center lg:justify-between">
         <div className="gap-8x flex flex-col">
           <div className="gap-8x flex flex-row items-center">
             <IconWalletMoney />
@@ -102,12 +138,9 @@ const NewLoan = () => {
           )}
           {step === "documents" && (
             <Documents
-              onNext={() => {
-                const payload = toCreateLoanPayload(methods.getValues());
-                requestLoanMutation(payload);
-                setStep("credit-verification");
-              }}
+              onNext={() => void handleDocumentsSubmit()}
               onPrevious={() => setStep("personal-information")}
+              isSubmitting={isSubmittingDocuments}
             />
           )}
           {step === "credit-verification" && (

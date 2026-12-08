@@ -26,26 +26,22 @@ const LoanResult = () => {
   const loanId = loanData?.id;
   const canCancel = isLoanUnderReview(loanData?.status);
 
-  const { mutate: cancelVerification, isPending: isCancelPending } =
-    useApiMutation({
-      url: SendApi.changeLoanStatus(loanId ?? ""),
-      method: "PATCH",
-      invalidateQueries: [
-        GetApi.loans.key,
-        GetApi.loanDetail.key(loanId ?? ""),
-      ],
-      onSuccess: () => {
-        cancelLoanRef.current?.close();
-        router.push("/dashboard/loans");
-      },
-    });
+  const { mutate: cancelLoan, isPending: isCancelPending } = useApiMutation<
+    unknown,
+    Record<string, never>
+  >({
+    url: SendApi.loanCancel(loanId ?? ""),
+    method: "POST",
+    invalidateQueries: [GetApi.loans.key, GetApi.loanDetail.key(loanId ?? "")],
+    onSuccess: () => {
+      cancelLoanRef.current?.close();
+      router.push("/dashboard/loans");
+    },
+  });
 
   const handleConfirmCancel = () => {
     if (!loanId) return;
-    cancelVerification(
-      { status: "cancelled" },
-      SendApi.changeLoanStatus(loanId),
-    );
+    cancelLoan({}, SendApi.loanCancel(loanId));
   };
 
   if (isLoading) return <LoadingSpinner />;
@@ -63,7 +59,7 @@ const LoanResult = () => {
             بازگشت
           </Button>
         </div>
-        <div className="gap-16x flex flex-col">
+        <div className="gap-16x flex flex-col lg:flex-row lg:items-center lg:justify-between">
           <div className="gap-8x flex flex-col">
             <div className="gap-8x flex flex-row items-center">
               <IconWalletMoney />
