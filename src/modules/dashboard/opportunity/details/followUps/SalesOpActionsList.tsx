@@ -298,8 +298,14 @@ const SalesOpActionsList = ({ opportunityId, customerId, designs }: Props) => {
     },
     {
       field: "createdAt",
-      title: "تاریخ",
-      width: 120,
+      title: "تاریخ ثبت اقدام",
+      width: 140,
+      hasDateFormatter: true,
+    },
+    {
+      field: "dueAt",
+      title: "تاریخ پیگیری بعدی",
+      width: 140,
       hasDateFormatter: true,
     },
     {
@@ -345,7 +351,16 @@ const SalesOpActionsList = ({ opportunityId, customerId, designs }: Props) => {
         field: "responsibleName",
         render: ({ rowData }) => getResponsibleLabel(rowData),
       },
-      { label: "تاریخ", field: "createdAt", hasDateFormatter: true },
+      {
+        label: "تاریخ ثبت اقدام",
+        field: "createdAt",
+        hasDateFormatter: true,
+      },
+      {
+        label: "تاریخ پیگیری بعدی",
+        field: "dueAt",
+        hasDateFormatter: true,
+      },
     ],
     footer: ({ rowData }) => (
       <div className="gap-8x grid grid-cols-2">
