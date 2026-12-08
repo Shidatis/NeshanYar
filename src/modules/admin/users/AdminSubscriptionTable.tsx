@@ -1,7 +1,10 @@
 "use client";
 
 import TableMenuAction from "@/components/TableMenuAction";
-import type { AdminSubscriptionRow } from "@/modules/admin/users/adminSubscriptions.types";
+import type {
+  AdminSubscriptionBucket,
+  AdminSubscriptionRow,
+} from "@/modules/admin/users/adminSubscriptions.types";
 import SubscriptionRenew from "@/modules/admin/users/actions/SubscriptionRenew";
 import type { ActionMenuItem } from "st/components/ActionMenu";
 import Badge from "st/components/Badge";
@@ -10,28 +13,28 @@ import Button from "st/components/Button";
 import {
   Column,
   MobileCardConfig,
-  TableResponsiveOffline,
+  TableResponsive,
 } from "st/components/Table";
 import { useModalRef } from "st/hooks/ModalRef";
 import { formatNumber } from "st/utils/parser";
 import { useRouter } from "next/navigation";
 
-const STATUS_META: Record<
-  AdminSubscriptionRow["status"],
+const BUCKET_META: Record<
+  AdminSubscriptionBucket,
   { label: string; color: IBadgeColor }
 > = {
   active: { label: "فعال", color: "success" },
-  expired: { label: "منقضی شده", color: "warning" },
-  pending: { label: "منتظر", color: "error" },
-  due: { label: "سررسید شده", color: "warning" },
-  unknown: { label: "نامشخص", color: "secondary" },
+  due_soon: { label: "سررسید", color: "warning" },
+  expired: { label: "منقضی", color: "error" },
 };
 
-const statusMeta = (status?: AdminSubscriptionRow["status"]) =>
-  status ? STATUS_META[status] : STATUS_META.unknown;
+const bucketMeta = (bucket?: AdminSubscriptionBucket) =>
+  bucket && BUCKET_META[bucket]
+    ? BUCKET_META[bucket]
+    : { label: "نامشخص", color: "secondary" as IBadgeColor };
 
 const planLabel = (row: AdminSubscriptionRow) => {
-  if (row.planLabel?.trim()) return row.planLabel;
+  if (row.planTitle?.trim()) return row.planTitle;
   if (row.months != null) return `${row.months} ماه`;
   return "—";
 };
@@ -41,48 +44,48 @@ const AdminSubscriptionTable = () => {
   const renewSubscriptionRef = useModalRef();
 
   const openDetails = (row: AdminSubscriptionRow) => {
-    if (!row.userId) return;
-    router.push(`/admin/users/${row.userId}`);
+    if (!row.ownerUserId) return;
+    router.push(`/admin/users/${row.ownerUserId}`);
   };
 
   const openRenew = (row: AdminSubscriptionRow) => {
-    if (!row.userId) return;
-    renewSubscriptionRef.current.open({ id: row.userId });
+    if (!row.ownerUserId) return;
+    renewSubscriptionRef.current.open({ id: row.ownerUserId });
   };
 
   const rowActions = (row: AdminSubscriptionRow): ActionMenuItem[] => [
     {
       id: "view",
       label: "مشاهده جزئیات",
-      isDisabled: !row.userId,
+      isDisabled: !row.ownerUserId,
       onAction: () => openDetails(row),
     },
     {
       id: "renew",
       label: "تمدید اشتراک",
-      isDisabled: !row.userId,
+      isDisabled: !row.ownerUserId,
       onAction: () => openRenew(row),
     },
   ];
 
   const columns: Column<AdminSubscriptionRow>[] = [
     {
-      field: "id",
+      field: "displayCode",
       title: "شناسه اشتراک",
       responsive: { hideBelow: "lg" },
     },
     {
-      field: "companyName",
+      field: "workspaceName",
       title: "مرکز",
-      render: ({ rowData }) => rowData.companyName || "—",
+      render: ({ rowData }) => rowData.workspaceName || "—",
     },
     {
-      field: "ownerName",
+      field: "ownerFullName",
       title: "مالک",
-      render: ({ rowData }) => rowData.ownerName || "—",
+      render: ({ rowData }) => rowData.ownerFullName || "—",
     },
     {
-      field: "planLabel",
+      field: "planTitle",
       title: "اشتراک",
       render: ({ rowData }) => planLabel(rowData),
     },
@@ -109,10 +112,10 @@ const AdminSubscriptionTable = () => {
       responsive: { hideBelow: "lg" },
     },
     {
-      field: "status",
+      field: "bucket",
       title: "وضعیت",
       render: ({ rowData }) => {
-        const meta = statusMeta(rowData.status);
+        const meta = bucketMeta(rowData.bucket);
         return <Badge color={meta.color}>{meta.label}</Badge>;
       },
     },
@@ -128,7 +131,7 @@ const AdminSubscriptionTable = () => {
 
   const mobileCard: MobileCardConfig<AdminSubscriptionRow> = {
     badge: (row) => {
-      const meta = statusMeta(row.status);
+      const meta = bucketMeta(row.bucket);
       return (
         <Badge color={meta.color} className="w-full justify-center">
           {meta.label}
@@ -136,17 +139,17 @@ const AdminSubscriptionTable = () => {
       );
     },
     title: {
-      field: "ownerName",
-      render: ({ rowData }) => rowData.ownerName || "—",
+      field: "ownerFullName",
+      render: ({ rowData }) => rowData.ownerFullName || "—",
     },
     subtitle: {
       field: "ownerPhone",
       render: ({ rowData }) =>
-        rowData.ownerPhone?.trim() || rowData.companyName || "—",
+        rowData.ownerPhone?.trim() || rowData.workspaceName || "—",
     },
     summary: [
       {
-        field: "planLabel",
+        field: "planTitle",
         label: "اشتراک",
         render: ({ rowData }) => planLabel(rowData),
       },
@@ -192,14 +195,12 @@ const AdminSubscriptionTable = () => {
 
   return (
     <>
-      <TableResponsiveOffline
+      <TableResponsive
         columns={columns}
         mobile={mobileCard}
-        data={[]}
-        hasPagination={false}
         emptyState={{
           title: "اشتراکی ثبت نشده است",
-          subtitle: "لیست اشتراک‌ها به‌زودی از طریق API اینجا نمایش داده می‌شود.",
+          subtitle: "هنوز اشتراکی برای نمایش وجود ندارد.",
         }}
       />
       <SubscriptionRenew ref={renewSubscriptionRef} />

@@ -624,6 +624,14 @@ export const GetApi = {
     url: "/admin/users/options",
     key: ["/admin/users/options"],
   },
+  adminSubscriptions: {
+    url: "/admin/subscription",
+    key: ["/admin/subscription"],
+  },
+  adminSubscriptionsFilters: {
+    url: "/admin/subscription/options",
+    key: ["/admin/subscription/options"],
+  },
   adminUserWorkspaces: {
     url: (id: string) => `/admin/users/${id}`,
     key: (id: string) => [`/admin/users/${id}`],
