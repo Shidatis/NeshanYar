@@ -18,7 +18,7 @@ export type AccountingFundSummary = {
   accounts: number;
   receipts: number;
   payments: number;
-  checks: number;
+  cheques: number;
 };
 
 export type CreateFundAccountBody = {

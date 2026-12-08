@@ -58,6 +58,7 @@ const DashboardSidebar = ({ items }: { items?: NavItemConfig[] }) => {
                     collapsed={collapsed}
                   />
                 )}
+                <DashboardSwitchNavItem collapsed={collapsed} />
                 <LogoutNavButton collapsed={collapsed} />
               </div>
             )

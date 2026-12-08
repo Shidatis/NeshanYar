@@ -46,8 +46,8 @@ export type AccountingInventoryMovement = {
   id: string;
   date: string;
   type: InventoryMovementType | string;
-  quantityIn?: number | null;
-  quantityOut?: number | null;
+  inward?: number | null;
+  outward?: number | null;
   balance?: number | null;
   reason?: string | null;
   description?: string | null;

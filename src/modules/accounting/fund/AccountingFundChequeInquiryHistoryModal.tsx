@@ -119,16 +119,6 @@ function InquiryHistoryTable({
       ),
     },
     {
-      field: "inquiryType",
-      title: "نوع استعلام",
-      render: () => <span className="text-font-brand">—</span>,
-    },
-    {
-      field: "createdByUserId",
-      title: "کاربر",
-      render: () => <span className="text-font-brand">—</span>,
-    },
-    {
       field: "ac",
       title: "عملیات",
       maxWidth: 120,
@@ -171,18 +161,6 @@ function InquiryHistoryTable({
         field: "count",
         cols: 1,
         render: ({ rowData }) => formatCount(rowData.count),
-      },
-      {
-        label: "نوع استعلام",
-        field: "inquiryType",
-        cols: 1,
-        render: () => "—",
-      },
-      {
-        label: "کاربر",
-        field: "createdByUserId",
-        cols: 1,
-        render: () => "—",
       },
     ],
     footer: ({ rowData }) => (

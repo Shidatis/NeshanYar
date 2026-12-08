@@ -1,7 +1,5 @@
 "use client";
 
-import TableMenuAction from "@/components/TableMenuAction";
-import type { ActionMenuItem } from "st/components/ActionMenu";
 import Button from "st/components/Button";
 import {
   TableResponsive,
@@ -33,14 +31,6 @@ type Props = {
 export default function AccountingFundPaymentsTable({
   onViewDocuments,
 }: Props) {
-  const rowActions = (row: AccountingPayment): ActionMenuItem[] => [
-    {
-      id: "documents",
-      label: "اسناد حسابداری",
-      onAction: () => onViewDocuments(row),
-    },
-  ];
-
   const columns: Column<AccountingPayment>[] = [
     {
       field: "date",
@@ -88,13 +78,11 @@ export default function AccountingFundPaymentsTable({
     {
       field: "ac",
       title: "عملیات",
-      width: 120,
-      hasFullSize: true,
+      maxWidth: 160,
       render: ({ rowData }) => (
-        <TableMenuAction
-          items={rowActions(rowData)}
-          ariaLabel="عملیات دریافت و پرداخت"
-        />
+        <Button color="ghost" onPress={() => onViewDocuments(rowData)}>
+          اسناد حسابداری
+        </Button>
       ),
     },
   ];
@@ -140,19 +128,14 @@ export default function AccountingFundPaymentsTable({
       },
     ],
     footer: ({ rowData }) => (
-      <div className="gap-4x flex flex-col">
-        {rowActions(rowData).map((action) => (
-          <Button
-            key={action.id}
-            variant="outlined"
-            color="ghost"
-            className="w-full"
-            onPress={action.onAction}
-          >
-            {action.label}
-          </Button>
-        ))}
-      </div>
+      <Button
+        variant="outlined"
+        color="ghost"
+        className="w-full"
+        onPress={() => onViewDocuments(rowData)}
+      >
+        اسناد حسابداری
+      </Button>
     ),
   };
 

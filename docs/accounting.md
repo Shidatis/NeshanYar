@@ -8,8 +8,18 @@
 
 ## Changelog
 
+### 2026-12-07
+
+- کاردکس کالا: ستون‌های ورود و خروج (دسکتاپ و موبایل) از `inward` و `outward` گردش خوانده می‌شوند.
+
 ### 2026-12-06
 
+- اصلاح برگشت چک: `POST /accounting/cheques/{id}/bounce/reverse` با `{ date, reason? }` برای هر دو نوع چک (دریافتی و پرداختی)؛ مدال فقط تاریخ و شرح/علت می‌گیرد.
+- برگشت چک: `POST /accounting/cheques/{id}/bounce` با `{ date, reason?, bounceFee, bounceFeeBankAccountId? }`؛ برای چک پرداختی مبلغ کارمزد از `defaultIssuedBounceFee` تنظیمات چک پیش‌فرض می‌شود (قابل تغییر؛ صفر = بدون کارمزد) و حساب کسر کارمزد وقتی کارمزد > 0 است الزامی است. برای چک دریافتی فقط `date` و `reason?` ارسال می‌شود (بدون `bounceFee` و حساب کارمزد).
+- اصلاح وصول چک: `POST /accounting/cheques/{id}/settle/reverse` با `{ date, reason? }`؛ از عملیات «اصلاح وصول» منوی ردیف مدال تاریخ + شرح باز می‌شود.
+- خلاصهٔ صندوق: `GET /accounting/treasury-accounts/summary` → `data: { accounts, receipts, payments, cheques }` (کلید چک‌ها `cheques` است).
+- استرداد چک: `POST /accounting/cheques/{id}/refund` با `{ date, reason? }`؛ از عملیات «استرداد» منوی ردیف مدال تاریخ + شرح باز می‌شود.
+- سوابق واگذاری چک: `GET /accounting/cheques/{id}/endorsements` با اقلام `{ recipientPartyName, date, reason, isReversed, reverseDate, reverseReason, ... }`؛ مدال «تاریخچه واگذاری چک» از منوی ردیف باز می‌شود (وضعیت: `isReversed` → «اصلاح‌شده» / «فعال»؛ تاریخ ثبت چک از `createdAt` لیست).
 - برگه‌های دسته‌چک: هر آیتم `data.leaves` علاوه بر `number`/`used` شامل `chequeId`، `status`، `sayadId`، `amount` است؛ لیست برگه‌ها وضعیت، شناسه صیاد و مبلغ را نشان می‌دهد (برای برگ آزاد این‌ها `null` هستند).
 - تب «مغایرت مانده‌ها» در `/accounting/fund` برای حساب‌های صندوق و بانک اضافه شد (جدول دسکتاپ + کارت موبایل، جستجو/سورت محلی، دکمه‌های چاپ گزارش و بررسی مجدد). فعلاً بدون REST و با دادهٔ موقت فرانت؛ اتصال API بعداً.
 - استعلام چک برگشتی: `POST /accounting/cheques/inquiry` با `{ nationalCode }`؛ در صورت وجود `chequeList`/`count` مدال جزئیات آکاردئونی باز می‌شود (مدل پاسخ شامل `personName`, `sumBouncedAmount`, اقلام با `chequeNumber`/`chequeID`/`chequeDate` شمسی YYYYMMDD و …).
@@ -61,6 +71,7 @@
 - خرید / موجودی اولیه → افزایش؛ فروش / مصرف / ضایعات / برگشت خرید → کاهش (بر اساس نوع گردش بک‌اند).
 - موجودی فعلی کالا = فیلد `quantity` در `/accounting/inventory` (منبع حقیقت برای کنترل خروج).
 - انواع گردش کاردکس (برچسب فرانت): `opening_balance`, `purchase`, `purchase_return`, `sale`, `waste`, `manual_adjustment`, `manual_consumption` — فعلاً برچسب `sales_return` / `stocktake` ناقص است.
+- مقدار ورود و خروج هر ردیف کاردکس از `inward` و `outward` است.
 - مصرف: `POST .../consume` `{ reason, description, quantity }`
 - اصلاح: `POST .../adjust` `{ reason, description, newQuantity }`
 - انبارگردانی: `POST .../stocktake` `{ lines: [{ productId, actualQuantity }] }` بدون `description` در UI.

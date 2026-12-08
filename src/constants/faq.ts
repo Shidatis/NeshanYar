@@ -29,6 +29,7 @@ export const FAQ_CATEGORIES = [
 export type FaqCategoryId = (typeof FAQ_CATEGORIES)[number]["id"];
 
 export const FAQ_DISPLAY_LOCATIONS = [
+  { id: "home", label: "صفحه اصلی" },
   { id: "faq", label: "سوالات متداول" },
   { id: "help_center", label: "مرکز راهنما" },
   { id: "contact_us", label: "ارتباط با ما" },
