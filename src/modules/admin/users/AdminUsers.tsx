@@ -1,16 +1,27 @@
 "use client";
 
 import CreateAdminUserModal from "@/modules/admin/users/actions/CreateAdminUserModal";
+import AdminSubscriptionFilter from "@/modules/admin/users/AdminSubscriptionFilter";
 import AdminSubscriptionTable from "@/modules/admin/users/AdminSubscriptionTable";
 import { IconAdd, IconChatLine, IconDocuments, IconDownload } from "icons";
 import { useState } from "react";
 import type { Key } from "react-stately";
 import Button from "st/components/Button";
+import { ListContainer } from "st/components/ListContainer";
 import RFilledTabs from "st/components/Tab/RFilledTabs";
+import { GetApi } from "st/constants/api";
 import { useModalRef } from "st/hooks/ModalRef";
 import AdminUserFilter from "./AdminUserFilter";
 import AdminUserKpis from "./AdminUserKpis";
 import AdminUserTable from "./AdminUserTable";
+
+const SUBSCRIPTION_URL_FILTER_KEYS = [
+  "search",
+  "planScope",
+  "bucket",
+  "planCode",
+  "sort",
+] as const;
 
 const AdminUsers = () => {
   const createUserRef = useModalRef();
@@ -28,7 +39,7 @@ const AdminUsers = () => {
         </div>
         <div className="gap-8x flex flex-col flex-wrap items-start sm:flex-row sm:items-center">
           <Button iconLeft={<IconDownload />} color="ghost">
-            دانلود لیست مشتریان
+            دانلود لیست کاربران
           </Button>
           <Button iconLeft={<IconChatLine color="" />} variant="outlined">
             ارسال پیامک گروهی
@@ -67,10 +78,16 @@ const AdminUsers = () => {
             id: "subscriptions",
             label: "اشتراک‌ها",
             render: (
-              <>
-                <AdminUserFilter />
+              <ListContainer
+                url={GetApi.adminSubscriptions.url}
+                queryKey={GetApi.adminSubscriptions.key}
+                urlFilterPrefix="s_"
+                urlFilterKeys={SUBSCRIPTION_URL_FILTER_KEYS}
+                enabled={tab === "subscriptions"}
+              >
+                <AdminSubscriptionFilter />
                 <AdminSubscriptionTable />
-              </>
+              </ListContainer>
             ),
           },
         ]}
