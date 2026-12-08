@@ -6,6 +6,10 @@ import {
 } from "@/modules/dashboard/customers/details/customer";
 import {
   NEW_LOAN_STEP_FIELDS,
+  toCreateLoanPayload,
+  unwrapCreatedLoanId,
+  type CreateLoanPayload,
+  type CreateLoanResponse,
   type NewLoanForm,
 } from "@/modules/dashboard/loans/new/newLoan.types";
 import { IconUserPlus } from "icons";
@@ -16,21 +20,12 @@ import Combobox from "st/components/Form/Combobox/Combobox";
 import ComboboxData from "st/components/Form/ComboboxData";
 import RField from "st/components/Form/RField";
 import TextInput from "st/components/Form/TextInput";
-import { GetApi, SendApi } from "st/constants/api";
+import { GetApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { multiplyValidator } from "st/utils/utils";
 import LoanStepShell from "../LoanStepShell";
-
-type AuthenticationResponse = {
-  meeta: string;
-  data: {
-    matched: boolean;
-    nationalCode: string;
-    mobile: string;
-  };
-};
 
 const Authentication = ({
   lockedCustomerId,
@@ -72,42 +67,57 @@ const Authentication = ({
     });
   }, [lockedCustomer, setValue]);
 
-  const { mutate: authenticateCustomer, isPending } =
-    useApiMutation<AuthenticationResponse>({
-      url: SendApi.authenticateCustomer,
-      method: "POST",
-      onSuccess: (data) => {
-        if (data.data.matched) {
-          const { nationalCode, customer } = getValues();
-          setValue("identityNumber", nationalCode);
-          if (customer?.label) {
-            setValue("fullName", String(customer.label));
-          }
-          setResult("success");
-          setTimeout(() => onSuccess(), 800);
-        } else {
-          setResult("error");
-        }
-      },
-      onError: () => {
+  const { mutate: createLoan, isPending } = useApiMutation<
+    CreateLoanResponse,
+    CreateLoanPayload
+  >({
+    url: GetApi.loans.url,
+    method: "POST",
+    invalidateQueries: [GetApi.loans.key],
+    hasSuccessToast: false,
+    onSuccess: (data) => {
+      const loanId = unwrapCreatedLoanId(data);
+      if (!loanId) {
         setResult("error");
-      },
-    });
+        return;
+      }
+
+      const { nationalCode, customer } = getValues();
+      setValue("loanId", loanId);
+      setValue("identityNumber", nationalCode);
+      if (customer?.label) {
+        setValue("fullName", String(customer.label));
+      }
+      setResult("success");
+      setTimeout(() => onSuccess(), 800);
+    },
+    onError: () => {
+      setResult("error");
+    },
+  });
 
   const handleAuthenticate = async () => {
     setResult("idle");
     const isValid = await trigger([...NEW_LOAN_STEP_FIELDS.authentication]);
     if (!isValid) return;
 
-    const { nationalCode, mobile, customer } = getValues();
-    if (customer?.id != null) {
-      setValue("customerId", String(customer.id));
+    const values = getValues();
+    if (values.customer?.id != null) {
+      setValue("customerId", String(values.customer.id));
     }
-    if (customer?.label) {
-      setValue("fullName", String(customer.label));
+    if (values.customer?.label) {
+      setValue("fullName", String(values.customer.label));
     }
-    setValue("identityNumber", nationalCode);
-    authenticateCustomer({ nationalCode, mobile });
+    setValue("identityNumber", values.nationalCode);
+    createLoan(
+      toCreateLoanPayload({
+        ...values,
+        customerId:
+          values.customer?.id != null
+            ? String(values.customer.id)
+            : values.customerId,
+      }),
+    );
   };
 
   return (

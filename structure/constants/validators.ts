@@ -201,4 +201,31 @@ export const validators = {
       return "فاصله اقساط باید مقسوم‌علیه تعداد اقساط باشد";
     }
   },
+  amountInRange: (min: number, max: number) => {
+    return (value: unknown) => {
+      if (value == null || value === "") return;
+
+      const amount = Number(value);
+      if (Number.isNaN(amount)) return "مبلغ نامعتبر است";
+
+      if (amount < min) {
+        return `مبلغ وام باید بین ${min.toLocaleString("en-US")} تومان و ${max.toLocaleString("en-US")} تومان باشد`;
+      }
+      if (amount > max) {
+        return `مبلغ وام باید بین ${min.toLocaleString("en-US")} تومان و ${max.toLocaleString("en-US")} تومان باشد`;
+      }
+    };
+  },
+  installmentIntervalInRange: (min?: number, max?: number) => {
+    return (value: unknown) => {
+      if (value == null || value === "" || min == null || max == null) return;
+
+      const interval = Number(value);
+      if (Number.isNaN(interval)) return "فاصله اقساط نامعتبر است";
+
+      if (interval < min || interval > max) {
+        return `فاصله اقساط باید بین ${min} تا ${max} ماه باشد`;
+      }
+    };
+  },
 };

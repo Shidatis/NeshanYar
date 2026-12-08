@@ -171,6 +171,12 @@ export const SendApi = {
 
   //Loans
   authenticateCustomer: "/loans/shahkar",
+  loanQuote: "/loans/quote",
+  loanPlan: (id: string) => `/loans/${id}/plan`,
+  loanPersonal: (id: string) => `/loans/${id}/personal`,
+  loanDocuments: (id: string) => `/loans/${id}/documents`,
+  loanSubmit: (id: string) => `/loans/${id}/submit`,
+  loanCancel: (id: string) => `/loans/${id}/cancel`,
   changeLoanStatus: (id: string) => `/loans/${id}/status`,
 
   //supplies
@@ -624,6 +630,10 @@ export const GetApi = {
   //loans
   loans: { url: "/loans", key: ["loans"] },
   loanPlans: { url: "/loans/plans", key: ["loans/plans"] },
+  loanOptions: {
+    url: "/loans/options",
+    key: ["/loans/options"],
+  },
   loanDetail: {
     url: (id: string) => `/loans/${id}`,
     key: (id: string) => [`/loans/${id}`],

@@ -70,7 +70,7 @@ export default function ListBoxPopup({
     ),
   });
   const manager = listState.selectionManager;
-  const listBoxRef = useRef(null);
+  const listBoxRef = useRef<HTMLUListElement | null>(null);
 
   const { listBoxProps } = useListBox(
     {
@@ -84,8 +84,15 @@ export default function ListBoxPopup({
     listBoxRef,
   );
 
+  const [width, setWidth] = useState();
+  const [forceUpdate, setForceUpdate] = useState(0);
+  const didRestoreSelectionRef = React.useRef(false);
+
   React.useEffect(() => {
-    if (!state.isOpen) return;
+    if (!state.isOpen) {
+      didRestoreSelectionRef.current = false;
+      return;
+    }
 
     const key =
       selectedKey != null && selectedKey !== "" ? String(selectedKey) : null;
@@ -95,10 +102,12 @@ export default function ListBoxPopup({
     } else {
       manager.setSelectedKeys(new Set());
     }
-  }, [state.isOpen, selectedKey, manager]);
 
-  const [width, setWidth] = useState();
-  const [forceUpdate, setForceUpdate] = useState(0);
+    // Restore focus/scroll only once per open so navigation/selection stay usable
+    if (didRestoreSelectionRef.current || !key) return;
+    didRestoreSelectionRef.current = true;
+    manager.setFocusedKey(key);
+  }, [state.isOpen, selectedKey, manager]);
 
   useLayoutEffect(() => {
     if (!triggerRef.current) return;
@@ -208,6 +217,26 @@ export default function ListBoxPopup({
     () => Array.from(listState.collection),
     [listState.collection],
   );
+
+  const didScrollToSelectedRef = React.useRef(false);
+
+  useLayoutEffect(() => {
+    if (!state.isOpen) {
+      didScrollToSelectedRef.current = false;
+      return;
+    }
+    if (didScrollToSelectedRef.current) return;
+    if (selectedKey == null || selectedKey === "") return;
+    if (collections.length === 0) return;
+
+    const selectedEl = listBoxRef.current?.querySelector(
+      '[aria-selected="true"]',
+    );
+    if (!(selectedEl instanceof HTMLElement)) return;
+
+    selectedEl.scrollIntoView({ block: "nearest" });
+    didScrollToSelectedRef.current = true;
+  }, [state.isOpen, selectedKey, forceUpdate, collections]);
 
   const isReady = positionProps.style.position !== "fixed";
 

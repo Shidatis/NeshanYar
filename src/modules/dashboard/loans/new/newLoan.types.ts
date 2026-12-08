@@ -4,7 +4,62 @@ import type { LOAN_STEPS } from "@/constants/constants";
 
 export type NewLoanStep = (typeof LOAN_STEPS)[number]["id"];
 
+export type LoanPlan = {
+  id: string;
+  externalId: string;
+  name: string;
+  type: "leasing";
+  minAmountToman: number;
+  maxAmountToman: number;
+  installments: number[];
+  minInterval: number;
+  maxInterval: number;
+  conditions: string;
+  documents: string[];
+};
+
+export type LoanPlansResponse = {
+  data: LoanPlan[];
+  meta: Record<string, unknown>;
+};
+
+export type LoanQuotePayload = {
+  planId: string;
+  amountToman: number;
+  installmentCount: number;
+  installmentIntervalMonths: number;
+};
+
+export type LoanQuote = {
+  loanAmountToman: number;
+  numberOfInstallments: number;
+  prepaymentToman: number;
+  installmentAmountToman: number;
+  totalPaymentToman: number;
+};
+
+export type LoanQuoteResponse = LoanQuote | { data: LoanQuote };
+
+export const unwrapLoanQuote = (response: LoanQuoteResponse): LoanQuote => {
+  if (
+    response &&
+    typeof response === "object" &&
+    "data" in response &&
+    response.data &&
+    typeof response.data === "object" &&
+    "loanAmountToman" in response.data
+  ) {
+    return response.data;
+  }
+  return response as LoanQuote;
+};
+
+export type LoanDocumentAttachment = UploadedFileAttachment & {
+  documentType: string;
+};
+
 export type NewLoanForm = {
+  loanId: string | null;
   customer: ComboOption | null;
   customerId: string;
   nationalCode: string;
@@ -24,7 +79,7 @@ export type NewLoanForm = {
   birthDay: string | null;
   birthMonth: string | null;
   birthYear: number | "";
-  documents: UploadedFileAttachment[] | undefined;
+  documents: LoanDocumentAttachment[] | undefined;
 };
 
 export const NEW_LOAN_STEP_FIELDS = {
@@ -57,6 +112,7 @@ export const NEW_LOAN_STEP_FIELDS = {
 export const getNewLoanDefaultValues = (
   customerId?: string | null,
 ): NewLoanForm => ({
+  loanId: null,
   customer: customerId ? { id: customerId, label: "" } : null,
   customerId: customerId ?? "",
   nationalCode: "",
@@ -79,14 +135,46 @@ export const getNewLoanDefaultValues = (
   documents: undefined,
 });
 
+/** مرحله ۱ — ایجاد وام با اطلاعات احراز هویت */
 export type CreateLoanPayload = {
   customerId: string;
-  planId: string;
   nationalCode: string;
   mobile: string;
+};
+
+export const toCreateLoanPayload = (
+  values: Pick<NewLoanForm, "customerId" | "customer" | "nationalCode" | "mobile">,
+): CreateLoanPayload => ({
+  customerId: values.customerId || String(values.customer?.id ?? ""),
+  nationalCode: values.nationalCode,
+  mobile: values.mobile,
+});
+
+/** مرحله ۲ — انتخاب طرح */
+export type UpdateLoanPlanPayload = {
+  planId: string;
   requestedAmountToman: number;
   installmentCount: number;
   installmentIntervalMonths: number;
+};
+
+export const toUpdateLoanPlanPayload = (
+  values: Pick<
+    NewLoanForm,
+    | "planId"
+    | "requestedAmountToman"
+    | "installmentCount"
+    | "installmentIntervalMonths"
+  >,
+): UpdateLoanPlanPayload => ({
+  planId: String(values.planId ?? ""),
+  requestedAmountToman: Number(values.requestedAmountToman) || 0,
+  installmentCount: Number(values.installmentCount) || 0,
+  installmentIntervalMonths: Number(values.installmentIntervalMonths) || 0,
+});
+
+/** مرحله ۳ — اطلاعات فردی */
+export type UpdateLoanPersonalPayload = {
   fullName: string;
   fatherName: string;
   identityNumber: string;
@@ -98,23 +186,24 @@ export type CreateLoanPayload = {
   birthYear: number;
   birthMonth: number;
   birthDay: number;
-  documents: Array<{
-    key: string;
-    url: string;
-    originalName: string;
-    mimeType: string;
-    size: number;
-  }>;
 };
 
-export const toCreateLoanPayload = (values: NewLoanForm): CreateLoanPayload => ({
-  customerId: values.customerId || String(values.customer?.id ?? ""),
-  planId: String(values.planId ?? ""),
-  nationalCode: values.nationalCode,
-  mobile: values.mobile,
-  requestedAmountToman: Number(values.requestedAmountToman) || 0,
-  installmentCount: Number(values.installmentCount) || 0,
-  installmentIntervalMonths: Number(values.installmentIntervalMonths) || 0,
+export const toUpdateLoanPersonalPayload = (
+  values: Pick<
+    NewLoanForm,
+    | "fullName"
+    | "fatherName"
+    | "identityNumber"
+    | "identityIssueCity"
+    | "postalCode"
+    | "job"
+    | "homeAddress"
+    | "workAddress"
+    | "birthYear"
+    | "birthMonth"
+    | "birthDay"
+  >,
+): UpdateLoanPersonalPayload => ({
   fullName: values.fullName,
   fatherName: values.fatherName,
   identityNumber: values.identityNumber,
@@ -126,11 +215,38 @@ export const toCreateLoanPayload = (values: NewLoanForm): CreateLoanPayload => (
   birthYear: Number(values.birthYear) || 0,
   birthMonth: Number(values.birthMonth) || 0,
   birthDay: Number(values.birthDay) || 0,
-  documents: (values.documents ?? []).map((file) => ({
+});
+
+export type LoanDocumentsPayload = {
+  documents: Array<{
+    key: string;
+    url: string;
+    originalName: string;
+    mimeType: string;
+    size: number;
+    documentType: string;
+  }>;
+};
+
+export type CreateLoanResponse =
+  | { id: string }
+  | { data: { id: string } };
+
+export const unwrapCreatedLoanId = (response: CreateLoanResponse): string => {
+  if ("data" in response && response.data?.id) return response.data.id;
+  if ("id" in response && response.id) return response.id;
+  return "";
+};
+
+export const toLoanDocumentsPayload = (
+  documents: LoanDocumentAttachment[] | undefined,
+): LoanDocumentsPayload => ({
+  documents: (documents ?? []).map((file) => ({
     key: file.key,
     url: file.url,
     originalName: file.originalName,
     mimeType: file.mimeType,
     size: file.size,
+    documentType: file.documentType,
   })),
 });

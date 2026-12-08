@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 
 const ICON_192 = "/images/favicon_io/android-chrome-192x192.png";
 const ICON_512 = "/images/favicon_io/android-chrome-512x512.png";
+const MASKABLE_192 = "/images/favicon_io/web-app-manifest-192x192.png";
+const MASKABLE_512 = "/images/favicon_io/web-app-manifest-512x512.png";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -47,7 +49,13 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "any",
       },
       {
-        src: ICON_512,
+        src: MASKABLE_192,
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "maskable",
+      },
+      {
+        src: MASKABLE_512,
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
