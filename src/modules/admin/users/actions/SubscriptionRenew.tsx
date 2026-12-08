@@ -95,12 +95,35 @@ const SubscriptionRenew = ({ ref }: Props) => {
     if (!open) close();
   };
 
+  const selectedWorkspaceId = methods.watch("workspaceId");
+
   const { mutate: renewSubscription } = useApiMutation({
     url: SendApi.adminUserSubscriptionRenew(
       payload?.id,
-      methods.getValues("workspaceId"),
+      selectedWorkspaceId,
     ),
     method: "POST",
+    invalidateQueries: [
+      GetApi.adminUsers.key,
+      ...(payload?.id
+        ? [
+            GetApi.adminUserDetail.key(payload.id),
+            GetApi.adminUserWorkspaces.key(payload.id),
+            ...(selectedWorkspaceId
+              ? [
+                  GetApi.adminUserWorkspaceDetail.key(
+                    payload.id,
+                    selectedWorkspaceId,
+                  ),
+                  GetApi.adminUserWorkspaceTransactions.key(
+                    payload.id,
+                    selectedWorkspaceId,
+                  ),
+                ]
+              : []),
+          ]
+        : []),
+    ],
     onSuccess: () => {
       close();
     },

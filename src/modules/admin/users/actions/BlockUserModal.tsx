@@ -32,7 +32,9 @@ const BlockUserModal = ({ ref }: Props) => {
 
   const { mutate: blockUser, isPending } = useApiMutation({
     url: "",
-    invalidateQueries: [GetApi.adminUsers.key],
+    invalidateQueries: payload?.id
+      ? [GetApi.adminUsers.key, GetApi.adminUserDetail.key(payload.id)]
+      : [GetApi.adminUsers.key],
     method: "POST",
     onSuccess: () => {
       close();
