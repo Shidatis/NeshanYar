@@ -90,14 +90,9 @@ const columns: Column<AccountingDocumentLine>[] = [
     ),
   },
   {
-    field: "accountName",
+    field: "treasuryAccountName",
     title: "نام حساب",
     hasFullSize: true,
-    render: ({ rowData }) => (
-      <span className="text-font-brand">
-        {rowData.accountName?.trim() || "—"}
-      </span>
-    ),
   },
   {
     field: "partyName",
@@ -130,12 +125,7 @@ const columns: Column<AccountingDocumentLine>[] = [
 
 const mobile: MobileCardConfig<AccountingDocumentLine> = {
   title: {
-    field: "accountName",
-    render: ({ rowData }) => (
-      <span className="text-font-brand">
-        {rowData.accountName?.trim() || "—"}
-      </span>
-    ),
+    field: "treasuryAccountName",
   },
   subtitle: {
     field: "accountCode",
@@ -224,7 +214,7 @@ const JournalDetailPrintFrame = ({
                   {row.accountCode?.trim() || "—"}
                 </td>
                 <td className="body-base p-8x">
-                  {row.accountName?.trim() || "—"}
+                  {row.treasuryAccountName?.trim() || "—"}
                 </td>
                 <td className="body-base p-8x">
                   {row.partyName?.trim() || "—"}
