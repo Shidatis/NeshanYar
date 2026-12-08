@@ -72,19 +72,7 @@ const UserDetails = () => {
       queryOptions: { enabled: canFetchWorkspace },
     });
 
-  const { data: transactionsResponse, isLoading: isTransactionsLoading } =
-    useApiQuery<{ data?: { items?: AdminUserWorkspaceTransaction[] } }>({
-      url: canFetchWorkspace
-        ? GetApi.adminUserWorkspaceTransactions.url(userId, workspaceId)
-        : "",
-      queryKey: canFetchWorkspace
-        ? GetApi.adminUserWorkspaceTransactions.key(userId, workspaceId)
-        : ["admin-user-workspace-transactions-disabled"],
-      queryOptions: { enabled: canFetchWorkspace },
-    });
-
   const workspace = workspaceResponse?.data;
-  const transactions = transactionsResponse?.data?.items ?? [];
   const selectedWorkspaceRole =
     workspaces.find((item) => item.id === workspaceId)?.role ?? workspace?.role;
   const canRenewSubscription = workspace?.isOwner;
@@ -169,12 +157,7 @@ const UserDetails = () => {
             ) : (
               <UserBusinessInfoCard workspace={workspace} />
             )}
-            <UserDetailsTabs
-              userId={userId}
-              workspaceId={workspaceId}
-              transactions={transactions}
-              isTransactionsLoading={isTransactionsLoading && canFetchWorkspace}
-            />
+            <UserDetailsTabs userId={userId} workspaceId={workspaceId} />
           </div>
           <div className="gap-16x order-1 grid grid-cols-1 md:grid-cols-2 lg:order-2 lg:col-span-1 lg:grid-cols-1">
             <UserUsageStatsCard role={selectedWorkspaceRole} />

@@ -173,7 +173,7 @@ export const AllTab = {
   },
   adminSmsPanel: {
     label: "پنل پیامکی",
-    link: "/admin/sms",
+    link: "/admin/sms-panel",
   },
   adminLoans: {
     label: "مدیریت وام‌ها",

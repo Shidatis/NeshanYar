@@ -192,6 +192,7 @@ export const SendApi = {
     `/admin/loans/${id}/chat/messages/${messageId}/like`,
 
   //adminUsers
+  adminCreateUser: "/admin/users",
   adminBlockUser: (id: string) => `/admin/users/${id}/block`,
   adminUnblockUser: (id: string) => `/admin/users/${id}/unblock`,
   adminUserSubscriptionRenew: (id: string, workspaceId: string) =>
@@ -618,6 +619,19 @@ export const GetApi = {
       `/admin/users/${id}/workspaces/${workspaceId}/transactions`,
     key: (id: string, workspaceId: string) =>
       [`/admin/users/${id}/workspaces/${workspaceId}/transactions`] as const,
+  },
+  /** Placeholder until admin manual-payments API is ready. */
+  adminUserWorkspaceManualPayments: {
+    url: (id: string, workspaceId: string) =>
+      `/admin/users/${id}/workspaces/${workspaceId}/manual-payments`,
+    key: (id: string, workspaceId: string) =>
+      [
+        `/admin/users/${id}/workspaces/${workspaceId}/manual-payments`,
+      ] as const,
+  },
+  adminUserNotes: {
+    url: (id: string) => `/admin/users/${id}/notes`,
+    key: (id: string) => [`/admin/users/${id}/notes`] as const,
   },
   //tickets
   adminTicket: {

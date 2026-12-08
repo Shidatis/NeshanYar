@@ -1,24 +1,16 @@
 import ManualPaymentsTab from "@/modules/admin/users/details/tabs/ManualPaymentsTab";
 import NotesTab from "@/modules/admin/users/details/tabs/NotesTab";
 import PaymentHistoryTab from "@/modules/admin/users/details/tabs/PaymentHistoryTab";
-import type { AdminUserWorkspaceTransaction } from "@/modules/admin/users/details/userDetails.types";
 import { ListContainer } from "st/components/ListContainer";
 import RUnderlineTabs from "st/components/Tab/RUnderlineTabs";
 import { GetApi } from "st/constants/api";
 
 type Props = {
-  transactions?: AdminUserWorkspaceTransaction[];
-  isTransactionsLoading?: boolean;
   userId: string;
   workspaceId: string;
 };
 
-const UserDetailsTabs = ({
-  transactions,
-  isTransactionsLoading,
-  userId,
-  workspaceId,
-}: Props) => {
+const UserDetailsTabs = ({ userId, workspaceId }: Props) => {
   return (
     <RUnderlineTabs
       ariaLabel="بخش‌های جزئیات کاربر"
@@ -30,6 +22,7 @@ const UserDetailsTabs = ({
           label: "تاریخچه پرداخت‌های مشتری",
           render: (
             <ListContainer
+              key={`${userId}-${workspaceId}`}
               url={GetApi.adminUserWorkspaceTransactions.url(
                 userId,
                 workspaceId,
@@ -39,22 +32,42 @@ const UserDetailsTabs = ({
                 workspaceId,
               )}
             >
-              <PaymentHistoryTab
-              // items={transactions}
-              // isLoading={isTransactionsLoading}
-              />
+              <PaymentHistoryTab />
             </ListContainer>
           ),
         },
         {
           id: "manual-payments",
           label: "پرداخت‌های دستی",
-          render: <ManualPaymentsTab />,
+          render: (
+            <ListContainer
+              key={`manual-${userId}-${workspaceId}`}
+              url={GetApi.adminUserWorkspaceManualPayments.url(
+                userId,
+                workspaceId,
+              )}
+              queryKey={GetApi.adminUserWorkspaceManualPayments.key(
+                userId,
+                workspaceId,
+              )}
+              enabled={false}
+              initialData={{ data: { items: [], total: 0 } }}
+            >
+              <ManualPaymentsTab />
+            </ListContainer>
+          ),
         },
         {
           id: "notes",
           label: "یادداشت‌ها",
-          render: <NotesTab />,
+          render: (
+            <ListContainer
+              url={GetApi.adminUserNotes.url(userId)}
+              queryKey={GetApi.adminUserNotes.key(userId)}
+            >
+              <NotesTab />
+            </ListContainer>
+          ),
         },
       ]}
     />
