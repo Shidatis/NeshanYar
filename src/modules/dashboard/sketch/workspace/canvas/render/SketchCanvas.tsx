@@ -1,3 +1,6 @@
+import { Button as MenuAnchor } from "react-aria-components";
+import ActionMenu, { type ActionMenuItem } from "st/components/ActionMenu";
+import { getOutermostGroupId } from "../../../domain/groups/groupTree";
 import { useTouchNavigation } from "../hooks/useTouchNavigation";
 import type { MoveGuide } from "../../../application/interactions/move/moveAlignment";
 import { alignmentCommands, type Alignment } from "../../../operations/align-selection/definition";
@@ -114,6 +117,7 @@ export interface SketchCanvasHandle {
 }
 
 interface SketchCanvasProps {
+  arrangeItems?: ActionMenuItem[];
   quickSelectionControls?: ReactNode;
   multiSelect?: boolean;
   ref?: Ref<SketchCanvasHandle>;
@@ -490,6 +494,7 @@ const CanvasItem = memo(function CanvasItem({ item, zoom }: {
 });
 
 const SketchCanvas = ({
+  arrangeItems,
   quickSelectionControls,
   multiSelect = false,
   ref,
@@ -1516,6 +1521,7 @@ const SketchCanvas = ({
       auxClickGuard.current = false;
     };
   }, []);
+  const [arrangeMenu, setArrangeMenu] = useState<{ x: number; y: number } | null>(null);
   const toggleMeasure = () => {
     if (measureActive) {
       onActiveToolChange?.("select");
@@ -1564,6 +1570,19 @@ const SketchCanvas = ({
           data-active-tool={activeToolId}
           className="bg-surface-defaultWhite min-h-0 w-full flex-1"
           {...touchNavigation.handlers}
+          onContextMenu={(event) => {
+            if (!arrangeItems || textDraft || ownership.getActive()) return;
+            const point = clientPointToDocument(event.currentTarget, { x: event.clientX, y: event.clientY });
+            if (!point) return;
+            const hit = hitTestDocument(document, point, viewport.zoom);
+            if (!hit) return;
+            event.preventDefault();
+            const rootId = getOutermostGroupId(document.items, hit.id);
+            if (!selectedIds.includes(hit.id) && !selectedIds.includes(rootId)) {
+              onDocumentPointerDown?.(point, false);
+            }
+            setArrangeMenu({ x: event.clientX, y: event.clientY });
+          }}
           onPointerDown={handlePointerDown}
           onMouseDown={(event) => {
             // Compat mousedown of a started quick pan: block autoscroll.
@@ -2048,6 +2067,17 @@ const SketchCanvas = ({
             />
           )}
         </svg>
+        {arrangeMenu && arrangeItems && (
+          <ActionMenu
+            ariaLabel="ترتیب قرارگیری"
+            items={arrangeItems}
+            triggerProps={{ isOpen: true, onOpenChange: (open) => { if (!open) setArrangeMenu(null); } }}
+            onAction={() => setArrangeMenu(null)}
+            trigger={<MenuAnchor aria-label="ترتیب قرارگیری" excludeFromTabOrder
+              className="pointer-events-none fixed h-px w-px min-w-0 p-0 opacity-0"
+              style={{ left: arrangeMenu.x, top: arrangeMenu.y }} />}
+          />
+        )}
         {(selectionVisualBounds || (canQuickPaste && onPasteSelection)) && activeToolId === "select" && !textDraft &&
           !isMoving && !isRotating && !activeResizeHandle && (
           <div

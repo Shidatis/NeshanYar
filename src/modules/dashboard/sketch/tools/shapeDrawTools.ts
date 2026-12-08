@@ -1,3 +1,4 @@
+import { predefinedShapeTools } from "./predefinedShapes";
 import { rectangleTool } from "@/modules/dashboard/sketch/tools/rectangle";
 import { circleTool } from "@/modules/dashboard/sketch/tools/circle";
 import { ellipseTool } from "@/modules/dashboard/sketch/tools/ellipse";
@@ -21,6 +22,7 @@ export const SHAPE_DRAW_TOOLS: readonly CreateItemToolDefinition[] = [
   triangleTool,
   pentagonTool,
   starTool,
+  ...predefinedShapeTools,
 ];
 
 const SHAPE_DRAW_TOOL_IDS = new Set(SHAPE_DRAW_TOOLS.map((tool) => tool.id));
@@ -57,6 +59,10 @@ export const CLICK_DRAG_THRESHOLD_CSS_PX = 4;
 export const DESIGNNEXT_SHAPE_CLICK_SIZES_CSS_PX: Readonly<
   Record<string, Readonly<Size>>
 > = {
+  ...Object.fromEntries(predefinedShapeTools.map(tool => [tool.id, { width: 180, height: 120 }])),
+  diamond: { width: 180, height: 180 },
+  hexagon: { width: 180, height: 180 },
+  octagon: { width: 180, height: 180 },
   rectangle: { width: 240, height: 150 }, // DesignNext "rect"
   ellipse: { width: 240, height: 160 },
   circle: { width: 180, height: 180 },

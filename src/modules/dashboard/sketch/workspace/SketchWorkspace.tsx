@@ -49,6 +49,8 @@ import WorkspaceDrawers, {
 } from "./components/WorkspaceDrawers";
 import WorkspaceOpenDialog from "./components/WorkspaceOpenDialog";
 import { restoreCustomFonts } from "../commands/fonts/customFonts";
+import SketchArrange, { useArrangeItems } from "../components/SketchArrange";
+import { arrangeSelectionOperation, type ArrangeMode } from "../operations/arrange-selection/definition";
 import SketchAlignment from "../components/SketchAlignment";
 import ActionMenu from "st/components/ActionMenu";
 import Button from "st/components/Button";
@@ -56,6 +58,7 @@ import SketchSelectionProperties from "../SketchSelectionProperties";
 export type { SketchTransformPreview } from "./transformPreview";
 
 export interface SketchWorkspaceHandle {
+  arrangeSelection(mode: ArrangeMode): boolean;
   clearPage(): boolean;
   openSvg(): void;
   importSvg(): void;
@@ -64,6 +67,7 @@ export interface SketchWorkspaceHandle {
 }
 
 interface SketchWorkspaceProps {
+  onPageSetup?: () => void;
   multiSelect?: boolean;
   ref?: Ref<SketchWorkspaceHandle>;
   onMeasurementCountChange?: (count: number) => void;
@@ -72,6 +76,7 @@ interface SketchWorkspaceProps {
 }
 
 const SketchWorkspace = ({
+  onPageSetup,
   multiSelect,
   onMeasurementCountChange,
   ref,
@@ -227,6 +232,18 @@ const SketchWorkspace = ({
     return true;
   };
 
+  const handleArrangeSelection = (mode: ArrangeMode): boolean => {
+    if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive()) return false;
+    const store = session.documentStore.getState();
+    const change = arrangeSelectionOperation.buildChange({
+      document: store.getDocument(), selectedIds: session.editorStore.getState().selectedIds,
+    }, mode);
+    if (!change) return false;
+    store.applyChange(change, "ترتیب قرارگیری تغییر کرد");
+    return true;
+  };
+  const arrangeItems = useArrangeItems(session, handleArrangeSelection);
+
   const handleImportSvg = () => pickAndImportSvg(session);
   const handleOpenSvg = () => {
     if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive()) return;
@@ -238,6 +255,7 @@ const SketchWorkspace = ({
   };
 
   useImperativeHandle(ref, () => ({
+    arrangeSelection: handleArrangeSelection,
     openSvg: handleOpenSvg,
     importSvg: handleImportSvg,
     clearPage: handleClearPage,
@@ -270,6 +288,7 @@ const SketchWorkspace = ({
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {drawerPanels.length > 0 && (
           <WorkspacePanelBar
+            onPageSetup={onPageSetup}
             drawerPanels={drawerPanels}
             drawerPanel={drawerPanel}
             setOpenPanel={setOpenPanel}
@@ -281,8 +300,10 @@ const SketchWorkspace = ({
           ref={canvasRef}
           onDeleteSelection={handleDeleteSelection}
           onAlignSelection={handleAlignSelection}
+          arrangeItems={arrangeItems}
           quickSelectionControls={
             <>
+              <SketchArrange session={session} onArrange={handleArrangeSelection} />
               <SketchAlignment compact session={session} onAlign={handleAlignSelection} onGroup={handleGroupSelection} />
               <details className="static">
                 <summary className="body-base focus-ring flex h-9 cursor-pointer list-none items-center rounded-8r bg-surface-default px-2">
