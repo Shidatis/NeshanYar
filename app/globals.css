@@ -1784,6 +1784,39 @@ h3 {
   }
 }
 
+@utility sidebar-panel {
+  --sidebar-gradient-angle: 180deg;
+  background-image: linear-gradient(
+    var(--sidebar-gradient-angle),
+    var(--color-surface-defaultWhite),
+    var(--color-surface-brandSubtle) 40%,
+    var(--color-surface-brandSubtle)
+  );
+}
+
+.sidebar-tone-dashboard {
+  --sidebar-gradient-angle: 180deg;
+}
+
+.sidebar-tone-accounting {
+  --sidebar-gradient-angle: 135deg;
+}
+
+.sidebar-tone-admin {
+  --sidebar-gradient-angle: 45deg;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  .sidebar-panel {
+    background-image: linear-gradient(
+      var(--sidebar-gradient-angle) in oklab,
+      var(--color-surface-defaultWhite),
+      var(--color-surface-brandSubtle) 40%,
+      var(--color-surface-brandSubtle)
+    );
+  }
+}
+
 @utility bg-surface-brand-gradient {
   background:
     linear-gradient(

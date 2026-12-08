@@ -6,11 +6,16 @@ import Button from "st/components/Button";
 import { LeftSheet } from "st/components/Modal";
 import { SidebarNavGroup, SidebarNavItem } from "st/components/Navigation";
 import {
+  sidebarTone,
+  sidebarToneFromPath,
+} from "st/components/Navigation/sidebar/styles";
+import {
   type NavItemConfig,
   UserNavConfig,
   UserSupportNavConfig,
 } from "st/constants/Sidebar";
 import { getSelectedNavKey } from "st/utils/navigation";
+import { cn } from "st/utils/utils";
 import LogoutNavButton from "./LogoutNavButton";
 import PanelSwitchCombo from "./PanelSwitchCombo";
 
@@ -30,6 +35,7 @@ const MobileNavDrawer = ({
 }: MobileNavDrawerProps) => {
   const pathname = usePathname();
   const selectedKey = getSelectedNavKey(pathname, items);
+  const tone = sidebarToneFromPath(pathname);
 
   return (
     <LeftSheet
@@ -37,7 +43,10 @@ const MobileNavDrawer = ({
       onOpenChange={onOpenChange}
       isDismissable
       modalName="منوی اصلی"
-      modalClassName="bg-surface-defaultWhite max-w-[min(85%,320px)]"
+      modalClassName={cn(
+        sidebarTone({ tone }),
+        "max-w-[min(85%,320px)]",
+      )}
     >
       <div className="gap-16x flex h-full flex-col">
         <div className="gap-8x flex items-center justify-between">
