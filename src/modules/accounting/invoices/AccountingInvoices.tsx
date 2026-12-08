@@ -102,6 +102,10 @@ export default function AccountingInvoices() {
               purchaseInvoiceRef.current?.open(invoice);
               return;
             }
+            if (invoice.type === "waste") {
+              wasteInvoiceRef.current?.open(invoice);
+              return;
+            }
             if (invoice.type === "sale") {
               saleInvoiceRef.current?.open(invoice);
             }

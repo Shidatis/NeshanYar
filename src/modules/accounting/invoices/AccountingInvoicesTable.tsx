@@ -74,8 +74,9 @@ export default function AccountingInvoicesTable({
   onCancel,
 }: Props) {
   const rowActions = (row: AccountingInvoice): ActionMenuItem[] => {
-    const canEdit = row.type === "sale" || row.type === "purchase";
-    const canReturn = canEdit;
+    const canEdit =
+      row.type === "sale" || row.type === "purchase" || row.type === "waste";
+    const canReturn = row.type === "sale" || row.type === "purchase";
     const isCancelled =
       row.isCancelled === true || row.status === "cancelled";
     return [

@@ -352,6 +352,10 @@ export const GetApi = {
     url: "/accounting/invoices/summary",
     key: ["/accounting/invoices/summary"],
   },
+  accountingWasteInvoiceProducts: {
+    url: "/accounting/invoices/waste/products",
+    key: ["/accounting/invoices/waste/products"],
+  },
   accountingInvoiceSettings: {
     url: "/accounting/business-settings",
     key: ["/accounting/business-settings"],
