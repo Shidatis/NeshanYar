@@ -190,6 +190,12 @@ export const SendApi = {
   adminLoanMessages: (id: string) => `/admin/loans/${id}/chat/messages`,
   adminLoanLike: (id: string, messageId: string) =>
     `/admin/loans/${id}/chat/messages/${messageId}/like`,
+
+  //adminUsers
+  adminBlockUser: (id: string) => `/admin/users/${id}/block`,
+  adminUnblockUser: (id: string) => `/admin/users/${id}/unblock`,
+  adminUserSubscriptionRenew: (id: string, workspaceId: string) =>
+    `/admin/users/${id}/workspaces/${workspaceId}/grant`,
   /*********** public api ************/
   customerSendMessage: (token: string) =>
     `/public/conversations/${token}/messages`,
@@ -588,7 +594,20 @@ export const GetApi = {
     key: (id: string) => [`/loans/${id}`],
   },
   /********************admin********************/
-
+  //users
+  adminUsers: {
+    url: "/admin/users",
+    key: ["/admin/users"],
+  },
+  adminUsersFilters: {
+    url: "/admin/users/options",
+    key: ["/admin/users/options"],
+  },
+  adminUserWorkspaces: {
+    url: (id: string) => `/admin/users/${id}`,
+    key: (id: string) => [`/admin/users/${id}`],
+  },
+  //tickets
   adminTicket: {
     url: "/admin/tickets",
     key: ["/admin/tickets"],
