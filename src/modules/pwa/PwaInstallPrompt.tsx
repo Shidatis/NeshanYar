@@ -53,7 +53,7 @@ const PwaInstallPrompt = () => {
         <div className="gap-16x flex flex-col items-center text-center">
           <div className="bg-surface-brandSubtle rounded-12r relative size-16 overflow-hidden">
             <Image
-              src="/icons/icon-192.png"
+              src="/images/favicon_io/android-chrome-192x192.png"
               alt="تابلویار"
               fill
               sizes="64px"
