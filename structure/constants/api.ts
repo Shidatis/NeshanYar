@@ -603,6 +603,22 @@ export const GetApi = {
     url: (id: string) => `/admin/users/${id}`,
     key: (id: string) => [`/admin/users/${id}`],
   },
+  adminUserDetail: {
+    url: (id: string) => `/admin/users/${id}`,
+    key: (id: string) => [`/admin/users/${id}`],
+  },
+  adminUserWorkspaceDetail: {
+    url: (id: string, workspaceId: string) =>
+      `/admin/users/${id}/workspaces/${workspaceId}`,
+    key: (id: string, workspaceId: string) =>
+      [`/admin/users/${id}/workspaces/${workspaceId}`] as const,
+  },
+  adminUserWorkspaceTransactions: {
+    url: (id: string, workspaceId: string) =>
+      `/admin/users/${id}/workspaces/${workspaceId}/transactions`,
+    key: (id: string, workspaceId: string) =>
+      [`/admin/users/${id}/workspaces/${workspaceId}/transactions`] as const,
+  },
   //tickets
   adminTicket: {
     url: "/admin/tickets",

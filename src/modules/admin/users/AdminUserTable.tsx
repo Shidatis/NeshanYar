@@ -11,6 +11,7 @@ import BlockUserModal from "./actions/BlockUserModal";
 import SubscriptionRenew from "./actions/SubscriptionRenew";
 import { GetApi, SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
+import { useRouter } from "next/navigation";
 
 type AdminUserRow = {
   id: string;
@@ -31,13 +32,15 @@ const AdminUserTable = () => {
   });
   const blockUserRef = useModalRef();
   const renewSubscriptionRef = useModalRef();
-
+  const router = useRouter();
   const rowActions = (row: AdminUserRow): ActionMenuItem[] => {
     const actions: ActionMenuItem[] = [
       {
         id: "view",
         label: "مشاهده جزئیات",
-        onAction: () => {},
+        onAction: () => {
+          router.push(`/admin/users/${row.id}`);
+        },
       },
       {
         id: "extendSubscription",
