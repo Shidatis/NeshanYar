@@ -12,7 +12,7 @@ import { Menu, MenuItem, MenuTrigger, Popover } from "react-aria-components";
 import type { SvgIcon } from "st/icons/icon.types";
 import { cn } from "st/utils/utils";
 
-export type ActionMenuTone = "default" | "danger";
+export type ActionMenuTone = "default" | "danger" | "success";
 
 export type ActionMenuItem = {
   id: string;
@@ -24,12 +24,7 @@ export type ActionMenuItem = {
 };
 
 type Placement =
-  | "bottom"
-  | "bottom start"
-  | "bottom end"
-  | "top"
-  | "top start"
-  | "top end";
+  "bottom" | "bottom start" | "bottom end" | "top" | "top start" | "top end";
 
 export type ActionMenuProps = {
   trigger: ReactElement;
@@ -50,6 +45,8 @@ const itemToneClass: Record<ActionMenuTone, string> = {
     "text-font-default data-[focused]:bg-surface-brandSubtle data-[hovered]:bg-surface-brandSubtle",
   danger:
     "text-font-error data-[focused]:bg-surface-errorSubtle data-[hovered]:bg-surface-errorSubtle",
+  success:
+    "text-font-success data-[focused]:bg-surface-successSubtle data-[hovered]:bg-surface-successSubtle",
 };
 
 function flipPlacement(placement: Placement): Placement {
@@ -126,7 +123,7 @@ const ActionMenu = ({
           aria-label={ariaLabel}
           onAction={handleAction}
           className={cn(
-            "border-border-subtle bg-surface-defaultWhite py-8x max-h-[inherit] rounded-12r flex w-max flex-col overflow-y-auto border shadow-md outline-none",
+            "border-border-subtle bg-surface-defaultWhite py-8x rounded-12r flex max-h-[inherit] w-max flex-col overflow-y-auto border shadow-md outline-none",
             className,
           )}
         >
