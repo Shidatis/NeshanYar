@@ -25,6 +25,7 @@ import type {
   DashboardTaskRelatedType,
   DashboardTodayTask,
 } from "./dashboard.types";
+import splitStyles from "./OpportunityActionSplitButton.module.css";
 import { useDashboard } from "./useDashboard";
 
 const AddCustomerModal = dynamic(
@@ -100,6 +101,32 @@ const InfoIcon = () => (
 
 type OnFollowUp = (task: DashboardTodayTask) => void;
 
+
+const ActionFollowUpSplitButton = ({
+  onFollowUp,
+  onActionDetail,
+}: {
+  onFollowUp: () => void;
+  onActionDetail: () => void;
+}) => (
+  <div className={splitStyles.buttons}>
+    <button
+      type="button"
+      className="body-base leading-none"
+      onClick={onActionDetail}
+    >
+      <span>جزئیات اقدام</span>
+    </button>
+    <button
+      type="button"
+      className="body-base leading-none"
+      onClick={onFollowUp}
+    >
+      <span>نتیجه پیگیری</span>
+    </button>
+  </div>
+);
+
 const TaskCard = ({
   task,
   onFollowUp,
@@ -109,6 +136,14 @@ const TaskCard = ({
 }) => {
   const router = useRouter();
   const related = RELATED_TYPES[task.relatedType];
+
+  const openOpportunity = () =>
+    router.push(AllTab.opportunityDetail.link(task.salesOpportunityId));
+
+  const openActionDetail = () =>
+    router.push(
+      AllTab.opportunityActionDetail.link(task.salesOpportunityId, task.id),
+    );
 
   return (
     <div className="gap-12x rounded-12r border-border-subtle bg-surface-defaultWhite p-16x group flex w-full flex-col border md:min-w-0 md:flex-1">
@@ -126,23 +161,20 @@ const TaskCard = ({
         <p className="body-base">{formatDueAt(task)}</p>
       </div>
 
-      <div className="gap-8x flex w-full items-center">
-        <Button
-          size="md"
-          className="px-16x flex-1 shrink-0 xl:flex-none"
-          onPress={() => onFollowUp(task)}
-        >
-          نتیجه پیگیری
-        </Button>
+      <div className="gap-8x flex w-full flex-col">
         <Button
           size="md"
           variant="outlined"
           color="primary"
-          className="px-16x flex-1 shrink-0 transition-none"
-          onPress={() => router.push(related.link(task))}
+          className="w-full"
+          onPress={openOpportunity}
         >
-          {related.label}
+          مشاهده فرصت فروش
         </Button>
+        <ActionFollowUpSplitButton
+          onFollowUp={() => onFollowUp(task)}
+          onActionDetail={openActionDetail}
+        />
       </div>
     </div>
   );

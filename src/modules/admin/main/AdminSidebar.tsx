@@ -5,11 +5,14 @@ import { Sidebar, SidebarNavItem } from "st/components/Navigation";
 import { adminNavConfig } from "st/constants/Sidebar";
 import { AllTab } from "st/constants/tabular";
 import { getSelectedNavKey, isPathActive } from "st/utils/navigation";
-import DashboardSwitchNavItem from "src/modules/dashboard/main/DashboardSwitchNavItem";
 import LogoutNavButton from "@/modules/dashboard/main/LogoutNavButton";
+import PanelSwitchCombo from "@/modules/dashboard/main/PanelSwitchCombo";
 
 const AdminFooter = (collapsed: boolean, isSettingsSelected: boolean) => (
   <ul className="gap-12x border-border-subtle p-12x lg:p-16x flex flex-col border-t border-dashed">
+    <li>
+      <PanelSwitchCombo collapsed={collapsed} />
+    </li>
     <li>
       <SidebarNavItem
         itemKey="adminSettings"
@@ -17,9 +20,6 @@ const AdminFooter = (collapsed: boolean, isSettingsSelected: boolean) => (
         selected={isSettingsSelected}
         collapsed={collapsed}
       />
-    </li>
-    <li>
-      <DashboardSwitchNavItem collapsed={collapsed} />
     </li>
     <li>
       <LogoutNavButton collapsed={collapsed} />
@@ -33,6 +33,7 @@ const AdminSidebar = () => {
   const selectedKey = isSettingsSelected
     ? "adminSettings"
     : getSelectedNavKey(pathname, adminNavConfig);
+
   return (
     <Sidebar
       items={adminNavConfig}

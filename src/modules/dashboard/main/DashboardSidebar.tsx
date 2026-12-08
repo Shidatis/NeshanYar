@@ -8,12 +8,15 @@ import {
 } from "st/constants/Sidebar";
 import { TabKey } from "st/constants/tabular";
 import { getSelectedNavKey } from "st/utils/navigation";
-import DashboardSwitchNavItem from "./DashboardSwitchNavItem";
 import LogoutNavButton from "./LogoutNavButton";
+import PanelSwitchCombo from "./PanelSwitchCombo";
 
 const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
   return (
     <ul className="gap-12x border-border-subtle p-12x lg:p-16x flex flex-col border-t border-dashed">
+      <li>
+        <PanelSwitchCombo collapsed={collapsed} />
+      </li>
       {UserSupportNavConfig.map(({ key, icon }) => (
         <li key={key}>
           <SidebarNavItem
@@ -25,9 +28,6 @@ const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
         </li>
       ))}
       <li>
-        <DashboardSwitchNavItem collapsed={collapsed} />
-      </li>
-      <li>
         <LogoutNavButton collapsed={collapsed} />
       </li>
     </ul>
@@ -36,13 +36,12 @@ const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
 
 const DashboardSidebar = ({ items }: { items?: NavItemConfig[] }) => {
   const pathname = usePathname();
-  const returnItem = items?.find(({ key }) => key === "switchToUser");
-  const navItems =
-    items?.filter((item) => item !== returnItem) ?? UserNavConfig;
+  const navItems = items ?? UserNavConfig;
   const selectedKey = getSelectedNavKey(
     pathname,
-    items ?? [...navItems, ...UserSupportNavConfig],
+    items ? navItems : [...navItems, ...UserSupportNavConfig],
   );
+
   return (
     <Sidebar
       items={navItems}
@@ -50,15 +49,7 @@ const DashboardSidebar = ({ items }: { items?: NavItemConfig[] }) => {
         items
           ? (collapsed) => (
               <div className="gap-12x border-border-subtle p-12x lg:p-16x flex flex-col border-t border-dashed">
-                {returnItem && (
-                  <SidebarNavItem
-                    itemKey={returnItem.key}
-                    icon={returnItem.icon}
-                    selected={false}
-                    collapsed={collapsed}
-                  />
-                )}
-                <DashboardSwitchNavItem collapsed={collapsed} />
+                <PanelSwitchCombo collapsed={collapsed} />
                 <LogoutNavButton collapsed={collapsed} />
               </div>
             )

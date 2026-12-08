@@ -6,13 +6,18 @@ import Button from "st/components/Button";
 import { LeftSheet } from "st/components/Modal";
 import { SidebarNavGroup, SidebarNavItem } from "st/components/Navigation";
 import {
+  sidebarTone,
+  sidebarToneFromPath,
+} from "st/components/Navigation/sidebar/styles";
+import {
   type NavItemConfig,
   UserNavConfig,
   UserSupportNavConfig,
 } from "st/constants/Sidebar";
 import { getSelectedNavKey } from "st/utils/navigation";
-import DashboardSwitchNavItem from "./DashboardSwitchNavItem";
+import { cn } from "st/utils/utils";
 import LogoutNavButton from "./LogoutNavButton";
+import PanelSwitchCombo from "./PanelSwitchCombo";
 
 type MobileNavDrawerProps = {
   isOpen: boolean;
@@ -30,7 +35,7 @@ const MobileNavDrawer = ({
 }: MobileNavDrawerProps) => {
   const pathname = usePathname();
   const selectedKey = getSelectedNavKey(pathname, items);
-  const returnItem = items.find(({ key }) => key === "switchToUser");
+  const tone = sidebarToneFromPath(pathname);
 
   return (
     <LeftSheet
@@ -38,7 +43,10 @@ const MobileNavDrawer = ({
       onOpenChange={onOpenChange}
       isDismissable
       modalName="منوی اصلی"
-      modalClassName="bg-surface-defaultWhite max-w-[min(85%,320px)]"
+      modalClassName={cn(
+        sidebarTone({ tone }),
+        "max-w-[min(85%,320px)]",
+      )}
     >
       <div className="gap-16x flex h-full flex-col">
         <div className="gap-8x flex items-center justify-between">
@@ -59,7 +67,7 @@ const MobileNavDrawer = ({
           className="min-h-0 flex-1 overflow-y-auto"
         >
           <ul className="gap-12x flex flex-col">
-            {items.filter((item) => item !== returnItem).map((item) => (
+            {items.map((item) => (
               <li key={item.key}>
                 {item.children?.length ? (
                   <SidebarNavGroup
@@ -79,24 +87,10 @@ const MobileNavDrawer = ({
                 )}
               </li>
             ))}
-            <li>
-              <DashboardSwitchNavItem
-                collapsed={false}
-                onNavigate={() => onOpenChange(false)}
-              />
-            </li>
           </ul>
         </nav>
         <div className="gap-8x flex shrink-0 flex-col">
-          {returnItem && (
-            <SidebarNavItem
-              itemKey={returnItem.key}
-              icon={returnItem.icon}
-              selected={false}
-              collapsed={false}
-              onNavigate={() => onOpenChange(false)}
-            />
-          )}
+          <PanelSwitchCombo onNavigate={() => onOpenChange(false)} />
           <LogoutNavButton onPress={() => onOpenChange(false)} />
         </div>
       </div>

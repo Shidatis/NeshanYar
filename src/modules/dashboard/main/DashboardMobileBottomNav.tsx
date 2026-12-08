@@ -2,10 +2,14 @@
 
 import UserProfileModal from "@/components/modals/UserProfileModal";
 import {
+  IconBillCheck,
   IconBillList,
+  IconBox,
+  IconCashOut,
   IconHome,
   IconTarget,
   IconUser,
+  IconUsersGroupRounded,
   IconUsersGroupTwoRounded,
 } from "icons";
 import Link from "next/link";
@@ -20,7 +24,8 @@ import {
 } from "react-aria-components";
 import type { Key } from "react-aria-components";
 import type { NavItemConfig } from "st/constants/Sidebar";
-import { AllTab, getTabLink } from "st/constants/tabular";
+import { sidebarTone, sidebarToneFromPath } from "st/components/Navigation/sidebar/styles";
+import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import type { SvgIcon } from "st/icons/icon.types";
 import { cn } from "st/utils/utils";
@@ -77,6 +82,50 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
     icon: IconUser,
     kind: "workspace",
     matchPrefixes: [AllTab.settings.link],
+  },
+];
+
+/** ترتیب LTR نوار پایین حسابداری مطابق طراحی */
+const ACCOUNTING_BOTTOM_NAV_ITEMS: BottomNavItem[] = [
+  {
+    id: "accountingInvoices",
+    label: "فاکتورها",
+    icon: IconBillCheck,
+    href: AllTab.accountingInvoices.link,
+    kind: "link",
+    matchPrefixes: [AllTab.accountingInvoices.link!],
+  },
+  {
+    id: "accountingFund",
+    label: "صندوق",
+    icon: IconCashOut,
+    href: AllTab.accountingFund.link,
+    kind: "link",
+    matchPrefixes: [AllTab.accountingFund.link!],
+  },
+  {
+    id: "accountingHome",
+    label: "داشبورد",
+    icon: IconHome,
+    href: AllTab.accountingHome.link,
+    kind: "link",
+    matchPrefixes: [AllTab.accountingHome.link!],
+  },
+  {
+    id: "accountingUsers",
+    label: "کاربران",
+    icon: IconUsersGroupRounded,
+    href: AllTab.accountingUsers.link,
+    kind: "link",
+    matchPrefixes: [AllTab.accountingUsers.link!],
+  },
+  {
+    id: "accountingProducts",
+    label: "کالاها",
+    icon: IconBox,
+    href: AllTab.accountingProducts.link,
+    kind: "link",
+    matchPrefixes: [AllTab.accountingProducts.link!],
   },
 ];
 
@@ -210,16 +259,11 @@ const BottomSheetMenu = ({
 const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
   const pathname = usePathname();
   const profileRef = useModalRef();
-  const navItems: BottomNavItem[] = items
-    ? items.flatMap(({ key, icon }) => {
-        const href = getTabLink(key);
-        if (!href || !icon) return [];
-        const label = key === "switchToUser" ? "بازگشت" : AllTab[key].label;
-        return [
-          { id: key, label, icon, href, kind: "link", matchPrefixes: [href] },
-        ];
-      })
+  const isAccounting = Boolean(items) || pathname.startsWith("/accounting");
+  const navItems: BottomNavItem[] = isAccounting
+    ? ACCOUNTING_BOTTOM_NAV_ITEMS
     : BOTTOM_NAV_ITEMS;
+  const tone = sidebarToneFromPath(pathname);
 
   const workspaceItems = WORKSPACE_MENU_ITEMS.map((item) =>
     item.id === "profile"
@@ -238,27 +282,16 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
     <nav
       aria-label="ناوبری موبایل"
       dir="ltr"
-      className="border-border-subtle bg-surface-defaultWhite shrink-0 border-t md:hidden"
+      className={cn(
+        "border-border-subtle shrink-0 border-t md:hidden",
+        sidebarTone({ tone }),
+      )}
     >
       <ul className="px-16x py-12x flex items-center justify-between">
         {navItems.map((item) => {
           const state = getState(item);
           const circle = (
-            <NavCircle
-              icon={item.icon}
-              label={
-                item.id === "accountingUsers"
-                  ? "کاربران"
-                  : item.id === "accountingParties"
-                    ? "اشخاص"
-                    : item.id === "accountingInventory"
-                      ? "انبار"
-                      : item.id === "accountingDocuments"
-                        ? "اسناد"
-                        : item.label
-              }
-              state={state}
-            />
+            <NavCircle icon={item.icon} label={item.label} state={state} />
           );
 
           if (item.kind === "sales") {

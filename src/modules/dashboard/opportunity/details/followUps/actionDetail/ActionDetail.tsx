@@ -6,23 +6,31 @@ import PhoneLink from "@/components/PhoneLink";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { toFollowUpStage } from "@/components/modals/FollowUpModal/followUpModal.constants";
 import type { FollowUpPayload } from "@/components/modals/FollowUpModal/followUpModal.types";
-import { getFollowUpType } from "@/components/modals/AddFollowUpModal/followUp.constants";
+import {
+  getFollowUpType,
+  type FollowUpTypeId,
+} from "@/components/modals/AddFollowUpModal/followUp.constants";
 import {
   useSalesOpAction,
   useSalesOpportunityDetail,
 } from "@/modules/dashboard/opportunity/useSalesOpportunities";
-import type { SalesOpActionEntry } from "@/modules/dashboard/opportunity/opportunity.types";
+import type {
+  ActionAttachment,
+  SalesOpActionEntry,
+} from "@/modules/dashboard/opportunity/opportunity.types";
 import {
+  IconAdd,
   IconArrowLeft,
   IconBillList,
+  IconClose,
   IconEye,
   IconNotebook,
+  IconRefresh,
   IconTarget,
   IconUser,
 } from "icons";
 import { useParams, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import FaqItem from "st/components/Accordion/FaqItem";
 import Badge from "st/components/Badge";
 import Button from "st/components/Button";
 import { ResponsiveModal } from "st/components/Modal";
@@ -46,8 +54,12 @@ const FollowUpModal = dynamic(
   },
 );
 
+const EMPTY_LABEL = "—";
+const STATUS_HINT =
+  "امکان تغییر وضعیت نتیجه پیگیری فقط برای آخرین پیگیری انجام شده قابل اعمال است و در بقیه موارد امکان تغییر وضعیت وجود ندارد.";
+
 const formatDateTime = (iso?: string | null) => {
-  if (!iso) return "—";
+  if (!iso) return EMPTY_LABEL;
   const parts = toJalali(iso, true, true);
   return typeof parts === "string" ? parts : `${parts.date}، ${parts.time}`;
 };
@@ -97,18 +109,94 @@ const InfoCard = ({
 type ActionHistoryRow = {
   id: string;
   result: string;
+  responsibleName: string;
   createdAt: string;
   note: string;
+  attachments: ActionAttachment[];
 };
 
 const toHistoryRow = (entry: SalesOpActionEntry): ActionHistoryRow => ({
   id: entry.id,
   result: entry.resultLabel?.trim() ?? "",
+  responsibleName: entry.createdByName?.trim() || EMPTY_LABEL,
   createdAt: entry.createdAt,
-  note: entry.note?.trim() ?? "",
+  note: entry.note?.trim() || entry.outcomeLabel?.trim() || "",
+  attachments: entry.attachments ?? [],
 });
 
-const hasHistoryDetails = (row: ActionHistoryRow) => Boolean(row.note);
+const hasHistoryDetails = (row: ActionHistoryRow) =>
+  Boolean(row.note || row.attachments.length);
+
+const AttachmentLinks = ({
+  attachments,
+  emptyLabel = EMPTY_LABEL,
+}: {
+  attachments: ActionAttachment[];
+  emptyLabel?: string;
+}) => {
+  if (!attachments.length) {
+    return <span className="text-font-accent body-base">{emptyLabel}</span>;
+  }
+
+  return (
+    <div className="gap-4x flex min-w-0 flex-col">
+      {attachments.map((file) => (
+        <a
+          key={file.id ?? file.key}
+          className="text-font-accent body-base min-w-0 truncate"
+          href={file.url}
+          target="_blank"
+          rel="noreferrer"
+          download={file.originalName}
+          title={file.originalName}
+          dir="auto"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {file.originalName}
+        </a>
+      ))}
+    </div>
+  );
+};
+
+const latestEntryId = (entries: SalesOpActionEntry[]) =>
+  entries.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.id;
+
+const TypeBadge = ({
+  type,
+  fullWidth,
+}: {
+  type?: FollowUpTypeId | null;
+  fullWidth?: boolean;
+}) => {
+  if (!type) return null;
+  const option = getFollowUpType(type);
+  if (!option) return null;
+  return (
+    <Badge
+      color={option.color}
+      variant={fullWidth ? "outlined" : "filled"}
+      size={fullWidth ? "md" : "sm"}
+      className={fullWidth ? "w-full" : undefined}
+    >
+      {option.label}
+    </Badge>
+  );
+};
+
+const StatusHintBanner = ({ onDismiss }: { onDismiss: () => void }) => (
+  <div className="border-border-info bg-surface-infoSubtle rounded-12r p-12x gap-8x flex items-start border">
+    <p className="body-base text-font-info min-w-0 flex-1">{STATUS_HINT}</p>
+    {/* <Button
+      color="ghost"
+      size="sm"
+      className="shrink-0"
+      aria-label="بستن راهنما"
+      iconLeft={<IconClose width={16} height={16} />}
+      onPress={onDismiss}
+    /> */}
+  </div>
+);
 
 const SORT_LABELS: Partial<Record<SortOption, string>> = {
   newest: "جدیدترین",
@@ -153,6 +241,7 @@ const ActionDetail = () => {
   const [historyItem, setHistoryItem] = useState<ActionHistoryRow | null>(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [historySort, setHistorySort] = useState<SortOption>("newest");
+  const [showStatusHint, setShowStatusHint] = useState(true);
   const followUpRef = useModalRef();
 
   const openHistory = (row: ActionHistoryRow) => {
@@ -193,8 +282,11 @@ const ActionDetail = () => {
   const stageLabel =
     opportunity?.journey.find((step) => step.stage === opportunity.stage)
       ?.label ?? opportunity?.stage;
-  const notes = action.note ? [action.note] : [];
-  const history = (action.entries ?? [])
+  const actionNote = action.note?.trim() ?? "";
+  const actionAttachments = action.attachments ?? [];
+  const entries = action.entries ?? [];
+  const latestId = latestEntryId(entries);
+  const history = entries
     .map(toHistoryRow)
     .toSorted((a, b) =>
       historySort === "newest"
@@ -221,6 +313,8 @@ const ActionDetail = () => {
       dueAt: action.dueAt,
     } satisfies FollowUpPayload);
 
+  const canChangeStatus = (row: ActionHistoryRow) => row.id === latestId;
+
   const historyColumns: Column<ActionHistoryRow>[] = [
     {
       field: "result",
@@ -228,6 +322,10 @@ const ActionDetail = () => {
       render: ({ value }) => (
         <span className="text-font-brand">{String(value ?? "")}</span>
       ),
+    },
+    {
+      field: "responsibleName",
+      title: "مسئول",
     },
     {
       field: "createdAt",
@@ -254,37 +352,81 @@ const ActionDetail = () => {
             className="text-font-brand hidden min-w-0 truncate xl:inline"
             title={rowData.note || undefined}
           >
-            {rowData.note || "-"}
+            {rowData.note || EMPTY_LABEL}
           </span>
         </div>
+      ),
+    },
+    {
+      field: "attachments",
+      title: "پیوست",
+      width: 160,
+      render: ({ rowData }) => (
+        <AttachmentLinks attachments={rowData.attachments} />
+      ),
+    },
+    {
+      field: "ac",
+      title: "عملیات",
+      width: 90,
+      render: ({ rowData }) => (
+        <Button
+          color="ghost"
+          size="sm"
+          aria-label="تغییر وضعیت"
+          isDisabled={!canChangeStatus(rowData)}
+          iconLeft={<IconRefresh width={18} height={18} />}
+          onPress={openFollowUp}
+        />
       ),
     },
   ];
 
   const historyMobile: MobileCardConfig<ActionHistoryRow> = {
+    badge: () => <TypeBadge type={action.type} fullWidth />,
     title: {
       render: ({ rowData }) => (
         <span className="text-font-brand">{rowData.result}</span>
       ),
     },
-    // subtitle: { label: "نتیجه پیگیری", field: "result" },
     summary: [
       { label: "تاریخ ثبت", field: "createdAt", hasDateFormatter: true },
+    ],
+    expanded: [
+      {
+        label: "مسئول",
+        field: "responsibleName",
+      },
       {
         type: "custom",
         render: ({ rowData }) => (
-          <Button
-            color="ghost"
-            className="w-full"
-            iconLeft={<IconEye />}
-            isDisabled={!hasHistoryDetails(rowData)}
-            onPress={() => openHistory(rowData)}
-          >
-            مشاهده توضیحات
-          </Button>
+          <div className="gap-8x flex items-start justify-between">
+            <span className="body-base text-font-neutral shrink-0">پیوست</span>
+            <AttachmentLinks attachments={rowData.attachments} />
+          </div>
         ),
       },
     ],
+    footer: ({ rowData }) => (
+      <div className="gap-8x grid grid-cols-2">
+        <Button
+          color="ghost"
+          iconLeft={<IconEye />}
+          isDisabled={!hasHistoryDetails(rowData)}
+          onPress={() => openHistory(rowData)}
+        >
+          مشاهده
+        </Button>
+        <Button
+          color="ghost"
+          iconLeft={<IconRefresh />}
+          isDisabled={!canChangeStatus(rowData)}
+          onPress={openFollowUp}
+        >
+          تغییر وضعیت
+        </Button>
+      </div>
+    ),
   };
 
   const header = (
@@ -429,14 +571,18 @@ const ActionDetail = () => {
     </InfoCard>
   ) : null;
 
+  const registerFollowUpButton = (
+    <Button iconLeft={<IconAdd className="shrink-0" />} onPress={openFollowUp}>
+      ثبت پیگیری
+    </Button>
+  );
+
   const historySection = (
     <div className="gap-16x flex flex-col">
       <div className="gap-8x flex flex-wrap items-center justify-between">
-        <h6 className="heading-b6 text-font-default">لیست پیگیری‌های انجام شده</h6>
-        <div className="gap-8x flex items-center">
-          {history.length ? (
-            <Button onPress={openFollowUp}>انجام پیگیری</Button>
-          ) : null}
+        <h6 className="heading-b6 text-font-default">نتایج پیگیری</h6>
+        <div className="gap-8x flex flex-wrap items-center">
+          {history.length ? registerFollowUpButton : null}
           <SortToggle
             sort={historySort}
             onChange={setHistorySort}
@@ -445,6 +591,9 @@ const ActionDetail = () => {
           />
         </div>
       </div>
+      {history.length && showStatusHint ? (
+        <StatusHintBanner onDismiss={() => setShowStatusHint(false)} />
+      ) : null}
       {history.length ? (
         <TableResponsiveOffline
           onRowClick={openHistory}
@@ -460,27 +609,30 @@ const ActionDetail = () => {
         <EmptyCard
           title="هنوز پیگیری‌ای انجام نشده است"
           description="پیگیری‌های انجام‌شده برای مشتریان در این بخش نمایش داده می‌شوند تا بتوانید سوابق ارتباطات، نتایج پیگیری‌ها و روند پیشرفت هر فرصت فروش را بررسی کنید."
-          action={<Button onPress={openFollowUp}>انجام پیگیری</Button>}
+          action={registerFollowUpButton}
         />
       )}
     </div>
   );
 
   const notesCard = (
-    <InfoCard title="یادداشت‌های اقدام" icon={<IconNotebook />}>
-      {notes.length ? (
-        <div className="gap-8x flex flex-col">
-          {notes.map((note, index) => (
-            <FaqItem
-              key={index}
-              title={`یادداشت ${String(index + 1)}`}
-              defaultOpen={index === 0}
-            >
-              <p className="body-base text-font-default whitespace-pre-wrap">
-                {note}
-              </p>
-            </FaqItem>
-          ))}
+    <InfoCard title="یادداشت و پیوست اقدام" icon={<IconNotebook />}>
+      {actionNote || actionAttachments.length ? (
+        <div className="gap-12x flex flex-col">
+          {actionNote ? (
+            <p className="body-base text-font-default whitespace-pre-wrap">
+              {actionNote}
+            </p>
+          ) : null}
+          <div className="gap-8x flex min-w-0 flex-col sm:flex-row sm:items-start">
+            <span className="body-base text-font-neutral shrink-0">
+              پیوست‌ها:
+            </span>
+            <AttachmentLinks
+              attachments={actionAttachments}
+              emptyLabel="بدون پیوست"
+            />
+          </div>
         </div>
       ) : (
         <EmptyCard
@@ -527,6 +679,12 @@ const ActionDetail = () => {
           <p className="body-base text-font-default whitespace-pre-wrap">
             {historyItem?.note || "—"}
           </p>
+          {historyItem?.attachments.length ? (
+            <div className="gap-8x flex min-w-0 flex-col">
+              <span className="body-base text-font-neutral">پیوست‌ها</span>
+              <AttachmentLinks attachments={historyItem.attachments} />
+            </div>
+          ) : null}
           <div className="border-border-subtle pt-12x border-t border-dashed">
             <Button
               color="ghost"

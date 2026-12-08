@@ -15,11 +15,7 @@ import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useEffect, useMemo, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import type { AccountingInventoryItem } from "@/modules/accounting/inventory/inventory.types";
-import {
-  buildStockBase,
-  rowStockCap,
-  usageFromLines,
-} from "./invoiceStock";
+import { buildStockBase, rowStockCap, usageFromLines } from "./invoiceStock";
 import FormAccordion from "st/components/Accordion/FormAccordion";
 import Button from "st/components/Button";
 import Combobox, {
@@ -140,9 +136,7 @@ type InventoryListResponse =
   | AccountingInventoryItem[]
   | {
       items?: AccountingInventoryItem[];
-      data?:
-        | AccountingInventoryItem[]
-        | { items?: AccountingInventoryItem[] };
+      data?: AccountingInventoryItem[] | { items?: AccountingInventoryItem[] };
     };
 
 const unwrapInventoryItems = (response?: InventoryListResponse | null) => {
@@ -162,8 +156,7 @@ const moneyInput = (value: unknown) =>
   value == null || value === "" ? "" : String(readDecimal(value));
 
 type DetailResponse =
-  | AccountingInvoiceDetail
-  | { data: AccountingInvoiceDetail };
+  AccountingInvoiceDetail | { data: AccountingInvoiceDetail };
 
 const unwrapDetail = (response?: DetailResponse | null) => {
   if (!response) return null;
@@ -201,7 +194,12 @@ const applySharedStockCaps = (
       const total = usage.get(item.id) ?? 0;
       return {
         ...item,
-        currentStock: rowStockCap(stockBase, item.id, item.quantity || 0, total),
+        currentStock: rowStockCap(
+          stockBase,
+          item.id,
+          item.quantity || 0,
+          total,
+        ),
       };
     }),
     consumables: values.consumables.map((line) => {
@@ -227,8 +225,9 @@ const toFormValues = (
   const freight =
     invoiceType === "purchase" ? detail.freightAmount : detail.saleFreightCost;
   const payer =
-    SHIPPING_PAYER_OPTIONS.find((option) => option.id === detail.freightPayer) ??
-    SHIPPING_PAYER_OPTIONS[0];
+    SHIPPING_PAYER_OPTIONS.find(
+      (option) => option.id === detail.freightPayer,
+    ) ?? SHIPPING_PAYER_OPTIONS[0];
 
   const draft: FormValues = {
     customer: detail.partyId
@@ -307,27 +306,33 @@ export default function AccountingInvoiceFormModal({
     () => new Map(),
   );
 
-  const { isOpen, setIsOpen, payload: invoice } =
-    useModalController<AccountingInvoice>({
-      ref,
-      onOpen: (row) => {
-        methods.reset({
-          ...EMPTY_VALUES,
-          invoiceDate: row?.id ? "" : getTodayYmd(),
-        });
-        setStockBase(new Map());
-        setIsZoomed(false);
-        setCostsOpen(true);
-      },
-    });
+  const {
+    isOpen,
+    setIsOpen,
+    payload: invoice,
+  } = useModalController<AccountingInvoice>({
+    ref,
+    onOpen: (row) => {
+      methods.reset({
+        ...EMPTY_VALUES,
+        invoiceDate: row?.id ? "" : getTodayYmd(),
+      });
+      setStockBase(new Map());
+      setIsZoomed(false);
+      setCostsOpen(true);
+    },
+  });
   const invoiceId = invoice?.id ?? "";
   const isEdit = !!invoiceId;
-  const { data: detailResponse, isLoading: isDetailLoading, isError } =
-    useApiQuery<DetailResponse>({
-      url: GetApi.accountingInvoice.url(invoiceId),
-      queryKey: GetApi.accountingInvoice.key(invoiceId),
-      queryOptions: { enabled: isOpen && isEdit },
-    });
+  const {
+    data: detailResponse,
+    isLoading: isDetailLoading,
+    isError,
+  } = useApiQuery<DetailResponse>({
+    url: GetApi.accountingInvoice.url(invoiceId),
+    queryKey: GetApi.accountingInvoice.key(invoiceId),
+    queryOptions: { enabled: isOpen && isEdit },
+  });
   const detail = unwrapDetail(detailResponse);
   const { data: settings } = useApiQuery({
     url: GetApi.accountingInvoiceSettings.url,
@@ -635,9 +640,7 @@ export default function AccountingInvoiceFormModal({
       ? "ویرایش فاکتور فروش"
       : "ویرایش فاکتور خرید"
     : copy.title;
-  const subtitle = isEdit
-    ? "اطلاعات فاکتور را ویرایش کنید"
-    : copy.subtitle;
+  const subtitle = isEdit ? "اطلاعات فاکتور را ویرایش کنید" : copy.subtitle;
   const submitLabel = isEdit ? "ذخیره تغییرات" : copy.submitLabel;
 
   return (
@@ -649,7 +652,9 @@ export default function AccountingInvoiceFormModal({
         sheetBreakpoints={[]}
         modalClassName="max-sm:h-auto! max-sm:max-h-none! max-sm:min-h-[100dvh] max-sm:w-screen max-sm:max-w-none! max-sm:overflow-visible! max-sm:rounded-none max-sm:p-16x"
         overlayClassName="max-sm:items-start! max-sm:overflow-y-auto!"
-        desktopOverlayClassName={isZoomed ? "items-start! overflow-y-auto!" : undefined}
+        desktopOverlayClassName={
+          isZoomed ? "items-start! overflow-y-auto!" : undefined
+        }
         desktopModalClassName={cn(
           "max-sm:shadow-none sm:transition-[max-width,width,max-height,height] sm:duration-300",
           isZoomed
@@ -699,261 +704,265 @@ export default function AccountingInvoiceFormModal({
               <p role="alert">دریافت اطلاعات فاکتور امکان‌پذیر نبود.</p>
             ) : (
               <>
-            <FormAccordion
-              title="اطلاعات پایه"
-              defaultOpen
-              className="bg-surface-defaultWhite"
-            >
-              <div
-                className={`gap-16x grid grid-cols-1 ${type === "purchase" ? "md:grid-cols-3" : "md:grid-cols-2"}`}
-              >
-                <div className="gap-8x flex flex-col">
-                  <ComboboxData
-                    url={GetApi.accountingParties.url}
-                    queryKey={[
-                      ...GetApi.accountingParties.key,
-                      "invoice-party",
-                      INVOICE_PARTY_ROLE[type],
-                    ]}
-                    datakey="data.items"
-                    id="id"
-                    label="name"
-                    hasPagination
-                    params={{ role: INVOICE_PARTY_ROLE[type] }}
+                <FormAccordion
+                  title="اطلاعات پایه"
+                  defaultOpen
+                  className="bg-surface-defaultWhite"
+                >
+                  <div
+                    className={`gap-16x grid grid-cols-1 ${type === "purchase" ? "md:grid-cols-3" : "md:grid-cols-2"}`}
                   >
+                    <div className="gap-8x flex flex-col">
+                      <ComboboxData
+                        url={GetApi.accountingParties.url}
+                        queryKey={[
+                          ...GetApi.accountingParties.key,
+                          "invoice-party",
+                          INVOICE_PARTY_ROLE[type],
+                        ]}
+                        datakey="data.items"
+                        id="id"
+                        label="name"
+                        hasPagination
+                        params={{ role: INVOICE_PARTY_ROLE[type] }}
+                      >
+                        <RField
+                          name="customer"
+                          label={copy.partyLabel}
+                          Component={Combobox}
+                          placeholder={
+                            type === "sale"
+                              ? "مشتری را انتخاب یا جستجو کنید"
+                              : copy.partyPlaceholder
+                          }
+                          canSearch
+                          portal
+                          size="sm"
+                        />
+                      </ComboboxData>
+                      <button
+                        type="button"
+                        className="text-font-brand body-base gap-4x flex cursor-pointer items-center"
+                        onClick={() =>
+                          partyFormRef.current.open({
+                            defaultRole: INVOICE_PARTY_ROLE[type],
+                          })
+                        }
+                      >
+                        {type === "sale" ? "ثبت مشتری جدید" : "ثبت شخص جدید"}
+                        <IconAdd />
+                      </button>
+                    </div>
                     <RField
-                      name="customer"
-                      label={copy.partyLabel}
-                      Component={Combobox}
-                      placeholder={
-                        type === "sale"
-                          ? "مشتری را انتخاب یا جستجو کنید"
-                          : copy.partyPlaceholder
-                      }
-                      canSearch
-                      portal
+                      name="invoiceDate"
+                      label="تاریخ فاکتور"
+                      Component={CustomDatePicker}
                       size="sm"
                     />
-                  </ComboboxData>
-                  <button
-                    type="button"
-                    className="text-font-brand body-base gap-4x flex cursor-pointer items-center"
-                    onClick={() =>
-                      partyFormRef.current.open({
-                        defaultRole: INVOICE_PARTY_ROLE[type],
-                      })
-                    }
-                  >
-                    {type === "sale" ? "ثبت مشتری جدید" : "ثبت شخص جدید"}
-                    <IconAdd />
-                  </button>
-                </div>
-                <RField
-                  name="invoiceDate"
-                  label="تاریخ فاکتور"
-                  Component={CustomDatePicker}
-                  size="sm"
-                />
-                {type === "purchase" ? (
-                  <div className="gap-8x flex flex-col">
-                    <RField
-                      name="shippingCost"
-                      label="هزینه باربری (ریال)"
-                      Component={TextInput}
-                      placeholder="مبلغ را به ریال وارد کنید"
-                      size="sm"
-                    />
-                    <RFieldRialTomanHint name="shippingCost" />
-                  </div>
-                ) : null}
-              </div>
-            </FormAccordion>
-
-            <FormAccordion title={copy.itemsTitle} defaultOpen>
-              <div className="gap-16x flex flex-col">
-                <div className="gap-16x flex flex-col items-stretch md:flex-row md:items-end">
-                  <div className="min-w-0 flex-1">
-                    <ComboboxData
-                      url={GetApi.accountingProducts.url}
-                      queryKey={[
-                        ...GetApi.accountingProducts.key,
-                        "invoice-items",
-                        "active",
-                      ]}
-                      datakey="data.items"
-                      id="id"
-                      label="name"
-                      hasPagination
-                      params={{ isActive: "true" }}
-                    >
-                      <RField
-                        name="productSearch"
-                        label="کالا یا خدمت"
-                        Component={Combobox}
-                        placeholder="کالا یا خدمت را انتخاب یا جستجو کنید ..."
-                        canSearch
-                        portal
-                        size="sm"
-                        onChange={handleProductSelect}
-                      />
-                    </ComboboxData>
-                  </div>
-                  <Button
-                    variant="outlined"
-                    color="primary"
-                    iconLeft={<IconAdd />}
-                    className="shrink-0"
-                    onPress={() => productFormRef.current.open()}
-                  >
-                    تعریف سریع کالا یا خدمت
-                  </Button>
-                </div>
-
-                <AccountingInvoiceItemsTable
-                  fields={fields}
-                  remove={remove}
-                  limitStock={type === "sale"}
-                  showCalculator={type === "purchase"}
-                />
-              </div>
-            </FormAccordion>
-
-            <FormAccordion
-              title="جزئیات فاکتور"
-              defaultOpen
-              className="bg-surface-defaultWhite"
-            >
-              <div className="gap-16x flex flex-col">
-                {type === "sale" ? (
-                  <div className="border-border-subtle bg-surface-default rounded-10r overflow-hidden border">
-                    <button
-                      type="button"
-                      className="border-border-subtle bg-surface-defaultWhite p-16x gap-16x flex w-full items-center border-b"
-                      onClick={() => setCostsOpen((prev) => !prev)}
-                    >
-                      <span className="heading-6 text-font-default flex-1 text-right">
-                        هزینه‌ها
-                      </span>
-                      {costsOpen ? (
-                        <IconAltArrowUp className="size-6 shrink-0" />
-                      ) : (
-                        <IconAltArrowDown className="size-6 shrink-0" />
-                      )}
-                    </button>
-                    {costsOpen ? (
-                      <div className="gap-16x p-16x grid grid-cols-1 md:grid-cols-3">
-                        <div className="gap-8x flex flex-col">
-                          <RField
-                            name="scaffoldingCost"
-                            label="هزینه داربست ( ریال )"
-                            Component={TextInput}
-                            placeholder="مبلغ را به ریال وارد کنید"
-                            size="sm"
-                          />
-                          <RFieldRialTomanHint name="scaffoldingCost" />
-                        </div>
-                        <div className="gap-8x flex flex-col">
-                          <RField
-                            name="installCost"
-                            label="هزینه نصب (ریال)"
-                            Component={TextInput}
-                            placeholder="مبلغ را به ریال وارد کنید"
-                            size="sm"
-                          />
-                          <RFieldRialTomanHint name="installCost" />
-                        </div>
-                        <div className="gap-8x flex flex-col">
-                          <RField
-                            name="shippingCost"
-                            label="هزینه باربری (ریال)"
-                            Component={TextInput}
-                            placeholder="مبلغ را به ریال وارد کنید"
-                            size="sm"
-                          />
-                          <RFieldRialTomanHint name="shippingCost" />
-                        </div>
+                    {type === "purchase" ? (
+                      <div className="gap-8x flex flex-col">
+                        <RField
+                          name="shippingCost"
+                          label="هزینه باربری (ریال)"
+                          Component={TextInput}
+                          placeholder="مبلغ را به ریال وارد کنید"
+                          size="sm"
+                          number
+                        />
+                        <RFieldRialTomanHint name="shippingCost" />
                       </div>
                     ) : null}
                   </div>
-                ) : null}
+                </FormAccordion>
 
-                {type === "sale" ? (
-                  <div className="gap-8x flex flex-col items-start">
-                    <Button
-                      iconLeft={<IconAdd />}
-                      onPress={() =>
-                        consumablesRef.current.open(
-                          methods.getValues("consumables"),
-                        )
-                      }
-                    >
-                      افزودن مواد مصرفی
-                    </Button>
-                    <p className="heading-6 text-font-default text-right">
-                      مواد مصرفی علاوه بر اقلام کالایی فاکتور از انبار کسر
-                      می‌شوند.
+                <FormAccordion title={copy.itemsTitle} defaultOpen>
+                  <div className="gap-16x flex flex-col">
+                    <div className="gap-16x flex flex-col items-stretch md:flex-row md:items-end">
+                      <div className="min-w-0 flex-1">
+                        <ComboboxData
+                          url={GetApi.accountingProducts.url}
+                          queryKey={[
+                            ...GetApi.accountingProducts.key,
+                            "invoice-items",
+                            "active",
+                          ]}
+                          datakey="data.items"
+                          id="id"
+                          label="name"
+                          hasPagination
+                          params={{ isActive: "true" }}
+                        >
+                          <RField
+                            name="productSearch"
+                            label="کالا یا خدمت"
+                            Component={Combobox}
+                            placeholder="کالا یا خدمت را انتخاب یا جستجو کنید ..."
+                            canSearch
+                            portal
+                            size="sm"
+                            onChange={handleProductSelect}
+                          />
+                        </ComboboxData>
+                      </div>
+                      <Button
+                        variant="outlined"
+                        color="primary"
+                        iconLeft={<IconAdd />}
+                        className="shrink-0"
+                        onPress={() => productFormRef.current.open()}
+                      >
+                        تعریف سریع کالا یا خدمت
+                      </Button>
+                    </div>
+
+                    <AccountingInvoiceItemsTable
+                      fields={fields}
+                      remove={remove}
+                      limitStock={type === "sale"}
+                      showCalculator={type === "purchase"}
+                    />
+                  </div>
+                </FormAccordion>
+
+                <FormAccordion
+                  title="جزئیات فاکتور"
+                  defaultOpen
+                  className="bg-surface-defaultWhite"
+                >
+                  <div className="gap-16x flex flex-col">
+                    {type === "sale" ? (
+                      <div className="border-border-subtle bg-surface-default rounded-10r overflow-hidden border">
+                        <button
+                          type="button"
+                          className="border-border-subtle bg-surface-defaultWhite p-16x gap-16x flex w-full items-center border-b"
+                          onClick={() => setCostsOpen((prev) => !prev)}
+                        >
+                          <span className="heading-6 text-font-default flex-1 text-right">
+                            هزینه‌ها
+                          </span>
+                          {costsOpen ? (
+                            <IconAltArrowUp className="size-6 shrink-0" />
+                          ) : (
+                            <IconAltArrowDown className="size-6 shrink-0" />
+                          )}
+                        </button>
+                        {costsOpen ? (
+                          <div className="gap-16x p-16x grid grid-cols-1 md:grid-cols-3">
+                            <div className="gap-8x flex flex-col">
+                              <RField
+                                name="scaffoldingCost"
+                                label="هزینه داربست ( ریال )"
+                                Component={TextInput}
+                                placeholder="مبلغ را به ریال وارد کنید"
+                                number
+                                size="sm"
+                              />
+                              <RFieldRialTomanHint name="scaffoldingCost" />
+                            </div>
+                            <div className="gap-8x flex flex-col">
+                              <RField
+                                name="installCost"
+                                label="هزینه نصب (ریال)"
+                                Component={TextInput}
+                                placeholder="مبلغ را به ریال وارد کنید"
+                                size="sm"
+                                number
+                              />
+                              <RFieldRialTomanHint name="installCost" />
+                            </div>
+                            <div className="gap-8x flex flex-col">
+                              <RField
+                                name="shippingCost"
+                                label="هزینه باربری (ریال)"
+                                Component={TextInput}
+                                placeholder="مبلغ را به ریال وارد کنید"
+                                size="sm"
+                                number
+                              />
+                              <RFieldRialTomanHint name="shippingCost" />
+                            </div>
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
+
+                    {type === "sale" ? (
+                      <div className="gap-8x flex flex-col items-start">
+                        <Button
+                          iconLeft={<IconAdd />}
+                          onPress={() =>
+                            consumablesRef.current.open(
+                              methods.getValues("consumables"),
+                            )
+                          }
+                        >
+                          افزودن مواد مصرفی
+                        </Button>
+                        <p className="heading-6 text-font-default text-right">
+                          مواد مصرفی علاوه بر اقلام کالایی فاکتور از انبار کسر
+                          می‌شوند.
+                        </p>
+                      </div>
+                    ) : null}
+
+                    <RField
+                      name="description"
+                      label="توضیحات ( اختیاری )"
+                      Component={TextAreaInput}
+                      placeholder="توضیحات فاکتور را وارد کنید"
+                      size="sm"
+                    />
+                  </div>
+                </FormAccordion>
+
+                <div className="bg-surface-default border-border-subtle rounded-12r gap-16x px-16x py-24x flex flex-col border-t">
+                  <div className="border-border-subtle py-16x border-b">
+                    <h5 className="heading-b5 text-font-default text-right">
+                      فاکتور نهایی
+                    </h5>
+                  </div>
+                  <div
+                    dir="rtl"
+                    className="border-border-subtle divide-border-subtle flex flex-col divide-y divide-dashed border-b border-dashed"
+                  >
+                    <SummaryRow label="جمع اقلام" value={amount(itemsTotal)} />
+                    <SummaryRow label="تخفیف کلی" value={rial(discountTotal)} />
+                    <SummaryRow
+                      label="مبلغ پس از تخفیف"
+                      value={amount(afterDiscount)}
+                    />
+                    <SummaryRow
+                      label="مالیات بر ارزش افزوده"
+                      value={rial(taxAmount)}
+                    />
+                  </div>
+                  <div
+                    dir="rtl"
+                    className="bg-surface-defaultWhite gap-16x p-16x flex items-center justify-between"
+                  >
+                    <p className="heading-b5 text-font-default">مبلغ نهایی</p>
+                    <p className="body-Blg text-font-brand">
+                      {amount(finalAmount)}
                     </p>
                   </div>
-                ) : null}
-
-                <RField
-                  name="description"
-                  label="توضیحات ( اختیاری )"
-                  Component={TextAreaInput}
-                  placeholder="توضیحات فاکتور را وارد کنید"
-                  size="sm"
-                />
-              </div>
-            </FormAccordion>
-
-            <div className="bg-surface-default border-border-subtle rounded-12r gap-16x px-16x py-24x flex flex-col border-t">
-              <div className="border-border-subtle py-16x border-b">
-                <h5 className="heading-b5 text-font-default text-right">
-                  فاکتور نهایی
-                </h5>
-              </div>
-              <div
-                dir="rtl"
-                className="border-border-subtle divide-border-subtle flex flex-col divide-y divide-dashed border-b border-dashed"
-              >
-                <SummaryRow label="جمع اقلام" value={amount(itemsTotal)} />
-                <SummaryRow label="تخفیف کلی" value={rial(discountTotal)} />
-                <SummaryRow
-                  label="مبلغ پس از تخفیف"
-                  value={amount(afterDiscount)}
-                />
-                <SummaryRow
-                  label="مالیات بر ارزش افزوده"
-                  value={rial(taxAmount)}
-                />
-              </div>
-              <div
-                dir="rtl"
-                className="bg-surface-defaultWhite gap-16x p-16x flex items-center justify-between"
-              >
-                <p className="heading-b5 text-font-default">مبلغ نهایی</p>
-                <p className="body-Blg text-font-brand">
-                  {amount(finalAmount)}
-                </p>
-              </div>
-              <div className="gap-16x rtl flex w-full flex-col-reverse sm:flex-row sm:justify-end">
-                <Button
-                  color="ghost"
-                  variant="outlined"
-                  className="w-full sm:w-auto"
-                  onPress={close}
-                >
-                  لغو و بازگشت
-                </Button>
-                <Button
-                  type="submit"
-                  className="w-full sm:w-auto"
-                  isPending={isPending}
-                >
-                  {submitLabel}
-                </Button>
-              </div>
-            </div>
+                  <div className="gap-16x rtl flex w-full flex-col-reverse sm:flex-row sm:justify-end">
+                    <Button
+                      color="ghost"
+                      variant="outlined"
+                      className="w-full sm:w-auto"
+                      onPress={close}
+                    >
+                      لغو و بازگشت
+                    </Button>
+                    <Button
+                      type="submit"
+                      className="w-full sm:w-auto"
+                      isPending={isPending}
+                    >
+                      {submitLabel}
+                    </Button>
+                  </div>
+                </div>
               </>
             )}
           </div>
