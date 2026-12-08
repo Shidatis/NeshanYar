@@ -1,3 +1,5 @@
+import { PLAN_CODES } from "@/constants/constants";
+
 export type AdminUserWorkspaceSummary = {
   id: string;
   name: string;
@@ -45,11 +47,35 @@ export type AdminUserWorkspaceDetailData = {
 
 export type AdminUserWorkspaceTransaction = {
   id: string;
-  targetPlanCode?: string | null;
   amountToman?: number | null;
-  status?: string | null;
   authority?: string | null;
   refId?: string | null;
   receiptUrl?: string | null;
   createdAt?: string | null;
+  status: "paid" | "pending" | "failed";
+  targetPlanCode: (typeof PLAN_CODES)[number]["id"];
+  transactionType?: string | null;
+};
+
+/** Manual grant / offline payment rows for admin user workspace. */
+export type AdminUserManualPayment = {
+  id: string;
+  planCode?: (typeof PLAN_CODES)[number]["id"] | null;
+  planTitle?: string | null;
+  months?: number | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  amountToman?: number | null;
+  status: "paid" | "pending" | "failed";
+  receiptUrl?: string | null;
+};
+
+export type AdminUserNote = {
+  id: string;
+  authorId: string;
+  authorName: string;
+  body: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
 };

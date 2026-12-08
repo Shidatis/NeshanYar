@@ -1,43 +1,136 @@
+"use client";
+
+import { PLAN_CODES } from "@/constants/constants";
 import type { AdminUserWorkspaceTransaction } from "@/modules/admin/users/details/userDetails.types";
 import Badge from "st/components/Badge";
-import LoadingSpinner from "st/components/LoadingSpinner";
-import EmptyStateDefault from "st/components/Table/EmptyStateDefault";
+import type { IBadgeColor } from "st/components/Badge";
+import { Column, MobileCardConfig, TableResponsive } from "st/components/Table";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
 
-// type Props = {
-//   items?: AdminUserWorkspaceTransaction[];
-//   isLoading?: boolean;
-// };
+const TRANSACTION_STATUS_META: Record<
+  AdminUserWorkspaceTransaction["status"],
+  { label: string; color: IBadgeColor }
+> = {
+  paid: { label: "موفق", color: "success" },
+  pending: { label: "در انتظار", color: "warning" },
+  failed: { label: "ناموفق", color: "error" },
+};
 
-// const transactionStatusLabel = (status?: string | null) => {
-//   if (status === "paid") return "پرداخت‌شده";
-//   return status || "—";
-// };
+const planLabel = (
+  planCode?: AdminUserWorkspaceTransaction["targetPlanCode"],
+) => PLAN_CODES.find((plan) => plan.id === planCode)?.label ?? planCode ?? "—";
+
+const statusMeta = (status?: AdminUserWorkspaceTransaction["status"]) =>
+  status
+    ? TRANSACTION_STATUS_META[status]
+    : { label: "—", color: "neutral" as const };
 
 const PaymentHistoryTab = () => {
-  const columns = [
+  const columns: Column<AdminUserWorkspaceTransaction>[] = [
     {
-      header: "تاریخ",
-      accessorKey: "createdAt",
-      cell: ({ row }) => {
-        return <span>{toJalali(row.original.createdAt)}</span>;
+      field: "id",
+      title: "شناسه تراکنش",
+      hasFullSize: true,
+    },
+    {
+      field: "transactionType",
+      title: "نوع تراکنش",
+    },
+    {
+      field: "targetPlanCode",
+      title: "نوع طرح",
+      render: ({ rowData }) => planLabel(rowData.targetPlanCode),
+    },
+    {
+      field: "createdAt",
+      title: "تاریخ تراکنش",
+      hasDateFormatter: true,
+    },
+    {
+      field: "amountToman",
+      title: "مبلغ",
+      hasSeparator: true,
+      render: ({ rowData }) => (
+        <span className="body-base text-font-brand">
+          {formatNumber(rowData.amountToman ?? 0)} تومان
+        </span>
+      ),
+    },
+    {
+      field: "status",
+      title: "وضعیت پرداخت",
+      render: ({ rowData }) => {
+        const meta = statusMeta(rowData.status);
+        return <Badge color={meta.color}>{meta.label}</Badge>;
       },
     },
   ];
-  // if (isLoading) return <LoadingSpinner />;
 
-  // if (items.length === 0) {
-  //   return (
-  //     <EmptyStateDefault
-  //       title="تراکنشی ثبت نشده است"
-  //       description="با تمدید اشتراک، تراکنش‌های این میزکار اینجا نمایش داده می‌شوند."
-  //       appearance="outline"
-  //     />
-  //   );
-  // }
+  const mobileCard: MobileCardConfig<AdminUserWorkspaceTransaction> = {
+    badge: (row) => {
+      const meta = statusMeta(row.status);
+      return (
+        <Badge
+          color={meta.color}
+          variant="outlined"
+          className="w-full justify-center"
+        >
+          {`وضعیت پرداخت: ${meta.label}`}
+        </Badge>
+      );
+    },
+    title: {
+      field: "id",
+      render: ({ rowData }) => (
+        <span className="body-base text-font-brand">{`شناسه تراکنش: ${rowData.id}`}</span>
+      ),
+    },
+    subtitle: {
+      field: "transactionType",
+      render: ({ rowData }) =>
+        `نوع تراکنش: ${rowData.transactionType?.trim() || "—"}`,
+    },
+    summary: [
+      {
+        field: "targetPlanCode",
+        label: "نوع طرح",
+        render: ({ rowData }) => (
+          <span className="body-base text-font-brand">
+            {planLabel(rowData.targetPlanCode)}
+          </span>
+        ),
+      },
+      {
+        field: "createdAt",
+        label: "تاریخ تراکنش",
+        render: ({ rowData }) => (
+          <span className="body-base text-font-brand">
+            {toJalali(rowData.createdAt ?? "")}
+          </span>
+        ),
+      },
+      { type: "divider" },
+      {
+        field: "amountToman",
+        label: "مبلغ",
+        cols: 2,
+        render: ({ rowData }) => (
+          <span className="body-base text-font-brand">
+            {formatNumber(rowData.amountToman ?? 0)} تومان
+          </span>
+        ),
+      },
+    ],
+  };
 
-  return <div className="gap-12x flex flex-col"></div>;
+  return (
+    <TableResponsive
+      columns={columns}
+      mobile={mobileCard}
+      title="تاریخچه پرداخت‌های مشتری"
+    />
+  );
 };
 
 export default PaymentHistoryTab;

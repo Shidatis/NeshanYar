@@ -30,7 +30,8 @@ const ProductPricingPanel = ({
 }) => {
   const { isLoading } = useListContainer();
 
-  if (isLoading) return <LoadingSpinner />;
+  if (isLoading)
+    return <LoadingSpinner fullPage={false} className="min-h-60 w-full" />;
 
   return (
     <div className="gap-16x grid min-w-0">
@@ -47,7 +48,8 @@ const CategoryInterestPanel = ({
 }) => {
   const { isLoading } = useListContainer();
 
-  if (isLoading) return <LoadingSpinner />;
+  if (isLoading)
+    return <LoadingSpinner fullPage={false} className="min-h-60 w-full" />;
 
   return <CategoryInterestTable onEdit={onEdit} />;
 };
@@ -181,8 +183,9 @@ export default function ProductPricing({ addButton, enabled }: Props) {
           ariaLabel="تنظیمات محصولات"
           value={catalog}
           onSelectChange={changeCatalog}
-          tabListClassName="xl:max-w-55 xl:shrink-0 flex flex-row items-center gap-8x p-8x rounded-8r xl:flex-col justify-between"
-          className="gap-16x flex min-w-0 flex-col xl:flex-row xl:items-start"
+          tabListClassName="w-full xl:max-w-55 xl:shrink-0 flex flex-row items-center gap-8x p-8x rounded-8r xl:flex-col "
+          tabClassName="rounded-8r px-16x py-8x w-full flex-1 xl:flex-none justify-center text-center [&>span]:w-full [&>span]:items-center [&>span]:text-center"
+          className="gap-16x flex w-full flex-col xl:flex-row xl:items-start"
           tabPanelClassName="pt-16x min-w-0 flex-1"
           items={CATALOGS.map((item) => ({
             id: item.id,

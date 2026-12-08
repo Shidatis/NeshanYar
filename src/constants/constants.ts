@@ -137,3 +137,21 @@ export const LOAN_STEPS: { id: string; label: string; description: string }[] =
       description: "بررسی بانک",
     },
   ];
+export const PLAN_CODES = [
+  {
+    id: "free",
+    label: "رایگان",
+  },
+  {
+    id: "basic",
+    label: "پایه",
+  },
+  {
+    id: "advanced",
+    label: "پیشرفته",
+  },
+  {
+    id: "professional",
+    label: "حرفه‌ای",
+  },
+];

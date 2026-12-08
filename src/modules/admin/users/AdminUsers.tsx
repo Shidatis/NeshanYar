@@ -1,17 +1,28 @@
+"use client";
+
+import CreateAdminUserModal from "@/modules/admin/users/actions/CreateAdminUserModal";
+import AdminSubscriptionTable from "@/modules/admin/users/AdminSubscriptionTable";
 import { IconAdd, IconChatLine, IconDocuments, IconDownload } from "icons";
+import { useState } from "react";
+import type { Key } from "react-stately";
 import Button from "st/components/Button";
-import AdminUserKpis from "./AdminUserKpis";
+import RFilledTabs from "st/components/Tab/RFilledTabs";
+import { useModalRef } from "st/hooks/ModalRef";
 import AdminUserFilter from "./AdminUserFilter";
+import AdminUserKpis from "./AdminUserKpis";
 import AdminUserTable from "./AdminUserTable";
 
 const AdminUsers = () => {
+  const createUserRef = useModalRef();
+  const [tab, setTab] = useState<Key>("users");
+
   return (
     <div className="gap-16x p-16x flex flex-col">
       <div className="gap-16x flex flex-col flex-wrap justify-between sm:flex-row sm:items-center">
         <div className="gap-8x flex flex-col">
           <div className="gap-8x flex items-center">
             <IconDocuments />
-            <span className="heading-b5">کاربران</span>
+            <span className="heading-b5">کاربران - اشتراک‌ها</span>
           </div>
           <p className="body-base">مشاهده و مدیریت کاربران تابلویار</p>
         </div>
@@ -22,12 +33,50 @@ const AdminUsers = () => {
           <Button iconLeft={<IconChatLine color="" />} variant="outlined">
             ارسال پیامک گروهی
           </Button>
-          <Button iconLeft={<IconAdd />}>افزودن کاربر جدید</Button>
+          <Button
+            iconLeft={<IconAdd />}
+            onPress={() => createUserRef.current.open()}
+          >
+            افزودن کاربر جدید
+          </Button>
         </div>
       </div>
+
       <AdminUserKpis />
-      <AdminUserFilter />
-      <AdminUserTable />
+
+      <RFilledTabs
+        ariaLabel="کاربران و اشتراک‌ها"
+        value={tab}
+        onSelectChange={setTab}
+        className="gap-16x flex flex-col "
+        tabListClassName="bg-surface-default rounded-8r gap-8x text-center! flex w-full flex-row p-8x sm:w-full"
+        tabClassName="rounded-8r px-16x py-8x w-full justify-center text-center [&>span]:w-full [&>span]:items-center [&>span]:text-center"
+        tabPanelClassName="gap-16x flex flex-col"
+        items={[
+          {
+            id: "users",
+            label: "کاربران",
+            render: (
+              <>
+                <AdminUserFilter />
+                <AdminUserTable />
+              </>
+            ),
+          },
+          {
+            id: "subscriptions",
+            label: "اشتراک‌ها",
+            render: (
+              <>
+                <AdminUserFilter />
+                <AdminSubscriptionTable />
+              </>
+            ),
+          },
+        ]}
+      />
+
+      <CreateAdminUserModal ref={createUserRef} />
     </div>
   );
 };
