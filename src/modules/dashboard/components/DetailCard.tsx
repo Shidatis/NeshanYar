@@ -28,13 +28,15 @@ export interface IDetailCardProps<T> {
   fields: DetailField<T>[];
   isEditing?: boolean;
   variant?: "primary" | "default";
+  /** Optional content on the other side of the header (actions, badge, …). */
+  headerExtra?: ReactNode;
   viewFooter?: ReactNode;
   editFooter?: ReactNode;
   className?: string;
 }
 
 const headerVariants = tv({
-  base: "flex flex-row items-center gap-8x p-16x border-b border-border-subtle rounded-t-12r",
+  base: "gap-8x p-16x border-border-subtle rounded-t-12r flex flex-col border-b md:flex-row md:items-center md:justify-between",
   variants: {
     variant: {
       primary: "bg-primary-500 text-font-inverse",
@@ -77,7 +79,7 @@ function DetailFieldCell<T>({
   return (
     <div
       className={cn(
-        "flex flex-col gap-8x",
+        "gap-8x flex flex-col",
         (item.cols ?? 1) === 2 && "col-span-2",
       )}
     >
@@ -110,24 +112,30 @@ function DetailCard<T>({
   fields,
   isEditing = false,
   variant = "default",
+  headerExtra,
   viewFooter,
   editFooter,
   className,
 }: IDetailCardProps<T>) {
   const footer = isEditing ? editFooter : viewFooter;
 
+  const gridCols = fields.length === 2 ? "grid-cols-2" : "grid-cols-3";
+
   return (
     <div
       className={cn(
-        "bg-surface-defaultWhite rounded-12r border border-border-subtle",
+        "bg-surface-defaultWhite rounded-12r border-border-subtle border",
         className,
       )}
     >
       <div className={headerVariants({ variant })}>
-        {icon}
-        <h6 className="heading-b6">{title}</h6>
+        <div className="gap-8x flex min-w-0 items-center">
+          {icon}
+          <h6 className="heading-b6">{title}</h6>
+        </div>
+        {headerExtra}
       </div>
-      <div className="grid grid-cols-2 gap-16x p-16x">
+      <div className={cn("gap-16x p-16x grid", gridCols)}>
         {fields.map((item) => (
           <DetailFieldCell
             key={item.field}

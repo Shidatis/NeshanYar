@@ -35,6 +35,8 @@ export type ActionMenuProps = {
   onAction?: (key: Key) => void;
   triggerProps?: Omit<MenuTriggerProps, "children">;
   className?: string;
+  /** Stretch the menu to the trigger button width (`--trigger-width`). */
+  matchTriggerWidth?: boolean;
 };
 
 const ITEM_HEIGHT = 48;
@@ -68,6 +70,7 @@ const ActionMenu = ({
   onAction,
   triggerProps,
   className,
+  matchTriggerWidth = false,
 }: ActionMenuProps) => {
   const [triggerNode, setTriggerNode] = useState<HTMLElement | null>(null);
   const [resolvedPlacement, setResolvedPlacement] =
@@ -133,7 +136,8 @@ const ActionMenu = ({
           aria-label={ariaLabel}
           onAction={handleAction}
           className={cn(
-            "border-border-subtle bg-surface-defaultWhite py-8x rounded-12r flex max-h-[inherit] w-max flex-col overflow-y-auto border shadow-md outline-none",
+            "border-border-subtle bg-surface-defaultWhite py-8x rounded-12r flex max-h-[inherit] flex-col overflow-y-auto border shadow-md outline-none",
+            matchTriggerWidth ? "w-[var(--trigger-width)]" : "w-max",
             className,
           )}
         >
@@ -144,12 +148,15 @@ const ActionMenu = ({
                 id={id}
                 isDisabled={isDisabled}
                 className={cn(
-                  "gap-12x px-16x py-12x rtl body-base flex cursor-pointer items-center whitespace-nowrap outline-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40",
+                  "gap-12x px-16x py-12x rtl body-base flex cursor-pointer items-center outline-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40",
+                  matchTriggerWidth ? "min-w-0" : "whitespace-nowrap",
                   itemToneClass[tone],
                 )}
               >
-                {Icon ? <Icon width={24} height={24} /> : null}
-                <span>{label}</span>
+                {Icon ? <Icon width={24} height={24} className="shrink-0" /> : null}
+                <span className={cn(matchTriggerWidth && "truncate")}>
+                  {label}
+                </span>
               </MenuItem>
             ),
           )}
