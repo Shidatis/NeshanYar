@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
 
+const ICON_192 = "/images/favicon_io/android-chrome-192x192.png";
+const ICON_512 = "/images/favicon_io/android-chrome-512x512.png";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "تابلویار",
@@ -10,48 +13,41 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     launch_handler: { client_mode: "navigate-existing" },
-    theme_color: "#FFFFFF",
-    background_color: "#FFFFFF",
-    // PLACEHOLDER icons (public/icons/icon.svg): replace with the real logo.
+    theme_color: "#000000",
+    background_color: "#000000",
     shortcuts: [
       {
         name: "فرصت فروش جدید",
         url: "/dashboard/opportunity?new=1",
-        icons: [
-          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-        ],
+        icons: [{ src: ICON_192, sizes: "192x192", type: "image/png" }],
       },
       {
         name: "مشتری جدید",
         url: "/dashboard/customers?new=1",
-        icons: [
-          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-        ],
+        icons: [{ src: ICON_192, sizes: "192x192", type: "image/png" }],
       },
       {
         // No dedicated follow-ups page; the dashboard home holds today's work.
         name: "پیگیری‌های امروز",
         url: "/dashboard",
-        icons: [
-          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-        ],
+        icons: [{ src: ICON_192, sizes: "192x192", type: "image/png" }],
       },
     ],
     icons: [
       {
-        src: "/icons/icon-192.png",
+        src: ICON_192,
         sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/icon-512.png",
+        src: ICON_512,
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/icon-512-maskable.png",
+        src: ICON_512,
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
