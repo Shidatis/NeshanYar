@@ -27,7 +27,6 @@ import { GetApi, SendApi } from "st/constants/api";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { useToast } from "st/hooks/useToast";
-import { api } from "st/lib/api";
 import { formatNumber, normalizeDigits } from "st/utils/parser";
 import { getTodayYmd } from "st/utils/utils";
 import {
@@ -86,28 +85,8 @@ const readStock = (option: ComboOption) => {
   return Number.isFinite(quantity) ? quantity : 0;
 };
 
-const readOptionPrice = (option: ComboOption) =>
-  readPrice(option.unitCost) ||
-  readPrice(option.averageCost) ||
-  readPrice(option.defaultSalePrice);
-
-const readProductPrice = (response: unknown): number => {
-  if (!response || typeof response !== "object") return 0;
-  const record = response as {
-    unitCost?: unknown;
-    averageCost?: unknown;
-    defaultSalePrice?: unknown;
-    data?: unknown;
-  };
-  const price =
-    readPrice(record.unitCost) ||
-    readPrice(record.averageCost) ||
-    readPrice(record.defaultSalePrice);
-  if (price) return price;
-  if (record.data && record.data !== response)
-    return readProductPrice(record.data);
-  return 0;
-};
+const readUnitPrice = (value: unknown) =>
+  value == null || value === "" ? 0 : readPrice(value);
 
 const lineValue = (item?: Pick<WasteItem, "quantity" | "unitPrice">) =>
   Math.max(0, (item?.quantity || 0) * (item?.unitPrice || 0));
@@ -117,7 +96,17 @@ type DetailResponse =
 
 type WasteProductRow = {
   id: string;
+  name?: string | null;
+  unit?: string | null;
   quantity?: number | string | null;
+  unitPrice?: number | string | null;
+};
+
+type ListedWasteProduct = {
+  name: string;
+  unit: string;
+  quantity: number;
+  unitPrice: number;
 };
 
 type WasteProductsResponse =
@@ -143,9 +132,16 @@ const unwrapWasteProducts = (response?: WasteProductsResponse | null) => {
   return [];
 };
 
+const listedProduct = (row: WasteProductRow): ListedWasteProduct => ({
+  name: row.name?.trim() || "",
+  unit: row.unit?.trim() || "",
+  quantity: readDecimal(row.quantity),
+  unitPrice: readUnitPrice(row.unitPrice),
+});
+
 const toFormValues = (
   detail: AccountingInvoiceDetail,
-  availableByProductId: Map<string, number>,
+  productsById: Map<string, ListedWasteProduct>,
 ): FormValues => ({
   search: null,
   date: (detail.date || detail.invoiceDate || "").slice(0, 10),
@@ -153,12 +149,13 @@ const toFormValues = (
   items: (detail.items ?? []).map((item) => {
     const quantity = readDecimal(item.quantity);
     const id = item.productId;
+    const listed = productsById.get(id);
     return {
       id,
-      name: invoiceItemName(item) || id,
-      unit: invoiceItemUnit(item),
-      stock: (availableByProductId.get(id) ?? 0) + quantity,
-      unitPrice: readDecimal(item.unitPrice),
+      name: listed?.name || invoiceItemName(item) || id,
+      unit: listed?.unit || invoiceItemUnit(item),
+      stock: (listed?.quantity ?? 0) + quantity,
+      unitPrice: listed ? listed.unitPrice : readUnitPrice(item.unitPrice),
       quantity,
     };
   }),
@@ -218,15 +215,14 @@ export default function AccountingWasteInvoiceModal({ ref }: Props) {
   const detail = unwrapDetail(detailResponse);
   const { data: productsResponse } = useApiQuery<WasteProductsResponse>({
     url: GetApi.accountingWasteInvoiceProducts.url,
-    queryKey: [...GetApi.accountingWasteInvoiceProducts.key, "edit-stock"],
-    params: { limit: 500, page: 1 },
+    queryKey: [...GetApi.accountingWasteInvoiceProducts.key, "edit-lines"],
     queryOptions: { enabled: isOpen && isEdit },
     hasToast: false,
   });
-  const availableByProductId = useMemo(() => {
-    const map = new Map<string, number>();
+  const productsById = useMemo(() => {
+    const map = new Map<string, ListedWasteProduct>();
     for (const product of unwrapWasteProducts(productsResponse)) {
-      map.set(String(product.id), readDecimal(product.quantity));
+      map.set(String(product.id), listedProduct(product));
     }
     return map;
   }, [productsResponse]);
@@ -234,15 +230,22 @@ export default function AccountingWasteInvoiceModal({ ref }: Props) {
   useEffect(() => {
     if (!isOpen || !isEdit) return;
     if (!detail || (detail.id && detail.id !== invoiceId)) return;
-    methods.reset(toFormValues(detail, availableByProductId));
-  }, [availableByProductId, detail, invoiceId, isEdit, isOpen, methods]);
-  const { mutate: createWaste, isPending } = useApiMutation({
-    url: SendApi.createAccountingWasteInvoice,
-    successMessage: "فاکتور ضایعات با موفقیت ثبت شد",
+    methods.reset(toFormValues(detail, productsById));
+  }, [productsById, detail, invoiceId, isEdit, isOpen, methods]);
+  const { mutate: saveWaste, isPending } = useApiMutation({
+    url: isEdit
+      ? SendApi.editAccountingInvoice(invoiceId)
+      : SendApi.createAccountingWasteInvoice,
+    method: isEdit ? "PUT" : "POST",
+    successMessage: isEdit
+      ? "فاکتور ضایعات با موفقیت ویرایش شد"
+      : "فاکتور ضایعات با موفقیت ثبت شد",
     invalidateQueries: [
       GetApi.accountingInvoices.key,
       GetApi.accountingInvoicesSummary.key,
       GetApi.accountingInventory.key,
+      GetApi.accountingWasteInvoiceProducts.key,
+      ...(isEdit ? [GetApi.accountingInvoice.key(invoiceId)] : []),
     ],
     onSuccess: () => close(),
   });
@@ -252,7 +255,7 @@ export default function AccountingWasteInvoiceModal({ ref }: Props) {
     else setIsOpen(true);
   };
 
-  const handleSelect = async (value: ComboOption | null) => {
+  const handleSelect = (value: ComboOption | null) => {
     if (!value) return;
     const id = String(value.id);
     const stock = readStock(value);
@@ -278,38 +281,18 @@ export default function AccountingWasteInvoiceModal({ ref }: Props) {
       return;
     }
 
-    let unitPrice = readOptionPrice(value);
-    if (!unitPrice) {
-      try {
-        const product = await api(`/accounting/products/${id}`, {
-          method: "GET",
-        });
-        unitPrice = readProductPrice(product);
-      } catch {
-        unitPrice = 0;
-      }
-    }
-
     append({
       id,
       name: String(value.label ?? ""),
       unit: typeof value.unit === "string" ? value.unit : "",
       stock,
-      unitPrice,
+      unitPrice: readUnitPrice(value.unitPrice),
       quantity: 0,
     });
   };
 
   const handleSubmit = (values: FormValues) => {
     if (isPending) return;
-    if (isEdit) {
-      showToast({
-        type: "error",
-        content: "ذخیره ویرایش فاکتور ضایعات هنوز روی سرور نیست.",
-        duration: 3000,
-      });
-      return;
-    }
     const date = values.date.trim().slice(0, 10);
     if (!date) {
       showToast({
@@ -338,7 +321,7 @@ export default function AccountingWasteInvoiceModal({ ref }: Props) {
       return;
     }
 
-    createWaste({
+    saveWaste({
       date,
       description: values.description.trim(),
       items: wasteItems.map((item) => ({

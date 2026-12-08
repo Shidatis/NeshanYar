@@ -179,8 +179,9 @@ export type SalesOpActionType =
   | "loan"
   | "customer_negotiation";
 
-/** فایل پیوست مطابق قرارداد بک‌اند / ریسپانس آپلود */
 export type ActionAttachment = {
+  id?: string;
+  entryId?: string | null;
   key: string;
   url: string;
   originalName: string;
@@ -218,6 +219,7 @@ export type SalesOpActionEntry = {
   outcome: string | null;
   outcomeLabel: string | null;
   outcomeText: string | null;
+  attachments?: ActionAttachment[] | null;
 };
 
 export type SalesOpAction = {
@@ -236,6 +238,7 @@ export type SalesOpAction = {
   salesOpportunityId?: string | null;
   salesOpportunityTitle?: string | null;
   createdAt?: string;
+  attachments?: ActionAttachment[] | null;
   /** Completed follow-ups recorded for this action */
   entries?: SalesOpActionEntry[] | null;
 };

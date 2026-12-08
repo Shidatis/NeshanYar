@@ -311,6 +311,18 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   };
 
   const recordOutcomeFollowUp = (owner?: ComboOption, dueAt?: string) => {
+
+    if (outcomeResult === "no_response") {
+      recordResult(
+        {
+          result: "no_response",
+          scheduleNextFollowUp: Boolean(dueAt),
+          ...(dueAt ? { dueAt } : {}),
+        },
+        owner,
+      );
+      return;
+    }
     if (!outcomeAction) return;
     recordResult(
       {
@@ -348,11 +360,9 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
               go(isConversationAction ? "conversationForm" : "nextAction")
             }
             onNoAnswer={() => {
-              if (usesRelatedOutcomeFlow) {
-                openOutcomeFollowUp("awaiting_response", "no_response");
-                return;
-              }
-              go("reschedule");
+              setOutcomeAction(undefined);
+              setOutcomeResult("no_response");
+              go(usesRelatedOutcomeFlow ? "designFollowUp" : "reschedule");
             }}
             onCancelled={() => recordResult({ result: "cancelled" })}
             isSubmitting={isRecording}
@@ -426,13 +436,20 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
           />
         );
       case "designFollowUp": {
+        const isNoResponse = outcomeResult === "no_response";
         const action = outcomeAction ?? "awaiting_response";
         return (
           <DesignFollowUpStep
-            hintTitle={RELATED_OUTCOME_LABELS[action]}
+            hintTitle={
+              isNoResponse
+                ? "هنوز پاسخی دریافت نشد"
+                : RELATED_OUTCOME_LABELS[action]
+            }
             hintDescription="زمان پیگیری بعدی و مسئول پرونده را مشخص کنید."
             owner={task.owner}
-            allowSkipFollowUp={RELATED_OUTCOME_SKIPPABLE.includes(action)}
+            allowSkipFollowUp={
+              !isNoResponse && RELATED_OUTCOME_SKIPPABLE.includes(action)
+            }
             onSubmit={(dueAt, owner) => recordOutcomeFollowUp(owner, dueAt)}
             onSkipFollowUp={(owner) => recordOutcomeFollowUp(owner)}
             isSubmitting={isRecording}

@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
 import {
   IconAdd,
-  IconChatLine,
+  // IconChatLine,
   IconExport,
   IconImport,
   IconUsersGroupTwoRounded,
@@ -17,16 +17,25 @@ import CustomerKpis from "./CustomerKpis";
 import CustomerFilters from "./CustomerFilters";
 import CustomerTable from "./CustomerTable";
 
-const AddCustomerModal = dynamic(() => import("@/components/modals/AddCustomerModal"), {
-  ssr: false,
-});
+const AddCustomerModal = dynamic(
+  () => import("@/components/modals/AddCustomerModal"),
+  {
+    ssr: false,
+  },
+);
 
-const ImportCustomersModal = dynamic(() => import("@/components/modals/ImportCustomersModal"), {
-  ssr: false,
-});
-const ExportCustomersModal = dynamic(() => import("@/components/modals/ExportCustomersModal"), {
-  ssr: false,
-});
+const ImportCustomersModal = dynamic(
+  () => import("@/components/modals/ImportCustomersModal"),
+  {
+    ssr: false,
+  },
+);
+const ExportCustomersModal = dynamic(
+  () => import("@/components/modals/ExportCustomersModal"),
+  {
+    ssr: false,
+  },
+);
 const BulkSmsModal = dynamic(() => import("./BulkSmsModal"), {
   ssr: false,
 });
@@ -49,14 +58,14 @@ const Customers = () => {
         <Button onPress={openAddCustomer} className="w-full">
           افزودن مشتری جدید
         </Button>
-        <Button
+        {/* <Button
           variant="outlined"
           color="primary"
           className="w-full"
           onPress={() => bulkSmsRef.current.open()}
         >
           ارسال پیامک گروهی
-        </Button>
+        </Button> */}
       </div>
       <div className="gap-16x p-16x grid min-w-0">
         <div className="gap-16x flex flex-col justify-between lg:flex-row xl:items-center">
@@ -69,7 +78,7 @@ const Customers = () => {
               مدیریت مشتریان، ارتباطات و اقدام بعدی هر پرونده.
             </p>
           </div>
-          <div className="gap-8x sm:gap-16x grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="gap-8x sm:gap-16x grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
             <Button
               iconLeft={<IconImport className="shrink-0" />}
               color="ghost"
@@ -86,14 +95,14 @@ const Customers = () => {
             >
               دانلود لیست مشتریان
             </Button>
-            <Button
+            {/* <Button
               iconLeft={<IconChatLine className="shrink-0" color="" />}
               variant="outlined"
               className="hidden sm:block"
               onPress={() => bulkSmsRef.current.open()}
             >
               ارسال پیامک گروهی
-            </Button>
+            </Button> */}
             <Button
               iconLeft={<IconAdd className="shrink-0" />}
               onPress={openAddCustomer}

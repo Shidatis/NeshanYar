@@ -43,6 +43,10 @@ export const SendApi = {
   createAccountingInvoiceReturn: (id: string) =>
     `/accounting/invoices/${id}/returns`,
   cancelAccountingInvoice: (id: string) => `/accounting/invoices/${id}/cancel`,
+  allocateAccountingInvoicePayment: (id: string) =>
+    `/accounting/invoices/${id}/settlement/allocations`,
+  allocateAccountingCheque: (id: string) =>
+    `/accounting/cheques/${id}/allocations`,
   createAccountingWasteInvoice: "/accounting/invoices/waste",
 
   /** Placeholder until accounting fund API is ready. */
@@ -353,6 +357,22 @@ export const GetApi = {
   accountingInvoice: {
     url: (id: string) => `/accounting/invoices/${id}`,
     key: (id: string) => ["/accounting/invoices", id] as const,
+  },
+  accountingInvoiceSettlement: {
+    url: (id: string) => `/accounting/invoices/${id}/settlement`,
+    key: (id: string) => ["/accounting/invoices", id, "settlement"] as const,
+  },
+  accountingInvoiceAvailablePayments: {
+    url: (id: string) =>
+      `/accounting/invoices/${id}/settlement/available-payments`,
+    key: (id: string) =>
+      ["/accounting/invoices", id, "settlement", "available-payments"] as const,
+  },
+  accountingChequesAvailableForInvoice: {
+    url: (invoiceId: string) =>
+      `/accounting/cheques/available-for-invoice/${invoiceId}`,
+    key: (invoiceId: string) =>
+      ["/accounting/cheques", "available-for-invoice", invoiceId] as const,
   },
   accountingInvoicesSummary: {
     url: "/accounting/invoices/summary",

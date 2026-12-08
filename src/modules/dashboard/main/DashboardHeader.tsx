@@ -59,7 +59,7 @@ const DashboardHeader = ({
 
   const [now, setNow] = useState(() => new Date());
   const greeting = getGreeting(getHourInTehran(now));
-  const description = "این خلاصه وضعیت کسب‌وکار شماست.";
+  const description = "در مدیریت کسب‌وکارتان همراه شما هستیم.";
   const today = toJalali(now.getTime(), true, true).date;
 
   useEffect(() => {
@@ -133,7 +133,7 @@ const DashboardHeader = ({
               type="button"
               aria-label="باز کردن پروفایل کاربری"
               onClick={() => profileRef.current.open()}
-              className="relative cursor-pointer hidden size-12 shrink-0 overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary-500 md:block"
+              className="focus-visible:ring-primary-500 relative hidden size-12 shrink-0 cursor-pointer overflow-hidden rounded-full outline-none focus-visible:ring-2 md:block"
             >
               <Image
                 src={imageSrc}
