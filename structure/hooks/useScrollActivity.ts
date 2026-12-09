@@ -3,24 +3,51 @@
 import { useEffect } from "react";
 
 const IDLE_DELAY = 800;
+const OVERLAY_SCROLLBAR_HOVER_SIZE = 12;
 
-// Chromium styles the viewport scrollbar from <body> before <html>, so
-// data-scrolling for the page scrollbar has to live on <body>.
-function getScrollbarStyleSource(el: Element) {
-  return el === document.documentElement ? (document.body ?? el) : el;
+// The viewport scrollbar is styled from <body> in Chromium but from <html> in
+// Firefox, so the page scrollbar state has to be mirrored on both.
+function getScrollbarStyleSources(el: Element) {
+  if (el === document.documentElement && document.body) {
+    return [el, document.body];
+  }
+  return [el];
 }
 
-function isOverScrollbar(el: Element, x: number, y: number) {
+function setScrolling(el: Element, value: "true" | "false") {
+  for (const source of getScrollbarStyleSources(el)) {
+    if (source.getAttribute("data-scrolling") !== value) {
+      source.setAttribute("data-scrolling", value);
+    }
+  }
+}
+
+function isOverViewportScrollbar(x: number, y: number) {
   const root = document.documentElement;
 
-  if (el === root) {
-    // Viewport scrollbars sit outside the client area; checking both sides
-    // covers browsers that place them on the left for RTL documents.
-    return (
-      x < 0 || x >= root.clientWidth || y < 0 || y >= root.clientHeight
-    );
+  // Classic viewport scrollbars sit outside the client area; checking both
+  // sides covers browsers that place them on the left for RTL documents.
+  if (x < 0 || x >= root.clientWidth || y < 0 || y >= root.clientHeight) {
+    return true;
   }
 
+  // Overlay scrollbars (e.g. Firefox on Windows 11) take no layout space and
+  // are drawn over the content edge.
+  const hasOverlayVertical =
+    window.innerWidth === root.clientWidth &&
+    root.scrollHeight > root.clientHeight;
+  const hasOverlayHorizontal =
+    window.innerHeight === root.clientHeight &&
+    root.scrollWidth > root.clientWidth;
+  return (
+    (hasOverlayVertical &&
+      x >= root.clientWidth - OVERLAY_SCROLLBAR_HOVER_SIZE) ||
+    (hasOverlayHorizontal &&
+      y >= root.clientHeight - OVERLAY_SCROLLBAR_HOVER_SIZE)
+  );
+}
+
+function isOverElementScrollbar(el: Element, x: number, y: number) {
   const rect = el.getBoundingClientRect();
   const clientLeft = rect.left + el.clientLeft;
   const clientTop = rect.top + el.clientTop;
@@ -54,9 +81,7 @@ export function useScrollActivity() {
 
     const show = (el: Element) => {
       window.clearTimeout(timers.get(el));
-      if (el.getAttribute("data-scrolling") !== "true") {
-        el.setAttribute("data-scrolling", "true");
-      }
+      setScrolling(el, "true");
     };
 
     const scheduleHide = (el: Element) => {
@@ -64,9 +89,7 @@ export function useScrollActivity() {
       timers.set(
         el,
         window.setTimeout(() => {
-          if (el !== hoveredScrollbarOwner) {
-            el.setAttribute("data-scrolling", "false");
-          }
+          if (el !== hoveredScrollbarOwner) setScrolling(el, "false");
         }, IDLE_DELAY),
       );
     };
@@ -86,21 +109,26 @@ export function useScrollActivity() {
           : (event.target as Element);
       if (!(el instanceof Element)) return;
 
-      const styleSource = getScrollbarStyleSource(el);
-      show(styleSource);
-      scheduleHide(styleSource);
+      show(el);
+      scheduleHide(el);
     };
 
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
-      const target = event.target;
-      if (!(target instanceof Element)) return;
+      const { clientX: x, clientY: y, target } = event;
+      const root = document.documentElement;
 
-      setHoveredScrollbarOwner(
-        isOverScrollbar(target, event.clientX, event.clientY)
-          ? getScrollbarStyleSource(target)
-          : null,
-      );
+      if (isOverViewportScrollbar(x, y)) {
+        setHoveredScrollbarOwner(root);
+      } else if (
+        target instanceof Element &&
+        target !== root &&
+        isOverElementScrollbar(target, x, y)
+      ) {
+        setHoveredScrollbarOwner(target);
+      } else {
+        setHoveredScrollbarOwner(null);
+      }
     };
 
     const onPointerLeave = () => setHoveredScrollbarOwner(null);
