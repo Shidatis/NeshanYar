@@ -230,3 +230,60 @@ export const SHIPPING_PAYER_OPTIONS = [
   { id: "supplier", label: "عهده تامین‌کننده" },
   { id: "shop", label: "عهده فروشگاه" },
 ] as const;
+
+export type AvailablePaymentLine = {
+  treasuryAccountId?: string | null;
+  treasuryAccountName?: string | null;
+  amount?: ApiDecimal;
+};
+
+export type AvailablePayment = {
+  paymentId: string;
+  date?: string | null;
+  accountName?: string | null;
+  amount?: ApiDecimal;
+  description?: string | null;
+  availableAmount?: ApiDecimal;
+  allocatedToInvoice?: ApiDecimal;
+  lines?: AvailablePaymentLine[] | null;
+};
+
+export type AvailableCheque = {
+  id: string;
+  number?: string | null;
+  bankName?: string | null;
+  amount?: ApiDecimal;
+  dueDate?: string | null;
+  allocatedHere?: ApiDecimal;
+  availableAmount?: ApiDecimal;
+};
+
+export const unwrapAvailablePayments = (
+  response: unknown,
+): AvailablePayment[] => {
+  if (!response || typeof response !== "object") return [];
+  const data = (response as { data?: unknown }).data;
+  if (!Array.isArray(data)) return [];
+  return data.filter(
+    (item): item is AvailablePayment =>
+      !!item &&
+      typeof item === "object" &&
+      typeof (item as AvailablePayment).paymentId === "string",
+  );
+};
+
+export const unwrapAvailableCheques = (
+  response: unknown,
+): AvailableCheque[] => {
+  if (!response || typeof response !== "object") return [];
+  const data = (response as { data?: unknown }).data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) return [];
+  const cheques = (data as { cheques?: unknown }).cheques;
+  if (!Array.isArray(cheques)) return [];
+  return cheques.filter(
+    (item): item is AvailableCheque =>
+      !!item &&
+      typeof item === "object" &&
+      typeof (item as AvailableCheque).id === "string",
+  );
+};

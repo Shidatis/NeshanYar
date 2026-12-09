@@ -8,6 +8,12 @@
 
 ## Changelog
 
+### 2026-12-08
+
+- فاکتور ضایعات بهای واحد و موجودی را فقط از `GET /accounting/invoices/waste/products` می‌خواند (`id`, `name`, `unit`, `quantity`, `unitPrice` که می‌تواند `null` باشد). `defaultSalePrice` و `GET /accounting/products/{id}` در این فرم استفاده نمی‌شوند.
+- ویرایش فاکتور ضایعات: `PUT /accounting/invoices/{id}` با همان بدنهٔ ثبت (`date`, `description`, `items[{ productId, quantity }]`). `partyId` و `unitPrice` ارسال نمی‌شوند.
+- تسویه فاکتور فروش: اعمال چک از مدال «تخصیص چک به فاکتور» انجام می‌شود. فهرست دریافت‌های قابل تخصیص از `GET /accounting/invoices/{id}/settlement/available-payments` (`data[]`: `paymentId`, `date`, `accountName`, `description`, `amount`, `availableAmount`, `allocatedToInvoice`) و تخصیص با `POST .../settlement/allocations` (`paymentId`, `amount`, `expectedAllocatedAmount` = `allocatedToInvoice`). چک‌های قابل تخصیص از `GET /accounting/cheques/available-for-invoice/{invoiceId}` (`data.cheques[]`: `id`, `number`, `bankName`, `amount`, `dueDate`, `allocatedHere`, `availableAmount`) و تخصیص با `POST /accounting/cheques/{id}/allocations` (`invoiceId`, `amount`). فاکتور خرید این بخش‌ها را ندارد. `GET .../settlement` هنوز فقط صدا زده می‌شود.
+
 ### 2026-12-07
 
 - کاردکس کالا: ستون‌های ورود و خروج (دسکتاپ و موبایل) از `inward` و `outward` گردش خوانده می‌شوند.
@@ -16,6 +22,10 @@
 
 ### 2026-12-06
 
+- اصلاح واگذاری چک: `POST /accounting/cheques/{id}/endorsements/reverse` با `{ date, reason? }`؛ مدال ساخته شده ولی هنوز در منوی چک قرار نگرفته (وضعیت نمایش در انتظار تأیید).
+- ارائه مجدد چک برگشتی: `POST /accounting/cheques/{id}/bounce/represent` با `{ date, reason? }`؛ از منوی چک برگشتی (دریافتی و پرداختی).
+- اصلاح استرداد چک: `POST /accounting/cheques/{id}/refund/reverse` با `{ date, reason? }`؛ در منوی چک باطل‌شدهٔ دریافتی.
+- ابطال چک: `POST /accounting/cheques/{id}/cancel` با `{ date, reason? }`؛ مدال تاریخ + شرح به API وصل شد.
 - اصلاح برگشت چک: `POST /accounting/cheques/{id}/bounce/reverse` با `{ date, reason? }` برای هر دو نوع چک (دریافتی و پرداختی)؛ مدال فقط تاریخ و شرح/علت می‌گیرد.
 - برگشت چک: `POST /accounting/cheques/{id}/bounce` با `{ date, reason?, bounceFee, bounceFeeBankAccountId? }`؛ برای چک پرداختی مبلغ کارمزد از `defaultIssuedBounceFee` تنظیمات چک پیش‌فرض می‌شود (قابل تغییر؛ صفر = بدون کارمزد) و حساب کسر کارمزد وقتی کارمزد > 0 است الزامی است. برای چک دریافتی فقط `date` و `reason?` ارسال می‌شود (بدون `bounceFee` و حساب کارمزد).
 - اصلاح وصول چک: `POST /accounting/cheques/{id}/settle/reverse` با `{ date, reason? }`؛ از عملیات «اصلاح وصول» منوی ردیف مدال تاریخ + شرح باز می‌شود.
@@ -121,7 +131,7 @@
 - سقف هر ردیف/ماده = بودجه − مصرف بقیه ردیف‌ها و مواد همان کالا (تخصیص مشترک).
 - خدمت محدودیت موجودی ندارد؛ اقلام خرید محدودیت موجودی ندارند؛ قیمت واحد خرید از ۰ شروع می‌شود؛ فروش از `defaultSalePrice` در صورت وجود.
 - مواد مصرفی از لیست انبار انتخاب می‌شوند.
-- کالاهای فاکتور ضایعات از `GET /accounting/invoices/waste/products` انتخاب می‌شوند.
+- کالاهای فاکتور ضایعات از `GET /accounting/invoices/waste/products` انتخاب می‌شوند. هر قلم `id`, `name`, `unit`, `quantity`, `unitPrice` دارد. بهای واحد همان `unitPrice` است (`null` یعنی بدون بها).
 
 ### برگشت
 
@@ -129,11 +139,20 @@
 - مقدار ≤ مانده قابل برگشت (`remainingQuantity` یا quantity − returned)
 - نمایش سوابق داخل جزئیات همان فاکتور (`returns[]`)، نه به‌عنوان ردیف مستقل لیست اصلی
 
+### تسویه فاکتور فروش
+
+- فقط روی جزئیات فاکتور `sale`. خرید این بخش‌ها را ندارد.
+- دریافت‌های قابل تخصیص: `GET /accounting/invoices/{id}/settlement/available-payments` → `data[]` با `paymentId`, `date`, `accountName`, `description`, `amount`, `availableAmount`, `allocatedToInvoice`, `lines[]`.
+- تخصیص همان سند: `POST /accounting/invoices/{id}/settlement/allocations` با `{ paymentId, amount, expectedAllocatedAmount }`. مقدار `expectedAllocatedAmount` همان `allocatedToInvoice` دیده‌شده است.
+- چک قابل تخصیص: `GET /accounting/cheques/available-for-invoice/{invoiceId}` → `data.cheques[]` با `id`, `number`, `bankName`, `amount`, `dueDate`, `allocatedHere`, `availableAmount`.
+- تخصیص چک از مدال «تخصیص چک به فاکتور» (دکمه «اعمال چک به فاکتور»): `POST /accounting/cheques/{id}/allocations` با `{ invoiceId, amount }`.
+- پاسخ `GET /accounting/invoices/{id}/settlement` هنوز در UI استفاده نشده است.
+
 ### ضایعات
 
-- کالاهای قابل ثبت: `GET /accounting/invoices/waste/products`
+- کالاهای قابل ثبت: `GET /accounting/invoices/waste/products` با اقلام `{ id, name, unit, quantity, unitPrice }`. `unitPrice` می‌تواند `null` باشد. موجودی قابل خروج = `quantity`. بهای واحد از همین فیلد است، نه از قیمت فروش یا جزئیات کالا.
 - ثبت: `POST /accounting/invoices/waste` `{ date, description, items: [{ productId, quantity }] }`
-- ویرایش از منوی ردیف باز می‌شود و فرم از جزئیات همان فاکتور پر می‌شود. سقف مقدار در ویرایش = موجودی همین فهرست + مقدار ذخیره‌شدهٔ این فاکتور. درخواست ذخیرهٔ ویرایش هنوز در بک‌اند نیست.
+- ویرایش: `PUT /accounting/invoices/{id}` با همان بدنه. از منوی ردیف باز می‌شود. تاریخ و مقدار از جزئیات فاکتور می‌آید و بها و موجودی از فهرست کالاهای ضایعات. سقف مقدار = `quantity` فهرست + مقدار ذخیره‌شدهٔ این فاکتور.
 
 ---
 
@@ -167,4 +186,3 @@
 5. `taxRate` خرید: فعلاً نمایشی از تنظیمات؛ منتظر قرارداد بک‌اند
 6. برچسب کاردکس `sales_return` (فعلاً ول شده)
 7. API مغایرت مانده‌های صندوق/بانک (جایگزین mock فعلی)
-8. ذخیرهٔ ویرایش فاکتور ضایعات (متد و آدرس هنوز نیست)

@@ -67,6 +67,7 @@ type Props = {
   onEdit: (cheque: AccountingCheque) => void;
   onBounce: (cheque: AccountingCheque) => void;
   onRefund: (cheque: AccountingCheque) => void;
+  onCorrectRefund: (cheque: AccountingCheque) => void;
   onCancel: (cheque: AccountingCheque) => void;
   onHistory: (cheque: AccountingCheque) => void;
 };
@@ -82,6 +83,7 @@ export default function AccountingFundChequesTable({
   onEdit,
   onBounce,
   onRefund,
+  onCorrectRefund,
   onCancel,
   onHistory,
 }: Props) {
@@ -100,6 +102,11 @@ export default function AccountingFundChequesTable({
           id: "transfer-history",
           label: "سوابق واگذاری",
           onAction: () => onTransferHistory(row),
+        },
+        {
+          id: "correct-refund",
+          label: "اصلاح استرداد",
+          onAction: () => onCorrectRefund(row),
         },
         historyAction,
       ];
