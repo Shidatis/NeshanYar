@@ -190,20 +190,22 @@ const SketchHeader = ({
             color="ghost"
             variant="outlined"
             className="shadow-sm"
-            onPress={onOpenSvg}
-            iconLeft={<IconFolderOpen width={20} height={20} />}
+            onPress={onImportSvg}
+            iconLeft={
+              <IconImport width={20} height={20} className="shrink-0" />
+            }
           >
-            باز کردن SVG
+            افزودن SVG
           </Button>
           <Button
             size="lg"
             color="ghost"
             variant="outlined"
             className="shadow-sm"
-            onPress={onImportSvg}
-            iconLeft={<IconImport width={20} height={20} />}
+            onPress={onOpenSvg}
+            iconLeft={<IconFolderOpen width={20} height={20} />}
           >
-            افزودن SVG
+            باز کردن SVG
           </Button>
           <Button
             size="lg"

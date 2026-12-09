@@ -328,6 +328,22 @@
     display: contents;
   }
 
+  .toolsStrip .arrangeAction {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: stretch;
+    align-self: stretch;
+    height: 100%;
+    min-width: max-content;
+  }
+
+  .toolsStrip .arrangeAction :global(button) {
+    width: auto;
+    min-width: 4.75rem;
+    padding-inline: 12px !important;
+    flex-shrink: 0;
+  }
+
   .toolsStrip .drawTools,
   .toolsStrip .history,
   .toolsStrip .mobileSelectionActions {
@@ -417,6 +433,13 @@
     min-width: 0;
     overflow-x: auto;
   }
+}
+
+.arrangeAction {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  min-width: max-content;
 }
 
 .mobileSelectionActions {
