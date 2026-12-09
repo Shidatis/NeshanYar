@@ -186,3 +186,6 @@ describe("C-4-F stretch: measured text paint uses the local stroke width", () =>
     expect(ctx.lineWidth).toBe(2.5);
   });
 });
+
+// These geometry tests use a font whose coverage has already been checked.
+vi.mock("@/modules/dashboard/sketch/workspace/canvas/render/useFontCoverage", () => ({ useFontCoverage: () => ({ status: "ready", missing: [] }) }));

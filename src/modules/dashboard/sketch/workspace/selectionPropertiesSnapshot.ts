@@ -1,4 +1,4 @@
-import { measureTextLocalBounds, getTextMetricsVersion, subscribeTextMetrics } from "../domain/text/textMetrics";
+import { getTextMetricsVersion, subscribeTextMetrics } from "../domain/text/textMetrics";
 import type { SketchSession } from "../application/editor/SketchSession";
 import { fromDocumentUnit } from "../domain/documents";
 import { getShapeProperties } from "../operations/set-shape-property/definition";
@@ -7,6 +7,7 @@ import {
   getItemEditorRotation,
   normalizeEditorAngle,
 } from "../application/interactions/rotation/rotationAngle";
+import { getTextWorldSize } from "../application/interactions/text/resizeTextItem";
 import { isGeometryBoundsSupported } from "../domain/transform/sketchBoundsResolver";
 import type { createTransformPreviewStore } from "./transformPreview";
 
@@ -47,14 +48,18 @@ export function createSelectionPropertiesReader(
       ? propertyDocument.items.find((item) => item.id === selectedIds[0] && item.visible && item.type === "text")
       : undefined);
     if (textItem?.type === "text") {
-      const bounds = measureTextLocalBounds(textItem);
-      const { a, b, c, d } = textItem.transform;
+      const world = getTextWorldSize(textItem);
       return {
         id: textItem.id,
-        width: bounds ? fromDocumentUnit(bounds.width * Math.hypot(a, b), document.displayUnit) : undefined,
-        height: bounds ? fromDocumentUnit(bounds.height * Math.hypot(c, d), document.displayUnit) : undefined,
+        width: world
+          ? fromDocumentUnit(world.width, document.displayUnit)
+          : undefined,
+        height: world
+          ? fromDocumentUnit(world.height, document.displayUnit)
+          : undefined,
         rotation: editingText ? undefined : getItemEditorRotation(textItem),
-        dimensionsReadOnly: true,
+        // Editable while typing (draft) and after commit when selected.
+        dimensionsReadOnly: false,
       };
     }
 

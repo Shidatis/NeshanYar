@@ -6,14 +6,12 @@ import type { ArrangeMode } from "./operations/arrange-selection/definition";
 import styles from "./SketchResponsiveControls.module.css";
 import { memo, useSyncExternalStore } from "react";
 import { ungroupSelectionOperation } from "./operations/ungroup-selection/definition";
-import type { Alignment } from "./operations/align-selection/definition";
 import type { SketchSession } from "./application/editor/SketchSession";
 import SketchSelectionProperties from "./SketchSelectionProperties";
+import SketchCanvasToolbar from "./workspace/canvas/chrome/SketchCanvasToolbar";
+import type { DisplayUnit } from "@/modules/dashboard/sketch/domain/documents";
 
-import {
-  IconUndoLeft,
-  IconUndoRight,
-} from "icons";
+import { IconUndoLeft, IconUndoRight } from "icons";
 
 import Button from "st/components/Button";
 
@@ -31,30 +29,28 @@ export type SketchToolbarToolId =
 interface SketchToolbarProps {
   multiSelect: boolean;
   onToggleMultiSelect: () => void;
-  onPageSetup: () => void;
   onArrange: (mode: ArrangeMode) => void;
-  onOpenSvg: () => void;
-  onImportSvg: () => void;
   session: SketchSession;
-  onAlign: (mode: Alignment) => void;
   onGroup: (ungroup: boolean) => void;
   canUndo: boolean;
   canRedo: boolean;
   handleUndo: () => void;
   handleRedo: () => void;
   activeToolId?: string;
-  onToolChange: (toolId: SketchToolbarToolId) => void;
+  onToolChange: (toolId: SketchToolbarToolId | "hand" | "ruler") => void;
+  pageOrientation: "landscape" | "portrait";
+  onPageOrientationChange: (orientation: "landscape" | "portrait") => void;
+  displayUnit: DisplayUnit;
+  onUnitChange: (unit: DisplayUnit) => void;
+  measureActive: boolean;
+  onToggleMeasure: () => void;
 }
 
 const SketchToolbar = ({
   multiSelect,
   onToggleMultiSelect,
-  onPageSetup,
   onArrange,
-  onOpenSvg,
-  onImportSvg,
   session,
-  onAlign,
   onGroup,
   canUndo,
   canRedo,
@@ -62,6 +58,12 @@ const SketchToolbar = ({
   handleRedo,
   activeToolId = "select",
   onToolChange,
+  pageOrientation,
+  onPageOrientationChange,
+  displayUnit,
+  onUnitChange,
+  measureActive,
+  onToggleMeasure,
 }: SketchToolbarProps) => {
   const selectionCount = useSyncExternalStore(
     session.editorStore.subscribe,
@@ -87,75 +89,104 @@ const SketchToolbar = ({
 
   return (
     <div
-      className={`${styles.toolbar} p-16x gap-16x border-border-subtle bg-surface-defaultWhite flex items-center border`}
+      className={`${styles.toolbar} border-border-subtle bg-surface-default items-center border`}
     >
       <div
         className={styles.toolsPanel}
         role="group"
         aria-label="ابزارهای طراحی"
       >
-        <div
-          className={`${styles.tools} gap-8x flex w-full flex-row items-center`}
-        >
-          <SketchShapeTools activeToolId={activeToolId} onToolChange={onToolChange} />
-        </div>
+        <div className={styles.toolsStrip}>
+          <div
+            className={`${styles.drawTools} gap-8x flex flex-row items-center`}
+          >
+            <SketchShapeTools
+              activeToolId={activeToolId}
+              onToolChange={onToolChange}
+            />
+          </div>
 
-        <div className="gap-8x flex shrink-0 items-center">
-          <Button className={styles.pageSetupAction} size="lg" color="ghost" onPress={onPageSetup}>
-            ابعاد زمینه
-          </Button>
-          <SketchArrange session={session} onArrange={onArrange} />
-        </div>
+          <div className={styles.canvasTools}>
+            <SketchCanvasToolbar
+              embedded
+              activeToolId={activeToolId}
+              pageOrientation={pageOrientation}
+              onPageOrientationChange={onPageOrientationChange}
+              displayUnit={displayUnit}
+              onUnitChange={onUnitChange}
+              measureActive={measureActive}
+              onToggleMeasure={onToggleMeasure}
+              onToolChange={(toolId) => {
+                if (toolId === "select" || toolId === "hand") {
+                  onToolChange(toolId);
+                }
+              }}
+            />
+          </div>
 
-        <div className={styles.mobileFileActions}>
-          <Button
-            size="lg"
-            color="ghost"
-            onPress={() => {
-              onOpenSvg();
-            }}
-          >
-            باز کردن فایل SVG
-          </Button>
-          <Button
-            size="lg"
-            color="ghost"
-            onPress={() => {
-              onImportSvg();
-            }}
-          >
-            افزودن فایل SVG
-          </Button>
-        </div>
-
-        <div className={styles.mobileSelectionActions}>
-          <Button
-            color={multiSelect ? "primary" : "ghost"}
-            aria-pressed={multiSelect}
-            onPress={() => {
-              onToggleMultiSelect();
-            }}
-          >
-            {multiSelect ? "پایان انتخاب چندتایی" : "انتخاب چندتایی"}
-          </Button>
-          <Button
-            color="ghost"
-            isDisabled={selectionCount < 2}
-            onPress={() => {
-              onGroup(false);
-            }}
-          >
-            گروه‌بندی
-          </Button>
-          <Button
-            color="ghost"
-            isDisabled={!canUngroup}
-            onPress={() => {
-              onGroup(true);
-            }}
-          >
-            باز کردن گروه
-          </Button>
+          <div className={styles.toolbarEnd}>
+            <SketchArrange session={session} onArrange={onArrange} />
+            <div className={styles.mobileSelectionActions}>
+              <Button
+                size="sm"
+                color={multiSelect ? "primary" : "ghost"}
+                variant="outlined"
+                className="shadow-sm"
+                aria-pressed={multiSelect}
+                onPress={() => {
+                  onToggleMultiSelect();
+                }}
+              >
+                {multiSelect ? "پایان انتخاب چندتایی" : "انتخاب چندتایی"}
+              </Button>
+              <Button
+                size="sm"
+                color="ghost"
+                variant="outlined"
+                className="shadow-sm"
+                isDisabled={selectionCount < 2}
+                onPress={() => {
+                  onGroup(false);
+                }}
+              >
+                گروه‌بندی
+              </Button>
+              <Button
+                size="sm"
+                color="ghost"
+                variant="outlined"
+                className="shadow-sm"
+                isDisabled={!canUngroup}
+                onPress={() => {
+                  onGroup(true);
+                }}
+              >
+                باز کردن گروه
+              </Button>
+            </div>
+            <div
+              className={`${styles.history} gap-8x flex shrink-0 flex-row items-center`}
+            >
+              <Button
+                color="ghost"
+                variant="outlined"
+                className="shadow-sm"
+                icon={<IconUndoRight width={24} height={24} />}
+                iconOnly
+                onPress={handleRedo}
+                isDisabled={!canRedo}
+              />
+              <Button
+                color="ghost"
+                variant="outlined"
+                className="shadow-sm"
+                icon={<IconUndoLeft width={24} height={24} />}
+                iconOnly
+                onPress={handleUndo}
+                isDisabled={!canUndo}
+              />
+            </div>
+          </div>
         </div>
 
         <div
@@ -163,34 +194,6 @@ const SketchToolbar = ({
           data-has-selection={selectionCount > 0}
         >
           <SketchSelectionProperties session={session} />
-        </div>
-
-        <div
-          className={`${styles.history} gap-16x flex shrink-0 flex-row flex-wrap items-center`}
-        >
-          <div className="gap-8x flex flex-row items-center">
-            <Button
-              color="ghost"
-              // size="lg"
-              icon={<IconUndoRight width={24} height={24} />}
-              iconOnly
-              onPress={handleRedo}
-              isDisabled={!canRedo}
-            />
-            {/* بازانجام
-            </Button> */}
-
-            <Button
-              color="ghost"
-              // size="lg"
-              icon={<IconUndoLeft width={24} height={24} />}
-              iconOnly
-              onPress={handleUndo}
-              isDisabled={!canUndo}
-            />
-            {/* بازگردانی
-            </Button> */}
-          </div>
         </div>
       </div>
     </div>

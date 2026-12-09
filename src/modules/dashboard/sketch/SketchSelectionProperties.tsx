@@ -14,6 +14,7 @@ import { createSelectionPropertiesReader } from "./workspace/selectionProperties
 import { createSketchOperationRegistry } from "./operations/createSketchOperationRegistry";
 import type { ShapeProperty } from "./operations/set-shape-property/definition";
 import { commitNumericRotation } from "./application/interactions/rotation/commitNumericRotation";
+import { resizeTextItemByProperty } from "./application/interactions/text/resizeTextItem";
 import { toDocumentUnit } from "./domain/documents";
 import TextInput from "st/components/Form/TextInput";
 import Button from "st/components/Button";
@@ -156,6 +157,41 @@ const SelectionProperties = memo(function SelectionProperties({
       }
       if (!canResize) return;
       const documentValue = toDocumentUnit(value, document.displayUnit);
+      const lockAspectRatio = session.editorStore.getState().aspectRatioLocked;
+
+      if (property === "width" || property === "height") {
+        // Text-in-progress: resize the draft only (committed on end edit).
+        const textEdit = session.textEdit.getSnapshot();
+        if (textEdit) {
+          const next = resizeTextItemByProperty(
+            textEdit.draft,
+            property,
+            documentValue,
+            lockAspectRatio,
+          );
+          if (next) session.textEdit.update(next);
+          return;
+        }
+
+        // Committed selected text: same resize rules, one History entry.
+        if (selectedIds.length === 1) {
+          const item = document.items.find(
+            (candidate) => candidate.id === selectedIds[0],
+          );
+          if (item?.type === "text" && item.visible) {
+            const next = resizeTextItemByProperty(
+              item,
+              property,
+              documentValue,
+              lockAspectRatio,
+            );
+            if (next) {
+              session.documentStore.getState().applyChange({ update: [next] });
+            }
+            return;
+          }
+        }
+      }
 
       const change = operationRegistry.buildChange(
         "set-shape-property",
@@ -163,7 +199,7 @@ const SelectionProperties = memo(function SelectionProperties({
         {
           property,
           value: documentValue,
-          lockAspectRatio: session.editorStore.getState().aspectRatioLocked,
+          lockAspectRatio,
         },
       );
 
@@ -191,6 +227,8 @@ const SelectionProperties = memo(function SelectionProperties({
       <div className="gap-8x flex flex-row items-center">
         <Button
           color="ghost"
+          variant="outlined"
+          className="shadow-sm"
           // size="lg"
           aria-label="قفل نسبت ابعاد"
           aria-pressed={aspectRatioLocked}
@@ -201,9 +239,9 @@ const SelectionProperties = memo(function SelectionProperties({
           }
           icon={
             aspectRatioLocked ? (
-              <IconLock width={24} height={24} />
+              <IconLock width={24} height={24} color="red" />
             ) : (
-              <IconUnlock width={24} height={24} />
+              <IconUnlock width={24} height={24} color="green" />
             )
           }
           iconOnly

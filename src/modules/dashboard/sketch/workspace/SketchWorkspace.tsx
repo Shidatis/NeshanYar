@@ -3,7 +3,10 @@ import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId"
 
 import { groupSelectionOperation } from "../operations/group-selection/definition";
 import { ungroupSelectionOperation } from "../operations/ungroup-selection/definition";
-import { alignSelectionOperation, type Alignment } from "../operations/align-selection/definition";
+import {
+  alignSelectionOperation,
+  type Alignment,
+} from "../operations/align-selection/definition";
 
 import {
   useSyncExternalStore,
@@ -11,6 +14,7 @@ import {
   useCallback,
   useRef,
   useImperativeHandle,
+  type DragEvent,
   type Ref,
   useState,
 } from "react";
@@ -32,7 +36,11 @@ import {
   duplicateSketchSelection,
 } from "@/modules/dashboard/sketch/application/clipboard/clipboardActions";
 import type { SketchTransformPreview } from "./transformPreview";
-import { pickAndImportSvg } from "@/modules/dashboard/sketch/commands/import-svg/importSvgIntoSession";
+import {
+  importSvgFileIntoSession,
+  isSvgFile,
+  pickAndImportSvg,
+} from "@/modules/dashboard/sketch/commands/import-svg/importSvgIntoSession";
 import { createWorkspaceControllers } from "./utils/workspaceControllers";
 import { useWorkspacePreview } from "./hooks/useWorkspacePreview";
 import { useWorkspaceSelection } from "./hooks/useWorkspaceSelection";
@@ -50,7 +58,10 @@ import WorkspaceDrawers, {
 import WorkspaceOpenDialog from "./components/WorkspaceOpenDialog";
 import { restoreCustomFonts } from "../commands/fonts/customFonts";
 import SketchArrange, { useArrangeItems } from "../components/SketchArrange";
-import { arrangeSelectionOperation, type ArrangeMode } from "../operations/arrange-selection/definition";
+import {
+  arrangeSelectionOperation,
+  type ArrangeMode,
+} from "../operations/arrange-selection/definition";
 import SketchAlignment from "../components/SketchAlignment";
 import ActionMenu from "st/components/ActionMenu";
 import Button from "st/components/Button";
@@ -105,9 +116,14 @@ const SketchWorkspace = ({
   useEffect(() => {
     let active = true;
     void restoreCustomFonts(document.customFonts).catch((error) => {
-      if (active) window.alert(error instanceof Error ? error.message : "بازیابی فونت ناموفق بود.");
+      if (active)
+        window.alert(
+          error instanceof Error ? error.message : "بازیابی فونت ناموفق بود.",
+        );
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [document.customFonts]);
   const selectedIds = useSyncExternalStore(
     session.editorStore.subscribe,
@@ -201,10 +217,14 @@ const SketchWorkspace = ({
   };
 
   const handleGroupSelection = (ungroup: boolean): boolean => {
-    if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive()) return false;
+    if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive())
+      return false;
     const store = session.documentStore.getState();
     const editor = session.editorStore.getState();
-    const context = { document: store.getDocument(), selectedIds: editor.selectedIds };
+    const context = {
+      document: store.getDocument(),
+      selectedIds: editor.selectedIds,
+    };
     const groupId = createSketchId();
     const change = ungroup
       ? ungroupSelectionOperation.buildChange(context)
@@ -213,7 +233,9 @@ const SketchWorkspace = ({
     store.applyChange(change, ungroup ? "گروه باز شد" : "اشیا گروه‌بندی شدند");
     const firstUngroupedItem = change.update?.[0];
     const nextSelection = ungroup
-      ? (firstUngroupedItem ? [firstUngroupedItem.id] : [])
+      ? firstUngroupedItem
+        ? [firstUngroupedItem.id]
+        : []
       : [groupId];
     editor.selectItems(nextSelection, "replace");
     return true;
@@ -221,23 +243,32 @@ const SketchWorkspace = ({
 
   const handleAlignSelection = (mode: Alignment): boolean => {
     if (move.handleMoveAlign(mode)) return true;
-    if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive()) return false;
+    if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive())
+      return false;
     const store = session.documentStore.getState();
-    const change = alignSelectionOperation.buildChange({
-      document: store.getDocument(),
-      selectedIds: session.editorStore.getState().selectedIds,
-    }, mode);
+    const change = alignSelectionOperation.buildChange(
+      {
+        document: store.getDocument(),
+        selectedIds: session.editorStore.getState().selectedIds,
+      },
+      mode,
+    );
     if (!change) return false;
     store.applyChange(change, "تراز اشیا");
     return true;
   };
 
   const handleArrangeSelection = (mode: ArrangeMode): boolean => {
-    if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive()) return false;
+    if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive())
+      return false;
     const store = session.documentStore.getState();
-    const change = arrangeSelectionOperation.buildChange({
-      document: store.getDocument(), selectedIds: session.editorStore.getState().selectedIds,
-    }, mode);
+    const change = arrangeSelectionOperation.buildChange(
+      {
+        document: store.getDocument(),
+        selectedIds: session.editorStore.getState().selectedIds,
+      },
+      mode,
+    );
     if (!change) return false;
     store.applyChange(change, "ترتیب قرارگیری تغییر کرد");
     return true;
@@ -246,12 +277,48 @@ const SketchWorkspace = ({
 
   const handleImportSvg = () => pickAndImportSvg(session);
   const handleOpenSvg = () => {
-    if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive()) return;
+    if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive())
+      return;
     if (session.documentStore.getState().getDocument().items.length > 0) {
       setOpenSvgConfirmOpen(true);
       return;
     }
     pickAndImportSvg(session, "replace");
+  };
+  const svgDropBusyRef = useRef(false);
+  const handleCanvasDragOver = (event: DragEvent<HTMLDivElement>) => {
+    const items = event.dataTransfer?.items;
+    if (!items?.length) return;
+    const hasFile = Array.from(items).some((item) => item.kind === "file");
+    if (!hasFile) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+  };
+  const handleCanvasDrop = (event: DragEvent<HTMLDivElement>) => {
+    const files = event.dataTransfer?.files;
+    if (!files?.length) return;
+    const svg = Array.from(files).find(isSvgFile);
+    if (!svg) return;
+    event.preventDefault();
+    if (canvasRef.current?.isGestureActive()) return;
+    if (session.textEdit.getSnapshot()) {
+      window.alert("ابتدا ویرایش متن را به پایان برسانید.");
+      return;
+    }
+    if (svgDropBusyRef.current) return;
+    svgDropBusyRef.current = true;
+    void importSvgFileIntoSession(session, svg, "append")
+      .catch((error: unknown) => {
+        console.error("SVG drop failed:", error);
+        window.alert(
+          error instanceof Error
+            ? error.message
+            : "افزودن فایل SVG ناموفق بود.",
+        );
+      })
+      .finally(() => {
+        svgDropBusyRef.current = false;
+      });
   };
 
   useImperativeHandle(ref, () => ({
@@ -285,7 +352,11 @@ const SketchWorkspace = ({
       )}{" "}
       {/* </aside> */}
       {/* محیط طراحی - وسط */}
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      <div
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+        onDragOver={handleCanvasDragOver}
+        onDrop={handleCanvasDrop}
+      >
         {drawerPanels.length > 0 && (
           <WorkspacePanelBar
             onPageSetup={onPageSetup}
@@ -303,28 +374,49 @@ const SketchWorkspace = ({
           arrangeItems={arrangeItems}
           quickSelectionControls={
             <>
-              <SketchArrange session={session} onArrange={handleArrangeSelection} />
-              <SketchAlignment compact session={session} onAlign={handleAlignSelection} onGroup={handleGroupSelection} />
+              <SketchArrange
+                session={session}
+                onArrange={handleArrangeSelection}
+              />
+              <SketchAlignment
+                compact
+                session={session}
+                onAlign={handleAlignSelection}
+                onGroup={handleGroupSelection}
+              />
               <details className="static">
-                <summary className="body-base focus-ring flex h-9 cursor-pointer list-none items-center rounded-8r bg-surface-default px-2">
+                <summary className="body-base focus-ring rounded-8r bg-surface-default flex h-7 cursor-pointer list-none items-center px-2 shadow-sm">
                   ابعاد و زاویه
                 </summary>
-                <div className="absolute inset-x-0 bottom-full mb-1 overflow-x-auto rounded-lg border border-border-subtle bg-surface-defaultWhite p-2 shadow-sm">
+                <div className="border-border-subtle bg-surface-default absolute inset-x-0 bottom-full mb-1 overflow-x-auto rounded-lg border p-2 shadow-sm">
                   <SketchSelectionProperties session={session} />
                 </div>
               </details>
-              {drawerPanels.some((panel) => panel === "settings" || panel === "layers") && (
+              {drawerPanels.some(
+                (panel) => panel === "settings" || panel === "layers",
+              ) && (
                 <ActionMenu
                   ariaLabel="ابزارهای بیشتر"
                   placement="top"
-                  trigger={<Button color="ghost" size="md">بیشتر</Button>}
+                  trigger={
+                    <Button
+                      color="ghost"
+                      variant="outlined"
+                      size="sm"
+                      className="shadow-sm"
+                    >
+                      بیشتر
+                    </Button>
+                  }
                   items={drawerPanels.flatMap((panel) => {
                     if (panel === "palette") return [];
-                    return [{
-                      id: panel,
-                      label: panel === "settings" ? "تنظیمات شکل" : "لایه‌ها",
-                      onAction: () => setOpenPanel(panel),
-                    }];
+                    return [
+                      {
+                        id: panel,
+                        label: panel === "settings" ? "تنظیمات شکل" : "لایه‌ها",
+                        onAction: () => setOpenPanel(panel),
+                      },
+                    ];
                   })}
                 />
               )}
@@ -362,18 +454,16 @@ const SketchWorkspace = ({
             layout.ready ? session.updateCanvasSize : undefined
           }
           onPageOrientationChange={session.setPageOrientation}
+          onImportSvg={handleImportSvg}
+          onOpenSvg={handleOpenSvg}
           onUnitChange={(unit) => {
             const store = session.documentStore.getState();
-
             if (store.getDocument().displayUnit === unit) return;
-
             store.applyChange(
               { document: { displayUnit: unit } },
               "واحد نمایش تغییر کرد",
             );
           }}
-          onImportSvg={handleImportSvg}
-          onOpenSvg={handleOpenSvg}
           document={renderDocument}
           selectedIds={selectedIds}
           selectionBounds={selection.selectionBounds}

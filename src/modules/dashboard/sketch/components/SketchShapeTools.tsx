@@ -54,11 +54,12 @@ function ShapeFamily({ family, activeToolId, onToolChange }: {
   const { label, icon: Icon } = shapes[current];
   const choose = (id: ShapeId) => { setLastUsed(id); onToolChange(id); };
   const mainButton = <Button
-    className={family.ids.length > 1 ? styles.familyMain : styles.toolButton}
+    className={`${family.ids.length > 1 ? styles.familyMain : styles.toolButton} shadow-sm`}
     data-tool-id={current}
     aria-label={label}
     title={label}
     color={active ? "primary" : "ghost"}
+    variant="outlined"
     icon={<Icon width={24} height={24} />}
     iconOnly
     aria-pressed={!!active}
@@ -69,7 +70,8 @@ function ShapeFamily({ family, activeToolId, onToolChange }: {
     {mainButton}
     <ActionMenu ariaLabel={family.label}
       items={family.ids.map(id => ({ id, label: shapes[id].label, icon: shapes[id].icon, onAction: () => choose(id) }))}
-      trigger={<Button className={styles.familyArrow} color={active ? "primary" : "ghost"}
+      trigger={<Button className={`${styles.familyArrow} shadow-sm`} color={active ? "primary" : "ghost"}
+        variant="outlined"
         icon={<IconAltArrowDown width={14} height={14} />} iconOnly
         aria-label={`انتخاب از ${family.label}`} title={family.label} />}
     />

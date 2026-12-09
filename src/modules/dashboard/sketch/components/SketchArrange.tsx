@@ -53,7 +53,7 @@ export default function SketchArrange({
       ariaLabel="ترتیب قرارگیری"
       items={items}
       trigger={
-        <Button color="ghost" aria-label="ترتیب قرارگیری">
+        <Button color="ghost" variant="outlined" className="shadow-sm" aria-label="ترتیب قرارگیری">
           ترتیب
         </Button>
       }

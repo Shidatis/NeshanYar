@@ -52,13 +52,13 @@ const CanvasFooter = ({
           {hint}
         </p>
       </div>
-      <div className="p-8x border-border-subtle bg-surface-defaultWhite gap-8x flex items-center rounded-full border">
+      <div className="p-8x border-border-subtle bg-surface-default gap-8x flex items-center rounded-full border">
         <Button
           color="ghost"
           size="sm"
           iconOnly
           variant="outlined"
-          className="p-4x! rounded-full"
+          className="p-4x! rounded-full shadow-sm"
           aria-label="کاهش بزرگنمایی"
           isDisabled={!validZoom || zoomPercent <= MIN_ZOOM * 100}
           onPress={() => {
@@ -76,7 +76,7 @@ const CanvasFooter = ({
           size="sm"
           variant="outlined"
           iconOnly
-          className="p-4x! rounded-full"
+          className="p-4x! rounded-full shadow-sm"
           aria-label="افزایش بزرگنمایی"
           isDisabled={!validZoom || zoomPercent >= MAX_ZOOM * 100}
           onPress={() => {
@@ -94,7 +94,7 @@ const CanvasFooter = ({
         size="sm"
         variant="outlined"
         iconOnly
-        className="border-border-subtle text-font-default hover:bg-surface-defaultWhite focus-ring flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border"
+        className="border-border-subtle text-font-default hover:bg-surface-default focus-ring flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border shadow-sm"
         data-fit-to-page=""
 
         aria-label="Fit to Page"

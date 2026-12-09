@@ -60,6 +60,18 @@ describe("History keyboard shortcuts", () => {
     ).toBe("redo");
   });
 
+  it("recognizes Ctrl+Z on a Persian layout by physical key", () => {
+    expect(
+      resolveHistoryShortcut(shortcut("ظ", { code: "KeyZ", ctrlKey: true })),
+    ).toBe("undo");
+  });
+
+  it("recognizes Ctrl+Y on a Persian layout by physical key", () => {
+    expect(
+      resolveHistoryShortcut(shortcut("غ", { code: "KeyY", ctrlKey: true })),
+    ).toBe("redo");
+  });
+
   it("ignores Z without modifier", () => {
     expect(resolveHistoryShortcut(shortcut("z"))).toBeNull();
   });

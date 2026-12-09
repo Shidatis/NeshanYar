@@ -33,7 +33,7 @@ export function applyTextProperty(
   if (edit && edit.draft.id === itemId) {
     const next =
       target === "text"
-        ? typeof value === "string" && value.trim().length > 0
+        ? typeof value === "string"
           ? applyTextInput(edit.draft, value)
           : undefined
         : nextTextProperty(edit.draft, target, value);

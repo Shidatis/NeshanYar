@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { afterEach, describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -664,3 +665,6 @@ describe("T-151b retained pivot: appearance vs geometry changes", () => {
     ).toBe(false);
   });
 });
+
+// These geometry tests use a font whose coverage has already been checked.
+vi.mock("@/modules/dashboard/sketch/workspace/canvas/render/useFontCoverage", () => ({ useFontCoverage: () => ({ status: "ready", missing: [] }) }));

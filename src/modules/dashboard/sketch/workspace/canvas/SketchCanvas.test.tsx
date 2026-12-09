@@ -578,7 +578,7 @@ describe("E-41-F-1 responsive workspace layout", () => {
     ).toEqual([false, false, false]);
   });
 
-  it("lets the canvas toolbar scroll instead of crushing its tabs", () => {
+  it("keeps the canvas chrome free of the relocated toolbar", () => {
     const document: SketchDocument = {
       id: "layout-test",
       schemaVersion: SKETCH_SCHEMA_VERSION,
@@ -589,10 +589,8 @@ describe("E-41-F-1 responsive workspace layout", () => {
       items: [],
     };
     const markup = renderToStaticMarkup(<SketchCanvas document={document} />);
-    expect(markup).toMatch(
-      /class="[^"]*justify-center-safe[^"]*overflow-x-auto[^"]*"/,
-    );
-    expect(markup).toMatch(/class="[^"]*shrink-0 overflow-hidden[^"]*"/);
+    expect(markup).not.toMatch(/aria-label="canvas-interaction-tools"/);
+    expect(markup).toMatch(/class="[^"]*relative[^"]*flex[^"]*min-h-0[^"]*"/);
   });
 });
 describe("T-150 drag preview scheduling", () => {

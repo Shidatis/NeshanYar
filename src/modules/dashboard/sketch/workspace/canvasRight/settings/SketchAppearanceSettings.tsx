@@ -130,7 +130,7 @@ const SketchAppearanceSettings = ({
     <FormAccordion
       title="رنگ و ظاهر"
       defaultOpen={true}
-      className="bg-surface-defaultWhite p-8x! gap-0! rounded-none border-0"
+      className="bg-surface-default p-8x! gap-0! rounded-none border-0"
     >
       <div className="gap-16x p-16x flex flex-col ">
         <div className="gap-16x grid grid-cols-2">

@@ -35,14 +35,14 @@ export const WorkspacePanelBar = ({
         data-workspace-panel-open={panel}
         aria-haspopup="dialog"
         aria-expanded={drawerPanel === panel}
-        className="shrink-0"
+        className="shrink-0 shadow-sm"
         onPress={() => setOpenPanel(panel)}
       >
         {PANEL_TITLE[panel]}
       </Button>
     ))}
     {drawerPanels.includes("layers") && onPageSetup && (
-      <Button color="ghost" variant="outlined" size="sm" className="shrink-0"
+      <Button color="ghost" variant="outlined" size="sm" className="shrink-0 shadow-sm"
         aria-haspopup="dialog" onPress={onPageSetup}>
         ابعاد زمینه
       </Button>
