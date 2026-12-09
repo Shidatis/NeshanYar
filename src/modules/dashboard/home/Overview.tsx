@@ -59,7 +59,7 @@ const Overview = ({ state = "empty" }: IOverviewProps) => {
       className={cn(
         "gap-24x p-24x col-span-2 flex flex-col",
         // Mobile: gray section band (282:17579)
-        "bg-surface-default",
+        "bg-surface-dash-overview",
         // Tablet+: no section band; sits in grid beside QuickAccess
         "md:bg-transparent md:p-0",
         "lg:col-span-1 lg:h-full lg:min-w-0",
@@ -77,7 +77,7 @@ const Overview = ({ state = "empty" }: IOverviewProps) => {
           // Mobile: white card on gray section (no border)
           "bg-surface-defaultWhite",
           // Tablet+: gray card with title inside
-          "md:bg-surface-default",
+          "md:bg-surface-dash-overview",
           "lg:h-full",
         )}
       >

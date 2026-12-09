@@ -33,12 +33,7 @@ const AddSaleChanceTutorialModal = ({
   return (
     <ResponsiveModal
       isOpen={isOpen}
-      onOpenChange={(open) => {
-        setIsOpen(open);
-        if (!open) {
-          setTimeout(() => setStep("tutorial"), 300);
-        }
-      }}
+      onOpenChange={setIsOpen}
       modalName="AddSaleChanceTutorialModal"
       desktopModalClassName="w-[550px]"
     >

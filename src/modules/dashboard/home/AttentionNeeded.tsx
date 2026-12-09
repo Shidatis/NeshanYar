@@ -81,7 +81,7 @@ const AttentionNeeded = ({ state = "empty" }: IAttentionNeededProps) => {
     <div
       className={cn(
         "gap-24x col-span-2 flex flex-col p-24x",
-        "bg-surface-defaultWhite",
+        "bg-surface-dash-attention",
         "md:bg-transparent md:p-0",
         "lg:order-5 lg:col-span-3 lg:h-full",
       )}
@@ -117,7 +117,7 @@ const AttentionNeeded = ({ state = "empty" }: IAttentionNeededProps) => {
           </div>
 
           {/* Tablet/Desktop: gray card, horizontal rows */}
-          <DashboardCard className="gap-16x rounded-16r bg-surface-default p-24x hidden flex-col md:flex lg:h-full">
+          <DashboardCard className="bg-surface-dash-attention gap-16x rounded-16r p-24x hidden flex-col md:flex lg:h-full">
             <h5 className="heading-b5 text-font-default w-full text-start">
               نیازمند توجه
             </h5>
@@ -147,7 +147,7 @@ const AttentionNeeded = ({ state = "empty" }: IAttentionNeededProps) => {
           className={cn(
             "gap-24x rounded-16r flex flex-col items-end p-32x md:p-32x",
             "border-border-subtle bg-surface-defaultWhite border",
-            "md:items-stretch md:border-0 md:bg-surface-default",
+            "md:bg-surface-dash-attention md:items-stretch md:border-0",
             "lg:h-full",
           )}
         >
