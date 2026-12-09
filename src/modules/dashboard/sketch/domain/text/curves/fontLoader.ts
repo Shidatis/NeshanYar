@@ -105,13 +105,15 @@ export async function loadFont(fontFamily: string): Promise<LoadedFont> {
 
   if (cached) return cached;
 
-  const promise = fetchAndParseFont(family, url).then((loaded) => {
-    loadedFonts.set(key, loaded);
-    return loaded;
-  }).catch((error) => {
-    fontCache.delete(key);
-    throw error;
-  });
+  const promise = fetchAndParseFont(family, url)
+    .then((loaded) => {
+      loadedFonts.set(key, loaded);
+      return loaded;
+    })
+    .catch((error) => {
+      fontCache.delete(key);
+      throw error;
+    });
 
   fontCache.set(key, promise);
 

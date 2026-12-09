@@ -256,8 +256,49 @@
   display: contents;
 }
 
+@media (min-width: 80rem) {
+  .toolbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 8px;
+  }
+  .toolbar .drawTools {
+    gap: 4px;
+  }
+  .toolbar .drawTools button,
+  .toolbar .history button {
+    width: 40px;
+    min-width: 40px;
+    padding-inline: 4px;
+  }
+  .toolbar .shapeFamily .familyArrow {
+    width: 20px;
+    min-width: 20px;
+  }
+  .canvasTools [data-interaction-label] {
+    display: none;
+  }
+  .canvasTools [role="tab"] {
+    padding-inline: 8px;
+  }
+  .canvasTools [role="tablist"] {
+    gap: 4px;
+  }
+  .canvasTools [role="tablist"][aria-label="canvas-interaction-tools"],
+  .canvasTools [data-paper-controls] {
+    padding: 4px;
+  }
+  .canvasTools [role="tablist"][aria-label="page-orientation"] {
+    padding: 0;
+  }
+  .canvasTools > div {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+}
+
 /* Desktop: 3 columns — draw tools | canvas toolbar | everything else */
-@media (min-width: 1024px) {
+@media (min-width: 80rem) {
   .drawTools {
     flex: 0 0 auto;
   }
@@ -283,7 +324,7 @@
   }
 }
 
-@media (max-width: 1023px) {
+@media (width < 80rem) {
   .toolbar {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

@@ -7,11 +7,21 @@ import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 import { cn } from "st/utils/utils";
 import { getSketchElementMeta } from "@/modules/dashboard/sketch/utils/SketchElementMeta";
 import Button from "st/components/Button";
-import { IconEye, IconEyeClosed, IconHamburgerMenu } from "icons";
+import {
+  IconEye,
+  IconEyeClosed,
+  IconHamburgerMenu,
+  IconAltArrowDown,
+} from "icons";
 import { getLayerName } from "./layersModel";
 
 type Props = {
   item: SketchItem;
+  displayName?: string;
+  depth?: number;
+  memberCount?: number;
+  expanded?: boolean;
+  onToggleExpanded?: () => void;
   onTouchDragStart?: (
     event: PointerEvent<HTMLButtonElement>,
     id: string,
@@ -25,10 +35,15 @@ export default function SketchLayerItem({
   onToggleVisibility,
   onTouchDragStart,
   dropPosition,
+  displayName,
+  depth = 0,
+  memberCount = 0,
+  expanded = false,
+  onToggleExpanded,
 }: Props) {
   const { label, icon } = getSketchElementMeta(String(item.type), "layer");
 
-  const name = getLayerName(item);
+  const name = displayName ?? getLayerName(item);
 
   const isVisible = item.visible !== false;
 
@@ -37,6 +52,7 @@ export default function SketchLayerItem({
       id={item.id}
       data-sketch-layer-id={item.id}
       textValue={name}
+      style={{ paddingInlineStart: 8 + Math.min(depth, 6) * 16 }}
       className={({ isSelected, isFocusVisible }) =>
         cn(
           "gap-8x group flex w-full items-center justify-between transition-all duration-300",
@@ -54,6 +70,20 @@ export default function SketchLayerItem({
       {({ isSelected, allowsDragging }) => (
         <>
           <div className="gap-8x flex items-center">
+            {item.type === "group" && (
+              <AriaButton
+                aria-label={`${expanded ? "بستن" : "باز کردن"} ${name}`}
+                aria-expanded={expanded}
+                onPress={onToggleExpanded}
+                className="flex size-8 shrink-0 items-center justify-center rounded-md"
+              >
+                <IconAltArrowDown
+                  width={16}
+                  height={16}
+                  className={expanded ? "" : "rotate-90"}
+                />
+              </AriaButton>
+            )}
             {allowsDragging && (
               <AriaButton
                 slot="drag"
@@ -85,7 +115,8 @@ export default function SketchLayerItem({
               </h6>
 
               <p className="body-base text-font-neutral">
-                {label} - {isVisible ? "قابل مشاهده" : "مخفی"}
+                {item.type === "group" ? `${memberCount} عضو` : label} -{" "}
+                {isVisible ? "قابل مشاهده" : "مخفی"}
               </p>
             </div>
           </div>

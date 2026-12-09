@@ -4,6 +4,7 @@ import type {
 } from "@/modules/dashboard/sketch/domain/documents";
 
 import { IDENTITY_MATRIX } from "@/modules/dashboard/sketch/domain/documents";
+import { nextGroupName } from "../../domain/groups/groupNames";
 
 import type {
   OperationContext,
@@ -69,7 +70,7 @@ function buildGroupChange(
   const group: SketchItem = {
     id: groupId,
     type: "group",
-    name: "Group",
+    name: nextGroupName(items),
     visible: true,
     parentId,
     transform: { ...IDENTITY_MATRIX },

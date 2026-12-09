@@ -110,7 +110,7 @@ const SketchHeader = ({
         data-open={headerOpen}
       >
         <div
-          className={`${styles.document} gap-8x flex w-full flex-row items-center`}
+          className={`${styles.document} gap-8x flex min-w-fit flex-row items-center `}
         >
           {opportunityTitle ? (
             <p className="bg-surface-default p-8x rounded-8r border-border-subtle body-base text-font-neutral border">
@@ -169,7 +169,7 @@ const SketchHeader = ({
         </div>
       </div>
       <div
-        className={`${styles.headerActions} gap-8x flex w-full min-w-0 flex-row items-center`}
+        className={`${styles.headerActions} gap-8x flex w-full min-w-0 flex-row items-center `}
       >
         <div
           id={`${headerPanelId}-actions`}

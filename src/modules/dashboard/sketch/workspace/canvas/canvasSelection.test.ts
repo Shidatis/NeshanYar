@@ -35,6 +35,51 @@ function createDocument(): SketchDocument {
 }
 
 describe("Canvas Selection", () => {
+  it("selects a nested member directly only with deep selection", () => {
+    const document = createDocument();
+    const shape = document.items[1];
+    document.items = [
+      document.items[0],
+      { ...shape, parentId: "inner" },
+      {
+        id: "inner",
+        type: "group",
+        name: "Inner",
+        visible: true,
+        parentId: "outer",
+        transform: translationMatrix(0, 0),
+      },
+      {
+        id: "outer",
+        type: "group",
+        name: "Outer",
+        visible: true,
+        parentId: null,
+        transform: translationMatrix(0, 0),
+      },
+    ];
+    const store = createSketchEditorStore();
+    selectAtDocumentPoint(document, { x: 50, y: 50 }, store.getState());
+    expect(store.getState().selectedIds).toEqual(["outer"]);
+    selectAtDocumentPoint(
+      document,
+      { x: 50, y: 50 },
+      store.getState(),
+      false,
+      1,
+      true,
+    );
+    expect(store.getState().selectedIds).toEqual(["top"]);
+    selectAtDocumentPoint(
+      document,
+      { x: 50, y: 50 },
+      store.getState(),
+      true,
+      1,
+      true,
+    );
+    expect(store.getState().selectedIds).toEqual([]);
+  });
   it("selects the topmost item", () => {
     const document = createDocument();
     const store = createSketchEditorStore();

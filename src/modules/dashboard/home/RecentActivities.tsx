@@ -1,17 +1,13 @@
 "use client";
 import DashboardCard from "@/components/DashboardCard";
-import { IconDialog } from "icons";
-import { useRouter } from "next/navigation";
-import Button from "st/components/Button";
 import { cn } from "st/utils/utils";
 import { useUserStore } from "st/store/user";
 import { lastUpdate } from "st/utils/parser";
 
 const RecentActivities = () => {
-  const router = useRouter();
   const { user } = useUserStore();
   const ACTIVITIES = user?.recentActivities.slice(0, 5) ?? [];
-  const unreadConversationCount = user?.unreadConversationCount ?? 0;
+
   return (
     <div
       className={cn(
@@ -22,24 +18,6 @@ const RecentActivities = () => {
     >
       <div className="flex flex-row items-center justify-between md:hidden">
         <h5 className="heading-b5 text-font-default">فعالیت‌های اخیر</h5>
-        <span className="relative inline-flex">
-          <Button
-            variant="default"
-            color="secondary"
-            size="lg"
-            shape="rounded"
-            iconLeft={<IconDialog />}
-            onPress={() => router.push("/dashboard/chat")}
-          >
-            گفتگو‌ها
-          </Button>
-          <span
-            aria-hidden="true"
-            className="body-xs text-font-accent border-border-accent bg-surface-accentSubtle pointer-events-none absolute -start-1 -top-4 flex size-7 items-center justify-center rounded-full border-2 leading-none font-bold"
-          >
-            3
-          </span>
-        </span>
       </div>
       <DashboardCard
         className={cn(
@@ -49,27 +27,9 @@ const RecentActivities = () => {
         )}
       >
         <div className="hidden flex-row items-center justify-between md:flex">
-          <h5 className="heading-b5 text-font-default  w-full text-start ">
+          <h5 className="heading-b5 text-font-default w-full text-start">
             فعالیت‌های اخیر
           </h5>
-          <span className="relative inline-flex">
-            <Button
-              variant="default"
-              color="secondary"
-              size="lg"
-              shape="rounded"
-              iconLeft={<IconDialog />}
-              onPress={() => router.push("/dashboard/chat")}
-            >
-              گفتگو‌ها
-            </Button>
-            <span
-              aria-hidden="true"
-              className="body-xs text-font-accent border-border-accent bg-surface-accentSubtle pointer-events-none absolute -start-1 -top-4 flex size-7 items-center justify-center rounded-full border-2 leading-none font-bold"
-            >
-              {unreadConversationCount}
-            </span>
-          </span>
         </div>
 
         <div className="gap-12x flex w-full flex-col">

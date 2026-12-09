@@ -120,7 +120,7 @@ export function useWorkspaceSelection({
   const handleDocumentPointerDown = (
     point: Point,
     shiftKey: boolean,
-    // deepSelect = false,
+    deepSelect = false,
   ) => {
     selectAtDocumentPoint(
       // Fresh: a text commit in the same press may have just changed it.
@@ -129,7 +129,7 @@ export function useWorkspaceSelection({
       session.editorStore.getState(),
       shiftKey,
       viewport.zoom,
-      // deepSelect,
+      deepSelect,
     );
     setTransformMode("resize");
   };

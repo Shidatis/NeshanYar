@@ -112,6 +112,7 @@ interface UserState {
   clearUser: () => void;
   setAuthStatus: (status: AuthStatus) => void;
   markProgress: (key: UserProgressKey) => void;
+  adjustUnreadConversationCount: (delta: number) => void;
 }
 
 export const useUserStore = create<UserState>((set) => ({
@@ -178,6 +179,20 @@ export const useUserStore = create<UserState>((set) => ({
             },
           },
     ),
+
+  adjustUnreadConversationCount: (delta) =>
+    set((state) => {
+      if (!state.user || delta === 0) return state;
+      const current = state.user.unreadConversationCount ?? 0;
+      const next = Math.max(0, current + delta);
+      if (next === current) return state;
+      return {
+        user: {
+          ...state.user,
+          unreadConversationCount: next,
+        },
+      };
+    }),
 }));
 
 export const useUserProgress = () =>

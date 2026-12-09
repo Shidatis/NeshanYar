@@ -75,10 +75,9 @@ export function useWorkspaceMove({
 
     const editor = session.editorStore.getState();
 
-    // const clickedId = editor.selectedIds.includes(hit.id)
-    //   ? hit.id
-    //   : getOutermostGroupId(committed.items, hit.id);
-    const clickedId = getOutermostGroupId(committed.items, hit.id);
+    const clickedId = editor.selectedIds.includes(hit.id)
+      ? hit.id
+      : getOutermostGroupId(committed.items, hit.id);
     const ids = resolveMoveSelectionIds(clickedId, editor.selectedIds);
 
     const started = moveController.start(

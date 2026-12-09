@@ -19,7 +19,7 @@ export default function SketchAlignment({
 }: {
   session: SketchSession;
   compact?: boolean;
-  onGroup: (ungroup: boolean) => void;
+  onGroup: (ungroup: boolean, all?: boolean) => void;
   onAlign: (mode: Alignment) => void;
 }) {
   const document = useSyncExternalStore(
@@ -63,6 +63,14 @@ export default function SketchAlignment({
       isDisabled: !!draft || !ungroupSelectionOperation.canExecute(context),
       onAction: () => onGroup(true),
     },
+    {
+      id: "ungroup-all",
+      label: "باز کردن همهٔ گروه‌ها",
+      isDisabled:
+        !!draft ||
+        !ungroupSelectionOperation.canExecute(context, { all: true }),
+      onAction: () => onGroup(true, true),
+    },
   ];
   const displayItems: ActionMenuItem[] = [
     {
@@ -90,7 +98,12 @@ export default function SketchAlignment({
         placement="top"
         className="max-h-[min(60dvh,420px)]"
         trigger={
-          <Button color="ghost" variant="outlined" className="shadow-sm" size="sm">
+          <Button
+            color="ghost"
+            variant="outlined"
+            className="shadow-sm"
+            size="sm"
+          >
             تراز
           </Button>
         }
@@ -104,7 +117,12 @@ export default function SketchAlignment({
         items={layoutItems}
         className="max-h-[min(70dvh,480px)]"
         trigger={
-          <Button color="ghost" variant="outlined" className="shadow-sm" size="sm">
+          <Button
+            color="ghost"
+            variant="outlined"
+            className="shadow-sm"
+            size="sm"
+          >
             چیدمان
           </Button>
         }
@@ -113,7 +131,12 @@ export default function SketchAlignment({
         ariaLabel="تنظیمات نمایش"
         items={displayItems}
         trigger={
-          <Button color="ghost" variant="outlined" className="shadow-sm" size="sm">
+          <Button
+            color="ghost"
+            variant="outlined"
+            className="shadow-sm"
+            size="sm"
+          >
             تنظیمات نمایش
           </Button>
         }

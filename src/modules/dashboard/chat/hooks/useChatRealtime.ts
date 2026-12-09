@@ -2,7 +2,9 @@
 
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { GetApi } from "st/constants/api";
+import { GetApi, SendApi } from "st/constants/api";
+import { api } from "st/lib/api";
+import { useUserStore } from "st/store/user";
 import { useChatSocket } from "../ChatSocketProvider";
 import type {
   ChatEvent,
@@ -10,6 +12,10 @@ import type {
   CustomerConversation,
   Message,
 } from "../types/chat";
+import {
+  clearConversationUnreadInCache,
+  isConversationUnreadInCache,
+} from "../utils/unreadConversationCount";
 
 const invalidate = (
   queryClient: ReturnType<typeof useQueryClient>,
@@ -36,20 +42,26 @@ const appendMessage = <T extends { messages: Message[] }>(
 const patchStaffConversation = (
   queryClient: ReturnType<typeof useQueryClient>,
   message: Message,
+  options?: { keepRead?: boolean },
 ) => {
   queryClient.setQueriesData<{ data: Conversation }>(
     { queryKey: GetApi.conversationDetail.key(message.conversationId), exact: false },
     (old) => {
       if (!old?.data) return old;
       const data = appendMessage(old.data, message);
+      const isUnread = options?.keepRead
+        ? false
+        : message.authorSide === "customer"
+          ? true
+          : data.isUnread;
       return {
         ...old,
         data: {
           ...data,
           lastMessageAt: message.createdAt,
           lastMessagePreview: message.body || data.lastMessagePreview,
-          isUnread:
-            message.authorSide === "customer" ? true : data.isUnread,
+          isUnread,
+          unreadCount: isUnread ? data.unreadCount : 0,
         },
       };
     },
@@ -96,15 +108,39 @@ const invalidateConversation = (
 };
 
 /** Staff: refresh open conversation + conversation list on live events. */
-export function useStaffChatRealtime() {
+export function useStaffChatRealtime(activeConversationId?: string | null) {
   const { subscribe } = useChatSocket();
   const queryClient = useQueryClient();
 
   useEffect(() => {
     return subscribe((event: ChatEvent) => {
       if (event.type === "message.created") {
-        patchStaffConversation(queryClient, event.message);
-        invalidateConversation(queryClient, event.message.conversationId);
+        const { message } = event;
+        const isCustomerMessage = message.authorSide === "customer";
+        const isActiveConversation =
+          Boolean(activeConversationId) &&
+          message.conversationId === activeConversationId;
+
+        if (isCustomerMessage && isActiveConversation) {
+          void api(SendApi.readConversation(message.conversationId), {
+            method: "POST",
+          }).catch(() => undefined);
+          clearConversationUnreadInCache(queryClient, message.conversationId);
+          patchStaffConversation(queryClient, message, { keepRead: true });
+        } else {
+          if (isCustomerMessage) {
+            const alreadyUnread = isConversationUnreadInCache(
+              queryClient,
+              message.conversationId,
+            );
+            if (!alreadyUnread) {
+              useUserStore.getState().adjustUnreadConversationCount(1);
+            }
+          }
+          patchStaffConversation(queryClient, message);
+        }
+
+        invalidateConversation(queryClient, message.conversationId);
         return;
       }
 
@@ -117,7 +153,7 @@ export function useStaffChatRealtime() {
         invalidateConversation(queryClient, event.conversationId);
       }
     });
-  }, [subscribe, queryClient]);
+  }, [subscribe, queryClient, activeConversationId]);
 }
 
 const patchAdminLoanChat = (
