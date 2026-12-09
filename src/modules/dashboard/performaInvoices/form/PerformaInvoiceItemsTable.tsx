@@ -271,6 +271,7 @@ const useRowFields = (index: number, includeEye = true) => {
                   datakey="data.items"
                   id="id"
                   label="name"
+                  hasPagination
                 >
                   {combobox}
                 </ComboboxData>
