@@ -1,5 +1,5 @@
 "use client";
-import { memo, useEffect } from "react";
+import { memo } from "react";
 import { getLayerTree } from "./layerTree";
 import Button from "st/components/Button";
 import { getGroupDescendantIds } from "../../domain/groups/groupTree";
@@ -55,27 +55,28 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
 
   const [search, setSearch] = useState<string>("");
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
-  useEffect(() => {
-    const byId = new Map(
-      session.documentStore
-        .getState()
-        .getDocument()
-        .items.map((item) => [item.id, item]),
-    );
-    setExpanded((previous) => {
-      const next = new Set(previous);
-      for (const id of selectedIds) {
-        let parent = byId.get(id)?.parentId;
-        const seen = new Set<string>();
-        while (parent && !seen.has(parent)) {
-          seen.add(parent);
+  const [prevSelectedIds, setPrevSelectedIds] = useState(selectedIds);
+
+  // Expand ancestors when selection changes (adjust state during render).
+  if (selectedIds !== prevSelectedIds) {
+    setPrevSelectedIds(selectedIds);
+    const byId = new Map(items.map((item) => [item.id, item]));
+    const next = new Set(expanded);
+    let changed = false;
+    for (const id of selectedIds) {
+      let parent = byId.get(id)?.parentId;
+      const seen = new Set<string>();
+      while (parent && !seen.has(parent)) {
+        seen.add(parent);
+        if (!next.has(parent)) {
           next.add(parent);
-          parent = byId.get(parent)?.parentId;
+          changed = true;
         }
+        parent = byId.get(parent)?.parentId;
       }
-      return next.size === previous.size ? previous : next;
-    });
-  }, [selectedIds, session]);
+    }
+    if (changed) setExpanded(next);
+  }
 
   // Canvas: bottom -> top
   // Layers: top -> bottom
