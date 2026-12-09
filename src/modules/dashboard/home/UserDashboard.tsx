@@ -1,4 +1,4 @@
-import ActiveProjects from "./ActiveProjects";
+// import ActiveProjects from "./ActiveProjects";
 import AttentionNeeded from "./AttentionNeeded";
 import Overview from "./Overview";
 import QuickAccess from "./QuickAccess";
@@ -13,9 +13,9 @@ const UserDashboard = () => {
         <QuickAccess />
         <Overview />
       </div>
-      <ActiveProjects />
-      <AttentionNeeded />
+      {/* <ActiveProjects /> */}
       <RecentActivities />
+      <AttentionNeeded />
     </div>
   );
 };

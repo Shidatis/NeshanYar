@@ -15,9 +15,10 @@ const RecentActivities = () => {
   return (
     <div
       className={cn(
-        "gap-24x p-24x order-6 col-span-2 flex flex-col lg:col-span-6",
-        "bg-surface-default",
+        "gap-24x p-24x col-span-2 flex flex-col",
+        "bg-surface-dash-activity",
         "md:bg-transparent md:p-0",
+        "lg:order-4 lg:col-span-3 lg:h-full",
       )}
     >
       <div className="flex flex-row items-center justify-between md:hidden">
@@ -45,7 +46,7 @@ const RecentActivities = () => {
         className={cn(
           "gap-16x rounded-16r p-24x md:p-24x flex flex-col",
           "bg-surface-defaultWhite",
-          "md:bg-surface-default",
+          "md:bg-surface-dash-activity",
         )}
       >
         <div className="hidden flex-row items-center justify-between md:flex">

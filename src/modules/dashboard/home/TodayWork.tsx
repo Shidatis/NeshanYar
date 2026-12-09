@@ -323,7 +323,7 @@ const TodayWork = () => {
   );
 
   return (
-    <div className="gap-24x p-24x col-span-2 flex flex-col md:p-0 lg:col-span-6">
+    <div className="bg-surface-dash-today gap-24x p-24x col-span-2 flex flex-col md:bg-transparent md:p-0 lg:col-span-6">
       <h5 className="heading-b5 text-font-default md:hidden">کارهای امروز</h5>
 
       {hasTasks ? (
@@ -343,7 +343,7 @@ const TodayWork = () => {
             </Button>
           )}
 
-          <DashboardCard className="gap-16x rounded-16r bg-surface-default p-24x hidden flex-col md:flex">
+          <DashboardCard className="bg-surface-dash-today gap-16x rounded-16r p-24x hidden flex-col md:flex">
             <h5 className="heading-b5 text-font-default w-full text-start">
               کارهای امروز
             </h5>
@@ -372,7 +372,7 @@ const TodayWork = () => {
           className={cn(
             "gap-24x rounded-16r p-32x md:p-32x flex flex-col",
             "border-border-subtle bg-surface-defaultWhite border",
-            "md:bg-surface-default md:items-stretch md:border-0",
+            "md:bg-surface-dash-today md:items-stretch md:border-0",
           )}
         >
           <h5 className="heading-b5 text-font-default hidden w-full text-start md:block">
