@@ -303,7 +303,7 @@ const SketchLayerSettings = ({ session, item, onCommitText, onActionComplete }: 
   return (
     <div className="">
       <div className="py-12x px-16x gap-8x bg-surface-default flex flex-row items-center">
-        <div className="bg-surface-defaultWhite rounded-8r border-border-subtle px-12x text-font-default flex h-[44px] w-fit items-center justify-center border">
+        <div className="bg-surface-default rounded-8r border-border-subtle px-12x text-font-default flex h-[44px] w-fit items-center justify-center border">
           {icon}
         </div>
         <div className="flex flex-col">
@@ -316,7 +316,7 @@ const SketchLayerSettings = ({ session, item, onCommitText, onActionComplete }: 
       <FormAccordion
         title={`ویژگی‌های ${label}`}
         defaultOpen={true}
-        className="bg-surface-defaultWhite p-8x! gap-0! rounded-none border-0"
+        className="bg-surface-default p-8x! gap-0! rounded-none border-0"
       >
         <div className="gap-16x p-16x grid grid-cols-2">
           <LayerNameField session={session} item={item} />

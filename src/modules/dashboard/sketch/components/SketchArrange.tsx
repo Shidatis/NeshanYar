@@ -8,6 +8,7 @@ import {
   arrangeSelectionOperation,
   type ArrangeMode,
 } from "../operations/arrange-selection/definition";
+import styles from "../SketchResponsiveControls.module.css";
 
 export function useArrangeItems(
   session: SketchSession,
@@ -49,14 +50,22 @@ export default function SketchArrange({
 }) {
   const items = useArrangeItems(session, onArrange);
   return (
-    <ActionMenu
-      ariaLabel="ترتیب قرارگیری"
-      items={items}
-      trigger={
-        <Button color="ghost" aria-label="ترتیب قرارگیری">
-          ترتیب
-        </Button>
-      }
-    />
+    <div className={styles.arrangeAction}>
+      <ActionMenu
+        ariaLabel="ترتیب قرارگیری"
+        items={items}
+        trigger={
+          <Button
+            size="lg"
+            color="ghost"
+            variant="outlined"
+            className="shadow-sm"
+            aria-label="ترتیب قرارگیری"
+          >
+            ترتیب
+          </Button>
+        }
+      />
+    </div>
   );
 }

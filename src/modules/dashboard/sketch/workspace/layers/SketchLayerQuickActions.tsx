@@ -22,10 +22,11 @@ const SketchLayerQuickActions = ({
 
       <Button
         color="ghost"
+        variant="outlined"
         size="sm"
         isDisabled={!hasSelection}
         onPress={onDuplicate}
-        className="w-full"
+        className="w-full shadow-sm"
         position="start"
       >
         <span>تکثیر کردن</span>

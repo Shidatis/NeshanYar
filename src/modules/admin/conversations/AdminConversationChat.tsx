@@ -180,7 +180,12 @@ const AdminConversationChat = ({ loanId }: Props) => {
     return (
       <div className="p-16x gap-16x flex flex-col items-start">
         <p className="body-base text-font-neutral">گفتگو پیدا نشد</p>
-        <Button color="ghost" iconLeft={<IconArrowLeft />} onPress={goBack}>
+        <Button
+          color="ghost"
+          variant="outlined"
+          iconLeft={<IconArrowLeft />}
+          onPress={goBack}
+        >
           بازگشت
         </Button>
       </div>
@@ -194,12 +199,13 @@ const AdminConversationChat = ({ loanId }: Props) => {
 
   return (
     <div className="bg-surface-default flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
-      <div className="p-12x border-border-subtle flex shrink-0 items-center border-b">
+      <div className="p-12x border-border-subtle flex shrink-0 items-center justify-end border-b ">
         <Button
           color="ghost"
           className="bg-surface-default w-full sm:w-auto"
           iconLeft={<IconArrowLeft />}
           onPress={goBack}
+          variant="outlined"
         >
           بازگشت
         </Button>
@@ -223,6 +229,7 @@ const AdminConversationChat = ({ loanId }: Props) => {
         ]}
         replyTo={replyTo}
         onClearReply={clearReply}
+        initialText={searchParams.get("draft") ?? ""}
       />
     </div>
   );

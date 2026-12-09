@@ -1,5 +1,7 @@
 "use client";
 
+import { useFontCoverage } from "./useFontCoverage";
+import { maskMissingCharacters, fontCoverageMessage } from "../../../domain/text/fontCoverage";
 import { useId, useSyncExternalStore } from "react";
 
 import {
@@ -28,6 +30,8 @@ const SketchTextGraphic = ({
   item: TextItem;
   zoom?: number;
 }) => {
+  const coverage = useFontCoverage(item.text, item.fontFamily);
+  const displayText = (text: string) => maskMissingCharacters(text, coverage.missing);
   const uid = useId().replace(/:/g, "");
   // Stage 5: DesignNext paints text with its glyph layout (the Convert to
   // Curves geometry); SVG <text> is only the provisional rendering.
@@ -39,7 +43,9 @@ const SketchTextGraphic = ({
 
   if (!item.text.trim()) return null;
 
-  const glyphs = getTextGlyphPreview(item);
+  // Do not show browser fallback while the actual font coverage is unknown.
+  if (coverage.status !== "ready") return <g data-sketch-text-item={item.id} data-font-coverage={coverage.status} />;
+  const glyphs = coverage.missing.length ? null : getTextGlyphPreview(item);
   if (glyphs) {
     return (
       <g data-sketch-text-item={item.id}>
@@ -171,12 +177,12 @@ const SketchTextGraphic = ({
           {...strokeProps}
         >
           {layer !== "fill"
-            ? text
+            ? displayText(text)
             : runs.length === 1 && runs[0].fill === item.fill
-              ? runs[0].text
+              ? displayText(runs[0].text)
               : runs.map((run) => (
                   <tspan key={run.start} fill={run.fill ?? "none"}>
-                    {run.text}
+                    {displayText(run.text)}
                   </tspan>
                 ))}
         </text>
@@ -186,6 +192,7 @@ const SketchTextGraphic = ({
   return (
     <g
       data-sketch-text-item={item.id}
+      data-font-coverage={coverage.missing.length ? "missing" : "ready"}
       data-text-mode={layout.mode}
       data-text-overflow={layout.overflow ? "" : undefined}
       transform={`matrix(${a} ${b} ${c} ${d} ${e} ${f})`}
@@ -194,6 +201,7 @@ const SketchTextGraphic = ({
         WebkitUserSelect: "none",
       }}
     >
+      {coverage.missing.length > 0 && <title>{fontCoverageMessage(item.fontFamily, coverage.missing)}</title>}
       <defs>
         {frame && (
           <clipPath id={frameClipId}>

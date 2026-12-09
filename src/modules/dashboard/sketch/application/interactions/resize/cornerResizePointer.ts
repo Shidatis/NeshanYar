@@ -25,9 +25,9 @@ function toResizeOptions(
   handle: ResizeHandle,
 ): CornerResizeOptions {
   return {
-    fromCenter: modifiers.shiftKey,
+    fromCenter: modifiers.altKey,
     lockAspectRatio:
-      modifiers.altKey ||
+      modifiers.shiftKey ||
       (!isSideResizeHandle(handle) && modifiers.lockAspectRatio === true),
   };
 }

@@ -9,7 +9,6 @@ import {
   type Column,
   type MobileCardConfig,
 } from "st/components/Table";
-import { cn } from "st/utils/utils";
 import type { CatalogProduct } from "./catalog.types";
 
 type Draft = {
@@ -18,24 +17,6 @@ type Draft = {
   newPrice?: string;
   percent?: string;
   includeWage?: boolean;
-};
-
-const isChanged = (row: CatalogProduct, draft: Draft | undefined) => {
-  if (!draft) return false;
-  const nameChanged =
-    draft.name !== undefined && draft.name !== (row.name ?? "");
-  const feeChanged =
-    draft.feeToman !== undefined &&
-    Number(draft.feeToman || 0) !== Number(row.feeToman ?? 0);
-  const price = Number(draft.newPrice || 0);
-  const percent = Number(draft.percent || 0);
-  return (
-    nameChanged ||
-    feeChanged ||
-    price !== 0 ||
-    percent !== 0 ||
-    !!draft.includeWage
-  );
 };
 
 /** Local state so typing does not rebuild the whole React Aria table body. */
@@ -204,10 +185,6 @@ export default function ProductPricingTable({ onDelete, onEdit }: Props) {
       render: ({ rowData }) => feeInput(rowData),
     },
     {
-      field: "status",
-      title: "وضعیت",
-    },
-    {
       field: "ac",
       title: "عملیات",
       width: 140,
@@ -221,18 +198,6 @@ export default function ProductPricingTable({ onDelete, onEdit }: Props) {
   ];
 
   const mobile: MobileCardConfig<CatalogProduct> = {
-    badge: (row) => (
-      <div
-        className={cn(
-          "rounded-8r body-base px-12x py-8x w-full border text-center",
-          isChanged(row, draftOf(row.id))
-            ? "border-border-errorSubtle text-font-error bg-surface-errorSubtle"
-            : "border-border-subtle text-font-default bg-surface-defaultWhite",
-        )}
-      >
-        وضعیت: {isChanged(row, draftOf(row.id)) ? "تغییر کرده" : "بدون تغییر"}
-      </div>
-    ),
     title: {
       field: "name",
       render: ({ rowData }) => (
@@ -268,7 +233,7 @@ export default function ProductPricingTable({ onDelete, onEdit }: Props) {
       mobile={mobile}
       title="محصولات"
       className="min-h-0 min-w-0 flex-1"
-      showPagination={false}
+      totalItemsKey="data.total"
     />
   );
 }

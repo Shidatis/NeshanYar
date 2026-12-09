@@ -1,3 +1,4 @@
+import SketchFontCoverageNotice from "./SketchFontCoverageNotice";
 import { Button as MenuAnchor } from "react-aria-components";
 import ActionMenu, { type ActionMenuItem } from "st/components/ActionMenu";
 import { getOutermostGroupId } from "../../../domain/groups/groupTree";
@@ -46,6 +47,7 @@ import {
   verticesToClosedPath,
 } from "@/modules/dashboard/sketch/domain/shapes";
 import type {
+  DisplayUnit,
   SketchDocument,
   SketchItem,
   Rect,
@@ -59,6 +61,7 @@ import type { ResizeHandle } from "@/modules/dashboard/sketch/application/intera
 import { hitTestDocument } from "@/modules/dashboard/sketch/domain/hitTesting/hitTestDocument";
 import type { SelectionTransformMode } from "@/modules/dashboard/sketch/application/interactions/rotation/selectionTransformMode";
 import CanvasFooter from "@/modules/dashboard/sketch/workspace/canvasBottom/CanvasFooter";
+import SketchCanvasToolbar from "@/modules/dashboard/sketch/workspace/canvas/chrome/SketchCanvasToolbar";
 import { isShapeDrawToolId } from "@/modules/dashboard/sketch/tools/shapeDrawTools";
 import {
   createGestureOwnership,
@@ -92,7 +95,6 @@ import {
   shouldSelectHandOnKey,
   type PanStartRoute,
 } from "@/modules/dashboard/sketch/workspace/canvas/controllers/quickPan";
-import SketchCanvasToolbar from "@/modules/dashboard/sketch/workspace/canvas/chrome/SketchCanvasToolbar";
 import { getSelectionVisualBounds } from "@/modules/dashboard/sketch/workspace/canvas/selectionVisualBounds";
 import { shouldDeleteCanvasSelection } from "@/modules/dashboard/sketch/workspace/canvas/controllers/deleteShortcut";
 import SketchAlignedShape from "@/modules/dashboard/sketch/workspace/canvas/render/SketchAlignedShape";
@@ -100,7 +102,6 @@ import { createItemVisibilityResolver } from "@/modules/dashboard/sketch/domain/
 import { resolveClipboardShortcut } from "@/modules/dashboard/sketch/workspace/canvas/controllers/clipboardShortcuts";
 import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 import SketchImportedSvgGraphic from "@/modules/dashboard/sketch/workspace/canvas/render/SketchImportedSvgGraphic";
-import type { DisplayUnit } from "@/modules/dashboard/sketch/domain/documents";
 import MeasureOverlay, {
   formatMeasureLength,
   type MeasureResult,
@@ -139,6 +140,7 @@ interface SketchCanvasProps {
   onPageOrientationChange?: (orientation: "landscape" | "portrait") => void;
   onImportSvg?: () => void;
   onOpenSvg?: () => void;
+  onUnitChange?: (unit: DisplayUnit) => void;
   document: SketchDocument;
   /** Selected items for the shared painted outline and gesture handles. */
   selectedIds?: readonly string[];
@@ -246,7 +248,6 @@ interface SketchCanvasProps {
   /** Paragraph frames whose text overflows (UI indicator only). */
   textOverflowFrames?: readonly TextOverflowFrame[];
   onMeasurementCountChange?: (count: number) => void;
-  onUnitChange?: (unit: DisplayUnit) => void;
 }
 
 export interface TextOverflowFrame {
@@ -517,6 +518,8 @@ const SketchCanvas = ({
   onCanvasSizeChange,
   onPageOrientationChange,
   onImportSvg,
+  onOpenSvg,
+  onUnitChange,
   selectionBounds = null,
   rotationPivot = null,
   selectedIds,
@@ -555,8 +558,6 @@ const SketchCanvas = ({
   onTextSelectionChange,
   textFramePreview = null,
   textOverflowFrames = [],
-  onOpenSvg,
-  onUnitChange,
   onMeasurementCountChange,
 }: SketchCanvasProps) => {
   const { width, height } = document.page;
@@ -727,7 +728,6 @@ const SketchCanvas = ({
     setActiveResizeHandle(null);
   };
 
-  const [canQuickPaste, setCanQuickPaste] = useState(false);
   const [isMoving, setIsMoving] = useState(false);
   const [isHoveringShape, setIsHoveringShape] = useState(false);
 
@@ -1268,7 +1268,6 @@ const SketchCanvas = ({
               : callbacks.onDuplicateSelection?.();
 
         if (handled) {
-          if (shortcut === "copy") setCanQuickPaste(true);
           event.preventDefault();
           event.stopPropagation();
         }
@@ -1522,6 +1521,7 @@ const SketchCanvas = ({
     };
   }, []);
   const [arrangeMenu, setArrangeMenu] = useState<{ x: number; y: number } | null>(null);
+  const coverageItem = textDraft ?? document.items.find(item => item.type === "text" && selectedIds.includes(item.id));
   const toggleMeasure = () => {
     if (measureActive) {
       onActiveToolChange?.("select");
@@ -1529,36 +1529,34 @@ const SketchCanvas = ({
       setMeasurePointer(null);
       return;
     }
-
     latestCancelOwnedRef.current();
-
     if (textDraft) {
       onTextDraftCommit?.();
     }
-
     onActiveToolChange?.("ruler");
     setIsHoveringShape(false);
   };
   return (
     <div className="flex h-full w-full flex-col items-center justify-center overflow-hidden">
-      <SketchCanvasToolbar
-        activeToolId={activeToolId}
-        pageOrientation={width >= height ? "landscape" : "portrait"}
-        onPageOrientationChange={onPageOrientationChange}
-        onImportSvg={onImportSvg}
-        onOpenSvg={onOpenSvg}
-        displayUnit={document.displayUnit}
-        onUnitChange={onUnitChange}
-        onToolChange={(toolId) => {
-          onActiveToolChange?.("select");
-          setMeasureStart(null);
-          setMeasurePointer(null);
-
-          onActiveToolChange?.(toolId);
-        }}
-        measureActive={measureActive}
-        onToggleMeasure={toggleMeasure}
-      />
+      <div className="w-full shrink-0 lg:hidden">
+        <SketchCanvasToolbar
+          activeToolId={activeToolId}
+          pageOrientation={width >= height ? "landscape" : "portrait"}
+          onPageOrientationChange={onPageOrientationChange}
+          onImportSvg={onImportSvg}
+          onOpenSvg={onOpenSvg}
+          displayUnit={document.displayUnit}
+          onUnitChange={onUnitChange}
+          onToolChange={(toolId) => {
+            onActiveToolChange?.("select");
+            setMeasureStart(null);
+            setMeasurePointer(null);
+            onActiveToolChange?.(toolId);
+          }}
+          measureActive={measureActive}
+          onToggleMeasure={toggleMeasure}
+        />
+      </div>
       <div className="relative flex min-h-0 w-full flex-1 overflow-hidden">
         <svg
           ref={svgRef}
@@ -2067,6 +2065,7 @@ const SketchCanvas = ({
             />
           )}
         </svg>
+        {coverageItem?.type === "text" && <SketchFontCoverageNotice item={coverageItem} />}
         {arrangeMenu && arrangeItems && (
           <ActionMenu
             ariaLabel="ترتیب قرارگیری"
@@ -2078,38 +2077,26 @@ const SketchCanvas = ({
               style={{ left: arrangeMenu.x, top: arrangeMenu.y }} />}
           />
         )}
-        {(selectionVisualBounds || (canQuickPaste && onPasteSelection)) && activeToolId === "select" && !textDraft &&
+        {selectionVisualBounds && activeToolId === "select" && !textDraft &&
           !isMoving && !isRotating && !activeResizeHandle && (
           <div
             role="group"
             aria-label="عملیات سریع بوم"
-            className="absolute inset-x-0 bottom-2 mx-auto flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-lg border border-border-subtle bg-surface-defaultWhite p-1 shadow-sm lg:[@media(pointer:fine)]:hidden"
+            className="absolute inset-x-0 bottom-2 mx-auto flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-lg border border-border-subtle bg-surface-default p-1 shadow-sm lg:[@media(pointer:fine)]:hidden"
           >
-            {selectionVisualBounds && quickSelectionControls}
-            {selectionVisualBounds && onCopySelection && (
-              <Button size="md" color="ghost" onPress={() => {
-                if (onCopySelection()) setCanQuickPaste(true);
-              }}>کپی</Button>
+            {quickSelectionControls}
+            {onDuplicateSelection && (
+              <Button size="sm" color="ghost" variant="outlined" className="shadow-sm" onPress={() => onDuplicateSelection()}>تکثیر</Button>
             )}
-            {canQuickPaste && onPasteSelection && (
-              <Button size="md" color="ghost" onPress={() => {
-                const svg = svgRef.current;
-                const target = svg && resolvePasteTarget(svg, null);
-                if (target) onPasteSelection(target);
-              }}>چسباندن</Button>
-            )}
-            {selectionVisualBounds && onDuplicateSelection && (
-              <Button size="md" color="ghost" onPress={() => onDuplicateSelection()}>تکثیر</Button>
-            )}
-            {selectionVisualBounds && onDeleteSelection && (
+            {onDeleteSelection && (
               <Button
-                size="md"
+                size="sm"
                 color="error"
                 variant="outlined"
                 iconOnly
-                icon={<IconTrashBin width={20} height={20} />}
+                icon={<IconTrashBin width={18} height={18} />}
                 aria-label="حذف انتخاب"
-                className="w-9 px-0"
+                className="w-7 px-0"
                 onPress={() => onDeleteSelection()}
               />
             )}
@@ -2126,7 +2113,7 @@ const SketchCanvas = ({
         )}
         {measureA && measureB && (
           <div
-            className="absolute bottom-3 left-3 rounded-md border bg-white p-3 text-xs text-[#132845] shadow-sm"
+            className="absolute bottom-3 left-3 rounded-md border bg-surface-default p-3 text-xs text-[#132845] shadow-sm"
             dir="rtl"
           >
             <div className="heading-6 mb-2">اندازه‌گیری</div>

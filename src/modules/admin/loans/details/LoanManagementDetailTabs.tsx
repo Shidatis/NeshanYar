@@ -38,7 +38,7 @@ const LoanManagementDetailTabs = ({
         {
           id: "documents",
           label: "مدارک",
-          render: <DocumentsTab />,
+          render: <DocumentsTab loanData={loanData} />,
         },
       ]}
     />

@@ -3,7 +3,8 @@ export type HistoryAction = "undo" | "redo";
 export type HistoryShortcutEvent = Pick<
   KeyboardEvent,
   "key" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey"
->;
+> &
+  Partial<Pick<KeyboardEvent, "code">>;
 
 export function resolveHistoryShortcut(
   event: HistoryShortcutEvent,
@@ -14,13 +15,16 @@ export function resolveHistoryShortcut(
     return null;
   }
 
+  // `code` is the physical key, so non-Latin layouts (e.g. Persian) still match.
   const key = event.key.toLowerCase();
+  const isZ = event.code === "KeyZ" || key === "z";
+  const isY = event.code === "KeyY" || key === "y";
 
-  if (key === "z") {
+  if (isZ) {
     return event.shiftKey ? "redo" : "undo";
   }
 
-  if (key === "y" && !event.shiftKey) {
+  if (isY && !event.shiftKey) {
     return "redo";
   }
 

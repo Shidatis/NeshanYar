@@ -43,6 +43,76 @@ function startDrag() {
 }
 
 describe("Corner Resize Pointer", () => {
+  it.each([
+    "top-left",
+    "top-right",
+    "bottom-left",
+    "bottom-right",
+    "top",
+    "right",
+    "bottom",
+    "left",
+  ] as const)(
+    "preserves proportions with Shift for the %s handle in preview and commit",
+    (handle) => {
+      const document = createDocument();
+      const controller = createCornerResizePointerController();
+      const boundsOf = (doc: SketchDocument) =>
+        beginCornerResizeDrag(doc, ["rect-1"], handle)!.initialBounds;
+      const initial = boundsOf(document);
+      const point = {
+        x: initial.x + initial.width * (handle.includes("left") ? -1.3 : 2.3),
+        y: initial.y + initial.height * (handle.includes("top") ? -0.4 : 1.4),
+      };
+      controller.start(document, ["rect-1"], handle, 1);
+      const shifted = { ...modifiers, shiftKey: true };
+      const preview = controller.preview(1, point, shifted)!;
+      const bounds = boundsOf(preview);
+      expect(bounds.width / bounds.height).toBeCloseTo(
+        initial.width / initial.height,
+      );
+      expect(bounds.width).not.toBeCloseTo(initial.width);
+
+      // Releasing Shift during the same drag restores unconstrained resizing.
+      const free = boundsOf(controller.preview(1, point, modifiers)!);
+      expect(free.width / free.height).not.toBeCloseTo(
+        initial.width / initial.height,
+      );
+
+      const store = createSketchDocumentStore(document);
+      store.getState().applyChange(controller.finish(1, point, shifted)!);
+      expect(store.getState().getDocument()).toEqual(preview);
+      expect(store.getState().history.past).toHaveLength(1);
+      store.getState().undo();
+      expect(store.getState().getDocument()).toEqual(document);
+      store.getState().redo();
+      expect(store.getState().getDocument()).toEqual(preview);
+    },
+  );
+
+  it.each([false, true])(
+    "keeps the center fixed with Alt (Shift: %s)",
+    (shiftKey) => {
+      const { document, controller } = startDrag();
+      const boundsOf = (doc: SketchDocument) =>
+        beginCornerResizeDrag(doc, ["rect-1"], "bottom-right")!.initialBounds;
+      const initial = boundsOf(document);
+      const bounds = boundsOf(
+        controller.preview(1, { x: 500, y: 400 }, { shiftKey, altKey: true })!,
+      );
+      expect(bounds.x + bounds.width / 2).toBeCloseTo(
+        initial.x + initial.width / 2,
+      );
+      expect(bounds.y + bounds.height / 2).toBeCloseTo(
+        initial.y + initial.height / 2,
+      );
+      if (shiftKey)
+        expect(bounds.width / bounds.height).toBeCloseTo(
+          initial.width / initial.height,
+        );
+    },
+  );
+
   it("starts only with a valid selection", () => {
     const controller = createCornerResizePointerController();
 

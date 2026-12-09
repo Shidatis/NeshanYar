@@ -74,6 +74,8 @@ const SketchSettings = ({
       headerExtra={
         <Button
           color="ghost"
+          variant="outlined"
+          className="shadow-sm"
           iconOnly
           icon={<IconRefresh width={20} height={20} />}
           size="sm"

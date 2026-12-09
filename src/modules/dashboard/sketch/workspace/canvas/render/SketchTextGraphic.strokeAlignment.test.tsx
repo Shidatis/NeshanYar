@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -66,3 +67,6 @@ describe("Text Stroke Alignment", () => {
     expect(html).toContain('height="100"');
   });
 });
+
+// These geometry tests use a font whose coverage has already been checked.
+vi.mock("@/modules/dashboard/sketch/workspace/canvas/render/useFontCoverage", () => ({ useFontCoverage: () => ({ status: "ready", missing: [] }) }));

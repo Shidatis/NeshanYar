@@ -150,7 +150,7 @@ const VerificationBody = ({
           {(!isResult || isLoanUnderReview(status)) && (
             <div className="p-12x rounded-10r bg-surface-accentSubtle border-border-accent border">
               <p className="body-base text-font-accent">
-                همچنین در نظر داشته باشید در صورت نیاز به دریافت کد تایید
+                ،همچنین در نظر داشته باشید در صورت نیاز به دریافت کد تایید
                 کارشناسان تابلویار با مشتری ثبت شده به شماره تماس{" "}
                 <span dir="ltr">{mobile || "—"}</span> برای این وام درخواستی
                 تماس خواهند گرفت.

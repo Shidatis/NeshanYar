@@ -35,6 +35,7 @@ export type FontGlyph = {
 };
 
 export type ParsedFont = {
+  charToGlyphIndex?: (character: string) => number;
   unitsPerEm: number;
   ascender: number;
   descender: number;
@@ -53,6 +54,16 @@ export type LoadedFont = {
 };
 
 const fontCache = new Map<string, Promise<LoadedFont>>();
+const loadedFonts = new Map<string, LoadedFont>();
+
+export function getLoadedFont(fontFamily: string): LoadedFont | undefined {
+  try {
+    const family = fontFamily.trim();
+    return loadedFonts.get(`${family}\0${resolveFontSource(family)}`);
+  } catch {
+    return undefined;
+  }
+}
 
 async function fetchAndParseFont(
   family: string,
@@ -94,7 +105,10 @@ export async function loadFont(fontFamily: string): Promise<LoadedFont> {
 
   if (cached) return cached;
 
-  const promise = fetchAndParseFont(family, url).catch((error) => {
+  const promise = fetchAndParseFont(family, url).then((loaded) => {
+    loadedFonts.set(key, loaded);
+    return loaded;
+  }).catch((error) => {
     fontCache.delete(key);
     throw error;
   });

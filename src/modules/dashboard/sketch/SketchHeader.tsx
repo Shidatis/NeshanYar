@@ -6,6 +6,8 @@ import {
   IconAltArrowUp,
   IconArrowLeft,
   IconDownload,
+  IconFolderOpen,
+  IconImport,
   IconRulerCrossPen,
 } from "icons";
 import { useRouter } from "next/navigation";
@@ -31,6 +33,11 @@ const SketchHeader = ({
   canClearPage,
   onClearPage,
   onExport,
+  onDownload,
+  onOpenSvg,
+  onImportSvg,
+  onPageSetup,
+  isDownloading = false,
   documentName,
   onRename,
   saveStatus,
@@ -42,6 +49,11 @@ const SketchHeader = ({
   canClearPage: boolean;
   onClearPage: () => void;
   onExport: () => void;
+  onDownload: () => void;
+  onOpenSvg: () => void;
+  onImportSvg: () => void;
+  onPageSetup: () => void;
+  isDownloading?: boolean;
   documentName: string;
   onRename: (name: string) => void;
   saveStatus: SketchSaveStatus;
@@ -68,7 +80,7 @@ const SketchHeader = ({
   const [dotColor, textColor] = SAVE_COLORS[saveStatus.state];
   return (
     <div
-      className={`${styles.header} py-12x px-16x gap-24x bg-surface-subtle flex items-center justify-between`}
+      className={`${styles.header} bg-surface-subtle items-center justify-between`}
     >
       <div
         className={`${styles.brand} gap-8x text-font-brand flex shrink-0 flex-row items-center`}
@@ -76,12 +88,13 @@ const SketchHeader = ({
         <IconRulerCrossPen width={24} height={24} color="" />
         <h6 className="heading-5">استودیو طراحی تابلویار</h6>
         <Button
-          className={styles.headerToggle}
+          className={`${styles.headerToggle} shadow-sm`}
           color="ghost"
+          variant="outlined"
           size="md"
           aria-label={headerOpen ? "جمع کردن هدر" : "باز کردن هدر"}
           aria-expanded={headerOpen}
-          aria-controls={headerPanelId}
+          aria-controls={`${headerPanelId} ${headerPanelId}-actions`}
           onPress={() => setHeaderOpen((open) => !open)}
         >
           {headerOpen ? (
@@ -100,12 +113,12 @@ const SketchHeader = ({
           className={`${styles.document} gap-8x flex w-full flex-row items-center`}
         >
           {opportunityTitle ? (
-            <p className="bg-surface-defaultWhite p-8x rounded-8r border-border-subtle body-base text-font-neutral border">
+            <p className="bg-surface-default p-8x rounded-8r border-border-subtle body-base text-font-neutral border">
               طرح تابلو - {opportunityTitle}
             </p>
           ) : editingName === null ? (
             <p
-              className="bg-surface-defaultWhite p-8x rounded-8r border-border-subtle body-base text-font-neutral cursor-text border"
+              className="bg-surface-default p-8x rounded-8r border-border-subtle body-base text-font-neutral cursor-text border"
               title="برای تغییر نام کلیک کنید"
               role="button"
               tabIndex={0}
@@ -123,7 +136,7 @@ const SketchHeader = ({
             <input
               ref={inputRef}
               aria-label="نام طرح"
-              className="bg-surface-defaultWhite p-8x rounded-8r border-border-subtle body-base text-font-neutral border outline-none"
+              className="bg-surface-default p-8x rounded-8r border-border-subtle body-base text-font-neutral border outline-none"
               value={editingName}
               maxLength={120}
               onChange={(event) => setEditingName(event.target.value)}
@@ -156,17 +169,75 @@ const SketchHeader = ({
         </div>
       </div>
       <div
-        className={`${styles.headerActions} gap-8x flex flex-row items-center`}
+        className={`${styles.headerActions} gap-8x flex w-full min-w-0 flex-row items-center`}
       >
-        <Button
-          size="lg"
-          color="error"
-          className={`${styles.clearAction} shrink-0`}
-          isDisabled={!canClearPage}
-          onPress={onClearPage}
+        <div
+          id={`${headerPanelId}-actions`}
+          className={styles.secondaryHeaderActions}
+          data-open={headerOpen}
         >
-          پاکسازی صفحه
-        </Button>
+          <Button
+            size="lg"
+            color="ghost"
+            variant="outlined"
+            className="shadow-sm"
+            onPress={onPageSetup}
+          >
+            ابعاد زمینه
+          </Button>
+          <Button
+            size="lg"
+            color="ghost"
+            variant="outlined"
+            className="shadow-sm"
+            onPress={onImportSvg}
+            iconLeft={
+              <IconImport width={20} height={20} className="shrink-0" />
+            }
+          >
+            افزودن SVG
+          </Button>
+          <Button
+            size="lg"
+            color="ghost"
+            variant="outlined"
+            className="shadow-sm"
+            onPress={onOpenSvg}
+            iconLeft={<IconFolderOpen width={20} height={20} />}
+          >
+            باز کردن SVG
+          </Button>
+          <Button
+            size="lg"
+            color="ghost"
+            variant="outlined"
+            className="shadow-sm"
+            onPress={onDownload}
+            isDisabled={!canExport || isDownloading}
+            iconLeft={<IconDownload width={20} height={20} />}
+          >
+            {isDownloading ? "در حال خروجی…" : "Export"}
+          </Button>
+          <Button
+            size="lg"
+            color="error"
+            className={`${styles.clearAction} shrink-0`}
+            isDisabled={!canClearPage}
+            onPress={onClearPage}
+          >
+            پاکسازی صفحه
+          </Button>
+          <Button
+            color="ghost"
+            variant="outlined"
+            size="lg"
+            className={`${styles.dashboard} px-16x shadow-sm`}
+            iconLeft={<IconArrowLeft className="shrink-0" />}
+            onClick={() => router.push("/dashboard")}
+          >
+            داشبورد تابلویار
+          </Button>
+        </div>
         <Button
           size="lg"
           iconLeft={
@@ -181,19 +252,9 @@ const SketchHeader = ({
           ) : (
             <>
               <span className={styles.desktopStatus}>اتمام طراحی</span>
-              <span className={styles.mobileStatus}>خروجی گرفتن</span>
+              <span className={styles.mobileStatus}>اتمام طراحی</span>
             </>
           )}
-        </Button>
-        <Button
-          color="ghost"
-          size="lg"
-          className={`${styles.dashboard} px-16x`}
-          iconLeft={<IconArrowLeft className="shrink-0" />}
-          onClick={() => router.push("/dashboard")}
-          // isDisabled={}
-        >
-          داشبورد تابلویار
         </Button>
       </div>
     </div>

@@ -41,26 +41,26 @@ const ChangePasswordForm = () => {
   });
 
   return (
-    <section className="border-border-subtle rounded-12r p-16x md:p-24x gap-24x flex w-full flex-col border bg-surface-defaultWhite">
+    <section className="border-border-subtle rounded-12r p-16x md:p-24x gap-24x bg-surface-defaultWhite flex w-full flex-col border">
       <div className="gap-8x flex flex-col">
-        <h3 className="heading-b6">تغییر رمز عبور</h3>
+        <h3 className="heading-b6">رمز عبور</h3>
         <p className="body-base text-font-neutral">
-          برای امنیت حساب، رمز عبور خود را به‌صورت دوره‌ای به‌روزرسانی کنید.
+          برای حفظ امنیت حساب، از رمز عبوری قوی استفاده کن و آن را به‌صورت
+          دوره‌ای تغییر بده.
         </p>
       </div>
 
       <RForm
         methods={methods}
         onSubmit={(values) => changePassword(values)}
-        className="gap-16x flex w-full flex-col"
+        className="gap-16x flex w-full flex-col lg:flex-row lg:items-end lg:justify-between "
       >
-        <div className="gap-16x grid grid-cols-1 md:grid-cols-3">
+        <div className="gap-16x grid w-full grid-cols-1 md:grid-cols-3">
           <RField
             name="currentPassword"
             label="رمز عبور فعلی"
             Component={PasswordInput}
             placeholder="رمز عبور فعلی را وارد کنید"
-            validate={validators.required}
           />
           <RField
             name="newPassword"
@@ -86,11 +86,16 @@ const ChangePasswordForm = () => {
         <Button
           type="submit"
           isPending={isPending}
-          className="w-full md:w-auto md:self-start"
+          className="w-full md:w-fit md:self-end"
         >
           تغییر رمز عبور
         </Button>
       </RForm>
+      <div className="p-16x bg-surface-accentSubtle rounded-12r text-font-accent body-base">
+        <p className="text-font-accent heading-5 text-center">
+          ! در صورت نداشتن رمز عبور فعلی، خالی بگذارید.
+        </p>
+      </div>
     </section>
   );
 };

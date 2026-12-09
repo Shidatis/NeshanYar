@@ -36,6 +36,7 @@ interface MessageInputProps {
   invalidateQueries?: readonly (readonly unknown[])[];
   replyTo?: Message | null;
   onClearReply?: () => void;
+  initialText?: string;
 }
 
 const MessageInput = ({
@@ -46,8 +47,9 @@ const MessageInput = ({
   invalidateQueries,
   replyTo = null,
   onClearReply,
+  initialText = "",
 }: MessageInputProps) => {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const [attachments, setAttachments] = useState<UploadedFileAttachment[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [isSendingVoice, setIsSendingVoice] = useState(false);
