@@ -48,12 +48,32 @@ export type ReverseBounceChequeBody = {
   reason?: string;
 };
 
+export type RepresentChequeBody = {
+  date: string;
+  reason?: string;
+};
+
+export type ReverseEndorsementChequeBody = {
+  date: string;
+  reason?: string;
+};
+
 export type ReverseSettleChequeBody = {
   date: string;
   reason?: string;
 };
 
 export type RefundChequeBody = {
+  date: string;
+  reason?: string;
+};
+
+export type ReverseRefundChequeBody = {
+  date: string;
+  reason?: string;
+};
+
+export type CancelChequeBody = {
   date: string;
   reason?: string;
 };

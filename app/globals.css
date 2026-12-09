@@ -1450,7 +1450,8 @@ h3 {
   transition-timing-function: linear;
 }
 
-/* Scrollbar auto-hide: the thumb is invisible until the element scrolls.
+/* Scrollbar auto-hide: the thumb is invisible until the element scrolls or
+   the pointer enters its scrollbar area.
    useScrollActivity toggles data-scrolling; --scrollbar-alpha is animated
    because scrollbar pseudo-elements can't use transitions.
    It must stay non-inherited: an inherited value would restyle the scroller's

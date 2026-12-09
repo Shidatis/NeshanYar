@@ -3,7 +3,12 @@
 import { IconClose, IconMaximizeSquare } from "icons";
 import FormAccordion from "st/components/Accordion/FormAccordion";
 import Button from "st/components/Button";
+import { GetApi } from "st/constants/api";
+import { useModalRef } from "st/hooks/ModalRef";
+import { useApiQuery } from "st/hooks/useApi";
 import { useUserStore } from "st/store/user";
+import AccountingInvoiceAllocatePaymentModal from "./AccountingInvoiceAllocatePaymentModal";
+import AccountingInvoiceChequeAllocation from "./AccountingInvoiceChequeAllocation";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
 import {
@@ -12,6 +17,8 @@ import {
   invoiceItemName,
   invoiceItemUnit,
   readDecimal,
+  unwrapAvailableCheques,
+  unwrapAvailablePayments,
   type AccountingInvoice,
   type AccountingInvoiceDetail,
   type AccountingInvoiceDetailItem,
@@ -138,6 +145,30 @@ export default function AccountingSalePurchaseDetails({
     (state) => state.user?.activeWorkspace?.name ?? "",
   );
   const isSale = detail.type === "sale";
+  const invoiceId = detail.id;
+  const allocatePaymentRef = useModalRef();
+  const allocateChequeRef = useModalRef();
+  useApiQuery({
+    url: GetApi.accountingInvoiceSettlement.url(invoiceId),
+    queryKey: GetApi.accountingInvoiceSettlement.key(invoiceId),
+    queryOptions: { enabled: isSale && !!invoiceId },
+  });
+  const paymentsQuery = useApiQuery({
+    url: GetApi.accountingInvoiceAvailablePayments.url(invoiceId),
+    queryKey: GetApi.accountingInvoiceAvailablePayments.key(invoiceId),
+    queryOptions: { enabled: isSale && !!invoiceId },
+  });
+  const chequesQuery = useApiQuery({
+    url: GetApi.accountingChequesAvailableForInvoice.url(invoiceId),
+    queryKey: GetApi.accountingChequesAvailableForInvoice.key(invoiceId),
+    queryOptions: { enabled: isSale && !!invoiceId },
+  });
+  const payments = unwrapAvailablePayments(paymentsQuery.data);
+  const cheques = unwrapAvailableCheques(chequesQuery.data);
+  const openAllocatePayment = () =>
+    allocatePaymentRef.current.open({ invoiceId });
+  const openAllocateCheque = () =>
+    allocateChequeRef.current.open({ invoiceId });
   const partyLabel = isSale ? "خریدار" : "تامین‌کننده";
   const partyName = detail.partyName || detail.personName || "—";
   const invoiceDate = detail.date || detail.invoiceDate;
@@ -416,61 +447,126 @@ export default function AccountingSalePurchaseDetails({
             </FormAccordion>
           ) : null}
 
-          <FormAccordion
-            title="دریافت‌های قبلی قابل تخصیص"
-            description="فقط مبلغ مربوط به همین سفارش را انتخاب کنید. اعمال آن موجودی حساب را تغییر نمی‌دهد."
-            defaultOpen
-          >
-            <div className="border-border-subtle bg-surface-defaultWhite rounded-12r overflow-hidden border">
-              <table dir="rtl" className="w-full min-w-[640px]">
-                <thead>
-                  <tr className="bg-surface-brandSubtle border-border-subtle border-b">
-                    {[
-                      "شماره",
-                      "تاریخ",
-                      "حساب / توضیحات",
-                      "مبلغ اصلی",
-                      "مانده قابل تخصیص",
-                    ].map((title) => (
-                      <th
-                        key={title}
-                        className="heading-6 text-font-default p-12x text-right font-medium"
-                      >
-                        {title}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td
-                      colSpan={5}
-                      className="body-base text-font-default py-24x text-center"
-                    >
-                      مبلغ تخصیص‌نیافته‌ای وجود ندارد.
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </FormAccordion>
+          {isSale ? (
+            <FormAccordion
+              title="دریافت‌های قبلی قابل تخصیص"
+              description="فقط مبلغ مربوط به همین سفارش را انتخاب کنید. اعمال آن موجودی حساب را تغییر نمی‌دهد."
+              defaultOpen
+            >
+              <div className="gap-16x flex flex-col">
+                <div className="border-border-subtle bg-surface-defaultWhite rounded-12r overflow-x-auto border">
+                  <table dir="rtl" className="w-full min-w-[640px]">
+                    <thead>
+                      <tr className="bg-surface-brandSubtle border-border-subtle border-b">
+                        {[
+                          "تاریخ",
+                          "حساب / توضیحات",
+                          "مبلغ اصلی",
+                          "مانده قابل تخصیص",
+                        ].map((title) => (
+                          <th
+                            key={title}
+                            className="heading-6 text-font-default p-12x text-right font-medium"
+                          >
+                            {title}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {paymentsQuery.isLoading ? (
+                        <tr>
+                          <td
+                            colSpan={4}
+                            className="body-base text-font-neutral py-24x text-center"
+                          >
+                            در حال دریافت...
+                          </td>
+                        </tr>
+                      ) : paymentsQuery.isError ? (
+                        <tr>
+                          <td
+                            colSpan={4}
+                            className="body-base text-font-default py-24x text-center"
+                          >
+                            دریافت فهرست ممکن نبود.
+                          </td>
+                        </tr>
+                      ) : payments.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={4}
+                            className="body-base text-font-default py-24x text-center"
+                          >
+                            مبلغ تخصیص‌نیافته‌ای وجود ندارد.
+                          </td>
+                        </tr>
+                      ) : (
+                        payments.map((payment) => {
+                          const description = payment.description?.trim();
+                          const account = payment.accountName?.trim() || "—";
+                          return (
+                            <tr
+                              key={payment.paymentId}
+                              className="border-border-subtle border-b last:border-b-0"
+                            >
+                              <td className="body-base text-font-default p-12x text-right">
+                                {formatDate(payment.date)}
+                              </td>
+                              <td className="body-base text-font-default p-12x text-right">
+                                {description
+                                  ? `${account} / ${description}`
+                                  : account}
+                              </td>
+                              <td className="body-base text-font-default p-12x text-right">
+                                {rial(payment.amount)}
+                              </td>
+                              <td className="body-base text-font-default p-12x text-right">
+                                {rial(payment.availableAmount)}
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                <Button className="self-end" onPress={openAllocatePayment}>
+                  تخصیص به فاکتور
+                </Button>
+              </div>
+            </FormAccordion>
+          ) : null}
 
-          <section className="border-border-subtle bg-surface-defaultWhite rounded-12r px-24x py-8x border">
-            <div className="gap-8x py-16x flex flex-col  text-right">
-              <h6 className="heading-b5 text-font-default">
-                تخصیص چک به فاکتور
-              </h6>
-              <p className="body-base text-font-neutral">
-                چک‌های در انتظارِ همین شخص که هنوز به هیچ فاکتوری تخصیص داده
-                نشده‌اند را انتخاب کنید. پس از تخصیص، چک از این فهرست حذف می‌شود
-                و مانده فاکتور به‌روزرسانی خواهد شد؛ موجودی بانک یا صندوق تغییری
-                نمی‌کند.
-              </p>
-              <p className="body-base text-font-neutral">
-                چک قابل تخصیصی برای این شخص وجود ندارد.
-              </p>
-            </div>
-          </section>
+          {isSale ? (
+            <section className="border-border-subtle bg-surface-defaultWhite rounded-12r px-24x py-8x border">
+              <div className="gap-8x py-16x flex flex-col text-right">
+                <h6 className="heading-b5 text-font-default">
+                  تخصیص چک به فاکتور
+                </h6>
+                <p className="body-base text-font-neutral">
+                  چک‌های در انتظارِ همین شخص که هنوز به هیچ فاکتوری تخصیص داده
+                  نشده‌اند را انتخاب کنید. پس از تخصیص، چک از این فهرست حذف
+                  می‌شود و مانده فاکتور به‌روزرسانی خواهد شد؛ موجودی بانک یا
+                  صندوق تغییری نمی‌کند.
+                </p>
+                {chequesQuery.isLoading ? (
+                  <p className="body-base text-font-neutral">در حال دریافت...</p>
+                ) : chequesQuery.isError ? (
+                  <p className="body-base text-font-default" role="alert">
+                    دریافت چک‌های قابل تخصیص ممکن نبود.
+                  </p>
+                ) : cheques.length === 0 ? (
+                  <p className="body-base text-font-neutral">
+                    چک قابل تخصیصی برای این شخص وجود ندارد.
+                  </p>
+                ) : null}
+                <Button className="self-end" onPress={openAllocateCheque}>
+                  اعمال چک به فاکتور
+                </Button>
+              </div>
+            </section>
+          ) : null}
         </div>
 
         <div className="gap-16x flex w-full flex-col lg:w-[400px] lg:shrink-0">
@@ -532,6 +628,7 @@ export default function AccountingSalePurchaseDetails({
             </div>
           </FormAccordion>
 
+          {isSale ? (
           <FormAccordion
             title="دریافت‌های قبلی قابل تخصیص"
             defaultOpen
@@ -556,10 +653,11 @@ export default function AccountingSalePurchaseDetails({
               جمع نمایش‌داده‌شده پیش‌نمایش است؛ مبلغ قطعی هنگام ثبت در سرور
               محاسبه می‌شود.
             </p>
-            <Button className="self-end" onPress={() => {}}>
+            <Button className="self-end" onPress={openAllocatePayment}>
               ثبت دریافت جدید
             </Button>
           </FormAccordion>
+          ) : null}
 
           <section className="bg-surface-default gap-16x rounded-12r p-24x flex flex-col">
             <div className="border-border-subtle bg-surface-defaultWhite gap-16x rounded-8r p-16x flex flex-col border">
@@ -581,6 +679,12 @@ export default function AccountingSalePurchaseDetails({
           </section>
         </div>
       </div>
+      {isSale ? (
+        <>
+          <AccountingInvoiceAllocatePaymentModal ref={allocatePaymentRef} />
+          <AccountingInvoiceChequeAllocation ref={allocateChequeRef} />
+        </>
+      ) : null}
     </div>
   );
 }

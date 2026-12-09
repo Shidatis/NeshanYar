@@ -8,10 +8,12 @@ import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
 import { ResponsiveModal } from "st/components/Modal";
+import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
+import { useApiMutation } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
-import type { AccountingCheque } from "./cheques.types";
+import type { AccountingCheque, CancelChequeBody } from "./cheques.types";
 
 type FormValues = {
   date: string;
@@ -43,8 +45,35 @@ export default function AccountingFundChequeCancelModal({
     onClose: () => methods.reset(EMPTY_VALUES),
   });
 
+  const chequeId = cheque?.id ?? "";
+
+  const { mutate, isPending } = useApiMutation({
+    url: SendApi.cancelAccountingCheque(""),
+    method: "POST",
+    successMessage: "ابطال چک با موفقیت ثبت شد",
+    invalidateQueries: [
+      GetApi.accountingCheques.key,
+      GetApi.accountingFundAccounts.key,
+      GetApi.accountingFundSummary.key,
+    ],
+    onSuccess: () => {
+      close();
+    },
+  });
+
   const handleOpenChange = (open: boolean) => {
     if (!open) close();
+  };
+
+  const handleSubmit = (values: FormValues) => {
+    if (!chequeId || !values.date) return;
+
+    const body: CancelChequeBody = { date: values.date };
+
+    const reason = values.reason.trim();
+    if (reason) body.reason = reason;
+
+    mutate(body, SendApi.cancelAccountingCheque(chequeId));
   };
 
   return (
@@ -56,7 +85,7 @@ export default function AccountingFundChequeCancelModal({
     >
       <RForm
         methods={methods}
-        onSubmit={() => undefined}
+        onSubmit={handleSubmit}
         className="gap-24x flex flex-col"
       >
         <ModalHeader
@@ -93,7 +122,7 @@ export default function AccountingFundChequeCancelModal({
           <RField
             name="reason"
             label="شرح / علت"
-            placeholder="شرح / علت انتقال را وارد کنید"
+            placeholder="شرح / علت ابطال را وارد کنید"
             Component={TextAreaInput}
           />
         </div>
@@ -102,6 +131,7 @@ export default function AccountingFundChequeCancelModal({
           onOpenChange={handleOpenChange}
           cancelButtonText="لغو و بازگشت"
           submitButtonText="ثبت عملیات"
+          isPending={isPending}
         />
       </RForm>
     </ResponsiveModal>
