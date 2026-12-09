@@ -6,6 +6,7 @@ import type { ArrangeMode } from "./operations/arrange-selection/definition";
 import styles from "./SketchResponsiveControls.module.css";
 import { memo, useSyncExternalStore } from "react";
 import { ungroupSelectionOperation } from "./operations/ungroup-selection/definition";
+import { GROUP_CREATION_ENABLED } from "./operations/group-selection/definition";
 import type { SketchSession } from "./application/editor/SketchSession";
 import SketchSelectionProperties from "./SketchSelectionProperties";
 import SketchCanvasToolbar from "./workspace/canvas/chrome/SketchCanvasToolbar";
@@ -144,7 +145,7 @@ const SketchToolbar = ({
                 color="ghost"
                 variant="outlined"
                 className="shadow-sm"
-                isDisabled={selectionCount < 2}
+                isDisabled={!GROUP_CREATION_ENABLED || selectionCount < 2}
                 onPress={() => {
                   onGroup(false);
                 }}

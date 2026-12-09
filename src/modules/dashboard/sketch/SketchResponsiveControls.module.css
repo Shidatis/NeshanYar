@@ -513,6 +513,28 @@
   display: contents;
 }
 
+@media (min-width: 1024px) {
+  .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 240px) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .header .document {
+    justify-content: center;
+    min-width: 0;
+  }
+  .header .document > p,
+  .header .document > input {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .header .brand {
+    min-width: 0;
+  }
+}
+
 @media (max-width: 1023px) {
   .headerToggle {
     display: inline-flex;

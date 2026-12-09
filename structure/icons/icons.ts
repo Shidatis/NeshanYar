@@ -123,6 +123,7 @@ export { default as IconUndoLeft } from './src/UndoLeft';
 export { default as IconUndoRight } from './src/UndoRight';
 export { default as IconUnlock } from './src/Unlock';
 export { default as IconUnlock2 } from './src/Unlock2';
+export { default as IconUnlocked } from './src/Unlocked';
 export { default as IconUpload } from './src/Upload';
 export { default as IconUser } from './src/User';
 export { default as IconUserBlock } from './src/UserBlock';

@@ -143,6 +143,7 @@ interface SketchCanvasProps {
   onOpenSvg?: () => void;
   onUnitChange?: (unit: DisplayUnit) => void;
   document: SketchDocument;
+  operationStatus?: string;
   rotationOriginalDocument?: SketchDocument;
   /** Selected items for the shared painted outline and gesture handles. */
   selectedIds?: readonly string[];
@@ -523,6 +524,7 @@ const SketchCanvas = ({
   onOpenSvg,
   onUnitChange,
   selectionBounds = null,
+  operationStatus,
   rotationOriginalDocument,
   rotationPivot = null,
   selectedIds,
@@ -2164,6 +2166,7 @@ const SketchCanvas = ({
         )}
       </div>
       <CanvasFooter
+        operationStatus={operationStatus}
         zoomPercent={viewport.zoom * 100}
         onZoomChange={handleFooterZoomChange}
         onFitToPage={requestFitToPage}

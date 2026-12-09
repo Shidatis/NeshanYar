@@ -24,6 +24,7 @@ export function formatZoomPercent(percent: number): number {
 }
 
 interface CanvasFooterProps {
+  operationStatus?: string;
   zoomPercent?: number;
   onZoomChange?: (percent: number) => void;
   /** E-41-E-1: Fit to Page command (a one-shot action, not a tool). */
@@ -31,6 +32,7 @@ interface CanvasFooterProps {
 }
 
 const CanvasFooter = ({
+  operationStatus,
   zoomPercent = 100,
   onZoomChange,
   onFitToPage,
@@ -43,13 +45,20 @@ const CanvasFooter = ({
     // (container query, so it follows the canvas width, not the window).
     <div className="bg-surface-subtle p-8x gap-8x border-border-subtle @container flex w-full shrink-0 flex-row items-center justify-between border">
       <div className="gap-8x text-font-default flex w-full min-w-0 flex-row items-center overflow-hidden whitespace-nowrap">
-        <p className="body-base shrink-0">زوم: {formatZoomPercent(zoomPercent)}%</p>
+        <p className="body-base shrink-0">
+          زوم: {formatZoomPercent(zoomPercent)}%
+        </p>
 
         <span aria-hidden="true" className="@max-xl:hidden">
           —
         </span>
-        <p className="body-base min-w-0 truncate @max-xl:hidden" title={hint}>
-          {hint}
+        <p
+          role="status"
+          aria-live="polite"
+          className="body-base min-w-0 truncate"
+          title={operationStatus ?? hint}
+        >
+          {operationStatus ?? "آماده طراحی"}
         </p>
       </div>
       <div className="p-8x border-border-subtle bg-surface-default gap-8x flex items-center rounded-full border">
