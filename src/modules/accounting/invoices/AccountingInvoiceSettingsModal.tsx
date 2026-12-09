@@ -70,6 +70,7 @@ export default function AccountingInvoiceSettingsModal({
   const { isOpen, setIsOpen } = useModalController({
     ref,
     onOpen: () => methods.reset(EMPTY_VALUES),
+    onClose: () => methods.reset(EMPTY_VALUES),
   });
 
   const { data } = useApiQuery({
@@ -90,12 +91,10 @@ export default function AccountingInvoiceSettingsModal({
     invalidateQueries: [GetApi.accountingInvoiceSettings.key],
     onSuccess: () => {
       setIsOpen(false);
-      methods.reset(EMPTY_VALUES);
     },
   });
 
   const handleOpenChange = (open: boolean) => {
-    if (!open) methods.reset(EMPTY_VALUES);
     setIsOpen(open);
   };
 
