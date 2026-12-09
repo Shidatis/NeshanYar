@@ -18,7 +18,7 @@ import { resizeTextItemByProperty } from "./application/interactions/text/resize
 import { toDocumentUnit } from "./domain/documents";
 import TextInput from "st/components/Form/TextInput";
 import Button from "st/components/Button";
-import { IconLock, IconUnlock } from "icons";
+import { IconLock, IconUnlocked } from "icons";
 
 type PropertyInputProps = {
   property: ShapeProperty;
@@ -49,8 +49,7 @@ const PropertyInput = memo(function PropertyInput({
     height: "ارتفاع",
     rotation: "زاویه چرخش",
   };
-  const className =
-    "w-fit max-w-[120px] lg:w-[120px] xl:w-[88px] 2xl:w-[104px]";
+  const className = "w-fit max-w-30 lg:w-30 xl:w-22 2xl:w-26";
 
   return (
     <div
@@ -240,9 +239,13 @@ const SelectionProperties = memo(function SelectionProperties({
           }
           icon={
             aspectRatioLocked ? (
-              <IconLock width={24} height={24} color="red" />
+              <IconLock width={24} height={24} />
             ) : (
-              <IconUnlock width={24} height={24} color="green" />
+              <IconUnlocked
+                width={24}
+                height={24}
+                // color= ""
+              />
             )
           }
           iconOnly
