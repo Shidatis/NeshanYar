@@ -44,7 +44,7 @@ const ComboboxData: React.FC<IComboboxDataProps> = ({
   // scope = "public",
   hasPagination = false,
   searchKey = "search",
-  totalItemsKey = "data.pagination.total",
+  totalItemsKey = "data.total",
 }) => {
   const [enabled, setEnabled] = useState(fetchFirst);
   const [search, setSearch] = useState("");
@@ -75,7 +75,7 @@ const ComboboxData: React.FC<IComboboxDataProps> = ({
       ...params,
       ...(hasPagination
         ? {
-            pageSize: PAGE_SIZE,
+            limit: PAGE_SIZE,
             [searchKey]: debouncedSearch,
           }
         : {}),

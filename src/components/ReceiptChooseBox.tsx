@@ -85,7 +85,7 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
           {onView && (
             <Button
               size="md"
-              color="ghost"
+              color="secondary"
               className=" shrink-0"
               onPress={onView}
             >

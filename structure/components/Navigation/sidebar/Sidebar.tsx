@@ -44,7 +44,7 @@ const Sidebar = ({
       className={cn(
         "border-border-subtle sticky top-0 hidden h-full shrink-0 flex-col overflow-hidden border-e transition-[width] duration-300 ease-in-out motion-reduce:transition-none md:flex",
         sidebarTone({ tone: resolvedTone }),
-        collapsed ? "w-20" : "w-56 lg:w-68",
+        collapsed ? "w-20" : "w-[220px]",
         className,
       )}
       data-collapsed={collapsed || undefined}

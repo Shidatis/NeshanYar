@@ -1818,6 +1818,47 @@ h3 {
   }
 }
 
+/* Dashboard home sections: a faint hue on the shared card gray. */
+@utility bg-surface-dash-today {
+  background-color: color-mix(
+    in srgb,
+    var(--color-primary-400) 3%,
+    var(--color-surface-default)
+  );
+}
+
+@utility bg-surface-dash-quick {
+  background-color: color-mix(
+    in srgb,
+    var(--color-secondary-400) 3%,
+    var(--color-surface-default)
+  );
+}
+
+@utility bg-surface-dash-overview {
+  background-color: color-mix(
+    in srgb,
+    var(--color-info-400) 3%,
+    var(--color-surface-default)
+  );
+}
+
+@utility bg-surface-dash-activity {
+  background-color: color-mix(
+    in srgb,
+    var(--color-accent-400) 3%,
+    var(--color-surface-default)
+  );
+}
+
+@utility bg-surface-dash-attention {
+  background-color: color-mix(
+    in srgb,
+    var(--color-warning-400) 3%,
+    var(--color-surface-default)
+  );
+}
+
 @utility bg-surface-brand-gradient {
   background:
     linear-gradient(

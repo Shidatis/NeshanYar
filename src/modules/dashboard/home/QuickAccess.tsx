@@ -48,7 +48,7 @@ const QuickAccess = () => {
   const openLoan = () => loanCustomerRef.current.open();
 
   return (
-    <div className="gap-8x lg:gap-16x p-24x col-span-2 flex flex-col md:p-0 lg:col-span-1 lg:h-full">
+    <div className="bg-surface-dash-quick gap-8x lg:gap-16x p-24x col-span-2 flex flex-col md:bg-transparent md:p-0 lg:col-span-1 lg:h-full">
       {/* Mobile: title outside (282:17588) */}
       <h5 className="heading-b5 text-font-default md:hidden">
         دسترسی‌های سریع
@@ -57,7 +57,7 @@ const QuickAccess = () => {
       <DashboardCard
         className={cn(
           "gap-16x rounded-16r md:p-24x flex flex-col p-0 lg:h-full",
-          "md:bg-surface-default bg-transparent",
+          "bg-transparent md:bg-surface-dash-quick",
         )}
       >
         <h5 className="heading-b5 text-font-default hidden text-start md:block">

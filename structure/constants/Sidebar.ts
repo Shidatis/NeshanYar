@@ -88,7 +88,7 @@ export const UserSupportNavConfig: NavItemConfig[] = [
 
 export const AccountingNavConfig: NavItemConfig[] = [
   {
-    key: "accountingHome",
+    key: "accountingDashboard",
     icon: IconHome,
   },
   {

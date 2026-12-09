@@ -43,10 +43,7 @@ const SelectLoanCustomerModal = ({ ref }: { ref: ModalRefType }) => {
   });
 
   const handleOpenChange = (open: boolean) => {
-    if (!open) {
-      methods.reset(DEFAULT_VALUES);
-      setIsOpen(false);
-    }
+    if (!open) setIsOpen(false);
   };
 
   const handleSubmit = (values: SelectLoanCustomerForm) => {
