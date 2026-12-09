@@ -68,8 +68,8 @@ export function nextTextProperty(
       return { ...item, letterSpacing: spacing };
     }
     case "text": {
-      // Empty text never persists: content cannot be cleared from here.
-      if (typeof value !== "string" || value.trim().length === 0) return undefined;
+      // Drafts may be empty; committing empty content removes the item.
+      if (typeof value !== "string") return undefined;
       if (value === item.text) return undefined;
       return {
         ...item,
@@ -144,6 +144,10 @@ export const setTextPropertyOperation: OperationDefinition = {
   buildChange(context, payload): SketchDocumentChange | null {
     const updates = buildUpdates(context, payload);
     if (!updates || updates.length === 0) return null;
+    const data = parsePayload(payload);
+    if (data?.target === "text" && typeof data.value === "string" && !data.value.trim()) {
+      return { remove: updates.map(item => item.id) };
+    }
     return { update: updates };
   },
 };

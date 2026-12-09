@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { afterEach, describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -63,3 +64,6 @@ describe("Stage 5: DesignNext text layout on the canvas", () => {
     expect(resolveSketchVisualBounds(text(), { zoom: 1 })).toEqual(fallback);
   });
 });
+
+// These geometry tests use a font whose coverage has already been checked.
+vi.mock("@/modules/dashboard/sketch/workspace/canvas/render/useFontCoverage", () => ({ useFontCoverage: () => ({ status: "ready", missing: [] }) }));

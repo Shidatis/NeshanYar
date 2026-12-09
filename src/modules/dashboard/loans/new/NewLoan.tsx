@@ -1,8 +1,8 @@
 "use client";
 import { LOAN_STEPS } from "@/constants/constants";
 import { IconArrowLeft, IconWalletMoney } from "icons";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useMemo, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import Button from "st/components/Button";
 import Stepper from "st/components/stepper/Stepper";
@@ -21,29 +21,69 @@ import {
 import { useApiMutation } from "st/hooks/useApi";
 import { GetApi, SendApi } from "st/constants/api";
 
+const isNewLoanStep = (value: string | null): value is NewLoanStep =>
+  LOAN_STEPS.some((step) => step.id === value);
+
 const NewLoan = () => {
-  const [step, setStep] = useState<NewLoanStep>("authentication");
-  const [isSubmittingDocuments, setIsSubmittingDocuments] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const customerIdFromUrl = searchParams.get("customerId");
+  const loanIdFromUrl = searchParams.get("loanId");
+  const stepFromUrl = searchParams.get("step");
+
+  const initialStep: NewLoanStep = (() => {
+    if (isNewLoanStep(stepFromUrl)) return stepFromUrl;
+    if (loanIdFromUrl) return "plan";
+    return "authentication";
+  })();
+
+  const [step, setStep] = useState<NewLoanStep>(initialStep);
+  const [isSubmittingDocuments, setIsSubmittingDocuments] = useState(false);
 
   const defaultValues = useMemo(
-    () => getNewLoanDefaultValues(customerIdFromUrl),
-    [customerIdFromUrl],
+    () => ({
+      ...getNewLoanDefaultValues(customerIdFromUrl),
+      loanId: loanIdFromUrl,
+    }),
+    [customerIdFromUrl, loanIdFromUrl],
   );
 
   const methods = useForm<NewLoanForm>({ defaultValues });
 
-  const uploadDocumentsMutation = useApiMutation<
-    unknown,
-    LoanDocumentsPayload
-  >({
-    url: SendApi.loanDocuments(""),
-    method: "POST",
-    invalidateQueries: [GetApi.loans.key],
-    hasSuccessToast: false,
-  });
+  const syncWizardUrl = useCallback(
+    (nextStep: NewLoanStep, loanId?: string | null) => {
+      const params = new URLSearchParams(searchParams.toString());
+      const nextLoanId = loanId ?? methods.getValues("loanId") ?? loanIdFromUrl;
+
+      if (nextLoanId) params.set("loanId", nextLoanId);
+      else params.delete("loanId");
+
+      params.set("step", nextStep);
+      const query = params.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, {
+        scroll: false,
+      });
+    },
+    [loanIdFromUrl, methods, pathname, router, searchParams],
+  );
+
+  const goToStep = useCallback(
+    (nextStep: NewLoanStep, loanId?: string | null) => {
+      setStep(nextStep);
+      syncWizardUrl(nextStep, loanId);
+    },
+    [syncWizardUrl],
+  );
+
+  const uploadDocumentsMutation = useApiMutation<unknown, LoanDocumentsPayload>(
+    {
+      url: SendApi.loanDocuments(""),
+      method: "PATCH",
+      invalidateQueries: [GetApi.loans.key],
+      hasSuccessToast: false,
+    },
+  );
 
   const submitLoanMutation = useApiMutation<unknown, Record<string, never>>({
     url: SendApi.loanSubmit(""),
@@ -70,7 +110,7 @@ const NewLoan = () => {
         body: {},
         url: SendApi.loanSubmit(loanId),
       });
-      setStep("credit-verification");
+      goToStep("credit-verification", loanId);
     } catch {
       // toast از useApiMutation
     } finally {
@@ -121,30 +161,32 @@ const NewLoan = () => {
           {step === "authentication" && (
             <Authentication
               lockedCustomerId={customerIdFromUrl}
-              onSuccess={() => setStep("plan")}
+              onSuccess={() => {
+                goToStep("plan", methods.getValues("loanId"));
+              }}
             />
           )}
           {step === "plan" && (
             <Plan
-              onNext={() => setStep("personal-information")}
-              onPrevious={() => setStep("authentication")}
+              onNext={() => goToStep("personal-information")}
+              onPrevious={() => goToStep("authentication")}
             />
           )}
           {step === "personal-information" && (
             <CustomerInformation
-              onNext={() => setStep("documents")}
-              onPrevious={() => setStep("plan")}
+              onNext={() => goToStep("documents")}
+              onPrevious={() => goToStep("plan")}
             />
           )}
           {step === "documents" && (
             <Documents
               onNext={() => void handleDocumentsSubmit()}
-              onPrevious={() => setStep("personal-information")}
+              onPrevious={() => goToStep("personal-information")}
               isSubmitting={isSubmittingDocuments}
             />
           )}
           {step === "credit-verification" && (
-            <Verification onPrevious={() => setStep("documents")} />
+            <Verification onPrevious={() => goToStep("documents")} />
           )}
         </div>
       </FormProvider>

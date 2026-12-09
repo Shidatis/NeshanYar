@@ -35,6 +35,7 @@ export type FontGlyph = {
 };
 
 export type ParsedFont = {
+  charToGlyphIndex?: (character: string) => number;
   unitsPerEm: number;
   ascender: number;
   descender: number;

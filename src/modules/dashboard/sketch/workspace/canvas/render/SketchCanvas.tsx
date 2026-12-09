@@ -1,3 +1,4 @@
+import SketchFontCoverageNotice from "./SketchFontCoverageNotice";
 import { Button as MenuAnchor } from "react-aria-components";
 import ActionMenu, { type ActionMenuItem } from "st/components/ActionMenu";
 import { getOutermostGroupId } from "../../../domain/groups/groupTree";
@@ -1522,6 +1523,7 @@ const SketchCanvas = ({
     };
   }, []);
   const [arrangeMenu, setArrangeMenu] = useState<{ x: number; y: number } | null>(null);
+  const coverageItem = textDraft ?? document.items.find(item => item.type === "text" && selectedIds.includes(item.id));
   const toggleMeasure = () => {
     if (measureActive) {
       onActiveToolChange?.("select");
@@ -2067,6 +2069,7 @@ const SketchCanvas = ({
             />
           )}
         </svg>
+        {coverageItem?.type === "text" && <SketchFontCoverageNotice item={coverageItem} />}
         {arrangeMenu && arrangeItems && (
           <ActionMenu
             ariaLabel="ترتیب قرارگیری"

@@ -1,3 +1,4 @@
+import { findMissingCharacters, fontCoverageMessage } from "../../domain/text/fontCoverage";
 import { compoundTextPaths } from "./compoundTextPaths";
 import type { EditableVectorItem, VectorPath } from "../../domain/documents";
 import {
@@ -148,6 +149,9 @@ export async function designNextTextToVectorItem(
   ]);
   await Promise.all([loadOpenType(), loadHarfBuzz()]);
   await registerSketchFont(runtime, item.fontFamily);
+  const font = await runtime.DesignVector.loadFont(item.fontFamily);
+  const missing = findMissingCharacters(item.text, font);
+  if (missing.length) throw new Error(fontCoverageMessage(item.fontFamily, missing));
   // Stage 5: the box is sized by DesignNext measureTextSync (main.js
   // measureTextBox), like the canvas text: wait for that measurement.
   const { whenDesignNextTextFontReady } =
@@ -205,7 +209,6 @@ export async function designNextTextToVectorItem(
   // the converted glyphs keep their exact on-canvas position. Only the
   // placement of the DesignNext result changes, never its geometry.
   const layout = layoutText(item);
-  const font = await runtime.DesignVector.loadFont(item.fontFamily);
   const firstLine = layout.entries[0];
   if (font && firstLine) {
     const upm = Math.max(1, Number(font.unitsPerEm) || 1000);

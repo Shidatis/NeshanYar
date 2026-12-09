@@ -109,6 +109,14 @@ const Authentication = ({
       setValue("fullName", String(values.customer.label));
     }
     setValue("identityNumber", values.nationalCode);
+
+    // Resume: loan already created — do not POST /loans again
+    if (values.loanId) {
+      setResult("success");
+      setTimeout(() => onSuccess(), 800);
+      return;
+    }
+
     createLoan(
       toCreateLoanPayload({
         ...values,
