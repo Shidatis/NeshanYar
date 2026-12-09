@@ -8,7 +8,7 @@ import MobileLayout from "./layouts/MobileLayout";
 const Chatroom = () => {
   const isMobile = useMediaQuery("(max-width: 767px)");
   const { activeId, select, clear } = useActiveConversation();
-  useStaffChatRealtime();
+  useStaffChatRealtime(activeId);
 
   if (isMobile === undefined) return null;
 

@@ -1,5 +1,6 @@
 "use client";
 import { memo } from "react";
+import { getLayerTree } from "./layerTree";
 import Button from "st/components/Button";
 import { getGroupDescendantIds } from "../../domain/groups/groupTree";
 import SketchCollapsiblePanel from "@/modules/dashboard/sketch/workspace/SketchCollapsiblePanel";
@@ -20,7 +21,6 @@ import SketchLayerItem from "@/modules/dashboard/sketch/workspace/layers/SketchL
 import { SearchBar } from "st/components/Table";
 import {
   applyLayerSelectionChange,
-  getLayerList,
   getLayerName,
   isBlankListPointer,
   isReorderEnabled,
@@ -54,12 +54,40 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
   const items = document.items;
 
   const [search, setSearch] = useState<string>("");
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const [prevSelectedIds, setPrevSelectedIds] = useState(selectedIds);
+
+  // Expand ancestors when selection changes (adjust state during render).
+  if (selectedIds !== prevSelectedIds) {
+    setPrevSelectedIds(selectedIds);
+    const byId = new Map(items.map((item) => [item.id, item]));
+    const next = new Set(expanded);
+    let changed = false;
+    for (const id of selectedIds) {
+      let parent = byId.get(id)?.parentId;
+      const seen = new Set<string>();
+      while (parent && !seen.has(parent)) {
+        seen.add(parent);
+        if (!next.has(parent)) {
+          next.add(parent);
+          changed = true;
+        }
+        parent = byId.get(parent)?.parentId;
+      }
+    }
+    if (changed) setExpanded(next);
+  }
 
   // Canvas: bottom -> top
   // Layers: top -> bottom
-  const filteredItems = useMemo(
-    () => getLayerList(items, search),
-    [items, search],
+  const rows = useMemo(
+    () => getLayerTree(items, expanded, search),
+    [items, expanded, search],
+  );
+  const filteredItems = useMemo(() => rows.map((row) => row.item), [rows]);
+  const rowById = useMemo(
+    () => new Map(rows.map((row) => [row.item.id, row])),
+    [rows],
   );
 
   // Order always comes from the Document store; React Aria only
@@ -256,6 +284,18 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
         {(item) => (
           <SketchLayerItem
             item={item}
+            displayName={rowById.get(item.id)?.name}
+            depth={rowById.get(item.id)?.depth}
+            memberCount={rowById.get(item.id)?.count}
+            expanded={rowById.get(item.id)?.expanded}
+            onToggleExpanded={() =>
+              setExpanded((previous) => {
+                const next = new Set(previous);
+                if (next.has(item.id)) next.delete(item.id);
+                else next.add(item.id);
+                return next;
+              })
+            }
             onTouchDragStart={handleTouchDragStart}
             dropPosition={
               touchDrop?.layerId === item.id ? touchDrop.position : undefined

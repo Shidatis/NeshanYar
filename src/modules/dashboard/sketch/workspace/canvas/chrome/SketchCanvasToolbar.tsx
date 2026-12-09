@@ -2,12 +2,7 @@
 import { memo } from "react";
 
 import { SKETCH_UNITS } from "@/constants/constants";
-import {
-  IconAltArrowDown,
-  IconCursor,
-  IconHandShake,
-  IconRuler,
-} from "icons";
+import { IconAltArrowDown, IconCursor, IconHandShake, IconRuler } from "icons";
 import ActionMenu from "st/components/ActionMenu";
 import Button from "st/components/Button";
 import Combobox from "st/components/Form/Combobox/Combobox";
@@ -156,6 +151,7 @@ function InteractionTabs({
             <Tab
               key={id}
               id={tab.id}
+              aria-label={tab.label}
               variant="filled"
               shape="default"
               className={`h-11 min-w-fit select-none ${
@@ -174,13 +170,16 @@ function InteractionTabs({
                 onToolChange?.(id);
               }}
             >
-              <span className="gap-8x flex items-center justify-center">
+              <span
+                title={tab.label}
+                className="gap-8x flex items-center justify-center"
+              >
                 {tab.icon && (
                   <span className="flex shrink-0 items-center justify-center">
                     {tab.icon}
                   </span>
                 )}
-                <span>{tab.label ?? id}</span>
+                <span data-interaction-label>{tab.label ?? id}</span>
               </span>
             </Tab>
           );
@@ -223,7 +222,7 @@ function PaperControls({
               shape="default"
               className={
                 compact
-                  ? "min-w-fit select-none px-8x"
+                  ? "px-8x min-w-fit select-none"
                   : "h-11 min-w-fit select-none"
               }
               onPress={() => {
@@ -242,7 +241,7 @@ function PaperControls({
         size="sm"
         items={SKETCH_UNITS}
         placeholder="انتخاب واحد"
-        className={compact ? "w-20" : "w-24 sm:w-37.5"}
+        className={compact ? "w-20" : "w-24 sm:w-37.5 xl:w-20"}
         value={{ id: displayUnit, label: displayUnit }}
         onChange={(item) => {
           if (item.id === "mm" || item.id === "cm" || item.id === "inch") {
@@ -300,10 +299,10 @@ const SketchCanvasToolbar = ({
     return (
       <div
         data-rulers-visible={measureActive ? "true" : "false"}
-        className="gap-8x flex shrink-0 flex-row items-center"
+        className="gap-8x flex shrink-0 flex-row items-center xl:shrink xl:flex-wrap xl:justify-center"
       >
         {/* Desktop: full interaction tabs */}
-        <div className="hidden lg:block">
+        <div className="hidden xl:block">
           <InteractionTabs
             activeToolId={activeToolId}
             measureActive={measureActive}
@@ -312,10 +311,13 @@ const SketchCanvasToolbar = ({
           />
         </div>
         {/* Mobile: compact menu */}
-        <div className="lg:hidden">{mobileInteractionMenu}</div>
+        <div className="xl:hidden">{mobileInteractionMenu}</div>
 
         {/* Desktop: boxed paper + unit */}
-        <div className="gap-8x p-8x rounded-12r bg-surface-default border-border-subtle hidden shrink-0 flex-row items-center border shadow-sm lg:flex">
+        <div
+          data-paper-controls
+          className="gap-8x p-8x rounded-12r bg-surface-default border-border-subtle hidden shrink-0 flex-row items-center border shadow-sm xl:flex"
+        >
           <PaperControls
             pageOrientation={pageOrientation}
             onPageOrientationChange={onPageOrientationChange}
@@ -324,7 +326,7 @@ const SketchCanvasToolbar = ({
           />
         </div>
         {/* Mobile: flat paper + unit (height forced by toolbar CSS) */}
-        <div className="gap-8x flex shrink-0 flex-row items-stretch lg:hidden">
+        <div className="gap-8x flex shrink-0 flex-row items-stretch xl:hidden">
           <PaperControls
             compact
             pageOrientation={pageOrientation}
@@ -340,10 +342,10 @@ const SketchCanvasToolbar = ({
   return (
     <div
       data-rulers-visible={measureActive ? "true" : "false"}
-      className="gap-16x px-16x py-16x sticky top-0 z-10 flex w-full flex-row items-center justify-start overflow-x-auto border-transparent bg-conic-0 max-lg:gap-8x max-lg:px-12x max-lg:py-8x lg:justify-center-safe"
+      className="gap-16x px-16x py-16x max-xl:gap-8x max-xl:px-12x max-xl:py-8x sticky top-0 z-10 flex w-full flex-row items-center justify-start overflow-x-auto border-transparent bg-conic-0 xl:flex-wrap xl:justify-center-safe xl:overflow-visible"
     >
       {/* Mobile: dropdown + boxed paper/unit (as in design) */}
-      <div className="gap-8x flex shrink-0 flex-row items-stretch lg:hidden">
+      <div className="gap-8x flex shrink-0 flex-row items-stretch xl:hidden">
         <div className="flex shrink-0 self-stretch [&_button]:h-full">
           {mobileInteractionMenu}
         </div>
@@ -358,7 +360,7 @@ const SketchCanvasToolbar = ({
         </div>
       </div>
       {/* Desktop: full tabs + boxed paper/unit */}
-      <div className="gap-16x hidden flex-row items-center lg:flex">
+      <div className="gap-16x hidden flex-row items-center xl:flex xl:flex-wrap xl:justify-center">
         <InteractionTabs
           activeToolId={activeToolId}
           measureActive={measureActive}

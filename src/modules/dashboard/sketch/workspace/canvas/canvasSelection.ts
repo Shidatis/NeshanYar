@@ -22,12 +22,15 @@ export function selectAtDocumentPoint(
   actions: CanvasSelectionActions,
   shiftKey = false,
   zoom = 1,
-  // deepSelect = false,
+  deepSelect = false,
 ): string | null {
   const hit = hitTestDocument(document, point, zoom);
 
   if (hit) {
-    actions.selectItems([getOutermostGroupId(document.items, hit.id)], shiftKey ? "toggle" : "replace");
+    actions.selectItems(
+      [deepSelect ? hit.id : getOutermostGroupId(document.items, hit.id)],
+      shiftKey ? "toggle" : "replace",
+    );
 
     return hit.id;
   }
@@ -38,6 +41,14 @@ export function selectAtDocumentPoint(
 }
 
 /** Select visible top-level items, including those outside the drawing page. */
-export function selectAllCanvasItems(document: SketchDocument, actions: CanvasSelectionActions): void {
-  actions.selectItems(document.items.filter(item => item.visible && !item.parentId).map(item => item.id), "replace");
+export function selectAllCanvasItems(
+  document: SketchDocument,
+  actions: CanvasSelectionActions,
+): void {
+  actions.selectItems(
+    document.items
+      .filter((item) => item.visible && !item.parentId)
+      .map((item) => item.id),
+    "replace",
+  );
 }

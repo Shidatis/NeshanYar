@@ -49,7 +49,8 @@ const PropertyInput = memo(function PropertyInput({
     height: "ارتفاع",
     rotation: "زاویه چرخش",
   };
-  const className = "w-fit max-w-[120px] lg:w-[120px]";
+  const className =
+    "w-fit max-w-[120px] lg:w-[120px] xl:w-[88px] 2xl:w-[104px]";
 
   return (
     <div

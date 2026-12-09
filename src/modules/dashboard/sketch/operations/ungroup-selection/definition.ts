@@ -7,9 +7,11 @@ import type {
   OperationContext,
   OperationDefinition,
 } from "@/modules/dashboard/sketch/registry/OperationRegistry.types";
+import { getGroupDescendantIds } from "../../domain/groups/groupTree";
 
 function buildUngroupChange(
   context: OperationContext,
+  all = false,
 ): SketchDocumentChange | null {
   const items = context.document.items;
   const selectedIds = new Set(context.selectedIds);
@@ -25,6 +27,14 @@ function buildUngroupChange(
   }
 
   if (removedIds.size === 0) return null;
+
+  if (all) {
+    for (const id of [...removedIds]) {
+      for (const descendant of getGroupDescendantIds(items, id)) {
+        if (byId.get(descendant)?.type === "group") removedIds.add(descendant);
+      }
+    }
+  }
 
   // Find the first parent that is not being removed.
   const resolveParent = (
@@ -61,11 +71,19 @@ export const ungroupSelectionOperation: OperationDefinition = {
   id: "ungroup-selection",
   label: "خارج کردن از گروه",
 
-  canExecute(context) {
-    return buildUngroupChange(context) !== null;
+  canExecute(context, payload) {
+    return (
+      buildUngroupChange(
+        context,
+        (payload as { all?: boolean } | undefined)?.all === true,
+      ) !== null
+    );
   },
 
-  buildChange(context) {
-    return buildUngroupChange(context);
+  buildChange(context, payload) {
+    return buildUngroupChange(
+      context,
+      (payload as { all?: boolean } | undefined)?.all === true,
+    );
   },
 };

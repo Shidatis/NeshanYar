@@ -74,7 +74,7 @@ export interface SketchWorkspaceHandle {
   openSvg(): void;
   importSvg(): void;
   alignSelection(mode: Alignment): boolean;
-  groupSelection(ungroup: boolean): boolean;
+  groupSelection(ungroup: boolean, all?: boolean): boolean;
 }
 
 interface SketchWorkspaceProps {
@@ -216,7 +216,7 @@ const SketchWorkspace = ({
     return removed;
   };
 
-  const handleGroupSelection = (ungroup: boolean): boolean => {
+  const handleGroupSelection = (ungroup: boolean, all = false): boolean => {
     if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive())
       return false;
     const store = session.documentStore.getState();
@@ -227,15 +227,15 @@ const SketchWorkspace = ({
     };
     const groupId = createSketchId();
     const change = ungroup
-      ? ungroupSelectionOperation.buildChange(context)
+      ? ungroupSelectionOperation.buildChange(context, { all })
       : groupSelectionOperation.buildChange(context, { groupId });
     if (!change) return false;
     store.applyChange(change, ungroup ? "گروه باز شد" : "اشیا گروه‌بندی شدند");
-    const firstUngroupedItem = change.update?.[0];
     const nextSelection = ungroup
-      ? firstUngroupedItem
-        ? [firstUngroupedItem.id]
-        : []
+      ? [...new Set([
+          ...context.selectedIds.filter(id => !change.remove?.includes(id)),
+          ...(change.update ?? []).map(item => item.id),
+        ])]
       : [groupId];
     editor.selectItems(nextSelection, "replace");
     return true;

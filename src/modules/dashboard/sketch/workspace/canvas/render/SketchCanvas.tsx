@@ -125,7 +125,7 @@ interface SketchCanvasProps {
   onDeleteSelection?: () => boolean;
   onSelectAll?: () => boolean;
   onAlignSelection?: (mode: Alignment) => boolean;
-  onGroupSelection?: (ungroup: boolean) => boolean;
+  onGroupSelection?: (ungroup: boolean, all?: boolean) => boolean;
   onCopySelection?: () => boolean;
   onPasteSelection?: (target: Point) => boolean;
   onDuplicateSelection?: () => boolean;
@@ -150,7 +150,7 @@ interface SketchCanvasProps {
   onDocumentPointerDown?: (
     point: Point,
     shiftKey: boolean,
-    // deepSelect?: boolean,
+    deepSelect?: boolean,
   ) => void;
   onResizeStart?: (
     handle: ResizeHandle,
@@ -1006,16 +1006,15 @@ const SketchCanvas = ({
     }
     // Ctrl+Click: select a group member directly.
     // Do not start Move or Marquee for this press.
-    // if (
-    //   activeToolId === "select" &&
-    //   event.ctrlKey &&
-    //   ownership.getActive() === null
-    // ) {
-    //   onDocumentPointerDown?.(point, event.shiftKey, true);
-
-    //   event.preventDefault();
-    //   return;
-    // }
+    if (
+      activeToolId === "select" &&
+      (event.ctrlKey || event.metaKey) &&
+      ownership.getActive() === null
+    ) {
+      onDocumentPointerDown?.(point, event.shiftKey, true);
+      event.preventDefault();
+      return;
+    }
 
     if (multiSelect && activeToolId === "select" && event.pointerType === "touch") {
       if (!ownership.getActive() && hitTestDocument(document, point, viewport.zoom)) {
@@ -1226,14 +1225,14 @@ const SketchCanvas = ({
       }
 
       if ((event.code === "KeyG" || event.code === "KeyU") &&
-          (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey &&
+          (event.ctrlKey || event.metaKey) && !event.altKey && (!event.shiftKey || event.code === "KeyU") &&
           !event.isComposing && !event.repeat && !event.defaultPrevented &&
           sketchOwnsClipboardKeys && ownership.getActive() === null &&
           !isInteractiveKeyTarget(event.target) && !isInteractiveKeyTarget(active) &&
           !(event.target instanceof Element && event.target.closest('[role="dialog"], [role="alertdialog"], dialog'))) {
         event.preventDefault();
         event.stopPropagation();
-        latestKeyToolRef.current.onGroupSelection?.(event.code === "KeyU");
+        latestKeyToolRef.current.onGroupSelection?.(event.code === "KeyU", event.shiftKey);
         return;
       }
       const alignment = alignmentCommands.find(command => event.code === "Key" + command.key);
@@ -1538,7 +1537,7 @@ const SketchCanvas = ({
   };
   return (
     <div className="flex h-full w-full flex-col items-center justify-center overflow-hidden">
-      <div className="w-full shrink-0 lg:hidden">
+      <div className="w-full shrink-0 xl:hidden">
         <SketchCanvasToolbar
           activeToolId={activeToolId}
           pageOrientation={width >= height ? "landscape" : "portrait"}

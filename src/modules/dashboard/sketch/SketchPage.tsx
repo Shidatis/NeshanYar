@@ -360,7 +360,7 @@ const SketchEditor = ({
               session.editorStore.getState().setActiveTool("select");
               setMultiSelect(!(multiSelect && activeToolId === "select"));
             }}
-            onGroup={(ungroup) => workspaceRef.current?.groupSelection(ungroup)}
+            onGroup={(ungroup, all) => workspaceRef.current?.groupSelection(ungroup, all)}
             session={session}
             canUndo={canUndo}
             canRedo={canRedo}

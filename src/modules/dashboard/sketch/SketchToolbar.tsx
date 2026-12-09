@@ -31,7 +31,7 @@ interface SketchToolbarProps {
   onToggleMultiSelect: () => void;
   onArrange: (mode: ArrangeMode) => void;
   session: SketchSession;
-  onGroup: (ungroup: boolean) => void;
+  onGroup: (ungroup: boolean, all?: boolean) => void;
   canUndo: boolean;
   canRedo: boolean;
   handleUndo: () => void;
@@ -162,6 +162,16 @@ const SketchToolbar = ({
                 }}
               >
                 باز کردن گروه
+              </Button>
+              <Button
+                size="sm"
+                color="ghost"
+                variant="outlined"
+                className="shadow-sm"
+                isDisabled={!canUngroup}
+                onPress={() => onGroup(true, true)}
+              >
+                باز کردن همهٔ گروه‌ها
               </Button>
             </div>
             <div
