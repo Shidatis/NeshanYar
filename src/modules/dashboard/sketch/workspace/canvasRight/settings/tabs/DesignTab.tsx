@@ -38,9 +38,10 @@ const DesignTab = ({
         <div className="border-border-subtle gap-8x p-8x flex flex-row items-center border-y">
           <Button
             color="ghost"
+            variant="outlined"
             size="lg"
             iconLeft={<IconSortHorizontal width={24} height={24} />}
-            className="w-full"
+            className="w-full shadow-sm"
             onPress={() => mirror("horizontal")}
           >
             آینه افقی
@@ -48,9 +49,10 @@ const DesignTab = ({
 
           <Button
             color="ghost"
+            variant="outlined"
             size="lg"
             iconLeft={<IconSortVertical width={24} height={24} />}
-            className="w-full"
+            className="w-full shadow-sm"
             onPress={() => mirror("vertical")}
           >
             آینه عمودی
@@ -90,20 +92,22 @@ const DesignTab = ({
       <div className="border-border-subtle gap-8x p-8x flex flex-row items-center border-y">
         <Button
           color="ghost"
+          variant="outlined"
           size="lg"
           iconLeft={<IconSortHorizontal width={24} height={24} />}
           // isDisabled
-          className="w-full"
+          className="w-full shadow-sm"
           onPress={() => mirror("horizontal")}
         >
           آینه افقی
         </Button>
         <Button
           color="ghost"
+          variant="outlined"
           size="lg"
           iconLeft={<IconSortVertical width={24} height={24} />}
           // isDisabled
-          className="w-full"
+          className="w-full shadow-sm"
           onPress={() => mirror("vertical")}
         >
           آینه عمودی

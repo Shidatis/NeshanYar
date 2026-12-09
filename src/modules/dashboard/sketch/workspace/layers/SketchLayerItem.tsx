@@ -92,15 +92,16 @@ export default function SketchLayerItem({
 
           <Button
             color="ghost"
+            variant="outlined"
             className={cn(
-              "group-hover:bg-surface-subtle h-8 w-8 transition-all duration-300",
+              "group-hover:bg-surface-subtle h-8 w-8 shadow-sm transition-all duration-300",
               isSelected && "bg-surface-subtle",
             )}
             icon={
               isVisible ? (
-                <IconEyeClosed color="" width={18} height={18} />
+                <IconEye color="" width={18} height={18} />
               ) : (
-                <IconEye width={18} height={18} />
+                <IconEyeClosed width={18} height={18} />
               )
             }
             aria-label={isVisible ? `مخفی کردن ${name}` : `نمایش ${name}`}

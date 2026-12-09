@@ -2,10 +2,23 @@ import type { ParsedFont } from "./curves/fontLoader";
 
 // Formatting controls (including Persian ZWNJ) do not require visible glyphs.
 const invisible = /[\s\p{Default_Ignorable_Code_Point}]/u;
+const characterCoverage = new WeakMap<object, Map<string, boolean>>();
 export function findMissingCharacters(text: string, font: Pick<ParsedFont, "charToGlyphIndex">): string[] {
   if (!font.charToGlyphIndex) throw new Error("بررسی نویسه‌های فونت امکان‌پذیر نیست.");
-  return [...new Set(Array.from(text).filter(character =>
-    !invisible.test(character) && !font.charToGlyphIndex!(character)))];
+  let cached = characterCoverage.get(font);
+  if (!cached) {
+    cached = new Map();
+    characterCoverage.set(font, cached);
+  }
+  return [...new Set(text)].filter(character => {
+    if (invisible.test(character)) return false;
+    let supported = cached.get(character);
+    if (supported === undefined) {
+      supported = Boolean(font.charToGlyphIndex!(character));
+      cached.set(character, supported);
+    }
+    return !supported;
+  });
 }
 
 export function maskMissingCharacters(text: string, missing: readonly string[]): string {

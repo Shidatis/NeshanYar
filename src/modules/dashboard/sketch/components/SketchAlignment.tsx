@@ -90,7 +90,7 @@ export default function SketchAlignment({
         placement="top"
         className="max-h-[min(60dvh,420px)]"
         trigger={
-          <Button color="ghost" size="md">
+          <Button color="ghost" variant="outlined" className="shadow-sm" size="sm">
             تراز
           </Button>
         }
@@ -104,7 +104,7 @@ export default function SketchAlignment({
         items={layoutItems}
         className="max-h-[min(70dvh,480px)]"
         trigger={
-          <Button color="ghost" size="sm">
+          <Button color="ghost" variant="outlined" className="shadow-sm" size="sm">
             چیدمان
           </Button>
         }
@@ -113,7 +113,7 @@ export default function SketchAlignment({
         ariaLabel="تنظیمات نمایش"
         items={displayItems}
         trigger={
-          <Button color="ghost" size="sm">
+          <Button color="ghost" variant="outlined" className="shadow-sm" size="sm">
             تنظیمات نمایش
           </Button>
         }

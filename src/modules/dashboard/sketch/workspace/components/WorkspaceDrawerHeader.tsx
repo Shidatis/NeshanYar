@@ -22,6 +22,8 @@ const WorkspaceDrawerHeader = ({
     </span>
     <Button
       color="ghost"
+      variant="outlined"
+      className="shadow-sm"
       size="sm"
       iconOnly
       icon={<IconClose width={20} height={20} />}

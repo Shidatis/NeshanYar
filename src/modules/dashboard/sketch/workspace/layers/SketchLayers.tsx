@@ -269,6 +269,8 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
       <div className="flex flex-wrap gap-2 px-4 py-2 lg:[@media(pointer:fine)]:hidden">
         <Button
           color="ghost"
+          variant="outlined"
+          className="shadow-sm"
           size="sm"
           isDisabled={!above}
           onPress={() => {
@@ -279,6 +281,8 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
         </Button>
         <Button
           color="ghost"
+          variant="outlined"
+          className="shadow-sm"
           size="sm"
           isDisabled={!below}
           onPress={() => {

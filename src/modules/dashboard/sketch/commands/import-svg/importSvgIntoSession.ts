@@ -55,6 +55,43 @@ export async function importSvgTextIntoSession(
   return ids;
 }
 
+export function isSvgFile(file: File): boolean {
+  return file.type === "image/svg+xml" || /\.svg$/i.test(file.name);
+}
+
+/** Read a File and import it into the current session (append or replace). */
+export function importSvgFileIntoSession(
+  session: SketchSession,
+  file: File,
+  mode: "append" | "replace" = "append",
+): Promise<string[]> {
+  if (session.textEdit.getSnapshot()) {
+    return Promise.reject(new Error("ابتدا ویرایش متن را به پایان برسانید."));
+  }
+  if (!isSvgFile(file)) {
+    return Promise.reject(new Error("فقط فایل SVG قابل ورود است."));
+  }
+  const initialDocument = session.documentStore.getState().getDocument();
+  return file.text().then((text) => {
+    if (
+      mode === "replace" &&
+      session.documentStore.getState().getDocument() !== initialDocument
+    ) {
+      throw new Error(
+        "طرح فعلی تغییر کرده است. لطفاً دوباره فایل را باز کنید.",
+      );
+    }
+    return importSvgTextIntoSession(session, text, file.name, mode);
+  });
+}
+
+function reportSvgImportError(error: unknown): void {
+  console.error("SVG load failed:", error);
+  window.alert(
+    error instanceof Error ? error.message : "باز کردن فایل SVG ناموفق بود.",
+  );
+}
+
 /** Toolbar "svg": pick one .svg file and import it (DesignNext onAddSvgFileChange). */
 export function pickAndImportSvg(
   session: SketchSession,
@@ -64,7 +101,6 @@ export function pickAndImportSvg(
     window.alert("ابتدا ویرایش متن را به پایان برسانید.");
     return;
   }
-  const initialDocument = session.documentStore.getState().getDocument();
   const input = document.createElement("input");
 
   input.type = "file";
@@ -72,32 +108,8 @@ export function pickAndImportSvg(
 
   input.addEventListener("change", () => {
     const file = input.files?.[0];
-
     if (!file) return;
-
-    file
-      .text()
-      .then((text) => {
-        if (
-          mode === "replace" &&
-          session.documentStore.getState().getDocument() !== initialDocument
-        ) {
-          throw new Error(
-            "طرح فعلی تغییر کرده است. لطفاً دوباره فایل را باز کنید.",
-          );
-        }
-
-        return importSvgTextIntoSession(session, text, file.name, mode);
-      })
-      .catch((error: unknown) => {
-        console.error("SVG load failed:", error);
-
-        window.alert(
-          error instanceof Error
-            ? error.message
-            : "باز کردن فایل SVG ناموفق بود.",
-        );
-      });
+    void importSvgFileIntoSession(session, file, mode).catch(reportSvgImportError);
   });
 
   input.click();

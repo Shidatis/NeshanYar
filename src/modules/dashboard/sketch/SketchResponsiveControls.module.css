@@ -1,3 +1,24 @@
+.sketchRoot {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* The editor owns scrolling inside its panels, not on the document. Portaled
+   popups can otherwise enlarge the mobile visual viewport even when closed. */
+:global(html):has(.sketchRoot),
+:global(body):has(.sketchRoot) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+:global(body):has(.sketchRoot) {
+  /* Keep fixed overlays in the same viewport as the full-screen editor. */
+  contain: layout paint;
+  height: 100dvh;
+}
+
 .mobileStatus {
   display: none;
 }
@@ -180,58 +201,221 @@
   .history button {
     width: 100%;
   }
+
+  /* Keep the compact horizontal tools strip; don't expand into a 2-col grid. */
+  .toolsStrip .drawTools {
+    display: flex;
+    grid-column: auto;
+    grid-row: auto;
+    width: auto;
+  }
+  .toolsStrip .toolButton {
+    width: auto;
+  }
+  .toolsStrip .toolButton[data-tool-id="star"] {
+    grid-column: auto;
+  }
+  .toolsStrip .history {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .toolsStrip .history > div {
+    display: flex;
+    width: auto;
+  }
+  .toolsStrip .history button {
+    width: auto;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .toolsPanel {
   display: contents;
 }
 
-@media (max-width: 1023px) {
-  .toolbar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px;
-    padding-block: 8px;
+.toolsStrip {
+  display: contents;
+}
+
+/* Desktop: 3 columns — draw tools | canvas toolbar | everything else */
+@media (min-width: 1024px) {
+  .drawTools {
+    flex: 0 0 auto;
   }
 
-  .toolsPanel {
+  .canvasTools {
+    flex: 1 1 auto;
     display: flex;
-    grid-column: 1;
-    grid-row: 1;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .toolbarEnd {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: row;
     align-items: center;
     gap: 8px;
+  }
+
+  .selectionProperties {
+    flex: 0 0 auto;
     min-width: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 12px;
+    overflow: hidden;
+    max-width: 100%;
+  }
+
+  /* One horizontal row; scroll stays inside this strip, not the page. */
+  .toolsStrip {
+    --sketch-tool-h: 2.75rem;
+    display: flex;
+    flex-wrap: nowrap;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-items: stretch;
+    gap: 8px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: var(--sketch-tool-h);
+    min-height: var(--sketch-tool-h);
+    max-height: var(--sketch-tool-h);
     overflow-x: auto;
     overflow-y: hidden;
-    overscroll-behavior-x: contain;
-    direction: rtl;
-    padding-block: 4px;
-  }
-
-  .toolsPanel > * {
-    flex: none;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     direction: rtl;
   }
 
-  .toolsPanel .tools,
-  .toolsPanel .history > div {
+  .toolsStrip > * {
+    flex: 0 0 auto;
+    align-self: stretch;
+    height: 100%;
+    min-width: 0;
+    direction: rtl;
+  }
+
+  .toolbarEnd {
+    display: contents;
+  }
+
+  .toolsStrip .drawTools,
+  .toolsStrip .history,
+  .toolsStrip .mobileSelectionActions {
     display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    flex: 0 0 auto;
     width: auto;
+    height: 100%;
+    gap: 8px;
+    min-width: 0;
   }
 
-  .toolsPanel .tools {
+  /* Mobile: canvas toolbar lives on the canvas, not in the tools strip. */
+  .toolsStrip .canvasTools {
+    display: none;
+  }
+
+  .toolsStrip .drawTools {
     direction: rtl;
   }
 
-  .toolsPanel .toolButton[data-tool-id] {
+  .toolsStrip :global(button),
+  .toolsStrip :global([role="tab"]:not([aria-hidden="true"])),
+  .toolsStrip :global(.h-11),
+  .toolsStrip :global([role="tablist"]) {
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: 100%;
+    box-sizing: border-box;
+    white-space: nowrap;
+  }
+
+  .toolsStrip :global(button svg),
+  .toolsStrip :global([role="tab"] svg) {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .toolsStrip :global([role="tab"]:not([aria-hidden="true"])) {
+    padding-block: 0;
+  }
+
+  .toolsStrip .shapeFamily {
+    height: 100%;
+    align-items: stretch;
+    flex: 0 0 auto;
+  }
+
+  .toolsStrip .shapeFamily :global(button) {
+    height: 100% !important;
+    min-height: 100% !important;
+  }
+
+  .toolsStrip .toolButton[data-tool-id] {
     order: 0;
     width: auto;
-    min-width: 48px;
+    min-width: var(--sketch-tool-h);
     padding-inline: 8px;
     direction: rtl;
   }
 
-  .toolsPanel .history button {
+  .toolsStrip .familyArrow {
+    width: 28px;
+    min-width: 28px;
+  }
+
+  .toolsStrip .history {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .toolsStrip .history button {
     width: auto;
+  }
+
+  .toolsStrip .mobileSelectionActions {
+    display: flex;
+  }
+
+  .selectionProperties {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: auto;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
   }
 }
 
@@ -240,13 +424,6 @@
 }
 
 @media (max-width: 1023px) {
-  .mobileSelectionActions {
-    display: flex;
-    gap: 8px;
-    grid-column: 1 / -1;
-    grid-row: 3;
-  }
-
   .headerActions {
     flex-direction: column;
     align-items: stretch;
@@ -315,10 +492,12 @@
   }
 }
 
-@media (max-width: 639px) {
-  /* Match the workspace settings buttons (Button size="sm"). */
-  .toolbar button {
+/* Mobile / tablet: keep canvas quick-actions compact; toolbar fills its row. */
+@media (max-width: 1023px) {
+  .sketchRoot :global([aria-label="عملیات سریع بوم"] button),
+  .sketchRoot :global([aria-label="عملیات سریع بوم"] summary) {
     height: calc(var(--spacing, 4px) * 7);
+    min-height: calc(var(--spacing, 4px) * 7);
   }
 
   .toolbar button svg {
@@ -338,7 +517,7 @@
   .headerExport,
   .clearAction,
   .dashboard {
-    height: calc(var(--spacing, 4px) * 8);
+    height: calc(var(--spacing, 4px) * 7);
   }
 
   .headerExport {
@@ -397,6 +576,84 @@
   border-end-start-radius: 0;
 }
 
-:global([data-sketch-root]):has(:global([data-layout-mode="narrow"])) .pageSetupAction {
-  display: none;
+.headerActions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  min-width: 0;
+  overflow-x: auto;
+}
+@media (max-width: 1023px) {
+  .headerActions {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .headerActions > button {
+    order: 0;
+    height: calc(var(--spacing, 4px) * 8);
+  }
+}
+
+.secondaryHeaderActions {
+  display: contents;
+}
+@media (min-width: 1024px) {
+  .headerActions .headerExport {
+    order: 1;
+  }
+  .headerActions .dashboard {
+    order: 2;
+  }
+}
+@media (max-width: 1023px) {
+  .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .brand {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .headerActions {
+    display: contents;
+  }
+  .headerActions .headerExport {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: 100%;
+    padding-inline: 8px;
+  }
+  .headerExport svg {
+    width: 18px;
+    height: 18px;
+  }
+  .document {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .secondaryHeaderActions[data-open="false"] {
+    display: none;
+  }
+  .secondaryHeaderActions[data-open="true"] {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding-block-start: 8px;
+  }
+  .secondaryHeaderActions > button {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    padding-inline: 8px;
+    order: 0;
+  }
+  .secondaryHeaderActions .dashboard {
+    grid-column: 1 / -1;
+  }
 }

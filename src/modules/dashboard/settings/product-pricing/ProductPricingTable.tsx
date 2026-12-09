@@ -233,7 +233,7 @@ export default function ProductPricingTable({ onDelete, onEdit }: Props) {
       mobile={mobile}
       title="محصولات"
       className="min-h-0 min-w-0 flex-1"
-      showPagination={false}
+      totalItemsKey="data.total"
     />
   );
 }
