@@ -47,9 +47,7 @@ const LoanManagementDetail = () => {
       }
     }
     const qs = params.toString();
-    router.push(
-      `/admin/conversations/${loanData.id}${qs ? `?${qs}` : ""}`,
-    );
+    router.push(`/admin/conversations/${loanData.id}${qs ? `?${qs}` : ""}`);
   };
 
   if (isLoading) return <LoadingSpinner />;
@@ -108,7 +106,7 @@ const LoanManagementDetail = () => {
       <div className="gap-16x px-16x grid grid-cols-1 md:grid-cols-2 md:px-0 lg:grid-cols-4">
         <KpiCard
           title="تابلوساز ثبت کننده"
-          value={"--"}
+          value={loanData?.workspaceName ?? "--"}
           color="white"
           variant="outlined"
           valueClassName="text-font-brand"

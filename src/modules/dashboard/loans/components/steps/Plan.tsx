@@ -3,7 +3,6 @@ import {
   NEW_LOAN_STEP_FIELDS,
   toUpdateLoanPlanPayload,
   unwrapLoanQuote,
-  type LoanPlan,
   type LoanPlansResponse,
   type LoanQuote,
   type LoanQuotePayload,
@@ -22,7 +21,7 @@ import TextInput from "st/components/Form/TextInput";
 import Spinner from "st/components/Spinner";
 import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
-import { useApiMutation } from "st/hooks/useApi";
+import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
 import { multiplyValidator } from "st/utils/utils";
 import LoanStepShell from "../LoanStepShell";
@@ -53,7 +52,6 @@ const Plan = ({
   onPrevious: () => void;
 }) => {
   const { trigger, getValues } = useFormContext<NewLoanForm>();
-  const [plans, setPlans] = useState<LoanPlan[]>([]);
   const [quoteResult, setQuoteResult] = useState<{
     key: string;
     data: LoanQuote;
@@ -70,7 +68,15 @@ const Plan = ({
     NewLoanForm,
     "installmentIntervalMonths"
   >({ name: "installmentIntervalMonths" });
-  const selectedPlan = plans.find((p) => String(p.id) === String(planId));
+
+  const { data: plansResponse } = useApiQuery<LoanPlansResponse>({
+    url: GetApi.loanPlans.url,
+    queryKey: GetApi.loanPlans.key,
+    hasToast: false,
+  });
+  const selectedPlan = plansResponse?.data?.find(
+    (plan) => String(plan.id) === String(planId),
+  );
 
   const hasPlan = planId != null && planId !== "";
   const quoteKey = getQuoteKey({
@@ -192,12 +198,6 @@ const Plan = ({
             queryKey={GetApi.loanPlans.key}
             fetchFirst
             datakey="data"
-            afterFetch={(data) => {
-              const list = data.pages.flatMap(
-                (page: LoanPlansResponse) => page?.data ?? [],
-              );
-              setPlans(list);
-            }}
             transformData={(data) =>
               data.map((item) => ({
                 ...item,
@@ -230,7 +230,14 @@ const Plan = ({
             Component={TextInput}
             number
             hasSeparator
+            hasSub={!!selectedPlan}
             Left={<p className="body-base text-font-neutral">تومان</p>}
+            descriptionClassName="text-font-accent!"
+            description={
+              selectedPlan
+                ? `مبلغ مجاز: از ${formatNumber(selectedPlan.minAmountToman)} تا ${formatNumber(selectedPlan.maxAmountToman)} تومان`
+                : undefined
+            }
             validate={multiplyValidator([
               validators.required,
               validators.amountInRange(
@@ -265,7 +272,14 @@ const Plan = ({
               Component={TextInput}
               number
               hasSeparator
+              hasSub={!!selectedPlan}
               Left={<p className="body-base text-font-neutral">ماه</p>}
+              descriptionClassName="text-font-accent!"
+              description={
+                selectedPlan
+                  ? `فاصله مجاز اقساط: از ${String(selectedPlan.minInterval)} تا ${String(selectedPlan.maxInterval)} ماه`
+                  : undefined
+              }
               validate={multiplyValidator([
                 validators.required,
                 validators.installmentIntervalInRange(

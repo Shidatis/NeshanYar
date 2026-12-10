@@ -11,14 +11,21 @@ import {
   loanStatusLabel,
   type LoanStatus,
 } from "./loanStatus";
+import {
+  buildResumeLoanHref,
+  isResumableLoanStatus,
+} from "./new/resumeLoan";
 import { IconEye } from "icons";
 
 type LoanDetailRow = {
   id: string;
+  customerId?: string | null;
   customerName: string;
   planTitle: string;
   status: LoanStatus | string;
   statusLabel: string;
+  step?: string | null;
+  stepLabel?: string | null;
   requestedAmountToman: number;
   createdAt: string;
   description: string;
@@ -28,8 +35,18 @@ type LoanDetailRow = {
 
 const LoansTable = () => {
   const router = useRouter();
-  const openLoanResult = (id: string) => {
-    router.push(`/dashboard/loans/${id}`);
+  const openLoan = (row: LoanDetailRow) => {
+    if (isResumableLoanStatus(row.status)) {
+      router.push(
+        buildResumeLoanHref({
+          id: row.id,
+          customerId: row.customerId,
+          step: row.step,
+        }),
+      );
+      return;
+    }
+    router.push(`/dashboard/loans/${row.id}`);
   };
   const openLoanChat = (chatUrl?: string | null) => {
     if (!chatUrl) return;
@@ -95,7 +112,7 @@ const LoansTable = () => {
           <Button
             icon={<IconEye />}
             iconOnly
-            onPress={() => openLoanResult(rowData.id)}
+            onPress={() => openLoan(rowData)}
           />
           <Button color="ghost" onPress={() => openLoanChat(rowData.chatUrl)}>
             گفتگو‌ها
@@ -161,9 +178,11 @@ const LoansTable = () => {
               color="ghost"
               className="w-full"
               icon={<IconEye />}
-              onPress={() => openLoanResult(rowData.id)}
+              onPress={() => openLoan(rowData)}
             >
-              مشاهده نتیجه
+              {isResumableLoanStatus(rowData.status)
+                ? "ادامه ثبت"
+                : "مشاهده نتیجه"}
             </Button>
             <Button
               color="ghost"
@@ -195,9 +214,9 @@ const LoansTable = () => {
         mobile={mobileCard}
         mobileActions={[
           {
-            label: "مشاهده نتیجه",
+            label: "مشاهده / ادامه",
             icon: <IconEye />,
-            onPress: (rowData) => openLoanResult(rowData.id),
+            onPress: (rowData) => openLoan(rowData),
           },
         ]}
       />

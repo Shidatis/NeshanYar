@@ -1,26 +1,66 @@
 "use client";
 import type { SvgIcon } from "st/icons/icon.types";
-import { predefinedShapeLabels, predefinedShapePath, type PredefinedShapeId } from "../tools/predefinedShapes";
+import {
+  predefinedShapeLabels,
+  predefinedShapePath,
+  type PredefinedShapeId,
+} from "../tools/predefinedShapes";
 import { useState } from "react";
-import { IconAltArrowDown, IconEllipse, IconEllipsePill, IconPolygon, IconRectangle, IconStar, IconText, IconTriangle } from "icons";
+import {
+  IconAltArrowDown,
+  IconEllipse,
+  IconEllipsePill,
+  IconPolygon,
+  IconRectangle,
+  IconStar,
+  IconText,
+  IconTriangle,
+} from "icons";
 import Button from "st/components/Button";
 import ActionMenu from "st/components/ActionMenu";
 import type { SketchToolbarToolId } from "../SketchToolbar";
 import styles from "../SketchResponsiveControls.module.css";
 
-const presetIcon = (id: PredefinedShapeId) => function PresetIcon(props: SvgIcon) {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} {...props}>
-    <path d={predefinedShapePath(id, 20, 20)} transform="translate(2 2)" />
-  </svg>;
-};
+const presetIcon = (id: PredefinedShapeId) =>
+  function PresetIcon(props: SvgIcon) {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        {...props}
+      >
+        <path d={predefinedShapePath(id, 20, 20)} transform="translate(2 2)" />
+      </svg>
+    );
+  };
 const presets = {
-  roundedRectangle: { label: predefinedShapeLabels.roundedRectangle, icon: presetIcon("roundedRectangle") },
-  diamond: { label: predefinedShapeLabels.diamond, icon: presetIcon("diamond") },
-  hexagon: { label: predefinedShapeLabels.hexagon, icon: presetIcon("hexagon") },
-  octagon: { label: predefinedShapeLabels.octagon, icon: presetIcon("octagon") },
+  roundedRectangle: {
+    label: predefinedShapeLabels.roundedRectangle,
+    icon: presetIcon("roundedRectangle"),
+  },
+  diamond: {
+    label: predefinedShapeLabels.diamond,
+    icon: presetIcon("diamond"),
+  },
+  hexagon: {
+    label: predefinedShapeLabels.hexagon,
+    icon: presetIcon("hexagon"),
+  },
+  octagon: {
+    label: predefinedShapeLabels.octagon,
+    icon: presetIcon("octagon"),
+  },
   arrow: { label: predefinedShapeLabels.arrow, icon: presetIcon("arrow") },
-  doubleArrow: { label: predefinedShapeLabels.doubleArrow, icon: presetIcon("doubleArrow") },
-  bentArrow: { label: predefinedShapeLabels.bentArrow, icon: presetIcon("bentArrow") },
+  doubleArrow: {
+    label: predefinedShapeLabels.doubleArrow,
+    icon: presetIcon("doubleArrow"),
+  },
+  bentArrow: {
+    label: predefinedShapeLabels.bentArrow,
+    icon: presetIcon("bentArrow"),
+  },
 };
 
 const shapes = {
@@ -43,45 +83,97 @@ const families: { label: string; ids: ShapeId[] }[] = [
   { label: "ستاره و نشان", ids: ["star"] },
 ];
 
-function ShapeFamily({ family, activeToolId, onToolChange }: {
-  family: typeof families[number];
+function ShapeFamily({
+  family,
+  activeToolId,
+  onToolChange,
+}: {
+  family: (typeof families)[number];
   activeToolId: string;
   onToolChange: (id: SketchToolbarToolId) => void;
 }) {
   const [lastUsed, setLastUsed] = useState(family.ids[0]);
-  const active = family.ids.find(id => id === activeToolId);
+  const active = family.ids.find((id) => id === activeToolId);
   const current = active ?? lastUsed;
   const { label, icon: Icon } = shapes[current];
-  const choose = (id: ShapeId) => { setLastUsed(id); onToolChange(id); };
-  const mainButton = <Button
-    className={`${family.ids.length > 1 ? styles.familyMain : styles.toolButton} shadow-sm`}
-    data-tool-id={current}
-    aria-label={label}
-    title={label}
-    color={active ? "primary" : "ghost"}
-    variant="outlined"
-    icon={<Icon width={24} height={24} />}
-    iconOnly
-    aria-pressed={!!active}
-    onPress={() => choose(current)}
-  />;
-  if (family.ids.length === 1) return mainButton;
-  return <div role="group" aria-label={family.label} className={styles.shapeFamily}>
-    {mainButton}
-    <ActionMenu ariaLabel={family.label}
-      items={family.ids.map(id => ({ id, label: shapes[id].label, icon: shapes[id].icon, onAction: () => choose(id) }))}
-      trigger={<Button className={`${styles.familyArrow} shadow-sm`} color={active ? "primary" : "ghost"}
-        variant="outlined"
-        icon={<IconAltArrowDown width={14} height={14} />} iconOnly
-        aria-label={`انتخاب از ${family.label}`} title={family.label} />}
+  const showLabel = current === "text";
+  const choose = (id: ShapeId) => {
+    setLastUsed(id);
+    onToolChange(id);
+  };
+  const mainButton = showLabel ? (
+    <Button
+      className={`${styles.toolButton} shadow-sm`}
+      data-tool-id={current}
+      aria-label={label}
+      title={label}
+      color={active ? "primary" : "ghost"}
+      variant="outlined"
+      iconRight={<Icon width={24} height={24} />}
+      aria-pressed={!!active}
+      onPress={() => choose(current)}
+    >
+      <span className={styles.toolLabel}>{label}</span>
+    </Button>
+  ) : (
+    <Button
+      className={`${family.ids.length > 1 ? styles.familyMain : styles.toolButton} shadow-sm`}
+      data-tool-id={current}
+      aria-label={label}
+      title={label}
+      color={active ? "primary" : "ghost"}
+      variant="outlined"
+      icon={<Icon width={24} height={24} />}
+      iconOnly
+      aria-pressed={!!active}
+      onPress={() => choose(current)}
     />
-  </div>;
+  );
+  if (family.ids.length === 1) return mainButton;
+  return (
+    <div role="group" aria-label={family.label} className={styles.shapeFamily}>
+      {mainButton}
+      <ActionMenu
+        ariaLabel={family.label}
+        items={family.ids.map((id) => ({
+          id,
+          label: shapes[id].label,
+          icon: shapes[id].icon,
+          onAction: () => choose(id),
+        }))}
+        trigger={
+          <Button
+            className={`${styles.familyArrow} shadow-sm`}
+            color={active ? "primary" : "ghost"}
+            variant="outlined"
+            icon={<IconAltArrowDown width={14} height={14} />}
+            iconOnly
+            aria-label={`انتخاب از ${family.label}`}
+            title={family.label}
+          ></Button>
+        }
+      />
+    </div>
+  );
 }
 
-export default function SketchShapeTools({ activeToolId, onToolChange }: {
+export default function SketchShapeTools({
+  activeToolId,
+  onToolChange,
+}: {
   activeToolId: string;
   onToolChange: (id: SketchToolbarToolId) => void;
 }) {
-  return <>{families.map(family => <ShapeFamily key={family.label} family={family}
-    activeToolId={activeToolId} onToolChange={onToolChange} />)}</>;
+  return (
+    <>
+      {families.map((family) => (
+        <ShapeFamily
+          key={family.label}
+          family={family}
+          activeToolId={activeToolId}
+          onToolChange={onToolChange}
+        />
+      ))}
+    </>
+  );
 }

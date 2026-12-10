@@ -550,6 +550,10 @@ export const GetApi = {
     url: "/dashboard",
     key: ["/dashboard"],
   },
+  subscriptionCurrent: {
+    url: "/subscription/current",
+    key: ["/subscription/current"],
+  },
   actions: {
     url: "/actions",
     key: ["/actions"],
