@@ -27,6 +27,7 @@ export type LoanManagementDetailData = {
   installmentIntervalMonths: number;
   installmentAmountToman: number | null;
   finalPaymentToman: number | null;
+  workspaceName: string;
   fullName: string;
   fatherName: string;
   identityNumber: string;

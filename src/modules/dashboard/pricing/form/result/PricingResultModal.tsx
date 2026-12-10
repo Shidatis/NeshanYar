@@ -6,7 +6,10 @@ import ResponsiveModal from "st/components/Modal/ResponsiveModal";
 import Button from "st/components/Button";
 import { IconClose } from "icons";
 
-import type { PricingModuleKey } from "./PricingResult.types";
+import type {
+  MetalsBreakdown,
+  PricingModuleKey,
+} from "./PricingResult.types";
 import type { PricingResultView } from "./toPricingResultView";
 
 type Props = {
@@ -25,9 +28,37 @@ const moduleLabels: Record<PricingModuleKey, string> = {
   crystal: "کریستال",
   paint: "رنگ",
   wood: "چوب",
+  power: "پاور",
   vacuumWage: "دستمزد وکیوم",
   cutSpecific: "هزینه اختصاصی برش",
 };
+
+const metalPlasticLabel = (categoryDisplayName: string) => {
+  const isIron =
+    categoryDisplayName.includes("آهن") || /Iron/i.test(categoryDisplayName);
+  return isIron ? "آهن پلاست" : "استیل پلاست";
+};
+
+const metalsBreakdownLabel = (
+  key: keyof MetalsBreakdown,
+  categoryDisplayName: string,
+) => {
+  switch (key) {
+    case "baseCost":
+      return "پایه";
+    case "doughyCost":
+      return "دوغی";
+    case "assemblyCost":
+      return "مونتاژ";
+    case "metalPlasticCost":
+      return metalPlasticLabel(categoryDisplayName);
+    case "doubleEdgeRingCost":
+      return "رینگی دو لبه";
+  }
+};
+
+const formatCost = (value: number) =>
+  value !== 0 ? formatNumber(value) : "-";
 
 const DetailRow = ({ label, value }: { label: string; value: ReactNode }) => (
   <div className="gap-16x border-border-subtle py-8x flex items-start justify-between border-b last:border-b-0 last:pb-0">
@@ -46,6 +77,16 @@ const PricingResultModal = ({ isOpen, onClose, result }: Props) => {
     (entry): entry is [PricingModuleKey, number] =>
       typeof entry[1] === "number",
   );
+  const metalsBreakdown = result.metalsBreakdown;
+  const metalsBreakdownEntries = metalsBreakdown
+    ? (
+        Object.entries(metalsBreakdown) as [
+          keyof MetalsBreakdown,
+          number,
+        ][]
+      ).filter(([, value]) => typeof value === "number")
+    : [];
+
   return (
     <ResponsiveModal
       isOpen={isOpen}
@@ -78,11 +119,26 @@ const PricingResultModal = ({ isOpen, onClose, result }: Props) => {
             <h6 className="heading-b6 text-font-default">ریز هزینه‌ها</h6>
 
             {moduleEntries.map(([key, value]) => (
-              <DetailRow
-                key={key}
-                label={moduleLabels[key] ?? key}
-                value={value !== 0 ? formatNumber(value) : "-"}
-              />
+              <div key={key} className="flex flex-col">
+                <DetailRow
+                  label={moduleLabels[key] ?? key}
+                  value={formatCost(value)}
+                />
+                {key === "metals" && metalsBreakdownEntries.length > 0 ? (
+                  <div className="ps-16x flex flex-col">
+                    {metalsBreakdownEntries.map(([breakdownKey, amount]) => (
+                      <DetailRow
+                        key={breakdownKey}
+                        label={metalsBreakdownLabel(
+                          breakdownKey,
+                          result.categoryDisplayName,
+                        )}
+                        value={formatCost(amount)}
+                      />
+                    ))}
+                  </div>
+                ) : null}
+              </div>
             ))}
           </div>
           <div className="border-border-subtle pt-12x w-full border-t border-dashed">

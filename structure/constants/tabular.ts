@@ -153,7 +153,7 @@ export const AllTab = {
       id ? `/admin/blog/form?id=${id}` : `/admin/blog/form`,
   },
   adminBlogCategory: {
-    label: "دسته‌بندی مقالات",
+    label: "دسته‌بندی‌ها",
     link: "/admin/blog/category",
   },
   adminFaqs: {
@@ -182,6 +182,10 @@ export const AllTab = {
   adminSettings: {
     label: "تنظیمات",
     link: "/admin/settings",
+  },
+  adminMedia: {
+    label: "رسانه",
+    link: "/admin/media-center",
   },
   // Sidebar switch between the user and admin dashboards
   switchToAdmin: {

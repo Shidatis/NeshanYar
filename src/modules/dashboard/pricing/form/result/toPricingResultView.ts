@@ -1,4 +1,8 @@
-import type { PricingModuleKey, PricingResult } from "./PricingResult.types";
+import type {
+  MetalsBreakdown,
+  PricingModuleKey,
+  PricingResult,
+} from "./PricingResult.types";
 
 export type PricingInputRow = { label: string; value: string };
 
@@ -18,6 +22,7 @@ export type PricingResultView = {
   feeTraces?: PricingResult["feeTraces"];
   frontSmdCount?: number | null;
   backSmdCount?: number | null;
+  metalsBreakdown?: MetalsBreakdown;
   calculationInputSections?: PricingInputSection[];
 };
 
@@ -183,6 +188,25 @@ const modulesFrom = (
   return modules;
 };
 
+const METALS_BREAKDOWN_KEYS = [
+  "baseCost",
+  "doughyCost",
+  "assemblyCost",
+  "metalPlasticCost",
+  "doubleEdgeRingCost",
+] as const satisfies readonly (keyof MetalsBreakdown)[];
+
+const metalsBreakdownFrom = (value: unknown): MetalsBreakdown | undefined => {
+  if (!isRecord(value)) return undefined;
+  const breakdown: Partial<MetalsBreakdown> = {};
+  for (const key of METALS_BREAKDOWN_KEYS) {
+    const amount = value[key];
+    if (typeof amount !== "number" || !Number.isFinite(amount)) return undefined;
+    breakdown[key] = amount;
+  }
+  return breakdown as MetalsBreakdown;
+};
+
 const toViewFromSnapshot = (
   snapshot: {
     id?: unknown;
@@ -194,6 +218,7 @@ const toViewFromSnapshot = (
     feeTraces?: unknown;
     frontSmdCount?: unknown;
     backSmdCount?: unknown;
+    metalsBreakdown?: unknown;
   },
   extras?: { id?: string; input?: unknown },
 ): PricingResultView => {
@@ -211,6 +236,8 @@ const toViewFromSnapshot = (
   if (Array.isArray(snapshot.feeTraces)) {
     view.feeTraces = snapshot.feeTraces as PricingResult["feeTraces"];
   }
+  const metalsBreakdown = metalsBreakdownFrom(snapshot.metalsBreakdown);
+  if (metalsBreakdown) view.metalsBreakdown = metalsBreakdown;
   const smdCount = (value: unknown): number | null | undefined => {
     if (typeof value === "number") return value;
     if (value === null) return null;

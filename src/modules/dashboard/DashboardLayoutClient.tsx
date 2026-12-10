@@ -5,6 +5,7 @@ import DashboardHeader from "@/modules/dashboard/main/DashboardHeader";
 import DashboardMobileBottomNav from "@/modules/dashboard/main/DashboardMobileBottomNav";
 import DashboardMobileToolbar from "@/modules/dashboard/main/DashboardMobileToolbar";
 import DashboardSidebar from "@/modules/dashboard/main/DashboardSidebar";
+import SubscriptionBanner from "@/modules/dashboard/subscription/SubscriptionBanner";
 import PwaInstallPrompt from "@/modules/pwa/PwaInstallPrompt";
 
 import { usePathname } from "next/navigation";
@@ -57,6 +58,7 @@ export default function DashboardLayoutClient({
         </div>
       </div>
 
+      {!isDesignPage && <SubscriptionBanner />}
       <PwaInstallPrompt />
       {!isDesignPage && <CommandPaletteHost />}
     </AuthGuard>
