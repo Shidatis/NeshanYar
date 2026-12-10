@@ -108,7 +108,7 @@ export default function SelectionBoundsOverlay({
         width={width}
         height={height}
         fill="none"
-        stroke={SELECTION_COLOR}
+        stroke="none"
         strokeWidth={1}
         vectorEffect="non-scaling-stroke"
       />

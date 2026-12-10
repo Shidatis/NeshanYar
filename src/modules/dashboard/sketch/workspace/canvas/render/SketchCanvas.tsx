@@ -1,7 +1,8 @@
 import SketchFontCoverageNotice from "./SketchFontCoverageNotice";
 import { Button as MenuAnchor } from "react-aria-components";
 import ActionMenu, { type ActionMenuItem } from "st/components/ActionMenu";
-import { getOutermostGroupId } from "../../../domain/groups/groupTree";
+import { getOutermostGroupId, getRenderableSelectionIds } from "../../../domain/groups/groupTree";
+import rotationPreviewStyles from "./RotationPreview.module.css";
 import { useTouchNavigation } from "../hooks/useTouchNavigation";
 import type { MoveGuide } from "../../../application/interactions/move/moveAlignment";
 import { alignmentCommands, type Alignment } from "../../../operations/align-selection/definition";
@@ -142,6 +143,7 @@ interface SketchCanvasProps {
   onOpenSvg?: () => void;
   onUnitChange?: (unit: DisplayUnit) => void;
   document: SketchDocument;
+  rotationOriginalDocument?: SketchDocument;
   /** Selected items for the shared painted outline and gesture handles. */
   selectedIds?: readonly string[];
   selectionBounds?: Rect | null;
@@ -521,6 +523,7 @@ const SketchCanvas = ({
   onOpenSvg,
   onUnitChange,
   selectionBounds = null,
+  rotationOriginalDocument,
   rotationPivot = null,
   selectedIds,
   onResizeStart,
@@ -1829,7 +1832,7 @@ const SketchCanvas = ({
             pointerEvents="none"
             className="[@media(pointer:fine)]:[filter:drop-shadow(0_2px_4px_rgb(0_0_0_/_0.15))]"
           />
-          {document.items.map((item) =>
+          {(rotationOriginalDocument ?? document).items.map((item) =>
             !isItemVisible(item.id)
               ? null
               : textDraft && item.id === textDraft.id
@@ -1842,6 +1845,14 @@ const SketchCanvas = ({
                       textMetricsVersion={item.type === "text" ? textMetricsVersion : 0}
                     />
                   ),
+          )}
+          {rotationOriginalDocument && (
+            <g data-rotation-preview pointerEvents="none" className={rotationPreviewStyles.preview}>
+              {getRenderableSelectionIds(document.items, selectedIds ?? []).map(id => {
+                const item = document.items.find(candidate => candidate.id === id);
+                return item && isItemVisible(id) ? <CanvasItem key={id} item={item} zoom={getCanvasItemZoom(item, viewport.zoom)} textMetricsVersion={textMetricsVersion} /> : null;
+              })}
+            </g>
           )}
           {textDraft && (
             <SketchTextEditor

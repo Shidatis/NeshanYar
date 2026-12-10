@@ -116,9 +116,6 @@
     grid-column: 1 / -1;
     overflow-x: auto;
   }
-  .selectionProperties[data-has-selection="false"] {
-    display: none;
-  }
 }
 
 @media (max-width: 639px) {
@@ -311,11 +308,12 @@
   }
 
   .toolbarEnd {
-    display: flex;
-    flex: 0 0 auto;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
+    display: contents;
+  }
+
+  .history {
+    order: 1;
+    margin-inline-start: auto;
   }
 
   .selectionProperties {
@@ -467,12 +465,12 @@
   }
 
   .selectionProperties {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    height: auto;
-    max-width: 100%;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    max-width: none;
     min-width: 0;
-    overflow-x: auto;
+    overflow: visible;
   }
 }
 
@@ -481,6 +479,15 @@
   flex: 0 0 auto;
   align-items: stretch;
   min-width: max-content;
+}
+
+@media (max-width: 639px) {
+  .toolsStrip .selectionProperties {
+    display: none;
+  }
+  .header .document {
+    display: none;
+  }
 }
 
 .mobileSelectionActions {
@@ -717,7 +724,27 @@
     padding-inline: 8px;
     order: 0;
   }
-  .secondaryHeaderActions .dashboard {
+  .headerActions .dashboard {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+}
+
+@media (max-width: 639px) {
+  .header:has(.headerPanel[data-open="false"]) .headerActions .dashboard {
+    display: inline-flex;
+  }
+
+  .header .headerActions .dashboard {
+    display: inline-flex;
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    padding-inline: 8px;
+  }
+
+  .secondaryHeaderActions .clearAction {
     grid-column: 1 / -1;
   }
 }

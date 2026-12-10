@@ -1,3 +1,4 @@
+import { getAppearanceTargetIds } from "@/modules/dashboard/sketch/domain/groups/appearanceTargets";
 import { isAppearanceEditable } from "@/modules/dashboard/sketch/operations/set-item-appearance/definition";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
@@ -42,6 +43,7 @@ export function applyAppearance(
   if (edited !== null) return edited;
 
   const document = session.documentStore.getState().getDocument();
+  ids = getAppearanceTargetIds(document.items, ids);
   const hasImportedSvg = document.items.some(
     (item) =>
       ids.includes(item.id) &&
@@ -65,9 +67,7 @@ export function applyAppearance(
 
   if (!result) return "noop";
 
-  session.documentStore
-    .getState()
-    .applyChange(result, "ظاهر اشکال تغییر کرد");
+  session.documentStore.getState().applyChange(result, "ظاهر اشکال تغییر کرد");
   return "applied";
 }
 
@@ -148,6 +148,7 @@ export function getSharedColor(
   ids: readonly string[],
   read: (item: SketchItem) => string | null | undefined,
 ): string | null | "mixed" | undefined {
+  ids = getAppearanceTargetIds(items, ids);
   if (ids.length === 0) return undefined;
   const byId = new Map(items.map((item) => [item.id, item] as const));
 
@@ -191,6 +192,10 @@ export async function applyImportedSvgAppearance(
   ids: readonly string[],
   change: AppearanceTarget,
 ): Promise<AppearanceResult> {
+  ids = getAppearanceTargetIds(
+    session.documentStore.getState().getDocument().items,
+    ids,
+  );
   if (!ids.length) return "empty";
 
   if (

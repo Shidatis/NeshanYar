@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { groupSelectionOperation } from "../../operations/group-selection/definition";
+import { applyAppearance } from "./appearanceModel";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { createSketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
@@ -49,8 +51,14 @@ function createSession() {
     displayUnit: "mm",
     customFonts: [],
     items: [
-      { ...rectangleDefinition.create({ id: "A", center: { x: 100, y: 100 } }), fill: "#FFFFFF" },
-      { ...ellipseDefinition.create({ id: "E", center: { x: 300, y: 100 } }), fill: "#fff" },
+      {
+        ...rectangleDefinition.create({ id: "A", center: { x: 100, y: 100 } }),
+        fill: "#FFFFFF",
+      },
+      {
+        ...ellipseDefinition.create({ id: "E", center: { x: 300, y: 100 } }),
+        fill: "#fff",
+      },
       textItem,
     ],
   });
@@ -58,13 +66,61 @@ function createSession() {
 type Session = ReturnType<typeof createSession>;
 
 const render = (session: Session) =>
-  renderToStaticMarkup(<SketchColorPalette session={session} colors={COLORS} />);
+  renderToStaticMarkup(
+    <SketchColorPalette session={session} colors={COLORS} />,
+  );
 const item = (session: Session, id: string) =>
-  session.documentStore.getState().getDocument().items.find((i) => i.id === id) as Extract<SketchItem, { type: "rectangle" }>;
-const past = (session: Session) => session.documentStore.getState().history.past;
-const buttons = (html: string) => html.match(/<button[^>]*>/g) ?? ([] as string[]);
+  session.documentStore
+    .getState()
+    .getDocument()
+    .items.find((i) => i.id === id) as Extract<
+    SketchItem,
+    { type: "rectangle" }
+  >;
+const past = (session: Session) =>
+  session.documentStore.getState().history.past;
+const buttons = (html: string) =>
+  html.match(/<button[^>]*>/g) ?? ([] as string[]);
 
 describe("SketchColorPalette (SketchSession)", () => {
+  it("paints nested group members and their outlines with one undo per change", () => {
+    const session = createSession();
+    for (const [ids, groupId] of [
+      [["A", "E"], "inner"],
+      [["inner", "T"], "outer"],
+    ] as const) {
+      session.documentStore
+        .getState()
+        .applyChange(
+          groupSelectionOperation.buildChange(
+            {
+              document: session.documentStore.getState().getDocument(),
+              selectedIds: [...ids],
+            },
+            { groupId },
+          )!,
+        );
+    }
+    session.editorStore.getState().selectItems(["outer"]);
+    const before = session.documentStore.getState().getDocument();
+    const count = past(session).length;
+    expect(applyPaletteColor(session, "#d4000f", "left")).toBe("applied");
+    for (const id of ["A", "E", "T"])
+      expect(item(session, id).fill).toBe("#d4000f");
+    expect(past(session)).toHaveLength(count + 1);
+    expect(session.editorStore.getState().selectedIds).toEqual(["outer"]);
+    session.documentStore.getState().undo();
+    expect(session.documentStore.getState().getDocument()).toEqual(before);
+    session.documentStore.getState().redo();
+    expect(applyPaletteColor(session, "#3d56a0", "right")).toBe("applied");
+    expect(
+      applyAppearance(session, ["outer"], { target: "stroke-width", value: 5 }),
+    ).toBe("applied");
+    for (const id of ["A", "E", "T"]) {
+      expect(item(session, id).stroke?.color).toBe("#3d56a0");
+      expect(item(session, id).stroke?.width).toBe(5);
+    }
+  });
   it("renders the no-color button first; disabled without selection", () => {
     const html = render(createSession());
     const list = buttons(html);
@@ -88,9 +144,15 @@ describe("SketchColorPalette (SketchSession)", () => {
 
     // Settings and Canvas reflect the same document.
     const document = session.documentStore.getState().getDocument();
-    expect(renderToStaticMarkup(<SketchCanvas document={document} />).match(/fill="#3d56a0"/g)).toHaveLength(2);
+    expect(
+      renderToStaticMarkup(<SketchCanvas document={document} />).match(
+        /fill="#3d56a0"/g,
+      ),
+    ).toHaveLength(2);
     session.editorStore.getState().selectItems(["A"], "replace");
-    expect(() => renderToStaticMarkup(<SketchSettings session={session} />)).not.toThrow();
+    expect(() =>
+      renderToStaticMarkup(<SketchSettings session={session} />),
+    ).not.toThrow();
 
     session.documentStore.getState().undo();
     expect(item(session, "E").fill).toBe("#fff");
@@ -132,12 +194,16 @@ describe("SketchColorPalette (SketchSession)", () => {
   it("shared color marker (case-insensitive); none when mixed", () => {
     const session = createSession();
     session.editorStore.getState().selectItems(["A", "E"], "replace");
-    let marked = buttons(render(session)).filter((b) => b.includes("data-fill-marker"));
+    let marked = buttons(render(session)).filter((b) =>
+      b.includes("data-fill-marker"),
+    );
     expect(marked).toHaveLength(1);
     expect(marked[0]).toContain("اعمال رنگ #fff");
 
     applyPaletteColor(session, null, "left");
-    marked = buttons(render(session)).filter((b) => b.includes("data-fill-marker"));
+    marked = buttons(render(session)).filter((b) =>
+      b.includes("data-fill-marker"),
+    );
     expect(marked[0]).toContain("حذف رنگ داخلی");
 
     session.editorStore.getState().selectItems(["A"], "replace");
@@ -162,7 +228,9 @@ describe("SketchColorPalette (SketchSession)", () => {
       "utf8",
     );
     expect(source).toContain("// Only handle left clicks");
-    expect(source).toMatch(/onPointerDown = \(e\)=>\{\s*\/\/ Only handle left clicks[^\n]*\n\s*if \(e\.button !== 0/);
+    expect(source).toMatch(
+      /onPointerDown = \(e\)=>\{\s*\/\/ Only handle left clicks[^\n]*\n\s*if \(e\.button !== 0/,
+    );
   });
 
   it("does not touch the legacy store", () => {
@@ -176,12 +244,24 @@ describe("SketchColorPalette (SketchSession)", () => {
   it("wiring: left = onPress, right = onContextMenu with preventDefault; workspace passes session", async () => {
     const { readFileSync } = await import("node:fs");
     const { join } = await import("node:path");
-    const source = readFileSync(join(__dirname, "SketchColorPaletter.tsx"), "utf8");
-    expect(source).toMatch(/onPress=\{\(event\) => \{\s*if \(isContextMenuPress\(event\)\) return;\s*run\(color, "left"\);/);
+    const source = readFileSync(
+      join(__dirname, "SketchColorPaletter.tsx"),
+      "utf8",
+    );
+    expect(source).toMatch(
+      /onPress=\{\(event\) => \{\s*if \(isContextMenuPress\(event\)\) return;\s*run\(color, "left"\);/,
+    );
     expect(source).toContain("onContextMenu={onContextMenu(color)}");
-    expect(source).toMatch(/event\.preventDefault\(\);[\s\S]*run\(color, "right"\)/);
+    expect(source).toMatch(
+      /event\.preventDefault\(\);[\s\S]*run\(color, "right"\)/,
+    );
     expect(source).not.toContain("useSketchStore");
-    const workspace = readFileSync(join(__dirname, "..", "SketchWorkspace.tsx"), "utf8");
-    expect(workspace).toContain("<SketchColorPalette session={session} colors={COLORS} />");
+    const workspace = readFileSync(
+      join(__dirname, "..", "SketchWorkspace.tsx"),
+      "utf8",
+    );
+    expect(workspace).toContain(
+      "<SketchColorPalette session={session} colors={COLORS} />",
+    );
   });
 });
