@@ -12,6 +12,7 @@ type PlanCardProps = {
   periodLabel: string;
   features: PlanFeature[];
   onPurchase?: () => void;
+  isPending?: boolean;
 };
 
 function FeatureValue({ value }: { value: PlanFeature["value"] }) {
@@ -38,6 +39,7 @@ const PlanCard = ({
   periodLabel,
   features,
   onPurchase,
+  isPending,
 }: PlanCardProps) => {
   return (
     <article className={`${CARD_SURFACE} p-24x gap-24x flex w-full flex-col`}>
@@ -77,6 +79,7 @@ const PlanCard = ({
         shape="rounded"
         className="relative mt-auto w-full"
         onPress={onPurchase}
+        isPending={isPending}
       >
         خرید اشتراک
       </Button>

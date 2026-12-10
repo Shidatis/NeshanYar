@@ -1,0 +1,75 @@
+"use client";
+
+import ModalFooter from "@/components/modals/ModalFooter";
+import ModalHeader from "@/components/modals/ModalHeader";
+import { useForm } from "react-hook-form";
+import RField from "st/components/Form/RField";
+import RForm from "st/components/Form/RForm";
+import TextInput from "st/components/Form/TextInput";
+import { ResponsiveModal } from "st/components/Modal";
+import { validators } from "st/constants/validators";
+import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
+
+type ChargeWalletValues = {
+  amountToman: string;
+};
+
+const DEFAULT_VALUES: ChargeWalletValues = {
+  amountToman: "",
+};
+
+const ChargeWalletModal = ({ ref }: { ref: ModalRefType }) => {
+  const methods = useForm<ChargeWalletValues>({ defaultValues: DEFAULT_VALUES });
+
+  const { isOpen, setIsOpen } = useModalController({
+    ref,
+    onOpen: () => methods.reset(DEFAULT_VALUES),
+  });
+
+  const handleSubmit = () => {
+    setIsOpen(false);
+    methods.reset(DEFAULT_VALUES);
+  };
+
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onOpenChange={setIsOpen}
+      modalName="charge-wallet"
+      desktopModalClassName="w-full max-w-[600px]"
+    >
+      <RForm
+        methods={methods}
+        onSubmit={handleSubmit}
+        className="gap-24x flex flex-col"
+      >
+        <ModalHeader
+          title="افزایش موجودی"
+          description="موجودی کیف‌پول خود را برای تراکنش‌های مالی افزایش دهید."
+          onOpenChange={setIsOpen}
+        />
+
+        <RField
+          name="amountToman"
+          label="مبلغ مورد نظر"
+          Component={TextInput}
+          number
+          hasSeparator
+          placeholder="مبلغ را به تومان وارد کنید."
+          validate={validators.required}
+          Left={
+            <span className="body-base text-font-neutral shrink-0">تومان</span>
+          }
+        />
+
+        <ModalFooter
+          onOpenChange={setIsOpen}
+          submitButtonText="تایید و پرداخت"
+          cancelButtonText="لغو و بازگشت"
+        />
+      </RForm>
+    </ResponsiveModal>
+  );
+};
+
+export default ChargeWalletModal;
