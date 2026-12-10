@@ -57,7 +57,7 @@ const QuickAccess = () => {
       <DashboardCard
         className={cn(
           "gap-16x rounded-16r md:p-24x flex flex-col p-0 lg:h-full",
-          "bg-transparent md:bg-surface-dash-quick",
+          "md:bg-surface-dash-quick bg-transparent",
         )}
       >
         <h5 className="heading-b5 text-font-default hidden text-start md:block">
@@ -108,6 +108,7 @@ const QuickAccess = () => {
             variant="outlined"
             color="accent"
             iconLeft={<IconPlay className="shrink-0" />}
+            isDisabled
           >
             فیلم‌های آموزشی
           </Button>
@@ -145,6 +146,7 @@ const QuickAccess = () => {
             className="col-span-2 w-full"
             variant="outlined"
             color="accent"
+            isDisabled
           >
             فیلم‌های آموزشی
           </Button>
