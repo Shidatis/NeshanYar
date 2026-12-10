@@ -101,7 +101,23 @@ export function AddSaleChanceFormContent({
       useUserStore.getState().markProgress("hasSalesOpportunity");
       const id = response?.data?.id ?? response?.id;
       if (id != null) {
-        onCreated?.({ id, label: body.title });
+        const customer = methods.getValues("customer");
+        onCreated?.({
+          id,
+          label: body.title,
+          ...(customer?.id != null
+            ? {
+                customerId: customer.id,
+                customerName: customer.label,
+                customerPhone:
+                  typeof customer.primaryPhone === "string"
+                    ? customer.primaryPhone
+                    : undefined,
+              }
+            : body.customerId
+              ? { customerId: body.customerId }
+              : {}),
+        });
       }
       methods.reset(getDefaultValues());
       onSuccess?.();
