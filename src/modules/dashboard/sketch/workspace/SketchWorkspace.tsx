@@ -78,6 +78,7 @@ export interface SketchWorkspaceHandle {
 }
 
 interface SketchWorkspaceProps {
+  operationStatus?: string;
   onPageSetup?: () => void;
   multiSelect?: boolean;
   ref?: Ref<SketchWorkspaceHandle>;
@@ -87,6 +88,7 @@ interface SketchWorkspaceProps {
 }
 
 const SketchWorkspace = ({
+  operationStatus,
   onPageSetup,
   multiSelect,
   onMeasurementCountChange,
@@ -465,6 +467,7 @@ const SketchWorkspace = ({
             );
           }}
           document={renderDocument}
+          operationStatus={operationStatus}
           rotationOriginalDocument={controllers.rotate.isActive() && previewDocument ? document : undefined}
           selectedIds={selectedIds}
           selectionBounds={selection.selectionBounds}

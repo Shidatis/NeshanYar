@@ -1,4 +1,5 @@
 "use client";
+import CanvasHelp from "./workspace/canvasBottom/CanvasHelp";
 import styles from "./SketchResponsiveControls.module.css";
 
 import {
@@ -13,21 +14,6 @@ import {
 import { useRouter } from "next/navigation";
 import Button from "st/components/Button";
 import { useEffect, useId, useRef, useState } from "react";
-import type { SketchSaveStatus } from "@/modules/dashboard/sketch/application/persistence/sketchAutosave";
-
-const SAVE_LABELS: Record<SketchSaveStatus["state"], string> = {
-  unsaved: "ذخیره‌نشده",
-  saving: "در حال ذخیره…",
-  saved: "ذخیره‌شده در این مرورگر",
-  error: "خطا در ذخیره",
-};
-
-const SAVE_COLORS: Record<SketchSaveStatus["state"], [string, string]> = {
-  unsaved: ["bg-warning-500", "text-font-warning"],
-  saving: ["bg-neutral-500", "text-font-neutral"],
-  saved: ["bg-success-500", "text-font-success"],
-  error: ["bg-error-500", "text-font-error"],
-};
 
 const SketchHeader = ({
   canClearPage,
@@ -40,8 +26,6 @@ const SketchHeader = ({
   isDownloading = false,
   documentName,
   onRename,
-  saveStatus,
-  lastOperation,
   opportunityTitle,
   canExport,
   isCompleting = false,
@@ -56,8 +40,6 @@ const SketchHeader = ({
   isDownloading?: boolean;
   documentName: string;
   onRename: (name: string) => void;
-  saveStatus: SketchSaveStatus;
-  lastOperation: string | null;
   opportunityTitle?: string | null;
   canExport: boolean;
   isCompleting?: boolean;
@@ -77,7 +59,6 @@ const SketchHeader = ({
     setEditingName(null);
     if (next && next !== documentName) onRename(next);
   };
-  const [dotColor, textColor] = SAVE_COLORS[saveStatus.state];
   return (
     <div
       className={`${styles.header} bg-surface-subtle items-center justify-between`}
@@ -87,6 +68,7 @@ const SketchHeader = ({
       >
         <IconRulerCrossPen width={24} height={24} color="" />
         <h6 className="heading-5">استودیو طراحی تابلویار</h6>
+        <CanvasHelp />
         <Button
           className={`${styles.headerToggle} shadow-sm`}
           color="ghost"
@@ -148,24 +130,6 @@ const SketchHeader = ({
               }}
             />
           )}
-          <div
-            className={`${dotColor} h-[10px] w-[10px] shrink-0 rounded-full`}
-          ></div>
-          <p
-            className={`body-base ${textColor}`}
-            title={saveStatus.message ?? undefined}
-          >
-            <span className={styles.desktopStatus}>
-              {saveStatus.state === "error"
-                ? `${SAVE_LABELS.error}: ${saveStatus.message ?? ""}`
-                : (lastOperation ?? "آماده طراحی")}
-            </span>
-            <span className={styles.mobileStatus}>
-              {saveStatus.state === "saved"
-                ? "ذخیره شد"
-                : SAVE_LABELS[saveStatus.state]}
-            </span>
-          </p>
         </div>
       </div>
       <div
@@ -195,17 +159,7 @@ const SketchHeader = ({
               <IconImport width={20} height={20} className="shrink-0" />
             }
           >
-            افزودن SVG
-          </Button>
-          <Button
-            size="lg"
-            color="ghost"
-            variant="outlined"
-            className="shadow-sm"
-            onPress={onOpenSvg}
-            iconLeft={<IconFolderOpen width={20} height={20} />}
-          >
-            باز کردن SVG
+            import
           </Button>
           <Button
             size="lg"
@@ -217,6 +171,18 @@ const SketchHeader = ({
             iconLeft={<IconDownload width={20} height={20} />}
           >
             {isDownloading ? "در حال خروجی…" : "Export"}
+          </Button>
+          <Button
+            size="lg"
+            color="ghost"
+            variant="outlined"
+            className="shadow-sm"
+            onPress={onOpenSvg}
+            iconLeft={
+              <IconFolderOpen width={20} height={20} className="shrink-0" />
+            }
+          >
+            open{" "}
           </Button>
           <Button
             size="lg"
