@@ -227,17 +227,17 @@ const SketchHeader = ({
           >
             پاکسازی صفحه
           </Button>
-          <Button
-            color="ghost"
-            variant="outlined"
-            size="lg"
-            className={`${styles.dashboard} px-16x shadow-sm`}
-            iconLeft={<IconArrowLeft className="shrink-0" />}
-            onClick={() => router.push("/dashboard")}
-          >
-            داشبورد تابلویار
-          </Button>
         </div>
+        <Button
+          color="ghost"
+          variant="outlined"
+          size="lg"
+          className={`${styles.dashboard} px-16x shadow-sm`}
+          iconLeft={<IconArrowLeft className="shrink-0" />}
+          onClick={() => router.push("/dashboard")}
+        >
+          داشبورد تابلویار
+        </Button>
         <Button
           size="lg"
           iconLeft={

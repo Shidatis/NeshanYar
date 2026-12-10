@@ -465,6 +465,7 @@ const SketchWorkspace = ({
             );
           }}
           document={renderDocument}
+          rotationOriginalDocument={controllers.rotate.isActive() && previewDocument ? document : undefined}
           selectedIds={selectedIds}
           selectionBounds={selection.selectionBounds}
           rotationPivot={selection.rotationPivot}

@@ -27,6 +27,9 @@ describe("SelectionBoundsOverlay", () => {
     );
 
     expect(markup).toContain('data-selection-bounds="true"');
+    expect(
+      markup.match(/<rect[^>]*data-selection-bounds[^>]*>/)?.[0],
+    ).toContain('stroke="none"');
 
     expect(markup).toContain('data-selection-overlay="true"');
   });
@@ -77,7 +80,9 @@ describe("SelectionBoundsOverlay", () => {
       <SelectionBoundsOverlay bounds={bounds} />,
     );
 
-    const matches = markup.match(/pointer-events="all"/g);
+    const matches = markup.match(
+      /<rect[^>]*data-resize-handle="[^"]*"[^>]*pointer-events="all"/g,
+    );
 
     expect(matches).toHaveLength(8);
   });

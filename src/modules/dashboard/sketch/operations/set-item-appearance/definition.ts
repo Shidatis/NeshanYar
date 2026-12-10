@@ -1,4 +1,8 @@
-import { isEditableVectorItem, type EditableVectorItem } from "@/modules/dashboard/sketch/domain/documents";
+import { getAppearanceTargetIds } from "@/modules/dashboard/sketch/domain/groups/appearanceTargets";
+import {
+  isEditableVectorItem,
+  type EditableVectorItem,
+} from "@/modules/dashboard/sketch/domain/documents";
 import { STROKE_POSITIONS } from "@/constants/constants";
 import type {
   SketchDocumentChange,
@@ -46,13 +50,10 @@ type EditableShape =
     >
   | EditableVectorItem;
 
-export function isAppearanceEditable(
-  item: SketchItem,
-): item is EditableShape {
+export function isAppearanceEditable(item: SketchItem): item is EditableShape {
   return (
     isEditableVectorItem(item) ||
-    (APPEARANCE_EDITABLE_TYPES as readonly string[])
-      .includes(item.type)
+    (APPEARANCE_EDITABLE_TYPES as readonly string[]).includes(item.type)
   );
 }
 
@@ -152,9 +153,7 @@ function nextItemWithFill(
   if (isEditableVectorItem(item)) {
     const unchanged =
       sameColor(item.fill, value) &&
-      item.vectorPaths.every((path) =>
-        sameColor(path.fill, value),
-      );
+      item.vectorPaths.every((path) => sameColor(path.fill, value));
 
     if (unchanged) return undefined;
 
@@ -168,10 +167,7 @@ function nextItemWithFill(
     };
   }
 
-  if (
-    item.type === "text" &&
-    Array.isArray(item.charFills)
-  ) {
+  if (item.type === "text" && Array.isArray(item.charFills)) {
     return {
       ...item,
       fill: value,
@@ -181,9 +177,7 @@ function nextItemWithFill(
 
   const fill = nextFill(item, value);
 
-  return fill !== undefined
-    ? { ...item, fill }
-    : undefined;
+  return fill !== undefined ? { ...item, fill } : undefined;
 }
 
 /**
@@ -252,7 +246,7 @@ function buildUpdates(
   const targets: EditableShape[] = [];
 
   // Atomic: any missing / hidden / unsupported item rejects the batch.
-  for (const id of data.ids) {
+  for (const id of getAppearanceTargetIds(context.document.items, data.ids)) {
     const item = byId.get(id);
     if (!item || item.visible === false || !isAppearanceEditable(item)) {
       return null;
@@ -302,6 +296,7 @@ export function validateAppearanceTargets(
   items: readonly SketchItem[],
   ids: readonly string[],
 ): "ok" | "empty" | "unsupported" {
+  ids = getAppearanceTargetIds(items, ids);
   if (ids.length === 0) return "empty";
   const byId = new Map(items.map((i) => [i.id, i] as const));
   for (const id of ids) {

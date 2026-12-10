@@ -1,4 +1,5 @@
 "use client";
+import { getAppearanceTargetIds } from "@/modules/dashboard/sketch/domain/groups/appearanceTargets";
 import { memo } from "react";
 
 import { useSyncExternalStore, type MouseEvent } from "react";
@@ -94,7 +95,7 @@ function SketchColorPalette({ session, colors }: Props) {
     : validateAppearanceTargets(document.items, selectedIds);
   const canPaintImported =
     selectedIds.length > 0 &&
-    selectedIds.every((id) => {
+    getAppearanceTargetIds(document.items, selectedIds).every((id) => {
       const item = document.items.find((i) => i.id === id);
 
       return (

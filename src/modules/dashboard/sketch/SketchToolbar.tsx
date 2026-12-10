@@ -197,13 +197,12 @@ const SketchToolbar = ({
               />
             </div>
           </div>
-        </div>
-
-        <div
-          className={styles.selectionProperties}
-          data-has-selection={selectionCount > 0}
-        >
-          <SketchSelectionProperties session={session} />
+          <div
+            className={styles.selectionProperties}
+            data-has-selection={selectionCount > 0}
+          >
+            <SketchSelectionProperties session={session} />
+          </div>
         </div>
       </div>
     </div>

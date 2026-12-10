@@ -197,6 +197,25 @@ describe("selection visual envelope", () => {
     expect(getRotationDragChange(drag, start)).toBeNull();
     expect(document.items[0].transform).toEqual(IDENTITY_MATRIX);
   });
+
+  it("keeps the selection box axis-aligned at 45 degrees during preview and after commit", () => {
+    const shape = { ...rectangle(), stroke: null };
+    const document = documentWith([shape]);
+    const store = createSketchDocumentStore(document);
+    const drag = beginRotationDrag(document, ["A"], { x: 150, y: 30 })!;
+    const end = { x: 50 + 100 / Math.sqrt(2), y: 30 + 100 / Math.sqrt(2) };
+    const preview = getRotationDragPreview(drag, end);
+    const extent = (100 + 60) / Math.sqrt(2);
+    const expected = { x: 50 - extent / 2, y: 30 - extent / 2, width: extent, height: extent };
+    closeBounds(getSelectionVisualBounds(preview, ["A"], 1), expected);
+    const markup = renderToStaticMarkup(<SelectionBoundsOverlay bounds={getSelectionVisualBounds(preview, ["A"], 1)} pivot={drag.center} />);
+    expect(markup).not.toContain('transform=');
+    expect(markup).toContain('data-selection-bounds="true"');
+    store.getState().applyChange(getRotationDragChange(drag, end)!);
+    closeBounds(getSelectionVisualBounds(store.getState().getDocument(), ["A"], 1), expected);
+    store.getState().undo();
+    closeBounds(getSelectionVisualBounds(store.getState().getDocument(), ["A"], 1), { x: 0, y: 0, width: 100, height: 60 });
+  });
 });
 
 describe("selection outline and interaction geometry", () => {
@@ -333,5 +352,26 @@ describe("SketchCanvas visual selection integration", () => {
     expect(markup).toContain(
       'data-resize-handle="bottom-right" x="206" y="126"',
     );
+  });
+
+  it("keeps original geometry while rendering a separate rotation preview, then removes it on commit or cancel", () => {
+    const original = documentWith([{ ...rectangle(), stroke: null }]);
+    const drag = beginRotationDrag(original, ["A"], { x: 150, y: 30 })!;
+    const end = { x: 50, y: 130 };
+    const preview = getRotationDragPreview(drag, end);
+    const render = (doc: SketchDocument, base?: SketchDocument) => renderToStaticMarkup(
+      <SketchCanvas document={doc} rotationOriginalDocument={base} selectedIds={["A"]} selectionBounds={{ x: 0, y: 0, width: 100, height: 60 }} activeToolId="select" />,
+    );
+    const html = render(preview, original);
+    const parts = html.split('data-rotation-preview="true"');
+    expect(parts).toHaveLength(2);
+    expect(parts[0]).toContain('transform="matrix(1 0 0 1 0 0)"');
+    const t = preview.items[0].transform;
+    expect(parts[1]).toContain(`transform="matrix(${t.a} ${t.b} ${t.c} ${t.d} ${t.e} ${t.f})"`);
+    const store = createSketchDocumentStore(original);
+    store.getState().applyChange(getRotationDragChange(drag, end)!);
+    expect(render(store.getState().getDocument())).not.toContain('data-rotation-preview');
+    expect(render(original)).not.toContain('data-rotation-preview');
+    expect(original.items[0].transform).toEqual(IDENTITY_MATRIX);
   });
 });

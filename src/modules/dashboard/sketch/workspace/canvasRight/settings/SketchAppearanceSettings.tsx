@@ -1,4 +1,5 @@
 "use client";
+import { getAppearanceTargetIds } from "@/modules/dashboard/sketch/domain/groups/appearanceTargets";
 
 import {
   COLORS,
@@ -108,7 +109,17 @@ const SketchAppearanceSettings = ({
   items,
   onActionComplete,
 }: Props) => {
-  const targets = items ?? (item ? [item] : []);
+  const selected = items ?? (item ? [item] : []);
+  const documentItems = session.documentStore.getState().getDocument().items;
+  const targetIds = new Set(
+    getAppearanceTargetIds(
+      documentItems,
+      selected.map((target) => target.id),
+    ),
+  );
+  const targets = selected.some((target) => target.type === "group")
+    ? documentItems.filter((target) => targetIds.has(target.id))
+    : selected;
 
   const appearance = getMultiAppearance(targets);
 
@@ -234,17 +245,26 @@ const SketchAppearanceSettings = ({
               />
             )}
           </div>
-          <SketchConvertOutlineButton session={session} onActionComplete={onActionComplete} />
+          <SketchConvertOutlineButton
+            session={session}
+            onActionComplete={onActionComplete}
+          />
         </div>
 
         <div className="gap-8x flex flex-col">
-          <SketchWeldButton session={session} onActionComplete={onActionComplete} />
+          <SketchWeldButton
+            session={session}
+            onActionComplete={onActionComplete}
+          />
           <p className="caption-sm text-font-neutral">
             شکل‌های انتخاب‌شده را به یک منحنی و شکل واحد تبدیل می‌کند.
           </p>
         </div>
         <div className="gap-8x flex flex-col">
-          <SketchBreakApartButton session={session} onActionComplete={onActionComplete} />
+          <SketchBreakApartButton
+            session={session}
+            onActionComplete={onActionComplete}
+          />
           <p className="caption-sm text-font-neutral">
             قبل از جدا کردن حروف، قسمت‌های بدنهٔ حروفی که روی هم افتاده‌اند به
             هم متصل می‌شوند؛ اما نقطه‌ها جدا باقی می‌مانند.

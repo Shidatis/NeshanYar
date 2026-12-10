@@ -1,0 +1,18 @@
+.preview,
+.preview * {
+  pointer-events: none;
+}
+
+.preview
+  :is(path, rect, ellipse, circle, polygon, polyline, line, text, use):not(
+    :is(defs, clipPath, mask) *
+  ) {
+  fill: none !important;
+  stroke: #8b5cf6 !important;
+  stroke-width: 1px !important;
+  vector-effect: non-scaling-stroke;
+}
+
+.preview image {
+  opacity: 0.4;
+}
