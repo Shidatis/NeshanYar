@@ -135,6 +135,7 @@ function ShapeFamily({
       {mainButton}
       <ActionMenu
         ariaLabel={family.label}
+        className="[&_svg]:size-6 [&_svg]:shrink-0"
         items={family.ids.map((id) => ({
           id,
           label: shapes[id].label,

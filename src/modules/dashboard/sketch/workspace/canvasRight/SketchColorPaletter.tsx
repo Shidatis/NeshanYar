@@ -185,7 +185,7 @@ function SketchColorPalette({ session, colors }: Props) {
                   run(color, "left");
                 }}
                 className={cn(
-                  `relative h-fit shrink-0 rounded-none border border-black  bg-transparent p-0!`,
+                  `border-border-default relative h-fit shrink-0 rounded-none border  bg-transparent p-0!`,
                   "cursor-pointer outline-none",
                   "focus-visible:ring-primary-500 focus-visible:ring-2",
                   "disabled:cursor-not-allowed",
@@ -211,7 +211,7 @@ function SketchColorPalette({ session, colors }: Props) {
       {hasSelection && unsupported && (
         <p
           role="status"
-          className="caption-sm rounded-8r bg-surface-inverse p-8x text-font-inverse absolute end-full top-2 z-10 me-2 w-48"
+          className="caption-sm rounded-8r bg-surface-inverse p-8x text-font-inverse dark:bg-surface-subtle dark:text-font-default absolute end-full top-2 z-10 me-2 w-48"
         >
           {PALETTE_UNSUPPORTED_MESSAGE}
         </p>

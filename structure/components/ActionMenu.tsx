@@ -6,11 +6,24 @@ import {
   useState,
   type ComponentType,
   type ReactElement,
+  type ReactNode,
 } from "react";
 import type { Key, MenuTriggerProps } from "react-aria-components";
 import { Menu, MenuItem, MenuTrigger, Popover } from "react-aria-components";
 import type { SvgIcon } from "st/icons/icon.types";
 import { cn } from "st/utils/utils";
+import Button from "./Button";
+import { IconClose } from "icons";
+import { IconArrowLeft } from "icons";
+
+import ActionMenuSections from "./ActionMenuSections";
+
+export type ActionMenuSection = {
+  id: string;
+  label: string;
+  content: ReactNode;
+  isDisabled?: boolean;
+};
 
 export type ActionMenuTone = "default" | "danger" | "success";
 
@@ -27,6 +40,9 @@ type Placement =
   "bottom" | "bottom start" | "bottom end" | "top" | "top start" | "top end";
 
 export type ActionMenuProps = {
+  /** Optional informational submenus; ordinary action menus are unchanged. */
+  sections?: ActionMenuSection[];
+  renderSearchResults?: (query: string) => ReactNode;
   trigger: ReactElement;
   items: ActionMenuItem[];
   ariaLabel: string;
@@ -61,7 +77,7 @@ function flipPlacement(placement: Placement): Placement {
   return placement;
 }
 
-const ActionMenu = ({
+const FlatActionMenu = ({
   trigger,
   items,
   ariaLabel,
@@ -153,7 +169,7 @@ const ActionMenu = ({
                   itemToneClass[tone],
                 )}
               >
-                {Icon ? <Icon width={24} height={24} className="shrink-0" /> : null}
+                {Icon ? <Icon /> : null}
                 <span className={cn(matchTriggerWidth && "truncate")}>
                   {label}
                 </span>
@@ -166,4 +182,10 @@ const ActionMenu = ({
   );
 };
 
-export default ActionMenu;
+export default function ActionMenu(props: ActionMenuProps) {
+  return props.sections?.length ? (
+    <ActionMenuSections {...props} sections={props.sections} />
+  ) : (
+    <FlatActionMenu {...props} />
+  );
+}

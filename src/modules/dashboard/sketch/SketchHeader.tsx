@@ -64,7 +64,7 @@ const SketchHeader = ({
       className={`${styles.header} bg-surface-subtle items-center justify-between`}
     >
       <div
-        className={`${styles.brand} gap-8x text-font-brand flex shrink-0 flex-row items-center`}
+        className={`${styles.brand} gap-8x text-font-brand dark:bg-surface-subtle flex w-fit shrink-0 flex-row items-center`}
       >
         <IconRulerCrossPen width={24} height={24} color="" />
         <h6 className="heading-5">استودیو طراحی تابلویار</h6>
@@ -92,7 +92,7 @@ const SketchHeader = ({
         data-open={headerOpen}
       >
         <div
-          className={`${styles.document} gap-8x flex min-w-fit flex-row items-center `}
+          className={`${styles.document} gap-8x dark:bg-surface-subtle flex flex-row  items-center`}
         >
           {opportunityTitle ? (
             <p className="bg-surface-default p-8x rounded-8r border-border-subtle body-base text-font-neutral border">
