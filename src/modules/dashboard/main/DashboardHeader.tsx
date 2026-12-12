@@ -9,6 +9,7 @@ import ThemeSwitcher from "st/components/ThemeSwitcher";
 import { useModalRef } from "st/hooks/ModalRef";
 import NotificationBell from "@/modules/dashboard/notifications/NotificationBell";
 import AccountMenu from "./AccountMenu";
+import WalletMenu from "@/modules/dashboard/wallet/WalletMenu";
 import DashboardSearch from "./DashboardSearch";
 import HamburgerMenu from "./HamburgerMenu";
 import { useUserStore } from "st/store/user";
@@ -202,6 +203,7 @@ const DashboardHeader = ({
             xl:justify-start
           "
         >
+          <WalletMenu />
           {showWorkspace ? <AccountMenu /> : null}
           <ThemeSwitcher />
           {notificationButton}

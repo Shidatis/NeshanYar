@@ -5,7 +5,10 @@ export type PlanFeature = {
   value: PlanFeatureValue;
 };
 
+export type PlanCode = "basic" | "advanced" | "professional";
+
 export type Plan = {
+  code: PlanCode;
   title: string;
   description: string;
   /** In toman */
@@ -51,6 +54,7 @@ function features(
 /** DOM order: عادی (start/right in RTL), پیشرفته, حرفه‌ای (end/left). */
 export const PLANS: Plan[] = [
   {
+    code: "basic",
     title: "عادی",
     description: "برای شروع و مدیریت روزمره",
     price: 1_790_000,
@@ -69,6 +73,7 @@ export const PLANS: Plan[] = [
     ]),
   },
   {
+    code: "advanced",
     title: "پیشرفته",
     description: "برای مدیریت یکپارچه و توسعه کسب‌وکار",
     price: 3_900_000,
@@ -87,6 +92,7 @@ export const PLANS: Plan[] = [
     ]),
   },
   {
+    code: "professional",
     title: "حرفه‌ای",
     description: "برای کسب‌وکارهای بزرگ و نیازهای گسترده",
     price: 9_900_000,

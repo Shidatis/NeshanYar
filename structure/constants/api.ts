@@ -154,6 +154,7 @@ export const SendApi = {
   smsCampaignPreview: "/sms-marketing/campaigns/preview",
   /** DELETE: cancel a scheduled campaign */
   smsCampaign: (id: string) => `/sms-marketing/campaigns/${id}`,
+  subscriptionCheckout: "/subscription/checkout",
 
   // Checklists
   checklist: (module: string) => `/checklists/${module}`,
@@ -541,6 +542,14 @@ export const GetApi = {
   smsCampaigns: {
     url: "/sms-marketing/campaigns",
     key: ["/sms-marketing/campaigns"],
+  },
+  currentSubscription: {
+    url: "/subscription/current",
+    key: ["/subscription/current"],
+  },
+  subscriptionPaymentVerify: {
+    url: "/subscription/payments/verify",
+    key: ["/subscription/payments/verify"],
   },
   smsCampaign: {
     url: (id: string) => `/sms-marketing/campaigns/${id}`,
