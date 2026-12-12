@@ -15,6 +15,7 @@ export type AccountingInvoice = {
   createdAt?: string | null;
   status: InvoiceStatus;
   isCancelled?: boolean | null;
+  hasReturns?: boolean | null;
   updatedByName?: string | null;
 };
 

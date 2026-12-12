@@ -132,6 +132,10 @@ export const AllTab = {
     label: "وام",
     link: "/dashboard/loans",
   },
+  financialTransactions: {
+    label: "تراکنش‌های مالی",
+    link: "/dashboard/financial-transactions",
+  },
   adminDashboard: {
     label: "داشبورد",
     link: "/admin",

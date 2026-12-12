@@ -318,6 +318,10 @@ export const GetApi = {
     url: "/accounting/treasury-accounts/summary",
     key: ["/accounting/treasury-accounts/summary"],
   },
+  accountingFundBalanceDiscrepancies: {
+    url: "/accounting/treasury-accounts/balance-discrepancies",
+    key: ["/accounting/treasury-accounts/balance-discrepancies"],
+  },
   /** Placeholder until accounting payments API is ready. */
   accountingPayments: {
     url: "/accounting/payments",
@@ -546,6 +550,10 @@ export const GetApi = {
   currentSubscription: {
     url: "/subscription/current",
     key: ["/subscription/current"],
+  },
+  financialTransactions: {
+    url: "/financial-transactions",
+    key: ["/financial-transactions"],
   },
   subscriptionPaymentVerify: {
     url: "/subscription/payments/verify",

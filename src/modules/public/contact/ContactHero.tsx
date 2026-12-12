@@ -1,6 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
 import React from "react";
 import Button from "st/components/Button";
+import { AllTab } from "st/constants/tabular";
 
 const ContactHero = () => {
   return (
@@ -49,10 +51,14 @@ const ContactHero = () => {
             </div>
 
             <div className="gap-8x flex flex-col sm:flex-row">
-              <Button shape="rounded">ارسال پیام به تابلویار </Button>
-              <Button shape="rounded" variant="outlined">
-                پرسش‌های متداول
-              </Button>
+              <Link href="#contact-form">
+                <Button shape="rounded">ارسال پیام به تابلویار</Button>
+              </Link>
+              <Link href={AllTab.faq.link}>
+                <Button shape="rounded" variant="outlined">
+                  پرسش‌های متداول
+                </Button>
+              </Link>
             </div>
           </div>
         </div>

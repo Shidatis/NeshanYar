@@ -320,6 +320,7 @@ export default function AccountingProductsTable({
       <TableResponsive
         columns={columns}
         mobile={mobile}
+        onRowClick={onEdit}
         className="min-h-0 min-w-0 flex-1"
         emptyState={{
           title: "هنوز کالا یا خدمتی ثبت نشده است",
