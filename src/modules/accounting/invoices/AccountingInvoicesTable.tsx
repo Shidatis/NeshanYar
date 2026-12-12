@@ -79,13 +79,14 @@ export default function AccountingInvoicesTable({
     const canReturn = row.type === "sale" || row.type === "purchase";
     const isCancelled =
       row.isCancelled === true || row.status === "cancelled";
+    const hasReturns = row.hasReturns === true;
     return [
       {
         id: "details",
         label: "جزئیات",
         onAction: () => onDetails(row),
       },
-      ...(canEdit && !isCancelled
+      ...(canEdit && !isCancelled && !hasReturns
         ? [
             {
               id: "edit",

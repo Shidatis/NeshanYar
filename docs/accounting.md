@@ -8,6 +8,10 @@
 
 ## Changelog
 
+### 2026-12-12
+
+- لیست فاکتورها فیلد `hasReturns` دارد؛ اگر true باشد دکمه «ویرایش فاکتور» در منوی ردیف نشان داده نمی‌شود.
+
 ### 2026-12-08
 
 - فاکتور ضایعات بهای واحد و موجودی را فقط از `GET /accounting/invoices/waste/products` می‌خواند (`id`, `name`, `unit`, `quantity`, `unitPrice` که می‌تواند `null` باشد). `defaultSalePrice` و `GET /accounting/products/{id}` در این فرم استفاده نمی‌شوند.
@@ -138,6 +142,7 @@
 - فقط از فاکتور `sale` / `purchase`: `CreateReturnDto` `{ date, description, items: [{ originalInvoiceItemId, quantity }] }`
 - مقدار ≤ مانده قابل برگشت (`remainingQuantity` یا quantity − returned)
 - نمایش سوابق داخل جزئیات همان فاکتور (`returns[]`)، نه به‌عنوان ردیف مستقل لیست اصلی
+- در لیست، `hasReturns=true` یعنی فاکتور برگشت دارد؛ دکمه «ویرایش فاکتور» برای آن ردیف نشان داده نمی‌شود
 
 ### تسویه فاکتور فروش
 
