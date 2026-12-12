@@ -4,13 +4,15 @@ import ModalHeader from "@/components/modals/ModalHeader";
 import PlanCard from "@/modules/public/home/pricing/PlanCard";
 import { PLANS } from "@/modules/public/home/pricing/plans";
 import { ResponsiveModal } from "st/components/Modal";
-import { SendApi } from "st/constants/api";
+import { GetApi, SendApi } from "st/constants/api";
 import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
+import { useToast } from "st/hooks/useToast";
 import type { CheckoutResponse, StartCheckoutBody } from "./wallet.types";
 
 const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
   const { isOpen, setIsOpen } = useModalController({ ref });
+  const { showToast } = useToast();
 
   const {
     mutate: checkout,
@@ -19,7 +21,25 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
   } = useApiMutation<CheckoutResponse, StartCheckoutBody>({
     url: SendApi.subscriptionCheckout,
     hasSuccessToast: false,
-    onSuccess: (res) => window.location.assign(res.data.paymentUrl),
+    invalidateQueries: [
+      GetApi.currentSubscription.key,
+      GetApi.wallet.key,
+    ],
+    onSuccess: (res) => {
+      if (res.data.paid || !res.data.paymentUrl) {
+        setIsOpen(false);
+        showToast({
+          type: "success",
+          content: "اشتراک شما با موفقیت فعال شد.",
+          hasClose: true,
+          hasCopy: false,
+          duration: 2000,
+        });
+        return;
+      }
+
+      window.location.assign(res.data.paymentUrl);
+    },
   });
 
   return (

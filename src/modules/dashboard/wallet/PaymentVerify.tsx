@@ -55,6 +55,7 @@ const PaymentVerify = () => {
 
   const kind = isPaymentVerifyKind(kindParam) ? kindParam : null;
   const config = kind ? VERIFY_BY_KIND[kind] : null;
+  const isNok = (status ?? "").toUpperCase() === "NOK";
 
   const { mutate, isSuccess, isError, isPending } = useApiMutation<
     unknown,
@@ -72,18 +73,20 @@ const PaymentVerify = () => {
 
   useEffect(() => {
     if (didRequest.current) return;
-    if (!config || !authority) return;
+    if (!config || !authority || isNok) return;
 
     didRequest.current = true;
     mutate(
       { authority, status: status ?? "" },
       config.url,
     );
-  }, [authority, config, mutate, status]);
+  }, [authority, config, isNok, mutate, status]);
 
   const isInvalid = !kind || !authority || !config;
-  const isFailed = isInvalid || isError;
-  const showPending = !isFailed && (isPending || (!isSuccess && !isError));
+  const isFailed = isInvalid || isNok || isError;
+  const showPending =
+    !isFailed && (isPending || (!isSuccess && !isError));
+  const showSuccess = isSuccess && !isFailed;
 
   return (
     <div className="p-16x flex flex-1 items-center justify-center">
@@ -100,22 +103,22 @@ const PaymentVerify = () => {
             <span
               className={cn(
                 "flex size-14 items-center justify-center rounded-full",
-                isSuccess
+                showSuccess
                   ? "bg-success-50 text-success-500"
                   : "bg-error-50 text-error-500",
               )}
             >
-              {isSuccess ? (
+              {showSuccess ? (
                 <IconCheck width={28} height={28} />
               ) : (
                 <IconDangerTriangle width={28} height={28} />
               )}
             </span>
             <h1 className="heading-b5">
-              {isSuccess ? "پرداخت موفق" : "پرداخت ناموفق"}
+              {showSuccess ? "پرداخت موفق" : "پرداخت ناموفق"}
             </h1>
             <p className="body-base text-font-neutral">
-              {isSuccess
+              {showSuccess
                 ? (config?.successMessage ?? "پرداخت با موفقیت انجام شد.")
                 : "پرداخت انجام نشد. در صورت کسر وجه، مبلغ به حساب شما بازگردانده می‌شود."}
             </p>
