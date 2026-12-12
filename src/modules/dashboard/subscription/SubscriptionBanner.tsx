@@ -31,7 +31,7 @@ const SubscriptionBanner = () => {
   const endsAt = subscription?.endsAt;
   const daysLeft = endsAt && !dismissed ? getRemainingPlanDays(endsAt) : null;
 
-  if (daysLeft === null || daysLeft >= 365 || !subscription) return null;
+  if (daysLeft === null || daysLeft >= 2 || !subscription) return null;
 
   const planTitle = subscription.planTitle?.trim() || subscription.planCode;
   const isTrial = subscription.source === "trial";
