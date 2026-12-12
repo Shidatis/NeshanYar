@@ -148,6 +148,9 @@ export const SendApi = {
   editProforma: (id: string) => `/proformas/${id}`,
   /** POST — send a proforma to the customer (empty body) */
   sendProforma: (id: string) => `/proformas/${id}/send`,
+  /** POST — customer approves a public proforma (empty body) */
+  approvePublicProforma: (token: string) =>
+    `/proformas/public/${encodeURIComponent(token)}/approve`,
   /** DELETE — a proforma */
   proforma: (id: string) => `/proformas/${id}`,
   smsCampaigns: "/sms-marketing/campaigns",
