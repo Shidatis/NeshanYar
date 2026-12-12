@@ -145,6 +145,15 @@ const AddSalesOpportunityContent = ({
           <h6 className="heading-b6 text-font-default">
             {search ? "نتایج جستجو" : "فرصت‌های پیشنهادی"}
           </h6>
+          <Button
+            variant="outlined"
+            color="ghost"
+            size="sm"
+            iconLeft={<IconAdd />}
+            onPress={() => setAddingOpportunity(true)}
+          >
+            افزودن فرصت فروش
+          </Button>
         </div>
         <div className="gap-12x flex w-full flex-col">
           {items.length > 0 ? (

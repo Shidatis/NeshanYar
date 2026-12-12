@@ -81,9 +81,9 @@ const MediaCard = ({
         />
         <Badge
           variant="filled"
-          color="accent"
+          color="primary"
           size="sm"
-          className="top-12x absolute inset-s-12 z-10 border-0 bg-white shadow-sm"
+          className="top-12x inset-s-12x absolute z-10 border-0 bg-white shadow-sm"
         >
           {typeLabel}
         </Badge>
@@ -96,7 +96,7 @@ const MediaCard = ({
         </div>
 
         <div className="gap-8x flex flex-wrap">
-          <Badge variant="filled" color="accent" size="sm">
+          <Badge variant="filled" color="primary" size="sm">
             صفحه: {pageLabel}
           </Badge>
           <Badge variant="filled" color="info" size="sm">
@@ -107,7 +107,7 @@ const MediaCard = ({
 
       <div className="border-border-subtle border-t" />
 
-      <div className="gap-8x p-16x flex flex-wrap">
+      <div className="gap-8x p-16x flex flex-wrap items-center sm:flex-nowrap">
         <Button
           color="ghost"
           size="md"
@@ -125,7 +125,12 @@ const MediaCard = ({
         >
           جزئیات و ویرایش
         </Button>
-        <Button color="error" size="md" onPress={onDelete}>
+        <Button
+          color="error"
+          size="md"
+          className="sm:ms-auto"
+          onPress={onDelete}
+        >
           حذف
         </Button>
       </div>

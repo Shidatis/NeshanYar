@@ -3,7 +3,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "رسانه",
-  description: "رسانه های مرتبط با شرکت",
+  description: "رسانه‌های مرتبط با شرکت",
 };
 
 const MediaCenterPage = () => {

@@ -2125,7 +2125,7 @@ const SketchCanvas = ({
         )}
         {measureA && measureB && (
           <div
-            className="absolute bottom-3 left-3 rounded-md border bg-surface-default p-3 text-xs text-[#132845] shadow-sm"
+            className="absolute bottom-3 left-3 rounded-md border border-border-default bg-surface-default p-3 text-xs text-font-default shadow-sm"
             dir="rtl"
           >
             <div className="heading-6 mb-2">اندازه‌گیری</div>

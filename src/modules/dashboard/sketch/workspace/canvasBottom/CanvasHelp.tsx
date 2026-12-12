@@ -1,6 +1,6 @@
 "use client";
-
-import { Dialog, DialogTrigger, Popover, Button } from "react-aria-components";
+import Button from "st/components/Button";
+import ActionMenu from "st/components/ActionMenu";
 import { alignmentCommands } from "../../operations/align-selection/definition";
 
 const shortcuts = [
@@ -24,7 +24,27 @@ const shortcuts = [
   ...alignmentCommands.map((command) => [command.key, command.label]),
 ];
 
+const gettingStarted = [
+  [
+    "افزودن شکل و متن",
+    "از نوار ابزار، متن یا شکل دلخواه را انتخاب کنید. فلش کنار شکل‌ها گزینه‌های بیشتری را نمایش می‌دهد.",
+  ],
+  [
+    "ابعاد زمینه",
+    "با دکمهٔ «ابعاد زمینه» اندازهٔ صفحه را تغییر دهید. در گوشی این دکمه کنار «لایه‌ها» قرار دارد.",
+  ],
+  [
+    "مدیریت فایل",
+    "از «باز کردن» برای بارگذاری طرح، «افزودن SVG» برای واردکردن فایل و Export برای خروجی استفاده کنید. در گوشی، گزینه‌های بیشتر را در بخش بازشوندهٔ هدر پیدا می‌کنید.",
+  ],
+];
+
 const tips = [
+  [
+    "ترتیب شکل‌ها",
+    "شکل را انتخاب کنید و از «ترتیب» آن را یک سطح یا تا بالاترین و پایین‌ترین سطح جابه‌جا کنید.",
+  ],
+  ["رنگ‌ها", "پس از انتخاب شکل، رنگ آن را از پالت یا تنظیمات تغییر دهید."],
   [
     "انتخاب و ویرایش",
     "شکل را انتخاب کنید؛ برای ویرایش متن روی آن دوبار کلیک کنید.",
@@ -52,54 +72,83 @@ const tips = [
   ["لغو عملیات", "برای لغو کشیدن یا چرخش، Escape را بزنید."],
 ];
 
+function normalize(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/[\s\u200c\u064b-\u065f]/g, "");
+}
+
+function searchHelp(query: string) {
+  const words = query.split(/\s+/).map(normalize);
+  const matches = (entry: string[]) => {
+    const text = normalize(entry.join(" "));
+    return words.every((word) => text.includes(word));
+  };
+  const lessons = [...gettingStarted, ...tips].filter(matches);
+  const keys = shortcuts.filter(matches);
+  if (!lessons.length && !keys.length)
+    return (
+      <p role="status" className="body-base text-font-neutral">
+        نتیجه‌ای پیدا نشد.
+      </p>
+    );
+  return (
+    <dl className="space-y-3">
+      {lessons.map(([title, description]) => (
+        <div key={title}>
+          <dt className="body-base font-bold">{title}</dt>
+          <dd className="body-base text-font-neutral mt-1">{description}</dd>
+        </div>
+      ))}
+      {keys.map(([shortcut, label]) => (
+        <div key={shortcut} className="flex flex-wrap justify-between gap-2">
+          <dt className="body-base">{label}</dt>
+          <dd>
+            <kbd
+              dir="ltr"
+              className="bg-surface-default rounded px-2 py-1 text-xs"
+            >
+              {shortcut}
+            </kbd>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export default function CanvasHelp() {
   return (
-    <DialogTrigger>
-      <Button
-        aria-label="راهنمای طراحی"
-        className="border-border-subtle text-font-default bg-surface-default focus-ring flex size-9 shrink-0 items-center justify-center rounded-full border text-lg shadow-sm"
-      >
-        <span aria-hidden="true">؟</span>
-      </Button>
-      <Popover
-        placement="top end"
-        offset={8}
-        className="border-border-subtle bg-surface-defaultWhite text-font-default z-50 w-[min(360px,calc(100vw-24px))] rounded-xl border p-4 shadow-lg"
-      >
-        <Dialog
+    <ActionMenu
+      ariaLabel="راهنمای طراحی"
+      placement="bottom end"
+      trigger={
+        <Button
+          color="secondary"
+          variant="outlined"
+          size="sm"
           aria-label="راهنمای طراحی"
-          className="max-h-[min(480px,65dvh)] overflow-y-auto outline-none"
-          dir="rtl"
+          className="size-9 shrink-0 rounded-full"
         >
-          {({ close }) => (
-            <>
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <h2 className="heading-5">راهنمای طراحی</h2>
-                <Button
-                  onPress={close}
-                  aria-label="بستن راهنما"
-                  className="focus-ring flex size-8 shrink-0 items-center justify-center rounded-md"
-                >
-                  ×
-                </Button>
-              </div>
-              <dl className="space-y-3">
-                {tips.map(([title, description]) => (
-                  <div key={title}>
-                    <dt className="body-base font-bold">{title}</dt>
-                    <dd className="body-base text-font-neutral mt-1">
-                      {description}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <section
-                className="border-border-subtle mt-4 border-t pt-4"
-                aria-labelledby="sketch-shortcuts-heading"
-              >
-                <h3 id="sketch-shortcuts-heading" className="heading-6 mb-2">
-                  میان‌برهای صفحه‌کلید
-                </h3>
+          ؟
+        </Button>
+      }
+      items={[]}
+      renderSearchResults={searchHelp}
+      sections={[
+        ["start", "شروع کار"],
+        ["edit", "ویرایش طرح"],
+        ["shortcuts", "میانبرها"],
+      ].map(([id, label]) => ({
+        id,
+        label,
+        content: (
+          <>
+            {" "}
+            {id === "shortcuts" ? (
+              <>
                 <p className="body-base text-font-neutral mb-3">
                   ابتدا روی بوم کلیک کنید. هنگام تایپ در فیلدها، میان‌برهای
                   ویرایش متن فعال‌اند. در مک به‌جای Ctrl از Command استفاده
@@ -114,8 +163,8 @@ export default function CanvasHelp() {
                       <dt className="body-base">{label}</dt>
                       <dd>
                         <kbd
-                          dir="ltr"
-                          className="bg-surface-default rounded px-2 py-1 text-xs"
+                          dir="rtl"
+                          className="bg-surface-default inline-block max-w-full rounded px-2 py-1 text-xs whitespace-normal"
                         >
                           {keys}
                         </kbd>
@@ -127,11 +176,24 @@ export default function CanvasHelp() {
                   Drag یعنی کشیدن با ماوس و Resize یعنی کشیدن دستگیرهٔ تغییر
                   اندازه. ساخت گروه جدید فعلاً غیرفعال است.
                 </p>
-              </section>
-            </>
-          )}
-        </Dialog>
-      </Popover>
-    </DialogTrigger>
+              </>
+            ) : (
+              <dl className="space-y-3">
+                {(id === "start" ? gettingStarted : tips).map(
+                  ([title, description]) => (
+                    <div key={title}>
+                      <dt className="body-base font-bold">{title}</dt>
+                      <dd className="body-base text-font-neutral mt-1">
+                        {description}
+                      </dd>
+                    </div>
+                  ),
+                )}
+              </dl>
+            )}
+          </>
+        ),
+      }))}
+    />
   );
 }
