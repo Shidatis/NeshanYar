@@ -140,17 +140,25 @@ function toJalali(
   return `${stringTime} - ${stringDate}`;
 }
 
-type Validator<T, V = unknown> = (value: T, values: V) => string | undefined;
+type Validator<T, V = unknown> = ((value: T, values: V) => string | undefined) & {
+  isRequiredValidator?: boolean;
+};
 
-const multiplyValidator =
-  <T, V>(validators: readonly Validator<T, V>[]) =>
-  (value: T, values: V): string | undefined => {
+const multiplyValidator = <T, V>(validators: readonly Validator<T, V>[]) => {
+  const run = (value: T, values: V): string | undefined => {
     for (const validator of validators) {
       const error = validator(value, values);
       if (error !== undefined) return error;
     }
     return undefined;
   };
+
+  if (validators.some((validator) => validator.isRequiredValidator)) {
+    return Object.assign(run, { isRequiredValidator: true as const });
+  }
+
+  return run;
+};
 
 /** @deprecated از `getTodayYmd()` استفاده کنید؛ همان قرارداد ولی به وقت تهران. */
 const GetFormatedToday = () => getTodayYmd();
