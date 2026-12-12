@@ -1,50 +1,33 @@
 "use client";
 
 import { IconDownload } from "icons";
-import { useMemo, useState } from "react";
 import Button from "st/components/Button";
-import type { SortOption } from "st/components/Table/TableRelated/SortToggle";
+import { useListContainer } from "st/components/ListContainer";
 import { useToast } from "st/hooks/useToast";
+import { toJalali } from "st/utils/utils";
 import AccountingFundBalanceDiscrepancyFilters from "./AccountingFundBalanceDiscrepancyFilters";
 import AccountingFundBalanceDiscrepancyTable from "./AccountingFundBalanceDiscrepancyTable";
-import {
-  MOCK_BALANCE_DISCREPANCIES,
-  type AccountingBalanceDiscrepancy,
-} from "./balanceDiscrepancy.types";
+import type { AccountingBalanceDiscrepancyList } from "./balanceDiscrepancy.types";
 
-const sortByCreatedAt = (
-  rows: AccountingBalanceDiscrepancy[],
-  sort: SortOption,
-) => {
-  const factor = sort === "oldest" ? 1 : -1;
-  return [...rows].sort(
-    (a, b) =>
-      factor *
-      (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()),
-  );
+const formatCheckedAt = (value?: string | null) => {
+  if (!value) return null;
+  const parts = toJalali(value, true, true);
+  return typeof parts === "string" ? parts : `${parts.date}، ${parts.time}`;
 };
 
 export default function AccountingFundBalanceDiscrepancy() {
   const { showToast } = useToast();
-  const [search, setSearch] = useState<string | undefined>();
-  const [sort, setSort] = useState<SortOption>("newest");
-  const [rows, setRows] = useState(MOCK_BALANCE_DISCREPANCIES);
+  const { data, refetch, isLoading } = useListContainer();
 
-  const query = search?.trim() ?? "";
-  const hasFilter = query.length > 0;
-
-  const filteredRows = useMemo(() => {
-    const matched = query
-      ? rows.filter((row) => row.name.includes(query))
-      : rows;
-    return sortByCreatedAt(matched, sort);
-  }, [query, rows, sort]);
+  const checkedAt = formatCheckedAt(
+    (data as AccountingBalanceDiscrepancyList | undefined)?.checkedAt,
+  );
 
   const handleRecheck = () => {
-    setRows([...MOCK_BALANCE_DISCREPANCIES]);
+    refetch();
     showToast({
       type: "success",
-      content: "بررسی مجدد انجام شد (دادهٔ موقت).",
+      content: "بررسی مجدد انجام شد",
     });
   };
 
@@ -56,7 +39,7 @@ export default function AccountingFundBalanceDiscrepancy() {
     <Button
       className="w-full sm:w-auto"
       color="ghost"
-      variant="outlined"
+      isPending={isLoading}
       onPress={handleRecheck}
     >
       بررسی مجدد
@@ -67,15 +50,17 @@ export default function AccountingFundBalanceDiscrepancy() {
     <div className="gap-16x grid min-w-0">
       <div className="sm:hidden">{recheckButton}</div>
       <div className="gap-8x flex w-full min-w-0 flex-col sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0 flex-1">
-          <AccountingFundBalanceDiscrepancyFilters
-            search={search}
-            onSearchChange={setSearch}
-            sort={sort}
-            onSortChange={setSort}
-          />
+        <div className="gap-8x grid min-w-0 flex-1">
+          <AccountingFundBalanceDiscrepancyFilters />
+          {checkedAt ? (
+            <p className="body-base text-font-neutral">
+              زمان آخرین بررسی:{" "}
+              <span className="text-font-brand">{checkedAt}</span>
+            </p>
+          ) : null}
         </div>
         <div className="gap-8x hidden shrink-0 sm:flex">
+          {recheckButton}
           <Button
             color="primary"
             iconLeft={<IconDownload />}
@@ -83,13 +68,9 @@ export default function AccountingFundBalanceDiscrepancy() {
           >
             چاپ گزارش
           </Button>
-          {recheckButton}
         </div>
       </div>
-      <AccountingFundBalanceDiscrepancyTable
-        rows={filteredRows}
-        hasFilter={hasFilter}
-      />
+      <AccountingFundBalanceDiscrepancyTable />
     </div>
   );
 }

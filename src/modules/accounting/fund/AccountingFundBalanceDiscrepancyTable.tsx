@@ -1,45 +1,54 @@
 "use client";
 
 import {
-  TableResponsiveOffline,
+  TableResponsive,
   type Column,
   type MobileCardConfig,
 } from "st/components/Table";
 import { formatNumber } from "st/utils/parser";
-import { FUND_ACCOUNT_TYPE_META } from "./fund.types";
+import {
+  FUND_ACCOUNT_TYPE_META,
+  getFundAccountType,
+} from "./fund.types";
 import {
   BALANCE_DISCREPANCY_RESULT_META,
+  getBalanceDiscrepancyResult,
   type AccountingBalanceDiscrepancy,
 } from "./balanceDiscrepancy.types";
 
-const formatRial = (value?: number | null) =>
-  value == null ? "—" : `${formatNumber(value, "en")} ریال`;
+const toAmount = (value?: string | number | null) => {
+  if (value == null || value === "") return null;
+  const numeric = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(numeric) ? numeric : null;
+};
 
-const formatDifference = (value: number) =>
-  value === 0 ? "0" : formatRial(value);
+const formatRial = (value?: string | number | null) => {
+  const amount = toAmount(value);
+  return amount == null ? "—" : `${formatNumber(amount, "en")} ریال`;
+};
+
+const formatDifference = (value?: string | number | null) => {
+  const amount = toAmount(value);
+  if (amount == null) return "—";
+  return amount === 0 ? "0" : formatRial(amount);
+};
 
 const ResultLabel = ({
   result,
 }: {
-  result: AccountingBalanceDiscrepancy["result"];
+  result?: string | null;
 }) => {
-  const matched = result === "matched";
+  const parsed = getBalanceDiscrepancyResult(result);
+  if (!parsed) return <span>—</span>;
+  const matched = parsed === "matched";
   return (
     <span className={matched ? "text-font-neutral" : "text-font-brand"}>
-      {BALANCE_DISCREPANCY_RESULT_META[result].label}
+      {BALANCE_DISCREPANCY_RESULT_META[parsed].label}
     </span>
   );
 };
 
-type Props = {
-  rows: AccountingBalanceDiscrepancy[];
-  hasFilter: boolean;
-};
-
-export default function AccountingFundBalanceDiscrepancyTable({
-  rows,
-  hasFilter,
-}: Props) {
+export default function AccountingFundBalanceDiscrepancyTable() {
   const columns: Column<AccountingBalanceDiscrepancy>[] = [
     {
       field: "name",
@@ -54,7 +63,10 @@ export default function AccountingFundBalanceDiscrepancyTable({
     {
       field: "type",
       title: "نوع حساب",
-      render: ({ rowData }) => FUND_ACCOUNT_TYPE_META[rowData.type].label,
+      render: ({ rowData }) => {
+        const type = getFundAccountType(rowData.type);
+        return type ? FUND_ACCOUNT_TYPE_META[type].label : "—";
+      },
     },
     {
       field: "openingBalance",
@@ -62,14 +74,14 @@ export default function AccountingFundBalanceDiscrepancyTable({
       render: ({ rowData }) => formatRial(rowData.openingBalance),
     },
     {
-      field: "calculatedBalance",
+      field: "bookBalance",
       title: "مانده محاسبه‌شده",
-      render: ({ rowData }) => formatRial(rowData.calculatedBalance),
+      render: ({ rowData }) => formatRial(rowData.bookBalance),
     },
     {
-      field: "turnoverBalance",
+      field: "ledgerBalance",
       title: "مانده گردش",
-      render: ({ rowData }) => formatRial(rowData.turnoverBalance),
+      render: ({ rowData }) => formatRial(rowData.ledgerBalance),
     },
     {
       field: "difference",
@@ -92,8 +104,12 @@ export default function AccountingFundBalanceDiscrepancyTable({
     },
     subtitle: {
       field: "type",
-      render: ({ rowData }) =>
-        `نوع حساب: ${FUND_ACCOUNT_TYPE_META[rowData.type].label}`,
+      render: ({ rowData }) => {
+        const type = getFundAccountType(rowData.type);
+        return type
+          ? `نوع حساب: ${FUND_ACCOUNT_TYPE_META[type].label}`
+          : "نوع حساب: —";
+      },
     },
     summary: [
       {
@@ -103,13 +119,13 @@ export default function AccountingFundBalanceDiscrepancyTable({
       },
       {
         label: "مانده محاسبه‌شده",
-        field: "calculatedBalance",
-        render: ({ rowData }) => formatRial(rowData.calculatedBalance),
+        field: "bookBalance",
+        render: ({ rowData }) => formatRial(rowData.bookBalance),
       },
       {
         label: "مانده گردش",
-        field: "turnoverBalance",
-        render: ({ rowData }) => formatRial(rowData.turnoverBalance),
+        field: "ledgerBalance",
+        render: ({ rowData }) => formatRial(rowData.ledgerBalance),
       },
       {
         label: "اختلاف",
@@ -127,19 +143,17 @@ export default function AccountingFundBalanceDiscrepancyTable({
   };
 
   return (
-    <TableResponsiveOffline
+    <TableResponsive
       columns={columns}
-      data={rows}
       mobile={mobile}
+      datakey="data.items"
+      totalItemsKey="data.total"
       className="min-h-0 min-w-0 flex-1"
-      hasFilter={hasFilter}
-      filteredEmptyTitle="نتیجه‌ای یافت نشد"
-      filteredEmptyDescription="حسابی با این نام در مغایرت مانده‌ها پیدا نشد."
       emptyState={{
         title: "مغایرت مانده‌ای ثبت نشده است",
-        subtitle: "نتیجهٔ مقایسهٔ ماندهٔ صندوق و بانک اینجا نمایش داده می‌شود.",
+        subtitle: "نتیجهٔ مقایسهٔ ماندهٔ حساب‌ها اینجا نمایش داده می‌شود.",
         description:
-          "پس از آماده‌شدن سرویس، با بررسی مجدد می‌توانید مغایرت‌ها را به‌روز کنید.",
+          "با بررسی مجدد می‌توانید آخرین وضعیت مطابقت مانده‌ها را ببینید.",
       }}
     />
   );

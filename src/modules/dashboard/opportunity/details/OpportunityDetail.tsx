@@ -203,11 +203,6 @@ const OpportunityDetail = () => {
               ),
             },
             {
-              id: "proformas",
-              label: "پیش‌فاکتورها",
-              render: <OpportunityProformas opportunity={opportunity} />,
-            },
-            {
               id: "designs",
               label: "نسخه‌های طراحی",
               render: (
@@ -216,6 +211,11 @@ const OpportunityDetail = () => {
                   opportunityId={opportunity.id}
                 />
               ),
+            },
+            {
+              id: "proformas",
+              label: "پیش‌فاکتورها",
+              render: <OpportunityProformas opportunity={opportunity} />,
             },
             {
               id: "followups",

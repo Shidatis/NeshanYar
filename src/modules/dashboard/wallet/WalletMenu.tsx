@@ -8,6 +8,7 @@ import {
   IconClose,
   IconWalletMoney,
 } from "icons";
+import Link from "next/link";
 import { useState } from "react";
 import {
   Button as AriaButton,
@@ -18,6 +19,7 @@ import {
 import Badge from "st/components/Badge";
 import Button from "st/components/Button";
 import { GetApi } from "st/constants/api";
+import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useApiQuery } from "st/hooks/useApi";
 import { cn } from "st/utils/utils";
@@ -157,14 +159,14 @@ const WalletMenu = ({ className, triggerClassName }: WalletMenuProps) => {
             </div>
 
             <div className="pt-8x border-border-subtle border-t border-dashed">
-              <span
-                className="gap-4x text-font-brand body-base inline-flex items-center opacity-50"
-                aria-disabled
-                title="مسیر تراکنش‌های مالی در سیستم تعریف نشده است"
+              <Link
+                href={AllTab.financialTransactions.link}
+                className="gap-4x text-font-brand body-base inline-flex items-center"
+                onClick={() => setIsPanelOpen(false)}
               >
                 مشاهده تراکنش‌های مالی
                 <IconAltArrowLeft width={20} height={20} className="shrink-0" />
-              </span>
+              </Link>
             </div>
           </Dialog>
         </Popover>
