@@ -1,9 +1,11 @@
 "use client";
 
+import { canAccessWallet } from "@/modules/dashboard/wallet/canAccessWallet";
 import { IconAdd, IconWalletMoney } from "icons";
 import dynamic from "next/dynamic";
 import Button from "st/components/Button";
 import { useModalRef } from "st/hooks/ModalRef";
+import { useUserStore } from "st/store/user";
 import FinancialTransactionsFilters from "./FinancialTransactionsFilters";
 import FinancialTransactionsKpis from "./FinancialTransactionsKpis";
 import FinancialTransactionsTable from "./FinancialTransactionsTable";
@@ -14,21 +16,25 @@ const ChargeWalletModal = dynamic(
 );
 
 const FinancialTransactions = () => {
+  const workspace = useUserStore((s) => s.user?.activeWorkspace);
+  const canSeeWallet = canAccessWallet(workspace);
   const chargeRef = useModalRef();
 
   const openChargeModal = () => chargeRef.current.open();
 
   return (
     <>
-      <div className="gap-8x p-16x bg-surface-defaultWhite sticky top-0 z-50 flex shadow sm:hidden">
-        <Button
-          iconLeft={<IconAdd className="shrink-0" />}
-          onPress={openChargeModal}
-          className="w-full"
-        >
-          افزایش موجودی کیف‌پول
-        </Button>
-      </div>
+      {canSeeWallet ? (
+        <div className="gap-8x p-16x bg-surface-defaultWhite sticky top-0 z-50 flex shadow sm:hidden">
+          <Button
+            iconLeft={<IconAdd className="shrink-0" />}
+            onPress={openChargeModal}
+            className="w-full"
+          >
+            افزایش موجودی کیف‌پول
+          </Button>
+        </div>
+      ) : null}
 
       <div className="gap-16x p-16x grid min-w-0">
         <div className="gap-16x flex flex-col justify-between lg:flex-row lg:items-center">
@@ -42,13 +48,15 @@ const FinancialTransactions = () => {
               اینجا ببینید.
             </p>
           </div>
-          <Button
-            iconLeft={<IconAdd className="shrink-0" />}
-            onPress={openChargeModal}
-            className="hidden sm:block"
-          >
-            افزایش موجودی کیف‌پول
-          </Button>
+          {canSeeWallet ? (
+            <Button
+              iconLeft={<IconAdd className="shrink-0" />}
+              onPress={openChargeModal}
+              className="hidden sm:block"
+            >
+              افزایش موجودی کیف‌پول
+            </Button>
+          ) : null}
         </div>
 
         <FinancialTransactionsKpis />
@@ -56,7 +64,7 @@ const FinancialTransactions = () => {
         <FinancialTransactionsTable />
       </div>
 
-      <ChargeWalletModal ref={chargeRef} />
+      {canSeeWallet ? <ChargeWalletModal ref={chargeRef} /> : null}
     </>
   );
 };

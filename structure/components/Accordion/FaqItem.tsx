@@ -1,7 +1,7 @@
 "use client";
 
 import { tv, type VariantProps } from "tailwind-variants";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { cn } from "st/utils/utils";
 import { IconAltArrowDown, IconAltArrowUp } from "icons";
 
@@ -135,6 +135,7 @@ export default function FaqItem({
   isDisabled = false,
 }: Props) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
+  const contentId = useId();
 
   const styles = accordionVariants({
     size,
@@ -149,6 +150,8 @@ export default function FaqItem({
         onClick={() => setIsOpen((prev) => !prev)}
         className={styles.trigger()}
         disabled={isDisabled}
+        aria-expanded={isOpen}
+        aria-controls={contentId}
       >
         <span className={styles.title()}>{title}</span>
 
@@ -156,14 +159,24 @@ export default function FaqItem({
           <IconAltArrowDown
             width={24}
             height={24}
+            aria-hidden
             className="text-font-brand"
           />
         ) : (
-          <IconAltArrowUp width={24} height={24} className="text-font-brand" />
+          <IconAltArrowUp
+            width={24}
+            height={24}
+            aria-hidden
+            className="text-font-brand"
+          />
         )}
       </button>
 
       <div
+        id={contentId}
+        role="region"
+        aria-hidden={!isOpen}
+        inert={!isOpen}
         className={cn(
           styles.contentWrapper(),
           isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",

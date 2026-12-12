@@ -2,14 +2,14 @@
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
+import { IconClose } from "icons";
 import { useForm } from "react-hook-form";
+import Badge from "st/components/Badge";
 import Combobox, { type ComboOption } from "st/components/Form/Combobox/Combobox";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
-import TextInput from "st/components/Form/TextInput";
 import { ResponsiveModal } from "st/components/Modal";
 import { GetApi, SendApi } from "st/constants/api";
-import { validators } from "st/constants/validators";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
@@ -20,12 +20,12 @@ import {
 } from "./invoices.types";
 
 type ChequeOption = ComboOption & {
-  availableAmount?: number;
+  badgeLabel?: string;
 };
 
 type FormValues = {
-  cheque: ChequeOption | null;
-  amount: string;
+  pick: ChequeOption | null;
+  selected: ChequeOption[];
 };
 
 type Payload = {
@@ -33,8 +33,8 @@ type Payload = {
 };
 
 const EMPTY_VALUES: FormValues = {
-  cheque: null,
-  amount: "",
+  pick: null,
+  selected: [],
 };
 
 const chequeLabel = (cheque: AvailableCheque) => {
@@ -44,12 +44,10 @@ const chequeLabel = (cheque: AvailableCheque) => {
   return `چک / ${bank} / ${number} قابل تخصیص: ${remaining} ریال`;
 };
 
-const validateAmount = (value: unknown, values: FormValues) => {
-  if (value == null || value === "") return "این فیلد نمیتواند خالی باشد";
-  const amount = readDecimal(value);
-  if (amount <= 0) return "مبلغ باید بیشتر از صفر باشد";
-  const available = readDecimal(values.cheque?.availableAmount);
-  if (amount > available) return "مبلغ از مانده قابل تخصیص بیشتر است";
+const chequeBadgeLabel = (cheque: AvailableCheque) => {
+  const bank = cheque.bankName?.trim() || "—";
+  const number = cheque.number?.trim() || "—";
+  return `چک / ${bank} / ${number}`;
 };
 
 export default function AccountingInvoiceChequeAllocation({
@@ -64,19 +62,21 @@ export default function AccountingInvoiceChequeAllocation({
     onClose: () => methods.reset(EMPTY_VALUES),
   });
   const invoiceId = payload?.invoiceId ?? "";
+  const selected = methods.watch("selected");
 
   const chequesQuery = useApiQuery({
     url: GetApi.accountingChequesAvailableForInvoice.url(invoiceId),
     queryKey: GetApi.accountingChequesAvailableForInvoice.key(invoiceId),
     queryOptions: { enabled: isOpen && !!invoiceId },
   });
-  const options: ChequeOption[] = unwrapAvailableCheques(chequesQuery.data).map(
-    (cheque) => ({
+  const selectedIds = new Set(selected.map((item) => String(item.id)));
+  const options: ChequeOption[] = unwrapAvailableCheques(chequesQuery.data)
+    .filter((cheque) => !selectedIds.has(cheque.id))
+    .map((cheque) => ({
       id: cheque.id,
       label: chequeLabel(cheque),
-      availableAmount: readDecimal(cheque.availableAmount),
-    }),
-  );
+      badgeLabel: chequeBadgeLabel(cheque),
+    }));
 
   const { mutate, isPending } = useApiMutation({
     url: SendApi.allocateAccountingCheque(""),
@@ -100,14 +100,31 @@ export default function AccountingInvoiceChequeAllocation({
     if (!open) close();
   };
 
+  const handlePick = (value: ChequeOption | null) => {
+    if (!value?.id) return;
+    const current = methods.getValues("selected");
+    if (current.some((item) => String(item.id) === String(value.id))) {
+      methods.setValue("pick", null);
+      return;
+    }
+    methods.setValue("selected", [...current, value], {
+      shouldValidate: true,
+    });
+    methods.setValue("pick", null);
+  };
+
+  const handleRemove = (id: string | number) => {
+    const next = methods
+      .getValues("selected")
+      .filter((item) => String(item.id) !== String(id));
+    methods.setValue("selected", next, { shouldValidate: true });
+  };
+
   const handleSubmit = (values: FormValues) => {
-    if (!invoiceId || isPending || !values.cheque?.id) return;
-    const amount = readDecimal(values.amount);
-    const available = readDecimal(values.cheque.availableAmount);
-    if (amount <= 0 || amount > available) return;
+    if (!invoiceId || isPending || values.selected.length === 0) return;
     mutate(
-      { invoiceId, amount },
-      SendApi.allocateAccountingCheque(String(values.cheque.id)),
+      { chequeIds: values.selected.map((item) => String(item.id)) },
+      SendApi.allocateAccountingCheque(invoiceId),
     );
   };
 
@@ -133,7 +150,9 @@ export default function AccountingInvoiceChequeAllocation({
           <p className="body-base text-font-default text-right" role="alert">
             دریافت چک‌های قابل تخصیص ممکن نبود.
           </p>
-        ) : !chequesQuery.isLoading && options.length === 0 ? (
+        ) : !chequesQuery.isLoading &&
+          options.length === 0 &&
+          selected.length === 0 ? (
           <p className="body-base text-font-default text-right">
             چک قابل تخصیصی برای این شخص وجود ندارد.
           </p>
@@ -141,7 +160,7 @@ export default function AccountingInvoiceChequeAllocation({
 
         <div className="gap-16x flex flex-col">
           <RField
-            name="cheque"
+            name="pick"
             label="انتخاب چک"
             Component={Combobox}
             items={options}
@@ -150,18 +169,32 @@ export default function AccountingInvoiceChequeAllocation({
             portal
             isLoading={chequesQuery.isLoading}
             hasStar
-            validate={validators.required}
+            onChange={handlePick}
+            validate={(_value, values) =>
+              (values as FormValues).selected.length > 0
+                ? undefined
+                : "حداقل یک چک انتخاب کنید"
+            }
           />
-          <RField
-            name="amount"
-            label="مبلغ تخصیص (ریال)"
-            Component={TextInput}
-            placeholder="مبلغ را به ریال وارد کنید"
-            number
-            hasSeparator
-            hasStar
-            validate={validateAmount}
-          />
+          {selected.length > 0 ? (
+            <div className="gap-8x flex flex-wrap justify-end">
+              {selected.map((item) => (
+                <Badge
+                  key={String(item.id)}
+                  variant="outlined"
+                  color="neutral"
+                  size="sm"
+                  className="gap-4x flex max-w-full cursor-pointer items-center"
+                  onClick={() => handleRemove(item.id)}
+                >
+                  <span className="truncate">
+                    {item.badgeLabel ?? item.label}
+                  </span>
+                  <IconClose width={14} height={14} />
+                </Badge>
+              ))}
+            </div>
+          ) : null}
           <p className="body-base text-font-neutral text-right">
             چک‌های تخصیص‌یافته دیگر در فهرست انتخاب نمایش داده نمی‌شوند.
           </p>

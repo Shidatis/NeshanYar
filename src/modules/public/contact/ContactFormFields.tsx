@@ -13,10 +13,12 @@ const ContactFormFields = () => {
   const methods = useForm();
 
   const handleSubmit = () => {};
+
   return (
     <RForm
       methods={methods}
       onSubmit={handleSubmit}
+      showToastError
       className="bg-surface-defaultWhite rounded-16r p-24x gap-16x flex w-full flex-col shadow-lg lg:basis-1/2"
     >
       <RField
@@ -24,6 +26,7 @@ const ContactFormFields = () => {
         label="نام و نام‌خانوادگی"
         Component={TextInput}
         placeholder="نام و نام‌خانوادگی را وارد کنید"
+        autoComplete="name"
         validate={multiplyValidator([validators.required, validators.fullName])}
       />
       <RField
@@ -33,6 +36,7 @@ const ContactFormFields = () => {
         placeholder="شماره تماس خود را وارد کنید"
         number
         hasSeparator={false}
+        autoComplete="tel"
         validate={multiplyValidator([
           validators.required,
           validators.mobileNumber,
@@ -51,7 +55,7 @@ const ContactFormFields = () => {
         placeholder="چطور می‌توانیم کمکت کنیم؟"
         validate={validators.required}
       />
-      <Button className="w-full" type="button">
+      <Button className="w-full" type="submit">
         ارسال‌پیام
       </Button>
     </RForm>

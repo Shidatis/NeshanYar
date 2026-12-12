@@ -52,7 +52,7 @@ export const SendApi = {
   allocateAccountingInvoicePayment: (id: string) =>
     `/accounting/invoices/${id}/settlement/allocations`,
   allocateAccountingCheque: (id: string) =>
-    `/accounting/cheques/${id}/allocations`,
+    `/accounting/invoices/${id}/settlement/cheque-allocations`,
   createAccountingWasteInvoice: "/accounting/invoices/waste",
 
   /** Placeholder until accounting fund API is ready. */
@@ -148,6 +148,9 @@ export const SendApi = {
   editProforma: (id: string) => `/proformas/${id}`,
   /** POST — send a proforma to the customer (empty body) */
   sendProforma: (id: string) => `/proformas/${id}/send`,
+  /** POST — customer approves a public proforma (empty body) */
+  approvePublicProforma: (token: string) =>
+    `/proformas/public/${encodeURIComponent(token)}/approve`,
   /** DELETE — a proforma */
   proforma: (id: string) => `/proformas/${id}`,
   smsCampaigns: "/sms-marketing/campaigns",
@@ -155,6 +158,10 @@ export const SendApi = {
   /** DELETE: cancel a scheduled campaign */
   smsCampaign: (id: string) => `/sms-marketing/campaigns/${id}`,
   subscriptionCheckout: "/subscription/checkout",
+  subscriptionPaymentVerify: "/subscription/payments/verify",
+  walletTopup: "/wallet/topups",
+  walletTopupVerify: "/wallet/topups/verify",
+  walletSmsCreditVerify: "/wallet/sms-credits/verify",
 
   // Checklists
   checklist: (module: string) => `/checklists/${module}`,
@@ -555,9 +562,9 @@ export const GetApi = {
     url: "/financial-transactions",
     key: ["/financial-transactions"],
   },
-  subscriptionPaymentVerify: {
-    url: "/subscription/payments/verify",
-    key: ["/subscription/payments/verify"],
+  wallet: {
+    url: "/wallet",
+    key: ["/wallet"],
   },
   smsCampaign: {
     url: (id: string) => `/sms-marketing/campaigns/${id}`,

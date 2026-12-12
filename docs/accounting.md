@@ -10,13 +10,14 @@
 
 ### 2026-12-12
 
+- تخصیص به فاکتور فروش چندانتخابی شد: دریافت‌ها با `POST .../settlement/allocations` و `{ paymentIds }`؛ چک‌ها با `POST .../settlement/cheque-allocations` و `{ chequeIds }`. فیلد مبلغ تخصیص حذف شد؛ انتخاب‌ها زیر کمبو به‌صورت Badge قابل‌حذف نمایش داده می‌شوند.
 - لیست فاکتورها فیلد `hasReturns` دارد؛ اگر true باشد دکمه «ویرایش فاکتور» در منوی ردیف نشان داده نمی‌شود.
 
 ### 2026-12-08
 
 - فاکتور ضایعات بهای واحد و موجودی را فقط از `GET /accounting/invoices/waste/products` می‌خواند (`id`, `name`, `unit`, `quantity`, `unitPrice` که می‌تواند `null` باشد). `defaultSalePrice` و `GET /accounting/products/{id}` در این فرم استفاده نمی‌شوند.
 - ویرایش فاکتور ضایعات: `PUT /accounting/invoices/{id}` با همان بدنهٔ ثبت (`date`, `description`, `items[{ productId, quantity }]`). `partyId` و `unitPrice` ارسال نمی‌شوند.
-- تسویه فاکتور فروش: اعمال چک از مدال «تخصیص چک به فاکتور» انجام می‌شود. فهرست دریافت‌های قابل تخصیص از `GET /accounting/invoices/{id}/settlement/available-payments` (`data[]`: `paymentId`, `date`, `accountName`, `description`, `amount`, `availableAmount`, `allocatedToInvoice`) و تخصیص با `POST .../settlement/allocations` (`paymentId`, `amount`, `expectedAllocatedAmount` = `allocatedToInvoice`). چک‌های قابل تخصیص از `GET /accounting/cheques/available-for-invoice/{invoiceId}` (`data.cheques[]`: `id`, `number`, `bankName`, `amount`, `dueDate`, `allocatedHere`, `availableAmount`) و تخصیص با `POST /accounting/cheques/{id}/allocations` (`invoiceId`, `amount`). فاکتور خرید این بخش‌ها را ندارد. `GET .../settlement` هنوز فقط صدا زده می‌شود.
+- تسویه فاکتور فروش: اعمال چک از مدال «تخصیص چک به فاکتور» انجام می‌شود. فهرست دریافت‌های قابل تخصیص از `GET /accounting/invoices/{id}/settlement/available-payments` (`data[]`: `paymentId`, `date`, `accountName`, `description`, `amount`, `availableAmount`, `allocatedToInvoice`) و تخصیص چندتایی با `POST .../settlement/allocations` (`{ paymentIds }`). چک‌های قابل تخصیص از `GET /accounting/cheques/available-for-invoice/{invoiceId}` (`data.cheques[]`: `id`, `number`, `bankName`, `amount`, `dueDate`, `allocatedHere`, `availableAmount`) و تخصیص چندتایی با `POST /accounting/invoices/{id}/settlement/cheque-allocations` (`{ chequeIds }`). فاکتور خرید این بخش‌ها را ندارد. `GET .../settlement` هنوز فقط صدا زده می‌شود.
 
 ### 2026-12-07
 
@@ -26,6 +27,7 @@
 
 ### 2026-12-06
 
+- وضعیت چک `endorsed` (واگذارشده) به نوع/فیلتر/نشان وضعیت لیست چک‌ها اضافه شد؛ منوی ردیف: سوابق واگذاری + اصلاح واگذاری + تاریخچه.
 - مغایرت مانده‌ها: `GET /accounting/treasury-accounts/balance-discrepancies` با فیلترهای `search` / `type` (`cash|bank|petty_cash`) / `mismatchedOnly`؛ پاسخ `{ items, total, checkedAt }` و اقلام با `openingBalance` / `bookBalance` / `ledgerBalance` / `difference` / `result` / `matches` (دادهٔ موقت و سورت محلی حذف شد).
 - اصلاح واگذاری چک: `POST /accounting/cheques/{id}/endorsements/reverse` با `{ date, reason? }`؛ مدال ساخته شده ولی هنوز در منوی چک قرار نگرفته (وضعیت نمایش در انتظار تأیید).
 - ارائه مجدد چک برگشتی: `POST /accounting/cheques/{id}/bounce/represent` با `{ date, reason? }`؛ از منوی چک برگشتی (دریافتی و پرداختی).
@@ -149,9 +151,9 @@
 
 - فقط روی جزئیات فاکتور `sale`. خرید این بخش‌ها را ندارد.
 - دریافت‌های قابل تخصیص: `GET /accounting/invoices/{id}/settlement/available-payments` → `data[]` با `paymentId`, `date`, `accountName`, `description`, `amount`, `availableAmount`, `allocatedToInvoice`, `lines[]`.
-- تخصیص همان سند: `POST /accounting/invoices/{id}/settlement/allocations` با `{ paymentId, amount, expectedAllocatedAmount }`. مقدار `expectedAllocatedAmount` همان `allocatedToInvoice` دیده‌شده است.
+- تخصیص همان سند: `POST /accounting/invoices/{id}/settlement/allocations` با `{ paymentIds: string[] }` (چندانتخابی؛ بدون مبلغ).
 - چک قابل تخصیص: `GET /accounting/cheques/available-for-invoice/{invoiceId}` → `data.cheques[]` با `id`, `number`, `bankName`, `amount`, `dueDate`, `allocatedHere`, `availableAmount`.
-- تخصیص چک از مدال «تخصیص چک به فاکتور» (دکمه «اعمال چک به فاکتور»): `POST /accounting/cheques/{id}/allocations` با `{ invoiceId, amount }`.
+- تخصیص چک از مدال «تخصیص چک به فاکتور» (دکمه «اعمال چک به فاکتور»): `POST /accounting/invoices/{id}/settlement/cheque-allocations` با `{ chequeIds: string[] }` (چندانتخابی؛ بدون مبلغ).
 - پاسخ `GET /accounting/invoices/{id}/settlement` هنوز در UI استفاده نشده است.
 
 ### ضایعات
