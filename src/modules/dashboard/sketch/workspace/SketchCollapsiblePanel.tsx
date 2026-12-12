@@ -27,7 +27,7 @@ export default function SketchCollapsiblePanel({
       className="bg-surface-default border-border-subtle flex h-full min-h-0 shrink-0 flex-col overflow-hidden border-x"
     >
       <div
-        className={`bg-surface-inverse text-font-inverse flex shrink-0 items-center ${open ? "gap-8x px-16x" : "flex-col"}`}
+        className={`bg-surface-inverse text-font-inverse dark:bg-surface-subtle dark:text-font-default flex shrink-0 items-center ${open ? "gap-8x px-16x" : "flex-col"}`}
       >
         <button
           type="button"

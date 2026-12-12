@@ -31,6 +31,10 @@ export interface MyToastContent {
   description?: string;
   variant?: ToastVariant;
   mode?: ToastMode;
+  action?: {
+    label: string;
+    onPress: () => void;
+  };
 }
 
 /** Light card tinted toward the start edge by type. Enter/exit/reflow animate via the queue's view transition (globals.css). */
@@ -74,6 +78,9 @@ const VARIANT_STYLES: Record<
 const toastActionButtonClass =
   "flex size-[30px] shrink-0 cursor-pointer appearance-none items-center justify-center rounded-8r border-none bg-transparent p-0 text-font-neutral outline-none transition-colors hover:bg-black/5 hover:text-font-default pressed:bg-black/10 dark:hover:bg-white/10 dark:pressed:bg-white/15 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-primary-500 [-webkit-tap-highlight-color:transparent]";
 
+const toastCtaButtonClass =
+  "body-xs bg-warning-500 hover:bg-warning-600 pressed:bg-warning-700 shrink-0 cursor-pointer appearance-none rounded-8r border-none px-12x py-8x text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary-500";
+
 export const queue = new ToastQueue<MyToastContent>({
   // Wrap state updates in a CSS view transition (react-aria's recommended setup)
   wrapUpdate(fn) {
@@ -97,6 +104,72 @@ function copyToClipboard(text: string) {
   if (typeof navigator?.clipboard?.writeText === "function") {
     void navigator.clipboard.writeText(text);
   }
+}
+
+type ToastCardProps = {
+  content: MyToastContent;
+  className?: string;
+  onClose?: () => void;
+};
+
+/** Inline toast chrome (same look as queue toasts), for places like under the header. */
+export function ToastCard({ content, className, onClose }: ToastCardProps) {
+  const mode = content.mode ?? "withClose";
+  const variant = content.variant ?? "info";
+  const showClose = mode === "withClose" || mode === "withCloseAndCopy";
+  const showCopy = mode === "withCopy" || mode === "withCloseAndCopy";
+  const copyText = [content.description].filter(Boolean).join("\n");
+  const { surface, badge, Icon } = VARIANT_STYLES[variant];
+
+  return (
+    <div role="status" className={cn(TOAST_BASE, surface, className)}>
+      <div className="flex w-full items-center gap-[11px]">
+        <span
+          aria-hidden="true"
+          className={cn(
+            "rounded-8r flex size-[34px] shrink-0 items-center justify-center",
+            badge,
+          )}
+        >
+          <Icon width={17} height={17} />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col">
+          {content.description ? (
+            <p className="heading-5 text-font-default">{content.description}</p>
+          ) : null}
+        </div>
+        {content.action ? (
+          <Button
+            className={toastCtaButtonClass}
+            onPress={() => {
+              content.action?.onPress();
+              onClose?.();
+            }}
+          >
+            {content.action.label}
+          </Button>
+        ) : null}
+        {showCopy ? (
+          <Button
+            aria-label="Copy"
+            className={toastActionButtonClass}
+            onPress={() => copyToClipboard(copyText)}
+          >
+            <IconCopy width={17} height={17} color="" />
+          </Button>
+        ) : null}
+        {showClose ? (
+          <Button
+            aria-label="Close"
+            className={toastActionButtonClass}
+            onPress={onClose}
+          >
+            <IconClose width={17} height={17} color="" />
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
 }
 
 export function MyToastRegion() {
@@ -140,6 +213,17 @@ export function MyToastRegion() {
                     </Text>
                   )}
                 </ToastContent>
+                {toast.content.action && (
+                  <Button
+                    className={toastCtaButtonClass}
+                    onPress={() => {
+                      toast.content.action?.onPress();
+                      queue.close(toast.key);
+                    }}
+                  >
+                    {toast.content.action.label}
+                  </Button>
+                )}
                 {showCopy && (
                   <Button
                     aria-label="Copy"

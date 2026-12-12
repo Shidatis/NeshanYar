@@ -88,7 +88,7 @@ const ConversationItem = ({
             variant="outlined"
             size="sm"
             shape="rounded"
-            className="flex h-6 w-6 items-center justify-center"
+            className="flex h-5 w-5 items-center justify-center"
           >
             {conversation.unreadCount}
           </Badge>

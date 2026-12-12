@@ -29,7 +29,7 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 16px;
     padding: 12px 16px;
-    background: #e2e2e2;
+    background: var(--color-surface-subtle);
   }
   .brand {
     grid-column: 1;
@@ -58,14 +58,14 @@
   }
   .document > p:last-child {
     white-space: nowrap;
-    color: #171717;
+    color: var(--color-font-default);
     font-size: 14px;
   }
   .headerActions {
     grid-column: 3;
   }
   .dashboard {
-    background: #f7f7f7;
+    background: var(--color-surface-default);
     padding-inline: 14px;
   }
   .desktopStatus {
@@ -92,7 +92,7 @@
     min-width: 0;
     flex-shrink: 0;
     padding-inline: 0;
-    background: #f7f7f7;
+    background: var(--color-surface-default);
   }
   .toolButton[aria-pressed="true"] {
     background: #0c9e9e;
@@ -121,7 +121,7 @@
     grid-row: 2;
   }
   .history button {
-    background: #f7f7f7;
+    background: var(--color-surface-default);
   }
   .selectionProperties {
     grid-column: 1 / -1;
@@ -262,7 +262,21 @@
 }
 
 .toolsStrip {
-  display: contents;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  direction: rtl;
+}
+
+.toolsStrip > * {
+  flex-shrink: 0;
 }
 
 @media (min-width: 80rem) {
@@ -274,7 +288,7 @@
   .toolbar .drawTools {
     gap: 4px;
   }
-  .toolbar .drawTools button:not([data-tool-id="text"]),
+  .toolbar .drawTools button[data-tool-id]:not([data-tool-id="text"]),
   .toolbar .history button {
     width: 40px;
     min-width: 40px;
@@ -285,10 +299,6 @@
     min-width: 40px;
     padding-inline: 10px;
     gap: 0;
-  }
-  .toolbar .shapeFamily .familyArrow {
-    width: 20px;
-    min-width: 20px;
   }
   .canvasTools [data-interaction-label] {
     display: none;
@@ -312,14 +322,14 @@
   }
 }
 
-/* Desktop: 3 columns — draw tools | canvas toolbar | everything else */
+/* Desktop: keep tool groups intact and scroll when space runs out. */
 @media (min-width: 80rem) {
   .drawTools {
     flex: 0 0 auto;
   }
 
   .canvasTools {
-    flex: 1 1 auto;
+    flex: 1 0 auto;
     display: flex;
     justify-content: center;
     min-width: 0;
@@ -533,12 +543,13 @@
 
 @media (min-width: 1024px) {
   .header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(120px, 240px) minmax(0, 1fr);
+    display: flex;
     gap: 12px;
   }
   .header .document {
-    justify-content: center;
+    justify-content: flex-start;
+    flex-shrink: 0;
+    max-width: 240px;
     min-width: 0;
   }
   .header .document > p,
@@ -550,6 +561,15 @@
   }
   .header .brand {
     min-width: 0;
+  }
+  .header .headerActions {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 8px;
+  }
+  .header .headerActions button {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 }
 

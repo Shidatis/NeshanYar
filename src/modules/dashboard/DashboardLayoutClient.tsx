@@ -40,6 +40,7 @@ export default function DashboardLayoutClient({
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {!isDesignPage && <DashboardHeader navItems={navItems} />}
+          {!isDesignPage && <SubscriptionBanner />}
 
           {isDesignPage ? (
             <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
@@ -58,7 +59,6 @@ export default function DashboardLayoutClient({
         </div>
       </div>
 
-      {!isDesignPage && <SubscriptionBanner />}
       <PwaInstallPrompt />
       {!isDesignPage && <CommandPaletteHost />}
     </AuthGuard>

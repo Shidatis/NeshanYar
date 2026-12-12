@@ -156,7 +156,7 @@ function InteractionTabs({
               shape="default"
               className={`h-11 min-w-fit select-none ${
                 id === "ruler" && measureActive
-                  ? "bg-[#0C9E9E]/15 text-[#0C9E9E]"
+                  ? "bg-surface-brandSubtle text-font-brand"
                   : ""
               }`}
               onPress={() => {
