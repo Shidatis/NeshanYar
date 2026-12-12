@@ -22,11 +22,15 @@ export type StartCheckoutBody = {
 export type CheckoutResponse = {
   data: {
     paymentId: string;
-    authority: string;
-    paymentUrl: string;
+    authority: string | null;
+    paymentUrl: string | null;
     amountToman: number;
     planCode: string;
+    paid: boolean;
+    gatewayAmountToman: number;
+    walletAmountToman: number;
   };
+  meta?: Record<string, unknown>;
 };
 
 export type WalletBalance = {
