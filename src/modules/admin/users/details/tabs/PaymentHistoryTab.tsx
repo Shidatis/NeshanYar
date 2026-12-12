@@ -12,8 +12,8 @@ const TRANSACTION_STATUS_META: Record<
   AdminUserWorkspaceTransaction["status"],
   { label: string; color: IBadgeColor }
 > = {
-  paid: { label: "موفق", color: "success" },
   pending: { label: "در انتظار", color: "warning" },
+  succeeded: { label: "موفق", color: "success" },
   failed: { label: "ناموفق", color: "error" },
 };
 

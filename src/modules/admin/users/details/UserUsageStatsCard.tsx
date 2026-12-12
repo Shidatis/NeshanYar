@@ -1,16 +1,30 @@
+import type { AdminUserWorkspaceDetailData } from "@/modules/admin/users/details/userDetails.types";
 import { getRoleLabel } from "@/modules/dashboard/workspace/workspace.types";
+import { formatNumber } from "st/utils/parser";
 
 type Props = {
-  role?: string | null;
+  workspace?: AdminUserWorkspaceDetailData | null;
 };
 
-const UserUsageStatsCard = ({ role }: Props) => {
+const formatCount = (value?: number | null) =>
+  value == null ? "—" : formatNumber(value);
+
+const UserUsageStatsCard = ({ workspace }: Props) => {
   const stats = [
-    { label: "تعداد مشتریان ثبت شده", value: 12 },
-    { label: "فرصت‌های فروش", value: 5 },
-    { label: "پروژه‌ها", value: 3 },
-    { label: "تعداد کاربران میزکار", value: 3 },
-    { label: "نقش در میزکار", value: getRoleLabel(role) },
+    {
+      label: "تعداد مشتریان ثبت شده",
+      value: formatCount(workspace?.customerCount),
+    },
+    {
+      label: "فرصت‌های فروش",
+      value: formatCount(workspace?.salesOpportunityCount),
+    },
+    { label: "پروژه‌ها", value: formatCount(workspace?.projectCount) },
+    {
+      label: "تعداد کاربران میزکار",
+      value: formatCount(workspace?.memberCount),
+    },
+    { label: "نقش در میزکار", value: getRoleLabel(workspace?.role) },
   ] as const;
 
   return (

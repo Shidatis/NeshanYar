@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Button from "st/components/Button";
 import type { MessageAttachment } from "../../types/chat";
 import { formatDuration } from "../../utils/voice";
-import { PauseIcon, PlayIcon } from "./VoiceIcons";
+import { IconPause, IconPlay } from "icons";
 
 const SPEEDS = [1, 1.5, 2] as const;
 
@@ -111,7 +111,13 @@ const VoicePlayer = ({ attachment }: { attachment: MessageAttachment }) => {
         aria-label={playing ? "توقف ویس" : "پخش ویس"}
         isDisabled={failed}
         onPress={toggle}
-        icon={playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
+        icon={
+          playing ? (
+            <IconPause width={18} height={18} />
+          ) : (
+            <IconPlay width={18} height={18} />
+          )
+        }
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <input
@@ -123,7 +129,7 @@ const VoicePlayer = ({ attachment }: { attachment: MessageAttachment }) => {
           disabled={failed || !duration}
           aria-label="موقعیت پخش"
           onChange={(e) => handleSeek(Number(e.target.value))}
-          className="accent-current text-font-brand h-1 w-full cursor-pointer"
+          className="text-font-brand h-1 w-full cursor-pointer accent-current"
         />
         <span className="body-xs text-font-neutral mt-1">
           {failed

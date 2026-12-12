@@ -228,6 +228,9 @@ export const SendApi = {
   adminUnblockUser: (id: string) => `/admin/users/${id}/unblock`,
   adminUserSubscriptionRenew: (id: string, workspaceId: string) =>
     `/admin/users/${id}/workspaces/${workspaceId}/grant`,
+  //adminMedia
+  addMedia: "/admin/media",
+  editAndDeleteMedia: (id: string) => `/admin/media/${id}`,
   /*********** public api ************/
   customerSendMessage: (token: string) =>
     `/public/conversations/${token}/messages`,
@@ -718,9 +721,7 @@ export const GetApi = {
     url: (id: string, workspaceId: string) =>
       `/admin/users/${id}/workspaces/${workspaceId}/manual-payments`,
     key: (id: string, workspaceId: string) =>
-      [
-        `/admin/users/${id}/workspaces/${workspaceId}/manual-payments`,
-      ] as const,
+      [`/admin/users/${id}/workspaces/${workspaceId}/manual-payments`] as const,
   },
   adminUserNotes: {
     url: (id: string) => `/admin/users/${id}/notes`,
@@ -779,6 +780,24 @@ export const GetApi = {
   adminLoanPlans: {
     url: "/admin/loans/plans",
     key: ["admin-loans-plans"],
+  },
+
+  //media
+  mediaSummary: {
+    url: "/admin/media/summary",
+    key: ["/admin/media/summary"],
+  },
+  mediaOptions: {
+    url: "/admin/media/options",
+    key: ["/admin/media/options"],
+  },
+  media: {
+    url: "/admin/media",
+    key: ["/admin/media"],
+  },
+  mediaDetails: {
+    url: (id: string) => `/admin/media/${id}`,
+    key: (id: string) => [`/admin/media/${id}`],
   },
   /*********public apis **********/
   publicBlog: {
