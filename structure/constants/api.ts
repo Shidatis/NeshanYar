@@ -233,6 +233,8 @@ export const SendApi = {
     `/public/conversations/${token}/messages`,
   publicAddOrRemoveLike: (token: string, messageId: string) =>
     `/public/conversations/${token}/messages/${messageId}/like`,
+  /** POST — body: `{ fullName, phone, subject, body }` */
+  contactUs: "/contact-us",
 } as const;
 
 type GetApiItem<TKey extends string = string> = {
