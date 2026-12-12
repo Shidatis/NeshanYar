@@ -43,14 +43,14 @@ const FinancialTransactionsFilters = () => {
       />
       <div className="gap-8x grid grid-cols-1 sm:grid-cols-2">
         <CustomDatePicker
-          label="از تاریخ"
+          placeholder="از تاریخ"
           value={from}
           onChange={(value) => setFilters({ from: value || undefined }, "add")}
           hasClear
           portal
         />
         <CustomDatePicker
-          label="تا تاریخ"
+          placeholder="تا تاریخ"
           value={to}
           onChange={(value) => setFilters({ to: value || undefined }, "add")}
           hasClear

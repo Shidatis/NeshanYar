@@ -145,6 +145,7 @@ export default function AccountingDocumentsTable({ onView }: Props) {
     <TableResponsive
       columns={columns}
       mobile={mobile}
+      onRowClick={onView}
       title="اسناد حسابداری"
       className="min-h-0 min-w-0 flex-1"
       emptyState={{

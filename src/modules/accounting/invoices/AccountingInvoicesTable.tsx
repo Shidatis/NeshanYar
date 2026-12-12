@@ -250,6 +250,7 @@ export default function AccountingInvoicesTable({
     <TableResponsive
       columns={columns}
       mobile={mobile}
+      onRowClick={onDetails}
       title="فاکتورهای خرید و فروش"
       className="min-h-0 min-w-0 flex-1"
       emptyState={{

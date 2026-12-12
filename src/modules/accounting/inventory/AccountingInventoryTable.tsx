@@ -183,6 +183,7 @@ export default function AccountingInventoryTable({
   return (
     <TableResponsive
       columns={columns}
+      onRowClick={onKardex}
       MobileComponent={({ item, index }) => (
         <MobileConfigCard
           item={item}
