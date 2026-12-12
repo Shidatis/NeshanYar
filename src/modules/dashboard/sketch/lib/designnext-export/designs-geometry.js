@@ -18,6 +18,7 @@
             throw new Error("کتابخانه paper.js بارگذاری نشده است.");
         }
 
+        paper.activate();
         if (!paper.project) {
             const canvas = document.createElement("canvas");
             canvas.width = 8;
@@ -962,6 +963,7 @@
     }
 
     global.DesignGeometry = Object.freeze({
+        ensurePaper,
         getPathBounds,
         transformPath,
         rotatePathAround,

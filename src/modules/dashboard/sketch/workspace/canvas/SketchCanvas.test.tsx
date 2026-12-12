@@ -33,24 +33,19 @@ import {
   type WorkspaceLayoutMode,
 } from "@/modules/dashboard/sketch/workspace/layout/workspaceLayout";
 
-/**
- * Find an actual shape path by its exact geometry.
- *
- * Do not count all <path> elements because CanvasFooter,
- * icons and overlays can introduce additional SVG paths.
- *
- * This also avoids depending on the order of SVG attributes.
- */
-function getShapePath(markup: string, pathData: string): string {
-  const paths: string[] = markup.match(/<path\b[^>]*>/g) ?? [];
+function shapeGroup(markup: string, id: string) {
+  const group = markup.match(
+    new RegExp(`<g data-sketch-shape-item="${id}"[^>]*>[\\s\\S]*?</g>`),
+  )?.[0];
+  if (!group) throw new Error(`Missing shape ${id}`);
+  return group;
+}
 
-  const result = paths.find((path) => path?.includes(`d="${pathData}"`));
-
-  if (!result) {
-    throw new Error(`Shape path not found in SVG markup: ${pathData}`);
-  }
-
-  return result;
+function outsideStroke(markup: string) {
+  const group = shapeGroup(markup, "stroke-test");
+  const stroke = group.match(/<path\b[^>]*stroke="#111"[^>]*>/)?.[0];
+  expect(stroke).toContain('mask="url(#stroke-outside-');
+  return stroke;
 }
 
 describe("SketchCanvas SVG Renderer", () => {
@@ -111,9 +106,9 @@ describe("SketchCanvas SVG Renderer", () => {
 
     const starPath = verticesToClosedPath(getStarVertices(star));
 
-    const triangleElement = getShapePath(markup, trianglePath);
+    const triangleElement = shapeGroup(markup, triangle.id);
 
-    const starElement = getShapePath(markup, starPath);
+    const starElement = shapeGroup(markup, star.id);
 
     expect(triangleElement).toContain(`d="${trianglePath}"`);
 
@@ -126,18 +121,14 @@ describe("SketchCanvas SVG Renderer", () => {
   it("preserves fill none and applies transforms", () => {
     const markup = renderToStaticMarkup(<SketchCanvas document={document} />);
 
-    const trianglePath = verticesToClosedPath(getPolygonVertices(triangle));
+    const triangleElement = shapeGroup(markup, triangle.id);
 
-    const starPath = verticesToClosedPath(getStarVertices(star));
-
-    const triangleElement = getShapePath(markup, trianglePath);
-
-    const starElement = getShapePath(markup, starPath);
+    const starElement = shapeGroup(markup, star.id);
 
     // Check the actual shape elements,
     // not unrelated SVG icons or overlays.
-    expect(triangleElement).toContain('fill="none"');
-    expect(starElement).toContain('fill="none"');
+    expect(triangleElement).toContain('fill="none" stroke="none"');
+    expect(starElement).toContain('fill="none" stroke="none"');
 
     expect(triangleElement).toMatch(/\btransform="matrix\([^"]+\)"/);
 
@@ -232,13 +223,13 @@ describe("SketchCanvas SVG Renderer", () => {
 
       expect(rectangle.stroke?.mode).toBe("hairline");
 
-      expect(markup).toContain('stroke="#111"');
-      expect(markup).toContain('stroke-width="1"');
 
-      expect(markup).toContain('vector-effect="non-scaling-stroke"');
+      expect(outsideStroke(markup)).toContain('stroke-width="2"');
+
+      expect(outsideStroke(markup)).toContain('vector-effect="non-scaling-stroke"');
 
       // The document's stored width must not change.
-      expect(rectangle.stroke?.width).toBe(0.288);
+      expect(rectangle.stroke?.width).toBeCloseTo((0.2 * 96) / 25.4);
     });
 
     it("renders stroke join settings", () => {
@@ -256,7 +247,7 @@ describe("SketchCanvas SVG Renderer", () => {
         <SketchCanvas document={documentWithRectangle} />,
       );
 
-      expect(markup).toContain('vector-effect="non-scaling-stroke"');
+      expect(outsideStroke(markup)).toContain('vector-effect="non-scaling-stroke"');
     });
 
     it("preserves legacy shapes without stroke", () => {
@@ -300,10 +291,9 @@ describe("SketchCanvas SVG Renderer", () => {
         />,
       );
 
-      expect(markup).toContain('stroke-width="2.5"');
-
-      const shape = markup.match(/<rect\b[^>]*transform="matrix\([^>]*>/)?.[0];
-      expect(shape).toBeDefined();
+      const shape = outsideStroke(markup);
+      // The outside mask hides the inner half of the doubled stroke.
+      expect(shape).toContain('stroke-width="5"');
       expect(shape).not.toContain('vector-effect="non-scaling-stroke"');
     });
 
@@ -330,9 +320,9 @@ describe("SketchCanvas SVG Renderer", () => {
         />,
       );
 
-      expect(markup).toContain('stroke-width="1"');
+      expect(outsideStroke(markup)).toContain('stroke-width="2"');
 
-      expect(markup).toContain('vector-effect="non-scaling-stroke"');
+      expect(outsideStroke(markup)).toContain('vector-effect="non-scaling-stroke"');
 
       expect(hairline.stroke.width).toBe(4);
     });
@@ -360,10 +350,9 @@ describe("SketchCanvas SVG Renderer", () => {
         />,
       );
 
-      expect(markup).toContain('stroke-width="0.288"');
-
-      const shape = markup.match(/<rect\b[^>]*transform="matrix\([^>]*>/)?.[0];
-      expect(shape).toBeDefined();
+      const shape = outsideStroke(markup);
+      // The outside mask hides the inner half of the doubled stroke.
+      expect(shape).toContain('stroke-width="0.576"');
       expect(shape).not.toContain('vector-effect="non-scaling-stroke"');
     });
   });
@@ -438,7 +427,7 @@ describe("E-41-E-1-Fix zoom display contract and responsive footer", () => {
     );
   });
 
-  it("hides zoom percentage and input while the viewport keeps the real zoom", () => {
+  it("shows rounded zoom without an input while the viewport keeps the real zoom", () => {
     const viewport = Object.freeze({
       zoom: 0.3715925925925926,
       offsetX: 10,
@@ -447,17 +436,17 @@ describe("E-41-E-1-Fix zoom display contract and responsive footer", () => {
     const markup = renderToStaticMarkup(
       <SketchCanvas document={document} viewport={viewport} />,
     );
-    expect(markup).not.toContain("37.16%");
+    expect(markup).toContain("37.16%");
     expect(markup).not.toContain("37.159");
     expect(markup).not.toMatch(/<input[^>]*value="37.16"/);
     expect(viewport.zoom).toBe(0.3715925925925926);
   });
 
-  it("keeps the footer on one row: hint truncated and hidden at narrow footers", () => {
+  it("keeps the footer on one row: operation status truncates at narrow widths", () => {
     const markup = renderToStaticMarkup(<SketchCanvas document={document} />);
     const hint = markup.match(/<p[^>]*title="[^"]*"[^>]*>/)?.[0];
     expect(hint).toContain("truncate");
-    expect(hint).toContain("@max-xl:hidden");
+    expect(hint).toContain('role="status"');
     expect(markup).toMatch(/class="[^"]*@container[^"]*"/);
     expect(markup).toMatch(/class="[^"]*whitespace-nowrap[^"]*"/);
     expect(markup).toContain("shrink-0");
@@ -578,7 +567,7 @@ describe("E-41-F-1 responsive workspace layout", () => {
     ).toEqual([false, false, false]);
   });
 
-  it("keeps the canvas chrome free of the relocated toolbar", () => {
+  it("shows the canvas toolbar only below xl", () => {
     const document: SketchDocument = {
       id: "layout-test",
       schemaVersion: SKETCH_SCHEMA_VERSION,
@@ -589,7 +578,8 @@ describe("E-41-F-1 responsive workspace layout", () => {
       items: [],
     };
     const markup = renderToStaticMarkup(<SketchCanvas document={document} />);
-    expect(markup).not.toMatch(/aria-label="canvas-interaction-tools"/);
+    expect(markup).toMatch(/<div class="w-full shrink-0 xl:hidden">[\s\S]*?aria-label="canvas-interaction-tools"/);
+    expect(markup).toContain('aria-label="برش"');
     expect(markup).toMatch(/class="[^"]*relative[^"]*flex[^"]*min-h-0[^"]*"/);
   });
 });

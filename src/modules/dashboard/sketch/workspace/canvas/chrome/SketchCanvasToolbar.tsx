@@ -9,6 +9,8 @@ import Combobox from "st/components/Form/Combobox/Combobox";
 import { Tab, TabList, Tabs } from "st/components/Tab/Tab";
 import { DisplayUnit } from "@/modules/dashboard/sketch/domain/documents";
 
+export type CanvasToolId = "select" | "hand" | "knife";
+
 const toolbarTabs = [
   {
     id: "select",
@@ -26,6 +28,27 @@ const toolbarTabs = [
     id: "ruler",
     label: "خط‌کش",
     icon: <IconRuler />,
+    render: <></>,
+  },
+  {
+    id: "knife",
+    label: "برش",
+    icon: (
+      <svg
+        aria-hidden="true"
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      >
+        <circle cx="6" cy="6" r="3" />
+        <circle cx="6" cy="18" r="3" />
+        <path d="M8 8L21 20M8 16L21 4" />
+      </svg>
+    ),
     render: <></>,
   },
 ];
@@ -46,7 +69,7 @@ interface SketchCanvasToolbarProps {
   pageOrientation?: "landscape" | "portrait";
   onPageOrientationChange?: (orientation: "landscape" | "portrait") => void;
   activeToolId?: string;
-  onToolChange?: (toolId: string) => void;
+  onToolChange?: (toolId: CanvasToolId) => void;
   /** Toolbar "svg": incremental SVG Import (DesignNext "افزودن SVG"). */
   onImportSvg?: () => void;
   onOpenSvg?: () => void;
@@ -65,8 +88,10 @@ interface SketchCanvasToolbarProps {
  */
 export function resolveCanvasInteractionTabValue(
   activeToolId: string,
-): string | null {
-  return activeToolId === "select" || activeToolId === "hand"
+): CanvasToolId | null {
+  return activeToolId === "select" ||
+    activeToolId === "hand" ||
+    activeToolId === "knife"
     ? activeToolId
     : null;
 }
@@ -86,11 +111,11 @@ export function resolveCanvasInteractionSelectedKey(
   );
 }
 
-/** Only select/hand change the Editor tool; command tabs are ignored. */
+/** Only select/hand/knife change the Editor tool; command tabs are ignored. */
 export function shouldApplyCanvasToolbarToolChange(input: {
   selectedKey: string;
 }): boolean {
-  return input.selectedKey === "select" || input.selectedKey === "hand";
+  return resolveCanvasInteractionTabValue(input.selectedKey) !== null;
 }
 
 /**
@@ -123,7 +148,7 @@ function InteractionTabs({
 }: {
   activeToolId: string;
   measureActive?: boolean;
-  onToolChange?: (toolId: string) => void;
+  onToolChange?: (toolId: CanvasToolId) => void;
   onToggleMeasure?: () => void;
 }) {
   return (
@@ -164,10 +189,8 @@ function InteractionTabs({
                   onToggleMeasure?.();
                   return;
                 }
-                if (!shouldApplyCanvasToolbarToolChange({ selectedKey: id })) {
-                  return;
-                }
-                onToolChange?.(id);
+                const tool = resolveCanvasInteractionTabValue(id);
+                if (tool) onToolChange?.(tool);
               }}
             >
               <span
@@ -272,12 +295,15 @@ const SketchCanvasToolbar = ({
   const mobileInteractionMenu = (
     <ActionMenu
       ariaLabel="ابزار بوم"
-      items={toolbarTabs.slice(0, 3).map((tool) => ({
+      items={toolbarTabs.map((tool) => ({
         id: tool.id,
         label: tool.label,
         onAction: () => {
           if (tool.id === "ruler") onToggleMeasure?.();
-          else onToolChange?.(tool.id);
+          else {
+            const id = resolveCanvasInteractionTabValue(tool.id);
+            if (id) onToolChange?.(id);
+          }
         },
       }))}
       trigger={

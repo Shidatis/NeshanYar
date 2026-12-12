@@ -1,4 +1,4 @@
-import { loadScript } from "../text/curves/vectorRuntime";
+import { loadDesignNextExport } from "../../commands/export/designNextRuntime";
 
 type OutlineResult = {
   d: string;
@@ -28,23 +28,7 @@ type GeometryWindow = Window & {
 };
 
 async function createGeometryRuntime() {
-  await loadScript("/lib/paper/paper-full.min.js");
-
-  const files = [
-    "designs-vector-fonts.js",
-    "designs-vector-shaping.js",
-    "designs-vector-path.js",
-    "designs-vector-boolean.js",
-    "designs-vector-stroke.js",
-    "designs-vector-weld.js",
-    "designs-vector-textpath.js",
-    "designs-vector.js",
-  ];
-
-  for (const file of files) {
-    await loadScript(`/lib/design-vector/${file}`);
-  }
-
+  await loadDesignNextExport();
   const runtime = window as GeometryWindow;
 
   if (
