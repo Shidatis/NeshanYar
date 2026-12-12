@@ -22,11 +22,17 @@ import { GetApi } from "st/constants/api";
 import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useApiQuery } from "st/hooks/useApi";
+import { useUserStore } from "st/store/user";
 import { cn } from "st/utils/utils";
 import BuySubscriptionModal from "./BuySubscriptionModal";
+import { canAccessWallet } from "./canAccessWallet";
 import ChargeWalletModal from "./ChargeWalletModal";
-import type { CurrentSubscriptionResponse } from "./wallet.types";
-import { WALLET_PLACEHOLDER } from "./walletDisplay";
+import type {
+  CurrentSubscriptionResponse,
+  WalletResponse,
+} from "./wallet.types";
+import { getWalletBalanceToman } from "./wallet.types";
+import { formatTomanAmount, WALLET_PLACEHOLDER } from "./walletDisplay";
 
 type WalletMenuProps = {
   className?: string;
@@ -34,15 +40,28 @@ type WalletMenuProps = {
 };
 
 const WalletMenu = ({ className, triggerClassName }: WalletMenuProps) => {
+  const workspace = useUserStore((s) => s.user?.activeWorkspace);
+  const canSeeWallet = canAccessWallet(workspace);
+
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const chargeRef = useModalRef();
   const smsCreditRef = useModalRef();
   const buySubscriptionRef = useModalRef();
+
   const { data: subscriptionData } = useApiQuery<CurrentSubscriptionResponse>({
     url: GetApi.currentSubscription.url,
     queryKey: GetApi.currentSubscription.key,
+    queryOptions: { enabled: canSeeWallet },
   });
+
+  const { data: walletData } = useApiQuery<WalletResponse>({
+    url: GetApi.wallet.url,
+    queryKey: GetApi.wallet.key,
+    queryOptions: { enabled: canSeeWallet },
+  });
+
   const planTitle = subscriptionData?.data?.planTitle;
+  const balanceLabel = formatTomanAmount(getWalletBalanceToman(walletData));
 
   const openChargeModal = () => {
     setIsPanelOpen(false);
@@ -58,6 +77,8 @@ const WalletMenu = ({ className, triggerClassName }: WalletMenuProps) => {
     setIsPanelOpen(false);
     smsCreditRef.current.open();
   };
+
+  if (!canSeeWallet) return null;
 
   return (
     <>
@@ -121,7 +142,7 @@ const WalletMenu = ({ className, triggerClassName }: WalletMenuProps) => {
 
             <div className="border-border-brand bg-surface-brandSubtle rounded-12r p-16x gap-12x flex flex-col border">
               <span className="body-base text-font-neutral">موجودی قابل استفاده</span>
-              <p className="heading-b4 text-font-brand">{WALLET_PLACEHOLDER}</p>
+              <p className="heading-b4 text-font-brand">{balanceLabel}</p>
               <Button
                 iconLeft={<IconAdd width={20} height={20} />}
                 className="w-full"

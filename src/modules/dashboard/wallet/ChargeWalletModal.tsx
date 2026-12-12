@@ -7,8 +7,11 @@ import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextInput from "st/components/Form/TextInput";
 import { ResponsiveModal } from "st/components/Modal";
+import { SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
+import { useApiMutation } from "st/hooks/useApi";
+import type { WalletTopupBody, WalletTopupResponse } from "./wallet.types";
 
 type ChargeWalletValues = {
   amountToman: string;
@@ -26,9 +29,17 @@ const ChargeWalletModal = ({ ref }: { ref: ModalRefType }) => {
     onOpen: () => methods.reset(DEFAULT_VALUES),
   });
 
-  const handleSubmit = () => {
-    setIsOpen(false);
-    methods.reset(DEFAULT_VALUES);
+  const { mutate: topup, isPending } = useApiMutation<
+    WalletTopupResponse,
+    WalletTopupBody
+  >({
+    url: SendApi.walletTopup,
+    hasSuccessToast: false,
+    onSuccess: (res) => window.location.assign(res.data.paymentUrl),
+  });
+
+  const handleSubmit = (values: ChargeWalletValues) => {
+    topup({ amountToman: Number(values.amountToman) });
   };
 
   return (
@@ -66,6 +77,7 @@ const ChargeWalletModal = ({ ref }: { ref: ModalRefType }) => {
           onOpenChange={setIsOpen}
           submitButtonText="تایید و پرداخت"
           cancelButtonText="لغو و بازگشت"
+          isPending={isPending}
         />
       </RForm>
     </ResponsiveModal>

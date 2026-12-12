@@ -158,6 +158,10 @@ export const SendApi = {
   /** DELETE: cancel a scheduled campaign */
   smsCampaign: (id: string) => `/sms-marketing/campaigns/${id}`,
   subscriptionCheckout: "/subscription/checkout",
+  subscriptionPaymentVerify: "/subscription/payments/verify",
+  walletTopup: "/wallet/topups",
+  walletTopupVerify: "/wallet/topups/verify",
+  walletSmsCreditVerify: "/wallet/sms-credits/verify",
 
   // Checklists
   checklist: (module: string) => `/checklists/${module}`,
@@ -558,9 +562,9 @@ export const GetApi = {
     url: "/financial-transactions",
     key: ["/financial-transactions"],
   },
-  subscriptionPaymentVerify: {
-    url: "/subscription/payments/verify",
-    key: ["/subscription/payments/verify"],
+  wallet: {
+    url: "/wallet",
+    key: ["/wallet"],
   },
   smsCampaign: {
     url: (id: string) => `/sms-marketing/campaigns/${id}`,
