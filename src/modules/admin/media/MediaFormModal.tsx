@@ -178,7 +178,7 @@ const MediaForm = ({
           name="category"
           label="دسته‌بندی"
           Component={ComboboxById}
-          items={MEDIA_CATEGORY_OPTIONS.filter((item) => item.id !== "all")}
+          items={[...MEDIA_CATEGORY_OPTIONS]}
           placeholder="دسته را انتخاب کنید"
           validate={validators.required}
           portal
