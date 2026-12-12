@@ -52,7 +52,7 @@ export const SendApi = {
   allocateAccountingInvoicePayment: (id: string) =>
     `/accounting/invoices/${id}/settlement/allocations`,
   allocateAccountingCheque: (id: string) =>
-    `/accounting/cheques/${id}/allocations`,
+    `/accounting/invoices/${id}/settlement/cheque-allocations`,
   createAccountingWasteInvoice: "/accounting/invoices/waste",
 
   /** Placeholder until accounting fund API is ready. */

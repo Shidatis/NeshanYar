@@ -2,14 +2,14 @@
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
+import { IconClose } from "icons";
 import { useForm } from "react-hook-form";
+import Badge from "st/components/Badge";
 import Combobox, { type ComboOption } from "st/components/Form/Combobox/Combobox";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
-import TextInput from "st/components/Form/TextInput";
 import { ResponsiveModal } from "st/components/Modal";
 import { GetApi, SendApi } from "st/constants/api";
-import { validators } from "st/constants/validators";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
@@ -20,13 +20,12 @@ import {
 } from "./invoices.types";
 
 type PaymentOption = ComboOption & {
-  availableAmount?: number;
-  allocatedToInvoice?: number;
+  badgeLabel?: string;
 };
 
 type FormValues = {
-  payment: PaymentOption | null;
-  amount: string;
+  pick: PaymentOption | null;
+  selected: PaymentOption[];
 };
 
 type Payload = {
@@ -34,8 +33,8 @@ type Payload = {
 };
 
 const EMPTY_VALUES: FormValues = {
-  payment: null,
-  amount: "",
+  pick: null,
+  selected: [],
 };
 
 const paymentLabel = (payment: AvailablePayment) => {
@@ -46,12 +45,10 @@ const paymentLabel = (payment: AvailablePayment) => {
   return `${title} - مانده: ${remaining} ریال`;
 };
 
-const validateAmount = (value: unknown, values: FormValues) => {
-  if (value == null || value === "") return "این فیلد نمیتواند خالی باشد";
-  const amount = readDecimal(value);
-  if (amount <= 0) return "مبلغ باید بیشتر از صفر باشد";
-  const available = readDecimal(values.payment?.availableAmount);
-  if (amount > available) return "مبلغ از مانده قابل تخصیص بیشتر است";
+const paymentBadgeLabel = (payment: AvailablePayment) => {
+  const account = payment.accountName?.trim() || "—";
+  const description = payment.description?.trim();
+  return description ? `${account} / ${description}` : account;
 };
 
 export default function AccountingInvoiceAllocatePaymentModal({
@@ -66,19 +63,21 @@ export default function AccountingInvoiceAllocatePaymentModal({
     onClose: () => methods.reset(EMPTY_VALUES),
   });
   const invoiceId = payload?.invoiceId ?? "";
+  const selected = methods.watch("selected");
 
   const paymentsQuery = useApiQuery({
     url: GetApi.accountingInvoiceAvailablePayments.url(invoiceId),
     queryKey: GetApi.accountingInvoiceAvailablePayments.key(invoiceId),
     queryOptions: { enabled: isOpen && !!invoiceId },
   });
-  const payments = unwrapAvailablePayments(paymentsQuery.data);
-  const options: PaymentOption[] = payments.map((payment) => ({
-    id: payment.paymentId,
-    label: paymentLabel(payment),
-    availableAmount: readDecimal(payment.availableAmount),
-    allocatedToInvoice: readDecimal(payment.allocatedToInvoice),
-  }));
+  const selectedIds = new Set(selected.map((item) => String(item.id)));
+  const options: PaymentOption[] = unwrapAvailablePayments(paymentsQuery.data)
+    .filter((payment) => !selectedIds.has(String(payment.paymentId)))
+    .map((payment) => ({
+      id: payment.paymentId,
+      label: paymentLabel(payment),
+      badgeLabel: paymentBadgeLabel(payment),
+    }));
 
   const { mutate, isPending } = useApiMutation({
     url: SendApi.allocateAccountingInvoicePayment(""),
@@ -102,17 +101,30 @@ export default function AccountingInvoiceAllocatePaymentModal({
     if (!open) close();
   };
 
+  const handlePick = (value: PaymentOption | null) => {
+    if (!value?.id) return;
+    const current = methods.getValues("selected");
+    if (current.some((item) => String(item.id) === String(value.id))) {
+      methods.setValue("pick", null);
+      return;
+    }
+    methods.setValue("selected", [...current, value], {
+      shouldValidate: true,
+    });
+    methods.setValue("pick", null);
+  };
+
+  const handleRemove = (id: string | number) => {
+    const next = methods
+      .getValues("selected")
+      .filter((item) => String(item.id) !== String(id));
+    methods.setValue("selected", next, { shouldValidate: true });
+  };
+
   const handleSubmit = (values: FormValues) => {
-    if (!invoiceId || isPending || !values.payment?.id) return;
-    const amount = readDecimal(values.amount);
-    const available = readDecimal(values.payment.availableAmount);
-    if (amount <= 0 || amount > available) return;
+    if (!invoiceId || isPending || values.selected.length === 0) return;
     mutate(
-      {
-        paymentId: String(values.payment.id),
-        amount,
-        expectedAllocatedAmount: readDecimal(values.payment.allocatedToInvoice),
-      },
+      { paymentIds: values.selected.map((item) => String(item.id)) },
       SendApi.allocateAccountingInvoicePayment(invoiceId),
     );
   };
@@ -131,7 +143,7 @@ export default function AccountingInvoiceAllocatePaymentModal({
       >
         <ModalHeader
           title="دریافت‌های قبلی قابل تخصیص"
-          description="فقط مبلغ مربوط به همین سفارش را انتخاب کنید. اعمال آن موجودی حساب را تغییر نمی‌دهد."
+          description="دریافت‌های قبلی قابل تخصیص را انتخاب کنید. اعمال آن موجودی حساب را تغییر نمی‌دهد."
           onOpenChange={handleOpenChange}
         />
 
@@ -139,7 +151,9 @@ export default function AccountingInvoiceAllocatePaymentModal({
           <p className="body-base text-font-default text-right" role="alert">
             دریافت فهرست ممکن نبود.
           </p>
-        ) : !paymentsQuery.isLoading && options.length === 0 ? (
+        ) : !paymentsQuery.isLoading &&
+          options.length === 0 &&
+          selected.length === 0 ? (
           <p className="body-base text-font-default text-right">
             مبلغ تخصیص‌نیافته‌ای وجود ندارد.
           </p>
@@ -147,7 +161,7 @@ export default function AccountingInvoiceAllocatePaymentModal({
 
         <div className="gap-16x flex flex-col">
           <RField
-            name="payment"
+            name="pick"
             label="انتخاب دریافت / پرداخت قبلی"
             Component={Combobox}
             items={options}
@@ -156,18 +170,32 @@ export default function AccountingInvoiceAllocatePaymentModal({
             portal
             isLoading={paymentsQuery.isLoading}
             hasStar
-            validate={validators.required}
+            onChange={handlePick}
+            validate={(_value, values) =>
+              (values as FormValues).selected.length > 0
+                ? undefined
+                : "حداقل یک دریافت انتخاب کنید"
+            }
           />
-          <RField
-            name="amount"
-            label="مبلغ اعمال ( ریال )"
-            Component={TextInput}
-            placeholder="مبلغ را به ریال وارد کنید"
-            number
-            hasSeparator
-            hasStar
-            validate={validateAmount}
-          />
+          {selected.length > 0 ? (
+            <div className="gap-8x flex flex-wrap justify-end">
+              {selected.map((item) => (
+                <Badge
+                  key={String(item.id)}
+                  variant="outlined"
+                  color="neutral"
+                  size="sm"
+                  className="gap-4x flex max-w-full cursor-pointer items-center"
+                  onClick={() => handleRemove(item.id)}
+                >
+                  <span className="truncate">
+                    {item.badgeLabel ?? item.label}
+                  </span>
+                  <IconClose width={14} height={14} />
+                </Badge>
+              ))}
+            </div>
+          ) : null}
         </div>
 
         <ModalFooter

@@ -63,6 +63,7 @@ type Props = {
   onRepresent: (cheque: AccountingCheque) => void;
   onCorrectBounce: (cheque: AccountingCheque) => void;
   onTransfer: (cheque: AccountingCheque) => void;
+  onCorrectTransfer: (cheque: AccountingCheque) => void;
   onTransferHistory: (cheque: AccountingCheque) => void;
   onEdit: (cheque: AccountingCheque) => void;
   onBounce: (cheque: AccountingCheque) => void;
@@ -79,6 +80,7 @@ export default function AccountingFundChequesTable({
   onRepresent,
   onCorrectBounce,
   onTransfer,
+  onCorrectTransfer,
   onTransferHistory,
   onEdit,
   onBounce,
@@ -95,6 +97,22 @@ export default function AccountingFundChequesTable({
       label: "تاریخچه",
       onAction: () => onHistory(row),
     };
+
+    if (status === "endorsed") {
+      return [
+        {
+          id: "transfer-history",
+          label: "سوابق واگذاری",
+          onAction: () => onTransferHistory(row),
+        },
+        {
+          id: "correct-transfer",
+          label: "اصلاح واگذاری",
+          onAction: () => onCorrectTransfer(row),
+        },
+        historyAction,
+      ];
+    }
 
     if (status === "cancelled" && type === "received") {
       return [
