@@ -1,5 +1,4 @@
 "use client";
-import { IconCheck } from "icons";
 import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
 
 import { groupSelectionOperation } from "../operations/group-selection/definition";
@@ -396,12 +395,12 @@ const SketchWorkspace = ({
                 </summary>
                 <div dir="rtl" className="border-border-subtle bg-surface-default absolute inset-x-0 bottom-full mb-1 flex items-center gap-2 rounded-lg border p-2 shadow-sm">
                   <div className="min-w-0 flex-1 overflow-x-auto">
-                    <SketchSelectionProperties session={session} />
+                    <SketchSelectionProperties session={session} stacked />
                   </div>
                   <Button
-                    aria-label="تأیید ابعاد و زاویه"
+                    aria-label="اعمال ابعاد و زاویه"
                     size="sm"
-                    className="size-10 shrink-0"
+                    className="h-10 shrink-0 px-3"
                     onPress={() => {
                       const panel = propertiesRef.current;
                       if (!panel) return;
@@ -411,7 +410,7 @@ const SketchWorkspace = ({
                       panel.querySelector("summary")?.focus({ preventScroll: true });
                     }}
                   >
-                    <IconCheck aria-hidden="true" className="size-5" />
+                    اعمال
                   </Button>
                 </div>
               </details>
