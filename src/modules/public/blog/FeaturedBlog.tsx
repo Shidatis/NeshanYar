@@ -6,6 +6,7 @@ import { BlogService } from "@/SSRFetchs/blog.service";
 
 const FeaturedBlog = async () => {
   const featuredBlogs = (await BlogService.FeaturedBlog())?.data?.slice(0, 2);
+  if (featuredBlogs?.length === 0) return null;
 
   return (
     <section className="gap-16x flex flex-col items-start">
