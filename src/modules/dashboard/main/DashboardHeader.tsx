@@ -169,6 +169,18 @@ const DashboardHeader = ({
           <HamburgerMenu items={navItems} />
         </div>
 
+        <div
+          className="
+            gap-8x hidden items-center justify-end
+            md:col-start-2 md:row-start-1
+            md:flex
+            xl:hidden
+          "
+        >
+          <AppearanceSettingsButton />
+          {notificationButton}
+        </div>
+
         {showSearch ? (
           <DashboardSearch
             className="
@@ -193,8 +205,10 @@ const DashboardHeader = ({
         >
           <WalletMenu />
           {showWorkspace ? <AccountMenu /> : null}
-          <AppearanceSettingsButton />
-          {notificationButton}
+          <div className="gap-8x hidden items-center xl:flex">
+            <AppearanceSettingsButton />
+            {notificationButton}
+          </div>
         </div>
       </header>
 
