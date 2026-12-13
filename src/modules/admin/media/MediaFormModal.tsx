@@ -2,79 +2,172 @@
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
-import { IconUpload } from "icons";
-import { useEffect, useRef } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
+import { useForm, type UseFormReturn } from "react-hook-form";
+import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
-import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
 import { ResponsiveModal } from "st/components/Modal";
+import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
-import {
-  MEDIA_CATEGORY_OPTIONS,
-  MEDIA_PAGE_OPTIONS,
-  MEDIA_TYPE_LABEL,
-  MEDIA_TYPE_OPTIONS,
-  mediaCategoryLabel,
-  mediaPageLabel,
-} from "./media.static";
-import type { MediaFormValues, MediaItem, MediaType } from "./media.types";
+import { useApiMutation, useApiQuery } from "st/hooks/useApi";
+import { formatMediaBytes, mediaAltText } from "./media.format";
+import type {
+  MediaFormValues,
+  MediaListItem,
+  MediaOptionsResponse,
+  MediaWriteBody,
+} from "./media.types";
+
+type UploadResponse = {
+  data?: {
+    key: string;
+    url: string;
+    originalName: string;
+    mimeType: string;
+    size: number;
+  };
+};
+
+const toComboItems = (
+  options: readonly { value: string; label: string }[] | undefined,
+): ComboOption[] =>
+  (options ?? []).map((item) => ({ id: item.value, label: item.label }));
 
 type MediaFormPayload = {
   mode: "create" | "edit";
-  item?: MediaItem;
+  item?: MediaListItem;
 };
 
 type Props = {
   ref: ModalRefType;
-  onSubmit: (values: MediaFormValues, editingId?: string) => void;
 };
 
 const emptyValues = (): MediaFormValues => ({
   title: "",
-  description: "",
-  type: "image",
-  category: "training",
-  page: "guide",
-  link: "",
-  fileName: "",
-  fileSize: "",
-  imageSrc: "/images/public/home/hero/dashboard.webp",
+  displayPage: null,
+  category: null,
+  altText: "",
+  key: "",
+  url: "",
+  originalName: "",
+  mimeType: "",
+  size: null,
 });
 
-const toFormValues = (item?: MediaItem): MediaFormValues => {
+const toFormValues = (item?: MediaListItem): MediaFormValues => {
   if (!item) return emptyValues();
   return {
     title: item.title,
-    description: item.description,
-    type: item.type,
+    displayPage: item.displayPage,
     category: item.category,
-    page: item.page,
-    link: item.link,
-    fileName: item.fileName,
-    fileSize: item.fileSize,
-    imageSrc: item.imageSrc,
+    altText: mediaAltText(item.altText, ""),
+    key: item.key,
+    url: item.url,
+    originalName: item.originalName,
+    mimeType: item.mimeType,
+    size: item.size,
   };
 };
 
-const formatBytes = (size: number) => {
-  if (size < 1024) return `${String(size)} B`;
-  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
-  return `${(size / (1024 * 1024)).toFixed(2)} MB`;
+const toWriteBody = (values: MediaFormValues): MediaWriteBody | null => {
+  const title = values.title.trim();
+  const url = values.url.trim();
+  // آپلود → key استوریج؛ بدون آپلود → خود لینک
+  const key = values.key.trim() || url;
+  if (!title || !values.displayPage || !values.category || !url || !key) {
+    return null;
+  }
+
+  const altText = values.altText.trim();
+  const originalName = values.originalName.trim();
+  const mimeType = values.mimeType.trim();
+
+  return {
+    title,
+    displayPage: values.displayPage,
+    category: values.category,
+    altText: altText || null,
+    key,
+    url,
+    ...(originalName ? { originalName } : {}),
+    ...(mimeType ? { mimeType } : {}),
+    ...(values.size != null ? { size: values.size } : {}),
+  };
 };
 
-const MediaFormModal = ({ ref, onSubmit }: Props) => {
+const FORM_RESET_DELAY_MS = 300;
+
+const MediaFormModal = ({ ref }: Props) => {
   const { isOpen, setIsOpen, payload } = useModalController<MediaFormPayload>({
     ref,
   });
   const isEdit = payload?.mode === "edit";
+  const editingId = isEdit ? payload?.item?.id : undefined;
   const title = isEdit ? "ویرایش رسانه" : "افزودن رسانه";
+  const hasUploadedKeyRef = useRef(false);
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const methods = useForm<MediaFormValues>({
+    defaultValues: emptyValues(),
+  });
+
+  const resetForm = () => {
+    hasUploadedKeyRef.current = false;
+    methods.reset(emptyValues());
+  };
+
+  const closeAndReset = () => {
+    setIsOpen(false);
+    if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    resetTimerRef.current = setTimeout(resetForm, FORM_RESET_DELAY_MS);
+  };
+
+  const { mutate: saveMedia, isPending } = useApiMutation<
+    unknown,
+    MediaWriteBody
+  >({
+    url: editingId
+      ? SendApi.editAndDeleteMedia(editingId)
+      : SendApi.addMedia,
+    method: editingId ? "PATCH" : "POST",
+    invalidateQueries: [GetApi.media.key, GetApi.mediaSummary.key],
+    onSuccess: () => {
+      closeAndReset();
+    },
+  });
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (resetTimerRef.current) {
+      clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
+    const values = toFormValues(payload?.item);
+    hasUploadedKeyRef.current = Boolean(
+      values.key && values.key !== values.url,
+    );
+    methods.reset(values);
+  }, [isOpen, payload?.item, payload?.mode, methods]);
+
+  useEffect(
+    () => () => {
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    },
+    [],
+  );
 
   const handleOpenChange = (open: boolean) => {
-    if (!open) setIsOpen(false);
+    if (!open && !isPending) closeAndReset();
+  };
+
+  const handleSubmit = (values: MediaFormValues) => {
+    if (isPending) return;
+    const body = toWriteBody(values);
+    if (!body) return;
+    saveMedia(body);
   };
 
   return (
@@ -90,63 +183,108 @@ const MediaFormModal = ({ ref, onSubmit }: Props) => {
           description={
             isEdit
               ? "اطلاعات رسانه را ویرایش کنید."
-              : "رسانه جدید را ثبت کنید."
+              : "تصویر یا ویدیو مورد نظر را بارگذاری کنید"
           }
           onOpenChange={handleOpenChange}
         />
-        {isOpen ? (
-          <MediaForm
-            key={payload?.item?.id ?? "create"}
-            initial={toFormValues(payload?.item)}
-            submitButtonText={isEdit ? "ذخیره تغییرات" : "افزودن رسانه"}
-            onOpenChange={handleOpenChange}
-            onSubmit={(values) => {
-              onSubmit(values, payload?.item?.id);
-              setIsOpen(false);
-            }}
-          />
-        ) : null}
+        <MediaForm
+          methods={methods}
+          hasUploadedKeyRef={hasUploadedKeyRef}
+          submitButtonText={isEdit ? "ذخیره تغییرات" : "افزودن رسانه"}
+          isPending={isPending}
+          onOpenChange={handleOpenChange}
+          onSubmit={handleSubmit}
+        />
       </div>
     </ResponsiveModal>
   );
 };
 
 const MediaForm = ({
-  initial,
+  methods,
+  hasUploadedKeyRef,
   submitButtonText,
+  isPending,
   onOpenChange,
   onSubmit,
 }: {
-  initial: MediaFormValues;
+  methods: UseFormReturn<MediaFormValues>;
+  hasUploadedKeyRef: MutableRefObject<boolean>;
   submitButtonText: string;
+  isPending: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (values: MediaFormValues) => void;
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const methods = useForm<MediaFormValues>({
-    defaultValues: initial,
+  const originalName = methods.watch("originalName");
+  const size = methods.watch("size");
+
+  const uploadMutation = useApiMutation<UploadResponse, FormData>({
+    url: "/upload/file",
+    method: "POST",
+    successMessage: "فایل با موفقیت آپلود شد",
   });
-  const fileName = methods.watch("fileName");
-  const fileSize = methods.watch("fileSize");
+  const isUploading = uploadMutation.isPending;
 
-  useEffect(() => {
-    methods.reset(initial);
-  }, [initial, methods]);
+  const { data: optionsData } = useApiQuery<MediaOptionsResponse>({
+    url: GetApi.mediaOptions.url,
+    queryKey: GetApi.mediaOptions.key,
+    hasToast: false,
+  });
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const categoryItems = useMemo(
+    () => toComboItems(optionsData?.data?.categories),
+    [optionsData?.data?.categories],
+  );
+  const pageItems = useMemo(
+    () => toComboItems(optionsData?.data?.displayPages),
+    [optionsData?.data?.displayPages],
+  );
+
+  const applyUploadedFile = (uploaded: NonNullable<UploadResponse["data"]>) => {
+    hasUploadedKeyRef.current = Boolean(uploaded.key);
+    methods.setValue("key", uploaded.key ?? "", {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    methods.setValue("url", uploaded.url, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    methods.setValue("originalName", uploaded.originalName ?? "", {
+      shouldDirty: true,
+    });
+    methods.setValue("mimeType", uploaded.mimeType ?? "", { shouldDirty: true });
+    methods.setValue("size", uploaded.size ?? null, { shouldDirty: true });
+  };
+
+  const handleUrlChange = (nextUrl?: string) => {
+    const next = (nextUrl ?? "").trim();
+    if (hasUploadedKeyRef.current) return;
+    methods.setValue("key", next, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  };
+
+  const handleFileChange = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
-    methods.setValue("fileName", file.name, { shouldDirty: true });
-    methods.setValue("fileSize", formatBytes(file.size), { shouldDirty: true });
-    if (file.type.startsWith("image/")) {
-      const objectUrl = URL.createObjectURL(file);
-      methods.setValue("imageSrc", objectUrl, { shouldDirty: true });
-    }
-    if (file.type.startsWith("video/")) {
-      methods.setValue("type", "video", { shouldDirty: true });
-    } else if (file.type.startsWith("image/")) {
-      methods.setValue("type", "image", { shouldDirty: true });
-    }
+
+    const body = new FormData();
+    body.append("file", file, file.name);
+    body.append("folder", "blog");
+
+    const result = await uploadMutation.mutateAsync({
+      url: "/upload/file",
+      body,
+    });
+    const uploaded = result.data;
+    if (!uploaded?.url) return;
+    applyUploadedFile(uploaded);
   };
 
   return (
@@ -155,119 +293,88 @@ const MediaForm = ({
       onSubmit={onSubmit}
       className="gap-16x flex flex-col"
     >
-      <RField
-        name="title"
-        label="عنوان"
-        Component={TextInput}
-        placeholder="عنوان رسانه را وارد کنید"
-        validate={validators.required}
-      />
-      <div className="gap-16x grid grid-cols-1 sm:grid-cols-2">
-        <RField
-          name="type"
-          label="نوع رسانه"
-          Component={ComboboxById}
-          items={MEDIA_TYPE_OPTIONS.filter((item) => item.id !== "all")}
-          placeholder="نوع را انتخاب کنید"
-          validate={validators.required}
-          portal
-        />
-        <RField
-          name="category"
-          label="دسته‌بندی"
-          Component={ComboboxById}
-          items={[...MEDIA_CATEGORY_OPTIONS]}
-          placeholder="دسته را انتخاب کنید"
-          validate={validators.required}
-          portal
-        />
-      </div>
-      <RField
-        name="page"
-        label="صفحه نمایش"
-        Component={ComboboxById}
-        items={[...MEDIA_PAGE_OPTIONS]}
-        placeholder="صفحه را انتخاب کنید"
-        validate={validators.required}
-        portal
-      />
-      <RField
-        name="description"
-        label="توضیحات"
-        Component={TextAreaInput}
-        rows={3}
-        placeholder="توضیح کوتاه درباره این رسانه"
-      />
-      <RField
-        name="link"
-        label="لینک"
-        Component={TextInput}
-        placeholder="https://..."
-      />
-
       <div className="gap-8x flex flex-col">
         <span className="heading-b6 text-font-default">فایل</span>
         <button
           type="button"
-          className="border-border-brandSubtle bg-surface-brandSubtle gap-8x rounded-12r p-24x flex cursor-pointer flex-col items-center border border-dashed"
+          disabled={isUploading || isPending}
+          className="border-border-brandSubtle bg-surface-brandSubtle gap-8x rounded-12r p-24x flex w-full cursor-pointer flex-col items-center border border-dashed disabled:cursor-wait"
           onClick={() => fileInputRef.current?.click()}
         >
-          <IconUpload width={28} height={28} className="text-font-brand" />
-          <span className="heading-6 text-font-default">
-            فایل را انتخاب کنید یا اینجا رها کنید
+          <span className="body-base text-font-default">
+            {isUploading
+              ? "در حال بارگذاری..."
+              : "برای بارگذاری تصویر یا ویدیو کلیک کنید"}
           </span>
-          <span className="body-base text-font-neutral">
-            پس از آماده‌شدن DTO فرم، فایل به سرور ارسال می‌شود.
-          </span>
-          {(fileName || fileSize) && (
+          {(originalName || size != null) && (
             <span className="body-base text-font-brand">
-              {[fileName, fileSize].filter(Boolean).join(" · ")}
+              {[originalName, size != null ? formatMediaBytes(size) : null]
+                .filter(Boolean)
+                .join(" · ")}
             </span>
           )}
         </button>
         <input
           ref={fileInputRef}
           type="file"
+          accept="image/*,video/*"
           className="hidden"
-          onChange={handleFileChange}
+          onChange={(event) => {
+            void handleFileChange(event);
+          }}
         />
+        <RField
+          name="url"
+          label="لینک ویدئو یا عکس"
+          placeholder="https://..."
+          validate={validators.required}
+          Component={TextInput}
+          isDisabled={isUploading}
+          onChange={handleUrlChange}
+        />
+        <p className="body-xs text-font-neutral">
+          برای ویدیو می‌توانید آن را در آپارات قرار دهید و لینکش را اینجا وارد
+          کنید.
+        </p>
       </div>
-
+      <RField
+        name="title"
+        label="عنوان رسانه"
+        Component={TextInput}
+        placeholder="مثال: آموزش ثبت مشتری"
+        validate={validators.required}
+      />
+      <RField
+        name="displayPage"
+        label="محل نمایش"
+        Component={ComboboxById}
+        items={pageItems}
+        placeholder="صفحه را انتخاب کنید"
+        validate={validators.required}
+        portal
+      />
+      <RField
+        name="category"
+        label="دسته‌بندی"
+        Component={ComboboxById}
+        items={categoryItems}
+        placeholder="دسته را انتخاب کنید"
+        validate={validators.required}
+        portal
+      />
+      <RField
+        name="altText"
+        label="متن جایگزین تصویر"
+        Component={TextInput}
+        placeholder="متن جایگزین تصویر را وارد کنید"
+      />
       <ModalFooter
         onOpenChange={onOpenChange}
         submitButtonText={submitButtonText}
+        isPending={isPending || isUploading}
       />
     </RForm>
   );
-};
-
-export const buildMediaItemFromForm = (
-  values: MediaFormValues,
-  id: string,
-  existing?: MediaItem,
-): MediaItem => {
-  const type = (values.type ?? "image") as MediaType;
-  const category = values.category ?? "training";
-  const page = values.page ?? "guide";
-
-  return {
-    id,
-    title: values.title.trim(),
-    description: values.description.trim(),
-    type,
-    typeLabel: MEDIA_TYPE_LABEL[type],
-    category,
-    categoryLabel: mediaCategoryLabel(category),
-    page,
-    pageLabel: mediaPageLabel(page),
-    date:
-      existing?.date ??
-      new Date().toISOString().slice(0, 10).split("-").reverse().join("/"),
-    fileSize: values.fileSize || existing?.fileSize || "—",
-    fileName: values.fileName || existing?.fileName || "file",
-    imageSrc: values.imageSrc || existing?.imageSrc || "",
-    link: values.link.trim() || existing?.link || "",
-  };
 };
 
 export default MediaFormModal;

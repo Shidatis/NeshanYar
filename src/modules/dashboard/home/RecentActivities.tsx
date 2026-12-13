@@ -14,7 +14,7 @@ const RecentActivities = () => {
         "gap-24x p-24x col-span-2 flex flex-col",
         "bg-surface-dash-activity",
         "md:bg-transparent md:p-0",
-        "lg:order-4 lg:col-span-3 lg:h-full",
+        "lg:order-5 lg:col-span-3 lg:h-full",
       )}
     >
       <div className="flex flex-row items-center justify-between md:hidden">
