@@ -1,6 +1,10 @@
 "use client";
 
 import { PERSON_TYPE_ITEMS } from "@/constants/constants";
+import {
+  CUSTOMER_FORM_EXCLUDED_FIELDS,
+  useFormSettings,
+} from "@/modules/dashboard/settings/form-settings/useFormSettings";
 import { IconClose } from "icons";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -10,15 +14,16 @@ import Combobox, {
 } from "st/components/Form/Combobox/Combobox";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import ComboboxData from "st/components/Form/ComboboxData";
+import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
+import LoadingSpinner from "st/components/LoadingSpinner";
 import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { useUserStore } from "st/store/user";
-import { multiplyValidator } from "st/utils/utils";
 
 export type CreatedCustomerOption = ComboOption & {
   type: string;
@@ -34,11 +39,30 @@ type CreateCustomerBody = {
   type: string;
   fullName: string;
   primaryPhone: string;
+  secondaryPhone?: string;
+  birthDate?: string;
   jobCategoryId?: ComboOption["id"];
   provinceId?: ComboOption["id"];
-  referralSourceId?: ComboOption["id"];
   cityId?: ComboOption["id"];
+  address?: string;
+  referralSourceId?: ComboOption["id"];
+  socialLink?: string;
   description?: string;
+};
+
+type AddCustomerFormValues = {
+  customerType: string;
+  customerName: string;
+  phone: string;
+  secondaryPhone: string;
+  birthDate: string;
+  job: ComboOption | null;
+  province: ComboOption | null;
+  city: ComboOption | null;
+  address: string;
+  meetingMethod: ComboOption | null;
+  socialLink: string;
+  description: string;
 };
 
 type AddCustomerFormContentProps = {
@@ -59,7 +83,13 @@ type CustomerNameSearchResponse = {
   data?: CustomerNameMatch[] | { items?: CustomerNameMatch[] };
 };
 
-function CustomerNameField() {
+function CustomerNameField({
+  label,
+  validate,
+}: {
+  label: string;
+  validate?: (value: unknown) => string | undefined;
+}) {
   const name = useWatch({ name: "customerName" })?.trim() ?? "";
   const [debouncedName, setDebouncedName] = useState("");
   const [isFocused, setIsFocused] = useState(false);
@@ -121,9 +151,9 @@ function CustomerNameField() {
     >
       <RField
         name="customerName"
-        label="نام مشتری"
+        label={label}
         Component={TextInput}
-        validate={validators.required}
+        validate={validate}
         onChange={() => setIsDismissed(false)}
       />
       <div aria-live="polite" className="absolute inset-x-0 top-full z-20">
@@ -159,14 +189,34 @@ function CustomerNameField() {
   );
 }
 
+const optionalText = (value?: string | null) => {
+  const text = value?.trim();
+  return text ? text : undefined;
+};
+
 export function AddCustomerFormContent({
   onCancel,
   onCreated,
 }: AddCustomerFormContentProps) {
-  const methods = useForm<any>({
+  const methods = useForm<AddCustomerFormValues>({
     defaultValues: {
       customerType: PERSON_TYPE_ITEMS[0].id,
+      customerName: "",
+      phone: "",
+      secondaryPhone: "",
+      birthDate: "",
+      job: null,
+      province: null,
+      city: null,
+      address: "",
+      meetingMethod: null,
+      socialLink: "",
+      description: "",
     },
+  });
+
+  const settings = useFormSettings("customer", {
+    excludeFields: CUSTOMER_FORM_EXCLUDED_FIELDS,
   });
 
   const provinceId = useWatch({
@@ -197,17 +247,56 @@ export function AddCustomerFormContent({
     invalidateQueries: [GetApi.customers.key, GetApi.customersSummary.key],
   });
 
-  const handleSubmit = (values) => {
-    mutate({
-      type: values?.customerType,
-      fullName: values?.customerName,
-      primaryPhone: values?.phone,
-      jobCategoryId: values?.job?.id,
-      provinceId: values?.province?.id,
-      referralSourceId: values?.meetingMethod?.id,
-      cityId: values?.city?.id,
-      description: values?.description,
-    });
+  const handleSubmit = (values: AddCustomerFormValues) => {
+    const body: CreateCustomerBody = {
+      type: values.customerType,
+      fullName: values.customerName.trim(),
+      primaryPhone: values.phone,
+    };
+
+    const secondaryPhone = optionalText(values.secondaryPhone);
+    if (secondaryPhone) body.secondaryPhone = secondaryPhone;
+
+    const birthDate = optionalText(values.birthDate);
+    if (birthDate) body.birthDate = birthDate;
+
+    if (values.job?.id != null) body.jobCategoryId = values.job.id;
+    if (values.province?.id != null) body.provinceId = values.province.id;
+    if (values.city?.id != null) body.cityId = values.city.id;
+
+    const address = optionalText(values.address);
+    if (address) body.address = address;
+
+    if (values.meetingMethod?.id != null) {
+      body.referralSourceId = values.meetingMethod.id;
+    }
+
+    const socialLink = optionalText(values.socialLink);
+    if (socialLink) body.socialLink = socialLink;
+
+    const description = optionalText(values.description);
+    if (description) body.description = description;
+
+    mutate(body);
+  };
+
+  if (settings.isLoading) {
+    return <LoadingSpinner fullPage={false} className="min-h-60 w-full" />;
+  }
+
+  const show = {
+    type: settings.isVisible("type", true),
+    fullName: settings.isVisible("fullName", true),
+    primaryPhone: settings.isVisible("primaryPhone", true),
+    secondaryPhone: settings.isVisible("secondaryPhone", false),
+    birthDate: settings.isVisible("birthDate", false),
+    jobCategoryId: settings.isVisible("jobCategoryId", true),
+    provinceId: settings.isVisible("provinceId", true),
+    cityId: settings.isVisible("cityId", true),
+    address: settings.isVisible("address", false),
+    referralSourceId: settings.isVisible("referralSourceId", true),
+    socialLink: settings.isVisible("socialLink", false),
+    description: settings.isVisible("description", true),
   };
 
   return (
@@ -231,92 +320,154 @@ export function AddCustomerFormContent({
         />
       </div>
       <div className="gap-24x flex flex-col sm:grid sm:grid-cols-2">
-        <RField
-          name="customerType"
-          label="نوع مشتری"
-          Component={ComboboxById}
-          items={PERSON_TYPE_ITEMS}
-          validate={validators.required}
-          hasClear={false}
-          portal
-        />
-        <CustomerNameField />
-        <RField
-          name="phone"
-          label="شماره تماس"
-          Component={TextInput}
-          number
-          hasSeparator={false}
-          maxLength={11}
-          validate={multiplyValidator([
-            validators.required,
-            validators.mobileNumber,
-          ])}
-        />
-        <ComboboxData
-          url={GetApi.jobCategories.url}
-          queryKey={GetApi.jobCategories.key}
-          datakey="data"
-        >
+        {show.type ? (
           <RField
-            name="job"
-            label="شغل"
-            Component={Combobox}
-            canSearch
-            portal
-          />
-        </ComboboxData>
-        <ComboboxData
-          url={GetApi.provinces.url}
-          queryKey={GetApi.provinces.key}
-          datakey="data"
-        >
-          <RField
-            name="province"
-            label="انتخاب استان"
-            Component={Combobox}
-            canSearch
+            name="customerType"
+            label={settings.labelOf("type", "نوع مشتری")}
+            Component={ComboboxById}
+            items={PERSON_TYPE_ITEMS}
+            validate={settings.validateOf("type", true)}
             hasClear={false}
-            onChange={() => methods.setValue("city", null)}
             portal
           />
-        </ComboboxData>
-        <ComboboxData
-          url={GetApi.cities.url}
-          queryKey={GetApi.cities.key}
-          datakey="data"
-          params={{ provinceId }}
-        >
-          <RField
-            name="city"
-            label="انتخاب شهر"
-            Component={Combobox}
-            canSearch
-            isDisabled={!provinceId}
-            portal
+        ) : null}
+        {show.fullName ? (
+          <CustomerNameField
+            label={settings.labelOf("fullName", "نام و نام خانوادگی")}
+            validate={settings.validateOf("fullName", true)}
           />
-        </ComboboxData>
-        <ComboboxData
-          url={GetApi.referralSources.url}
-          queryKey={GetApi.referralSources.key}
-          datakey="data"
-        >
+        ) : null}
+        {show.primaryPhone ? (
           <RField
-            name="meetingMethod"
-            label="نحوه آشنایی"
-            Component={Combobox}
-            canSearch
+            name="phone"
+            label={settings.labelOf("primaryPhone", "شماره تماس")}
+            Component={TextInput}
+            number
+            hasSeparator={false}
+            maxLength={11}
+            validate={settings.validateOf("primaryPhone", true, [
+              validators.mobileNumber,
+            ])}
+          />
+        ) : null}
+        {show.secondaryPhone ? (
+          <RField
+            name="secondaryPhone"
+            label={settings.labelOf("secondaryPhone", "شماره تماس دوم")}
+            Component={TextInput}
+            number
+            hasSeparator={false}
+            maxLength={11}
+            validate={settings.validateOf("secondaryPhone", false, [
+              validators.mobileNumber,
+            ])}
+          />
+        ) : null}
+        {show.birthDate ? (
+          <RField
+            name="birthDate"
+            label={settings.labelOf("birthDate", "تاریخ تولد")}
+            Component={CustomDatePicker}
+            validate={settings.validateOf("birthDate", false)}
+          />
+        ) : null}
+        {show.jobCategoryId ? (
+          <ComboboxData
+            url={GetApi.jobCategories.url}
+            queryKey={GetApi.jobCategories.key}
+            datakey="data"
+          >
+            <RField
+              name="job"
+              label={settings.labelOf("jobCategoryId", "شغل")}
+              Component={Combobox}
+              canSearch
+              portal
+              validate={settings.validateOf("jobCategoryId", false)}
+            />
+          </ComboboxData>
+        ) : null}
+        {show.provinceId ? (
+          <ComboboxData
+            url={GetApi.provinces.url}
+            queryKey={GetApi.provinces.key}
+            datakey="data"
+          >
+            <RField
+              name="province"
+              label={settings.labelOf("provinceId", "انتخاب استان")}
+              Component={Combobox}
+              canSearch
+              hasClear={false}
+              onChange={() => methods.setValue("city", null)}
+              portal
+              validate={settings.validateOf("provinceId", false)}
+            />
+          </ComboboxData>
+        ) : null}
+        {show.cityId ? (
+          <ComboboxData
+            url={GetApi.cities.url}
+            queryKey={GetApi.cities.key}
+            datakey="data"
+            params={{ provinceId }}
+          >
+            <RField
+              name="city"
+              label={settings.labelOf("cityId", "انتخاب شهر")}
+              Component={Combobox}
+              canSearch
+              isDisabled={!provinceId}
+              portal
+              validate={settings.validateOf("cityId", false)}
+            />
+          </ComboboxData>
+        ) : null}
+        {show.address ? (
+          <RField
+            name="address"
+            label={settings.labelOf("address", "آدرس")}
+            Component={TextAreaInput}
             className="col-span-2"
-            portal
+            validate={settings.validateOf("address", false)}
           />
-        </ComboboxData>
-        <RField
-          name="description"
-          Component={TextAreaInput}
-          label="توضیح کوتاه ( اختیاری )"
-          placeholder="هرگونه توضیح اضافه در ارتباط با این فرصت فروش را اینجا وارد کنید."
-          className="col-span-2"
-        />
+        ) : null}
+        {show.referralSourceId ? (
+          <ComboboxData
+            url={GetApi.referralSources.url}
+            queryKey={GetApi.referralSources.key}
+            datakey="data"
+          >
+            <RField
+              name="meetingMethod"
+              label={settings.labelOf("referralSourceId", "منبع آشنایی")}
+              Component={Combobox}
+              canSearch
+              className="col-span-2"
+              portal
+              validate={settings.validateOf("referralSourceId", false)}
+            />
+          </ComboboxData>
+        ) : null}
+        {show.socialLink ? (
+          <RField
+            name="socialLink"
+            label={settings.labelOf("socialLink", "لینک شبکه اجتماعی")}
+            Component={TextInput}
+            className="col-span-2"
+            validate={settings.validateOf("socialLink", false)}
+          />
+        ) : null}
+        {show.description ? (
+          <RField
+            name="description"
+            Component={TextAreaInput}
+            label={settings.labelOf("description", "توضیحات")}
+            placeholder="هرگونه توضیح اضافه در ارتباط با این مشتری را اینجا وارد کنید."
+            className="col-span-2"
+            validate={settings.validateOf("description", false)}
+          />
+        ) : null}
       </div>
       <div className="pt-12x gap-16x border-border-subtle flex flex-col-reverse border-t border-dashed sm:flex-row">
         <Button color="ghost" className="w-full" onPress={onCancel}>

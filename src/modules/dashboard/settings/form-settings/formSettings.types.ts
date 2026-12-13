@@ -1,8 +1,6 @@
 export const FORM_SETTING_KEYS = [
   "customer",
   "sales_opportunity",
-  "project",
-  "invoice",
 ] as const;
 
 export type FormSettingKey = (typeof FORM_SETTING_KEYS)[number];

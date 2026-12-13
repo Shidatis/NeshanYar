@@ -17,6 +17,7 @@ import {
   type FormSettingKey,
   type UpdateFormSettingsBody,
 } from "./formSettings.types";
+import { CUSTOMER_FORM_EXCLUDED_FIELDS } from "./useFormSettings";
 
 type Props = {
   enabled?: boolean;
@@ -25,8 +26,6 @@ type Props = {
 const FORM_TABS = [
   { id: "customer", label: "فرم مشتریان" },
   { id: "sales_opportunity", label: "فرم فرصت‌های فروش" },
-  { id: "project", label: "فرم پروژه‌ها" },
-  { id: "invoice", label: "فرم اسناد و فاکتورها" },
 ] as const satisfies ReadonlyArray<{ id: FormSettingKey; label: string }>;
 
 const isFormSettingKey = (value: string): value is FormSettingKey =>
@@ -104,17 +103,28 @@ const FormFieldsPanel = ({
     queryOptions: { enabled },
   });
 
-  const fields = data?.data?.fields ?? [];
+  const fields = (data?.data?.fields ?? []).filter(
+    (field) =>
+      !(
+        formKey === "customer" && CUSTOMER_FORM_EXCLUDED_FIELDS.has(field.field)
+      ),
+  );
   const [draftByField, setDraftByField] = useState<
     Record<string, FormFieldDraft>
   >({});
 
   useEffect(() => {
-    const nextFields = data?.data?.fields;
-    if (!nextFields?.length) return;
+    const nextFields = (data?.data?.fields ?? []).filter(
+      (field) =>
+        !(
+          formKey === "customer" &&
+          CUSTOMER_FORM_EXCLUDED_FIELDS.has(field.field)
+        ),
+    );
+    if (!nextFields.length) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setDraftByField(buildDraft(nextFields));
-  }, [data]);
+  }, [data, formKey]);
 
   const { mutate: updateForm, isPending } = useApiMutation<
     unknown,
