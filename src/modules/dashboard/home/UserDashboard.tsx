@@ -16,7 +16,7 @@ const UserDashboard = () => {
           <QuickAccess />
           <Overview />
         </div>
-        <ActiveProjects />
+        {/* <ActiveProjects /> */}
         <AttentionNeeded />
         <RecentActivities />
       </div>

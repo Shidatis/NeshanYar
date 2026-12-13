@@ -17,24 +17,7 @@ import {
   formatMediaDate,
   mediaAltText,
 } from "./media.format";
-import type { MediaFormValues, MediaItem, MediaListItem } from "./media.types";
-
-const toMediaItem = (item: MediaListItem): MediaItem => ({
-  id: item.id,
-  title: item.title,
-  description: "",
-  type: item.type,
-  typeLabel: item.typeLabel,
-  category: item.category,
-  categoryLabel: item.categoryLabel,
-  page: item.displayPage,
-  pageLabel: item.displayPageLabel,
-  date: formatMediaDate(item.createdAt),
-  fileSize: formatMediaBytes(item.size),
-  fileName: item.originalName,
-  imageSrc: item.url,
-  link: item.url,
-});
+import type { MediaListItem } from "./media.types";
 
 const MediaCenter = () => {
   const { showToast } = useToast();
@@ -53,23 +36,8 @@ const MediaCenter = () => {
 
   const openCreate = () => formRef.current.open({ mode: "create" });
   const openEdit = (item: MediaListItem) =>
-    formRef.current.open({ mode: "edit", item: toMediaItem(item) });
+    formRef.current.open({ mode: "edit", item });
   const openDelete = (id: string) => deleteRef.current.open(id);
-
-  const handleSubmit = (values: MediaFormValues, editingId?: string) => {
-    if (editingId) {
-      showToast({
-        content: "ذخیره ویرایش بعد از آماده‌شدن DTO فرم وصل می‌شود",
-        type: "info",
-      });
-      return;
-    }
-    void values;
-    showToast({
-      content: "افزودن رسانه بعد از آماده‌شدن DTO فرم وصل می‌شود",
-      type: "info",
-    });
-  };
 
   const handleDelete = () => {
     const id = deleteRef.current.payload as string | undefined;
@@ -157,7 +125,7 @@ const MediaCenter = () => {
         </ListContent>
       </div>
 
-      <MediaFormModal ref={formRef} onSubmit={handleSubmit} />
+      <MediaFormModal ref={formRef} />
       <ConfirmationModal
         ref={deleteRef}
         title="حذف رسانه"

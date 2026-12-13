@@ -10,6 +10,7 @@ import {
   IconFolderOpen,
   IconImport,
   IconRulerCrossPen,
+  IconUpload,
 } from "icons";
 import { useRouter } from "next/navigation";
 import Button from "st/components/Button";
@@ -156,7 +157,7 @@ const SketchHeader = ({
             className="shadow-sm"
             onPress={onImportSvg}
             iconLeft={
-              <IconImport width={20} height={20} className="shrink-0" />
+              <IconUpload width={20} height={20} className="shrink-0" />
             }
           >
             import

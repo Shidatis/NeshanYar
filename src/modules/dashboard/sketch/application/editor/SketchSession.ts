@@ -147,13 +147,11 @@ export function createSketchSession(initialDocument: SketchDocument, restoredVie
 
     lastCanvasSize = { ...size };
 
-    /**
-     * First valid Canvas measurement:
-     * fit the entire drawing page into the viewport.
-     */
+    // Saved offsets belong to the previous canvas. Restore only the zoom
+    // when positioning the page for the first time on this canvas.
     if (!previousSize) {
-      if (restoredViewport) return;
-      fitPageToCanvas(size);
+      if (restoredViewport) centerPage(size);
+      else fitPageToCanvas(size);
       return;
     }
 

@@ -1,4 +1,4 @@
-import type { MediaItem } from "./media.types";
+import type { MediaType } from "./media.types";
 
 export const MEDIA_TYPE_OPTIONS = [
   { id: "all", label: "همه انواع" },
@@ -21,7 +21,7 @@ export const MEDIA_PAGE_OPTIONS = [
   { id: "about", label: "درباره ما" },
 ] as const;
 
-export const MEDIA_TYPE_LABEL: Record<MediaItem["type"], string> = {
+export const MEDIA_TYPE_LABEL: Record<MediaType, string> = {
   video: "ویدیو",
   image: "تصویر",
 };

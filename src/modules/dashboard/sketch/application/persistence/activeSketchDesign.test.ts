@@ -92,7 +92,7 @@ describe("active design lifecycle", () => {
     kv.setItem("neshanyar.sketch.document", "broken");
     expect(() => loadSketchBoot(null, storage)).not.toThrow();
   });
-  it("persists viewport atomically without document history and restores clamped bounds", () => {
+  it("restores clamped zoom and centers the page on the current canvas only at startup", () => {
     const storage = createLocalSketchStorage(memory()),
       boot = loadSketchBoot("A", storage),
       session = createSketchSession(boot.document);
@@ -113,9 +113,21 @@ describe("active design lifecycle", () => {
       offsetX: 70,
       offsetY: -30,
     });
-    const restored = createSketchSession(next.document, next.viewport);
-    restored.updateCanvasSize({ width: 1200, height: 900 });
-    expect(restored.viewportStore.getState()).toEqual(next.viewport);
+    for (const size of [{ width: 1200, height: 900 }, { width: 375, height: 610 }]) {
+      const restored = createSketchSession(next.document, next.viewport);
+      restored.updateCanvasSize({ width: 0, height: 0 });
+      restored.updateCanvasSize(size);
+      const { zoom, offsetX, offsetY } = restored.viewportStore.getState();
+      expect(zoom).toBe(MAX_ZOOM);
+      expect(offsetX + next.document.page.width * zoom / 2).toBeCloseTo(size.width / 2);
+      expect(offsetY + next.document.page.height * zoom / 2).toBeCloseTo(size.height / 2);
+      restored.viewportStore.pan(20, -10);
+      restored.updateCanvasSize(size);
+      expect(restored.viewportStore.getState()).toEqual({
+        zoom, offsetX: offsetX + 20, offsetY: offsetY - 10,
+      });
+      restored.dispose();
+    }
     expect(session.documentStore.getState().history.past).toEqual([]);
   });
   it("ignores malformed stored viewport", () => {
@@ -134,8 +146,8 @@ describe("active design lifecycle", () => {
   });
 });
 describe("zoom limits", () => {
-  it("uses 1% to 300000% and preserves anchor through repeated scale steps", () => {
-    expect([MIN_ZOOM, MAX_ZOOM, ZOOM_FACTOR]).toEqual([0.01, 3000, 1.2]);
+  it("uses 1% to 3000% and preserves anchor through repeated scale steps", () => {
+    expect([MIN_ZOOM, MAX_ZOOM, ZOOM_FACTOR]).toEqual([0.01, 30, 1.2]);
     const boot = loadSketchBoot(null, createLocalSketchStorage(memory())),
       s = createSketchSession(boot.document),
       anchor = { x: 700, y: 450 };

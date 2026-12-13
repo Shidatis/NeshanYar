@@ -64,6 +64,7 @@ describe("SketchCanvas SVG Renderer", () => {
     const surface = markup.match(/<rect[^>]*data-canvas-surface[^>]*>/)?.[0];
     expect(surface).toContain('x="-100"');
     expect(surface).toContain('y="-50"');
+    expect(surface).toContain('fill="white"');
     expect(surface).toContain('pointer-events="all"');
     expect(markup.indexOf("data-drawing-page")).toBeLessThan(
       markup.indexOf(
