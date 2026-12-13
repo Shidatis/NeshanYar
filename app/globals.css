@@ -51,6 +51,12 @@ html:is([data-theme="dark"], [data-theme="dim"]) .table-row-stripe {
     letter-spacing: 0;
     font-size: calc(100% * var(--ui-zoom, 1));
   }
+
+  @media (width < 48rem) {
+    html {
+      font-size: 100%;
+    }
+  }
 }
 
 @theme {
