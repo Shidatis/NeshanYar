@@ -162,7 +162,7 @@ const AppearanceSettingsModal = ({ ref }: AppearanceSettingsModalProps) => {
           </div>
         </section>
 
-        <section className="gap-12x flex flex-col">
+        <section className="gap-12x flex flex-col max-md:hidden">
           <div className="gap-8x flex items-center justify-between">
             <label htmlFor={zoomId} className="heading-b6">
               زوم صفحه
