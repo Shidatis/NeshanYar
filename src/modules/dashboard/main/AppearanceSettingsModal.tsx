@@ -11,22 +11,13 @@ import {
   BRANDS,
   type BrandId,
 } from "st/constants/brand";
-import {
-  THEME_LABELS,
-  THEMES,
-  type ThemeId,
-} from "st/constants/theme";
+import { THEME_LABELS, THEMES, type ThemeId } from "st/constants/theme";
 import {
   CONTRAST_LABELS,
   CONTRASTS,
   type ContrastId,
 } from "st/constants/contrast";
-import {
-  DEFAULT_ZOOM,
-  ZOOM_MAX,
-  ZOOM_MIN,
-  ZOOM_STEP,
-} from "st/constants/zoom";
+import { DEFAULT_ZOOM, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from "st/constants/zoom";
 import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
 import { applyBrand, useBrand } from "st/hooks/useBrand";
 import { applyContrast, useContrast } from "st/hooks/useContrast";
@@ -89,7 +80,7 @@ const AppearanceSettingsModal = ({ ref }: AppearanceSettingsModalProps) => {
                   aria-checked={selected}
                   onClick={() => applyTheme(id)}
                   className={cn(
-                    "gap-8x px-12x py-12x rounded-10r border body-base flex cursor-pointer flex-col items-center justify-center outline-none transition-colors",
+                    "gap-8x px-12x py-12x rounded-10r body-base flex cursor-pointer flex-col items-center justify-center border transition-colors outline-none",
                     "focus-visible:ring-border-brand focus-visible:ring-2",
                     selected
                       ? "border-border-brand bg-surface-brandSubtle text-font-brand"
@@ -108,11 +99,7 @@ const AppearanceSettingsModal = ({ ref }: AppearanceSettingsModalProps) => {
 
         <section className="gap-12x flex items-center justify-between">
           <h6 className="heading-b6 shrink-0">کنتراست</h6>
-          <div
-            role="radiogroup"
-            aria-label="کنتراست"
-            className="gap-8x flex"
-          >
+          <div role="radiogroup" aria-label="کنتراست" className="gap-8x flex">
             {CONTRASTS.map((id) => {
               const selected = contrast === id;
               return (
@@ -123,7 +110,7 @@ const AppearanceSettingsModal = ({ ref }: AppearanceSettingsModalProps) => {
                   aria-checked={selected}
                   onClick={() => applyContrast(id as ContrastId)}
                   className={cn(
-                    "px-12x py-6x rounded-8r border body-xs cursor-pointer outline-none transition-colors",
+                    "px-12x py-6x rounded-8r body-xs cursor-pointer border transition-colors outline-none",
                     "focus-visible:ring-border-brand focus-visible:ring-2",
                     selected
                       ? "border-border-brand bg-surface-brandSubtle text-font-brand"
@@ -154,7 +141,7 @@ const AppearanceSettingsModal = ({ ref }: AppearanceSettingsModalProps) => {
                   aria-checked={selected}
                   onClick={() => applyBrand(id as BrandId)}
                   className={cn(
-                    "gap-8x px-12x py-10x rounded-10r border body-xs flex cursor-pointer items-center outline-none transition-colors",
+                    "gap-8x px-12x py-10x rounded-10r body-xs flex cursor-pointer items-center border transition-colors outline-none",
                     "focus-visible:ring-border-brand focus-visible:ring-2",
                     selected
                       ? "border-border-brand bg-surface-brandSubtle font-medium"
@@ -166,7 +153,9 @@ const AppearanceSettingsModal = ({ ref }: AppearanceSettingsModalProps) => {
                     className="border-border-subtle size-5 shrink-0 rounded-full border"
                     style={{ backgroundColor: BRAND_COLORS[id] }}
                   />
-                  <span className="truncate text-start">{BRAND_LABELS[id]}</span>
+                  <span className="truncate text-start">
+                    {BRAND_LABELS[id]}
+                  </span>
                 </button>
               );
             })}
@@ -185,7 +174,7 @@ const AppearanceSettingsModal = ({ ref }: AppearanceSettingsModalProps) => {
                   onClick={() => applyZoom(DEFAULT_ZOOM)}
                   className={cn(
                     "body-xs text-font-brand cursor-pointer underline-offset-2 outline-none",
-                    "hover:underline focus-visible:ring-border-brand rounded-4r focus-visible:ring-2",
+                    "focus-visible:ring-border-brand rounded-4r hover:underline focus-visible:ring-2",
                   )}
                 >
                   پیش‌فرض {DEFAULT_ZOOM}%
@@ -200,7 +189,17 @@ const AppearanceSettingsModal = ({ ref }: AppearanceSettingsModalProps) => {
             </div>
           </div>
 
-          <div className="gap-4x flex flex-col" dir="ltr">
+          <div
+            className="gap-4x flex flex-col"
+            dir="ltr"
+            style={
+              {
+                "--slider-thumb-size": "1.25rem",
+                "--attr-min": ZOOM_MIN,
+                "--attr-max": ZOOM_MAX,
+              } as CSSProperties
+            }
+          >
             <input
               id={zoomId}
               type="range"
@@ -212,9 +211,7 @@ const AppearanceSettingsModal = ({ ref }: AppearanceSettingsModalProps) => {
               aria-valuemax={ZOOM_MAX}
               aria-valuenow={zoom}
               aria-valuetext={`${zoom} درصد`}
-              onChange={(event) =>
-                applyZoom(Number(event.currentTarget.value))
-              }
+              onChange={(event) => applyZoom(Number(event.currentTarget.value))}
               className="ui-zoom-slider"
               style={
                 {
@@ -224,16 +221,20 @@ const AppearanceSettingsModal = ({ ref }: AppearanceSettingsModalProps) => {
                 } as CSSProperties
               }
             />
-            <div className="body-xs text-font-neutral px-2x flex justify-between">
-              <span>{ZOOM_MIN}%</span>
+            <div className="body-xs text-font-neutral relative h-4">
+              <span className="absolute start-0">{ZOOM_MIN}%</span>
               <span
                 className={cn(
+                  "absolute -translate-x-1/2",
                   zoom === DEFAULT_ZOOM && "text-font-brand font-medium",
                 )}
+                style={{
+                  left: `calc(var(--slider-thumb-size) / 2 + (${DEFAULT_ZOOM} - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * (100% - var(--slider-thumb-size)))`,
+                }}
               >
                 {DEFAULT_ZOOM}%
               </span>
-              <span>{ZOOM_MAX}%</span>
+              <span className="absolute end-0">{ZOOM_MAX}%</span>
             </div>
           </div>
         </section>

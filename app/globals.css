@@ -2321,9 +2321,12 @@ html[data-theme="light"][data-contrast="high"] {
   --attr-min: 90;
   --attr-max: 125;
   --control-value: 100;
+  /* Thumb center is inset by half the thumb, so the fill uses the same travel. */
   --slider-progress: calc(
-    (var(--control-value) - var(--attr-min)) /
-      (var(--attr-max) - var(--attr-min)) * 100%
+    var(--slider-thumb-size) / 2 +
+      (var(--control-value) - var(--attr-min)) /
+      (var(--attr-max) - var(--attr-min)) *
+      (100% - var(--slider-thumb-size))
   );
 
   appearance: none;

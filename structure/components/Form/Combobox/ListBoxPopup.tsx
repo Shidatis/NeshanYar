@@ -39,7 +39,7 @@ export default function ListBoxPopup({
   [key: string]: any;
 }) {
   const ref = useRef(null);
-  const inputRef = useRef(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const listState = useListState({
     items,
@@ -239,6 +239,17 @@ export default function ListBoxPopup({
   }, [state.isOpen, selectedKey, forceUpdate, collections]);
 
   const isReady = positionProps.style.position !== "fixed";
+
+  // Focus after open + position remount (`key={forceUpdate}`), or the caret
+  // stays on the trigger and the remount drops an earlier focus.
+  React.useEffect(() => {
+    if (!state.isOpen || !canSearch || !isReady) return;
+
+    const timer = window.setTimeout(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [state.isOpen, canSearch, isReady, forceUpdate]);
 
   const isFirstLoading = isEmpty && isLoading;
   const isFirstError = isEmpty && isError;

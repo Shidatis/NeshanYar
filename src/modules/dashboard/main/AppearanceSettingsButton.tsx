@@ -76,7 +76,7 @@ const AppearanceSettingsButton = ({
       <>
         <Button
           color="ghost"
-          aria-label="تنظیمات ظاهر"
+          aria-label="تنظیمات ظاهری"
           onPress={() => modalRef.current.open()}
           className={cn(
             "border-border-subtle bg-surface-defaultWhite hover:bg-surface-subtle pressed:bg-surface-muted h-10.5 w-full justify-start",
@@ -84,7 +84,7 @@ const AppearanceSettingsButton = ({
           )}
           iconLeft={<IconUiSetting />}
         >
-          تنظیمات ظاهر
+          تنظیمات ظاهری
         </Button>
         <AppearanceSettingsModal ref={modalRef} />
       </>
@@ -97,7 +97,7 @@ const AppearanceSettingsButton = ({
         iconLeft={<IconUiSetting />}
         color="ghost"
         shape="rounded"
-        aria-label="تنظیمات ظاهر"
+        aria-label="تنظیمات ظاهری"
         onPress={() => modalRef.current.open()}
         className={cn(
           "border-border-subtle bg-surface-defaultWhite hover:bg-surface-subtle pressed:bg-surface-muted",

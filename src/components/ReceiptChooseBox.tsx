@@ -2,8 +2,8 @@ import { IconTrashBin } from "icons";
 import React from "react";
 import Button from "st/components/Button";
 import Checkbox from "st/components/Form/Checkbox";
-import { timeDifference } from "st/utils/parser";
-import { formatPrice, toPersianDateShort } from "st/utils/utils";
+import { formatNumber, timeDifference } from "st/utils/parser";
+import { toPersianDateShort } from "st/utils/utils";
 
 interface IReceiptChooseBoxProps {
   title: string;
@@ -37,7 +37,7 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
   isMainPending,
 }) => {
   const title = "پیش‌فاکتور #" + propTitle;
-  const amountTitle = formatPrice(amount);
+  const amountTitle = `${formatNumber(amount)} تومان`;
   const createdAtTitle = "ایجاد شده: " + timeDifference(createdAt);
   const validUntilTitle = "معتبر تا " + toPersianDateShort(validUntil);
 

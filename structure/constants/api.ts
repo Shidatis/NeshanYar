@@ -334,6 +334,10 @@ export const GetApi = {
     url: "/accounting/treasury-accounts/balance-discrepancies",
     key: ["/accounting/treasury-accounts/balance-discrepancies"],
   },
+  accountingFundBalanceDiscrepanciesExport: {
+    url: "/accounting/treasury-accounts/balance-discrepancies/export",
+    key: ["/accounting/treasury-accounts/balance-discrepancies/export"],
+  },
   /** Placeholder until accounting payments API is ready. */
   accountingPayments: {
     url: "/accounting/payments",
@@ -543,6 +547,10 @@ export const GetApi = {
     url: "/settings/notifications",
     key: ["/settings/notifications"],
   },
+  settingsForm: {
+    url: (formKey: string) => `/settings/forms/${formKey}`,
+    key: (formKey: string) => ["/settings/forms", formKey] as const,
+  },
   proformaPaymentTerms: {
     url: "/proformas/payment-terms",
     key: ["/proformas/payment-terms"],
@@ -578,6 +586,11 @@ export const GetApi = {
   dashboard: {
     url: "/dashboard",
     key: ["/dashboard"],
+  },
+  /** Dashboard help media (non-admin). */
+  dashboardMedia: {
+    url: "/media",
+    key: ["/media"],
   },
   subscriptionCurrent: {
     url: "/subscription/current",
