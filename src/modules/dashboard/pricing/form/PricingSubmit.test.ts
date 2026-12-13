@@ -22,8 +22,11 @@ const payload = {
 } as unknown as PricingCalculationPayload;
 const payloadSnapshot = structuredClone(payload);
 
-const calcResponse = (id: unknown) =>
-  ({ data: { id }, meta: {} }) as unknown as PricingResultResponse;
+const calcResponse = (id: unknown, proformaId?: string | null) =>
+  ({
+    data: { id, ...(proformaId !== undefined ? { proformaId } : {}) },
+    meta: {},
+  }) as unknown as PricingResultResponse;
 
 describe("resolvePricingSubmitMode", () => {
   it("create when itemId is empty", () => {
@@ -35,15 +38,20 @@ describe("resolvePricingSubmitMode", () => {
     ).toEqual({ kind: "create" });
   });
 
-  it("requires a sales opportunity only when not coming from an existing proforma", () => {
-    expect(resolvePricingSubmitMode({}).kind).toBe("invalid");
-    expect(resolvePricingSubmitMode({ salesOpportunityId: "  " }).kind).toBe("invalid");
+  it("allows create without a sales opportunity", () => {
+    expect(resolvePricingSubmitMode({})).toEqual({ kind: "create" });
+    expect(resolvePricingSubmitMode({ salesOpportunityId: "  " })).toEqual({
+      kind: "create",
+    });
     expect(resolvePricingSubmitMode({ salesOpportunityId: "o1" })).toEqual({
       kind: "create",
     });
-    expect(resolvePricingSubmitMode({ source: "opportunity", salesOpportunityId: "o1" })).toEqual({
-      kind: "create",
-    });
+    expect(
+      resolvePricingSubmitMode({
+        source: "opportunity",
+        salesOpportunityId: "o1",
+      }),
+    ).toEqual({ kind: "create" });
   });
 
   it("allows performa pricing without a sales opportunity", () => {
@@ -99,11 +107,29 @@ describe("runPricingSubmit", () => {
 
     await expect(
       runPricingSubmit({ mode: { kind: "create" }, payload, calculate, updateItem }),
-    ).resolves.toEqual({ calculationId: "new-1" });
+    ).resolves.toEqual({ calculationId: "new-1", proformaId: null });
 
     expect(calculate).toHaveBeenCalledTimes(1);
     expect(calculate).toHaveBeenCalledWith(payload);
     expect(payload).toEqual(payloadSnapshot);
+    expect(updateItem).not.toHaveBeenCalled();
+  });
+
+  it("create: returns proformaId from calculate response", async () => {
+    const calculate = vi
+      .fn()
+      .mockResolvedValue(calcResponse("new-1", "pf-99"));
+    const updateItem = vi.fn();
+
+    await expect(
+      runPricingSubmit({
+        mode: { kind: "create" },
+        payload,
+        calculate,
+        updateItem,
+      }),
+    ).resolves.toEqual({ calculationId: "new-1", proformaId: "pf-99" });
+
     expect(updateItem).not.toHaveBeenCalled();
   });
 

@@ -7,6 +7,7 @@ import { useToast } from "st/hooks/useToast";
 
 import { FOLLOW_UP_RETURN_PARAM } from "@/components/modals/FollowUpModal/followUpReturn";
 import { copyReturnTo } from "@/modules/dashboard/returnTo";
+import { AllTab } from "st/constants/tabular";
 import { buildPricingPayload } from "./Pricing.payload";
 import type { PricingConfigData, PricingFormValues } from "./PricingForm.types";
 import {
@@ -136,7 +137,7 @@ export const usePricingSubmit = ({
     setIsSubmitting(true);
 
     try {
-      await runPricingSubmit({
+      const result = await runPricingSubmit({
         mode,
         payload,
         calculate: (body) =>
@@ -158,8 +159,10 @@ export const usePricingSubmit = ({
         router.push(getRedirectRoute(source, proformaId));
       } else if (opportunityId) {
         router.push(getRedirectRoute("opportunity", encodeURIComponent(opportunityId)));
+      } else if (result.proformaId) {
+        router.push(AllTab.performaInvoiceDetail.link(result.proformaId));
       } else {
-        router.push("/dashboard/pricing");
+        router.push(AllTab.performaInvoices.link);
       }
     } catch (error) {
       // خطاهای API را useApiMutation نمایش داده است؛ مقادیر فرم حفظ می‌شود
