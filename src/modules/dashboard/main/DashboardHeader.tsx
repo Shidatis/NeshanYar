@@ -3,13 +3,12 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import BrandSwitcher from "st/components/BrandSwitcher";
 import type { NavItemConfig } from "st/constants/Sidebar";
-import ThemeSwitcher from "st/components/ThemeSwitcher";
 import { useModalRef } from "st/hooks/ModalRef";
 import NotificationBell from "@/modules/dashboard/notifications/NotificationBell";
 import AccountMenu from "./AccountMenu";
 import WalletMenu from "@/modules/dashboard/wallet/WalletMenu";
+import AppearanceSettingsButton from "./AppearanceSettingsButton";
 import DashboardSearch from "./DashboardSearch";
 import HamburgerMenu from "./HamburgerMenu";
 import { useUserStore } from "st/store/user";
@@ -116,7 +115,7 @@ const DashboardHeader = ({
 
           md:items-center
           md:justify-normal
-          xl:grid-cols-[minmax(0,1fr)_minmax(12rem,20rem)_auto_auto]
+          xl:grid-cols-[minmax(0,1fr)_minmax(12rem,20rem)_auto]
 
           xl:grid-rows-[auto]
           [&.is-scrolled]:shadow-xs
@@ -166,7 +165,6 @@ const DashboardHeader = ({
         ) : null}
 
         <div className="gap-8x flex shrink-0 items-center md:hidden">
-          <ThemeSwitcher />
           {notificationButton}
           <HamburgerMenu items={navItems} />
         </div>
@@ -184,28 +182,18 @@ const DashboardHeader = ({
           />
         ) : null}
 
-        <BrandSwitcher
-          className="
-            hidden
-            md:col-start-2 md:row-start-1
-            md:flex md:w-full
-            xl:col-start-3 xl:row-start-1
-            xl:w-auto
-          "
-        />
-
         <div
           className="
             gap-8x hidden items-center justify-end
             md:col-start-2 md:row-start-2
             md:flex
-            xl:col-start-4 xl:row-start-1
+            xl:col-start-3 xl:row-start-1
             xl:justify-start
           "
         >
           <WalletMenu />
           {showWorkspace ? <AccountMenu /> : null}
-          <ThemeSwitcher />
+          <AppearanceSettingsButton />
           {notificationButton}
         </div>
       </header>

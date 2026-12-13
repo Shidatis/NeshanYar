@@ -63,8 +63,8 @@ export const tableRowStyle = tv({
       secondary: "text-font-brand",
     },
     isOdd: {
-      true: "",
-      false: "",
+      true: "bg-surface-default",
+      false: "bg-surface-defaultWhite",
     },
     isExpanded: {
       true: "[&_td]:border-b-0",
