@@ -595,19 +595,30 @@ const SketchCanvas = ({
   const isItemVisible = useMemo(() => createItemVisibilityResolver(document.items), [document.items]);
   //refs
   const svgRef = useRef<SVGSVGElement>(null);
-  // View-only ruler toggle (toolbar "ruler"): no Document / History change.
   const cutting = activeToolId === "knife";
-  const [cut, setCut] = useState<{id:number;a:Point;b:Point}|null>(null);
+  const [cut, setCut] = useState<{ id: number; a: Point; b: Point } | null>(null);
+  if (!cutting && cut !== null) {
+    setCut(null);
+  }
+
   useEffect(() => {
-    if (!cutting) { setCut(null); return; }
+    if (!cutting) return;
+
     const cancel = () => setCut(null);
     const escape = (event: KeyboardEvent) => {
-      if(event.key === "Escape"){cancel();onActiveToolChange?.("select");}
+      if (event.key !== "Escape") return;
+      cancel();
+      onActiveToolChange?.("select");
     };
-    window.addEventListener("keydown",escape);
-    window.addEventListener("blur",cancel);
-    return () => {window.removeEventListener("keydown",escape);window.removeEventListener("blur",cancel);};
-  },[cutting,onActiveToolChange]);
+    window.addEventListener("keydown", escape);
+    window.addEventListener("blur", cancel);
+    return () => {
+      window.removeEventListener("keydown", escape);
+      window.removeEventListener("blur", cancel);
+    };
+  }, [cutting, onActiveToolChange]);
+
+  // View-only ruler toggle (toolbar "ruler"): no Document / History change.
   const measureActive = activeToolId === "ruler";
 
   const [measureStart, setMeasureStart] = useState<Point | null>(null);
