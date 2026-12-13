@@ -65,12 +65,14 @@ var savedContrast=${readExpr(CONTRAST_KEY)};
 if(themes.indexOf(savedTheme)>=0)theme=savedTheme;
 if(brands.indexOf(savedBrand)>=0)brand=savedBrand;
 if(contrasts.indexOf(savedContrast)>=0)contrast=savedContrast;
+if(savedZoom!==""){
 var z=Number(savedZoom);
-if(isFinite(z)){
+if(isFinite(z)&&z!==0){
 z=Math.round(z/zoomStep)*zoomStep;
 if(z<zoomMin)z=zoomMin;
 if(z>zoomMax)z=zoomMax;
 zoom=z;
+}
 }
 }
 var root=document.documentElement;
