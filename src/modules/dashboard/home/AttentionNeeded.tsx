@@ -80,10 +80,10 @@ const AttentionNeeded = ({ state = "empty" }: IAttentionNeededProps) => {
   return (
     <div
       className={cn(
-        "gap-24x col-span-2 flex flex-col p-24x",
+        "gap-24x p-24x col-span-2 flex flex-col",
         "bg-surface-dash-attention",
         "md:bg-transparent md:p-0",
-        "lg:order-5 lg:col-span-3 lg:h-full",
+        "lg:order-4 lg:col-span-3 lg:h-full",
       )}
     >
       <h5 className="heading-b5 text-font-default md:hidden">نیازمند توجه</h5>
@@ -127,7 +127,9 @@ const AttentionNeeded = ({ state = "empty" }: IAttentionNeededProps) => {
                   <div className="gap-16x flex w-full items-center">
                     <AlertDot tone={item.tone} />
                     <div className="gap-8x flex min-w-0 flex-1 flex-col text-start">
-                      <p className="heading-5 text-font-default">{item.title}</p>
+                      <p className="heading-5 text-font-default">
+                        {item.title}
+                      </p>
                       <p className="body-base text-font-neutral">
                         {item.description}
                       </p>
@@ -145,7 +147,7 @@ const AttentionNeeded = ({ state = "empty" }: IAttentionNeededProps) => {
       ) : (
         <DashboardCard
           className={cn(
-            "gap-24x rounded-16r flex flex-col items-end p-32x md:p-32x",
+            "gap-24x rounded-16r p-32x md:p-32x flex flex-col items-end",
             "border-border-subtle bg-surface-defaultWhite border",
             "md:bg-surface-dash-attention md:items-stretch md:border-0",
             "lg:h-full",
