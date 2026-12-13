@@ -144,7 +144,7 @@ const SALES_MENU_ITEMS = [
 ];
 
 const WORKSPACE_MENU_ITEMS = ACCOUNT_MENU_ITEMS.filter((item) =>
-  ["upgrade", "profile", "workspace", "settings"].includes(item.id),
+  ["profile", "workspace", "settings"].includes(item.id),
 ).map((item) => ({
   ...item,
   label: item.id === "workspace" ? "تغییر - افزودن میزکار" : item.label,

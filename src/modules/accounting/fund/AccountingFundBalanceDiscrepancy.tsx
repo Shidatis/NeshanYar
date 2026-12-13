@@ -1,13 +1,19 @@
 "use client";
 
 import { IconDownload } from "icons";
+import { useState } from "react";
 import Button from "st/components/Button";
 import { useListContainer } from "st/components/ListContainer";
+import { GetApi } from "st/constants/api";
 import { useToast } from "st/hooks/useToast";
-import { toJalali } from "st/utils/utils";
+import { api } from "st/lib/api";
+import { saveBlob } from "st/hooks/useDownloadFile";
+import { getTodayYmd, toJalali } from "st/utils/utils";
 import AccountingFundBalanceDiscrepancyFilters from "./AccountingFundBalanceDiscrepancyFilters";
 import AccountingFundBalanceDiscrepancyTable from "./AccountingFundBalanceDiscrepancyTable";
 import type { AccountingBalanceDiscrepancyList } from "./balanceDiscrepancy.types";
+
+const EXPORT_FILTER_KEYS = ["search", "type", "mismatchedOnly"] as const;
 
 const formatCheckedAt = (value?: string | null) => {
   if (!value) return null;
@@ -15,9 +21,21 @@ const formatCheckedAt = (value?: string | null) => {
   return typeof parts === "string" ? parts : `${parts.date}، ${parts.time}`;
 };
 
+const exportParamsFromFilters = (filters: Record<string, unknown>) => {
+  const params: Record<string, string> = {};
+  for (const key of EXPORT_FILTER_KEYS) {
+    const value = filters[key];
+    if (typeof value === "string" && value.trim()) {
+      params[key] = value;
+    }
+  }
+  return params;
+};
+
 export default function AccountingFundBalanceDiscrepancy() {
   const { showToast } = useToast();
-  const { data, refetch, isLoading } = useListContainer();
+  const { data, filters, refetch, isLoading } = useListContainer();
+  const [isExporting, setIsExporting] = useState(false);
 
   const checkedAt = formatCheckedAt(
     (data as AccountingBalanceDiscrepancyList | undefined)?.checkedAt,
@@ -31,8 +49,32 @@ export default function AccountingFundBalanceDiscrepancy() {
     });
   };
 
-  const handlePrint = () => {
-    window.print();
+  const handleExport = async () => {
+    if (isExporting) return;
+    try {
+      setIsExporting(true);
+      const blob = await api<Blob>(
+        GetApi.accountingFundBalanceDiscrepanciesExport.url,
+        {
+          method: "GET",
+          responseType: "blob",
+          params: exportParamsFromFilters(filters),
+        },
+      );
+      const extension = blob.type.includes("csv") ? "csv" : "xlsx";
+      saveBlob(blob, `مغایرت-مانده-${getTodayYmd()}.${extension}`);
+    } catch (err: unknown) {
+      showToast({
+        type: "error",
+        content:
+          err instanceof Error ? err.message : "خطا در دریافت فایل گزارش",
+        hasClose: true,
+        hasCopy: false,
+        duration: 3000,
+      });
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const recheckButton = (
@@ -64,9 +106,10 @@ export default function AccountingFundBalanceDiscrepancy() {
           <Button
             color="primary"
             iconLeft={<IconDownload />}
-            onPress={handlePrint}
+            isPending={isExporting}
+            onPress={handleExport}
           >
-            چاپ گزارش
+            دانلود گزارش
           </Button>
         </div>
       </div>

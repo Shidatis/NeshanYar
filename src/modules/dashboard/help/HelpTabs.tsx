@@ -2,7 +2,6 @@
 
 import HelpVideoPlayerModal from "@/components/modals/HelpVideoPlayerModal";
 import { StepTransition } from "@/modules/auth/StepTransition";
-import Image from "next/image";
 import React, { useMemo, useState } from "react";
 import type { Key } from "react-aria-components";
 import { useKeenSlider } from "keen-slider/react";
@@ -10,10 +9,13 @@ import "keen-slider/keen-slider.min.css";
 import { IconPlay } from "icons";
 import { resizeObserverPlugin } from "st/components/Slider/resizeObserverPlugin";
 import RSegmentedTabs from "st/components/Tab/RSegmentedTabs";
+import { GetApi } from "st/constants/api";
 import { useModalRef } from "st/hooks/ModalRef";
+import { useApiQuery } from "st/hooks/useApi";
 import { cn } from "st/utils/utils";
-import { HELP_TABS, HELP_TUTORIALS } from "./helpData";
-import type { HelpTutorial } from "./help.types";
+import { toHelpTutorial } from "./help.format";
+import { HELP_TABS } from "./helpData";
+import type { HelpMediaListResponse, HelpTutorial } from "./help.types";
 
 const TutorialCard = ({
   tutorial,
@@ -35,21 +37,24 @@ const TutorialCard = ({
     className="gap-12x group flex h-full cursor-pointer flex-col"
   >
     <div className="rounded-12r relative aspect-204/250 w-full overflow-hidden">
-      <Image
+      <video
         src={tutorial.imageSrc}
-        alt={tutorial.imageAlt}
-        fill
-        className="object-cover transition-transform duration-200 group-hover:scale-[1.07] "
-        sizes="(max-width: 768px) 70vw, (max-width: 1280px) 30vw, 18vw"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.07]"
+        muted
+        playsInline
+        preload="metadata"
+        aria-label={tutorial.imageAlt}
       />
       <div className="absolute inset-0 flex items-center justify-center bg-black/40">
         <div className="bg-surface-defaultWhite p-8x motion rounded-full duration-200 ease-in group-hover:scale-[1.25]">
           <IconPlay />
         </div>
       </div>
-      <span className="body-md text-font-inverse absolute bottom-3 left-3 drop-shadow">
-        {tutorial.duration}
-      </span>
+      {tutorial.duration ? (
+        <span className="body-md text-font-inverse absolute bottom-3 left-3 drop-shadow">
+          {tutorial.duration}
+        </span>
+      ) : null}
     </div>
     <div className="gap-8x flex flex-col text-start">
       <h6 className="heading-b6 text-font-default line-clamp-2">
@@ -152,10 +157,21 @@ const HelpTabs = () => {
   const [tab, setTab] = useState<Key>("all");
   const playerRef = useModalRef();
 
-  const tutorials = useMemo(() => {
-    if (tab === "all") return HELP_TUTORIALS;
-    return HELP_TUTORIALS.filter((item) => item.categoryId === tab);
-  }, [tab]);
+  const { data, isLoading, isError } = useApiQuery<HelpMediaListResponse>({
+    url: GetApi.dashboardMedia.url,
+    queryKey: GetApi.dashboardMedia.key,
+    params: {
+      type: "video",
+      displayPage: "help",
+      limit: 100,
+      page: 1,
+    },
+  });
+
+  const tutorials = useMemo(
+    () => (data?.data?.items ?? []).map(toHelpTutorial),
+    [data],
+  );
 
   const openTutorial = (tutorial: HelpTutorial) => {
     playerRef.current.open({
@@ -178,11 +194,21 @@ const HelpTabs = () => {
         tabClassName="body-base text-font-default px-16x py-8x flex-none 2xl:flex-1 rounded-8r! border-0 whitespace-nowrap hover:bg-transparent hover:text-font-brand data-[selected=true]:text-font-inverse data-[selected=true]:shadow-none data-[selected=true]:hover:text-font-inverse"
       />
       <StepTransition stepKey={tab}>
-        <TutorialsSlider
-          key={String(tab)}
-          items={tutorials}
-          onSelect={openTutorial}
-        />
+        {isLoading ? (
+          <p className="body-base text-font-neutral py-32x text-center">
+            در حال بارگذاری...
+          </p>
+        ) : isError ? (
+          <p className="body-base text-font-neutral py-32x text-center">
+            دریافت آموزش‌ها با خطا مواجه شد.
+          </p>
+        ) : (
+          <TutorialsSlider
+            key={String(tab)}
+            items={tutorials}
+            onSelect={openTutorial}
+          />
+        )}
       </StepTransition>
       <HelpVideoPlayerModal ref={playerRef} />
     </div>

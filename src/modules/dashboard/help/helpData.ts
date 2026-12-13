@@ -1,4 +1,4 @@
-import type { HelpCategoryId, HelpTutorial } from "./help.types";
+import type { HelpCategoryId } from "./help.types";
 
 export const HELP_TABS: { id: HelpCategoryId; label: string }[] = [
   { id: "all", label: "همه آموزش‌ها" },
@@ -8,87 +8,4 @@ export const HELP_TABS: { id: HelpCategoryId; label: string }[] = [
   { id: "invoices", label: "فاکتورها و قیمت‌گذاری" },
   { id: "followups", label: "پیگیری و کارهای امروز" },
   { id: "workspace", label: "میزکار و تنظیمات" },
-];
-
-export const HELP_TUTORIALS: HelpTutorial[] = [
-  {
-    id: "1",
-    title: "چگونه اولین مشتری را ثبت کنیم؟",
-    categoryId: "customers",
-    categoryLabel: "مشتریان",
-    typeLabel: "آموزش کوتاه",
-    duration: "8:12",
-    imageSrc: "/images/public/features/feature-step-1.webp",
-    imageAlt: "ثبت اولین مشتری",
-  },
-  {
-    id: "2",
-    title: "ساخت فرصت فروش در کمتر از ۱ دقیقه",
-    categoryId: "sales",
-    categoryLabel: "فرصت‌های فروش",
-    typeLabel: "آموزش کوتاه",
-    duration: "5:40",
-    imageSrc: "/images/public/home/sale-roadmap/sales-opp.webp",
-    imageAlt: "ساخت فرصت فروش",
-  },
-  {
-    id: "3",
-    title: "مسیر مشتری از فرصت فروش تا تبدیل به پروژه",
-    categoryId: "projects",
-    categoryLabel: "پروژه‌ها و سفارش‌ها",
-    typeLabel: "آموزش کوتاه",
-    duration: "9:18",
-    imageSrc: "/images/public/features/feature-step-3.webp",
-    imageAlt: "تبدیل فرصت فروش به پروژه",
-  },
-  {
-    id: "4",
-    title: "ساخت و ارسال پیش‌فاکتور برای مشتریان",
-    categoryId: "invoices",
-    categoryLabel: "فاکتورها و قیمت‌گذاری",
-    typeLabel: "آموزش کوتاه",
-    duration: "7:05",
-    imageSrc: "/images/public/home/sale-roadmap/project-performa.webp",
-    imageAlt: "ساخت پیش‌فاکتور",
-  },
-  {
-    id: "5",
-    title: "مدیریت اعضای میزکار و دسترسی‌ها",
-    categoryId: "workspace",
-    categoryLabel: "میزکار و تنظیمات",
-    typeLabel: "آموزش کوتاه",
-    duration: "6:22",
-    imageSrc: "/images/public/home/sale-roadmap/profile-info.webp",
-    imageAlt: "مدیریت اعضای میزکار",
-  },
-  {
-    id: "6",
-    title: "برنامه‌ریزی پیگیری‌های روزانه",
-    categoryId: "followups",
-    categoryLabel: "پیگیری و کارهای امروز",
-    typeLabel: "آموزش کوتاه",
-    duration: "4:55",
-    imageSrc: "/images/public/features/feature-step-2.webp",
-    imageAlt: "پیگیری‌های روزانه",
-  },
-  {
-    id: "7",
-    title: "ویرایش و تکمیل پروفایل مشتری",
-    categoryId: "customers",
-    categoryLabel: "مشتریان",
-    typeLabel: "آموزش کوتاه",
-    duration: "3:48",
-    imageSrc: "/images/public/features/feature-step-4.webp",
-    imageAlt: "ویرایش پروفایل مشتری",
-  },
-  {
-    id: "8",
-    title: "تنظیم وضعیت‌های فرصت فروش",
-    categoryId: "sales",
-    categoryLabel: "فرصت‌های فروش",
-    typeLabel: "آموزش کوتاه",
-    duration: "5:10",
-    imageSrc: "/images/public/features/feature-step-5.webp",
-    imageAlt: "وضعیت‌های فرصت فروش",
-  },
 ];

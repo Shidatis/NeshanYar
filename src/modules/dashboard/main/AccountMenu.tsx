@@ -4,13 +4,13 @@ import UserProfileModal from "@/components/modals/UserProfileModal";
 import { clearAllRecents } from "@/modules/dashboard/main/commandPalette/paletteUtils";
 import { openWorkspaceManagement } from "@/modules/dashboard/workspace/openWorkspaceManagement";
 import {
-  IconAltArrowUp,
-  IconLogout,
+  IconAltArrowDown,
   IconRefresh,
   IconSettings,
   IconUser,
 } from "icons";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import ActionMenu, {
   type ActionMenuItem,
   type ActionMenuProps,
@@ -36,7 +36,6 @@ export async function logout() {
 }
 
 export const ACCOUNT_MENU_ITEMS: (ActionMenuItem & { href?: string })[] = [
-  { id: "upgrade", label: "ارتقاء حساب", icon: IconAltArrowUp },
   { id: "profile", label: "پروفایل کاربری", icon: IconUser },
   {
     id: "workspace",
@@ -50,15 +49,6 @@ export const ACCOUNT_MENU_ITEMS: (ActionMenuItem & { href?: string })[] = [
     icon: IconSettings,
     href: AllTab.settings.link,
   },
-  {
-    id: "logout",
-    label: "خروج از حساب",
-    icon: IconLogout,
-    tone: "danger",
-    onAction: () => {
-      void logout();
-    },
-  },
 ];
 
 type AccountMenuProps = {
@@ -68,6 +58,7 @@ type AccountMenuProps = {
 
 const AccountMenu = ({ className, placement }: AccountMenuProps) => {
   const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
   const workspaceName = useUserStore(
     (s) => s.user?.activeWorkspace?.name ?? "اصلی",
   );
@@ -85,10 +76,22 @@ const AccountMenu = ({ className, placement }: AccountMenuProps) => {
       <ActionMenu
         ariaLabel="منوی میزکار"
         placement={placement}
+        triggerProps={{ isOpen: menuOpen, onOpenChange: setMenuOpen }}
         trigger={
           <Button
             color="secondary"
             iconRight={<IconUser />}
+            iconLeft={
+              <IconAltArrowDown
+                width={20}
+                height={20}
+                aria-hidden
+                className={cn(
+                  "text-font-neutral shrink-0 transition-transform duration-300 ease-in-out motion-reduce:transition-none",
+                  menuOpen && "rotate-180",
+                )}
+              />
+            }
             className={cn("whitespace-nowrap", className)}
             variant="outlined"
           >

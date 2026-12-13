@@ -8,6 +8,10 @@
 
 ## Changelog
 
+### 2026-12-13
+
+- مغایرت مانده‌ها: دانلود گزارش از `GET /accounting/treasury-accounts/balance-discrepancies/export` با همان فیلترهای لیست (`search` / `type` / `mismatchedOnly`).
+
 ### 2026-12-12
 
 - تخصیص به فاکتور فروش چندانتخابی شد: دریافت‌ها با `POST .../settlement/allocations` و `{ paymentIds }`؛ چک‌ها با `POST .../settlement/cheque-allocations` و `{ chequeIds }`. فیلد مبلغ تخصیص حذف شد؛ انتخاب‌ها زیر کمبو به‌صورت Badge قابل‌حذف نمایش داده می‌شوند.
@@ -167,7 +171,7 @@
 ## صندوق / چک / دریافت‌پرداخت
 
 - حساب خزانه: `cash` \| `bank` \| `petty_cash`؛ افتتاحیه در create با `openingBalance` + `openingBalanceDate`
-- مغایرت مانده‌ها: تب `balance-discrepancy` → `GET /accounting/treasury-accounts/balance-discrepancies` (`search` / `type` / `mismatchedOnly`)؛ ستون‌ها از `openingBalance` / `bookBalance` / `ledgerBalance` / `difference` / `result`؛ `checkedAt` برای زمان آخرین بررسی
+- مغایرت مانده‌ها: تب `balance-discrepancy` → `GET /accounting/treasury-accounts/balance-discrepancies` (`search` / `type` / `mismatchedOnly`)؛ ستون‌ها از `openingBalance` / `bookBalance` / `ledgerBalance` / `difference` / `result`؛ `checkedAt` برای زمان آخرین بررسی؛ دانلود از `GET .../balance-discrepancies/export` با همان فیلترها
 - چک: `received` / `issued`؛ وصول دریافتی و پاس پرداختی → `POST .../cheques/{id}/settle`؛ واگذاری → `.../endorsements`
 - استعلام چک برگشتی: `POST /accounting/cheques/inquiry` → `{ nationalCode }`؛ پاسخ ذخیره‌شده با `chequeList[]` (مبلغ/شماره/صیادی/حساب/شعبه/علت/تاریخ شمسی و …) در مدال جزئیات نمایش داده می‌شود
 - تاریخچه استعلام: `GET /accounting/cheques/inquiry/history` و `GET .../history/{id}`؛ دکمه «اطلاعات» جزئیات را از API می‌گیرد و همان مدال نتیجه را باز می‌کند

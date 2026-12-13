@@ -9,6 +9,7 @@ import RUnderlineTabs from "st/components/Tab/RUnderlineTabs";
 import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import AccountSecurity from "./account-security/AccountSecurity";
+import FormSettings from "./form-settings/FormSettings";
 import NotificationSettings from "./notifications/NotificationSettings";
 import AddCustomProductModal from "./product-pricing/AddCustomProductModal";
 import ProductPricing from "./product-pricing/ProductPricing";
@@ -36,6 +37,7 @@ export default function Settings() {
   const isPricingTab = tab === "product-pricing";
   const isNotificationsTab = tab === "notifications";
   const isAccountSecurityTab = tab === "account-security";
+  const isFormSettingsTab = tab === "form-settings";
 
   useEffect(() => {
     const next = readTabParam(searchParams.get("tab"));
@@ -107,7 +109,11 @@ export default function Settings() {
               label: "امنیت حساب",
               render: <AccountSecurity enabled={isAccountSecurityTab} />,
             },
-            { id: "form-settings", label: "تنظیمات فرم‌ها" },
+            {
+              id: "form-settings",
+              label: "تنظیمات فرم‌ها",
+              render: <FormSettings enabled={isFormSettingsTab} />,
+            },
             {
               id: "product-pricing",
               label: "قیمت‌گذاری محصولات",
