@@ -40,7 +40,7 @@ const clean = (value: string | null | undefined): string | null => {
 };
 
 /**
- * ساخت پیش‌فاکتور جدید (بدون proforma موجود) به فرصت فروش نیاز دارد.
+ * ایجاد پیش‌فاکتور جدید بدون فرصت فروش هم مجاز است (saveTarget=proforma).
  * ورود از پیش‌فاکتور موجود (`source=performa`) بدون فرصت هم مجاز است.
  * itemId دارای مقدار: ویرایش آیتم موجود؛ شناسه پیش‌فاکتور الزامی است.
  */
@@ -48,7 +48,6 @@ export const resolvePricingSubmitMode = ({
   source,
   proformaId,
   itemId,
-  salesOpportunityId,
 }: {
   source?: string | null;
   proformaId?: string | null;
@@ -63,19 +62,6 @@ export const resolvePricingSubmitMode = ({
     return {
       kind: "invalid",
       reason: "شناسه پیش‌فاکتور برای ویرایش آیتم مشخص نیست.",
-    };
-  }
-
-  const fromExistingProforma = source === "performa" && !!proforma;
-
-  if (
-    source !== "project" &&
-    !fromExistingProforma &&
-    !clean(salesOpportunityId)
-  ) {
-    return {
-      kind: "invalid",
-      reason: "برای ثبت در پیش‌فاکتور، ابتدا یک فرصت فروش انتخاب کنید.",
     };
   }
 
@@ -114,12 +100,16 @@ export const runPricingSubmit = async ({
     itemId: string,
     body: ProformaItemUpdateBody,
   ) => Promise<unknown>;
-}): Promise<{ calculationId: string | null }> => {
+}): Promise<{
+  calculationId: string | null;
+  proformaId: string | null;
+}> => {
   const response = await calculate(payload);
   const newId = clean(response?.data?.id ?? null);
+  const createdProformaId = clean(response?.data?.proformaId ?? null);
 
   if (mode.kind === "create") {
-    return { calculationId: newId };
+    return { calculationId: newId, proformaId: createdProformaId };
   }
 
   if (!newId) {
@@ -130,5 +120,8 @@ export const runPricingSubmit = async ({
     priceCalculationId: newId,
   });
 
-  return { calculationId: newId };
+  return {
+    calculationId: newId,
+    proformaId: createdProformaId ?? mode.proformaId,
+  };
 };

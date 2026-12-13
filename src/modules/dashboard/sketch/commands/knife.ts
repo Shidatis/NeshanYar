@@ -329,6 +329,60 @@ function paths(scope: Scope, item: SketchItem): VectorPath[] {
       return [];
   }
 }
+type Fragment = { curve: Curve; fill: VectorPath["fill"] };
+
+function makePiece(
+  item: SketchItem,
+  fragments: Fragment[],
+  id: string,
+): EditableVectorItem {
+  let x = Infinity,
+    y = Infinity,
+    right = -Infinity,
+    bottom = -Infinity;
+  const vectorPaths = fragments.map(({ curve, fill }) => {
+    const bounds = curve.bounds;
+    x = Math.min(x, bounds.x);
+    y = Math.min(y, bounds.y);
+    right = Math.max(right, bounds.x + bounds.width);
+    bottom = Math.max(bottom, bounds.y + bounds.height);
+    return {
+      d: curve.getPathData(undefined, 10),
+      fill,
+      fillRule: "nonzero" as const,
+    };
+  });
+  const width = right - x,
+    height = bottom - y;
+  const pathsMarkup = vectorPaths
+    .map(
+      ({ d, fill }) =>
+        `<path d="${d}" fill="${(fill ?? "none").replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;")}"/>`,
+    )
+    .join("");
+  return {
+    id,
+    type: "svg",
+    visible: true,
+    parentId: item.parentId,
+    transform: { ...item.transform },
+    rotationDegrees: item.rotationDegrees,
+    displayHairline: item.displayHairline,
+    name: item.name,
+    fill: vectorPaths[0].fill,
+    stroke:
+      "stroke" in item
+        ? item.stroke
+        : item.type === "svg"
+          ? (item.importedAppearance?.stroke ?? null)
+          : null,
+    viewBox: { x, y, width, height },
+    geometryPaths: vectorPaths.map(({ d }) => d),
+    vectorPaths,
+    markup: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${width} ${height}">${pathsMarkup}</svg>`,
+  };
+}
+
 export function cutDocument(
   paper: PaperRuntime,
   doc: SketchDocument,
@@ -388,9 +442,10 @@ export function cutDocument(
           unsupported = true;
         continue;
       }
-      const pieces: EditableVectorItem[] = [];
-      let changed = false,
-        invalid = false;
+      const retained: Fragment[] = [];
+      const detached: Fragment[] = [];
+      let changed = false;
+      let invalid = false;
       for (const path of source) {
         let shape = new scope.CompoundPath(path.d);
         if (!shape.children?.length || shape.children.some((c) => !c.closed)) {
@@ -405,29 +460,15 @@ export function cutDocument(
         for (const part of components(scope, shape)) {
           const results = split(scope, part, a, b);
           if (results.length > 1 || results[0] !== part) changed = true;
-          for (const result of results) {
-            const d = result.getPathData(undefined, 10),
-              { x, y, width, height } = result.bounds;
-            const fill = path.fill,
-              stroke =
-                "stroke" in item
-                  ? item.stroke
-                  : (item.importedAppearance?.stroke ?? null);
-            pieces.push({
-              id: createSketchId(),
-              type: "svg",
-              visible: true,
-              parentId: item.parentId,
-              transform: { ...item.transform },
-              rotationDegrees: item.rotationDegrees,
-              displayHairline: item.displayHairline,
-              name: item.name,
-              fill,
-              stroke,
-              viewBox: { x, y, width, height },
-              geometryPaths: [d],
-              vectorPaths: [{ d, fill, fillRule: "nonzero" }],
-              markup: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${width} ${height}"><path d="${d}" fill="${(fill ?? "none").replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;")}"/></svg>`,
+          // Keep the largest piece of each cut contour with the untouched
+          // contours, including dots and other letters in converted text.
+          const main = results.reduce((best, curve) =>
+            Math.abs(curve.area) > Math.abs(best.area) ? curve : best,
+          );
+          for (const curve of results) {
+            (curve === main ? retained : detached).push({
+              curve,
+              fill: path.fill,
             });
           }
         }
@@ -439,7 +480,15 @@ export function cutDocument(
       if (!changed) continue;
       remove.push(item.id);
       reorder.pop();
-      for (const piece of pieces) {
+      for (const [index, fragments] of [
+        retained,
+        ...detached.map((part) => [part]),
+      ].entries()) {
+        const piece = makePiece(
+          item,
+          fragments,
+          index === 0 ? item.id : createSketchId(),
+        );
         add.push({ item: piece });
         reorder.push(piece.id);
       }
