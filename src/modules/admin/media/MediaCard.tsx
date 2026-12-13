@@ -10,6 +10,7 @@ export type MediaCardProps = {
   title: string;
   imageSrc: string;
   imageAlt?: string;
+  mediaType?: "image" | "video";
   typeLabel?: string;
   date: string;
   fileSize: string;
@@ -35,6 +36,7 @@ const MediaCard = ({
   title,
   imageSrc,
   imageAlt = "",
+  mediaType = "image",
   typeLabel = "ویدیو",
   date,
   fileSize,
@@ -49,6 +51,7 @@ const MediaCard = ({
 }: MediaCardProps) => {
   const { showToast } = useToast();
   const meta = [date, fileSize, fileName].filter(Boolean).join(" · ");
+  const isVideo = mediaType === "video";
 
   const handleCopyLink = async () => {
     if (onCopyLink) {
@@ -71,14 +74,25 @@ const MediaCard = ({
         className,
       )}
     >
-      <div className="relative aspect-16/10 w-full shrink-0 overflow-hidden">
-        <Image
-          src={imageSrc}
-          alt={imageAlt || title}
-          fill
-          sizes="360px"
-          className="object-cover"
-        />
+      <div className="relative aspect-16/10 w-full shrink-0 overflow-hidden bg-surface-subtle">
+        {isVideo ? (
+          <video
+            src={imageSrc}
+            className="absolute inset-0 h-full w-full object-cover"
+            muted
+            playsInline
+            preload="metadata"
+          />
+        ) : (
+          <Image
+            src={imageSrc}
+            alt={imageAlt || title}
+            fill
+            sizes="360px"
+            className="object-cover"
+            unoptimized
+          />
+        )}
         <Badge
           variant="filled"
           color="primary"

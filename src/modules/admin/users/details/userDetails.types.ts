@@ -34,7 +34,12 @@ export type AdminUserWorkspaceDetailData = {
   workspaceName?: string | null;
   role?: string | null;
   isOwner?: boolean;
+  hasProductAccess?: boolean;
+  isAccountActive?: boolean;
   memberCount?: number;
+  customerCount?: number;
+  projectCount?: number;
+  salesOpportunityCount?: number;
   planCode?: string | null;
   planTitle?: string | null;
   subscriptionStatus?: string | null;
@@ -52,7 +57,7 @@ export type AdminUserWorkspaceTransaction = {
   refId?: string | null;
   receiptUrl?: string | null;
   createdAt?: string | null;
-  status: "paid" | "pending" | "failed";
+  status: "pending" | "succeeded" | "failed";
   targetPlanCode: (typeof PLAN_CODES)[number]["id"];
   transactionType?: string | null;
 };

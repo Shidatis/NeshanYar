@@ -3,6 +3,7 @@ import Button from "st/components/Button";
 
 type Props = {
   accountStatus?: string | null;
+  hasProductAccess?: boolean;
   isPending?: boolean;
   onBlock?: () => void;
   onUnblock?: () => void;
@@ -14,8 +15,14 @@ const accountStatusLabel = (status?: string | null) => {
   return status || "—";
 };
 
+const productAccessLabel = (hasAccess?: boolean) => {
+  if (hasAccess == null) return "—";
+  return hasAccess ? "مجاز" : "غیرمجاز";
+};
+
 const UserAccountManagementCard = ({
   accountStatus,
+  hasProductAccess,
   isPending,
   onBlock,
   onUnblock,
@@ -37,7 +44,7 @@ const UserAccountManagementCard = ({
         <div className="gap-8x flex items-center justify-between">
           <span className="body-base text-font-neutral">دسترسی به محصول</span>
           <span className="body-base text-font-neutral">
-            {isActive ? "مجاز" : "غیرمجاز"}
+            {productAccessLabel(hasProductAccess)}
           </span>
         </div>
         {isActive ? (

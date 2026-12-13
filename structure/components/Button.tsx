@@ -63,7 +63,7 @@ const buttonVariants = tv({
       className:
         "bg-adminP-500 text-white hover:bg-adminP-400 pressed:bg-adminP-600",
     },
-    
+
     {
       variant: "default",
       color: "secondary",
@@ -82,7 +82,7 @@ const buttonVariants = tv({
       className:
         "bg-adminS-500 text-white hover:bg-adminS-400 pressed:bg-adminS-600",
     },
-    
+
     {
       variant: "default",
       color: "accent",
@@ -101,7 +101,7 @@ const buttonVariants = tv({
       className:
         "bg-adminA-500 text-white hover:bg-adminA-400 pressed:bg-adminA-600",
     },
-    
+
     {
       variant: "default",
       color: "ghost",
@@ -118,9 +118,9 @@ const buttonVariants = tv({
       variant: "admin",
       color: "ghost",
       className:
-        "bg-surface-subtle text-font-neutral border border-0 hover:bg-surface-muted pressed:bg-surface-default0 pressed:text-white",
+        "bg-surface-subtle text-font-neutral border hover:bg-surface-muted pressed:bg-surface-default0 pressed:text-white",
     },
-    
+
     {
       variant: "default",
       color: "info",
@@ -139,12 +139,12 @@ const buttonVariants = tv({
       className:
         "bg-surface-infoSubtle text-font-info border border-border-infoSubtle hover:bg-surface-infoMuted hover:border-border-info pressed:bg-info-500 pressed:text-white",
     },
-    
+
     {
       variant: "default",
       color: "success",
       className:
-      "bg-success-500 text-font-inverse hover:bg-success-600 pressed:bg-success-700",
+        "bg-success-500 text-font-inverse hover:bg-success-600 pressed:bg-success-700",
     },
     {
       variant: "outlined",
@@ -158,12 +158,12 @@ const buttonVariants = tv({
       className:
         "bg-surface-successSubtle text-font-success border border-border-successSubtle hover:bg-surface-successMuted hover:border-border-success pressed:bg-success-500 pressed:text-white",
     },
-    
+
     {
       variant: "default",
       color: "warning",
       className:
-      "bg-warning-500 text-font-inverse hover:bg-warning-600 pressed:bg-warning-700",
+        "bg-warning-500 text-font-inverse hover:bg-warning-600 pressed:bg-warning-700",
     },
     {
       variant: "outlined",
@@ -177,7 +177,7 @@ const buttonVariants = tv({
       className:
         "bg-surface-warningSubtle text-font-warning border border-border-warningSubtle hover:bg-surface-warningMuted hover:border-border-warning pressed:bg-warning-500 pressed:text-white",
     },
-    
+
     {
       variant: "default",
       color: "error",

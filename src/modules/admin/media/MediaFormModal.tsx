@@ -89,8 +89,8 @@ const MediaFormModal = ({ ref, onSubmit }: Props) => {
           title={title}
           description={
             isEdit
-              ? "اطلاعات رسانه را ویرایش کنید. (فعلاً ذخیره استاتیک است)"
-              : "رسانه جدید را ثبت کنید. (فعلاً ذخیره استاتیک است)"
+              ? "اطلاعات رسانه را ویرایش کنید."
+              : "رسانه جدید را ثبت کنید."
           }
           onOpenChange={handleOpenChange}
         />
@@ -146,8 +146,6 @@ const MediaForm = ({
       methods.setValue("type", "video", { shouldDirty: true });
     } else if (file.type.startsWith("image/")) {
       methods.setValue("type", "image", { shouldDirty: true });
-    } else {
-      methods.setValue("type", "document", { shouldDirty: true });
     }
   };
 
@@ -219,7 +217,7 @@ const MediaForm = ({
             فایل را انتخاب کنید یا اینجا رها کنید
           </span>
           <span className="body-base text-font-neutral">
-            فعلاً فقط در فرانت نگه‌داری می‌شود؛ API هنوز وصل نیست.
+            پس از آماده‌شدن DTO فرم، فایل به سرور ارسال می‌شود.
           </span>
           {(fileName || fileSize) && (
             <span className="body-base text-font-brand">

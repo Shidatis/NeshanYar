@@ -29,15 +29,18 @@ const DocumentsTab = ({ loanData }: DocumentsTabProps) => {
     if (!loanData?.id) return;
 
     const title = documentTitle(document);
-    const draft = [
-      `لطفاً تصویر «${title}» را اصلاح کنید و مجدداً ارسال نمایید.`,
-      document.url,
-    ]
-      .filter(Boolean)
-      .join("\n");
-
     const params = new URLSearchParams();
-    params.set("draft", draft);
+    params.set(
+      "draft",
+      `لطفاً تصویر «${title}» را اصلاح کنید و مجدداً ارسال نمایید.`,
+    );
+    if (document.url) {
+      params.set("attUrl", document.url);
+      params.set("attKey", document.key || document.id || document.url);
+      params.set("attName", document.originalName?.trim() || title);
+      params.set("attMime", document.mimeType || "image/jpeg");
+      params.set("attSize", String(document.size ?? 0));
+    }
 
     if (loanData.chatUrl) {
       const chatUrl = loanData.chatUrl.trim();

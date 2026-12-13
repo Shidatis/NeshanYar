@@ -18,7 +18,9 @@ export type SortOption =
   | "name_asc"
   | "name_desc"
   | "active"
-  | "deActive";
+  | "deActive"
+  | "title"
+  | "size";
 
 export type SortToggleSize = "sm" | "md" | "lg";
 export type SortToggleIconPosition = "left" | "right" | "none";
@@ -55,6 +57,8 @@ const SORT_LABELS: Record<SortOption, string> = {
   name_desc: "نام (معکوس)",
   active: "فعال",
   deActive: "غیرفعال",
+  title: "عنوان",
+  size: "حجم",
 };
 
 const sortToggleStyles = tv({

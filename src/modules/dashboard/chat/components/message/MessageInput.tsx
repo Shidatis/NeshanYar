@@ -1,7 +1,8 @@
 "use client";
+import Image from "next/image";
 import { useLayoutEffect, useState } from "react";
 import { useToast } from "st/hooks/useToast";
-import { IconClose, IconPaperclip, IconPlain } from "icons";
+import { IconClose, IconMicrophone, IconPaperclip, IconPlain } from "icons";
 import Button from "st/components/Button";
 import FileUploadProvider, {
   type UploadedFileAttachment,
@@ -16,9 +17,8 @@ import {
   type VoiceRecorderError,
 } from "../../hooks/useVoiceRecorder";
 import { uploadVoiceFile } from "../../utils/uploadVoice";
-import { attachmentsPreviewLabel } from "../../utils/voice";
+import { attachmentsPreviewLabel, isImageAttachment } from "../../utils/voice";
 import VoiceRecorderBar from "./VoiceRecorderBar";
-import { MicIcon } from "./VoiceIcons";
 
 const VOICE_ERRORS: Record<VoiceRecorderError, string> = {
   unsupported:
@@ -37,6 +37,7 @@ interface MessageInputProps {
   replyTo?: Message | null;
   onClearReply?: () => void;
   initialText?: string;
+  initialAttachments?: UploadedFileAttachment[];
 }
 
 const MessageInput = ({
@@ -48,9 +49,11 @@ const MessageInput = ({
   replyTo = null,
   onClearReply,
   initialText = "",
+  initialAttachments = [],
 }: MessageInputProps) => {
   const [text, setText] = useState(initialText);
-  const [attachments, setAttachments] = useState<UploadedFileAttachment[]>([]);
+  const [attachments, setAttachments] =
+    useState<UploadedFileAttachment[]>(initialAttachments);
   const [isUploading, setIsUploading] = useState(false);
   const [isSendingVoice, setIsSendingVoice] = useState(false);
   const { showToast } = useToast();
@@ -183,27 +186,41 @@ const MessageInput = ({
 
       {attachments.length > 0 && (
         <ul className="gap-8x flex flex-wrap">
-          {attachments.map((file) => (
-            <li
-              key={file.key}
-              className="p-8x gap-8x border-border-default rounded-8r flex max-w-full items-center border"
-            >
-              <span className="body-sm text-font-default truncate">
-                {file.originalName}
-              </span>
-              <span dir="ltr" className="body-xs text-font-neutral shrink-0">
-                {formatFileSize(file.size)}
-              </span>
-              <Button
-                iconOnly
-                color="ghost"
-                size="sm"
-                aria-label={`حذف ${file.originalName}`}
-                onPress={() => removeAttachment(file.key)}
-                icon={<IconClose width={16} height={16} />}
-              />
-            </li>
-          ))}
+          {attachments.map((file) => {
+            const isImage = isImageAttachment(file);
+            return (
+              <li
+                key={file.key}
+                className="p-8x gap-8x border-border-default rounded-8r flex max-w-full items-center border"
+              >
+                {isImage ? (
+                  <div className="rounded-6r relative size-10 shrink-0 overflow-hidden">
+                    <Image
+                      src={file.url}
+                      alt={file.originalName}
+                      fill
+                      sizes="40px"
+                      className="object-cover"
+                    />
+                  </div>
+                ) : null}
+                <span className="body-sm text-font-default truncate">
+                  {file.originalName}
+                </span>
+                <span dir="ltr" className="body-xs text-font-neutral shrink-0">
+                  {formatFileSize(file.size)}
+                </span>
+                <Button
+                  iconOnly
+                  color="ghost"
+                  size="sm"
+                  aria-label={`حذف ${file.originalName}`}
+                  onPress={() => removeAttachment(file.key)}
+                  icon={<IconClose width={16} height={16} />}
+                />
+              </li>
+            );
+          })}
         </ul>
       )}
 
@@ -261,7 +278,7 @@ const MessageInput = ({
                   aria-label="ضبط ویس"
                   onPress={() => void recorder.start()}
                   isDisabled={isPending}
-                  icon={<MicIcon size={20} />}
+                  icon={<IconMicrophone width={20} height={20} color="" />}
                 />
               ) : (
                 <Button

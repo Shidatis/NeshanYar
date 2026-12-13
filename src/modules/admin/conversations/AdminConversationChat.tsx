@@ -10,12 +10,29 @@ import type { Message } from "@/modules/dashboard/chat/types/chat";
 import { normalizeAuthorSide } from "@/modules/dashboard/chat/utils/authorSide";
 import { IconArrowLeft } from "icons";
 import { useSearchParams } from "next/navigation";
+import { useMemo } from "react";
 import Button from "st/components/Button";
+import type { UploadedFileAttachment } from "st/components/Form/FileUpload/FileUploadProvider";
 import LoadingSpinner from "st/components/LoadingSpinner";
 import { GetApi, SendApi } from "st/constants/api";
 import { useApiQuery } from "st/hooks/useApi";
 import { useSmartBack } from "st/hooks/useSmartBack";
 import { useUserStore } from "st/store/user";
+
+const draftAttachmentFromParams = (
+  params: URLSearchParams,
+): UploadedFileAttachment | null => {
+  const url = params.get("attUrl")?.trim();
+  if (!url) return null;
+  const size = Number(params.get("attSize") ?? 0);
+  return {
+    key: params.get("attKey")?.trim() || url,
+    url,
+    originalName: params.get("attName")?.trim() || "مدرک",
+    mimeType: params.get("attMime")?.trim() || "image/jpeg",
+    size: Number.isFinite(size) ? size : 0,
+  };
+};
 
 type RawAdminMessage = Message & {
   author_side?: string;
@@ -120,6 +137,10 @@ const resolveRoomId = (
 const AdminConversationChat = ({ loanId }: Props) => {
   const searchParams = useSearchParams();
   const conversationIdFromQuery = searchParams.get("c");
+  const draftAttachment = useMemo(
+    () => draftAttachmentFromParams(searchParams),
+    [searchParams],
+  );
   const currentUser = useUserStore((state) => state.user);
   const goBack = useSmartBack(
     loanId ? `/admin/loan-management/${loanId}` : "/admin/loan-management",
@@ -230,6 +251,7 @@ const AdminConversationChat = ({ loanId }: Props) => {
         replyTo={replyTo}
         onClearReply={clearReply}
         initialText={searchParams.get("draft") ?? ""}
+        initialAttachments={draftAttachment ? [draftAttachment] : []}
       />
     </div>
   );

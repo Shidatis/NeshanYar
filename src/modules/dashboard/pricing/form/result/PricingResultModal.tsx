@@ -75,7 +75,7 @@ const PricingResultModal = ({ isOpen, onClose, result }: Props) => {
 
   const moduleEntries = Object.entries(result.modules).filter(
     (entry): entry is [PricingModuleKey, number] =>
-      typeof entry[1] === "number",
+      typeof entry[1] === "number" && entry[1] !== 0,
   );
   const metalsBreakdown = result.metalsBreakdown;
   const metalsBreakdownEntries = metalsBreakdown
@@ -84,7 +84,7 @@ const PricingResultModal = ({ isOpen, onClose, result }: Props) => {
           keyof MetalsBreakdown,
           number,
         ][]
-      ).filter(([, value]) => typeof value === "number")
+      ).filter(([, value]) => typeof value === "number" && value !== 0)
     : [];
 
   return (
