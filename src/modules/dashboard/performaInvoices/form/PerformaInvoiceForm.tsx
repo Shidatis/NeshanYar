@@ -64,7 +64,7 @@ type PerformaInvoiceFormValues = {
   customer?: ComboOption | null;
   saleOp?: ComboOption | null;
   items: PerformaInvoiceItem[];
-  discount?: string;
+  discountToman?: string;
   date?: string;
   paymentTerm?: ComboOption | null;
   description?: string;
@@ -86,15 +86,20 @@ type CreateProformaBody = {
   title?: string;
   validUntil?: string;
   paymentTerm?: string;
-  discountPercent?: number;
+  discountToman?: number;
   description?: string;
   items?: CreateProformaItemBody[];
 };
 
 const toman = (value: number) => `${formatNumber(value)} تومان`;
 
-const percentOf = (value?: string) =>
-  Math.min(100, Number(normalizeDigits(String(value ?? ""))) || 0);
+/** مبلغ تومان از ورودی عددی فرم (بدون درصد). */
+const parseTomanInput = (value: unknown) => {
+  if (value == null || value === "") return 0;
+  const parsed = Number(normalizeDigits(String(value)));
+  if (!Number.isFinite(parsed) || parsed < 0) return 0;
+  return parsed;
+};
 
 const toItemBody = (
   item: PerformaInvoiceItem,
@@ -147,8 +152,8 @@ const toCreateBody = (
     ...(values.paymentTerm?.id != null
       ? { paymentTerm: String(values.paymentTerm.id) }
       : {}),
-    ...(values.discount?.trim()
-      ? { discountPercent: percentOf(values.discount) }
+    ...(values.discountToman?.trim()
+      ? { discountToman: parseTomanInput(values.discountToman) }
       : {}),
     ...(description ? { description } : {}),
     ...(items.length ? { items } : {}),
@@ -177,7 +182,9 @@ const toFormValues = (d: ProformaDetail): PerformaInvoiceFormValues => ({
   ...(d.paymentTerm
     ? { paymentTerm: { id: d.paymentTerm.key, label: d.paymentTerm.label } }
     : {}),
-  ...(d.discountPercent != null ? { discount: String(d.discountPercent) } : {}),
+  ...(d.discountToman != null && d.discountToman !== 0
+    ? { discountToman: String(d.discountToman) }
+    : {}),
   ...(typeof d.description === "string" ? { description: d.description } : {}),
   items: (d.items ?? []).map((item) => {
     const supplyId = item.supplyId ?? undefined;
@@ -275,18 +282,21 @@ const PerformaInvoiceForm = () => {
   const customer = useWatch({ control: methods.control, name: "customer" });
   const customerId = customer?.id != null ? String(customer.id) : "";
   const items = useWatch({ control: methods.control, name: "items" }) ?? [];
-  const discountValue = useWatch({
+  const discountTomanValue = useWatch({
     control: methods.control,
-    name: "discount",
+    name: "discountToman",
   });
   const itemsTotal = items.reduce(
     (sum, item) =>
       sum + (Number(item?.count) || 0) * (Number(item?.unitPrice) || 0),
     0,
   );
-  const discountPercent = percentOf(discountValue);
-  const discountAmount = Math.round((itemsTotal * discountPercent) / 100);
-  const finalAmount = Math.max(0, itemsTotal - discountAmount);
+  // مبلغ تخفیف همان تومان واردشده است؛ دیگر درصد نیست.
+  const discountAmount = Math.min(
+    itemsTotal,
+    parseTomanInput(discountTomanValue),
+  );
+  const finalAmount = itemsTotal - discountAmount;
 
   const proformaId = searchParams.get("id") ?? "";
   const isEdit = Boolean(proformaId);
@@ -580,13 +590,19 @@ const PerformaInvoiceForm = () => {
             </div>
           </div>
           <RField
-            name="discount"
+            name="discountToman"
             label="تخفیف"
-            placeholder="در صورت نیاز می‌توانید از این بخش درصد تخفیف برای فاکتور اعمال کنید."
+            placeholder="مبلغ تخفیف را به تومان وارد کنید."
             Component={TextInput}
+            number
+            hasSeparator
             size="sm"
+            Left={
+              <span className="body-base text-font-neutral shrink-0">تومان</span>
+            }
             groupClassName={dirtyClass(
-              textKey(formValues.discount) !== textKey(defaultValues?.discount),
+              textKey(formValues.discountToman) !==
+                textKey(defaultValues?.discountToman),
             )}
           />
         </div>
