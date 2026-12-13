@@ -15,16 +15,21 @@ export function resolveHistoryShortcut(
     return null;
   }
 
-  // `code` is the physical key, so non-Latin layouts (e.g. Persian) still match.
-  const key = event.key.toLowerCase();
-  const isZ = event.code === "KeyZ" || key === "z";
-  const isY = event.code === "KeyY" || key === "y";
+  const letter = event.key.toLowerCase();
+  // Respect Latin layouts such as QWERTZ, and use physical keys for Persian.
+  const key = /^[a-z]$/.test(letter)
+    ? letter
+    : event.code === "KeyZ" || letter === "ظ"
+      ? "z"
+      : event.code === "KeyY" || letter === "غ"
+        ? "y"
+        : letter;
 
-  if (isZ) {
+  if (key === "z") {
     return event.shiftKey ? "redo" : "undo";
   }
 
-  if (isY && !event.shiftKey) {
+  if (key === "y" && !event.shiftKey) {
     return "redo";
   }
 

@@ -20,6 +20,18 @@ function shortcut(
 }
 
 describe("History keyboard shortcuts", () => {
+  it("supports shifted Persian keys and fallback without code", () => {
+    const ctrl = { ctrlKey: true };
+    expect(
+      resolveHistoryShortcut(
+        shortcut("ك", { ...ctrl, code: "KeyZ", shiftKey: true }),
+      ),
+    ).toBe("redo");
+    expect(resolveHistoryShortcut(shortcut("ظ", ctrl))).toBe("undo");
+    expect(resolveHistoryShortcut(shortcut("غ", ctrl))).toBe("redo");
+    expect(resolveHistoryShortcut(shortcut("غ"))).toBeNull();
+  });
+
   it("recognizes Ctrl+Z as Undo", () => {
     expect(resolveHistoryShortcut(shortcut("z", { ctrlKey: true }))).toBe(
       "undo",

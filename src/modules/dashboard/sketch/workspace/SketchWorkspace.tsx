@@ -20,6 +20,8 @@ import {
 } from "react";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import SketchLayers from "@/modules/dashboard/sketch/workspace/layers/SketchLayers";
+import { cutDocument, type PaperRuntime } from "../commands/knife";
+import { loadScript } from "../domain/text/curves/vectorRuntime";
 import SketchCanvas, {
   type SketchCanvasHandle,
 } from "@/modules/dashboard/sketch/workspace/canvas/render/SketchCanvas";
@@ -493,6 +495,33 @@ const SketchWorkspace = ({
           onRotateEnd={rotate.handleRotateEnd}
           onRotateCancel={rotate.handleRotateCancel}
           activeToolId={activeToolId}
+          onCut={async (a,b) => {
+            const store=session.documentStore.getState();
+            const editor=session.editorStore.getState();
+            const before=store.getDocument();
+            if(Math.hypot(a.x-b.x,a.y-b.y)*viewport.zoom<3)return;
+            try {
+              await loadScript("/lib/paper/paper-full.min.js");
+              const current = session.editorStore.getState();
+              if (
+                store.getDocument() !== before ||
+                current.activeToolId !== "knife" ||
+                current.selectedIds.length !== editor.selectedIds.length ||
+                current.selectedIds.some((id, i) => id !== editor.selectedIds[i]) ||
+                session.textEdit.getSnapshot()
+              ) return;
+              const {change,textHit,unsupported}=cutDocument((window as unknown as {paper:PaperRuntime}).paper,before,editor.selectedIds,a,b);
+              if(change){
+                store.applyChange(change,"برش شکل‌ها");
+                editor.selectItems(change.add!.map(({item})=>item.id),"replace");
+              }
+              if(textHit)window.alert("برای برش متن، ابتدا آن را به منحنی تبدیل کنید.");
+              else if(unsupported)store.setLastOperation("این SVG مسیر قابل برش ندارد.");
+              else if(!change)store.setLastOperation("خط برش باید از دو لبهٔ شکل عبور کند.");
+            } catch {
+              store.setLastOperation("برش انجام نشد. هندسهٔ شکل را بررسی کنید.");
+            }
+          }}
           onActiveToolChange={handleActiveToolChange}
           onDrawStart={draw.handleDrawStart}
           onDrawMove={draw.handleDrawMove}
@@ -543,3 +572,4 @@ const SketchWorkspace = ({
 };
 
 export default SketchWorkspace;
+

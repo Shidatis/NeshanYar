@@ -17,6 +17,7 @@ const shortcuts = [
   ["Shift + Click", "افزودن یا حذف از انتخاب"],
   ["Ctrl + Click", "انتخاب عضو گروه"],
   ["Shift + Resize", "حفظ تناسب هنگام تغییر اندازه"],
+  ["Shift + Drag", "تنظیم زاویهٔ خط برش در گام‌های ۱۵ درجه‌ای"],
   ["Alt + Resize", "تغییر اندازه از مرکز"],
   ["Ctrl + U", "باز کردن گروه"],
   ["Ctrl + Shift + U", "باز کردن همهٔ گروه‌های داخلی"],
@@ -72,6 +73,29 @@ const tips = [
   ["لغو عملیات", "برای لغو کشیدن یا چرخش، Escape را بزنید."],
 ];
 
+const cuttingAndExport = [
+  [
+    "برش مستقیم با قیچی",
+    "برای برش یک شکل، ابتدا آن را انتخاب کنید. اگر چیزی انتخاب نشده باشد، خط برش روی همهٔ شکل‌های قابل برش و قابل مشاهده در مسیرش اثر می‌گذارد. در گوشی، «برش» را از منوی ابزار بوم انتخاب کنید.",
+  ],
+  [
+    "کشیدن خط برش",
+    "از بیرون شکل شروع کنید، خط را از دو لبه عبور دهید و رها کنید. تماس با یک لبه کافی نیست. با Shift زاویه را در گام‌های ۱۵ درجه‌ای تنظیم کنید. Escape برش را لغو می‌کند و Ctrl+Z برش انجام‌شده را برمی‌گرداند.",
+  ],
+  [
+    "برش متن و حروف",
+    "ابتدا متن را به منحنی تبدیل کنید. برای باز کردن حلقهٔ حرفی مثل «ط»، خط را از فضای خالی داخل حرف تا بیرون همان لبه بکشید. این برش می‌تواند حلقه را باز کند و حرف همچنان یک‌تکه بماند.",
+  ],
+  [
+    "جوش دادن (Weld)",
+    "شکل‌های هم‌پوشان را با هم انتخاب کنید و در تنظیمات «جوش دادن» را بزنید تا مرز مشترک حذف شود. اگر می‌خواهید حروف برش‌خورده را جوش دهید، قطعه‌های موردنظر را دوباره انتخاب کنید.",
+  ],
+  [
+    "خطای حاشیه هنگام خروجی (Export)",
+    "اگر ساخت حاشیهٔ داخلی یا خارجی ناموفق باشد، خروجی متوقف می‌شود. نام شکل و ضخامت حاشیه را در پیام خطا ببینید. در تنظیمات همان شکل، ضخامت را کمتر کنید و دوباره خروجی بگیرید.",
+  ],
+];
+
 function normalize(value: string) {
   return value
     .toLowerCase()
@@ -86,7 +110,9 @@ function searchHelp(query: string) {
     const text = normalize(entry.join(" "));
     return words.every((word) => text.includes(word));
   };
-  const lessons = [...gettingStarted, ...tips].filter(matches);
+  const lessons = [...gettingStarted, ...tips, ...cuttingAndExport].filter(
+    matches,
+  );
   const keys = shortcuts.filter(matches);
   if (!lessons.length && !keys.length)
     return (
@@ -140,6 +166,7 @@ export default function CanvasHelp() {
       sections={[
         ["start", "شروع کار"],
         ["edit", "ویرایش طرح"],
+        ["cut", "برش و خروجی"],
         ["shortcuts", "میانبرها"],
       ].map(([id, label]) => ({
         id,
@@ -179,16 +206,19 @@ export default function CanvasHelp() {
               </>
             ) : (
               <dl className="space-y-3">
-                {(id === "start" ? gettingStarted : tips).map(
-                  ([title, description]) => (
-                    <div key={title}>
-                      <dt className="body-base font-bold">{title}</dt>
-                      <dd className="body-base text-font-neutral mt-1">
-                        {description}
-                      </dd>
-                    </div>
-                  ),
-                )}
+                {(id === "start"
+                  ? gettingStarted
+                  : id === "cut"
+                    ? cuttingAndExport
+                    : tips
+                ).map(([title, description]) => (
+                  <div key={title}>
+                    <dt className="body-base font-bold">{title}</dt>
+                    <dd className="body-base text-font-neutral mt-1">
+                      {description}
+                    </dd>
+                  </div>
+                ))}
               </dl>
             )}
           </>
