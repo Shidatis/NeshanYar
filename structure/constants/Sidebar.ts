@@ -8,6 +8,7 @@ import {
   IconHome,
   IconPen,
   IconInfoCircle,
+  IconLetter,
   IconTarget,
   IconUsersGroupRounded,
   IconUsersGroupTwoRounded,
@@ -68,9 +69,12 @@ export const UserNavConfig: NavItemConfig[] = [
     children: ["Opportunity", "pricing", "performaInvoices"],
   },
   {
-    key: "communication",
+    key: "smsPanel",
+    icon: IconLetter,
+  },
+  {
+    key: "tickets",
     icon: IconCallChatRounded,
-    children: ["smsPanel", "tickets"],
   },
   {
     key: "chatroom",

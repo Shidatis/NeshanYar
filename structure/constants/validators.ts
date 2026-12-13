@@ -1,5 +1,11 @@
+type RequiredMarked<T> = T & { isRequiredValidator: true };
+
+const markRequired = <T extends (...args: never[]) => unknown>(
+  fn: T,
+): RequiredMarked<T> => Object.assign(fn, { isRequiredValidator: true as const });
+
 export const validators = {
-  required: (value: any) => {
+  required: markRequired((value: any) => {
     const hasValue =
       value !== undefined &&
       value !== null &&
@@ -8,20 +14,21 @@ export const validators = {
       (!Array.isArray(value) || value.length > 0);
 
     if (!hasValue) return "این فیلد نمیتواند خالی باشد";
-  },
-  required2: (fieldName: string, isCustomMessage?: boolean) => (value: any) => {
-    const hasValue =
-      value !== undefined &&
-      value !== null &&
-      value !== "" &&
-      value !== false &&
-      (!Array.isArray(value) || value.length > 0);
-    if (!hasValue) {
-      if (isCustomMessage) return fieldName;
-      return `${fieldName} نمی‌تواند خالی باشد`;
-    }
-    return undefined;
-  },
+  }),
+  required2: (fieldName: string, isCustomMessage?: boolean) =>
+    markRequired((value: any) => {
+      const hasValue =
+        value !== undefined &&
+        value !== null &&
+        value !== "" &&
+        value !== false &&
+        (!Array.isArray(value) || value.length > 0);
+      if (!hasValue) {
+        if (isCustomMessage) return fieldName;
+        return `${fieldName} نمی‌تواند خالی باشد`;
+      }
+      return undefined;
+    }),
 
   email: (v: any) => {
     if (!v) return;

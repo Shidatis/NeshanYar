@@ -121,6 +121,7 @@ export { default as IconText } from './src/Text';
 export { default as IconThumbnail } from './src/Thumbnail';
 export { default as IconTrashBin } from './src/TrashBin';
 export { default as IconTriangle } from './src/Triangle';
+export { default as IconUiSetting } from './src/UiSetting';
 export { default as IconUndoLeft } from './src/UndoLeft';
 export { default as IconUndoRight } from './src/UndoRight';
 export { default as IconUnlock } from './src/Unlock';
