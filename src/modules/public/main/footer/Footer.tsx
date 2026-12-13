@@ -68,6 +68,22 @@ const Footer = () => {
             </a>
           </div>
         </div>
+        <div className="home-section-x border-border-subtle gap-16x py-16x sm:gap-x-32x sm:gap-y-8x flex flex-col border-t sm:flex-row sm:flex-wrap sm:items-center">
+          <p className="body-base text-font-neutral">
+            <span className="text-font-default">آدرس شرکت: </span>
+            مازندران، قائمشهر، میدان جانبازان
+          </p>
+          <p className="body-base text-font-neutral">
+            <span className="text-font-default">شماره تماس: </span>
+            <a
+              href="tel:09007777342"
+              dir="ltr"
+              className="hover:text-font-brand focus-visible:text-font-brand transition-colors"
+            >
+              0900 7777 342
+            </a>
+          </p>
+        </div>
       </div>
       <CopyRight />
     </footer>
