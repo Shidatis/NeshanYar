@@ -10,5 +10,9 @@ export function useDashboard() {
     queryKey: GetApi.dashboard.key,
   });
 
-  return { ...query, todayTasks: query.data?.data.todayTasks ?? [] };
+  return {
+    ...query,
+    todayTasks: query.data?.data.todayTasks ?? [],
+    kpis: query.data?.data.kpis,
+  };
 }

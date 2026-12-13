@@ -14,7 +14,7 @@ import { IconInfoCircle } from "icons";
 import Badge, { type IBadgeColor } from "st/components/Badge";
 import Button from "st/components/Button";
 import { resizeObserverPlugin } from "st/components/Slider/resizeObserverPlugin";
-import Spinner from "st/components/Spinner";
+import { useDeferredLoading } from "st/components/Table/hook/tableHook";
 import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useSidebarStore } from "st/store/sidebar";
@@ -101,7 +101,6 @@ const InfoIcon = () => (
 
 type OnFollowUp = (task: DashboardTodayTask) => void;
 
-
 const ActionFollowUpSplitButton = ({
   onFollowUp,
   onActionDetail,
@@ -182,6 +181,73 @@ const TaskCard = ({
 
 const TASKS_PER_PAGE = 4;
 
+function TaskCardSkeleton({ delay = 0 }: { delay?: number }) {
+  return (
+    <div
+      aria-hidden
+      className="gap-12x rounded-12r border-border-subtle bg-surface-defaultWhite p-16x flex w-full flex-col border md:min-w-0 md:flex-1"
+    >
+      <span
+        className="table-shimmer rounded-6r h-7 w-24"
+        style={{ animationDelay: `${delay}ms` }}
+      />
+      <div className="gap-8x flex w-full flex-col">
+        <span
+          className="table-shimmer rounded-6r h-5 w-4/5"
+          style={{ animationDelay: `${delay + 40}ms` }}
+        />
+        <span
+          className="table-shimmer rounded-6r h-4 w-3/5"
+          style={{ animationDelay: `${delay + 80}ms` }}
+        />
+        <span
+          className="table-shimmer rounded-6r h-4 w-2/5"
+          style={{ animationDelay: `${delay + 120}ms` }}
+        />
+      </div>
+      <div className="gap-8x flex w-full flex-col">
+        <span
+          className="table-shimmer rounded-8r h-9 w-full"
+          style={{ animationDelay: `${delay + 160}ms` }}
+        />
+        <span
+          className="table-shimmer rounded-8r h-9 w-full"
+          style={{ animationDelay: `${delay + 200}ms` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function TodayWorkSkeleton({ gridClassName }: { gridClassName: string }) {
+  return (
+    <>
+      <div
+        className="gap-12x flex w-full flex-col md:hidden"
+        role="status"
+        aria-label="در حال بارگذاری"
+      >
+        <TaskCardSkeleton />
+        <TaskCardSkeleton delay={90} />
+      </div>
+      <DashboardCard className="bg-surface-dash-today gap-16x rounded-16r p-24x hidden flex-col md:flex">
+        <h5 className="heading-b5 text-font-default w-full text-start">
+          کارهای امروز
+        </h5>
+        <div
+          className={gridClassName}
+          role="status"
+          aria-label="در حال بارگذاری"
+        >
+          {Array.from({ length: TASKS_PER_PAGE }, (_, index) => (
+            <TaskCardSkeleton key={index} delay={index * 90} />
+          ))}
+        </div>
+      </DashboardCard>
+    </>
+  );
+}
+
 const toPages = <T,>(items: T[]) =>
   Array.from({ length: Math.ceil(items.length / TASKS_PER_PAGE) }, (_, i) =>
     items.slice(i * TASKS_PER_PAGE, (i + 1) * TASKS_PER_PAGE),
@@ -258,6 +324,8 @@ const TodayWork = () => {
     isLoading,
     dataUpdatedAt: todayTaskUpdatedAt,
   } = useDashboard();
+  const awaitingTasks = isLoading && todayTasks.length === 0;
+  const showTaskSkeleton = useDeferredLoading(awaitingTasks);
   const openAddCustomer = () =>
     (hasCustomer ? customerRef : customerTutorialRef).current.open();
   const openAddSaleChance = () =>
@@ -367,6 +435,10 @@ const TodayWork = () => {
             )}
           </DashboardCard>
         </>
+      ) : showTaskSkeleton ? (
+        <TodayWorkSkeleton gridClassName={gridClassName} />
+      ) : awaitingTasks ? (
+        <div className="min-h-48" aria-busy aria-label="در حال بارگذاری" />
       ) : (
         <DashboardCard
           className={cn(
@@ -379,39 +451,27 @@ const TodayWork = () => {
             کارهای امروز
           </h5>
 
-          {isLoading ? (
-            <div className="py-32x flex justify-center">
-              <Spinner size={32} />
+          <div className="gap-24x hidden w-full items-center lg:flex">
+            <InfoIcon />
+            <div className="gap-8x flex min-w-0 flex-1 flex-col text-start">
+              <h5 className="heading-b5 text-font-default">{content.title}</h5>
+              <p className="body-Mbase text-font-default">
+                {content.description}
+              </p>
             </div>
-          ) : (
-            <>
-              <div className="gap-24x hidden w-full items-center lg:flex">
-                <InfoIcon />
-                <div className="gap-8x flex min-w-0 flex-1 flex-col text-start">
-                  <h5 className="heading-b5 text-font-default">
-                    {content.title}
-                  </h5>
-                  <p className="body-Mbase text-font-default">
-                    {content.description}
-                  </p>
-                </div>
-                {renderActions()}
-              </div>
+            {renderActions()}
+          </div>
 
-              <div className="gap-24x flex w-full flex-col lg:hidden">
-                <InfoIcon />
-                <div className="gap-8x flex w-full flex-col text-start">
-                  <h5 className="heading-b5 text-font-default">
-                    {content.title}
-                  </h5>
-                  <p className="body-Mbase text-font-default">
-                    {content.description}
-                  </p>
-                </div>
-                {renderActions()}
-              </div>
-            </>
-          )}
+          <div className="gap-24x flex w-full flex-col lg:hidden">
+            <InfoIcon />
+            <div className="gap-8x flex w-full flex-col text-start">
+              <h5 className="heading-b5 text-font-default">{content.title}</h5>
+              <p className="body-Mbase text-font-default">
+                {content.description}
+              </p>
+            </div>
+            {renderActions()}
+          </div>
         </DashboardCard>
       )}
 
