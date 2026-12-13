@@ -22,8 +22,27 @@ export type DashboardTodayTask = {
   typeLabel?: string | null;
 };
 
+export type DashboardKpis = {
+  activeOpportunities: {
+    count: number;
+    newThisMonthCount: number;
+  };
+  openProformas: {
+    count: number;
+    awaitingResponseCount: number;
+  };
+  salesThisMonth: {
+    amountToman: number;
+    changePercent: number;
+  };
+  overdueActions: {
+    count: number;
+  };
+};
+
 export type DashboardData = {
   todayTasks: DashboardTodayTask[];
+  kpis: DashboardKpis;
 };
 
 export type DashboardResponse = {
