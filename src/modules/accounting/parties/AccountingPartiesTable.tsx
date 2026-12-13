@@ -264,7 +264,7 @@ export default function AccountingPartiesTable({
       <TableResponsive
         columns={columns}
         mobile={mobile}
-        onRowClick={onEdit}
+        onRowClick={onSettle}
         className="min-h-0 min-w-0 flex-1"
         emptyState={{
           title: "هنوز شخصی ثبت نشده است",
