@@ -23,6 +23,8 @@ type Options = {
   excludeFields?: ReadonlySet<string>;
 };
 
+type FieldValidate = (value: any, values: any) => string | undefined;
+
 export type FormSettingsHelpers = {
   isLoading: boolean;
   fields: FormSettingField[];
@@ -33,8 +35,8 @@ export type FormSettingsHelpers = {
   validateOf: (
     field: string,
     fallbackRequired?: boolean,
-    extra?: Array<(value: unknown) => string | undefined>,
-  ) => ((value: unknown) => string | undefined) | undefined;
+    extra?: FieldValidate[],
+  ) => FieldValidate | undefined;
 };
 
 export function useFormSettings(
@@ -78,8 +80,8 @@ export function useFormSettings(
     const validateOf = (
       field: string,
       fallbackRequired = false,
-      extra: Array<(value: unknown) => string | undefined> = [],
-    ) => {
+      extra: FieldValidate[] = [],
+    ): FieldValidate | undefined => {
       const rules = [
         ...(isRequired(field, fallbackRequired) ? [validators.required] : []),
         ...extra,

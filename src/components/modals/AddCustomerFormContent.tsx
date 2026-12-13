@@ -88,7 +88,7 @@ function CustomerNameField({
   validate,
 }: {
   label: string;
-  validate?: (value: unknown) => string | undefined;
+  validate?: (value: any, values: any) => string | undefined;
 }) {
   const name = useWatch({ name: "customerName" })?.trim() ?? "";
   const [debouncedName, setDebouncedName] = useState("");
@@ -200,7 +200,7 @@ export function AddCustomerFormContent({
 }: AddCustomerFormContentProps) {
   const methods = useForm<AddCustomerFormValues>({
     defaultValues: {
-      customerType: PERSON_TYPE_ITEMS[0].id,
+      customerType: "individual",
       customerName: "",
       phone: "",
       secondaryPhone: "",
