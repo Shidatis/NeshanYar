@@ -22,6 +22,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   useState,
   useEffect,
+  useLayoutEffect,
   useSyncExternalStore,
   useImperativeHandle,
   type Ref,
@@ -645,7 +646,7 @@ const SketchCanvas = ({
     width: number;
     height: number;
   } | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
     let lastMeasuredSize: { width: number; height: number } | null = null;
@@ -1605,7 +1606,7 @@ const SketchCanvas = ({
           height="100%"
           preserveAspectRatio="xMinYMin meet"
           data-active-tool={activeToolId}
-          className="bg-surface-defaultWhite min-h-0 w-full flex-1"
+          className="bg-[#fff] min-h-0 w-full flex-1"
           {...touchNavigation.handlers}
           onContextMenu={(event) => {
             if (!arrangeItems || textDraft || ownership.getActive()) return;
@@ -1865,7 +1866,7 @@ const SketchCanvas = ({
             y={-viewport.offsetY / viewport.zoom}
             width={(canvasSize?.width ?? width) / viewport.zoom}
             height={(canvasSize?.height ?? height) / viewport.zoom}
-            fill="transparent"
+            fill="white"
             pointerEvents="all"
           />
           <rect

@@ -264,7 +264,7 @@ function PaperControls({
         size="sm"
         items={SKETCH_UNITS}
         placeholder="انتخاب واحد"
-        className={compact ? "w-20" : "w-24 sm:w-37.5 xl:w-20"}
+        className="w-[100px] shrink-0"
         value={{ id: displayUnit, label: displayUnit }}
         onChange={(item) => {
           if (item.id === "mm" || item.id === "cm" || item.id === "inch") {
