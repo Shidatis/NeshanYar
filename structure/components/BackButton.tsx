@@ -10,14 +10,17 @@ type BackButtonProps = Omit<
   "children" | "iconLeft" | "iconRight" | "icon" | "iconOnly" | "onPress"
 > & {
   fallbackHref: string;
+  /** وقتی true باشد به‌جای history.back به fallbackHref می‌رود (مثلاً returnTo). */
+  preferFallback?: boolean;
 };
 
 const BackButton = ({
   fallbackHref,
+  preferFallback = false,
   color = "ghost",
   ...rest
 }: BackButtonProps) => {
-  const goBack = useSmartBack(fallbackHref);
+  const goBack = useSmartBack(fallbackHref, preferFallback);
 
   return (
     <Button

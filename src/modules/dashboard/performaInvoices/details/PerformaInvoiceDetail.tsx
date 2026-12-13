@@ -192,7 +192,7 @@ const PerformaInvoiceDetail = () => {
     return (
       <div className="p-16x gap-16x flex flex-col">
         <p className="body-base">پیش‌فاکتور یافت نشد.</p>
-        <BackButton fallbackHref={backHref} />
+        <BackButton fallbackHref={backHref} preferFallback />
       </div>
     );
   }
@@ -268,7 +268,8 @@ const PerformaInvoiceDetail = () => {
     },
   ];
 
-  const backButton = <BackButton fallbackHref={backHref} />;
+  // همیشه به returnTo یا لیست پیش‌فاکتورها؛ نه history (مثلاً صفحه قیمت‌گذاری)
+  const backButton = <BackButton fallbackHref={backHref} preferFallback />;
 
   const editButton = (
     <Button className="w-full sm:w-auto" onPress={goToEdit}>
