@@ -85,6 +85,6 @@ cd android
 - `appId`: `com.tabloyar.app` — قبل از انتشار عمومی در صورت نیاز عوض کنید و دوباره sync کنید.
 - دامنه مجاز WebView در `server.allowNavigation` است (`tabloyar.com` و زیر‌دامنه‌ها).
 - دکمه برگشت اندروید: اگر تاریخچه WebView باشد عقب می‌رود، وگرنه اپ بسته می‌شود.
-- نوتیف سیستم (بدون FCM): بعد از لاگین، لیست اعلان‌ها poll می‌شود و آیتم‌های unread جدید با Local Notifications نشان داده می‌شوند. MainActivity تایمر WebView را در پس‌زمینه زنده نگه می‌دارد تا poll قطع نشود؛ اگر سیستم اپ را Kill کند تا باز کردن دوباره نوتیف نمی‌آید (بدون FCM محدودیت است).
-- نوار وضعیت (targetSdk 36 / edge-to-edge): `SystemBars` با `style: LIGHT` و `--safe-area-inset-*`؛ MainActivity بدون پدینگ روی View (که `h-dvh` را خراب می‌کند) CSS safe-area را inject می‌کند تا حتی بدون دیپلوی فرانت فاصله درست باشد.
+- نوتیف سیستم (بدون FCM): بعد از لاگین، JS poll + Local Notifications. `NotificationKeepAliveService` (Foreground Service با نوتیف ماندگار «دریافت اعلان‌ها در پس‌زمینه…») با کوکی سشن، وقتی UI دیده نمی‌شود REST را poll می‌کند تا با رفتن به Home هم اعلان برسد. Force-stop / قطع اجباری سیستم هنوز جلوی نوتیف را می‌گیرد؛ بعد از ریبوت یک‌بار اپ را باز کنید. بدون FCM محدودیت واقعی همین است.
+- نوار وضعیت (targetSdk 36 / edge-to-edge): `SystemBars` + inject CSS روی `html` و شیت‌های `fixed` (Left/Down/Sheet) تا از safe-area بیرون نزنند.
 - اپ remote URL را لود می‌کند؛ کد فرانت باید روی همان محیطی که APK باز می‌کند deploy شده باشد.

@@ -13,10 +13,9 @@ import com.getcapacitor.BridgeActivity;
 import java.util.Collections;
 
 /**
- * targetSdk 36 forces edge-to-edge; padding the WebView View breaks CSS {@code h-dvh}
- * (bottom nav clipped / huge gaps). Capacitor SystemBars injects {@code --safe-area-inset-*};
- * production web currently skips applying those on Capacitor, so we inject CSS that uses
- * the variables and remaps {@code h-dvh} → {@code 100%} inside the padded html box.
+ * targetSdk 36 forces edge-to-edge; padding the WebView View breaks CSS {@code h-dvh}.
+ * Capacitor SystemBars injects {@code --safe-area-inset-*}; we boot CSS that uses those
+ * vars (including fixed sheets) and start a sticky FGS that polls when the UI is hidden.
  */
 public class MainActivity extends BridgeActivity {
     private static final String SAFE_AREA_BOOT_JS =
@@ -39,6 +38,29 @@ public class MainActivity extends BridgeActivity {
             + "'}',"
             + "'html.tabloyar-cap-safe .h-dvh,html.tabloyar-cap-safe .min-h-dvh{',"
             + "'height:100%!important;max-height:100%!important;',"
+            + "'}',"
+            // Fixed sheets ignore html padding — pin them to the safe box.
+            + "'html.tabloyar-cap-safe .sheet-left,html.tabloyar-cap-safe .sheet{',"
+            + "'top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))!important;',"
+            + "'bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))!important;',"
+            + "'height:auto!important;',"
+            + "'max-height:none!important;',"
+            + "'}',"
+            + "'html.tabloyar-cap-safe .sheet-left{',"
+            + "'left:var(--safe-area-inset-left,env(safe-area-inset-left,0px))!important;',"
+            + "'}',"
+            + "'html.tabloyar-cap-safe .sheet{',"
+            + "'right:var(--safe-area-inset-right,env(safe-area-inset-right,0px))!important;',"
+            + "'}',"
+            + "'html.tabloyar-cap-safe .sheet-down{',"
+            + "'bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))!important;',"
+            + "'left:calc(16px + var(--safe-area-inset-left,env(safe-area-inset-left,0px)))!important;',"
+            + "'right:calc(16px + var(--safe-area-inset-right,env(safe-area-inset-right,0px)))!important;',"
+            + "'max-height:calc(95% - var(--safe-area-inset-top,env(safe-area-inset-top,0px)) - var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))!important;',"
+            + "'}',"
+            + "'html.tabloyar-cap-safe .modal-overlay .modal{',"
+            + "'margin-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));',"
+            + "'margin-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));',"
             + "'}'"
             + "].join('');"
             + "var s=document.createElement('style');"
@@ -47,6 +69,9 @@ public class MainActivity extends BridgeActivity {
             + "(document.head||document.documentElement).appendChild(s);"
             + "document.documentElement.classList.add('tabloyar-cap-safe');"
             + "})();";
+
+    private static final String READ_SEEN_JS =
+        "(function(){try{return localStorage.getItem('neshanyar:native-notif-seen-ids');}catch(e){return null;}})()";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -64,6 +89,8 @@ public class MainActivity extends BridgeActivity {
             webView.setBackgroundColor(Color.WHITE);
             installSafeAreaBoot(webView);
         }
+
+        NotificationKeepAliveService.start(this);
 
         getOnBackPressedDispatcher()
             .addCallback(
@@ -92,12 +119,38 @@ public class MainActivity extends BridgeActivity {
             );
             return;
         }
-        // Older WebView: apply after first paint; SystemBars will refresh CSS vars later.
         webView.post(() -> webView.evaluateJavascript(SAFE_AREA_BOOT_JS, null));
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        AppPresence.setVisible(true);
+    }
+
+    @Override
+    public void onStop() {
+        syncSeenIdsFromWebView();
+        AppPresence.setVisible(false);
+        super.onStop();
+    }
+
+    private void syncSeenIdsFromWebView() {
+        Bridge bridge = getBridge();
+        WebView webView = bridge != null ? bridge.getWebView() : null;
+        if (webView == null) return;
+        webView.evaluateJavascript(
+            READ_SEEN_JS,
+            value -> {
+                if (value == null || "null".equals(value)) return;
+                NotificationKeepAliveService.syncSeenIds(getApplicationContext(), value);
+            }
+        );
+    }
+
     /**
-     * Keep JS timers alive while backgrounded so REST notification polling continues.
+     * Keep JS timers alive while backgrounded so the in-page poll can continue
+     * until the process is killed; the FGS covers the killed / home-screen case.
      */
     @Override
     public void onPause() {
