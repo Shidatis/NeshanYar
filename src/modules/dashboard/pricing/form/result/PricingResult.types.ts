@@ -82,6 +82,10 @@ export type PricingResult = {
   modules: Record<PricingModuleKey, number>;
   metalsBreakdown?: MetalsBreakdown | null;
   grandTotal: number;
+  /** وقتی saveTarget=proforma باشد، شناسه پیش‌فاکتور ساخته/به‌روزشده */
+  proformaId?: string | null;
+  salesOpportunityId?: string | null;
+  projectId?: string | null;
 };
 
 export type PricingResultResponse = {

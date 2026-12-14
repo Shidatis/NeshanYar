@@ -216,13 +216,56 @@ it("keeps the shared Weld geometry runtime usable after cutting", () => {
   const shared = paper as PaperRuntime & { setup(size: number[]): void };
   shared.setup([8, 8]);
   const geometry = runInNewContext(
-    readFileSync("src/modules/dashboard/sketch/lib/designnext-export/designs-geometry.js", "utf8") + ";window.DesignGeometry",
-    { window: {}, paper }
+    readFileSync(
+      "src/modules/dashboard/sketch/lib/designnext-export/designs-geometry.js",
+      "utf8",
+    ) + ";window.DesignGeometry",
+    { window: {}, paper },
   );
   const piece = cutDocument(paper, doc, ["a"], a, b).change!.add![0].item;
   if (piece.type !== "svg") throw Error("Expected vector piece");
   const d = piece.geometryPaths![0];
-  const transformed = geometry.applySvgMatrixToPathData(d, { a: 1, b: 0, c: 0, d: 1, e: 20, f: 15 });
+  const transformed = geometry.applySvgMatrixToPathData(d, {
+    a: 1,
+    b: 0,
+    c: 0,
+    d: 1,
+    e: 20,
+    f: 15,
+  });
   expect(transformed).toBeTruthy();
   expect(geometry.getPathBounds(transformed).width).toBeCloseTo(100);
+});
+
+it("keeps untouched dots with the larger piece, including through undo and redo", () => {
+  const d = "M0 0H100V100H0Z M15 -20H25V-10H15Z M45 -20H55V-10H45Z";
+  const word = {
+    ...rect,
+    type: "svg" as const,
+    convertedFromText: true,
+    markup: "<svg/>",
+    viewBox: { x: 0, y: -20, width: 100, height: 120 },
+    vectorPaths: [{ d, fill: rect.fill }],
+  };
+  const initial = { ...doc, items: [word] };
+  const change = cutDocument(
+    paper,
+    initial,
+    [],
+    { x: -10, y: 80 },
+    { x: 110, y: 80 },
+  ).change!;
+  const history = commitDocumentChange(createDocumentHistory(initial), change);
+  expect(history.present.items).toHaveLength(2);
+  const [main, small] = history.present.items;
+  expect(main).toMatchObject({
+    id: word.id,
+    viewBox: { x: 0, y: -20, width: 100, height: 100 },
+  });
+  expect(main.type === "svg" && main.geometryPaths).toHaveLength(3);
+  expect(small).toMatchObject({
+    viewBox: { x: 0, y: 80, width: 100, height: 20 },
+  });
+  expect(undoDocument(history).present).toEqual(initial);
+  expect(redoDocument(undoDocument(history)).present).toEqual(history.present);
 });

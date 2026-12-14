@@ -150,6 +150,7 @@ const SketchWorkspace = ({
     preview;
   const [openSvgConfirmOpen, setOpenSvgConfirmOpen] = useState(false);
   const canvasRef = useRef<SketchCanvasHandle>(null);
+  const propertiesRef = useRef<HTMLDetailsElement>(null);
   const [transformMode, setTransformMode] =
     useState<SelectionTransformMode>("resize");
 
@@ -388,12 +389,29 @@ const SketchWorkspace = ({
                 onAlign={handleAlignSelection}
                 onGroup={handleGroupSelection}
               />
-              <details className="static">
+              <details ref={propertiesRef} className="static">
                 <summary className="body-base focus-ring rounded-8r bg-surface-default flex h-7 cursor-pointer list-none items-center px-2 shadow-sm">
                   ابعاد و زاویه
                 </summary>
-                <div className="border-border-subtle bg-surface-default absolute inset-x-0 bottom-full mb-1 overflow-x-auto rounded-lg border p-2 shadow-sm">
-                  <SketchSelectionProperties session={session} />
+                <div dir="rtl" className="border-border-subtle bg-surface-default absolute inset-x-0 bottom-full mb-1 flex items-center gap-2 rounded-lg border p-2 shadow-sm">
+                  <div className="min-w-0 flex-1 overflow-x-auto">
+                    <SketchSelectionProperties session={session} stacked />
+                  </div>
+                  <Button
+                    aria-label="اعمال ابعاد و زاویه"
+                    size="sm"
+                    className="h-10 shrink-0 px-3"
+                    onPress={() => {
+                      const panel = propertiesRef.current;
+                      if (!panel) return;
+                      // PropertyInput commits on blur, including on touch keyboards.
+                      panel.querySelector<HTMLInputElement>("input:focus")?.blur();
+                      panel.open = false;
+                      panel.querySelector("summary")?.focus({ preventScroll: true });
+                    }}
+                  >
+                    اعمال
+                  </Button>
                 </div>
               </details>
               {drawerPanels.some(
