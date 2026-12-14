@@ -197,7 +197,7 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
       title="لایه‌ها"
       width={300}
       headerExtra={
-        <span className="body-base text-font-inverse">{items.length} لایه</span>
+        <span className="body-base text-inherit">{items.length} لایه</span>
       }
     >
       <div className="gap-16x flex shrink-0 flex-col pt-4">

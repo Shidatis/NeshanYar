@@ -8,11 +8,20 @@
 
 ## Changelog
 
+### 2026-12-13
+
+- مغایرت مانده‌ها: دانلود گزارش از `GET /accounting/treasury-accounts/balance-discrepancies/export` با همان فیلترهای لیست (`search` / `type` / `mismatchedOnly`).
+
+### 2026-12-12
+
+- تخصیص به فاکتور فروش چندانتخابی شد: دریافت‌ها با `POST .../settlement/allocations` و `{ paymentIds }`؛ چک‌ها با `POST .../settlement/cheque-allocations` و `{ chequeIds }`. فیلد مبلغ تخصیص حذف شد؛ انتخاب‌ها زیر کمبو به‌صورت Badge قابل‌حذف نمایش داده می‌شوند.
+- لیست فاکتورها فیلد `hasReturns` دارد؛ اگر true باشد دکمه «ویرایش فاکتور» در منوی ردیف نشان داده نمی‌شود.
+
 ### 2026-12-08
 
 - فاکتور ضایعات بهای واحد و موجودی را فقط از `GET /accounting/invoices/waste/products` می‌خواند (`id`, `name`, `unit`, `quantity`, `unitPrice` که می‌تواند `null` باشد). `defaultSalePrice` و `GET /accounting/products/{id}` در این فرم استفاده نمی‌شوند.
 - ویرایش فاکتور ضایعات: `PUT /accounting/invoices/{id}` با همان بدنهٔ ثبت (`date`, `description`, `items[{ productId, quantity }]`). `partyId` و `unitPrice` ارسال نمی‌شوند.
-- تسویه فاکتور فروش: اعمال چک از مدال «تخصیص چک به فاکتور» انجام می‌شود. فهرست دریافت‌های قابل تخصیص از `GET /accounting/invoices/{id}/settlement/available-payments` (`data[]`: `paymentId`, `date`, `accountName`, `description`, `amount`, `availableAmount`, `allocatedToInvoice`) و تخصیص با `POST .../settlement/allocations` (`paymentId`, `amount`, `expectedAllocatedAmount` = `allocatedToInvoice`). چک‌های قابل تخصیص از `GET /accounting/cheques/available-for-invoice/{invoiceId}` (`data.cheques[]`: `id`, `number`, `bankName`, `amount`, `dueDate`, `allocatedHere`, `availableAmount`) و تخصیص با `POST /accounting/cheques/{id}/allocations` (`invoiceId`, `amount`). فاکتور خرید این بخش‌ها را ندارد. `GET .../settlement` هنوز فقط صدا زده می‌شود.
+- تسویه فاکتور فروش: اعمال چک از مدال «تخصیص چک به فاکتور» انجام می‌شود. فهرست دریافت‌های قابل تخصیص از `GET /accounting/invoices/{id}/settlement/available-payments` (`data[]`: `paymentId`, `date`, `accountName`, `description`, `amount`, `availableAmount`, `allocatedToInvoice`) و تخصیص چندتایی با `POST .../settlement/allocations` (`{ paymentIds }`). چک‌های قابل تخصیص از `GET /accounting/cheques/available-for-invoice/{invoiceId}` (`data.cheques[]`: `id`, `number`, `bankName`, `amount`, `dueDate`, `allocatedHere`, `availableAmount`) و تخصیص چندتایی با `POST /accounting/invoices/{id}/settlement/cheque-allocations` (`{ chequeIds }`). فاکتور خرید این بخش‌ها را ندارد. `GET .../settlement` هنوز فقط صدا زده می‌شود.
 
 ### 2026-12-07
 
@@ -22,6 +31,8 @@
 
 ### 2026-12-06
 
+- وضعیت چک `endorsed` (واگذارشده) به نوع/فیلتر/نشان وضعیت لیست چک‌ها اضافه شد؛ منوی ردیف: سوابق واگذاری + اصلاح واگذاری + تاریخچه.
+- مغایرت مانده‌ها: `GET /accounting/treasury-accounts/balance-discrepancies` با فیلترهای `search` / `type` (`cash|bank|petty_cash`) / `mismatchedOnly`؛ پاسخ `{ items, total, checkedAt }` و اقلام با `openingBalance` / `bookBalance` / `ledgerBalance` / `difference` / `result` / `matches` (دادهٔ موقت و سورت محلی حذف شد).
 - اصلاح واگذاری چک: `POST /accounting/cheques/{id}/endorsements/reverse` با `{ date, reason? }`؛ مدال ساخته شده ولی هنوز در منوی چک قرار نگرفته (وضعیت نمایش در انتظار تأیید).
 - ارائه مجدد چک برگشتی: `POST /accounting/cheques/{id}/bounce/represent` با `{ date, reason? }`؛ از منوی چک برگشتی (دریافتی و پرداختی).
 - اصلاح استرداد چک: `POST /accounting/cheques/{id}/refund/reverse` با `{ date, reason? }`؛ در منوی چک باطل‌شدهٔ دریافتی.
@@ -33,7 +44,7 @@
 - استرداد چک: `POST /accounting/cheques/{id}/refund` با `{ date, reason? }`؛ از عملیات «استرداد» منوی ردیف مدال تاریخ + شرح باز می‌شود.
 - سوابق واگذاری چک: `GET /accounting/cheques/{id}/endorsements` با اقلام `{ recipientPartyName, date, reason, isReversed, reverseDate, reverseReason, ... }`؛ مدال «تاریخچه واگذاری چک» از منوی ردیف باز می‌شود (وضعیت: `isReversed` → «اصلاح‌شده» / «فعال»؛ تاریخ ثبت چک از `createdAt` لیست).
 - برگه‌های دسته‌چک: هر آیتم `data.leaves` علاوه بر `number`/`used` شامل `chequeId`، `status`، `sayadId`، `amount` است؛ لیست برگه‌ها وضعیت، شناسه صیاد و مبلغ را نشان می‌دهد (برای برگ آزاد این‌ها `null` هستند).
-- تب «مغایرت مانده‌ها» در `/accounting/fund` برای حساب‌های صندوق و بانک اضافه شد (جدول دسکتاپ + کارت موبایل، جستجو/سورت محلی، دکمه‌های چاپ گزارش و بررسی مجدد). فعلاً بدون REST و با دادهٔ موقت فرانت؛ اتصال API بعداً.
+- تب «مغایرت مانده‌ها» در `/accounting/fund` برای حساب‌های صندوق/بانک/تنخواه اضافه شد (جدول + فیلترها + چاپ / بررسی مجدد).
 - استعلام چک برگشتی: `POST /accounting/cheques/inquiry` با `{ nationalCode }`؛ در صورت وجود `chequeList`/`count` مدال جزئیات آکاردئونی باز می‌شود (مدل پاسخ شامل `personName`, `sumBouncedAmount`, اقلام با `chequeNumber`/`chequeID`/`chequeDate` شمسی YYYYMMDD و …).
 - تاریخچه استعلام: `GET /accounting/cheques/inquiry/history` (فیلتر `search` / `fromDate` / `toDate`) و جزئیات با `GET .../history/{id}` → همان مدال آکاردئون؛ ستون‌های «نوع استعلام» و «کاربر» فعلاً `—` (فیلد نام‌دار در API نیست).
 - ویرایش چک: فرم از `GET /accounting/cheques/{id}` پر می‌شود، نه از ردیف لیست.
@@ -138,14 +149,15 @@
 - فقط از فاکتور `sale` / `purchase`: `CreateReturnDto` `{ date, description, items: [{ originalInvoiceItemId, quantity }] }`
 - مقدار ≤ مانده قابل برگشت (`remainingQuantity` یا quantity − returned)
 - نمایش سوابق داخل جزئیات همان فاکتور (`returns[]`)، نه به‌عنوان ردیف مستقل لیست اصلی
+- در لیست، `hasReturns=true` یعنی فاکتور برگشت دارد؛ دکمه «ویرایش فاکتور» برای آن ردیف نشان داده نمی‌شود
 
 ### تسویه فاکتور فروش
 
 - فقط روی جزئیات فاکتور `sale`. خرید این بخش‌ها را ندارد.
 - دریافت‌های قابل تخصیص: `GET /accounting/invoices/{id}/settlement/available-payments` → `data[]` با `paymentId`, `date`, `accountName`, `description`, `amount`, `availableAmount`, `allocatedToInvoice`, `lines[]`.
-- تخصیص همان سند: `POST /accounting/invoices/{id}/settlement/allocations` با `{ paymentId, amount, expectedAllocatedAmount }`. مقدار `expectedAllocatedAmount` همان `allocatedToInvoice` دیده‌شده است.
+- تخصیص همان سند: `POST /accounting/invoices/{id}/settlement/allocations` با `{ paymentIds: string[] }` (چندانتخابی؛ بدون مبلغ).
 - چک قابل تخصیص: `GET /accounting/cheques/available-for-invoice/{invoiceId}` → `data.cheques[]` با `id`, `number`, `bankName`, `amount`, `dueDate`, `allocatedHere`, `availableAmount`.
-- تخصیص چک از مدال «تخصیص چک به فاکتور» (دکمه «اعمال چک به فاکتور»): `POST /accounting/cheques/{id}/allocations` با `{ invoiceId, amount }`.
+- تخصیص چک از مدال «تخصیص چک به فاکتور» (دکمه «اعمال چک به فاکتور»): `POST /accounting/invoices/{id}/settlement/cheque-allocations` با `{ chequeIds: string[] }` (چندانتخابی؛ بدون مبلغ).
 - پاسخ `GET /accounting/invoices/{id}/settlement` هنوز در UI استفاده نشده است.
 
 ### ضایعات
@@ -159,7 +171,7 @@
 ## صندوق / چک / دریافت‌پرداخت
 
 - حساب خزانه: `cash` \| `bank` \| `petty_cash`؛ افتتاحیه در create با `openingBalance` + `openingBalanceDate`
-- مغایرت مانده‌ها (صندوق/بانک): UI در تب `balance-discrepancy`؛ ستون‌ها موجودی اولیه / مانده محاسبه‌شده / مانده گردش / اختلاف / نتیجه؛ فعلاً mock و بدون endpoint
+- مغایرت مانده‌ها: تب `balance-discrepancy` → `GET /accounting/treasury-accounts/balance-discrepancies` (`search` / `type` / `mismatchedOnly`)؛ ستون‌ها از `openingBalance` / `bookBalance` / `ledgerBalance` / `difference` / `result`؛ `checkedAt` برای زمان آخرین بررسی؛ دانلود از `GET .../balance-discrepancies/export` با همان فیلترها
 - چک: `received` / `issued`؛ وصول دریافتی و پاس پرداختی → `POST .../cheques/{id}/settle`؛ واگذاری → `.../endorsements`
 - استعلام چک برگشتی: `POST /accounting/cheques/inquiry` → `{ nationalCode }`؛ پاسخ ذخیره‌شده با `chequeList[]` (مبلغ/شماره/صیادی/حساب/شعبه/علت/تاریخ شمسی و …) در مدال جزئیات نمایش داده می‌شود
 - تاریخچه استعلام: `GET /accounting/cheques/inquiry/history` و `GET .../history/{id}`؛ دکمه «اطلاعات» جزئیات را از API می‌گیرد و همان مدال نتیجه را باز می‌کند
@@ -185,4 +197,3 @@
 4. پایه VAT فرم: آیا داربست/نصب/باربری داخل پایه مالیات باشند؟ (نگه‌داشته تا تأیید)
 5. `taxRate` خرید: فعلاً نمایشی از تنظیمات؛ منتظر قرارداد بک‌اند
 6. برچسب کاردکس `sales_return` (فعلاً ول شده)
-7. API مغایرت مانده‌های صندوق/بانک (جایگزین mock فعلی)

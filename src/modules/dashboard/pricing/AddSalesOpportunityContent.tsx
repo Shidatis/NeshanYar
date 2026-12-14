@@ -1,17 +1,13 @@
 "use client";
 
-import { IconAdd, IconClose, IconDatabase } from "icons";
+import { AddSaleChanceFormContent } from "@/components/modals/AddSaleChanceFormContent";
+import { IconAdd, IconDatabase } from "icons";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 import Button from "st/components/Button";
-import RField from "st/components/Form/RField";
-import RForm from "st/components/Form/RForm";
-import TextInput from "st/components/Form/TextInput";
 import { SearchBar } from "st/components/Table";
-import { GetApi, SendApi } from "st/constants/api";
-import { validators } from "st/constants/validators";
-import { useApiMutation, useApiQuery } from "st/hooks/useApi";
-import { useUserStore } from "st/store/user";
+import { GetApi } from "st/constants/api";
+import { useApiQuery } from "st/hooks/useApi";
 import { toJalali } from "st/utils/utils";
 
 export type SelectedSalesOpportunity = {
@@ -32,24 +28,6 @@ type SalesOpListItem = {
   customerId?: string | null;
   customerName?: string | null;
   customerPhone?: string | null;
-};
-
-type CreateSalesOpportunityBody = {
-  title: string;
-  approximateValueToman: number;
-  ownerUserId: string;
-  stage: "awareness";
-};
-
-type CreateSalesOpportunityResponse = {
-  data?: {
-    id?: string | number;
-  };
-  id?: string | number;
-};
-
-type QuickAddFormValues = {
-  title: string;
 };
 
 interface AddCustomerContentProps {
@@ -75,6 +53,21 @@ const toSelectedOpportunity = (
     : undefined,
 });
 
+const toSelectedFromCreated = (
+  opportunity: ComboOption,
+): SelectedSalesOpportunity => ({
+  id: String(opportunity.id),
+  title: String(opportunity.label),
+  customer:
+    opportunity.customerId != null
+      ? {
+          id: String(opportunity.customerId),
+          fullName: String(opportunity.customerName ?? ""),
+          primaryPhone: String(opportunity.customerPhone ?? ""),
+        }
+      : undefined,
+});
+
 const AddSalesOpportunityContent = ({
   onCancel,
   opportunityName,
@@ -83,6 +76,7 @@ const AddSalesOpportunityContent = ({
   onSelect,
 }: AddCustomerContentProps) => {
   const [search, setSearch] = useState<string | undefined>();
+  const [addingOpportunity, setAddingOpportunity] = useState(false);
 
   const { data: suggestedOpportunities, isLoading } = useApiQuery<{
     data?: {
@@ -105,13 +99,24 @@ const AddSalesOpportunityContent = ({
     ) ??
     [];
 
+  if (addingOpportunity) {
+    return (
+      <AddSaleChanceFormContent
+        onCancel={() => setAddingOpportunity(false)}
+        onCreated={(opportunity) =>
+          onSelect(toSelectedFromCreated(opportunity))
+        }
+      />
+    );
+  }
+
   return (
     <div className="gap-24x flex flex-col">
       <div className="gap-2x pb-12x border-border-subtle flex flex-col border-b border-dashed">
         <h6 className="heading-b6 text-font-default">انتخاب فرصت فروش</h6>
         <p className="body-base text-font-neutral">
           فرصت فروش را برای این قیمت‌گذاری انتخاب کنید. اگر فرصت در لیست نیست،
-          همین‌جا امکان افزودن سریع وجود دارد.
+          همین‌جا می‌توانید فرصت و در صورت نیاز مشتری جدید بسازید.
         </p>
       </div>
       <div className="gap-16x flex flex-col">
@@ -136,9 +141,20 @@ const AddSalesOpportunityContent = ({
         placeholder="جستجو براساس نام فرصت فروش ..."
       />
       <div className="gap-8x flex flex-col">
-        <h6 className="heading-b6 text-font-default">
-          {search ? "نتایج جستجو" : "فرصت‌های پیشنهادی"}
-        </h6>
+        <div className="gap-8x flex flex-row items-center justify-between">
+          <h6 className="heading-b6 text-font-default">
+            {search ? "نتایج جستجو" : "فرصت‌های پیشنهادی"}
+          </h6>
+          <Button
+            variant="outlined"
+            color="ghost"
+            size="sm"
+            iconLeft={<IconAdd />}
+            onPress={() => setAddingOpportunity(true)}
+          >
+            افزودن فرصت فروش
+          </Button>
+        </div>
         <div className="gap-12x flex w-full flex-col">
           {items.length > 0 ? (
             items.map((item) => (
@@ -150,8 +166,11 @@ const AddSalesOpportunityContent = ({
                 onSelect={() => onSelect(toSelectedOpportunity(item))}
               />
             ))
-          ) : !isLoading && search ? (
-            <NoResults title={search} onSelect={onSelect} />
+          ) : !isLoading ? (
+            <EmptyOpportunities
+              search={search}
+              onAdd={() => setAddingOpportunity(true)}
+            />
           ) : null}
         </div>
       </div>
@@ -197,133 +216,28 @@ const ChooseOpportunityCard = ({
   );
 };
 
-const NoResults = ({
-  title,
-  onSelect,
+const EmptyOpportunities = ({
+  search,
+  onAdd,
 }: {
-  title: string;
-  onSelect: (opportunity: SelectedSalesOpportunity) => void;
-}) => {
-  const [addOpportunity, setAddOpportunity] = useState(false);
-
-  return (
-    <>
-      {addOpportunity ? (
-        <AddOpportunityForm
-          title={title}
-          onSelect={onSelect}
-          onCancel={() => setAddOpportunity(false)}
-        />
-      ) : (
-        <div className="p-16x gap-16x rounded-8r border-border-brandSubtle bg-surface-default flex flex-col items-center border border-dashed">
-          <div className="bg-surface-brandMuted rounded-8r p-8x text-font-brand w-fit">
-            <IconDatabase width={24} height={24} color="" />
-          </div>
-          <h6 className="heading-b6 text-font-default">
-            {`فرصت فروش «${title}» پیدا نشد.`}
-          </h6>
-          <p className="body-base text-font-neutral text-center">
-            لازم نیست از صفحه قیمت‌گذاری خارج شوید؛ فرصت را همین‌جا فقط با نام
-            ثبت کنید و بعداً مشتری را به آن وصل کنید.
-          </p>
-          <Button
-            iconLeft={<IconAdd />}
-            onPress={() => setAddOpportunity(true)}
-          >
-            افزودن همین فرصت فروش
-          </Button>
-        </div>
-      )}
-    </>
-  );
-};
-
-const AddOpportunityForm = ({
-  title,
-  onSelect,
-  onCancel,
-}: {
-  title: string;
-  onSelect: (opportunity: SelectedSalesOpportunity) => void;
-  onCancel: () => void;
-}) => {
-  const methods = useForm<QuickAddFormValues>({
-    defaultValues: {
-      title,
-    },
-  });
-
-  const { mutate, isPending } = useApiMutation<
-    CreateSalesOpportunityResponse,
-    CreateSalesOpportunityBody
-  >({
-    url: SendApi.salesOp,
-    successMessage: "فرصت فروش ثبت شد",
-    invalidateQueries: [GetApi.salesOp.key],
-    onSuccess: (res, body) => {
-      const id = res?.data?.id ?? res?.id;
-      if (id == null) return;
-
-      onSelect({
-        id: String(id),
-        title: body.title,
-      });
-    },
-  });
-
-  const handleSubmit = (values: QuickAddFormValues) => {
-    const ownerUserId = useUserStore.getState().user?.id;
-    if (!ownerUserId) return;
-
-    mutate({
-      title: values.title.trim(),
-      approximateValueToman: 0,
-      ownerUserId,
-      stage: "awareness",
-    });
-  };
-
-  return (
-    <RForm
-      methods={methods}
-      onSubmit={handleSubmit}
-      className="p-16x gap-16x rounded-8r border-border-brandSubtle bg-surface-default flex flex-col border border-dashed"
-    >
-      <div className="flex w-full flex-row items-center justify-between">
-        <h6 className="heading-b6 text-font-default">افزودن فرصت فروش</h6>
-        <IconClose
-          width={24}
-          height={24}
-          className="cursor-pointer"
-          color=""
-          onClick={onCancel}
-        />
-      </div>
-      <RField
-        name="title"
-        label="نام فرصت فروش"
-        placeholder="نام فرصت فروش"
-        Component={TextInput}
-        hasStar
-        validate={validators.required}
-      />
-      <p className="body-base text-font-neutral">
-        فقط نام فرصت فروش برای ادامه قیمت‌گذاری الزامی است. مشتری و اطلاعات
-        تکمیلی را بعداً از جزئیات فرصت کامل کنید.
-      </p>
-      <div className="gap-8x grid grid-cols-1 md:grid-cols-2">
-        <Button type="submit" isPending={isPending} className="md:order-2">
-          افزودن و انتخاب فرصت
-        </Button>
-        <Button
-          variant="outlined"
-          color="ghost"
-          onPress={onCancel}
-          isDisabled={isPending}
-        >
-          انصراف
-        </Button>
-      </div>
-    </RForm>
-  );
-};
+  search?: string;
+  onAdd: () => void;
+}) => (
+  <div className="p-16x gap-16x rounded-8r border-border-brandSubtle bg-surface-default flex flex-col items-center border border-dashed">
+    <div className="bg-surface-brandMuted rounded-8r p-8x text-font-brand w-fit">
+      <IconDatabase width={24} height={24} color="" />
+    </div>
+    <h6 className="heading-b6 text-font-default">
+      {search
+        ? `فرصت فروش «${search}» پیدا نشد.`
+        : "فرصت فروشی برای نمایش وجود ندارد."}
+    </h6>
+    <p className="body-base text-font-neutral text-center">
+      می‌توانید همین‌جا فرصت فروش جدید بسازید و در صورت نیاز مشتری هم اضافه
+      کنید.
+    </p>
+    <Button iconLeft={<IconAdd />} onPress={onAdd}>
+      افزودن فرصت فروش
+    </Button>
+  </div>
+);

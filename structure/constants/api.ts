@@ -52,7 +52,7 @@ export const SendApi = {
   allocateAccountingInvoicePayment: (id: string) =>
     `/accounting/invoices/${id}/settlement/allocations`,
   allocateAccountingCheque: (id: string) =>
-    `/accounting/cheques/${id}/allocations`,
+    `/accounting/invoices/${id}/settlement/cheque-allocations`,
   createAccountingWasteInvoice: "/accounting/invoices/waste",
 
   /** Placeholder until accounting fund API is ready. */
@@ -148,12 +148,20 @@ export const SendApi = {
   editProforma: (id: string) => `/proformas/${id}`,
   /** POST — send a proforma to the customer (empty body) */
   sendProforma: (id: string) => `/proformas/${id}/send`,
+  /** POST — customer approves a public proforma (empty body) */
+  approvePublicProforma: (token: string) =>
+    `/proformas/public/${encodeURIComponent(token)}/approve`,
   /** DELETE — a proforma */
   proforma: (id: string) => `/proformas/${id}`,
   smsCampaigns: "/sms-marketing/campaigns",
   smsCampaignPreview: "/sms-marketing/campaigns/preview",
   /** DELETE: cancel a scheduled campaign */
   smsCampaign: (id: string) => `/sms-marketing/campaigns/${id}`,
+  subscriptionCheckout: "/subscription/checkout",
+  subscriptionPaymentVerify: "/subscription/payments/verify",
+  walletTopup: "/wallet/topups",
+  walletTopupVerify: "/wallet/topups/verify",
+  walletSmsCreditVerify: "/wallet/sms-credits/verify",
 
   // Checklists
   checklist: (module: string) => `/checklists/${module}`,
@@ -220,11 +228,16 @@ export const SendApi = {
   adminUnblockUser: (id: string) => `/admin/users/${id}/unblock`,
   adminUserSubscriptionRenew: (id: string, workspaceId: string) =>
     `/admin/users/${id}/workspaces/${workspaceId}/grant`,
+  //adminMedia
+  addMedia: "/admin/media",
+  editAndDeleteMedia: (id: string) => `/admin/media/${id}`,
   /*********** public api ************/
   customerSendMessage: (token: string) =>
     `/public/conversations/${token}/messages`,
   publicAddOrRemoveLike: (token: string, messageId: string) =>
     `/public/conversations/${token}/messages/${messageId}/like`,
+  /** POST — body: `{ fullName, phone, subject, body }` */
+  contactUs: "/contact-us",
 } as const;
 
 type GetApiItem<TKey extends string = string> = {
@@ -316,6 +329,14 @@ export const GetApi = {
   accountingFundSummary: {
     url: "/accounting/treasury-accounts/summary",
     key: ["/accounting/treasury-accounts/summary"],
+  },
+  accountingFundBalanceDiscrepancies: {
+    url: "/accounting/treasury-accounts/balance-discrepancies",
+    key: ["/accounting/treasury-accounts/balance-discrepancies"],
+  },
+  accountingFundBalanceDiscrepanciesExport: {
+    url: "/accounting/treasury-accounts/balance-discrepancies/export",
+    key: ["/accounting/treasury-accounts/balance-discrepancies/export"],
   },
   /** Placeholder until accounting payments API is ready. */
   accountingPayments: {
@@ -526,6 +547,10 @@ export const GetApi = {
     url: "/settings/notifications",
     key: ["/settings/notifications"],
   },
+  settingsForm: {
+    url: (formKey: string) => `/settings/forms/${formKey}`,
+    key: (formKey: string) => ["/settings/forms", formKey] as const,
+  },
   proformaPaymentTerms: {
     url: "/proformas/payment-terms",
     key: ["/proformas/payment-terms"],
@@ -542,6 +567,18 @@ export const GetApi = {
     url: "/sms-marketing/campaigns",
     key: ["/sms-marketing/campaigns"],
   },
+  currentSubscription: {
+    url: "/subscription/current",
+    key: ["/subscription/current"],
+  },
+  financialTransactions: {
+    url: "/financial-transactions",
+    key: ["/financial-transactions"],
+  },
+  wallet: {
+    url: "/wallet",
+    key: ["/wallet"],
+  },
   smsCampaign: {
     url: (id: string) => `/sms-marketing/campaigns/${id}`,
     key: (id: string) => ["/sms-marketing/campaigns", id],
@@ -549,6 +586,15 @@ export const GetApi = {
   dashboard: {
     url: "/dashboard",
     key: ["/dashboard"],
+  },
+  /** Dashboard help media (non-admin). */
+  dashboardMedia: {
+    url: "/media",
+    key: ["/media"],
+  },
+  subscriptionCurrent: {
+    url: "/subscription/current",
+    key: ["/subscription/current"],
   },
   actions: {
     url: "/actions",
@@ -688,9 +734,7 @@ export const GetApi = {
     url: (id: string, workspaceId: string) =>
       `/admin/users/${id}/workspaces/${workspaceId}/manual-payments`,
     key: (id: string, workspaceId: string) =>
-      [
-        `/admin/users/${id}/workspaces/${workspaceId}/manual-payments`,
-      ] as const,
+      [`/admin/users/${id}/workspaces/${workspaceId}/manual-payments`] as const,
   },
   adminUserNotes: {
     url: (id: string) => `/admin/users/${id}/notes`,
@@ -749,6 +793,24 @@ export const GetApi = {
   adminLoanPlans: {
     url: "/admin/loans/plans",
     key: ["admin-loans-plans"],
+  },
+
+  //media
+  mediaSummary: {
+    url: "/admin/media/summary",
+    key: ["/admin/media/summary"],
+  },
+  mediaOptions: {
+    url: "/admin/media/options",
+    key: ["/admin/media/options"],
+  },
+  media: {
+    url: "/admin/media",
+    key: ["/admin/media"],
+  },
+  mediaDetails: {
+    url: (id: string) => `/admin/media/${id}`,
+    key: (id: string) => [`/admin/media/${id}`],
   },
   /*********public apis **********/
   publicBlog: {

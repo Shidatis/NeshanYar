@@ -11,6 +11,8 @@ import { LeftSheet } from "st/components/Modal";
 import { useModal } from "st/hooks/useModal";
 import { isNavItemActive, navItemLink, SidebarItems } from "./navItems";
 
+const SITE_MENU_ID = "public-site-nav-drawer";
+
 const HambugerMenu = () => {
   const pathname = usePathname();
   const { isOpen, setIsOpen, toggle } = useModal();
@@ -23,14 +25,17 @@ const HambugerMenu = () => {
         variant="outlined"
         color="ghost"
         shape="rounded"
-        iconLeft={<IconHamburgerMenu />}
-        // className="bg-surface-default p-8x size-[42px] border-0!"
+        iconLeft={<IconHamburgerMenu aria-hidden />}
         aria-label="منو"
+        aria-expanded={isOpen}
+        aria-controls={SITE_MENU_ID}
         onPress={toggle}
       />
       <LeftSheet
         isOpen={isOpen}
         onOpenChange={setIsOpen}
+        dialogId={SITE_MENU_ID}
+        modalName="منوی اصلی"
         modalClassName="w-full! max-w-full! p-0!"
         dialogClassName="from-surface-defaultWhite to-primary-50 bg-gradient-to-r flex flex-col"
       >
@@ -39,7 +44,8 @@ const HambugerMenu = () => {
           <Button
             color="ghost"
             shape="rounded"
-            iconLeft={<IconClose />}
+            iconLeft={<IconClose aria-hidden />}
+            aria-label="بستن منو"
             onPress={closeMenu}
           />
         </div>
@@ -98,6 +104,7 @@ const HambugerMenu = () => {
             alt=""
             fill
             sizes="100vw"
+            fetchPriority="low"
             className="object-cover"
           />
         </div>

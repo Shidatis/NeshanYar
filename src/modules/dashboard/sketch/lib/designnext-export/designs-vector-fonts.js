@@ -356,7 +356,7 @@
 
         const fontCache = new Map();
         const customFontBuffers = new Map();
-        let paperReady = false;
+
 
         function ensureOpentype() {
             if (typeof opentype === "undefined") {
@@ -365,18 +365,7 @@
         }
 
         function ensurePaper() {
-            if (typeof paper === "undefined") {
-                throw new Error("کتابخانه paper.js بارگذاری نشده است.");
-            }
-            if (paperReady) {
-                return;
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = 8;
-            canvas.height = 8;
-            paper.setup(canvas);
-            paper.settings.applyMatrix = true;
-            paperReady = true;
+            window.DesignGeometry.ensurePaper();
         }
 
         function pxToCorelUnits(px) {

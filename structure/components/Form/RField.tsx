@@ -7,6 +7,12 @@ import { RFieldType } from "st/types/elementTypes";
 
 type FieldStateType = "default" | "withValue" | "error" | "disabled";
 
+const isRequiredValidate = (
+  validate: RFieldType["validate"],
+): boolean =>
+  typeof validate === "function" &&
+  (validate as { isRequiredValidator?: boolean }).isRequiredValidator === true;
+
 export const getFieldState = <TFieldValues extends FieldValues>(
   value: FieldPathValue<TFieldValues, any>,
   isDisabled: boolean,
@@ -37,6 +43,8 @@ const RField: React.FC<RFieldType> = ({
 }) => {
   const { control: contextControl } = useFormContext();
   const control = controlProp ?? contextControl;
+  const requiredField = isRequiredValidate(validate);
+
   return (
     <Controller
       name={name}
@@ -59,6 +67,8 @@ const RField: React.FC<RFieldType> = ({
           <Component
             {...rest}
             {...field}
+            hasStar={rest.hasStar ?? requiredField}
+            starColor={rest.starColor ?? (requiredField ? "error" : undefined)}
             errorMessage={error?.message}
             state={state}
             onChange={handleChange}

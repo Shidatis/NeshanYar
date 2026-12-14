@@ -1,8 +1,9 @@
 "use client";
 import { LOAN_STEPS } from "@/constants/constants";
+import type { LoanManagementDetailResponse } from "@/modules/admin/loans/details/loanManagementDetail.types";
 import { IconArrowLeft, IconWalletMoney } from "icons";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import Button from "st/components/Button";
 import Stepper from "st/components/stepper/Stepper";
@@ -18,11 +19,9 @@ import {
   type NewLoanForm,
   type NewLoanStep,
 } from "./newLoan.types";
-import { useApiMutation } from "st/hooks/useApi";
+import { isNewLoanStep, toResumedNewLoanForm } from "./resumeLoan";
+import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { GetApi, SendApi } from "st/constants/api";
-
-const isNewLoanStep = (value: string | null): value is NewLoanStep =>
-  LOAN_STEPS.some((step) => step.id === value);
 
 const NewLoan = () => {
   const router = useRouter();
@@ -40,6 +39,9 @@ const NewLoan = () => {
 
   const [step, setStep] = useState<NewLoanStep>(initialStep);
   const [isSubmittingDocuments, setIsSubmittingDocuments] = useState(false);
+  /** Snapshot of loanId on first mount — resume-from-list only. */
+  const [resumeLoanId] = useState(() => loanIdFromUrl);
+  const hydratedLoanIdRef = useRef<string | null>(null);
 
   const defaultValues = useMemo(
     () => ({
@@ -50,6 +52,24 @@ const NewLoan = () => {
   );
 
   const methods = useForm<NewLoanForm>({ defaultValues });
+
+  const { data: loanDetailResponse } =
+    useApiQuery<LoanManagementDetailResponse>({
+      url: resumeLoanId ? GetApi.loanDetail.url(resumeLoanId) : "",
+      queryKey: resumeLoanId
+        ? GetApi.loanDetail.key(resumeLoanId)
+        : ["/loans/detail"],
+      hasToast: false,
+      queryOptions: { enabled: Boolean(resumeLoanId) },
+    });
+
+  useEffect(() => {
+    const detail = loanDetailResponse?.data;
+    if (!detail?.id || !resumeLoanId) return;
+    if (hydratedLoanIdRef.current === detail.id) return;
+    hydratedLoanIdRef.current = detail.id;
+    methods.reset(toResumedNewLoanForm(detail));
+  }, [loanDetailResponse, methods, resumeLoanId]);
 
   const syncWizardUrl = useCallback(
     (nextStep: NewLoanStep, loanId?: string | null) => {

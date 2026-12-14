@@ -73,8 +73,6 @@ const UserDetails = () => {
     });
 
   const workspace = workspaceResponse?.data;
-  const selectedWorkspaceRole =
-    workspaces.find((item) => item.id === workspaceId)?.role ?? workspace?.role;
   const canRenewSubscription = workspace?.isOwner;
 
   if (isLoading) return <LoadingSpinner />;
@@ -160,9 +158,10 @@ const UserDetails = () => {
             <UserDetailsTabs userId={userId} workspaceId={workspaceId} />
           </div>
           <div className="gap-16x order-1 grid grid-cols-1 md:grid-cols-2 lg:order-2 lg:col-span-1 lg:grid-cols-1">
-            <UserUsageStatsCard role={selectedWorkspaceRole} />
+            <UserUsageStatsCard workspace={workspace} />
             <UserAccountManagementCard
               accountStatus={accountStatus}
+              hasProductAccess={workspace?.hasProductAccess}
               isPending={isUnblocking}
               onBlock={
                 userId

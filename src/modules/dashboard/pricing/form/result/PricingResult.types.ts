@@ -8,8 +8,17 @@ export type PricingModuleKey =
   | "crystal"
   | "paint"
   | "wood"
+  | "power"
   | "vacuumWage"
   | "cutSpecific";
+
+export type MetalsBreakdown = {
+  baseCost: number;
+  doughyCost: number;
+  assemblyCost: number;
+  metalPlasticCost: number;
+  doubleEdgeRingCost: number;
+};
 
 export type PricingResult = {
   id: string;
@@ -71,7 +80,12 @@ export type PricingResult = {
   frontSmdCount: number | null;
   backSmdCount: number | null;
   modules: Record<PricingModuleKey, number>;
+  metalsBreakdown?: MetalsBreakdown | null;
   grandTotal: number;
+  /** وقتی saveTarget=proforma باشد، شناسه پیش‌فاکتور ساخته/به‌روزشده */
+  proformaId?: string | null;
+  salesOpportunityId?: string | null;
+  projectId?: string | null;
 };
 
 export type PricingResultResponse = {

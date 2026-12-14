@@ -132,6 +132,10 @@ export const AllTab = {
     label: "وام",
     link: "/dashboard/loans",
   },
+  financialTransactions: {
+    label: "تراکنش‌های مالی",
+    link: "/dashboard/financial-transactions",
+  },
   adminDashboard: {
     label: "داشبورد",
     link: "/admin",
@@ -153,7 +157,7 @@ export const AllTab = {
       id ? `/admin/blog/form?id=${id}` : `/admin/blog/form`,
   },
   adminBlogCategory: {
-    label: "دسته‌بندی مقالات",
+    label: "دسته‌بندی‌ها",
     link: "/admin/blog/category",
   },
   adminFaqs: {
@@ -182,6 +186,10 @@ export const AllTab = {
   adminSettings: {
     label: "تنظیمات",
     link: "/admin/settings",
+  },
+  adminMedia: {
+    label: "رسانه",
+    link: "/admin/media-center",
   },
   // Sidebar switch between the user and admin dashboards
   switchToAdmin: {

@@ -1,7 +1,12 @@
 import type { IBadgeColor } from "st/components/Badge";
 
 export type ChequeType = "received" | "issued";
-export type ChequeStatus = "pending" | "settled" | "bounced" | "cancelled";
+export type ChequeStatus =
+  | "pending"
+  | "settled"
+  | "bounced"
+  | "cancelled"
+  | "endorsed";
 
 export type AccountingCheque = {
   id: string;
@@ -225,6 +230,7 @@ export const CHEQUE_STATUS_META: Record<
   settled: { label: "وصول‌شده", color: "success" },
   bounced: { label: "برگشتی", color: "error" },
   cancelled: { label: "باطل‌شده", color: "neutral" },
+  endorsed: { label: "واگذارشده", color: "primary" },
 };
 
 export const CHEQUE_STATUS_OPTIONS = (
@@ -246,7 +252,8 @@ export const getChequeStatus = (
     status === "pending" ||
     status === "settled" ||
     status === "bounced" ||
-    status === "cancelled"
+    status === "cancelled" ||
+    status === "endorsed"
   ) {
     return status;
   }

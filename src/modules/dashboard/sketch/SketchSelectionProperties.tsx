@@ -18,9 +18,10 @@ import { resizeTextItemByProperty } from "./application/interactions/text/resize
 import { toDocumentUnit } from "./domain/documents";
 import TextInput from "st/components/Form/TextInput";
 import Button from "st/components/Button";
-import { IconLock, IconUnlock } from "icons";
+import { IconLock, IconUnlocked } from "icons";
 
 type PropertyInputProps = {
+  stacked?: boolean;
   property: ShapeProperty;
   value?: number;
   unit: string;
@@ -31,6 +32,7 @@ type PropertyInputProps = {
 
 const PropertyInput = memo(function PropertyInput({
   property,
+  stacked,
   value,
   unit,
   disabled,
@@ -49,11 +51,19 @@ const PropertyInput = memo(function PropertyInput({
     height: "ارتفاع",
     rotation: "زاویه چرخش",
   };
-  const className =
-    "w-fit max-w-[120px] lg:w-[120px] xl:w-[88px] 2xl:w-[104px]";
+  const className = stacked
+    ? "w-full min-w-0"
+    : "w-fit max-w-30 lg:w-30 xl:w-22 2xl:w-26";
 
   return (
     <div
+      className={
+        stacked
+          ? property === "rotation"
+            ? "col-start-2 row-span-2 row-start-1 min-w-0"
+            : "col-start-3 min-w-0"
+          : undefined
+      }
       onFocusCapture={() => {
         cancelRef.current = false;
         setDraft(displayedNumber);
@@ -88,9 +98,12 @@ const PropertyInput = memo(function PropertyInput({
         }
       }}
     >
+      {stacked && property !== "rotation" && (
+        <span className="sr-only">{labels[property]}</span>
+      )}
       <TextInput
         name={property}
-        // size="sm"
+        size={stacked ? "sm" : undefined}
         value={editing && !readOnly ? draft : displayedNumber}
         onChange={(next) => setDraft(String(next ?? ""))}
         placeholder={labels[property]}
@@ -109,8 +122,10 @@ const PropertyInput = memo(function PropertyInput({
 
 const SelectionProperties = memo(function SelectionProperties({
   session,
+  stacked = false,
 }: {
   session: SketchSession;
+  stacked?: boolean;
 }) {
   const previewStore = useContext(TransformPreviewContext);
   const [operationRegistry] = useState(createSketchOperationRegistry);
@@ -224,8 +239,14 @@ const SelectionProperties = memo(function SelectionProperties({
   );
 
   return (
-    <div className="flex shrink-0 items-center">
-      <div className="gap-8x flex flex-row items-center">
+    <div className={stacked ? "w-full min-w-0" : "flex shrink-0 items-center"}>
+      <div
+        className={
+          stacked
+            ? "grid grid-cols-[auto_minmax(5rem,2fr)_minmax(6rem,3fr)] grid-rows-2 items-center gap-1 [&>*:first-child]:row-span-2"
+            : "gap-8x flex flex-row items-center"
+        }
+      >
         <Button
           color="ghost"
           variant="outlined"
@@ -240,14 +261,19 @@ const SelectionProperties = memo(function SelectionProperties({
           }
           icon={
             aspectRatioLocked ? (
-              <IconLock width={24} height={24} color="red" />
+              <IconLock width={24} height={24} />
             ) : (
-              <IconUnlock width={24} height={24} color="green" />
+              <IconUnlocked
+                width={24}
+                height={24}
+                // color= ""
+              />
             )
           }
           iconOnly
         />
         <PropertyInput
+          stacked={stacked}
           key={`${propertyValues?.id ?? "none"}-rotation`}
           property="rotation"
           value={propertyValues?.rotation}
@@ -256,6 +282,7 @@ const SelectionProperties = memo(function SelectionProperties({
           onCommit={commitRotation}
         />
         <PropertyInput
+          stacked={stacked}
           key={`${propertyValues?.id ?? "none"}-height`}
           property="height"
           value={propertyValues?.height}
@@ -267,8 +294,9 @@ const SelectionProperties = memo(function SelectionProperties({
           readOnly={propertyValues?.dimensionsReadOnly}
           onCommit={commitHeight}
         />
-        <span className="text-font-neutral">x</span>
+        {!stacked && <span className="text-font-neutral">x</span>}
         <PropertyInput
+          stacked={stacked}
           key={`${propertyValues?.id ?? "none"}-width`}
           property="width"
           value={propertyValues?.width}

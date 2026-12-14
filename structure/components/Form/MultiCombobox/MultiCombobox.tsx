@@ -128,6 +128,9 @@ export default function MultiCombobox({
         state={state}
         size={size}
         groupOnClick={() => !disabled && ComboState.toggle()}
+        groupOnMouseDownCapture={(event) => {
+          if (canSearch) event.preventDefault();
+        }}
         description={description}
         errorMessage={errorMessage}
         ref={triggerRef}

@@ -3059,12 +3059,7 @@
       if (typeof paper === "undefined") {
         return false;
       }
-      if (!paper.project) {
-        const c = document.createElement("canvas");
-        c.width = 8;
-        c.height = 8;
-        paper.setup(c);
-      }
+      window.DesignGeometry.ensurePaper();
       return true;
     }
 
@@ -4058,7 +4053,11 @@
             if (ring.markup) {
               scenePush(target, ring);
             } else {
-              throw new Error("ساخت هندسهٔ حاشیه ناموفق بود؛ خروجی متوقف شد تا مسیر تکراری یا حاشیهٔ نادرست ایجاد نشود.");
+              const name = box.name || box.id || "شکل";
+              const width = Number(Number(paint.strokeWidthCanvasPx).toPrecision(5));
+              throw new Error(
+                `ساخت حاشیهٔ «${name}» با ضخامت ${width} پیکسل ناموفق بود. خروجی متوقف شد تا حاشیهٔ نادرست ایجاد نشود.`,
+              );
             }
             scenePush(
               main,

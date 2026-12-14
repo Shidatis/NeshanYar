@@ -22,11 +22,13 @@ import {
   type PointerEvent as ReactPointerEvent,
   useState,
   useEffect,
+  useLayoutEffect,
   useSyncExternalStore,
   useImperativeHandle,
   type Ref,
   type ReactNode,
 } from "react";
+import { knifeEnd } from "../../../commands/knife";
 import type { Point } from "@/modules/dashboard/sketch/domain/documents";
 import {
   clientPointToDocument,
@@ -143,6 +145,7 @@ interface SketchCanvasProps {
   onOpenSvg?: () => void;
   onUnitChange?: (unit: DisplayUnit) => void;
   document: SketchDocument;
+  operationStatus?: string;
   rotationOriginalDocument?: SketchDocument;
   /** Selected items for the shared painted outline and gesture handles. */
   selectedIds?: readonly string[];
@@ -212,6 +215,7 @@ interface SketchCanvasProps {
   onRotateCancel?: (pointerId: number) => void;
 
   activeToolId?: string;
+  onCut?: (a: Point, b: Point) => void;
   onActiveToolChange?: (toolId: string) => void;
 
   onDrawStart?: (
@@ -523,6 +527,7 @@ const SketchCanvas = ({
   onOpenSvg,
   onUnitChange,
   selectionBounds = null,
+  operationStatus,
   rotationOriginalDocument,
   rotationPivot = null,
   selectedIds,
@@ -547,6 +552,7 @@ const SketchCanvas = ({
   onRotateEnd,
   onRotateCancel,
   activeToolId,
+  onCut,
   onActiveToolChange,
   onDrawStart,
   onDrawMove,
@@ -590,6 +596,29 @@ const SketchCanvas = ({
   const isItemVisible = useMemo(() => createItemVisibilityResolver(document.items), [document.items]);
   //refs
   const svgRef = useRef<SVGSVGElement>(null);
+  const cutting = activeToolId === "knife";
+  const [cut, setCut] = useState<{ id: number; a: Point; b: Point } | null>(null);
+  if (!cutting && cut !== null) {
+    setCut(null);
+  }
+
+  useEffect(() => {
+    if (!cutting) return;
+
+    const cancel = () => setCut(null);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      cancel();
+      onActiveToolChange?.("select");
+    };
+    window.addEventListener("keydown", escape);
+    window.addEventListener("blur", cancel);
+    return () => {
+      window.removeEventListener("keydown", escape);
+      window.removeEventListener("blur", cancel);
+    };
+  }, [cutting, onActiveToolChange]);
+
   // View-only ruler toggle (toolbar "ruler"): no Document / History change.
   const measureActive = activeToolId === "ruler";
 
@@ -617,7 +646,7 @@ const SketchCanvas = ({
     width: number;
     height: number;
   } | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
     let lastMeasuredSize: { width: number; height: number } | null = null;
@@ -855,6 +884,7 @@ const SketchCanvas = ({
     setViewport: onViewportRestore,
     activeToolId,
     cancelEditing: () => {
+      setCut(null);
       const gesture = ownership.getActive();
       // A hand drag keeps its current viewport when the second finger joins.
       if (gesture?.kind === "pan") {
@@ -969,6 +999,14 @@ const SketchCanvas = ({
     });
 
     if (!point) {
+      return;
+    }
+    if (cutting) {
+      if (ownership.getActive() || cut) return;
+      if(textDraft){onTextDraftCommit?.();return;}
+      event.preventDefault();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      setCut({id:event.pointerId,a:point,b:point});
       return;
     }
     if (measureActive) {
@@ -1568,7 +1606,7 @@ const SketchCanvas = ({
           height="100%"
           preserveAspectRatio="xMinYMin meet"
           data-active-tool={activeToolId}
-          className="bg-surface-defaultWhite min-h-0 w-full flex-1"
+          className="bg-[#fff] min-h-0 w-full flex-1"
           {...touchNavigation.handlers}
           onContextMenu={(event) => {
             if (!arrangeItems || textDraft || ownership.getActive()) return;
@@ -1618,7 +1656,7 @@ const SketchCanvas = ({
             userSelect: "none",
             cursor: isPanning
               ? "grabbing"
-              : measureActive && !isSpacePan
+              : (measureActive || cutting) && !isSpacePan
                 ? "crosshair"
                 : isSpacePan || activeToolId === "hand"
                   ? "grab"
@@ -1638,6 +1676,11 @@ const SketchCanvas = ({
                                 : "default")),
           }}
           onPointerMove={(event) => {
+            if (cut?.id === event.pointerId) {
+              const point = clientPointToDocument(event.currentTarget,{x:event.clientX,y:event.clientY});
+              if (point) setCut({...cut,b:knifeEnd(cut.a,point,event.shiftKey)});
+              return;
+            }
             const pointerId = event.pointerId;
             if (ownership.isOwner("pan", pointerId)) {
               const pan = panRef.current;
@@ -1703,6 +1746,11 @@ const SketchCanvas = ({
             });
           }}
           onPointerUp={(event) => {
+            if (cut?.id === event.pointerId) {
+              const point = clientPointToDocument(event.currentTarget,{x:event.clientX,y:event.clientY});
+              setCut(null); if(point && cutting) onCut?.(cut.a,knifeEnd(cut.a,point,event.shiftKey));
+              return;
+            }
             const svg = event.currentTarget;
             const pointerId = event.pointerId;
             // Quick pan pointerup: finish keeping the new viewport.
@@ -1776,6 +1824,7 @@ const SketchCanvas = ({
           }}
 
           onPointerCancel={(event) => {
+            if(cut?.id===event.pointerId)setCut(null);
             // 39-B-4: only the owner of this pointer is cancelled.
             cancelOwned(event.pointerId);
           }}
@@ -1786,6 +1835,7 @@ const SketchCanvas = ({
             const svg = event.currentTarget;
             const pointerId = event.pointerId;
             const captureStillHeld = svg.hasPointerCapture(pointerId);
+            if(!captureStillHeld && cut?.id===pointerId)setCut(null);
             // E-41-D-1-Fix: an owned pan that loses capture unexpectedly is
             // FINISHED keeping the last viewport (stale events are ignored);
             // every other gesture keeps the central cancel path below.
@@ -1816,7 +1866,7 @@ const SketchCanvas = ({
             y={-viewport.offsetY / viewport.zoom}
             width={(canvasSize?.width ?? width) / viewport.zoom}
             height={(canvasSize?.height ?? height) / viewport.zoom}
-            fill="transparent"
+            fill="white"
             pointerEvents="all"
           />
           <rect
@@ -1906,7 +1956,7 @@ const SketchCanvas = ({
             />
           )}
           <SelectionBoundsOverlay
-            bounds={measureActive ? null : selectionVisualBounds}
+            bounds={measureActive || cutting ? null : selectionVisualBounds}
             pivot={rotationPivot}
             onHandlePointerDown={(handle, event) => {
               const svg = event.currentTarget.ownerSVGElement;
@@ -2074,6 +2124,7 @@ const SketchCanvas = ({
               unit={document.displayUnit}
             />
           )}
+          {cutting && cut && <line pointerEvents="none" x1={cut.a.x} y1={cut.a.y} x2={cut.b.x} y2={cut.b.y} stroke="#dc2626" strokeWidth={2} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />}
         </svg>
         {coverageItem?.type === "text" && <SketchFontCoverageNotice item={coverageItem} />}
         {arrangeMenu && arrangeItems && (
@@ -2123,7 +2174,7 @@ const SketchCanvas = ({
         )}
         {measureA && measureB && (
           <div
-            className="absolute bottom-3 left-3 rounded-md border bg-surface-default p-3 text-xs text-[#132845] shadow-sm"
+            className="absolute bottom-3 left-3 rounded-md border border-border-default bg-surface-default p-3 text-xs text-font-default shadow-sm"
             dir="rtl"
           >
             <div className="heading-6 mb-2">اندازه‌گیری</div>
@@ -2164,6 +2215,7 @@ const SketchCanvas = ({
         )}
       </div>
       <CanvasFooter
+        operationStatus={operationStatus}
         zoomPercent={viewport.zoom * 100}
         onZoomChange={handleFooterZoomChange}
         onFitToPage={requestFitToPage}

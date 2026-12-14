@@ -64,7 +64,7 @@ const UserBusinessInfoCard = ({ workspace }: Props) => {
       headerExtra={headerExtra}
       viewFooter={
         <div className="gap-8x flex items-center justify-between">
-          <Button type="button" color="ghost" variant="outlined">
+          <Button type="button" color="ghost">
             ویرایش اطلاعات
           </Button>
           <div className="gap-8x flex flex-row items-center">

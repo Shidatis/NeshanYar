@@ -202,6 +202,7 @@ export default function AccountingFundAccountsTable({
       <TableResponsive
         columns={columns}
         mobile={mobile}
+        onRowClick={onEdit}
         className="min-h-0 min-w-0 flex-1"
         emptyState={{
           title: "هنوز حسابی ثبت نشده است",

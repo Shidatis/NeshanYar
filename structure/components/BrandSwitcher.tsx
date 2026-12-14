@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import type { Key } from "react-aria-components";
 import { Menu, MenuItem, MenuTrigger, Popover, Button as AriaButton } from "react-aria-components";
 import { IconAltArrowDown } from "icons";
@@ -10,28 +10,10 @@ import {
   BRAND_LABELS,
   BRANDS,
   DEFAULT_BRAND,
-  parseBrand,
   type BrandId,
 } from "st/constants/brand";
+import { applyBrand, useBrand } from "st/hooks/useBrand";
 import { cn } from "st/utils/utils";
-
-function apply(brand: BrandId) {
-  document.documentElement.setAttribute("data-brand", brand);
-  localStorage.setItem(BRAND_KEY, brand);
-  document.cookie = `${BRAND_KEY}=${brand};path=/;max-age=31536000;SameSite=Lax`;
-}
-
-function subscribeToBrand(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-brand"],
-  });
-  return () => observer.disconnect();
-}
-
-const readBrand = () =>
-  parseBrand(document.documentElement.getAttribute("data-brand"));
 
 function BrandSwatch({
   color,
@@ -58,11 +40,7 @@ type BrandSwitcherProps = {
 };
 
 const BrandSwitcher = ({ initialBrand, className }: BrandSwitcherProps) => {
-  const brand = useSyncExternalStore(
-    subscribeToBrand,
-    readBrand,
-    () => initialBrand ?? DEFAULT_BRAND,
-  );
+  const brand = useBrand(initialBrand ?? DEFAULT_BRAND);
 
   useEffect(() => {
     const saved = localStorage.getItem(BRAND_KEY);
@@ -70,15 +48,15 @@ const BrandSwitcher = ({ initialBrand, className }: BrandSwitcherProps) => {
       return;
     }
     const parsed = saved as BrandId;
-    if (parsed === readBrand()) {
+    if (parsed === document.documentElement.getAttribute("data-brand")) {
       document.cookie = `${BRAND_KEY}=${parsed};path=/;max-age=31536000;SameSite=Lax`;
       return;
     }
-    apply(parsed);
+    applyBrand(parsed);
   }, []);
 
   const onAction = (key: Key) => {
-    apply(String(key) as BrandId);
+    applyBrand(String(key) as BrandId);
   };
 
   return (

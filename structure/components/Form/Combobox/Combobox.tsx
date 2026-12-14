@@ -178,9 +178,9 @@ export default function Combobox({
                   role="tooltip"
                   className={cn(
                     "body-xs pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-50 -translate-x-1/2",
-                    "whitespace-nowrap rounded-8r bg-neutral-900 px-8x py-4x text-white shadow-sm",
+                    "rounded-8r px-8x py-4x bg-neutral-900 whitespace-nowrap text-white shadow-sm",
                     "opacity-0 transition-opacity duration-150",
-                    "group-hover/empty-action:opacity-100 group-focus-within/empty-action:opacity-100",
+                    "group-focus-within/empty-action:opacity-100 group-hover/empty-action:opacity-100",
                   )}
                 >
                   {emptyAction.tooltip ?? "افزودن"}
@@ -205,6 +205,9 @@ export default function Combobox({
         state={state}
         size={size}
         groupOnClick={() => !disabled && ComboState.toggle()}
+        groupOnMouseDownCapture={(event) => {
+          if (canSearch && !allowCustomValue) event.preventDefault();
+        }}
         description={description}
         errorMessage={errorMessage}
         ref={triggerRef}

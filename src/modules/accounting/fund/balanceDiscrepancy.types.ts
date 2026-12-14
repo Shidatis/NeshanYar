@@ -2,17 +2,23 @@ import type { FundAccountType } from "./fund.types";
 
 export type BalanceDiscrepancyResult = "matched" | "mismatched";
 
+/** Item from GET /accounting/treasury-accounts/balance-discrepancies */
 export type AccountingBalanceDiscrepancy = {
   id: string;
   name: string;
-  /** فقط صندوق و بانک در این گزارش */
-  type: Extract<FundAccountType, "cash" | "bank">;
-  openingBalance: number;
-  calculatedBalance: number;
-  turnoverBalance: number;
-  difference: number;
-  result: BalanceDiscrepancyResult;
-  createdAt: string;
+  type: FundAccountType | string;
+  openingBalance?: string | number | null;
+  bookBalance?: string | number | null;
+  ledgerBalance?: string | number | null;
+  difference?: string | number | null;
+  result: BalanceDiscrepancyResult | string;
+  matches?: boolean | null;
+};
+
+export type AccountingBalanceDiscrepancyList = {
+  items: AccountingBalanceDiscrepancy[];
+  total: number;
+  checkedAt?: string | null;
 };
 
 export const BALANCE_DISCREPANCY_RESULT_META: Record<
@@ -23,28 +29,9 @@ export const BALANCE_DISCREPANCY_RESULT_META: Record<
   mismatched: { label: "مطابقت ندارد" },
 };
 
-/** دادهٔ موقت تا API مغایرت مانده‌ها آماده شود. */
-export const MOCK_BALANCE_DISCREPANCIES: AccountingBalanceDiscrepancy[] = [
-  {
-    id: "bd-saman",
-    name: "سامان",
-    type: "bank",
-    openingBalance: 100_000_000,
-    calculatedBalance: 100_000_000,
-    turnoverBalance: 100_000_000,
-    difference: 0,
-    result: "matched",
-    createdAt: "2026-12-05T10:00:00.000Z",
-  },
-  {
-    id: "bd-melli",
-    name: "ملی",
-    type: "cash",
-    openingBalance: 40_000_000,
-    calculatedBalance: 40_000_000,
-    turnoverBalance: 20_000_000,
-    difference: 20_000_000,
-    result: "mismatched",
-    createdAt: "2026-12-04T10:00:00.000Z",
-  },
-];
+export const getBalanceDiscrepancyResult = (
+  result?: string | null,
+): BalanceDiscrepancyResult | null => {
+  if (result === "matched" || result === "mismatched") return result;
+  return null;
+};

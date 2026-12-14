@@ -41,6 +41,11 @@ const CHEQUES_URL_FILTER_KEYS = [
   "status",
   "sortDir",
 ] as const;
+const BALANCE_DISCREPANCY_URL_FILTER_KEYS = [
+  "search",
+  "type",
+  "mismatchedOnly",
+] as const;
 
 const FUND_TABS = [
   "accounts",
@@ -70,6 +75,7 @@ export default function AccountingFund() {
   const isAccountsTab = tab === "accounts";
   const isPaymentsTab = tab === "receipts-payments";
   const isChequesTab = tab === "checks";
+  const isBalanceDiscrepancyTab = tab === "balance-discrepancy";
 
   // Sync when Next navigates here with a different ?tab=
   useEffect(() => {
@@ -215,7 +221,17 @@ export default function AccountingFund() {
             {
               id: "balance-discrepancy",
               label: "مغایرت مانده‌ها",
-              render: <AccountingFundBalanceDiscrepancy />,
+              render: (
+                <ListContainer
+                  url={GetApi.accountingFundBalanceDiscrepancies.url}
+                  queryKey={GetApi.accountingFundBalanceDiscrepancies.key}
+                  urlFilterPrefix="fbd_"
+                  urlFilterKeys={BALANCE_DISCREPANCY_URL_FILTER_KEYS}
+                  enabled={isBalanceDiscrepancyTab}
+                >
+                  <AccountingFundBalanceDiscrepancy />
+                </ListContainer>
+              ),
             },
           ]}
           value={tab}

@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   IconAltArrowLeft,
@@ -97,18 +96,23 @@ const PlaylistItem = ({
         {item.title}
       </p>
       <p className="body-base text-font-neutral gap-8x flex items-center whitespace-nowrap">
-        <span>{item.duration}</span>
-        <span aria-hidden>-</span>
+        {item.duration ? (
+          <>
+            <span>{item.duration}</span>
+            <span aria-hidden>-</span>
+          </>
+        ) : null}
         <span>{item.categoryLabel}</span>
       </p>
     </div>
     <div className="rounded-8r relative h-[60px] w-[52px] shrink-0 overflow-hidden">
-      <Image
+      <video
         src={item.imageSrc}
-        alt={item.imageAlt}
-        fill
-        className="object-cover"
-        sizes="52px"
+        className="absolute inset-0 h-full w-full object-cover"
+        muted
+        playsInline
+        preload="metadata"
+        aria-label={item.imageAlt}
       />
       <div className="absolute inset-0 flex items-center justify-center bg-black/40">
         <IconPlay className="text-font-inverse" width={16} height={16} />
@@ -324,13 +328,13 @@ const HelpVideoPlayer = ({
         }}
         onClick={() => setPlaying(!isPlayingRef.current)}
       >
-        <Image
+        <video
           src={tutorial.imageSrc}
-          alt={tutorial.imageAlt}
-          fill
-          className="object-cover"
-          sizes="(max-width: 1024px) 100vw, 70vw"
-          priority
+          className="absolute inset-0 h-full w-full object-cover"
+          muted
+          playsInline
+          preload="metadata"
+          aria-label={tutorial.imageAlt}
         />
 
         <div
@@ -441,11 +445,15 @@ const HelpVideoPlayer = ({
             onClick={(event) => event.stopPropagation()}
           >
             <div className="gap-8x flex w-full items-center justify-between">
-              <p className="body-base text-font-inverse gap-8x flex whitespace-nowrap">
-                <span>{formatSeconds(currentSeconds)}</span>
-                <span aria-hidden>-</span>
-                <span>{tutorial.duration}</span>
-              </p>
+              {tutorial.duration ? (
+                <p className="body-base text-font-inverse gap-8x flex whitespace-nowrap">
+                  <span>{formatSeconds(currentSeconds)}</span>
+                  <span aria-hidden>-</span>
+                  <span>{tutorial.duration}</span>
+                </p>
+              ) : (
+                <span />
+              )}
               <button
                 type="button"
                 onClick={toggleFullscreen}

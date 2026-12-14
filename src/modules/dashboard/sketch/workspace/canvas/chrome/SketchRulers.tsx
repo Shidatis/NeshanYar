@@ -67,8 +67,20 @@ function SketchRulers({
       style={{ direction: "ltr" }}
     >
       <g data-ruler-axis="horizontal">
-        <rect x={0} y={0} width={width} height={t} fill="#f8fafc" />
-        <line x1={0} y1={t - 0.5} x2={width} y2={t - 0.5} stroke="#cbd5e1" />
+        <rect
+          x={0}
+          y={0}
+          width={width}
+          height={t}
+          fill="var(--color-surface-default)"
+        />
+        <line
+          x1={0}
+          y1={t - 0.5}
+          x2={width}
+          y2={t - 0.5}
+          stroke="var(--color-border-default)"
+        />
         {horizontal?.ticks.map((tick, index) => {
           const x = Math.round(tick.screenPosition) + 0.5;
           if (x < t) return null;
@@ -79,7 +91,7 @@ function SketchRulers({
                 y1={tick.major ? 2 : t - 6}
                 x2={x}
                 y2={t}
-                stroke="#64748b"
+                stroke="var(--color-font-neutral)"
                 strokeWidth={1}
               />
               {tick.label !== undefined && (
@@ -87,7 +99,7 @@ function SketchRulers({
                   x={x + 3}
                   y={10}
                   fontSize={9}
-                  fill="#334155"
+                  fill="var(--color-font-default)"
                   fontFamily="sans-serif"
                 >
                   {tick.label}
@@ -98,8 +110,20 @@ function SketchRulers({
         })}
       </g>
       <g data-ruler-axis="vertical">
-        <rect x={0} y={0} width={t} height={height} fill="#f8fafc" />
-        <line x1={t - 0.5} y1={0} x2={t - 0.5} y2={height} stroke="#cbd5e1" />
+        <rect
+          x={0}
+          y={0}
+          width={t}
+          height={height}
+          fill="var(--color-surface-default)"
+        />
+        <line
+          x1={t - 0.5}
+          y1={0}
+          x2={t - 0.5}
+          y2={height}
+          stroke="var(--color-border-default)"
+        />
         {vertical?.ticks.map((tick, index) => {
           const y = Math.round(tick.screenPosition) + 0.5;
           if (y < t) return null;
@@ -110,7 +134,7 @@ function SketchRulers({
                 y1={y}
                 x2={t}
                 y2={y}
-                stroke="#64748b"
+                stroke="var(--color-font-neutral)"
                 strokeWidth={1}
               />
               {tick.label !== undefined && (
@@ -118,7 +142,7 @@ function SketchRulers({
                   x={10}
                   y={y + 3}
                   fontSize={9}
-                  fill="#334155"
+                  fill="var(--color-font-default)"
                   fontFamily="sans-serif"
                   transform={`rotate(-90 10 ${y + 3})`}
                 >
@@ -129,13 +153,19 @@ function SketchRulers({
           );
         })}
       </g>
-      <rect x={0} y={0} width={t} height={t} fill="#e2e8f0" />
+      <rect
+        x={0}
+        y={0}
+        width={t}
+        height={t}
+        fill="var(--color-surface-subtle)"
+      />
       <text
         x={t / 2}
         y={t / 2 + 3}
         fontSize={8}
         textAnchor="middle"
-        fill="#334155"
+        fill="var(--color-font-default)"
         fontFamily="sans-serif"
       >
         {UNIT_LABEL[unit]}

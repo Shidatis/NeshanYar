@@ -58,6 +58,7 @@ import AccountingInvoiceItemsTable, {
   lineBeforeDiscount,
   type AccountingInvoiceItem,
 } from "./AccountingInvoiceItemsTable";
+import { validators } from "st/constants/validators";
 
 type FormValues = {
   customer: ComboOption | null;
@@ -735,6 +736,7 @@ export default function AccountingInvoiceFormModal({
                               ? "مشتری را انتخاب یا جستجو کنید"
                               : copy.partyPlaceholder
                           }
+                          validate={validators.required}
                           canSearch
                           portal
                           size="sm"

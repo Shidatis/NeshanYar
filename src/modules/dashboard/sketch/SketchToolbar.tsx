@@ -6,9 +6,10 @@ import type { ArrangeMode } from "./operations/arrange-selection/definition";
 import styles from "./SketchResponsiveControls.module.css";
 import { memo, useSyncExternalStore } from "react";
 import { ungroupSelectionOperation } from "./operations/ungroup-selection/definition";
+import { GROUP_CREATION_ENABLED } from "./operations/group-selection/definition";
 import type { SketchSession } from "./application/editor/SketchSession";
 import SketchSelectionProperties from "./SketchSelectionProperties";
-import SketchCanvasToolbar from "./workspace/canvas/chrome/SketchCanvasToolbar";
+import SketchCanvasToolbar, { type CanvasToolId } from "./workspace/canvas/chrome/SketchCanvasToolbar";
 import type { DisplayUnit } from "@/modules/dashboard/sketch/domain/documents";
 
 import { IconUndoLeft, IconUndoRight } from "icons";
@@ -37,7 +38,7 @@ interface SketchToolbarProps {
   handleUndo: () => void;
   handleRedo: () => void;
   activeToolId?: string;
-  onToolChange: (toolId: SketchToolbarToolId | "hand" | "ruler") => void;
+  onToolChange: (toolId: SketchToolbarToolId | CanvasToolId | "ruler") => void;
   pageOrientation: "landscape" | "portrait";
   onPageOrientationChange: (orientation: "landscape" | "portrait") => void;
   displayUnit: DisplayUnit;
@@ -116,11 +117,7 @@ const SketchToolbar = ({
               onUnitChange={onUnitChange}
               measureActive={measureActive}
               onToggleMeasure={onToggleMeasure}
-              onToolChange={(toolId) => {
-                if (toolId === "select" || toolId === "hand") {
-                  onToolChange(toolId);
-                }
-              }}
+              onToolChange={onToolChange}
             />
           </div>
 
@@ -144,7 +141,7 @@ const SketchToolbar = ({
                 color="ghost"
                 variant="outlined"
                 className="shadow-sm"
-                isDisabled={selectionCount < 2}
+                isDisabled={!GROUP_CREATION_ENABLED || selectionCount < 2}
                 onPress={() => {
                   onGroup(false);
                 }}

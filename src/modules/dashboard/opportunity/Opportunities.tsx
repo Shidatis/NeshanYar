@@ -30,15 +30,24 @@ import { useUserProgress } from "st/store/user";
 import { formatCompactPrice } from "st/utils/unitDisplay";
 import { cn } from "st/utils/utils";
 
-const AddSaleChanceModal = dynamic(() => import("@/components/modals/AddSaleChanceModal"), {
-  ssr: false,
-});
-const ImportSaleChancesModal = dynamic(() => import("@/components/modals/ImportSaleChancesModal"), {
-  ssr: false,
-});
-const SalesOpportunitiesTourModal = dynamic(() => import("@/components/modals/SalesOpportunitiesTourModal"), {
-  ssr: false,
-});
+const AddSaleChanceModal = dynamic(
+  () => import("@/components/modals/AddSaleChanceModal"),
+  {
+    ssr: false,
+  },
+);
+const ImportSaleChancesModal = dynamic(
+  () => import("@/components/modals/ImportSaleChancesModal"),
+  {
+    ssr: false,
+  },
+);
+const SalesOpportunitiesTourModal = dynamic(
+  () => import("@/components/modals/SalesOpportunitiesTourModal"),
+  {
+    ssr: false,
+  },
+);
 
 const EMPTY_COLUMNS: SalesOpColumn[] = [];
 
@@ -132,7 +141,7 @@ const Opportunities = () => {
 
   return (
     <>
-      <div className="gap-8x p-16x sticky top-0 z-50 flex flex-col bg-surface-defaultWhite shadow sm:hidden">
+      <div className="gap-8x p-16x bg-surface-defaultWhite sticky top-0 z-50 flex flex-col shadow sm:hidden">
         <div className="gap-8x flex ">
           <Button
             variant="outlined"
@@ -269,12 +278,12 @@ const Opportunities = () => {
 
       <AddSaleChanceTutorialModal ref={tutorialRef} />
       <ImportSaleChancesModal ref={importRef} />
-      {/* <SalesOpportunitiesTourModal
+      <SalesOpportunitiesTourModal
         ref={tourRef}
         onFinish={() => {
           markDone(PIPELINE_TOUR_KEY);
         }}
-      /> */}
+      />
 
       <AddSaleChanceModal ref={formRef} />
     </>

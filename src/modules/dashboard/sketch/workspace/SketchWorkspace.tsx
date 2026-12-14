@@ -20,6 +20,8 @@ import {
 } from "react";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import SketchLayers from "@/modules/dashboard/sketch/workspace/layers/SketchLayers";
+import { cutDocument, type PaperRuntime } from "../commands/knife";
+import { loadScript } from "../domain/text/curves/vectorRuntime";
 import SketchCanvas, {
   type SketchCanvasHandle,
 } from "@/modules/dashboard/sketch/workspace/canvas/render/SketchCanvas";
@@ -78,6 +80,7 @@ export interface SketchWorkspaceHandle {
 }
 
 interface SketchWorkspaceProps {
+  operationStatus?: string;
   onPageSetup?: () => void;
   multiSelect?: boolean;
   ref?: Ref<SketchWorkspaceHandle>;
@@ -87,6 +90,7 @@ interface SketchWorkspaceProps {
 }
 
 const SketchWorkspace = ({
+  operationStatus,
   onPageSetup,
   multiSelect,
   onMeasurementCountChange,
@@ -146,6 +150,7 @@ const SketchWorkspace = ({
     preview;
   const [openSvgConfirmOpen, setOpenSvgConfirmOpen] = useState(false);
   const canvasRef = useRef<SketchCanvasHandle>(null);
+  const propertiesRef = useRef<HTMLDetailsElement>(null);
   const [transformMode, setTransformMode] =
     useState<SelectionTransformMode>("resize");
 
@@ -384,12 +389,29 @@ const SketchWorkspace = ({
                 onAlign={handleAlignSelection}
                 onGroup={handleGroupSelection}
               />
-              <details className="static">
+              <details ref={propertiesRef} className="static">
                 <summary className="body-base focus-ring rounded-8r bg-surface-default flex h-7 cursor-pointer list-none items-center px-2 shadow-sm">
                   ابعاد و زاویه
                 </summary>
-                <div className="border-border-subtle bg-surface-default absolute inset-x-0 bottom-full mb-1 overflow-x-auto rounded-lg border p-2 shadow-sm">
-                  <SketchSelectionProperties session={session} />
+                <div dir="rtl" className="border-border-subtle bg-surface-default absolute inset-x-0 bottom-full mb-1 flex items-center gap-2 rounded-lg border p-2 shadow-sm">
+                  <div className="min-w-0 flex-1 overflow-x-auto">
+                    <SketchSelectionProperties session={session} stacked />
+                  </div>
+                  <Button
+                    aria-label="اعمال ابعاد و زاویه"
+                    size="sm"
+                    className="h-10 shrink-0 px-3"
+                    onPress={() => {
+                      const panel = propertiesRef.current;
+                      if (!panel) return;
+                      // PropertyInput commits on blur, including on touch keyboards.
+                      panel.querySelector<HTMLInputElement>("input:focus")?.blur();
+                      panel.open = false;
+                      panel.querySelector("summary")?.focus({ preventScroll: true });
+                    }}
+                  >
+                    اعمال
+                  </Button>
                 </div>
               </details>
               {drawerPanels.some(
@@ -465,6 +487,7 @@ const SketchWorkspace = ({
             );
           }}
           document={renderDocument}
+          operationStatus={operationStatus}
           rotationOriginalDocument={controllers.rotate.isActive() && previewDocument ? document : undefined}
           selectedIds={selectedIds}
           selectionBounds={selection.selectionBounds}
@@ -490,6 +513,33 @@ const SketchWorkspace = ({
           onRotateEnd={rotate.handleRotateEnd}
           onRotateCancel={rotate.handleRotateCancel}
           activeToolId={activeToolId}
+          onCut={async (a,b) => {
+            const store=session.documentStore.getState();
+            const editor=session.editorStore.getState();
+            const before=store.getDocument();
+            if(Math.hypot(a.x-b.x,a.y-b.y)*viewport.zoom<3)return;
+            try {
+              await loadScript("/lib/paper/paper-full.min.js");
+              const current = session.editorStore.getState();
+              if (
+                store.getDocument() !== before ||
+                current.activeToolId !== "knife" ||
+                current.selectedIds.length !== editor.selectedIds.length ||
+                current.selectedIds.some((id, i) => id !== editor.selectedIds[i]) ||
+                session.textEdit.getSnapshot()
+              ) return;
+              const {change,textHit,unsupported}=cutDocument((window as unknown as {paper:PaperRuntime}).paper,before,editor.selectedIds,a,b);
+              if(change){
+                store.applyChange(change,"برش شکل‌ها");
+                editor.selectItems(change.add!.map(({item})=>item.id),"replace");
+              }
+              if(textHit)window.alert("برای برش متن، ابتدا آن را به منحنی تبدیل کنید.");
+              else if(unsupported)store.setLastOperation("این SVG مسیر قابل برش ندارد.");
+              else if(!change)store.setLastOperation("خط برش باید از دو لبهٔ شکل عبور کند.");
+            } catch {
+              store.setLastOperation("برش انجام نشد. هندسهٔ شکل را بررسی کنید.");
+            }
+          }}
           onActiveToolChange={handleActiveToolChange}
           onDrawStart={draw.handleDrawStart}
           onDrawMove={draw.handleDrawMove}
@@ -540,3 +590,4 @@ const SketchWorkspace = ({
 };
 
 export default SketchWorkspace;
+

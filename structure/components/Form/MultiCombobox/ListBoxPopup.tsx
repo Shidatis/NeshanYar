@@ -33,7 +33,7 @@ export default function ListBoxPopup({
   renderItem,
 }) {
   const ref = useRef(null);
-  const inputRef = useRef(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const listState = useListState({
     items,
@@ -134,15 +134,6 @@ export default function ListBoxPopup({
     return () => window.removeEventListener("scroll", onScroll, true);
   }, [state.isOpen, updatePosition]);
 
-  React.useEffect(() => {
-    if (!state.isOpen) return;
-    const t = setTimeout(() => {
-      inputRef.current?.focus();
-    }, 0);
-
-    return () => clearTimeout(t);
-  }, [state.isOpen]);
-
   const collections = useMemo(
     () => Array.from(listState.collection),
     [listState.collection],
@@ -176,6 +167,17 @@ export default function ListBoxPopup({
   };
 
   const isReady = positionProps.style.position !== "fixed";
+
+
+  React.useEffect(() => {
+    if (!state.isOpen || !canSearch || !isReady) return;
+
+    const timer = window.setTimeout(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [state.isOpen, canSearch, isReady, forceUpdate]);
+
   const isFirstLoading = isEmpty && isLoading;
   const isFirstError = isEmpty && isError;
   const Container = portal ? Overlay : Fragment;

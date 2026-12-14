@@ -32,6 +32,8 @@ const page = async ({ params }: { params: Promise<{ slug: string }> }) => {
           <PrViewBody proforma={proforma} />
           <aside className="print:hidden lg:sticky lg:top-32x">
             <PrViewConfirmCard
+              token={slug}
+              status={proforma.status}
               finalToman={proforma.finalToman}
               workspacePhone={proforma.workspacePhone}
             />

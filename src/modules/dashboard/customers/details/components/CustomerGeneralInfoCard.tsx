@@ -7,31 +7,40 @@ import { PERSON_TYPE_ITEMS } from "@/constants/constants";
 import DetailCard, {
   DetailField,
 } from "@/modules/dashboard/components/DetailCard";
+import {
+  CUSTOMER_FORM_EXCLUDED_FIELDS,
+  useFormSettings,
+} from "@/modules/dashboard/settings/form-settings/useFormSettings";
 import Button from "st/components/Button";
 import Combobox from "st/components/Form/Combobox/Combobox";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import ComboboxData from "st/components/Form/ComboboxData";
+import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
+import LoadingSpinner from "st/components/LoadingSpinner";
 import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useApiMutation } from "st/hooks/useApi";
 import { normalizeDigits } from "st/utils/parser";
-import { multiplyValidator, toJalali } from "st/utils/utils";
+import { toJalali } from "st/utils/utils";
 import { CustomerDetail, CustomerLookup } from "../customer";
 
 type CustomerGeneralInfo = {
   customerName: string;
   customerType: string;
   phone: string;
+  secondaryPhone: string;
+  birthDate: string;
   registeredAt: string;
   job: string;
+  province: string;
+  city: string;
   acquaintanceMethod: string;
   address: string;
-  email: string;
-  ceo: string;
+  socialLink: string;
   accountManager: string;
   lastInteraction: string;
 };
@@ -40,11 +49,14 @@ type CustomerEditForm = {
   customerName: string;
   customerType: string;
   phone: string;
+  secondaryPhone: string;
+  birthDate: string;
   job: CustomerLookup | null;
+  province: CustomerLookup | null;
+  city: CustomerLookup | null;
   acquaintanceMethod: CustomerLookup | null;
   address: string;
-  email: string;
-  ceo: string;
+  socialLink: string;
   accountManager: string;
 };
 
@@ -52,12 +64,15 @@ const emptyInfo: CustomerGeneralInfo = {
   customerName: "",
   customerType: "",
   phone: "",
+  secondaryPhone: "",
+  birthDate: "",
   registeredAt: "",
   job: "",
+  province: "",
+  city: "",
   acquaintanceMethod: "",
   address: "",
-  email: "",
-  ceo: "",
+  socialLink: "",
   accountManager: "",
   lastInteraction: "",
 };
@@ -82,12 +97,15 @@ const toInfo = (customer?: CustomerDetail): CustomerGeneralInfo => {
     customerName: customer.fullName ?? "",
     customerType: customer.type ?? "",
     phone: customer.primaryPhone ?? "",
+    secondaryPhone: textOf(customer.secondaryPhone),
+    birthDate: formatDate(customer.birthDate),
     registeredAt: formatDate(customer.createdAt),
     job: customer.jobCategory?.label ?? "",
+    province: customer.province?.label ?? "",
+    city: customer.city?.label ?? "",
     acquaintanceMethod: customer.referralSource?.label ?? "",
     address: textOf(customer.address),
-    email: "",
-    ceo: "",
+    socialLink: textOf(customer.socialLink),
     accountManager: managerRole
       ? `${managerName} (${managerRole})`
       : managerName,
@@ -104,21 +122,18 @@ const toEditForm = (
   customerName: info.customerName,
   customerType: info.customerType,
   phone: info.phone,
+  secondaryPhone: textOf(customer?.secondaryPhone),
+  birthDate: textOf(customer?.birthDate),
   job: customer?.jobCategory ?? null,
+  province: customer?.province ?? null,
+  city: customer?.city ?? null,
   acquaintanceMethod: customer?.referralSource ?? null,
   address: info.address,
-  email: info.email,
-  ceo: info.ceo,
+  socialLink: textOf(customer?.socialLink),
   accountManager: info.accountManager,
 });
 
 const nullableText = (value?: string | null) => textOf(value) || null;
-
-const LEGAL_ONLY_FIELDS = new Set<keyof CustomerGeneralInfo>([
-  "address",
-  "ceo",
-  "lastInteraction",
-]);
 
 const CustomerGeneralInfoCard = ({
   customer,
@@ -130,14 +145,14 @@ const CustomerGeneralInfoCard = ({
   const methods = useForm<CustomerEditForm>({
     defaultValues: toEditForm(viewInfo, customer),
   });
-  const watchedCustomerType = useWatch({
-    control: methods.control,
-    name: "customerType",
+  const settings = useFormSettings("customer", {
+    excludeFields: CUSTOMER_FORM_EXCLUDED_FIELDS,
   });
-  const customerType = isEditing
-    ? watchedCustomerType || viewInfo.customerType
-    : viewInfo.customerType;
-  const isIndividual = customerType === "individual";
+  const watchedProvince = useWatch({
+    control: methods.control,
+    name: "province",
+  });
+  const provinceId = watchedProvince?.id;
 
   const { mutate: updateCustomer, isPending } = useApiMutation({
     url: customer?.id ? SendApi.customerEd(customer.id) : "",
@@ -156,28 +171,29 @@ const CustomerGeneralInfoCard = ({
   const allFields: DetailField<CustomerGeneralInfo>[] = [
     {
       field: "customerName",
-      label: "نام مشتری",
+      label: settings.labelOf("fullName", "نام و نام خانوادگی"),
       renderField: () => (
         <RField
           name="customerName"
-          label="نام مشتری"
+          label={settings.labelOf("fullName", "نام و نام خانوادگی")}
           Component={TextInput}
-          validate={validators.required}
+          validate={settings.validateOf("fullName", true)}
           size="sm"
         />
       ),
     },
     {
       field: "customerType",
-      label: "نوع مشتری",
+      label: settings.labelOf("type", "نوع مشتری"),
       render: ({ value }) =>
         PERSON_TYPE_ITEMS.find((item) => item.id === value)?.label || "—",
       renderField: () => (
         <RField
           name="customerType"
-          label="نوع مشتری"
+          label={settings.labelOf("type", "نوع مشتری")}
           Component={ComboboxById}
           items={PERSON_TYPE_ITEMS}
+          validate={settings.validateOf("type", true)}
           hasClear={false}
           size="sm"
         />
@@ -185,19 +201,49 @@ const CustomerGeneralInfoCard = ({
     },
     {
       field: "phone",
-      label: "شماره تماس",
+      label: settings.labelOf("primaryPhone", "شماره تماس"),
       renderField: () => (
         <RField
           name="phone"
-          label="شماره تماس"
+          label={settings.labelOf("primaryPhone", "شماره تماس")}
           Component={TextInput}
           number
           hasSeparator={false}
           maxLength={11}
-          validate={multiplyValidator([
-            validators.required,
+          validate={settings.validateOf("primaryPhone", true, [
             validators.mobileNumber,
           ])}
+          size="sm"
+        />
+      ),
+    },
+    {
+      field: "secondaryPhone",
+      label: settings.labelOf("secondaryPhone", "شماره تماس دوم"),
+      renderField: () => (
+        <RField
+          name="secondaryPhone"
+          label={settings.labelOf("secondaryPhone", "شماره تماس دوم")}
+          Component={TextInput}
+          number
+          hasSeparator={false}
+          maxLength={11}
+          validate={settings.validateOf("secondaryPhone", false, [
+            validators.mobileNumber,
+          ])}
+          size="sm"
+        />
+      ),
+    },
+    {
+      field: "birthDate",
+      label: settings.labelOf("birthDate", "تاریخ تولد"),
+      renderField: () => (
+        <RField
+          name="birthDate"
+          label={settings.labelOf("birthDate", "تاریخ تولد")}
+          Component={CustomDatePicker}
+          validate={settings.validateOf("birthDate", false)}
           size="sm"
         />
       ),
@@ -209,7 +255,7 @@ const CustomerGeneralInfoCard = ({
     },
     {
       field: "job",
-      label: "شغل",
+      label: settings.labelOf("jobCategoryId", "شغل"),
       renderField: () => (
         <ComboboxData
           url={GetApi.jobCategories.url}
@@ -218,10 +264,57 @@ const CustomerGeneralInfoCard = ({
         >
           <RField
             name="job"
-            label="شغل"
+            label={settings.labelOf("jobCategoryId", "شغل")}
             Component={Combobox}
             canSearch
             portal
+            validate={settings.validateOf("jobCategoryId", false)}
+            size="sm"
+          />
+        </ComboboxData>
+      ),
+    },
+    {
+      field: "province",
+      label: settings.labelOf("provinceId", "استان"),
+      renderField: () => (
+        <ComboboxData
+          url={GetApi.provinces.url}
+          queryKey={GetApi.provinces.key}
+          datakey="data"
+        >
+          <RField
+            name="province"
+            label={settings.labelOf("provinceId", "استان")}
+            Component={Combobox}
+            canSearch
+            portal
+            hasClear={false}
+            onChange={() => methods.setValue("city", null)}
+            validate={settings.validateOf("provinceId", false)}
+            size="sm"
+          />
+        </ComboboxData>
+      ),
+    },
+    {
+      field: "city",
+      label: settings.labelOf("cityId", "شهر"),
+      renderField: () => (
+        <ComboboxData
+          url={GetApi.cities.url}
+          queryKey={GetApi.cities.key}
+          datakey="data"
+          params={{ provinceId }}
+        >
+          <RField
+            name="city"
+            label={settings.labelOf("cityId", "شهر")}
+            Component={Combobox}
+            canSearch
+            portal
+            isDisabled={!provinceId}
+            validate={settings.validateOf("cityId", false)}
             size="sm"
           />
         </ComboboxData>
@@ -229,7 +322,7 @@ const CustomerGeneralInfoCard = ({
     },
     {
       field: "acquaintanceMethod",
-      label: "نحوه آشنایی",
+      label: settings.labelOf("referralSourceId", "منبع آشنایی"),
       renderField: () => (
         <ComboboxData
           url={GetApi.referralSources.url}
@@ -238,10 +331,11 @@ const CustomerGeneralInfoCard = ({
         >
           <RField
             name="acquaintanceMethod"
-            label="نحوه آشنایی"
+            label={settings.labelOf("referralSourceId", "منبع آشنایی")}
             Component={Combobox}
             canSearch
             portal
+            validate={settings.validateOf("referralSourceId", false)}
             size="sm"
           />
         </ComboboxData>
@@ -249,46 +343,34 @@ const CustomerGeneralInfoCard = ({
     },
     {
       field: "address",
-      label: "آدرس دفتر مرکزی / کارخانه",
+      label: settings.labelOf("address", "آدرس"),
       renderField: () => (
         <RField
           name="address"
-          label="آدرس دفتر مرکزی / کارخانه"
+          label={settings.labelOf("address", "آدرس")}
           Component={TextAreaInput}
+          validate={settings.validateOf("address", false)}
           size="sm"
         />
       ),
     },
     {
-      field: "email",
-      label: "پست الکترونیک رسمی",
+      field: "socialLink",
+      label: settings.labelOf("socialLink", "لینک شبکه اجتماعی"),
       renderField: () => (
         <RField
-          name="email"
-          label="پست الکترونیک رسمی"
+          name="socialLink"
+          label={settings.labelOf("socialLink", "لینک شبکه اجتماعی")}
           Component={TextInput}
+          validate={settings.validateOf("socialLink", false)}
           size="sm"
         />
-      ),
-    },
-    {
-      field: "ceo",
-      label: "مدیرعامل",
-      renderField: () => (
-        <RField name="ceo" label="مدیرعامل" Component={TextInput} size="sm" />
       ),
     },
     {
       field: "accountManager",
       label: "مسئول پرونده مشتری",
-      renderField: () => (
-        <RField
-          name="accountManager"
-          label="مسئول پرونده مشتری"
-          Component={TextInput}
-          size="sm"
-        />
-      ),
+      editable: false,
     },
     {
       field: "lastInteraction",
@@ -297,9 +379,35 @@ const CustomerGeneralInfoCard = ({
       editable: false,
     },
   ];
-  const fields = allFields.filter(
-    (field) => !(isIndividual && LEGAL_ONLY_FIELDS.has(field.field)),
-  );
+
+  const fields = allFields.filter((field) => {
+    switch (field.field) {
+      case "customerName":
+        return settings.isVisible("fullName", true);
+      case "customerType":
+        return settings.isVisible("type", true);
+      case "phone":
+        return settings.isVisible("primaryPhone", true);
+      case "secondaryPhone":
+        return settings.isVisible("secondaryPhone", false);
+      case "birthDate":
+        return settings.isVisible("birthDate", false);
+      case "job":
+        return settings.isVisible("jobCategoryId", true);
+      case "province":
+        return settings.isVisible("provinceId", true);
+      case "city":
+        return settings.isVisible("cityId", true);
+      case "acquaintanceMethod":
+        return settings.isVisible("referralSourceId", true);
+      case "address":
+        return settings.isVisible("address", false);
+      case "socialLink":
+        return settings.isVisible("socialLink", false);
+      default:
+        return true;
+    }
+  });
 
   const startEdit = () => {
     methods.reset(toEditForm(viewInfo, customer));
@@ -318,14 +426,14 @@ const CustomerGeneralInfoCard = ({
       fullName: data.customerName,
       primaryPhone: data.phone,
       type: data.customerType,
-      secondaryPhone: nullableText(customer.secondaryPhone),
-      birthDate: nullableText(customer.birthDate),
-      provinceId: customer.province?.id ?? null,
-      cityId: customer.city?.id ?? null,
+      secondaryPhone: nullableText(data.secondaryPhone),
+      birthDate: nullableText(data.birthDate),
+      provinceId: data.province?.id ?? null,
+      cityId: data.city?.id ?? null,
       address: nullableText(data.address),
       jobCategoryId: data.job?.id ?? null,
       referralSourceId: data.acquaintanceMethod?.id ?? null,
-      socialLink: nullableText(customer.socialLink),
+      socialLink: nullableText(data.socialLink),
     });
   };
 
@@ -341,6 +449,10 @@ const CustomerGeneralInfoCard = ({
     if (!hasPhone) return;
     window.location.href = `sms:${phoneNumber}`;
   };
+
+  if (settings.isLoading) {
+    return <LoadingSpinner fullPage={false} className="min-h-40 w-full" />;
+  }
 
   return (
     <RForm methods={methods} onSubmit={handleSave} className="w-full">

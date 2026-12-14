@@ -9,6 +9,7 @@ import { ActionMenuItem } from "st/components/ActionMenu";
 import Button from "st/components/Button";
 import { ConfirmationModal, ConfirmationModalRef } from "st/components/Modal";
 import { Column, MobileCardConfig, TableResponsive } from "st/components/Table";
+import { proformaDetailHref } from "@/modules/dashboard/opportunity/details/OpportunityProformas";
 import { GetApi, SendApi } from "st/constants/api";
 import { AllTab } from "st/constants/tabular";
 import { useApiMutation } from "st/hooks/useApi";
@@ -67,6 +68,9 @@ const PerformaInvoicesTable = () => {
   const editLink = (id: string) =>
     `${AllTab.performaInvoicesForm.link}?id=${encodeURIComponent(id)}`;
 
+  const viewHref = (id: string) =>
+    proformaDetailHref(id, AllTab.performaInvoices.link);
+
   const handleDelete = (row: ProformaListItem) => {
     setProformaToDelete(row);
     deleteRef.current?.open();
@@ -81,7 +85,7 @@ const PerformaInvoicesTable = () => {
     {
       id: "view",
       label: "مشاهده پیش‌فاکتور",
-      onAction: () => router.push(AllTab.performaInvoiceDetail.link(row.id)),
+      onAction: () => router.push(viewHref(row.id)),
     },
     {
       id: "edit",
@@ -225,9 +229,7 @@ const PerformaInvoicesTable = () => {
         columns={columns}
         rowKey="id"
         mobile={mobile}
-        onRowClick={(row) =>
-          router.push(AllTab.performaInvoiceDetail.link(row.id))
-        }
+        onRowClick={(row) => router.push(viewHref(row.id))}
       />
       <ConfirmationModal
         ref={deleteRef}

@@ -97,15 +97,20 @@ function buildGroupChange(
   };
 }
 
+// Temporary product switch: preserve the implementation and existing groups.
+export const GROUP_CREATION_ENABLED = false;
+
 export const groupSelectionOperation: OperationDefinition = {
   id: "group-selection",
   label: "گروه‌بندی",
 
   canExecute(context, payload) {
-    return buildGroupChange(context, payload) !== null;
+    return (
+      GROUP_CREATION_ENABLED && buildGroupChange(context, payload) !== null
+    );
   },
 
   buildChange(context, payload) {
-    return buildGroupChange(context, payload);
+    return GROUP_CREATION_ENABLED ? buildGroupChange(context, payload) : null;
   },
 };

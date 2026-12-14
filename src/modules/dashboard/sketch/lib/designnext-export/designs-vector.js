@@ -763,8 +763,19 @@
         const interiorMode = !!(options && options.includeInterior);
         const pos = position === "outside" || position === "inside" ? position : "center";
         const w = Number(width) || 0;
-        if (!d || !(w > 0.05)) {
-            return null;
+        if (!d || !Number.isFinite(w) || w <= 0) return null;
+        // Scale both dimensions together to avoid absolute stroke tolerances.
+        if (w <= 0.1) {
+            const scale = 1 / w;
+            if (!Number.isFinite(scale)) return null;
+            const resize = (path, factor) => window.DesignGeometry.transformPathData(
+                path, { a: factor, b: 0, c: 0, d: factor, e: 0, f: 0 },
+                { decimals: 10, absolute: true }
+            );
+            const scaled = outlinePathForPosition(resize(d, scale), 1, fillRule, strokeStyle, position, options);
+            if (!scaled || !scaled.d) return null;
+            const restored = resize(scaled.d, w);
+            return restored ? { ...scaled, d: restored } : null;
         }
         const src = strokeStyle || {};
         const style = { lineCap: src.lineCap, lineJoin: src.lineJoin, miterLimit: src.miterLimit };

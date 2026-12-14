@@ -7,12 +7,18 @@ export const MAX_VOICE_SECONDS = 300;
 export const isVoiceAttachment = (a: Pick<MessageAttachment, "mimeType">) =>
   a.mimeType?.toLowerCase().startsWith("audio/") ?? false;
 
+/** تصویر = پیوستی که mimeType آن image/* باشد. */
+export const isImageAttachment = (a: Pick<MessageAttachment, "mimeType">) =>
+  a.mimeType?.toLowerCase().startsWith("image/") ?? false;
+
 /** متن کوتاه برای پیش‌نمایش پاسخ / aria-label. */
 export const attachmentsPreviewLabel = (
   attachments: readonly Pick<MessageAttachment, "mimeType">[],
 ) => {
   if (attachments.length === 0) return "";
-  return attachments.every(isVoiceAttachment) ? "ویس" : "پیوست";
+  if (attachments.every(isVoiceAttachment)) return "ویس";
+  if (attachments.every(isImageAttachment)) return "تصویر";
+  return "پیوست";
 };
 
 /** 75 -> "1:15" */

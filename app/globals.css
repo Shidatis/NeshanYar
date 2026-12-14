@@ -7,9 +7,41 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="dim"], [data-theme="dim"] *));
 
+.table-row-stripe {
+  background-color: color-mix(
+    in srgb,
+    var(--color-secondary-100) 20%,
+    var(--color-surface-defaultWhite)
+  );
+}
+
+html:is([data-theme="dark"], [data-theme="dim"]) .table-row-stripe {
+  background-color: color-mix(
+    in srgb,
+    var(--color-primary-400) 16%,
+    var(--color-surface-default)
+  );
+}
+
 @media (hover: hover) {
   .table-data-row:hover > :is(td, th) {
     background-color: var(--color-surface-brandSubtle);
+  }
+
+  .table-row-stripe:hover > :is(td, th) {
+    background-color: color-mix(
+      in srgb,
+      var(--color-primary-100) 82%,
+      var(--color-surface-defaultWhite)
+    );
+  }
+
+  html:is([data-theme="dark"], [data-theme="dim"]) .table-row-stripe:hover > :is(td, th) {
+    background-color: color-mix(
+      in srgb,
+      var(--color-primary-400) 26%,
+      var(--color-surface-default)
+    );
   }
 }
 
@@ -17,6 +49,13 @@
   html {
     /* font-family: var(--font-vazir); */
     letter-spacing: 0;
+    font-size: calc(100% * var(--ui-zoom, 1));
+  }
+
+  @media (width < 48rem) {
+    html {
+      font-size: 100%;
+    }
   }
 }
 
@@ -1787,11 +1826,24 @@ h3 {
 
 @utility sidebar-panel {
   --sidebar-gradient-angle: 180deg;
+  --sidebar-tint: color-mix(
+    in srgb,
+    var(--color-surface-brandSubtle) 70%,
+    var(--color-surface-defaultWhite)
+  );
   background-image: linear-gradient(
     var(--sidebar-gradient-angle),
     var(--color-surface-defaultWhite),
-    var(--color-surface-brandSubtle) 40%,
-    var(--color-surface-brandSubtle)
+    var(--sidebar-tint) 55%,
+    var(--sidebar-tint)
+  );
+}
+
+html:is([data-theme="dark"], [data-theme="dim"]) .sidebar-panel {
+  --sidebar-tint: color-mix(
+    in srgb,
+    var(--color-surface-brandSubtle) 28%,
+    var(--color-surface-defaultWhite)
   );
 }
 
@@ -1812,8 +1864,8 @@ h3 {
     background-image: linear-gradient(
       var(--sidebar-gradient-angle) in oklab,
       var(--color-surface-defaultWhite),
-      var(--color-surface-brandSubtle) 40%,
-      var(--color-surface-brandSubtle)
+      var(--sidebar-tint) 55%,
+      var(--sidebar-tint)
     );
   }
 }
@@ -1969,7 +2021,8 @@ h3 {
   border-collapse: collapse;
   height: auto;
 }
-:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview) table.rte-table-equal {
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-equal {
   table-layout: fixed;
 }
 :is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview) :is(td, th) {
@@ -1980,9 +2033,18 @@ h3 {
 :is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview) th {
   font-weight: 700;
 }
-.jodit-editor-container-wrapper, .jodit-react-container, .jodit-container { min-width: 0; max-width: 100%; }
-.jodit-container { position: relative; }
-.jodit-workplace { overflow-x: auto; }
+.jodit-editor-container-wrapper,
+.jodit-react-container,
+.jodit-container {
+  min-width: 0;
+  max-width: 100%;
+}
+.jodit-container {
+  position: relative;
+}
+.jodit-workplace {
+  overflow-x: auto;
+}
 
 /* Outer table frame. Rounded tables cannot keep collapse+clip (corners look thinner);
    use separate + overflow + real table border, and drop outer cell borders. */
@@ -1990,7 +2052,8 @@ h3 {
   table:is(.rte-table-rounded, .rte-table-border) {
   --rte-border-color: var(--color-border-subtle);
 }
-:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview) table.rte-table-rounded {
+:is(.jodit-wysiwyg, .rte-article-content, .rte-table-preview)
+  table.rte-table-rounded {
   border-collapse: separate;
   border-spacing: 0;
   border-radius: var(--radius-12r, 12px);
@@ -2239,4 +2302,102 @@ h3 {
   tr:nth-child(even)
   > td {
   background: var(--color-primary-50);
+}
+
+/* Light theme, high contrast: darker secondary text and one-step darker borders.
+   Brand palette stays unchanged. */
+html[data-theme="light"][data-contrast="high"] {
+  --color-font-neutral: var(--color-neutral-700);
+  --color-content-secondary: var(--color-neutral-800);
+  --color-content-teritary: var(--color-neutral-700);
+  --color-border-subtle: var(--color-neutral-200);
+  --color-border-default: var(--color-neutral-300);
+}
+
+.ui-zoom-slider {
+  --slider-track-size: 0.375rem;
+  --slider-thumb-size: 1.25rem;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: var(--color-border-subtle);
+  --slider-fill-color: var(--color-primary-500);
+  --slider-thumb-color: var(--color-primary-500);
+  --slider-thumb-ring: #fff;
+  --slider-direction: to right;
+  --attr-min: 90;
+  --attr-max: 125;
+  --control-value: 100;
+  /* Thumb center is inset by half the thumb, so the fill uses the same travel. */
+  --slider-progress: calc(
+    var(--slider-thumb-size) / 2 +
+      (var(--control-value) - var(--attr-min)) /
+      (var(--attr-max) - var(--attr-min)) *
+      (100% - var(--slider-thumb-size))
+  );
+
+  appearance: none;
+  inline-size: 100%;
+  block-size: 2.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ui-zoom-slider:focus-visible {
+  outline: 2px solid var(--color-border-brand);
+  outline-offset: 4px;
+}
+
+.ui-zoom-slider::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+.ui-zoom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc(
+    (var(--slider-track-size) - var(--slider-thumb-size)) / 2
+  );
+  border: 3px solid var(--slider-thumb-ring);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.16),
+    0 0 0 1px color-mix(in srgb, var(--slider-fill-color) 35%, transparent);
+}
+
+.ui-zoom-slider::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+.ui-zoom-slider::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+.ui-zoom-slider::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 3px solid var(--slider-thumb-ring);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.16),
+    0 0 0 1px color-mix(in srgb, var(--slider-fill-color) 35%, transparent);
 }

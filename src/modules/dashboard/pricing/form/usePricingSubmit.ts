@@ -6,7 +6,9 @@ import { useApiMutation } from "st/hooks/useApi";
 import { useToast } from "st/hooks/useToast";
 
 import { FOLLOW_UP_RETURN_PARAM } from "@/components/modals/FollowUpModal/followUpReturn";
+import { proformaDetailHref } from "@/modules/dashboard/opportunity/details/OpportunityProformas";
 import { copyReturnTo } from "@/modules/dashboard/returnTo";
+import { AllTab } from "st/constants/tabular";
 import { buildPricingPayload } from "./Pricing.payload";
 import type { PricingConfigData, PricingFormValues } from "./PricingForm.types";
 import {
@@ -136,7 +138,7 @@ export const usePricingSubmit = ({
     setIsSubmitting(true);
 
     try {
-      await runPricingSubmit({
+      const result = await runPricingSubmit({
         mode,
         payload,
         calculate: (body) =>
@@ -156,10 +158,26 @@ export const usePricingSubmit = ({
 
       if (source === "performa" && proformaId) {
         router.push(getRedirectRoute(source, proformaId));
+      } else if (result.proformaId && opportunityId) {
+        // مثل دکمه «مشاهده»؛ بازگشت → تب پیش‌فاکتورهای فرصت
+        const opportunityProformasHref = `${AllTab.opportunityDetail.link(opportunityId)}?tab=proformas`;
+        router.push(
+          proformaDetailHref(result.proformaId, opportunityProformasHref),
+        );
       } else if (opportunityId) {
-        router.push(getRedirectRoute("opportunity", encodeURIComponent(opportunityId)));
+        router.push(
+          `${AllTab.opportunityDetail.link(opportunityId)}?tab=proformas`,
+        );
+      } else if (result.proformaId) {
+        // بدون فرصت: جزئیات پیش‌فاکتور؛ بازگشت → لیست پیش‌فاکتورها
+        router.push(
+          proformaDetailHref(
+            result.proformaId,
+            AllTab.performaInvoices.link,
+          ),
+        );
       } else {
-        router.push("/dashboard/pricing");
+        router.push(AllTab.performaInvoices.link);
       }
     } catch (error) {
       // خطاهای API را useApiMutation نمایش داده است؛ مقادیر فرم حفظ می‌شود

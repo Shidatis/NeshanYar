@@ -344,8 +344,6 @@ const SketchEditor = ({
             onExport={() => boot.opportunityId ? completeDesignRef.current.open() : void handleExport()}
             documentName={documentName}
             onRename={handleRename}
-            saveStatus={saveStatus}
-            lastOperation={lastOperation}
             opportunityTitle={boot.opportunityId ? opportunity?.title : null}
             canExport={canExport}
             isCompleting={isCompleting}
@@ -387,7 +385,7 @@ const SketchEditor = ({
         </div>
         {/* محیط اصلی طراحی */}
         <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-          <SketchWorkspace onPageSetup={() => pageSetupRef.current.open()} multiSelect={multiSelect && activeToolId === "select"} ref={workspaceRef} session={session} onMeasurementCountChange={setMeasurementCount} />
+          <SketchWorkspace operationStatus={saveStatus.state === "error" ? `خطا در ذخیره: ${saveStatus.message ?? ""}` : (lastOperation ?? "آماده طراحی")} onPageSetup={() => pageSetupRef.current.open()} multiSelect={multiSelect && activeToolId === "select"} ref={workspaceRef} session={session} onMeasurementCountChange={setMeasurementCount} />
         </div>
       </div>
       {boot.opportunityId && <CompleteOpportunityDesignModal

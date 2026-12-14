@@ -5,7 +5,10 @@ import ContactFormFields from "./ContactFormFields";
 
 const ContactForm = () => {
   return (
-    <section className="bg-surface-default py-40x lg:py-96x">
+    <section
+      id="contact-form"
+      className="bg-surface-default py-40x lg:py-96x scroll-mt-24"
+    >
       <div className="home-section-x gap-40x flex flex-col">
         <div className="gap-24x flex flex-col">
           <p className="heading-b6 text-font-brand">فرم تماس با ما</p>

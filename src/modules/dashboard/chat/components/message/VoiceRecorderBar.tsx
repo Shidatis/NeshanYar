@@ -1,9 +1,8 @@
 "use client";
 
 import Button from "st/components/Button";
-import { IconPlain } from "icons";
+import { IconPlain, IconTrashBin } from "icons";
 import { formatDuration } from "../../utils/voice";
-import { TrashIcon } from "./VoiceIcons";
 
 interface VoiceRecorderBarProps {
   seconds: number;
@@ -30,7 +29,7 @@ const VoiceRecorderBar = ({
       aria-label="حذف ویس"
       isDisabled={sending}
       onPress={onCancel}
-      icon={<TrashIcon size={18} />}
+      icon={<IconTrashBin width={18} height={18} />}
     />
     <div
       className="gap-8x flex flex-1 items-center justify-center"
