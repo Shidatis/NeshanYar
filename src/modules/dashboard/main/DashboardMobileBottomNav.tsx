@@ -9,7 +9,6 @@ import {
   IconHome,
   IconTarget,
   IconUser,
-  IconUsersGroupRounded,
   IconUsersGroupTwoRounded,
 } from "icons";
 import Link from "next/link";
@@ -110,14 +109,6 @@ const ACCOUNTING_BOTTOM_NAV_ITEMS: BottomNavItem[] = [
     href: AllTab.accountingHome.link,
     kind: "link",
     matchPrefixes: [AllTab.accountingHome.link!],
-  },
-  {
-    id: "accountingUsers",
-    label: "کاربران",
-    icon: IconUsersGroupRounded,
-    href: AllTab.accountingUsers.link,
-    kind: "link",
-    matchPrefixes: [AllTab.accountingUsers.link!],
   },
   {
     id: "accountingProducts",
