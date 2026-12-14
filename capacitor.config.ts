@@ -30,6 +30,15 @@ const config: CapacitorConfig = {
     allowMixedContent: isHttp,
     backgroundColor: "#FFFFFF",
   },
+  plugins: {
+    SystemBars: {
+      // Cap 8 default; keep explicit so --safe-area-inset-* is injected on Android.
+      insetsHandling: "css",
+      // Dark clock / icons on light chrome.
+      style: "LIGHT",
+      initialViewportFitValueHint: "cover",
+    },
+  },
 };
 
 export default config;

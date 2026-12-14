@@ -36,11 +36,13 @@ export default function DashboardLayoutClient({
     };
   }, [isDesignPage]);
 
-  // Native shell sizes the WebView between system bars — use h-full (not dvh)
-  // and skip CSS safe-area to avoid double gaps at top/bottom.
+  // Capacitor Android (targetSdk 36) is edge-to-edge: SystemBars sets
+  // --safe-area-inset-*; MainActivity also boots the same padding for prod
+  // until this shell is deployed. Browser/PWA keeps env() safe-area.
+  // On Capacitor, prefer h-full so we don't fight the html padding box.
   const shellClass = capacitorNative
     ? "flex h-full min-h-0 overflow-hidden"
-    : "flex h-dvh overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]";
+    : "flex h-dvh overflow-hidden pt-[var(--safe-area-inset-top,env(safe-area-inset-top,0px))] pr-[var(--safe-area-inset-right,env(safe-area-inset-right,0px))] pb-[var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))] pl-[var(--safe-area-inset-left,env(safe-area-inset-left,0px))]";
 
   return (
     <AuthGuard>
