@@ -1,5 +1,5 @@
-
 import type { LayerMode } from "@/modules/dashboard/pricing/form/PricingForm.types";
+import type { PricingOptionItem } from "@/modules/dashboard/pricing/form/pricingOptionItems";
 
 // نوع لایه
 export type MaterialLayer = "layer1" | "layer2" | "pvc";
@@ -20,11 +20,12 @@ export type MaterialOptionsParams = {
 
 // ساختار گزینه‌های دریافتی از API
 export type MaterialFieldOptionsDto = {
-  materialNames: string[];
-  brandNames: string[];
-  materialColors: string[];
-  materialThicknesses: number[];
-  woodThicknesses?: number[];
+  materialNames: PricingOptionItem<string>[];
+  brandNames: PricingOptionItem<string>[];
+  materialColors: PricingOptionItem<string>[];
+  materialThicknesses: PricingOptionItem<number>[];
+  woodThicknesses?: PricingOptionItem<number>[];
+  defaultMaterialName?: string | null;
 };
 
 // ساختار Response دریافتی

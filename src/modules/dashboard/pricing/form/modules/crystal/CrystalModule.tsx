@@ -63,17 +63,21 @@ const CrystalModule = () => {
     clearErrors("modules.crystal");
   }, [isCrystalEnabled, getValues, setValue, clearErrors]);
 
-  // اعمال مدل پیش‌فرض API هنگام فعال‌سازی
+  // اعمال رنگ پیش‌فرض API هنگام فعال‌سازی
   useEffect(() => {
     if (!isCrystalEnabled || !options) return;
 
-    if (!getValues("modules.crystal.color") && options.defaultColor) {
-      setValue("modules.crystal.color", options.defaultColor, {
-        shouldDirty: false,
-        shouldValidate: false,
-      });
-    }
-  }, [isCrystalEnabled, options, getValues, setValue]);
+    const current = getValues("modules.crystal.color");
+    if (current != null && current !== "") return;
+
+    const defaultColor = options.defaultColor;
+    if (!defaultColor || !colors.includes(defaultColor)) return;
+
+    setValue("modules.crystal.color", defaultColor, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [isCrystalEnabled, options, colors, getValues, setValue]);
 
   if (!canUseCrystal) return null;
 

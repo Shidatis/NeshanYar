@@ -79,6 +79,7 @@ const LoanManagementTable = () => {
       render: ({ rowData }) => (
         <Button
           color="ghost"
+          variant="outlined"
           onPress={() => router.push(`/admin/loan-management/${rowData.id}`)}
         >
           بررسی پرونده

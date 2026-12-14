@@ -1,11 +1,12 @@
+import type { PricingOptionItem } from "@/modules/dashboard/pricing/form/pricingOptionItems";
 
 export type EdgeOptionsDto = {
-  brandNames: string[];
-  edgeColors: string[];
-  edgeColors2: string[];
-  edgeThicknesses: number[];
-  edgeSizes: number[];
-  implementationModels: string[];
+  brandNames: PricingOptionItem<string>[];
+  edgeColors: PricingOptionItem<string>[];
+  edgeColors2: PricingOptionItem<string>[];
+  edgeThicknesses: PricingOptionItem<number>[];
+  edgeSizes: PricingOptionItem<number>[];
+  implementationModels: PricingOptionItem<string>[];
 };
 
 export type EdgePunchDto = {
@@ -21,7 +22,6 @@ export type EdgeConfigFields = {
   edgeRequiresSecondColor: boolean;
 };
 
-
 export type EdgeFormValues = {
   brandName: string | null;
   edgeColor: string | null;
@@ -32,7 +32,6 @@ export type EdgeFormValues = {
   enablePunch: boolean;
   punchId: string | null;
 };
-
 
 export type EdgeOptionsParams = {
   category: string;
@@ -45,15 +44,6 @@ export type EdgeOptionsParams = {
 };
 
 export type EdgeOptionsResponse = {
-  data: {
-    brandNames: string[];
-    edgeColors: string[];
-    edgeColors2: string[];
-    edgeThicknesses: number[];
-    edgeSizes: number[];
-    implementationModels: string[];
-  };
+  data: EdgeOptionsDto;
   meta: Record<string, unknown>;
 };
-
-  

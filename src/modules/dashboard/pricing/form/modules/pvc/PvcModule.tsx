@@ -13,18 +13,16 @@ import type {
   PricingFormValues,
 } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
+import {
+  nextMaterialDefault,
+  toMaterialComboItems,
+} from "@/modules/dashboard/pricing/form/modules/material/materialOptionItems";
 import { useMaterialOptions } from "@/modules/dashboard/pricing/form/modules/material/useMaterialOptions";
 
 type Props = {
   category: string;
   layerMode: LayerMode | null;
 };
-
-const toItems = (values: (string | number)[]) =>
-  values.map((value) => ({
-    id: String(value),
-    label: String(value),
-  }));
 
 const PvcModule = ({ category, layerMode }: Props) => {
   const { control, getValues, setValue, clearErrors } =
@@ -124,6 +122,36 @@ const PvcModule = ({ category, layerMode }: Props) => {
     clearErrors("modules.pvc.thickness");
   }, [brandName, getValues, setValue, clearErrors]);
 
+  useEffect(() => {
+    if (!isPvcEnabled || !brandNames.length) return;
+
+    const next = nextMaterialDefault(
+      getValues("modules.pvc.brandName"),
+      brandNames,
+    );
+    if (!next) return;
+
+    setValue("modules.pvc.brandName", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [isPvcEnabled, brandNames, getValues, setValue]);
+
+  useEffect(() => {
+    if (!isPvcEnabled || !brandName || !materialThicknesses.length) return;
+
+    const next = nextMaterialDefault(
+      getValues("modules.pvc.thickness"),
+      materialThicknesses,
+    );
+    if (!next) return;
+
+    setValue("modules.pvc.thickness", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [isPvcEnabled, brandName, materialThicknesses, getValues, setValue]);
+
   if (!canUsePvc) return null;
 
   return (
@@ -140,7 +168,7 @@ const PvcModule = ({ category, layerMode }: Props) => {
             name="modules.pvc.brandName"
             label="برند PVC"
             Component={ComboboxById}
-            items={toItems(brandNames)}
+            items={toMaterialComboItems(brandNames)}
             validate={validators.required}
             portal
             size="sm"
@@ -150,7 +178,7 @@ const PvcModule = ({ category, layerMode }: Props) => {
             name="modules.pvc.thickness"
             label="ضخامت PVC"
             Component={ComboboxById}
-            items={toItems(materialThicknesses)}
+            items={toMaterialComboItems(materialThicknesses)}
             isDisabled={!brandName}
             validate={validators.required}
             portal

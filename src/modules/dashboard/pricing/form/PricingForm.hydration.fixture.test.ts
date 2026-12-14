@@ -505,16 +505,19 @@ describe("PricingForm hydration — issues", () => {
       ...config,
 
       layer1: materialOptions({
-        brandNames: ["Z"],
+        brandNames: [{ value: "Z", isDefault: true }],
 
-        materialThicknesses: [2],
+        materialThicknesses: [{ value: 2, isDefault: true }],
 
         punches: [
           { id: 9, materialName: "آهن", punchModel: "x", isDefault: true },
         ],
       }),
 
-      pvc: materialOptions({ brandNames: ["A"], materialThicknesses: [10] }),
+      pvc: materialOptions({
+        brandNames: [{ value: "A", isDefault: true }],
+        materialThicknesses: [{ value: 10, isDefault: true }],
+      }),
     });
 
     expect(issues).toHaveLength(3);
@@ -530,9 +533,9 @@ describe("PricingForm hydration — issues", () => {
         ...config,
 
         layer1: materialOptions({
-          brandNames: ["A+"],
+          brandNames: [{ value: "A+", isDefault: true }],
 
-          materialThicknesses: [1.5],
+          materialThicknesses: [{ value: 1.5, isDefault: true }],
 
           punches: [
             { id: 3, materialName: "آهن", punchModel: "x", isDefault: false },

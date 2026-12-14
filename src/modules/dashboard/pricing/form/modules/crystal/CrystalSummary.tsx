@@ -37,11 +37,7 @@ const CrystalSummary = () => {
     return null;
   }
 
-  // عدم نمایش در صورت نبود اطلاعات انتخاب‌شده
-  const hasSelection =
-    !!crystal.color;
-
-  if (!hasSelection) {
+  if (!crystal.color) {
     return null;
   }
 
@@ -52,11 +48,7 @@ const CrystalSummary = () => {
       </h6>
 
       <div className="flex flex-col gap-12x">
-
-        <SummaryRow
-          label="رنگ کریستال"
-          value={crystal.color}
-        />
+        <SummaryRow label="رنگ کریستال" value={crystal.color} />
       </div>
     </div>
   );

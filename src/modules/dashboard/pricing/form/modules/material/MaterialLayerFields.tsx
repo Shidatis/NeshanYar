@@ -14,7 +14,13 @@ import type {
   PunchOption,
 } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
+import { pickDefaultItem } from "@/modules/dashboard/pricing/form/pickDefault";
+
 import type { MaterialLayer } from "./Material.types";
+import {
+  nextMaterialDefault,
+  toMaterialComboItems,
+} from "./materialOptionItems";
 import { useMaterialOptions } from "./useMaterialOptions";
 import { getMaterialCategoryRule } from "./MaterialRules";
 
@@ -23,21 +29,17 @@ type Props = {
   layer: Exclude<MaterialLayer, "pvc">;
   layerMode: LayerMode;
   fixedMaterialName?: string;
+  defaultMaterialName?: string | null;
   punches: PunchOption[];
   hideMaterialName?: boolean;
 };
-
-const toItems = (values: (string | number)[]) =>
-  values.map((value) => ({
-    id: String(value),
-    label: String(value),
-  }));
 
 const MaterialLayerFields = ({
   category,
   layer,
   layerMode,
   fixedMaterialName,
+  defaultMaterialName = null,
   punches,
   hideMaterialName,
 }: Props) => {
@@ -112,6 +114,7 @@ const MaterialLayerFields = ({
       availablePunches.map((punch) => ({
         id: String(punch.id),
         label: punch.punchModel,
+        isDefault: punch.isDefault,
       })),
     [availablePunches],
   );
@@ -292,6 +295,102 @@ const MaterialLayerFields = ({
   }, [materialName, brandName, materialColor, fieldName, getValues, setValue]);
 
   // -----------------------------------------
+  // پیش‌فرض‌های isDefault برای فیلدهای خالی
+  // -----------------------------------------
+
+  useEffect(() => {
+    if (fixedMaterialName || hideMaterialName) return;
+    if (!materialNames.length) return;
+
+    const next = nextMaterialDefault(
+      getValues(materialNamePath),
+      materialNames,
+      defaultMaterialName,
+    );
+    if (!next) return;
+
+    setValue(materialNamePath, next, {
+      shouldValidate: false,
+      shouldDirty: false,
+    });
+  }, [
+    fixedMaterialName,
+    hideMaterialName,
+    defaultMaterialName,
+    materialNames,
+    materialNamePath,
+    getValues,
+    setValue,
+  ]);
+
+  useEffect(() => {
+    if (!materialName || !brandNames.length) return;
+
+    const path = `${fieldName}.brandName` as const;
+    const next = nextMaterialDefault(getValues(path), brandNames);
+    if (!next) return;
+
+    setValue(path, next, {
+      shouldValidate: false,
+      shouldDirty: false,
+    });
+  }, [materialName, brandNames, fieldName, getValues, setValue]);
+
+  useEffect(() => {
+    if (!showColor || !materialName || !brandName || !materialColors.length) {
+      return;
+    }
+
+    const path = `${fieldName}.materialColor` as const;
+    const next = nextMaterialDefault(getValues(path), materialColors);
+    if (!next) return;
+
+    setValue(path, next, {
+      shouldValidate: false,
+      shouldDirty: false,
+    });
+  }, [
+    showColor,
+    materialName,
+    brandName,
+    materialColors,
+    fieldName,
+    getValues,
+    setValue,
+  ]);
+
+  useEffect(() => {
+    if (
+      !showThickness ||
+      !materialName ||
+      !brandName ||
+      !materialThicknesses.length
+    ) {
+      return;
+    }
+    if (showColor && !materialColor) return;
+
+    const path = `${fieldName}.materialThickness` as const;
+    const next = nextMaterialDefault(getValues(path), materialThicknesses);
+    if (!next) return;
+
+    setValue(path, next, {
+      shouldValidate: false,
+      shouldDirty: false,
+    });
+  }, [
+    showThickness,
+    showColor,
+    materialName,
+    brandName,
+    materialColor,
+    materialThicknesses,
+    fieldName,
+    getValues,
+    setValue,
+  ]);
+
+  // -----------------------------------------
   // مدیریت پانچ هر لایه
   // -----------------------------------------
 
@@ -339,8 +438,7 @@ const MaterialLayerFields = ({
     if (isValid) return;
 
     // پانچ قبلی نامعتبر است؛ انتخاب پیش‌فرض جنس جدید
-    const defaultPunch = availablePunches.find((punch) => punch.isDefault);
-
+    const defaultPunch = pickDefaultItem(availablePunches);
     const nextPunchId = defaultPunch ? String(defaultPunch.id) : null;
 
     if (currentPunchId !== nextPunchId) {
@@ -384,7 +482,7 @@ const MaterialLayerFields = ({
             name={`${fieldName}.materialName`}
             label={`جنس ${layerLabel}`}
             Component={ComboboxById}
-            items={toItems(materialNames)}
+            items={toMaterialComboItems(materialNames)}
             isDisabled={Boolean(fixedMaterialName)}
             validate={validators.required}
             size="sm"
@@ -397,7 +495,7 @@ const MaterialLayerFields = ({
           name={`${fieldName}.brandName`}
           label={`${materialName === "استیل" ? "گرید " : "برند"} ${materialLabel}`}
           Component={ComboboxById}
-          items={toItems(brandNames)}
+          items={toMaterialComboItems(brandNames)}
           validate={validators.required}
           size="sm"
           className={!showThickness && category === "Cut" ? "col-span-2" : ""}
@@ -411,7 +509,7 @@ const MaterialLayerFields = ({
             name={`${fieldName}.materialColor`}
             label={`رنگ ${materialLabel}`}
             Component={ComboboxById}
-            items={toItems(materialColors)}
+            items={toMaterialComboItems(materialColors)}
             validate={validators.required}
             size="sm"
             portal
@@ -425,7 +523,7 @@ const MaterialLayerFields = ({
             name={`${fieldName}.materialThickness`}
             label={`ضخامت ${isDoubleCut ? materialLabel : isMetal ? materialName : layerLabel}`}
             Component={ComboboxById}
-            items={toItems(materialThicknesses)}
+            items={toMaterialComboItems(materialThicknesses)}
             isDisabled={
               !materialName ||
               !brandName ||

@@ -41,17 +41,32 @@ const MetalBaseSummary = () => {
     return null;
   }
 
-  const showBase = metalBase.enabled === true;
+  const hasValue = (value: unknown) => value != null && value !== "";
+
+  const showBase =
+    metalBase.enabled === true &&
+    [metalBase.baseType, metalBase.baseHeight].some(hasValue);
 
   const showDoughy =
-    metalBase.doughy?.enabled === true;
+    metalBase.doughy?.enabled === true &&
+    [
+      metalBase.doughy.brandName,
+      metalBase.doughy.thickness,
+      metalBase.doughy.margin,
+    ].some(hasValue);
 
   const showDoubleEdgeRing =
     (category === "RingIron" || category === "RingSteel") &&
-    metalBase.doubleEdgeRing?.enabled === true;
+    metalBase.doubleEdgeRing?.enabled === true &&
+    hasValue(metalBase.doubleEdgeRing.edgeSize);
 
   const showMetalPlastic =
-    metalBase.metalPlastic?.enabled === true;
+    metalBase.metalPlastic?.enabled === true &&
+    [
+      metalBase.metalPlastic.brandName,
+      metalBase.metalPlastic.edgeColor,
+      metalBase.metalPlastic.edgeSize,
+    ].some(hasValue);
 
   if (!showBase && !showDoughy && !showDoubleEdgeRing && !showMetalPlastic) {
     return null;

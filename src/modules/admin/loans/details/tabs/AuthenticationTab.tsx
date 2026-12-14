@@ -19,13 +19,13 @@ const AuthenticationTab = ({ loanData }: AuthenticationTabProps) => {
           title="کد ملی"
           value={loanData?.nationalCode}
           color="neutral"
-          className="bg-surface-default"
+          className="bg-surface-default hover:scale-100"
         />
         <KpiCard
           title="شماره تماس"
           value={loanData?.mobile}
           color="neutral"
-          className="bg-surface-default"
+          className="bg-surface-default hover:scale-100"
         />
         <KpiCard
           title="وضعیت تطابق"
@@ -37,7 +37,7 @@ const AuthenticationTab = ({ loanData }: AuthenticationTabProps) => {
               : undefined
           }
           color="neutral"
-          className="bg-surface-default"
+          className="bg-surface-default hover:scale-100"
         />
       </div>
     </div>

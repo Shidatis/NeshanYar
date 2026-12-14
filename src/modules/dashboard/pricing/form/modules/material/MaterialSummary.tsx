@@ -101,6 +101,11 @@ const MaterialSummary = ({ config }: Props) => {
     name: "modules.material",
   });
 
+  const woodThickness = useWatch({
+    control,
+    name: "modules.wood.thickness",
+  });
+
   const category = boardType?.id;
   const rule = getMaterialCategoryRule(category);
   const effectiveLayerMode = rule?.fixedLayerMode ?? layerMode;
@@ -116,9 +121,13 @@ const MaterialSummary = ({ config }: Props) => {
   const layer1Selected = isLayerSelected(material.layer1);
   const layer2Selected =
     effectiveLayerMode === "Double" && isLayerSelected(material.layer2);
-  const hasWood = rule?.showWoodThickness === true;
+  const showWood =
+    rule?.showWoodThickness === true &&
+    effectiveLayerMode === "Double" &&
+    woodThickness != null &&
+    woodThickness !== "";
 
-  if (!layer1Selected && !layer2Selected && !hasWood) {
+  if (!layer1Selected && !layer2Selected && !showWood) {
     return null;
   }
   return (
@@ -144,7 +153,7 @@ const MaterialSummary = ({ config }: Props) => {
             canPunch={canMaterialPunch}
             showThickness={rule?.showLayer2Thickness === true}
           />
-          {hasWood && <WoodSummary />}
+          {showWood && <WoodSummary />}
         </>
       )}
     </div>

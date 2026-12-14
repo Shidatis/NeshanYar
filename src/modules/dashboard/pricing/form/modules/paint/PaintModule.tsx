@@ -10,16 +10,14 @@ import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import { validators } from "st/constants/validators";
 
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
+import {
+  nextPricingDefault,
+  toPricingComboItems,
+} from "@/modules/dashboard/pricing/form/pricingOptionItems";
 
 import { getPaintDefaults } from "./Paint.default";
 import { canUsePaint } from "./Paint.payload";
 import { usePaintOptions } from "./usePaintOptions";
-
-const toItems = (values: string[]) =>
-  values.filter(Boolean).map((value) => ({
-    id: value,
-    label: value,
-  }));
 
 const PaintModule = () => {
   const { control, getValues, setValue, clearErrors } =
@@ -39,17 +37,11 @@ const PaintModule = () => {
     name: "modules.paint.enabled",
   });
 
-  const color = useWatch({
-    control,
-    name: "modules.paint.color",
-  });
-
   const category = boardType?.id ?? "";
 
   const isPaintAvailable = canUsePaint(category, cutMaterialName);
   const isPaintEnabled = isPaintAvailable && enabled === true;
 
-  // دریافت گزینه‌های رنگ
   const { data } = usePaintOptions(
     category,
     category !== "Cut" || isPaintEnabled,
@@ -58,7 +50,6 @@ const PaintModule = () => {
   const options = data?.data;
   const colors = options?.colors ?? [];
 
-  // پاک‌سازی هنگام غیرفعال‌شدن یا دسته غیرمجاز
   useEffect(() => {
     if (isPaintEnabled) return;
 
@@ -74,21 +65,21 @@ const PaintModule = () => {
     clearErrors("modules.paint");
   }, [isPaintEnabled, getValues, setValue, clearErrors]);
 
-  // اعمال رنگ پیش‌فرض فقط هنگام فعال‌سازی
   useEffect(() => {
-    if (!isPaintEnabled || !options) return;
+    if (!isPaintEnabled || !colors.length) return;
 
-    if (
-      !color &&
-      options.defaultColor &&
-      options.colors.includes(options.defaultColor)
-    ) {
-      setValue("modules.paint.color", options.defaultColor, {
-        shouldDirty: false,
-        shouldValidate: false,
-      });
-    }
-  }, [isPaintEnabled, options, color, setValue]);
+    const next = nextPricingDefault(
+      getValues("modules.paint.color"),
+      colors,
+      options?.defaultColor,
+    );
+    if (!next) return;
+
+    setValue("modules.paint.color", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [isPaintEnabled, colors, options?.defaultColor, getValues, setValue]);
 
   if (!isPaintAvailable) return null;
 
@@ -105,7 +96,7 @@ const PaintModule = () => {
           name="modules.paint.color"
           label="رنگ"
           Component={ComboboxById}
-          items={toItems(colors)}
+          items={toPricingComboItems(colors)}
           validate={validators.required}
           portal
           size="sm"

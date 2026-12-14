@@ -104,6 +104,10 @@ const BuildDetailsContent = ({
             layer1: currentConfig.layer1?.punches ?? [],
             layer2: currentConfig.layer2?.punches ?? [],
           }}
+          defaultMaterialNames={{
+            layer1: currentConfig.layer1?.defaultMaterialName ?? null,
+            layer2: currentConfig.layer2?.defaultMaterialName ?? null,
+          }}
         />
       </div>
     </FormAccordion>

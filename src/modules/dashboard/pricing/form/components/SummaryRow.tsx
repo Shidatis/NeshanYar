@@ -6,7 +6,10 @@ type SummaryRowProps = {
 };
 
 const isEmpty = (value: string | number | null | undefined) =>
-  value === null || value === undefined || value === "";
+  value === null ||
+  value === undefined ||
+  value === "" ||
+  value === "--";
 
 export const formatSummaryValue = (
   value: string | number | null | undefined,
@@ -17,13 +20,13 @@ export const formatSummaryValue = (
 };
 
 export const SummaryRow = ({ label, value }: SummaryRowProps) => {
+  if (isEmpty(value)) return null;
+
   return (
-    <div className="flex items-center justify-between gap-8x">
+    <div className="gap-8x flex items-center justify-between">
       <span className="body-base text-font-neutral">{label}</span>
 
-      <span className="body-base text-font-default text-end">
-        {isEmpty(value) ? "--" : value}
-      </span>
+      <span className="body-base text-font-default text-end">{value}</span>
     </div>
   );
 };

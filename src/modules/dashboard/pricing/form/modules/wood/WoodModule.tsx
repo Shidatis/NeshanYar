@@ -9,6 +9,10 @@ import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import { validators } from "st/constants/validators";
 
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
+import {
+  nextPricingDefault,
+  toPricingComboItems,
+} from "@/modules/dashboard/pricing/form/pricingOptionItems";
 import { useWoodOptions } from "./useWoodOptions";
 
 const WoodModule = () => {
@@ -28,22 +32,9 @@ const WoodModule = () => {
   const { data } = useWoodOptions(category ?? "");
 
   const options = data?.data;
+  const brandNames = options?.brandNames ?? [];
+  const materialThicknesses = options?.materialThicknesses ?? [];
 
-  // const brandItems = (options?.brandNames ?? []).map(
-  //   (brandName) => ({
-  //     id: brandName,
-  //     label: brandName,
-  //   })
-  // );
-
-  const thicknessItems = (options?.materialThicknesses ?? []).map(
-    (thickness) => ({
-      id: String(thickness),
-      label: String(thickness),
-    }),
-  );
-
-  // پاک‌سازی اطلاعات هنگام غیرفعال‌شدن چوب
   useEffect(() => {
     if (enabled) return;
 
@@ -64,29 +55,47 @@ const WoodModule = () => {
     clearErrors([...fields]);
   }, [enabled, getValues, setValue, clearErrors]);
 
+  useEffect(() => {
+    if (!enabled || !materialThicknesses.length) return;
+
+    const next = nextPricingDefault(
+      getValues("modules.wood.thickness"),
+      materialThicknesses,
+    );
+    if (!next) return;
+
+    setValue("modules.wood.thickness", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [enabled, materialThicknesses, getValues, setValue]);
+
+  useEffect(() => {
+    if (!enabled || !brandNames.length) return;
+
+    const next = nextPricingDefault(
+      getValues("modules.wood.brandName"),
+      brandNames,
+    );
+    if (!next) return;
+
+    setValue("modules.wood.brandName", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [enabled, brandNames, getValues, setValue]);
+
   return (
     <div className="gap-16x flex flex-col">
-      {/* <div className="grid grid-cols-1 gap-16x md:grid-cols-2">
-          <RField
-            name="modules.wood.brandName"
-            label="برند چوب"
-            Component={ComboboxById}
-            items={brandItems}
-            validate={validators.required}
-            portal
-            size="sm"
-          /> */}
-
       <RField
         name="modules.wood.thickness"
         label="ضخامت چوب"
         Component={ComboboxById}
-        items={thicknessItems}
+        items={toPricingComboItems(materialThicknesses)}
         validate={validators.required}
         portal
         size="sm"
       />
-      {/* </div> */}
     </div>
   );
 };

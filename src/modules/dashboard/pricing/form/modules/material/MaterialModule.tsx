@@ -13,8 +13,11 @@ import type {
   PricingFormValues,
   PunchOption,
 } from "@/modules/dashboard/pricing/form/PricingForm.types";
-
 import MaterialLayerFields from "./MaterialLayerFields";
+import {
+  nextMaterialDefault,
+  toMaterialComboItems,
+} from "./materialOptionItems";
 import { getMaterialCategoryRule } from "./MaterialRules";
 import { useMaterialOptions } from "./useMaterialOptions";
 
@@ -27,13 +30,24 @@ type Props = {
     layer1: PunchOption[];
     layer2: PunchOption[];
   };
+  defaultMaterialNames?: {
+    layer1?: string | null;
+    layer2?: string | null;
+  };
 };
 
 // -----------------------------------------
 // نوع برش مشترک برای هر دو لایه
 // -----------------------------------------
 
-const CutMaterialTypeField = ({ layerMode }: { layerMode: LayerMode }) => {
+const CutMaterialTypeField = ({
+  layerMode,
+  defaultMaterialName,
+}: {
+  layerMode: LayerMode;
+  defaultMaterialName?: string | null;
+}) => {
+  const { getValues, setValue } = useFormContext<PricingFormValues>();
   const { data } = useMaterialOptions({
     category: "Cut",
     layer: "layer1",
@@ -42,17 +56,29 @@ const CutMaterialTypeField = ({ layerMode }: { layerMode: LayerMode }) => {
 
   const materialNames = data?.data?.materialNames ?? [];
 
-  const items = materialNames.map((name) => ({
-    id: name,
-    label: name,
-  }));
+  useEffect(() => {
+    if (!materialNames.length) return;
+
+    const path = "modules.material.layer1.material.materialName" as const;
+    const next = nextMaterialDefault(
+      getValues(path),
+      materialNames,
+      defaultMaterialName,
+    );
+    if (!next) return;
+
+    setValue(path, next, {
+      shouldValidate: false,
+      shouldDirty: false,
+    });
+  }, [defaultMaterialName, materialNames, getValues, setValue]);
 
   return (
     <RField
       name="modules.material.layer1.material.materialName"
       label="نوع برش"
       Component={ComboboxById}
-      items={items}
+      items={toMaterialComboItems(materialNames)}
       validate={validators.required}
       portal
       size="sm"
@@ -64,7 +90,12 @@ const CutMaterialTypeField = ({ layerMode }: { layerMode: LayerMode }) => {
 // Material Module
 // -----------------------------------------
 
-const MaterialModule = ({ category, layerModes, punches }: Props) => {
+const MaterialModule = ({
+  category,
+  layerModes,
+  punches,
+  defaultMaterialNames,
+}: Props) => {
   const { control, getValues, setValue } = useFormContext<PricingFormValues>();
 
   const layerMode = useWatch({
@@ -156,7 +187,10 @@ const MaterialModule = ({ category, layerModes, punches }: Props) => {
     <div className="gap-24x flex flex-col">
       {/* انتخاب مشترک نوع برش */}
       {isCut && selectedLayerMode && (
-        <CutMaterialTypeField layerMode={selectedLayerMode} />
+        <CutMaterialTypeField
+          layerMode={selectedLayerMode}
+          defaultMaterialName={defaultMaterialNames?.layer1}
+        />
       )}
 
       <div className="gap-24x grid grid-cols-1">
@@ -167,6 +201,7 @@ const MaterialModule = ({ category, layerModes, punches }: Props) => {
             layer="layer1"
             layerMode={selectedLayerMode}
             fixedMaterialName={rule?.fixedMaterialNames.layer1}
+            defaultMaterialName={defaultMaterialNames?.layer1}
             punches={punches.layer1}
             hideMaterialName={isCut}
           />
@@ -179,6 +214,7 @@ const MaterialModule = ({ category, layerModes, punches }: Props) => {
             layer="layer2"
             layerMode={selectedLayerMode}
             fixedMaterialName={rule?.fixedMaterialNames.layer2}
+            defaultMaterialName={defaultMaterialNames?.layer2}
             punches={punches.layer2}
             hideMaterialName={isCut}
           />

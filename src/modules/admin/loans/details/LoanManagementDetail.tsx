@@ -2,7 +2,9 @@
 
 import KpiCard from "@/components/KpiCard";
 import LoanManagementDetailTabs from "@/modules/admin/loans/details/LoanManagementDetailTabs";
+import LoanRejectModal from "@/modules/admin/loans/details/LoanRejectModal";
 import type { LoanManagementDetailData } from "@/modules/admin/loans/details/loanManagementDetail.types";
+import { canDecideLoanStatus } from "@/modules/dashboard/loans/loanStatus";
 import { IconCheck, IconClose } from "icons";
 import { useRouter } from "next/navigation";
 import BackButton from "st/components/BackButton";
@@ -10,6 +12,7 @@ import Button from "st/components/Button";
 import { useListContainer } from "st/components/ListContainer";
 import LoadingSpinner from "st/components/LoadingSpinner";
 import { GetApi, SendApi } from "st/constants/api";
+import { useModalRef } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
@@ -17,11 +20,16 @@ import { toJalali } from "st/utils/utils";
 const LoanManagementDetail = () => {
   const { data, isLoading } = useListContainer();
   const router = useRouter();
+  const rejectLoanRef = useModalRef();
   const loanData = data?.data as LoanManagementDetailData | undefined;
+  const canDecide = canDecideLoanStatus(loanData?.status);
   const { mutate: changeStatus } = useApiMutation({
     url: SendApi.adminChangeStatus(loanData?.id),
     method: "PATCH",
-    invalidateQueries: [GetApi.adminLoans.key],
+    invalidateQueries: [
+      GetApi.adminLoans.key,
+      ...(loanData?.id ? [GetApi.adminLoanDetail.key(loanData.id)] : []),
+    ],
     onSuccess: () => {
       router.push("/admin/loan-management");
     },
@@ -82,6 +90,7 @@ const LoanManagementDetail = () => {
           <Button
             iconLeft={<IconCheck width={24} height={24} />}
             onPress={() => changeStatus({ status: "approved" })}
+            isDisabled={!canDecide}
           >
             تایید وام
           </Button>
@@ -89,7 +98,11 @@ const LoanManagementDetail = () => {
             iconLeft={<IconClose width={24} height={24} />}
             variant="outlined"
             color="error"
-            onPress={() => changeStatus({ status: "rejected" })}
+            isDisabled={!canDecide}
+            onPress={() => {
+              if (!canDecide || !loanData?.id) return;
+              rejectLoanRef.current?.open({ id: loanData.id });
+            }}
           >
             رد درخواست وام
           </Button>
@@ -136,6 +149,7 @@ const LoanManagementDetail = () => {
       <div className="px-16x md:px-0">
         <LoanManagementDetailTabs loanData={loanData} />
       </div>
+      <LoanRejectModal ref={rejectLoanRef} />
     </div>
   );
 };

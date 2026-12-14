@@ -13,7 +13,7 @@ const PowerSummary = () => {
     name: "modules.power",
   });
 
-  if (!power?.enabled) return null;
+  if (!power?.enabled || !power.qualityFactor) return null;
 
   return (
     <div className="gap-16x border-border-subtle pt-16x flex flex-col border-t">

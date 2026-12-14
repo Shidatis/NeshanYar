@@ -117,11 +117,8 @@ const EdgeSummary = ({ config }: Props) => {
 
         {/* پانچ لبه */}
         {canEdgePunch && <SummaryRow label="پانچ لبه" value={punchLabel} />}
-        {canEdgePunch && (
-          <SummaryRow
-            label="جای پیچ پانچ شود"
-            value={punchInsteadOfScrew ? "بله" : "خیر"}
-          />
+        {canEdgePunch && punchInsteadOfScrew === true && (
+          <SummaryRow label="جای پیچ پانچ شود" value="بله" />
         )}
       </div>
     </div>

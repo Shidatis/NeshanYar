@@ -10,6 +10,11 @@ import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import { validators } from "st/constants/validators";
 
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
+import { pickDefaultItem } from "@/modules/dashboard/pricing/form/pickDefault";
+import {
+  nextPricingDefault,
+  toPricingComboItems,
+} from "@/modules/dashboard/pricing/form/pricingOptionItems";
 import { useMetalBaseOptions } from "./useMetalBaseOptions";
 
 const METAL_BASE_CATEGORIES = [
@@ -20,12 +25,6 @@ const METAL_BASE_CATEGORIES = [
   "RingSteel",
   "VacuumSteelRing",
 ];
-
-const toItems = (values: (string | number)[]) =>
-  values.map((value) => ({
-    id: String(value),
-    label: String(value),
-  }));
 
 const MetalBaseModule = () => {
   const { control, getValues, setValue, clearErrors } =
@@ -102,24 +101,28 @@ const MetalBaseModule = () => {
   const baseItems = (options?.bases ?? []).map((item) => ({
     id: item.baseType,
     label: item.baseType,
+    isDefault: item.isDefault,
   }));
 
   const baseHeightItems = (options?.baseHeights ?? []).map((item) => ({
     id: String(item.height),
     label: String(item.height),
+    isDefault: item.isDefault,
   }));
 
-  const doughyBrandItems = toItems(options?.doughyBrandNames ?? []);
+  const doughyBrandNames = options?.doughyBrandNames ?? [];
+  const doughyBrandItems = toPricingComboItems(doughyBrandNames);
 
-  const doughyThicknessItems = toItems(
+  const doughyThicknesses =
     isDoughyEnabled && doughyBrandName
       ? (options?.doughyMaterialThicknesses ?? [])
-      : [],
-  );
+      : [];
+  const doughyThicknessItems = toPricingComboItems(doughyThicknesses);
 
   const doughyMarginItems = (options?.doughyMargins ?? []).map((item) => ({
     id: String(item.margin),
     label: String(item.margin),
+    isDefault: item.isDefault,
   }));
   const isRingCategory = category === "RingIron" || category === "RingSteel";
   const canUseDoubleEdgeRing = isRingCategory && options?.hasDoubleEdgeRing;
@@ -130,30 +133,22 @@ const MetalBaseModule = () => {
   const secondEdgeSizeItems = (options?.secondEdgeSizes ?? []).map((item) => ({
     id: String(item.edgeSize),
     label: String(item.edgeSize),
+    isDefault: item.isDefault,
   }));
 
-  const metalPlasticBrandItems = (options?.metalPlasticBrandNames ?? []).map(
-    (brandName) => ({
-      id: brandName,
-      label: brandName,
-    }),
-  );
+  const metalPlasticBrandNames = options?.metalPlasticBrandNames ?? [];
+  const metalPlasticBrandItems = toPricingComboItems(metalPlasticBrandNames);
 
-  const metalPlasticColorItems = (
-    metalPlasticBrandName ? (options?.metalPlasticEdgeColors ?? []) : []
-  ).map((color) => ({
-    id: color,
-    label: color,
-  }));
+  const metalPlasticColors = metalPlasticBrandName
+    ? (options?.metalPlasticEdgeColors ?? [])
+    : [];
+  const metalPlasticColorItems = toPricingComboItems(metalPlasticColors);
 
-  const metalPlasticSizeItems = (
+  const metalPlasticSizes =
     metalPlasticBrandName && metalPlasticEdgeColor
       ? (options?.metalPlasticEdgeSizes ?? [])
-      : []
-  ).map((size) => ({
-    id: String(size),
-    label: String(size),
-  }));
+      : [];
+  const metalPlasticSizeItems = toPricingComboItems(metalPlasticSizes);
   // -----------------------------------------
   // پاک‌سازی پایه هنگام غیرفعال‌شدن
   // -----------------------------------------
@@ -304,7 +299,7 @@ const MetalBaseModule = () => {
     if (currentBaseType == null) {
       const defaultBaseType =
         options.defaultBaseType ??
-        options.bases.find((item) => item.isDefault)?.baseType ??
+        pickDefaultItem(options.bases)?.baseType ??
         null;
 
       if (
@@ -323,7 +318,7 @@ const MetalBaseModule = () => {
     if (currentBaseHeight == null) {
       const defaultBaseHeight =
         options.defaultBaseHeight ??
-        options.baseHeights.find((item) => item.isDefault)?.height ??
+        pickDefaultItem(options.baseHeights)?.height ??
         null;
 
       if (defaultBaseHeight != null) {
@@ -348,7 +343,7 @@ const MetalBaseModule = () => {
 
     const defaultMargin =
       options.defaultDoughyMargin ??
-      options.doughyMargins.find((item) => item.isDefault)?.margin ??
+      pickDefaultItem(options.doughyMargins)?.margin ??
       null;
 
     if (
@@ -373,7 +368,7 @@ const MetalBaseModule = () => {
 
     const defaultSize =
       options.defaultSecondEdgeSize ??
-      options.secondEdgeSizes.find((item) => item.isDefault)?.edgeSize ??
+      pickDefaultItem(options.secondEdgeSizes)?.edgeSize ??
       null;
 
     if (
@@ -483,6 +478,106 @@ const MetalBaseModule = () => {
     getValues,
     setValue,
     clearErrors,
+  ]);
+
+  // پیش‌فرض دوغی و آهن‌پلاست از isDefault
+  useEffect(() => {
+    if (!isDoughyEnabled || !doughyBrandNames.length) return;
+    const next = nextPricingDefault(
+      getValues("modules.metalBase.doughy.brandName"),
+      doughyBrandNames,
+    );
+    if (!next) return;
+    setValue("modules.metalBase.doughy.brandName", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [isDoughyEnabled, doughyBrandNames, getValues, setValue]);
+
+  useEffect(() => {
+    if (!isDoughyEnabled || !doughyBrandName || !doughyThicknesses.length) {
+      return;
+    }
+    const next = nextPricingDefault(
+      getValues("modules.metalBase.doughy.thickness"),
+      doughyThicknesses,
+    );
+    if (!next) return;
+    setValue("modules.metalBase.doughy.thickness", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [
+    isDoughyEnabled,
+    doughyBrandName,
+    doughyThicknesses,
+    getValues,
+    setValue,
+  ]);
+
+  useEffect(() => {
+    if (!isMetalPlasticEnabled || !metalPlasticBrandNames.length) return;
+    const next = nextPricingDefault(
+      getValues("modules.metalBase.metalPlastic.brandName"),
+      metalPlasticBrandNames,
+    );
+    if (!next) return;
+    setValue("modules.metalBase.metalPlastic.brandName", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [isMetalPlasticEnabled, metalPlasticBrandNames, getValues, setValue]);
+
+  useEffect(() => {
+    if (
+      !isMetalPlasticEnabled ||
+      !metalPlasticBrandName ||
+      !metalPlasticColors.length
+    ) {
+      return;
+    }
+    const next = nextPricingDefault(
+      getValues("modules.metalBase.metalPlastic.edgeColor"),
+      metalPlasticColors,
+    );
+    if (!next) return;
+    setValue("modules.metalBase.metalPlastic.edgeColor", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [
+    isMetalPlasticEnabled,
+    metalPlasticBrandName,
+    metalPlasticColors,
+    getValues,
+    setValue,
+  ]);
+
+  useEffect(() => {
+    if (
+      !isMetalPlasticEnabled ||
+      !metalPlasticBrandName ||
+      !metalPlasticEdgeColor ||
+      !metalPlasticSizes.length
+    ) {
+      return;
+    }
+    const next = nextPricingDefault(
+      getValues("modules.metalBase.metalPlastic.edgeSize"),
+      metalPlasticSizes,
+    );
+    if (!next) return;
+    setValue("modules.metalBase.metalPlastic.edgeSize", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [
+    isMetalPlasticEnabled,
+    metalPlasticBrandName,
+    metalPlasticEdgeColor,
+    metalPlasticSizes,
+    getValues,
+    setValue,
   ]);
 
   // -----------------------------------------

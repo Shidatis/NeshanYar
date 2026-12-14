@@ -9,6 +9,13 @@ import Checkbox from "st/components/Form/Checkbox";
 import { validators } from "st/constants/validators";
 
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
+import { pickDefaultItem } from "@/modules/dashboard/pricing/form/pickDefault";
+import {
+  hasPricingOption,
+  nextPricingDefault,
+  toPricingComboItems,
+  type PricingOptionItem,
+} from "@/modules/dashboard/pricing/form/pricingOptionItems";
 import type { EdgePunchDto } from "./Edge.types";
 
 import { getMaterialCategoryRule } from "@/modules/dashboard/pricing/form/modules/material/MaterialRules";
@@ -22,28 +29,28 @@ type EdgeModuleProps = {
   configImplementationModels?: unknown[];
 };
 
-const toItems = (values: (string | number)[]) =>
-  values.map((value) => ({
-    id: String(value),
-    label: String(value),
-  }));
-
-/** نرمال‌سازی مدل‌های اجرا از کانفیگ/options (رشته یا آبجکت value/label) */
-const normalizeImplementationModels = (values: unknown): string[] => {
+/** نرمال‌سازی مدل‌های اجرا از کانفیگ/options به { value, isDefault } */
+const normalizeImplementationModels = (
+  values: unknown,
+): PricingOptionItem<string>[] => {
   if (!Array.isArray(values)) return [];
   return values
     .map((item) => {
       if (typeof item === "string" || typeof item === "number") {
-        return String(item);
+        return { value: String(item), isDefault: false };
       }
       if (item && typeof item === "object") {
         const record = item as Record<string, unknown>;
         const id = record.value ?? record.id ?? record.label;
-        return id == null ? null : String(id);
+        if (id == null) return null;
+        return {
+          value: String(id),
+          isDefault: record.isDefault === true,
+        };
       }
       return null;
     })
-    .filter((item): item is string => Boolean(item));
+    .filter((item): item is PricingOptionItem<string> => Boolean(item));
 };
 
 const EdgeModule = ({
@@ -267,16 +274,13 @@ const EdgeModule = ({
         | "edgeThickness"
         | "edgeSize"
         | "implementationModel",
-      availableValues: (string | number)[],
+      availableValues: PricingOptionItem[],
     ) => {
       const path = `modules.edge.${field}` as const;
       const currentValue = getValues(path);
       if (currentValue == null || currentValue === "") return;
 
-      const isValid = availableValues.some(
-        (value) => String(value) === String(currentValue),
-      );
-      if (!isValid) {
+      if (!hasPricingOption(availableValues, currentValue)) {
         setValue(path, null, {
           shouldDirty: true,
           shouldValidate: false,
@@ -307,6 +311,76 @@ const EdgeModule = ({
     getValues,
     setValue,
     clearErrors,
+  ]);
+
+  // پیش‌فرض‌های isDefault برای فیلدهای خالی لبه
+  useEffect(() => {
+    if (!options || isEdgeOptionsFetching) return;
+
+    const applyDefault = (
+      field:
+        | "brandName"
+        | "edgeColor"
+        | "secondEdgeColor"
+        | "edgeThickness"
+        | "edgeSize"
+        | "implementationModel",
+      items: PricingOptionItem[],
+    ) => {
+      const path = `modules.edge.${field}` as const;
+      const next = nextPricingDefault(getValues(path), items);
+      if (!next) return;
+      setValue(path, next, {
+        shouldDirty: false,
+        shouldValidate: false,
+      });
+    };
+
+    applyDefault("brandName", brandNames);
+
+    if (!category.includes("Iron") && brandName) {
+      applyDefault("edgeColor", edgeColors);
+    }
+
+    if (requiresSecondColor && brandName) {
+      applyDefault("secondEdgeColor", edgeColors2);
+    }
+
+    if (
+      showEdgeThickness &&
+      brandName &&
+      (category.includes("Iron") || edgeColor)
+    ) {
+      applyDefault("edgeThickness", edgeThicknesses);
+    }
+
+    // سایز لبه: آهن/استیل بعد از ضخامت؛ بقیه بعد از رنگ
+    const isMetal = category.includes("Iron") || category.includes("Steel");
+    if (isMetal ? brandName && edgeThickness : brandName && edgeColor) {
+      applyDefault("edgeSize", edgeSizes);
+    }
+
+    if (showImplementationModel) {
+      applyDefault("implementationModel", implementationModels);
+    }
+  }, [
+    options,
+    isEdgeOptionsFetching,
+    brandNames,
+    edgeColors,
+    edgeColors2,
+    edgeThicknesses,
+    edgeSizes,
+    implementationModels,
+    brandName,
+    edgeColor,
+    edgeThickness,
+    requiresSecondColor,
+    showEdgeThickness,
+    showImplementationModel,
+    category,
+    getValues,
+    setValue,
   ]);
 
   // مدیریت پانچ لبه
@@ -345,7 +419,7 @@ const EdgeModule = ({
     const isValid = punches.some((item) => String(item.id) === String(punchId));
     if (isValid) return;
 
-    const defaultPunch = punches.find((item) => item.isDefault);
+    const defaultPunch = pickDefaultItem(punches);
     const nextPunchId = defaultPunch ? String(defaultPunch.id) : null;
 
     if (punchId !== nextPunchId) {
@@ -367,6 +441,7 @@ const EdgeModule = ({
   const punchItems = punches.map((item) => ({
     id: String(item.id),
     label: `${item.edgePunchTitle} - ${item.edgePunchModel}`,
+    isDefault: item.isDefault,
   }));
 
   return (
@@ -377,7 +452,7 @@ const EdgeModule = ({
           name="modules.edge.brandName"
           label="برند لبه"
           Component={ComboboxById}
-          items={toItems(brandNames)}
+          items={toPricingComboItems(brandNames)}
           validate={validators.required}
           portal
           size="sm"
@@ -389,7 +464,7 @@ const EdgeModule = ({
             name="modules.edge.edgeColor"
             label={requiresSecondColor ? "رنگ اول لبه" : "رنگ لبه"}
             Component={ComboboxById}
-            items={toItems(edgeColors)}
+            items={toPricingComboItems(edgeColors)}
             validate={validators.required}
             isDisabled={brandName === null || edgeColors.length === 0}
             portal
@@ -403,7 +478,7 @@ const EdgeModule = ({
             name="modules.edge.secondEdgeColor"
             label="رنگ دوم لبه"
             Component={ComboboxById}
-            items={toItems(edgeColors2)}
+            items={toPricingComboItems(edgeColors2)}
             validate={validators.required}
             isDisabled={brandName === null || edgeColors2.length === 0}
             portal
@@ -417,7 +492,7 @@ const EdgeModule = ({
             name="modules.edge.edgeThickness"
             label="ضخامت لبه"
             Component={ComboboxById}
-            items={toItems(edgeThicknesses)}
+            items={toPricingComboItems(edgeThicknesses)}
             validate={validators.required}
             portal
             size="sm"
@@ -434,7 +509,7 @@ const EdgeModule = ({
           name="modules.edge.edgeSize"
           label="سایز لبه"
           Component={ComboboxById}
-          items={toItems(edgeSizes)}
+          items={toPricingComboItems(edgeSizes)}
           validate={validators.required}
           portal
           size="sm"
@@ -452,7 +527,7 @@ const EdgeModule = ({
             name="modules.edge.implementationModel"
             label="مدل اجرای لبه"
             Component={ComboboxById}
-            items={toItems(implementationModels)}
+            items={toPricingComboItems(implementationModels)}
             validate={validators.required}
             portal
             size="sm"

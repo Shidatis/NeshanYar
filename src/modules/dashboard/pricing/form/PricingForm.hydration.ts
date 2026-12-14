@@ -4,6 +4,7 @@ import type {
   PricingFormValues,
 } from "./PricingForm.types";
 import { getMaterialDefaults } from "./modules/material/Material.defaults";
+import { hasMaterialOption } from "./modules/material/materialOptionItems";
 import { getMaterialCategoryRule } from "./modules/material/MaterialRules";
 
 type SavedNumber = string | number | null;
@@ -428,9 +429,6 @@ export const getPricingHydrationIssues = (
   return issues;
 };
 
-const hasOption = <T>(list: T[] | undefined, value: T): boolean =>
-  !list || list.length === 0 || list.includes(value);
-
 const checkMaterialLayer = (
   label: string,
   layer: PricingFormValues["modules"]["material"]["layer1"],
@@ -445,28 +443,31 @@ const checkMaterialLayer = (
   if (
     !fixedMaterialName &&
     material.materialName != null &&
-    !hasOption(options.materialNames, material.materialName)
+    !hasMaterialOption(options.materialNames, material.materialName)
   ) {
     issues.push(`${label}: جنس «${material.materialName}» در گزینه‌ها نیست.`);
   }
 
   if (
     material.brandName != null &&
-    !hasOption(options.brandNames, material.brandName)
+    !hasMaterialOption(options.brandNames, material.brandName)
   ) {
     issues.push(`${label}: برند «${material.brandName}» در گزینه‌ها نیست.`);
   }
 
   if (
     material.materialColor != null &&
-    !hasOption(options.materialColors, material.materialColor)
+    !hasMaterialOption(options.materialColors, material.materialColor)
   ) {
     issues.push(`${label}: رنگ «${material.materialColor}» در گزینه‌ها نیست.`);
   }
 
   if (
     material.materialThickness != null &&
-    !hasOption(options.materialThicknesses, Number(material.materialThickness))
+    !hasMaterialOption(
+      options.materialThicknesses,
+      Number(material.materialThickness),
+    )
   ) {
     issues.push(
       `${label}: ضخامت «${material.materialThickness}» در گزینه‌ها نیست.`,
@@ -529,14 +530,17 @@ export const getPricingOptionIssues = (
   if (pvc.needPVC && config.pvc) {
     if (
       pvc.brandName != null &&
-      !hasOption(config.pvc.brandNames, pvc.brandName)
+      !hasMaterialOption(config.pvc.brandNames, pvc.brandName)
     ) {
       issues.push(`PVC: برند «${pvc.brandName}» در گزینه‌ها نیست.`);
     }
 
     if (
       pvc.thickness != null &&
-      !hasOption(config.pvc.materialThicknesses, Number(pvc.thickness))
+      !hasMaterialOption(
+        config.pvc.materialThicknesses,
+        Number(pvc.thickness),
+      )
     ) {
       issues.push(`PVC: ضخامت «${pvc.thickness}» در گزینه‌ها نیست.`);
     }

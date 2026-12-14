@@ -54,11 +54,6 @@ const SmdSummary = ({ config }: Props) => {
   const showBack =
     smd.back.enabled === true;
 
-  // اگر هیچ نوری فعال نباشد
-  if (!showFront && !showBack) {
-    return null;
-  }
-
   const renderLight = (
     light: typeof smd.front,
     title: string
@@ -111,6 +106,15 @@ const SmdSummary = ({ config }: Props) => {
     );
   };
 
+  const frontSummary = showFront
+    ? renderLight(smd.front, "نور جلوی کار")
+    : null;
+  const backSummary = showBack ? renderLight(smd.back, "بک‌لایت") : null;
+
+  if (!frontSummary && !backSummary) {
+    return null;
+  }
+
   return (
     <div className="flex flex-col gap-16x border-t border-border-subtle pt-16x">
       <h6 className="heading-b6 text-font-default">
@@ -118,11 +122,8 @@ const SmdSummary = ({ config }: Props) => {
       </h6>
 
       <div className="flex flex-col gap-16x">
-        {showFront &&
-          renderLight(smd.front, "نور جلوی کار")}
-
-        {showBack &&
-          renderLight(smd.back, "بک‌لایت")}
+        {frontSummary}
+        {backSummary}
       </div>
     </div>
   );
