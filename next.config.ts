@@ -9,7 +9,8 @@ const withBundleAnalyzer = bundleAnalyzer({
 });
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["192.168.100.25"],
+  // Emulator uses 10.0.2.2 → host; LAN IP for physical devices / Next "Network" URL.
+  allowedDevOrigins: ["10.0.2.2", "192.168.100.35", "192.168.100.25", "localhost"],
   output: "standalone",
   experimental: {
     optimizePackageImports: [

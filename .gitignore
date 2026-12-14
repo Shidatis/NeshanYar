@@ -47,3 +47,17 @@ next-env.d.ts
 
 *.zip
 /.cursor
+
+# Capacitor / Android
+/android/.gradle/
+/android/app/build/
+/android/build/
+/android/captures/
+/android/local.properties
+/android/*.iml
+/android/app/*.iml
+/android/.idea/
+*.apk
+*.aab
+*.keystore
+*.jks

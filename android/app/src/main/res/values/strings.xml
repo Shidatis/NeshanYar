@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">تابلویار</string>
+    <string name="title_activity_main">تابلویار</string>
+    <string name="package_name">com.tabloyar.app</string>
+    <string name="custom_url_scheme">com.tabloyar.app</string>
+</resources>
