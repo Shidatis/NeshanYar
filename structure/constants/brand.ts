@@ -20,16 +20,16 @@ export const DEFAULT_BRAND: BrandId = "shidatis";
 
 export const BRAND_LABELS: Record<BrandId, string> = {
   shidatis: "شیداتیس",
-  crm: "مدرن",
-  ocean: "اقیانوس",
-  forest: "جنگل",
-  autumn: "پاییز",
-  indigo: "ایندیگو",
-  emerald: "زمردی",
-  sand: "شن",
+  crm: "بنفش",
+  ocean: "آبی اقیانوس",
+  forest: "سبز جنگل",
+  autumn: "نارنجی پاییز",
+  indigo: "نیلی",
+  emerald: "سبز زمرد",
+  sand: "کهربایی",
   navy: "سرمه‌ای",
-  graphite: "زغالی",
-  rose: "گل سرخ",
+  graphite: "خاکستری تیره",
+  rose: "صورتی گلی",
 };
 
 /** Primary-500 hex per brand — for swatches in BrandSwitcher */
