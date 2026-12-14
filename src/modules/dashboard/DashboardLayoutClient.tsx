@@ -5,13 +5,13 @@ import DashboardHeader from "@/modules/dashboard/main/DashboardHeader";
 import DashboardMobileBottomNav from "@/modules/dashboard/main/DashboardMobileBottomNav";
 import DashboardMobileToolbar from "@/modules/dashboard/main/DashboardMobileToolbar";
 import DashboardSidebar from "@/modules/dashboard/main/DashboardSidebar";
-import { isCapacitorNative } from "@/modules/capacitor/isCapacitorNative";
+import { useIsCapacitorNative } from "@/modules/capacitor/useIsCapacitorNative";
 import CapacitorLocalNotificationBridge from "@/modules/dashboard/notifications/CapacitorLocalNotificationBridge";
 import SubscriptionBanner from "@/modules/dashboard/subscription/SubscriptionBanner";
 import PwaInstallPrompt from "@/modules/pwa/PwaInstallPrompt";
 
 import { usePathname } from "next/navigation";
-import { PropsWithChildren, useEffect, useState } from "react";
+import { PropsWithChildren, useEffect } from "react";
 import { DashboardMainArea } from "st/components/DashboardChildLayer";
 import { AccountingNavConfig } from "st/constants/Sidebar";
 import AuthGuard from "st/provider/AuthGuard";
@@ -22,15 +22,11 @@ export default function DashboardLayoutClient({
 }: PropsWithChildren<{ accounting?: boolean }>) {
   const pathname = usePathname();
   const navItems = accounting ? AccountingNavConfig : undefined;
-  const [capacitorNative, setCapacitorNative] = useState(false);
+  const capacitorNative = useIsCapacitorNative();
 
   const isDesignPage =
     pathname === "/dashboard/design" ||
     pathname.startsWith("/dashboard/design/");
-
-  useEffect(() => {
-    setCapacitorNative(isCapacitorNative());
-  }, []);
 
   useEffect(() => {
     if (!isDesignPage) return;

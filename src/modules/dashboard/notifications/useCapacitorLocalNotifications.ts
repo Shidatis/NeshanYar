@@ -4,7 +4,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { useEffect, useRef, useState } from "react";
 import { GetApi } from "st/constants/api";
 import { useApiQuery } from "st/hooks/useApi";
-import { isCapacitorNative } from "@/modules/capacitor/isCapacitorNative";
+import { useIsCapacitorNative } from "@/modules/capacitor/useIsCapacitorNative";
 import {
   NATIVE_NOTIF_CHANNEL_ID,
   NATIVE_NOTIF_CHANNEL_NAME,
@@ -74,22 +74,16 @@ function unreadItems(items: NotificationItem[]): NotificationItem[] {
  * then raises system Local Notifications for newly unread rows.
  */
 export function useCapacitorLocalNotifications(enabled = true) {
-  const [native, setNative] = useState(false);
-  const [permissionReady, setPermissionReady] = useState(false);
+  const native = useIsCapacitorNative();
+  const [permissionGranted, setPermissionGranted] = useState(false);
   const primedRef = useRef(false);
   const lastUnreadCountRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    setNative(isCapacitorNative());
-  }, []);
-
   const active = enabled && native;
+  const permissionReady = active && permissionGranted;
 
   useEffect(() => {
-    if (!active) {
-      setPermissionReady(false);
-      return;
-    }
+    if (!active) return;
     let cancelled = false;
 
     (async () => {
@@ -117,7 +111,7 @@ export function useCapacitorLocalNotifications(enabled = true) {
           localStorage.setItem(NATIVE_NOTIF_SMOKE_KEY, "1");
         }
 
-        setPermissionReady(true);
+        if (!cancelled) setPermissionGranted(true);
       } catch (error) {
         console.warn("[capacitor-local-notif] setup failed", error);
       }
