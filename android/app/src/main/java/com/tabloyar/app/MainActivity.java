@@ -2,15 +2,10 @@ package com.tabloyar.app;
 
 import android.graphics.Color;
 import android.os.Bundle;
-import android.view.View;
-import android.view.ViewGroup;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
-import androidx.core.graphics.Insets;
 import androidx.core.splashscreen.SplashScreen;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
@@ -21,21 +16,18 @@ public class MainActivity extends BridgeActivity {
         SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
 
-        // Edge-to-edge: we pad content so it never sits under status / nav bars.
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        // System lays out the WebView between status & nav bars (no manual
+        // padding — that was doubling gaps with the web bottom nav).
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+        getWindow().setStatusBarColor(Color.WHITE);
         getWindow().setNavigationBarColor(Color.WHITE);
 
         WindowInsetsControllerCompat insetsController =
             WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         if (insetsController != null) {
+            // Dark clock / battery icons on the white status bar.
             insetsController.setAppearanceLightStatusBars(true);
             insetsController.setAppearanceLightNavigationBars(true);
-        }
-
-        View content = findViewById(android.R.id.content);
-        if (content instanceof ViewGroup && ((ViewGroup) content).getChildCount() > 0) {
-            applySystemBarPadding(((ViewGroup) content).getChildAt(0));
         }
 
         Bridge bridge = getBridge();
@@ -63,22 +55,8 @@ public class MainActivity extends BridgeActivity {
             );
     }
 
-    private void applySystemBarPadding(View target) {
-        ViewCompat.setOnApplyWindowInsetsListener(
-            target,
-            (view, windowInsets) -> {
-                Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return WindowInsetsCompat.CONSUMED;
-            }
-        );
-        ViewCompat.requestApplyInsets(target);
-    }
-
     /**
-     * Capacitor pauses the WebView on activity pause, which stops JS timers and the
-     * REST notification poll. Resume timers so new backend notifications can still
-     * surface as Local Notifications while the app is backgrounded (not force-stopped).
+     * Keep JS timers alive while backgrounded so REST notification polling continues.
      */
     @Override
     public void onPause() {
