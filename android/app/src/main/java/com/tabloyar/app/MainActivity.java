@@ -2,15 +2,10 @@ package com.tabloyar.app;
 
 import android.graphics.Color;
 import android.os.Bundle;
-import android.view.View;
-import android.view.ViewGroup;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
-import androidx.core.graphics.Insets;
 import androidx.core.splashscreen.SplashScreen;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
@@ -21,20 +16,17 @@ public class MainActivity extends BridgeActivity {
         SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
 
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        getWindow().setStatusBarColor(Color.BLACK);
-        getWindow().setNavigationBarColor(Color.BLACK);
+        // Let the system reserve status / nav bars so clock & icons stay visible.
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+        getWindow().setStatusBarColor(Color.WHITE);
+        getWindow().setNavigationBarColor(Color.WHITE);
 
         WindowInsetsControllerCompat insetsController =
             WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         if (insetsController != null) {
-            insetsController.setAppearanceLightStatusBars(false);
-            insetsController.setAppearanceLightNavigationBars(false);
-        }
-
-        View content = findViewById(android.R.id.content);
-        if (content instanceof ViewGroup && ((ViewGroup) content).getChildCount() > 0) {
-            applySystemBarPadding(((ViewGroup) content).getChildAt(0));
+            // Dark icons on the light status / navigation bars.
+            insetsController.setAppearanceLightStatusBars(true);
+            insetsController.setAppearanceLightNavigationBars(true);
         }
 
         Bridge bridge = getBridge();
@@ -62,15 +54,19 @@ public class MainActivity extends BridgeActivity {
             );
     }
 
-    private void applySystemBarPadding(View target) {
-        ViewCompat.setOnApplyWindowInsetsListener(
-            target,
-            (view, windowInsets) -> {
-                Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return WindowInsetsCompat.CONSUMED;
-            }
-        );
-        ViewCompat.requestApplyInsets(target);
+    /**
+     * Capacitor pauses the WebView on activity pause, which stops JS timers and the
+     * REST notification poll. Resume timers so new backend notifications can still
+     * surface as Local Notifications while the app is backgrounded (not force-stopped).
+     */
+    @Override
+    public void onPause() {
+        super.onPause();
+        Bridge bridge = getBridge();
+        WebView webView = bridge != null ? bridge.getWebView() : null;
+        if (webView != null) {
+            webView.onResume();
+            webView.resumeTimers();
+        }
     }
 }
