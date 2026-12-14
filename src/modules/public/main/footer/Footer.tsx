@@ -47,7 +47,7 @@ const Footer = () => {
               <div className="gap-8x text-font-neutral body-base flex flex-col">
                 <TabLink tab={AllTab.about} />
                 <TabLink tab={AllTab.contact} />
-                <Link href="/">حریم خصوصی</Link>
+                <TabLink tab={AllTab.privacy} />
               </div>
             </div>
             <a
