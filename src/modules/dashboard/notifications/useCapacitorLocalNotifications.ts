@@ -1,5 +1,6 @@
 "use client";
 
+import { App } from "@capacitor/app";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { useEffect, useRef, useState } from "react";
 import { GetApi } from "st/constants/api";
@@ -123,7 +124,7 @@ export function useCapacitorLocalNotifications(enabled = true) {
   }, [active]);
 
   // Same endpoint/params as NotificationBell so we share a working cache.
-  const query = useApiQuery<NotificationListResponse>({
+  const { data, dataUpdatedAt, refetch } = useApiQuery<NotificationListResponse>({
     url: GetApi.notifications.url,
     queryKey: GetApi.notifications.key,
     params: { read: "all" },
@@ -137,13 +138,36 @@ export function useCapacitorLocalNotifications(enabled = true) {
     },
   });
 
+  // When returning from home / another app, refetch immediately.
   useEffect(() => {
     if (!active || !permissionReady) return;
-    if (!query.data?.data) return;
 
-    const items = query.data.data.items ?? [];
+    const listener = App.addListener("appStateChange", ({ isActive }) => {
+      if (isActive) {
+        void refetch();
+      }
+    });
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        void refetch();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      void listener.then((handle) => handle.remove());
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [active, permissionReady, refetch]);
+
+  useEffect(() => {
+    if (!active || !permissionReady) return;
+    if (!data?.data) return;
+
+    const items = data.data.items ?? [];
     const unread = unreadItems(items);
-    const unreadCount = query.data.data.unreadCount ?? unread.length;
+    const unreadCount = data.data.unreadCount ?? unread.length;
     const seen = readSeenIds(localStorage.getItem(NATIVE_NOTIF_SEEN_KEY));
 
     if (!primedRef.current) {
@@ -193,5 +217,5 @@ export function useCapacitorLocalNotifications(enabled = true) {
       "backend notification(s)",
     );
     void showLocalNotifications(fresh);
-  }, [active, permissionReady, query.dataUpdatedAt, query.data]);
+  }, [active, permissionReady, dataUpdatedAt, data]);
 }
