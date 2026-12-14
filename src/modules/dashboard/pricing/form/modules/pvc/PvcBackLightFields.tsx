@@ -13,6 +13,10 @@ import type {
   PricingFormValues,
 } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
+import {
+  nextMaterialDefault,
+  toMaterialComboItems,
+} from "@/modules/dashboard/pricing/form/modules/material/materialOptionItems";
 import { useMaterialOptions } from "@/modules/dashboard/pricing/form/modules/material/useMaterialOptions";
 
 type Props = {
@@ -128,6 +132,60 @@ const PvcBackLightFields = ({ category, layerMode }: Props) => {
     clearErrors("modules.pvc.backlight.thickness");
   }, [backlightBrandName, getValues, setValue, clearErrors]);
 
+  useEffect(() => {
+    if (!isBacklightEnabled || !backlightBrandNames.length) return;
+
+    const next = nextMaterialDefault(
+      getValues("modules.pvc.backlight.brandName"),
+      backlightBrandNames,
+    );
+    if (!next) return;
+
+    setValue("modules.pvc.backlight.brandName", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [isBacklightEnabled, backlightBrandNames, getValues, setValue]);
+
+  useEffect(() => {
+    if (
+      !isBacklightEnabled ||
+      !backlightBrandName ||
+      !backlightThicknesses.length
+    ) {
+      return;
+    }
+
+    const next = nextMaterialDefault(
+      getValues("modules.pvc.backlight.thickness"),
+      backlightThicknesses,
+    );
+    if (!next) return;
+
+    setValue("modules.pvc.backlight.thickness", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [
+    isBacklightEnabled,
+    backlightBrandName,
+    backlightThicknesses,
+    getValues,
+    setValue,
+  ]);
+
+  useEffect(() => {
+    if (!isBacklightEnabled) return;
+
+    const current = getValues("modules.pvc.backlight.margin");
+    if (current != null && current !== "") return;
+
+    setValue("modules.pvc.backlight.margin", "0", {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [isBacklightEnabled, getValues, setValue]);
+
   if (!canUsePvc) return null;
 
   return (
@@ -145,7 +203,7 @@ const PvcBackLightFields = ({ category, layerMode }: Props) => {
               name="modules.pvc.backlight.brandName"
               label="برند PVC"
               Component={ComboboxById}
-              items={toItems(backlightBrandNames)}
+              items={toMaterialComboItems(backlightBrandNames)}
               validate={validators.required}
               portal
               size="sm"
@@ -155,7 +213,7 @@ const PvcBackLightFields = ({ category, layerMode }: Props) => {
               name="modules.pvc.backlight.thickness"
               label="ضخامت PVC"
               Component={ComboboxById}
-              items={toItems(backlightThicknesses)}
+              items={toMaterialComboItems(backlightThicknesses)}
               isDisabled={!backlightBrandName}
               validate={validators.required}
               portal

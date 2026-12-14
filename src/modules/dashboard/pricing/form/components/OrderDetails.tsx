@@ -47,12 +47,14 @@ const OrderDetails = ({
       ? "دولایه"
       : layerMode === "Single"
         ? "تک‌لایه"
-        : "--";
+        : null;
 
   const enabledCutGlue = useWatch({
     control,
     name: "enableCutGlue",
   });
+
+  const showCutGlue = boardType?.id === "Cut" && enabledCutGlue === true;
 
   return (
     <div className="gap-8x rounded-12r p-24x bg-surface-default sticky top-0 flex h-fit w-full flex-col xl:w-[380px] xl:shrink-0">
@@ -64,21 +66,12 @@ const OrderDetails = ({
       </div>
 
       {/* مشخصات کلی */}
-      <div className="gap-12x py-12x flex flex-col">
-        <div className="gap-8x flex items-center justify-between">
-          <span className="body-base text-font-neutral">نوع تابلو</span>
-
-          <span className="body-base text-font-default">
-            {boardType?.label ?? "--"}
-          </span>
+      {(boardType?.label || layerModeLabel) && (
+        <div className="gap-12x py-12x flex flex-col">
+          <SummaryRow label="نوع تابلو" value={boardType?.label} />
+          <SummaryRow label="مدل اجرا" value={layerModeLabel} />
         </div>
-
-        <div className="gap-8x flex items-center justify-between">
-          <span className="body-base text-font-neutral">مدل اجرا</span>
-
-          <span className="body-base text-font-default">{layerModeLabel}</span>
-        </div>
-      </div>
+      )}
 
       {/* محل نمایش MaterialSummary و EdgeSummary */}
       <EdgeSummary config={config} />
@@ -89,18 +82,13 @@ const OrderDetails = ({
       <PaintSummary />
       <MetalBaseSummary />
       <PowerSummary />
-      {boardType?.id === "Cut" && (
+      {showCutGlue && (
         <div className="gap-16x border-border-subtle pt-16x flex flex-col border-t">
           <h6 className="heading-b6 text-font-default">مشخصات برش</h6>
 
-          {enabledCutGlue && (
-            <div className="gap-12x flex flex-col">
-              <SummaryRow
-                label="چسب شود؟"
-                value={enabledCutGlue ? "بله" : "خیر"}
-              />
-            </div>
-          )}
+          <div className="gap-12x flex flex-col">
+            <SummaryRow label="چسب شود؟" value="بله" />
+          </div>
         </div>
       )}
       <div className="bg-surface-default sticky bottom-0 z-10 ">

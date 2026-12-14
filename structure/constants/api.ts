@@ -228,6 +228,7 @@ export const SendApi = {
   adminUnblockUser: (id: string) => `/admin/users/${id}/unblock`,
   adminUserSubscriptionRenew: (id: string, workspaceId: string) =>
     `/admin/users/${id}/workspaces/${workspaceId}/grant`,
+  adminExportUsers: "/admin/users/export",
   //adminMedia
   addMedia: "/admin/media",
   editAndDeleteMedia: (id: string) => `/admin/media/${id}`,

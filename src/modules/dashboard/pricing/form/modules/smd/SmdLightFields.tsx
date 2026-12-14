@@ -49,9 +49,6 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
   const isSingle = qualityName === "تکرنگ";
   const isCombined = qualityName === "ترکیبی";
 
-  const showFirstColor = isSingle || isCombined;
-  const showSecondColor = isCombined;
-
   // دریافت گزینه‌های وابسته به برند و کیفیت
   const costOptionsQuery = useSmdOptions(
     {
@@ -68,6 +65,10 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
 
   const colors =
     brandName && qualityName ? (filteredOptions?.colors ?? []) : [];
+
+  const requiresColor = filteredOptions?.requiresColor === true;
+  const showFirstColor = requiresColor && (isSingle || isCombined);
+  const showSecondColor = requiresColor && isCombined;
 
   // مقادیر قبلی برای تشخیص تغییر واقعی
   const previousBrand = useRef<string | null | undefined>(undefined);
@@ -196,6 +197,56 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
     getValues,
     setValue,
     clearErrors,
+  ]);
+
+  // رنگ پیش‌فرض API وقتی فیلد خالی است
+  useEffect(() => {
+    if (!isEnabled || !showFirstColor || !colors.length) return;
+
+    const firstColorPath = `${fieldName}.firstColor` as const;
+    const current = getValues(firstColorPath);
+    if (current != null && current !== "") return;
+
+    const defaultColor = filteredOptions?.defaultColor;
+    if (!defaultColor || !colors.includes(defaultColor)) return;
+
+    setValue(firstColorPath, defaultColor, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [
+    isEnabled,
+    showFirstColor,
+    colors,
+    filteredOptions?.defaultColor,
+    fieldName,
+    getValues,
+    setValue,
+  ]);
+
+  // برند پیش‌فرض بعد از انتخاب کیفیت (وقتی فیلد خالی است)
+  useEffect(() => {
+    if (!isEnabled || !qualityName || !brandNames.length) return;
+
+    const brandPath = `${fieldName}.brandName` as const;
+    const current = getValues(brandPath);
+    if (current != null && current !== "") return;
+
+    const defaultBrand = filteredOptions?.defaultBrandName;
+    if (!defaultBrand || !brandNames.includes(defaultBrand)) return;
+
+    setValue(brandPath, defaultBrand, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [
+    isEnabled,
+    qualityName,
+    brandNames,
+    filteredOptions?.defaultBrandName,
+    fieldName,
+    getValues,
+    setValue,
   ]);
 
   let backLightLabel = "بک لایت نیاز دارم";

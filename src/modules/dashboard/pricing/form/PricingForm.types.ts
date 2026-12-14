@@ -1,4 +1,5 @@
 import type { MaterialSelectionValues } from "./modules/material/Material.types";
+import type { PricingOptionItem } from "./pricingOptionItems";
 import type { PvcFormValues } from "./modules/pvc/Pvc.types";
 import type {
   EdgeConfigFields,
@@ -68,10 +69,10 @@ export type PunchOption = {
 
 // مشخصات هر لایه از API
 export type MaterialOptions = {
-  materialNames: string[];
-  brandNames: string[];
-  materialColors: string[];
-  materialThicknesses: number[];
+  materialNames: PricingOptionItem<string>[];
+  brandNames: PricingOptionItem<string>[];
+  materialColors: PricingOptionItem<string>[];
+  materialThicknesses: PricingOptionItem<number>[];
   defaultMaterialName: string | null;
 
   // پانچ‌های مخصوص همین لایه

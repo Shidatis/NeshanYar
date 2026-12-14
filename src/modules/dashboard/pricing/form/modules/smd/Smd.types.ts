@@ -16,6 +16,7 @@ export type SmdOptionsDto = {
   brandNames: string[];
   qualityNames: string[];
   colors: string[];
+  requiresColor: boolean;
   defaultBrandName: string | null;
   defaultQualityName: string | null;
   defaultColor: string | null;
