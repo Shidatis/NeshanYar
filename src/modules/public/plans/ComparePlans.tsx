@@ -1,6 +1,8 @@
 import SectionTitle from "@/components/SectionTitle";
 import { IconArrowLeft, IconCheck, IconExpressionlessCircle } from "icons";
+import Link from "next/link";
 import Button from "st/components/Button";
+import { AllTab } from "st/constants/tabular";
 
 const PLANS = ["شروع", "حرفه‌ای"] as const;
 
@@ -44,15 +46,16 @@ const ComparePlans = () => {
                   ارتباط باشی.
                 </span>
               </p>
-              <Button
-                shape="rounded"
-                className="self-end"
-                iconLeft={
-                  <IconArrowLeft width={20} height={20} className="rotate-90" />
-                }
-              >
-                خرید اشتراک
-              </Button>
+              <Link href={AllTab.buySubscription.link} className="self-end">
+                <Button
+                  shape="rounded"
+                  iconLeft={
+                    <IconArrowLeft width={20} height={20} className="rotate-90" />
+                  }
+                >
+                  خرید اشتراک
+                </Button>
+              </Link>
             </div>
           </div>
         </div>

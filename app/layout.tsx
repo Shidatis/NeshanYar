@@ -8,6 +8,7 @@ import {
 } from "st/constants/appearance";
 import { THEME_BROWSER_COLORS } from "st/constants/theme";
 import { SEO_DEFAULTS } from "st/constants/seo.contants";
+import CapacitorRouteGuard from "@/modules/capacitor/CapacitorRouteGuard";
 import Providers from "st/provider/Providers";
 
 export const metadata: Metadata = {
@@ -50,7 +51,10 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT_SCRIPT }} />
       </head>
       <body className="bg-surface-defaultWhite text-font-default flex min-h-full max-w-[1920px] flex-col">
-        <Providers>{children}</Providers>
+        <Providers>
+          <CapacitorRouteGuard />
+          {children}
+        </Providers>
       </body>
     </html>
   );

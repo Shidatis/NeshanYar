@@ -653,9 +653,6 @@ export default function AccountingSalePurchaseDetails({
               جمع نمایش‌داده‌شده پیش‌نمایش است؛ مبلغ قطعی هنگام ثبت در سرور
               محاسبه می‌شود.
             </p>
-            <Button className="self-end" onPress={openAllocatePayment}>
-              ثبت دریافت جدید
-            </Button>
           </FormAccordion>
           ) : null}
 

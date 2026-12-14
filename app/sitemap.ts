@@ -14,6 +14,7 @@ const publicPaths = [
   AllTab.contact.link,
   AllTab.faq.link,
   AllTab.blog.link,
+  AllTab.privacy.link,
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

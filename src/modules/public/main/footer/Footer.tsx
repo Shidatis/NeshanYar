@@ -17,7 +17,9 @@ const Footer = () => {
       <div className="bg-surface-defaultWhite border-border-default border-t">
         <div className="home-section-x gap-16x py-32x flex flex-col items-center md:flex-row">
           <div className="gap-8x flex basis-1/2 flex-col">
-            <p className="heading-b5">تابلویار</p>
+            <Link href={AllTab.home.link} className="heading-b5 w-fit">
+              تابلویار
+            </Link>
             <p className="body-base text-font-neutral">
               تابلویار یک پلتفرم نوآورانه برای مدیریت کسب و کار تابلوسازان است.
               این ابزار به شما کمک می‌کند تا فرآیندهای کاری خود را بهینه کنید،
@@ -47,7 +49,7 @@ const Footer = () => {
               <div className="gap-8x text-font-neutral body-base flex flex-col">
                 <TabLink tab={AllTab.about} />
                 <TabLink tab={AllTab.contact} />
-                <Link href="/">حریم خصوصی</Link>
+                <TabLink tab={AllTab.privacy} />
               </div>
             </div>
             <a

@@ -226,6 +226,10 @@ export const AllTab = {
     label: "سوالات متداول",
     link: "/faq",
   },
+  privacy: {
+    label: "حریم خصوصی",
+    link: "/privacy",
+  },
   buySubscription: {
     label: "خرید اشتراک",
     link: "/plans",

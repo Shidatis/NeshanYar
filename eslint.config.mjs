@@ -20,6 +20,9 @@ const eslintConfig = defineConfig([
     // Vendor libraries and DesignNext engine (static, not linted):
     "public/lib/**",
     "public/js/**",
+    // Capacitor Android build / generated assets:
+    "android/**",
+    "www/**",
   ]),
 ]);
 

@@ -93,6 +93,7 @@ export { default as IconPin } from './src/Pin';
 export { default as IconPlain } from './src/Plain';
 export { default as IconPlay } from './src/Play';
 export { default as IconPolygon } from './src/Polygon';
+export { default as IconPrivacyHero } from './src/PrivacyHero';
 export { default as IconPulse } from './src/Pulse';
 export { default as IconQuestionCircle } from './src/QuestionCircle';
 export { default as IconQuestionSquare } from './src/QuestionSquare';

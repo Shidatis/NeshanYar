@@ -1,5 +1,7 @@
 import { IconCheck } from "icons";
+import Link from "next/link";
 import Button from "st/components/Button";
+import { AllTab } from "st/constants/tabular";
 import { formatNumber } from "st/utils/parser";
 import { CARD_SURFACE, CARD_SURFACE_OVERLAY } from "../cardSurface";
 import type { PlanFeature } from "./plans";
@@ -75,14 +77,22 @@ const PlanCard = ({
         ))}
       </ul>
 
-      <Button
-        shape="rounded"
-        className="relative mt-auto w-full"
-        onPress={onPurchase}
-        isPending={isPending}
-      >
-        خرید اشتراک
-      </Button>
+      {onPurchase ? (
+        <Button
+          shape="rounded"
+          className="relative mt-auto w-full"
+          onPress={onPurchase}
+          isPending={isPending}
+        >
+          خرید اشتراک
+        </Button>
+      ) : (
+        <Link href={AllTab.dashboard.link} className="relative mt-auto w-full">
+          <Button shape="rounded" className="w-full">
+            خرید اشتراک
+          </Button>
+        </Link>
+      )}
     </article>
   );
 };

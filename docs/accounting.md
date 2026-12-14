@@ -8,6 +8,10 @@
 
 ## Changelog
 
+### 2026-12-14
+
+- جزئیات فاکتور فروش: دکمهٔ «ثبت دریافت جدید» حذف شد؛ همان مدال «تخصیص به فاکتور» را باز می‌کرد.
+
 ### 2026-12-13
 
 - مغایرت مانده‌ها: دانلود گزارش از `GET /accounting/treasury-accounts/balance-discrepancies/export` با همان فیلترهای لیست (`search` / `type` / `mismatchedOnly`).
