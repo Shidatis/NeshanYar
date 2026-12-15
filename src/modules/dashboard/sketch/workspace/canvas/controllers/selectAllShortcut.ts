@@ -1,3 +1,4 @@
+import { shortcutCode } from "../../shortcutCode";
 import { isEditableKeyTarget } from "./quickPan";
 
 function blocksSelectAll(target: unknown): boolean {
@@ -29,7 +30,7 @@ export function shouldSelectAllCanvasItems(
   gestureActive: boolean,
 ): boolean {
   return (
-    (event.code === "KeyA" || event.key.toLowerCase() === "a") &&
+    shortcutCode(event) === "KeyA" &&
     sketchOwnsKeys &&
     !gestureActive &&
     !event.defaultPrevented &&

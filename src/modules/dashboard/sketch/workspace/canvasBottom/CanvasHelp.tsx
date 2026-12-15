@@ -183,7 +183,7 @@ export default function CanvasHelp() {
                 <p className="body-base text-font-neutral mb-3">
                   ابتدا روی بوم کلیک کنید. هنگام تایپ در فیلدها، میان‌برهای
                   ویرایش متن فعال‌اند. در مک به‌جای Ctrl از Command استفاده
-                  کنید. برای کپی، چسباندن و تکثیر، صفحه‌کلید را انگلیسی کنید.
+                  کنید. با تغییر زبان صفحه‌کلید، جای کلیدهای میان‌بر ثابت می‌ماند.
                 </p>
                 <dl className="space-y-2">
                   {shortcuts.map(([keys, label]) => (

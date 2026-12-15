@@ -48,26 +48,18 @@ export const COLORS = [
   "#3e3890",
   "#3e160e",
 
-  "#252a2e",
-  "#b6bac3",
   "#6e1a56",
-  "#b3b2b3",
-  "#3b4043",
-
-  "#98a2aa",
-  "#efeff1",
-  "#e3ded8",
-  "#fff",
-  "#151714",
-  "#111",
   "#b2000c",
   "#207f33",
   "#3d56a0",
 
-  "#8e8f93",
+  "#252a2e",
+  "#98a2aa",
+  "#b6bac3",
+  "#e3ded8",
+  "#fff",
+  "#151714",
   "#b2977c",
-  "#bfaa99",
-  "#a4908c",
 ];
 export const STROKE_TYPES: ComboOption[] = [
   {
