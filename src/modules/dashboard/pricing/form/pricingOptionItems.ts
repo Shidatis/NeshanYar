@@ -2,7 +2,7 @@ import { pickDefaultItem } from "@/modules/dashboard/pricing/form/pickDefault";
 
 export type PricingOptionItem<T extends string | number = string | number> = {
   value: T;
-  isDefault: boolean;
+  isDefault?: boolean;
 };
 
 /** API گاهی `{ value, isDefault }` و گاهی `string[]` / `number[]` می‌دهد */
@@ -12,13 +12,15 @@ export type PricingOptionInput<T extends string | number = string | number> =
 
 export const readPricingOptionValue = <T extends string | number>(
   item: PricingOptionInput<T>,
-): T =>
-  item !== null && typeof item === "object" && "value" in item
-    ? item.value
-    : item;
+): T => {
+  if (item !== null && typeof item === "object" && "value" in item) {
+    return item.value;
+  }
+  return item as T;
+};
 
-export const toPricingComboItems = (
-  items: Array<PricingOptionInput> | null | undefined,
+export const toPricingComboItems = <T extends string | number>(
+  items: Array<PricingOptionInput<T>> | null | undefined,
 ) =>
   (items ?? []).map((item) => {
     const value = readPricingOptionValue(item);
@@ -32,8 +34,8 @@ export const toPricingComboItems = (
     };
   });
 
-export const hasPricingOption = (
-  items: Array<PricingOptionInput> | undefined,
+export const hasPricingOption = <T extends string | number>(
+  items: Array<PricingOptionInput<T>> | undefined,
   value: string | number,
 ): boolean => {
   if (!items || items.length === 0) return true;
@@ -43,12 +45,12 @@ export const hasPricingOption = (
 };
 
 /** مقدار پیش‌فرض از isDefault؛ در غیر این صورت fallback اگر در لیست باشد */
-export const pickPricingDefault = (
-  items: Array<PricingOptionInput> | null | undefined,
+export const pickPricingDefault = <T extends string | number>(
+  items: Array<PricingOptionInput<T>> | null | undefined,
   fallback?: string | number | null,
 ): string | null => {
   const objectItems = (items ?? []).filter(
-    (item): item is PricingOptionItem =>
+    (item): item is PricingOptionItem<T> =>
       item !== null && typeof item === "object" && "value" in item,
   );
   const fromFlag = pickDefaultItem(objectItems)?.value;
@@ -65,9 +67,9 @@ export const pickPricingDefault = (
 };
 
 /** اگر فیلد خالی باشد، مقدار پیش‌فرض لیست را برمی‌گرداند */
-export const nextPricingDefault = (
+export const nextPricingDefault = <T extends string | number>(
   current: string | null | undefined,
-  items: Array<PricingOptionInput> | null | undefined,
+  items: Array<PricingOptionInput<T>> | null | undefined,
   fallback?: string | number | null,
 ): string | null => {
   if (current != null && current !== "") return null;
@@ -75,9 +77,9 @@ export const nextPricingDefault = (
 };
 
 /** isDefault، وگرنه fallback، وگرنه اولین آیتم لیست */
-export const nextPricingDefaultOrFirst = (
+export const nextPricingDefaultOrFirst = <T extends string | number>(
   current: string | null | undefined,
-  items: Array<PricingOptionInput> | null | undefined,
+  items: Array<PricingOptionInput<T>> | null | undefined,
   fallback?: string | number | null,
 ): string | null => {
   if (current != null && current !== "") return null;

@@ -1,3 +1,5 @@
+import type { PricingOptionInput } from "@/modules/dashboard/pricing/form/pricingOptionItems";
+
 export type MetalBaseOption = {
   baseType: string;
   unitPrice: number;
@@ -52,10 +54,8 @@ export type MetalBaseOptionsDto = {
   doughyLaborUnitPrice: number;
 
   /** ممکن است `string[]` یا `{ value, isDefault }[]` باشد */
-  doughyBrandNames: Array<string | { value: string; isDefault?: boolean }>;
-  doughyMaterialThicknesses: Array<
-    number | { value: number; isDefault?: boolean }
-  >;
+  doughyBrandNames: PricingOptionInput<string>[];
+  doughyMaterialThicknesses: PricingOptionInput<number>[];
 
   doughyMargins: {
     margin: number;
@@ -64,15 +64,9 @@ export type MetalBaseOptionsDto = {
 
   defaultDoughyMargin: number | null;
 
-  metalPlasticBrandNames: Array<
-    string | { value: string; isDefault?: boolean }
-  >;
-  metalPlasticEdgeColors: Array<
-    string | { value: string; isDefault?: boolean }
-  >;
-  metalPlasticEdgeSizes: Array<
-    number | { value: number; isDefault?: boolean }
-  >;
+  metalPlasticBrandNames: PricingOptionInput<string>[];
+  metalPlasticEdgeColors: PricingOptionInput<string>[];
+  metalPlasticEdgeSizes: PricingOptionInput<number>[];
 };
 
 
