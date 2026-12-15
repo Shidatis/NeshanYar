@@ -95,6 +95,7 @@ const SubscriptionRenew = ({ ref }: Props) => {
     if (!open) close();
   };
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const selectedWorkspaceId = methods.watch("workspaceId");
 
   const { mutate: renewSubscription } = useApiMutation({

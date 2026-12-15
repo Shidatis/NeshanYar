@@ -283,6 +283,7 @@ export default function AccountingPartyLedgerModal({
   const partyId = party?.id ?? "";
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (isOpen) setPageNumber(1);
   }, [isOpen, partyId]);
 
