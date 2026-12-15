@@ -2,7 +2,6 @@
 
 import ModalHeader from "@/components/modals/ModalHeader";
 import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import Button from "st/components/Button";
 import { ResponsiveModal } from "st/components/Modal";
 import Spinner from "st/components/Spinner";
@@ -14,8 +13,11 @@ import {
 import { GetApi } from "st/constants/api";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiQuery } from "st/hooks/useApi";
+import { saveBlob } from "st/hooks/useDownloadFile";
+import { useToast } from "st/hooks/useToast";
+import { api } from "st/lib/api";
 import { formatNumber } from "st/utils/parser";
-import { toJalali } from "st/utils/utils";
+import { getTodayYmd, toJalali } from "st/utils/utils";
 import type { AccountingParty } from "./parties.types";
 import {
   getPartyStatementEntryKindLabel,
@@ -25,27 +27,6 @@ import {
   type PartyStatementAmount,
   type PartyStatementEntry,
 } from "./partyStatement.types";
-
-const PRINT_CSS = `@media print {
-  @page {
-    size: A4;
-    margin: 12mm;
-  }
-  body:has([data-party-ledger-print]) :not([data-party-ledger-print], [data-party-ledger-print] *, :has([data-party-ledger-print])) {
-    display: none !important;
-  }
-  [data-party-ledger-print] {
-    display: block !important;
-    position: static !important;
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: white !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-}`;
 
 type StatementResponse = PartyStatement | { data: PartyStatement };
 
@@ -278,226 +259,167 @@ const mobile: MobileCardConfig<PartyStatementEntry> = {
   ],
 };
 
-const toFileName = (value: string) =>
+const exportExtension = (blob: Blob) => {
+  if (blob.type.includes("pdf")) return "pdf";
+  if (blob.type.includes("csv")) return "csv";
+  return "xlsx";
+};
+
+const toSafeFileName = (value: string) =>
   value.replace(/[#\\/:*?"<>|]/g, "").trim();
 
-const PartyLedgerPrintFrame = ({
-  partyName,
-  statement,
-}: {
-  partyName: string;
-  statement: PartyStatement | null;
-}) => {
-  const entries = statement?.entries ?? [];
-
-  return (
-    <div data-party-ledger-print className="hidden print:block" dir="rtl">
-      <style>{PRINT_CSS}</style>
-      <div className="gap-16x flex flex-col">
-        <div className="gap-8x flex flex-col">
-          <h6 className="heading-b6">{`گردش حساب ( ${partyName} )`}</h6>
-          <p className="body-base">{PARTY_STATEMENT_INTRO}</p>
-        </div>
-
-        <div className="bg-surface-default grid grid-cols-2">
-          <div className="p-16x">
-            <SummaryColumn items={SUMMARY_TOP_START} statement={statement} />
-          </div>
-          <div className="bg-surface-subtle p-16x">
-            <SummaryColumn items={SUMMARY_TOP_END} statement={statement} />
-          </div>
-        </div>
-
-        <div className="gap-x-32x gap-y-12x p-16x grid grid-cols-2">
-          <SummaryColumn items={SUMMARY_BOTTOM_START} statement={statement} />
-          <SummaryColumn items={SUMMARY_BOTTOM_END} statement={statement} />
-        </div>
-
-        <p className="body-base text-font-error">{PARTY_STATEMENT_DISCLAIMER}</p>
-
-        <table className="border-border-subtle w-full border-collapse text-start">
-          <thead>
-            <tr className="bg-surface-brandSubtle">
-              <th className="body-base p-8x font-medium">تاریخ</th>
-              <th className="body-base p-8x font-medium">سند</th>
-              <th className="body-base p-8x font-medium">شماره</th>
-              <th className="body-base p-8x font-medium">حساب / توضیحات</th>
-              <th className="body-base p-8x font-medium">بدهکار</th>
-              <th className="body-base p-8x font-medium">بستانکار</th>
-              <th className="body-base p-8x font-medium">مانده</th>
-            </tr>
-          </thead>
-          <tbody>
-            {entries.map((row) => (
-              <tr
-                key={row.documentId}
-                className="border-border-subtle border-t"
-              >
-                <td className="body-base p-8x">{formatDate(row.date)}</td>
-                <td className="body-base p-8x">
-                  {getPartyStatementEntryKindLabel(row.kind)}
-                </td>
-                <td className="body-base p-8x">{row.number || "—"}</td>
-                <td className="body-base p-8x">{entryDescription(row)}</td>
-                <td className="body-base p-8x tabular-nums">
-                  {formatAmount(row.debit)}
-                </td>
-                <td className="body-base p-8x tabular-nums">
-                  {formatAmount(row.credit)}
-                </td>
-                <td className="body-base p-8x tabular-nums">
-                  {formatAmount(row.balance)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-};
+const STATEMENT_PAGE_SIZE = 5;
 
 export default function AccountingPartyLedgerModal({
   ref,
 }: {
   ref: ModalRefType;
 }) {
-  const [mounted, setMounted] = useState(false);
+  const { showToast } = useToast();
+  const [isExporting, setIsExporting] = useState(false);
+  const [pageNumber, setPageNumber] = useState(1);
   const { isOpen, close, payload: party } =
     useModalController<AccountingParty>({ ref });
   const partyId = party?.id ?? "";
 
-  const { data, isLoading, isError, refetch } = useApiQuery<StatementResponse>({
-    url: GetApi.accountingPartyStatement.url(partyId),
-    queryKey: GetApi.accountingPartyStatement.key(partyId),
-    queryOptions: { enabled: isOpen && !!partyId },
-  });
+  useEffect(() => {
+    if (isOpen) setPageNumber(1);
+  }, [isOpen, partyId]);
+
+  const { data, isLoading, isFetching, isError, refetch } =
+    useApiQuery<StatementResponse>({
+      url: GetApi.accountingPartyStatement.url(partyId),
+      queryKey: GetApi.accountingPartyStatement.key(partyId),
+      params: { page: pageNumber, limit: STATEMENT_PAGE_SIZE },
+      queryOptions: { enabled: isOpen && !!partyId },
+    });
 
   const statement = useMemo(() => unwrapStatement(data), [data]);
   const partyName =
     statement?.partyName?.trim() || party?.name?.trim() || "—";
   const entries = statement?.entries ?? [];
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
+  const totalItems = statement?.total ?? 0;
+  const showInitialLoading = isLoading && !statement;
 
   const handleOpenChange = (open: boolean) => {
     if (!open) close();
   };
 
-  const handlePrint = () => {
-    const previousTitle = document.title;
-    const fileName = toFileName(`گردش-حساب-${partyName}`);
-    const restore = () => {
-      document.title = previousTitle;
-      window.removeEventListener("afterprint", restore);
-    };
-    if (fileName) document.title = fileName;
-    window.addEventListener("afterprint", restore);
-    window.print();
+  const handlePrint = async () => {
+    if (!partyId || isExporting) return;
+    try {
+      setIsExporting(true);
+      const blob = await api<Blob>(
+        GetApi.accountingPartyStatementExport.url(partyId),
+        {
+          method: "GET",
+          responseType: "blob",
+        },
+      );
+      const safeName = toSafeFileName(`گردش-حساب-${partyName}`) || "گردش-حساب";
+      saveBlob(blob, `${safeName}-${getTodayYmd()}.${exportExtension(blob)}`);
+    } catch (err: unknown) {
+      showToast({
+        type: "error",
+        content:
+          err instanceof Error ? err.message : "خطا در دریافت فایل گردش حساب",
+        hasClose: true,
+        hasCopy: false,
+        duration: 3000,
+      });
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
-    <>
-      <ResponsiveModal
-        isOpen={isOpen}
-        onOpenChange={handleOpenChange}
-        modalName="accounting-party-ledger"
-        desktopModalClassName="w-[960px] max-w-[96vw] print:hidden"
-        sheetModalClassName="print:hidden"
-        desktopOverlayClassName="print:hidden"
-        sheetOverlayClassName="print:hidden"
-      >
-        <div className="gap-24x flex flex-col print:hidden">
-          <ModalHeader
-            title={`گردش حساب ( ${partyName} )`}
-            description={PARTY_STATEMENT_INTRO}
-            onOpenChange={handleOpenChange}
-          />
+    <ResponsiveModal
+      isOpen={isOpen}
+      onOpenChange={handleOpenChange}
+      modalName="accounting-party-ledger"
+      desktopModalClassName="w-[960px] max-w-[96vw]"
+    >
+      <div className="gap-24x flex flex-col">
+        <ModalHeader
+          title={`گردش حساب ( ${partyName} )`}
+          description={PARTY_STATEMENT_INTRO}
+          onOpenChange={handleOpenChange}
+        />
 
-          {isLoading ? (
-            <div className="py-48x flex items-center justify-center">
-              <Spinner />
-            </div>
-          ) : isError ? (
-            <div className="gap-8x flex flex-col">
-              <p role="alert">خطا در دریافت گردش حساب.</p>
-              <Button onPress={() => refetch()}>تلاش مجدد</Button>
-            </div>
-          ) : (
-            <div className="gap-16x flex flex-col">
-              <div className="bg-surface-default grid sm:grid-cols-2">
-                <div className="p-16x">
-                  <SummaryColumn
-                    items={SUMMARY_TOP_START}
-                    statement={statement}
-                  />
-                </div>
-                <div className="bg-surface-subtle p-16x">
-                  <SummaryColumn
-                    items={SUMMARY_TOP_END}
-                    statement={statement}
-                  />
-                </div>
-              </div>
-
-              <div className="gap-x-32x gap-y-12x p-16x grid sm:grid-cols-2">
+        {showInitialLoading ? (
+          <div className="py-48x flex items-center justify-center">
+            <Spinner />
+          </div>
+        ) : isError && !statement ? (
+          <div className="gap-8x flex flex-col">
+            <p role="alert">خطا در دریافت گردش حساب.</p>
+            <Button onPress={() => refetch()}>تلاش مجدد</Button>
+          </div>
+        ) : (
+          <div className="gap-16x flex flex-col">
+            <div className="bg-surface-default grid sm:grid-cols-2">
+              <div className="p-16x">
                 <SummaryColumn
-                  items={SUMMARY_BOTTOM_START}
-                  statement={statement}
-                />
-                <SummaryColumn
-                  items={SUMMARY_BOTTOM_END}
+                  items={SUMMARY_TOP_START}
                   statement={statement}
                 />
               </div>
+              <div className="bg-surface-subtle p-16x">
+                <SummaryColumn
+                  items={SUMMARY_TOP_END}
+                  statement={statement}
+                />
+              </div>
+            </div>
 
-              <p className="body-base text-font-accent pt-16x border-border-subtle border-t">
-                {PARTY_STATEMENT_DISCLAIMER}
-              </p>
-
-              <TableResponsiveOffline
-                columns={columns}
-                data={entries}
-                rowKey="documentId"
-                mobile={mobile}
-                variant="primary"
-                className="min-w-0"
-                emptyState={{ title: "گردشی ثبت نشده است" }}
+            <div className="gap-x-32x gap-y-12x p-16x grid sm:grid-cols-2">
+              <SummaryColumn
+                items={SUMMARY_BOTTOM_START}
+                statement={statement}
+              />
+              <SummaryColumn
+                items={SUMMARY_BOTTOM_END}
+                statement={statement}
               />
             </div>
-          )}
 
-          <div className="pt-12x gap-16x border-border-subtle flex flex-col-reverse border-t border-dashed sm:flex-row">
-            <Button
-              color="ghost"
-              className="w-full"
-              onPress={close}
-            >
-              لغو و بازگشت
-            </Button>
-            <Button
-              className="w-full"
-              onPress={handlePrint}
-              isDisabled={isLoading || isError || !statement}
-            >
-              چاپ گردش حساب
-            </Button>
+            <p className="body-base text-font-accent pt-16x border-border-subtle border-t">
+              {PARTY_STATEMENT_DISCLAIMER}
+            </p>
+
+            <TableResponsiveOffline
+              columns={columns}
+              data={entries}
+              rowKey="documentId"
+              mobile={mobile}
+              variant="primary"
+              className="min-w-0"
+              hasPagination
+              paginationPlacement="inline"
+              pageNumber={pageNumber}
+              setPageNumber={setPageNumber}
+              pageSize={STATEMENT_PAGE_SIZE}
+              totalItems={totalItems}
+              isLoading={isFetching}
+              emptyState={{ title: "گردشی ثبت نشده است" }}
+            />
           </div>
-        </div>
-      </ResponsiveModal>
-
-      {mounted &&
-        isOpen &&
-        createPortal(
-          <PartyLedgerPrintFrame
-            partyName={partyName}
-            statement={statement}
-          />,
-          document.body,
         )}
-    </>
+
+        <div className="pt-12x gap-16x border-border-subtle flex flex-col-reverse border-t border-dashed sm:flex-row">
+          <Button color="ghost" className="w-full" onPress={close}>
+            لغو و بازگشت
+          </Button>
+          <Button
+            className="w-full"
+            onPress={handlePrint}
+            isPending={isExporting}
+            isDisabled={isLoading || isError || !statement || !partyId}
+          >
+            چاپ گردش حساب
+          </Button>
+        </div>
+      </div>
+    </ResponsiveModal>
   );
 }

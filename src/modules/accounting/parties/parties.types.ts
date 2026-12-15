@@ -11,6 +11,7 @@ export type AccountingParty = {
   isSupplier: boolean;
   isPersonnel: boolean;
   isActive: boolean;
+  balance: string;
   createdAt: string;
   updatedAt: string;
 };

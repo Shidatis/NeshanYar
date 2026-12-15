@@ -58,6 +58,7 @@ export type PartyStatement = {
   unallocatedReceipts: string;
   unallocatedPayments: string;
   entries: PartyStatementEntry[];
+  total: number;
 };
 
 export const PARTY_STATEMENT_DISCLAIMER =

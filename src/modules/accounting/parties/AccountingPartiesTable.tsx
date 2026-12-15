@@ -15,6 +15,7 @@ import {
 } from "st/components/Table";
 import { GetApi, SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
+import { formatNumber } from "st/utils/parser";
 import { cn, toJalali } from "st/utils/utils";
 import {
   getPartyRoles,
@@ -27,6 +28,27 @@ import {
 } from "./parties.types";
 
 const formatDate = (value?: string | null) => (value ? toJalali(value) : "—");
+
+const toBalanceNumber = (value?: string | null) => {
+  if (value == null || value === "") return null;
+  const n = Number(String(value).replace(/,/g, "").trim());
+  return Number.isFinite(n) ? n : null;
+};
+
+const BalanceCell = ({ value }: { value?: string | null }) => {
+  const amount = toBalanceNumber(value);
+  if (amount == null) return <span>—</span>;
+
+  return (
+    <Badge
+      variant="filled"
+      size="sm"
+      color={amount < 0 ? "error" : "success"}
+    >
+      {formatNumber(amount, "en")}
+    </Badge>
+  );
+};
 
 const ROLE_TEXT_COLOR: Record<IBadgeColor, string> = {
   primary: "text-font-brand",
@@ -178,6 +200,11 @@ export default function AccountingPartiesTable({
       render: ({ rowData }) => <RoleLabels roles={getPartyRoles(rowData)} />,
     },
     {
+      field: "balance",
+      title: "مانده",
+      render: ({ rowData }) => <BalanceCell value={rowData.balance} />,
+    },
+    {
       field: "createdAt",
       title: "تاریخ ثبت",
       hasDateFormatter: true,
@@ -224,8 +251,12 @@ export default function AccountingPartiesTable({
       {
         label: "تاریخ عضویت",
         field: "createdAt",
-        cols: 2,
         hasDateFormatter: true,
+      },
+      {
+        label: "مانده",
+        field: "balance",
+        render: ({ rowData }) => <BalanceCell value={rowData.balance} />,
       },
     ],
     expanded: [

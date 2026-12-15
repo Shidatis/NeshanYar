@@ -296,6 +296,10 @@ export const GetApi = {
     url: (id: string) => `/accounting/parties/${id}/statement`,
     key: (id: string) => ["/accounting/parties", id, "statement"],
   },
+  accountingPartyStatementExport: {
+    url: (id: string) => `/accounting/parties/${id}/statement/export`,
+    key: (id: string) => ["/accounting/parties", id, "statement", "export"],
+  },
   accountingPartyOpeningBalance: {
     url: (id: string) => `/accounting/parties/${id}/opening-balance`,
     key: (id: string) => ["/accounting/parties", id, "opening-balance"],
