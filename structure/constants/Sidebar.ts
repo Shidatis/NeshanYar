@@ -42,7 +42,7 @@ export const adminNavConfig: NavItemConfig[] = [
   {
     key: "adminConnect",
     icon: IconCallChatRounded,
-    children: ["adminSmsPanel", "adminTickets"],
+    children: ["adminSmsPanel", "adminTickets", "adminContactUs"],
   },
   {
     key: "adminLoans",

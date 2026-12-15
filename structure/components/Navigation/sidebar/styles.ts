@@ -30,7 +30,7 @@ export const sidebarNavItem = tv({
   variants: {
     collapsed: {
       true: "justify-center p-12x",
-      false: "px-16x py-12x",
+      false: "px-12x py-12x",
     },
     level: {
       root: "",

@@ -205,6 +205,8 @@ export const SendApi = {
   adminTicketEdit: (id: string) => `/admin/tickets/${id}`,
   adminTicketMessage: (id: string) => `/admin/tickets/${id}/messages`,
   adminTicketClose: (id: string) => `/admin/tickets/${id}/close`,
+  adminContactUsRead: (id: string) => `/admin/contact-us/${id}/read`,
+  adminContactUsUnread: (id: string) => `/admin/contact-us/${id}/unread`,
 
   // admin blogs
   adminCreateBlog: "/admin/blog/articles",
@@ -753,6 +755,10 @@ export const GetApi = {
   adminTicketDetail: {
     url: (id: string) => `/admin/tickets/${id}`,
     key: (id: string) => [`/admin/tickets`, id],
+  },
+  adminContactUs: {
+    url: "/admin/contact-us",
+    key: ["/admin/contact-us"],
   },
   adminBlogs: {
     url: "/admin/blog/articles",

@@ -13,7 +13,7 @@ import PanelSwitchCombo from "./PanelSwitchCombo";
 
 const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
   return (
-    <ul className="gap-12x border-border-subtle p-12x lg:p-16x flex flex-col border-t border-dashed">
+    <ul className="gap-12x border-border-subtle flex flex-col border-t border-dashed p-8x lg:p-12x">
       <li>
         <PanelSwitchCombo collapsed={collapsed} />
       </li>
@@ -48,7 +48,7 @@ const DashboardSidebar = ({ items }: { items?: NavItemConfig[] }) => {
       footer={
         items
           ? (collapsed) => (
-              <div className="gap-12x border-border-subtle p-12x lg:p-16x flex flex-col border-t border-dashed">
+              <div className="gap-12x border-border-subtle flex flex-col border-t border-dashed p-8x lg:p-12x">
                 <PanelSwitchCombo collapsed={collapsed} />
                 <LogoutNavButton collapsed={collapsed} />
               </div>

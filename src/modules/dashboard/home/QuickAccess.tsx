@@ -1,13 +1,16 @@
 "use client";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import DashboardCard from "@/components/DashboardCard";
 import AddCustomerTutorialModal from "@/components/modals/AddCustomerTutorialModal";
 import AddSaleChanceTutorialModal from "@/components/modals/AddSaleChanceTutorialModal";
-import { IconAdd, IconPlay, IconWalletMoney } from "icons";
+import { IconAdd, IconPen, IconPlay, IconWalletMoney } from "icons";
 import Button from "st/components/Button";
+import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useUserProgress } from "st/store/user";
 import { cn } from "st/utils/utils";
+import styles from "./QuickAccess.module.css";
 
 const AddCustomerModal = dynamic(
   () => import("@/components/modals/AddCustomerModal"),
@@ -30,7 +33,11 @@ const SelectLoanCustomerModal = dynamic(
   },
 );
 
+const raised = (delayClass: string | undefined, lipClass: string) =>
+  cn(styles.shine, styles.depth, delayClass, lipClass);
+
 const QuickAccess = () => {
+  const router = useRouter();
   const customerRef = useModalRef();
   const customerTutorialRef = useModalRef();
   const saleChanceRef = useModalRef();
@@ -46,10 +53,15 @@ const QuickAccess = () => {
       : saleChanceTutorialRef
     ).current.open();
   const openLoan = () => loanCustomerRef.current.open();
+  const openDesign = () => {
+    if (AllTab.design.link) router.push(AllTab.design.link);
+  };
+  const openTutorials = () => {
+    if (AllTab.help.link) router.push(AllTab.help.link);
+  };
 
   return (
     <div className="bg-surface-dash-quick gap-8x lg:gap-16x p-24x col-span-2 flex flex-col md:bg-transparent md:p-0 lg:col-span-1 lg:h-full">
-      {/* Mobile: title outside (282:17588) */}
       <h5 className="heading-b5 text-font-default md:hidden">
         دسترسی‌های سریع
       </h5>
@@ -63,11 +75,10 @@ const QuickAccess = () => {
         <h5 className="heading-b5 text-font-default hidden text-start md:block">
           دسترسی‌های سریع
         </h5>
-        {/* Desktop / Tablet: 2-col grid + full-width accent */}
         <div className="gap-8x hidden w-full flex-col md:flex">
           <div className="gap-8x flex w-full">
             <Button
-              className="flex-1"
+              className={cn("flex-1", raised(undefined, styles.lipPrimary))}
               color="primary"
               iconLeft={<IconAdd className="shrink-0" />}
               onPress={openAddCustomer}
@@ -75,7 +86,7 @@ const QuickAccess = () => {
               افزودن مشتری جدید
             </Button>
             <Button
-              className="flex-1"
+              className={cn("flex-1", raised(styles.delay1, styles.lipPrimarySoft))}
               variant="outlined"
               color="primary"
               iconLeft={<IconAdd className="shrink-0" />}
@@ -86,15 +97,15 @@ const QuickAccess = () => {
           </div>
           <div className="gap-8x flex w-full">
             <Button
-              className="flex-1"
+              className={cn("flex-1", raised(styles.delay2, styles.lipSecondary))}
               color="secondary"
-              iconLeft={<IconAdd className="shrink-0" />}
-              isDisabled
+              iconLeft={<IconPen className="shrink-0" />}
+              onPress={openDesign}
             >
-              تولید و نصب
+              صفحه طراحی
             </Button>
             <Button
-              className="flex-1"
+              className={cn("flex-1", raised(styles.delay3, styles.lipSecondarySoft))}
               variant="outlined"
               color="secondary"
               iconLeft={<IconWalletMoney className="shrink-0" />}
@@ -104,38 +115,41 @@ const QuickAccess = () => {
             </Button>
           </div>
           <Button
-            className="w-full"
+            className={cn("w-full", raised(styles.delay4, styles.lipAccent))}
             variant="outlined"
             color="accent"
             iconLeft={<IconPlay className="shrink-0" />}
-            isDisabled
+            onPress={openTutorials}
           >
             فیلم‌های آموزشی
           </Button>
         </div>
 
-        {/* Mobile: 2-col grid without icons */}
         <div className="gap-12x grid w-full grid-cols-2 md:hidden">
           <Button
-            className="px-8x w-full"
+            className={cn("px-8x w-full", raised(undefined, styles.lipPrimary))}
             color="primary"
             onPress={openAddCustomer}
           >
             افزودن مشتری جدید
           </Button>
           <Button
-            className="px-8x w-full"
+            className={cn("px-8x w-full", raised(styles.delay1, styles.lipPrimarySoft))}
             variant="outlined"
             color="primary"
             onPress={openAddSaleChance}
           >
             فرصت فروش
           </Button>
-          <Button className="px-8x w-full" color="secondary">
-            تولید و نصب
+          <Button
+            className={cn("px-8x w-full", raised(styles.delay2, styles.lipSecondary))}
+            color="secondary"
+            onPress={openDesign}
+          >
+            صفحه طراحی
           </Button>
           <Button
-            className="px-8x w-full"
+            className={cn("px-8x w-full", raised(styles.delay3, styles.lipSecondarySoft))}
             variant="outlined"
             color="secondary"
             onPress={openLoan}
@@ -143,10 +157,13 @@ const QuickAccess = () => {
             دریافت وام
           </Button>
           <Button
-            className="col-span-2 w-full"
+            className={cn(
+              "col-span-2 w-full",
+              raised(styles.delay4, styles.lipAccent),
+            )}
             variant="outlined"
             color="accent"
-            isDisabled
+            onPress={openTutorials}
           >
             فیلم‌های آموزشی
           </Button>

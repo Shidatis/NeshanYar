@@ -9,6 +9,9 @@ import { useApiQuery } from "st/hooks/useApi";
 import { useUserStore } from "st/store/user";
 import AccountingInvoiceAllocatePaymentModal from "./AccountingInvoiceAllocatePaymentModal";
 import AccountingInvoiceChequeAllocation from "./AccountingInvoiceChequeAllocation";
+import AccountingInvoicePrintSheet, {
+  printAccountingInvoice,
+} from "./AccountingInvoicePrintSheet";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
 import {
@@ -208,7 +211,7 @@ export default function AccountingSalePurchaseDetails({
       ?.label ?? "بدون باربری";
 
   return (
-    <div className="gap-24x flex min-h-0 flex-1 flex-col">
+    <div className="gap-24x print:hidden flex min-h-0 flex-1 flex-col">
       <div className="gap-16x flex items-start justify-between sm:items-center">
         <div className="gap-2x flex min-w-0 flex-1 flex-col text-right">
           <h6 className="heading-b6 text-font-default">
@@ -606,7 +609,7 @@ export default function AccountingSalePurchaseDetails({
                 variant="outlined"
                 color="primary"
                 className="flex-1"
-                onPress={() => {}}
+                onPress={() => printAccountingInvoice(detail.number)}
               >
                 چاپ فاکتور
               </Button>
@@ -682,6 +685,10 @@ export default function AccountingSalePurchaseDetails({
           <AccountingInvoiceChequeAllocation ref={allocateChequeRef} />
         </>
       ) : null}
+      <AccountingInvoicePrintSheet
+        detail={detail}
+        workspaceName={workspaceName}
+      />
     </div>
   );
 }

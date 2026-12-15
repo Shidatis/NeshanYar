@@ -179,6 +179,10 @@ export const AllTab = {
     label: "پنل پیامکی",
     link: "/admin/sms-panel",
   },
+  adminContactUs: {
+    label: "درخواست‌های تماس با ما",
+    link: "/admin/contact-us",
+  },
   adminLoans: {
     label: "مدیریت وام‌ها",
     link: "/admin/loan-management",

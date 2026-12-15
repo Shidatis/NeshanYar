@@ -1,0 +1,128 @@
+
+.shine {
+  --shine-delay: 0s;
+  isolation: isolate;
+}
+
+.shine::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  left: 0;
+  width: 42%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    white 50%,
+    transparent 100%
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0.95;
+  transform: translateX(-180%);
+  animation: quick-access-shine 4.8s ease-in-out infinite;
+  animation-delay: var(--shine-delay);
+}
+
+.delay1 {
+  --shine-delay: 0.7s;
+}
+
+.delay2 {
+  --shine-delay: 1.4s;
+}
+
+.delay3 {
+  --shine-delay: 2.1s;
+}
+
+.delay4 {
+  --shine-delay: 2.8s;
+}
+
+@keyframes quick-access-shine {
+  0%,
+  58% {
+    transform: translateX(-180%);
+  }
+
+  82%,
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shine::after {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .shine::after {
+    display: none;
+  }
+}
+
+/* Raised edge in the same hue. The lip sits under the face and collapses on press. */
+.depth {
+  --lip: var(--color-primary-800);
+  --lip-size: 4px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 var(--lip-size) 0 var(--lip),
+    0 calc(var(--lip-size) + 3px) 8px rgb(19 40 69 / 0.12);
+  margin-bottom: var(--lip-size);
+  transition-property: color, background-color, border-color, box-shadow, opacity, translate;
+}
+
+.lipPrimary {
+  --lip: var(--color-primary-800);
+}
+
+.lipPrimarySoft {
+  --lip: var(--color-primary-500);
+}
+
+.lipSecondary {
+  --lip: var(--color-secondary-800);
+}
+
+.lipSecondarySoft {
+  --lip: var(--color-secondary-400);
+}
+
+.lipAccent {
+  --lip: var(--color-accent-400);
+  --lip-size: 3px;
+}
+
+button.depth:hover:not(:disabled) {
+  translate: 0 1px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 calc(var(--lip-size) - 1px) 0 var(--lip),
+    0 calc(var(--lip-size) + 2px) 8px rgb(19 40 69 / 0.12);
+}
+
+button.depth:active:not(:disabled),
+button.depth[data-pressed="true"] {
+  translate: 0 var(--lip-size);
+  box-shadow:
+    inset 0 2px 0 rgb(0 0 0 / 0.14),
+    0 0 0 var(--lip);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.depth {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .depth {
+    box-shadow: none;
+    margin-bottom: 0;
+  }
+}
