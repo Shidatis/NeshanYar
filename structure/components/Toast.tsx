@@ -179,7 +179,7 @@ export function MyToastRegion() {
     <I18nProvider locale="fa-IR">
       <ToastRegion
         queue={queue}
-        className="gap-8x rounded-12r focus-visible:outline-primary-500 fixed top-4 right-4 z-200 flex flex-col-reverse outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+        className="toast-region gap-8x rounded-12r focus-visible:outline-primary-500 fixed top-[calc(1rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px)))] right-4 z-200 flex flex-col-reverse outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
       >
         {({ toast }) => {
           const mode = toast.content.mode ?? "withClose";

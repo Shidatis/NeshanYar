@@ -3,5 +3,5 @@
     <color name="colorPrimary">#FFFFFF</color>
     <color name="colorPrimaryDark">#FFFFFF</color>
     <color name="colorAccent">#0D9488</color>
-    <color name="colorSplash">#000000</color>
+    <color name="colorSplash">#FFFFFF</color>
 </resources>

@@ -9,7 +9,7 @@ import LogoutNavButton from "@/modules/dashboard/main/LogoutNavButton";
 import PanelSwitchCombo from "@/modules/dashboard/main/PanelSwitchCombo";
 
 const AdminFooter = (collapsed: boolean, isSettingsSelected: boolean) => (
-  <ul className="gap-12x border-border-subtle p-12x lg:p-16x flex flex-col border-t border-dashed">
+  <ul className="gap-12x border-border-subtle flex flex-col border-t border-dashed p-8x lg:p-12x">
     <li>
       <PanelSwitchCombo collapsed={collapsed} />
     </li>

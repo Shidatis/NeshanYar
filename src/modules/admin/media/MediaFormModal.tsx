@@ -13,12 +13,16 @@ import { ResponsiveModal } from "st/components/Modal";
 import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
-import { useApiMutation, useApiQuery } from "st/hooks/useApi";
+import { useApiMutation } from "st/hooks/useApi";
 import { formatMediaBytes, mediaAltText } from "./media.format";
+import {
+  MEDIA_CATEGORY_OPTIONS,
+  MEDIA_PAGE_OPTIONS,
+  mediaStaticComboItems,
+} from "./media.static";
 import type {
   MediaFormValues,
   MediaListItem,
-  MediaOptionsResponse,
   MediaWriteBody,
 } from "./media.types";
 
@@ -31,11 +35,6 @@ type UploadResponse = {
     size: number;
   };
 };
-
-const toComboItems = (
-  options: readonly { value: string; label: string }[] | undefined,
-): ComboOption[] =>
-  (options ?? []).map((item) => ({ id: item.value, label: item.label }));
 
 type MediaFormPayload = {
   mode: "create" | "edit";
@@ -226,19 +225,13 @@ const MediaForm = ({
   });
   const isUploading = uploadMutation.isPending;
 
-  const { data: optionsData } = useApiQuery<MediaOptionsResponse>({
-    url: GetApi.mediaOptions.url,
-    queryKey: GetApi.mediaOptions.key,
-    hasToast: false,
-  });
-
-  const categoryItems = useMemo(
-    () => toComboItems(optionsData?.data?.categories),
-    [optionsData?.data?.categories],
+  const categoryItems = useMemo<ComboOption[]>(
+    () => mediaStaticComboItems(MEDIA_CATEGORY_OPTIONS),
+    [],
   );
-  const pageItems = useMemo(
-    () => toComboItems(optionsData?.data?.displayPages),
-    [optionsData?.data?.displayPages],
+  const pageItems = useMemo<ComboOption[]>(
+    () => mediaStaticComboItems(MEDIA_PAGE_OPTIONS),
+    [],
   );
 
   const applyUploadedFile = (uploaded: NonNullable<UploadResponse["data"]>) => {

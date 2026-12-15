@@ -1,11 +1,7 @@
-export type HelpCategoryId =
-  | "all"
-  | "customers"
-  | "sales"
-  | "projects"
-  | "invoices"
-  | "followups"
-  | "workspace";
+import type { MediaListItem, MediaListResponse } from "@/modules/admin/media/media.types";
+import type { MediaCategoryId } from "@/modules/admin/media/media.static";
+
+export type HelpCategoryId = "all" | MediaCategoryId;
 
 export type HelpTutorial = {
   id: string;
@@ -13,10 +9,12 @@ export type HelpTutorial = {
   categoryId: string;
   categoryLabel: string;
   typeLabel: string;
-  /** Empty until API provides duration. */
+  /** Formatted mm:ss from backend durationSeconds when present. */
   duration: string;
+  /** Media page/file URL (Aparat watch URL or direct file). */
   imageSrc: string;
   imageAlt: string;
+  thumbnailUrl?: string | null;
 };
 
 export type HelpVideoPlayerPayload = {
@@ -24,30 +22,7 @@ export type HelpVideoPlayerPayload = {
   playlist: HelpTutorial[];
 };
 
-export type HelpMediaListItem = {
-  id: string;
-  title: string;
-  type: string;
-  typeLabel: string;
-  displayPage: string;
-  displayPageLabel: string;
-  category: string;
-  categoryLabel: string;
-  altText?: string | Record<string, unknown> | null;
-  key: string;
-  url: string;
-  originalName?: string;
-  mimeType?: string;
-  size?: number;
-  createdAt?: string;
-  updatedAt?: string;
-};
+/** Same shape as admin media list items. */
+export type HelpMediaListItem = MediaListItem;
 
-export type HelpMediaListResponse = {
-  data?: {
-    total?: number;
-    page?: number;
-    limit?: number;
-    items?: HelpMediaListItem[];
-  };
-};
+export type HelpMediaListResponse = MediaListResponse;

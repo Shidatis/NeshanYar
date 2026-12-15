@@ -96,5 +96,6 @@ cd android
 - دامنه مجاز WebView در `server.allowNavigation` است (`tabloyar.com` و زیر‌دامنه‌ها).
 - دکمه برگشت اندروید: اگر تاریخچه WebView باشد عقب می‌رود، وگرنه اپ بسته می‌شود.
 - نوتیف سیستم (بدون FCM): بعد از لاگین، JS poll + Local Notifications. `NotificationKeepAliveService` (Foreground Service با نوتیف ماندگار «دریافت اعلان‌ها در پس‌زمینه…») با کوکی سشن، وقتی UI دیده نمی‌شود REST را poll می‌کند تا با رفتن به Home هم اعلان برسد. Force-stop / قطع اجباری سیستم هنوز جلوی نوتیف را می‌گیرد؛ بعد از ریبوت یک‌بار اپ را باز کنید. بدون FCM محدودیت واقعی همین است.
-- Safe-area سراسری (targetSdk 36 / edge-to-edge): پدینگ روی `body` برای محتوای عادی + inset صریح روی overlayهای sheet/modal. عمداً `transform` روی body نداریم تا Popover/Menu (Floating UI) نشکند. منبع: `app/capacitor-native.css`؛ MainActivity همان را document-start inject می‌کند.
+- Safe-area سراسری (targetSdk 36 / edge-to-edge): پدینگ `body` + inset روی overlay و خود پنل‌های `.sheet-left/.sheet/.sheet-down` (چون `position:fixed` نسبت به viewport هستند) + toast. بدون `transform` روی body. منبع: `app/capacitor-native.css`؛ MainActivity document-start inject می‌کند.
+- اسپلش: پس‌زمینه سفید + آیکون وسط (`ic_launcher_foreground`)؛ `android:background=@drawable/splash` عمداً حذف شده تا لوگوی کشیده‌شده/زوم‌شده دیده نشود.
 - اپ remote URL را لود می‌کند؛ کد فرانت باید روی همان محیطی که APK باز می‌کند deploy شده باشد.

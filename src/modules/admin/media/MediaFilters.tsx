@@ -8,6 +8,11 @@ import type { SortOption } from "st/components/Table/TableRelated/SortToggle";
 import { GetApi } from "st/constants/api";
 import { useApiQuery } from "st/hooks/useApi";
 import { useMemo } from "react";
+import {
+  MEDIA_CATEGORY_OPTIONS,
+  MEDIA_PAGE_OPTIONS,
+  mediaStaticComboItems,
+} from "./media.static";
 import type { MediaOptionsResponse } from "./media.types";
 
 export const MEDIA_URL_FILTER_KEYS = [
@@ -48,12 +53,12 @@ const MediaFilters = () => {
     [options?.types],
   );
   const categoryItems = useMemo(
-    () => toComboItems(options?.categories),
-    [options?.categories],
+    () => mediaStaticComboItems(MEDIA_CATEGORY_OPTIONS),
+    [],
   );
   const pageItems = useMemo(
-    () => toComboItems(options?.displayPages),
-    [options?.displayPages],
+    () => mediaStaticComboItems(MEDIA_PAGE_OPTIONS),
+    [],
   );
 
   const sortItems = useMemo<SortOption[]>(() => {

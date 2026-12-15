@@ -52,7 +52,7 @@ const Sidebar = ({
       <header
         className={cn(
           "border-border-subtle flex shrink-0 items-center overflow-hidden border-b border-dashed",
-          "gap-8x px-12x pt-20x pb-16x lg:gap-12x lg:px-16x lg:pt-32x lg:pb-20x",
+          "gap-8x px-8x pt-20x pb-16x lg:gap-12x lg:px-12x lg:pt-32x lg:pb-20x",
           collapsed ? "flex-col justify-center" : "flex-row justify-between",
         )}
       >
@@ -81,7 +81,7 @@ const Sidebar = ({
         aria-label="ناوبری"
         className="no-scrollbar min-h-0 flex-1 overflow-y-auto"
       >
-        <ul className="gap-12x p-12x lg:p-16x flex flex-col">
+        <ul className="gap-12x flex flex-col p-8x lg:p-12x">
           {items.map((item) => (
             <li key={item.key}>
               {item.children?.length ? (

@@ -13,15 +13,12 @@ import com.getcapacitor.BridgeActivity;
 import java.util.Collections;
 
 /**
- * targetSdk 36 is edge-to-edge. Keep CSS safe-area global (see
- * {@code app/capacitor-native.css}): pin {@code body} to the safe rectangle and
- * trap {@code position: fixed} with a transform — no per-sheet hacks.
+ * targetSdk 36 is edge-to-edge. Global safe-area CSS lives in
+ * {@code app/capacitor-native.css}; this injects the same rules at document-start
+ * so production works before a frontend deploy. No body transform (breaks Popovers).
  */
 public class MainActivity extends BridgeActivity {
-    /**
-     * Must stay in sync with {@code app/capacitor-native.css}. No transform on
-     * body — that breaks Floating UI popovers. Injected at document-start.
-     */
+    /** Keep in sync with {@code app/capacitor-native.css}. */
     private static final String SAFE_AREA_BOOT_JS =
         "(function(){"
             + "if(window.__tabloyarSafeAreaBoot)return;"
@@ -41,11 +38,27 @@ public class MainActivity extends BridgeActivity {
             + "'html.tabloyar-cap-safe .min-h-dvh,html.tabloyar-cap-safe .min-h-screen{min-height:100%!important;}',"
             + "'html.tabloyar-cap-safe .sheet-overlay,html.tabloyar-cap-safe .sheet-overlay-down,',"
             + "'html.tabloyar-cap-safe .sheet-overlay-left,html.tabloyar-cap-safe .modal-overlay{',"
+            + "'inset:unset!important;',"
             + "'top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))!important;',"
             + "'right:var(--safe-area-inset-right,env(safe-area-inset-right,0px))!important;',"
             + "'bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))!important;',"
             + "'left:var(--safe-area-inset-left,env(safe-area-inset-left,0px))!important;',"
             + "'width:auto!important;height:auto!important;',"
+            + "'}',"
+            + "'html.tabloyar-cap-safe .sheet-left,html.tabloyar-cap-safe .sheet{',"
+            + "'top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))!important;',"
+            + "'bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))!important;',"
+            + "'height:auto!important;max-height:none!important;',"
+            + "'}',"
+            + "'html.tabloyar-cap-safe .sheet-left{left:var(--safe-area-inset-left,env(safe-area-inset-left,0px))!important;}',"
+            + "'html.tabloyar-cap-safe .sheet{right:var(--safe-area-inset-right,env(safe-area-inset-right,0px))!important;}',"
+            + "'html.tabloyar-cap-safe .sheet-down{',"
+            + "'bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))!important;',"
+            + "'left:calc(16px + var(--safe-area-inset-left,env(safe-area-inset-left,0px)))!important;',"
+            + "'right:calc(16px + var(--safe-area-inset-right,env(safe-area-inset-right,0px)))!important;',"
+            + "'}',"
+            + "'html.tabloyar-cap-safe .toast-region,html.tabloyar-cap-safe .fixed.top-4.z-200{',"
+            + "'top:calc(1rem + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))!important;',"
             + "'}'"
             + "].join('');"
             + "var s=document.createElement('style');"

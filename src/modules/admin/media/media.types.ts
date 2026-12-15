@@ -41,6 +41,8 @@ export type MediaListItem = {
   altText?: string | Record<string, unknown> | null;
   key: string;
   url: string;
+  thumbnailUrl?: string | null;
+  durationSeconds?: number | null;
   originalName: string;
   mimeType: string;
   size: number;
