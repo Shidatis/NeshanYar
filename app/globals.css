@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "./brands.css";
 @import "./theme-dark.css";
+@import "./capacitor-native.css";
 @plugin "tailwindcss-react-aria-components";
 @source "./lab*.{js,ts,jsx,tsx}";
 

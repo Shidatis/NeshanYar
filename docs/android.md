@@ -86,5 +86,5 @@ cd android
 - دامنه مجاز WebView در `server.allowNavigation` است (`tabloyar.com` و زیر‌دامنه‌ها).
 - دکمه برگشت اندروید: اگر تاریخچه WebView باشد عقب می‌رود، وگرنه اپ بسته می‌شود.
 - نوتیف سیستم (بدون FCM): بعد از لاگین، JS poll + Local Notifications. `NotificationKeepAliveService` (Foreground Service با نوتیف ماندگار «دریافت اعلان‌ها در پس‌زمینه…») با کوکی سشن، وقتی UI دیده نمی‌شود REST را poll می‌کند تا با رفتن به Home هم اعلان برسد. Force-stop / قطع اجباری سیستم هنوز جلوی نوتیف را می‌گیرد؛ بعد از ریبوت یک‌بار اپ را باز کنید. بدون FCM محدودیت واقعی همین است.
-- نوار وضعیت (targetSdk 36 / edge-to-edge): `SystemBars` + inject CSS روی `html` و شیت‌های `fixed` (Left/Down/Sheet) تا از safe-area بیرون نزنند.
+- Safe-area سراسری (targetSdk 36 / edge-to-edge): `body` به مستطیل امن پین می‌شود و با `transform` همه‌ی `position: fixed` (شیت، مودال، فوتر، پورتال) داخل همان جعبه می‌مانند — فایل منبع `app/capacitor-native.css`؛ MainActivity همان CSS را document-start inject می‌کند تا قبل از دیپلوی فرانت هم روی پروداکشن اعمال شود.
 - اپ remote URL را لود می‌کند؛ کد فرانت باید روی همان محیطی که APK باز می‌کند deploy شده باشد.

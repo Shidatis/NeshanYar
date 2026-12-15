@@ -1,0 +1,50 @@
+/**
+ * Capacitor / Android edge-to-edge — ONE global safe viewport.
+ *
+ * Strategy: pin `body` to the safe rectangle and give it a transform so every
+ * `position: fixed` (sheets, modals, sticky chrome, portals) is contained
+ * inside that box. No per-component inset hacks.
+ *
+ * Class `tabloyar-cap-safe` is applied by MainActivity (DocumentStart) and
+ * CapacitorRouteGuard. Keep the inject string in MainActivity in sync.
+ */
+html.tabloyar-cap-safe {
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+}
+
+html.tabloyar-cap-safe body {
+  position: fixed !important;
+  top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) !important;
+  right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px)) !important;
+  bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) !important;
+  left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px)) !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  /* Creates a containing block: fixed/sticky descendants stay in the safe box. */
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+html.tabloyar-cap-safe #__next {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+}
+
+/* dvh/screen units still track the full display; remap to the safe body box. */
+html.tabloyar-cap-safe .h-dvh,
+html.tabloyar-cap-safe .h-screen {
+  height: 100% !important;
+  max-height: 100% !important;
+}
+
+html.tabloyar-cap-safe .min-h-dvh,
+html.tabloyar-cap-safe .min-h-screen {
+  min-height: 100% !important;
+}
