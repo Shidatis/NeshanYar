@@ -1,12 +1,6 @@
+import { formatDurationSeconds } from "@/modules/admin/media/aparat";
+import { mediaAltText } from "@/modules/admin/media/media.format";
 import type { HelpMediaListItem, HelpTutorial } from "./help.types";
-
-const mediaAltText = (
-  altText: string | Record<string, unknown> | null | undefined,
-  fallback: string,
-) => {
-  if (typeof altText === "string" && altText.trim()) return altText.trim();
-  return fallback;
-};
 
 export const toHelpTutorial = (item: HelpMediaListItem): HelpTutorial => ({
   id: item.id,
@@ -14,7 +8,8 @@ export const toHelpTutorial = (item: HelpMediaListItem): HelpTutorial => ({
   categoryId: item.category,
   categoryLabel: item.categoryLabel,
   typeLabel: item.typeLabel,
-  duration: "",
+  duration: formatDurationSeconds(item.durationSeconds),
   imageSrc: item.url,
   imageAlt: mediaAltText(item.altText, item.title),
+  thumbnailUrl: item.thumbnailUrl,
 });

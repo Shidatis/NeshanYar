@@ -32,6 +32,11 @@ const nextConfig: NextConfig = {
         hostname: "radin-test.s3.ir-tbz-sh1.arvanstorage.ir",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "static.cdn.asset.aparat.com",
+        pathname: "**",
+      },
     ],
   },
 };

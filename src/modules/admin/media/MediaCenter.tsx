@@ -108,6 +108,7 @@ const MediaCenter = () => {
                   title={item.title}
                   imageSrc={item.url}
                   imageAlt={mediaAltText(item.altText, item.title)}
+                  thumbnailSrc={item.thumbnailUrl}
                   mediaType={item.type}
                   typeLabel={item.typeLabel}
                   date={formatMediaDate(item.createdAt)}

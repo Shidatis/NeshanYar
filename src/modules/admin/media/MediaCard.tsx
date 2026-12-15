@@ -1,15 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import Badge from "st/components/Badge";
 import Button from "st/components/Button";
 import { useToast } from "st/hooks/useToast";
 import { cn } from "st/utils/utils";
+import MediaThumb from "./MediaThumb";
 
 export type MediaCardProps = {
   title: string;
   imageSrc: string;
   imageAlt?: string;
+  thumbnailSrc?: string | null;
   mediaType?: "image" | "video";
   typeLabel?: string;
   date: string;
@@ -36,6 +37,7 @@ const MediaCard = ({
   title,
   imageSrc,
   imageAlt = "",
+  thumbnailSrc,
   mediaType = "image",
   typeLabel = "ویدیو",
   date,
@@ -75,24 +77,13 @@ const MediaCard = ({
       )}
     >
       <div className="relative aspect-16/10 w-full shrink-0 overflow-hidden bg-surface-subtle">
-        {isVideo ? (
-          <video
-            src={imageSrc}
-            className="absolute inset-0 h-full w-full object-cover"
-            muted
-            playsInline
-            preload="metadata"
-          />
-        ) : (
-          <Image
-            src={imageSrc}
-            alt={imageAlt || title}
-            fill
-            sizes="360px"
-            className="object-cover"
-            unoptimized
-          />
-        )}
+        <MediaThumb
+          src={imageSrc}
+          alt={imageAlt || title}
+          thumbnailSrc={thumbnailSrc}
+          mediaType={isVideo ? "video" : "image"}
+          sizes="360px"
+        />
         <Badge
           variant="filled"
           color="primary"
