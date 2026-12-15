@@ -13,6 +13,7 @@ import {
 } from "react-hook-form";
 import Button from "st/components/Button";
 import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
+import { toYmd } from "st/components/Form/DatePicker/datePickerTime";
 import Combobox, {
   type ComboOption,
 } from "st/components/Form/Combobox/Combobox";
@@ -216,6 +217,7 @@ export default function AccountingFundPaymentFormModal({
             label="تاریخ عملیات"
             placeholder="تاریخ را انتخاب کنید"
             Component={CustomDatePicker}
+            maxDate={toYmd(new Date())}
             validate={validators.required}
             hasClear
             portal

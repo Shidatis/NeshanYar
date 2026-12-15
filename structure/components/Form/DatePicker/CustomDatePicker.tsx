@@ -46,6 +46,11 @@ type PortalProps = {
   portal?: boolean;
 };
 
+type DateBoundProps = {
+  minDate?: string;
+  maxDate?: string;
+};
+
 type SingleProps = {
   isRange?: false;
   value?: SingleDate;
@@ -64,7 +69,8 @@ type RangeProps = {
 type ICustomDatePickerProps = DefaultFieldProps &
   (SingleProps | RangeProps) &
   starProps &
-  PortalProps;
+  PortalProps &
+  DateBoundProps;
 
 const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -126,11 +132,24 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
     if (value && parsed?.time) addSavedTime(timeToKey(parsed.time));
   };
 
+  const minDate = props.minDate
+    ? normalizeGregorianDate(props.minDate)
+    : undefined;
+  const maxDate = props.maxDate
+    ? normalizeGregorianDate(props.maxDate)
+    : undefined;
+  const minCalendarDate = toBoundDateObject(minDate);
+  const maxCalendarDate = toBoundDateObject(maxDate);
+
+  const isYmdInBounds = (ymd: string) =>
+    (!minDate || ymd >= minDate) && (!maxDate || ymd <= maxDate);
+
   const handleSelectToday = () => {
     const today = new DateObject({ calendar: persian, locale: persian_fa });
     const todayGregorian = faToEnDigits(
       today.convert(gregorian).format("YYYY-MM-DD"),
     );
+    if (!isYmdInBounds(todayGregorian)) return;
 
     if (isRange) {
       let newValue: RangeDate = [todayGregorian];
@@ -181,6 +200,8 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
     headerOrder: HEADER_ORDER,
     monthYearSeparator: "/",
     renderButton: renderNavButton,
+    ...(minCalendarDate ? { minDate: minCalendarDate } : {}),
+    ...(maxCalendarDate ? { maxDate: maxCalendarDate } : {}),
   };
 
   const calendarCard = (
@@ -195,10 +216,13 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
               return;
             }
 
-            const converted = dates.map((d) =>
-              faToEnDigits(d.convert(gregorian).format("YYYY-MM-DD")),
-            );
+            const converted = dates
+              .map((d) =>
+                faToEnDigits(d.convert(gregorian).format("YYYY-MM-DD")),
+              )
+              .filter(isYmdInBounds);
 
+            if (converted.length === 0) return;
             if (converted.length === 1) {
               props.onChange([converted[0]]);
             } else if (converted.length === 2) {
@@ -224,6 +248,7 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
               return;
             }
             const ymd = dateObjectToGregorianString(date as DateObject);
+            if (!ymd || !isYmdInBounds(ymd)) return;
             props.onChange(withTime ? buildIso(ymd, time) : ymd);
             if (withTime) setStep("time");
             else overlayState.close();
@@ -410,6 +435,15 @@ function DatePickerPopup({
     </Container>
   );
 }
+
+const toBoundDateObject = (ymd?: string): DateObject | undefined => {
+  if (!ymd) return undefined;
+  return new DateObject({
+    date: ymd,
+    calendar: gregorian,
+    format: "YYYY-MM-DD",
+  }).convert(persian, persian_fa);
+};
 
 const stringToDateObjectSingle = (value?: string): DateObject | undefined => {
   if (!value) return undefined;
