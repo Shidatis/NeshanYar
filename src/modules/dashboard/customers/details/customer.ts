@@ -23,6 +23,7 @@ export type CustomerDetail = {
   jobCategory?: CustomerLookup | null;
   referralSource?: CustomerLookup | null;
   socialLink?: string | null;
+  description?: string | null;
   createdAt: string;
   accountManagerName?: string | null;
   accountManagerRole?: string | null;
