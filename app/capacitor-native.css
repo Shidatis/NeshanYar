@@ -1,12 +1,12 @@
 /**
- * Capacitor / Android edge-to-edge — ONE global safe viewport.
+ * Capacitor / Android edge-to-edge — global safe area (no transform).
  *
- * Strategy: pin `body` to the safe rectangle and give it a transform so every
- * `position: fixed` (sheets, modals, sticky chrome, portals) is contained
- * inside that box. No per-component inset hacks.
+ * Do NOT put `transform` on body/html: it breaks Floating UI (Popover/Menu)
+ * and misplaces sheets. Flow UI is inset via body padding; overlays get the
+ * same insets explicitly so fixed sheets/modals stay in the safe box.
  *
- * Class `tabloyar-cap-safe` is applied by MainActivity (DocumentStart) and
- * CapacitorRouteGuard. Keep the inject string in MainActivity in sync.
+ * Class `tabloyar-cap-safe` is applied by MainActivity + CapacitorRouteGuard.
+ * Keep MainActivity SAFE_AREA_BOOT_JS in sync with this file.
  */
 html.tabloyar-cap-safe {
   height: 100%;
@@ -15,20 +15,16 @@ html.tabloyar-cap-safe {
 }
 
 html.tabloyar-cap-safe body {
-  position: fixed !important;
-  top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) !important;
-  right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px)) !important;
-  bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) !important;
-  left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px)) !important;
-  width: auto !important;
-  height: auto !important;
+  box-sizing: border-box !important;
+  height: 100% !important;
   min-height: 0 !important;
   max-width: none !important;
   margin: 0 !important;
   overflow: hidden !important;
-  /* Creates a containing block: fixed/sticky descendants stay in the safe box. */
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
+  padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) !important;
+  padding-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px)) !important;
+  padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) !important;
+  padding-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px)) !important;
 }
 
 html.tabloyar-cap-safe #__next {
@@ -37,7 +33,6 @@ html.tabloyar-cap-safe #__next {
   min-height: 0 !important;
 }
 
-/* dvh/screen units still track the full display; remap to the safe body box. */
 html.tabloyar-cap-safe .h-dvh,
 html.tabloyar-cap-safe .h-screen {
   height: 100% !important;
@@ -47,4 +42,17 @@ html.tabloyar-cap-safe .h-screen {
 html.tabloyar-cap-safe .min-h-dvh,
 html.tabloyar-cap-safe .min-h-screen {
   min-height: 100% !important;
+}
+
+/* Fixed overlays ignore body padding — pin them to the safe rectangle once. */
+html.tabloyar-cap-safe .sheet-overlay,
+html.tabloyar-cap-safe .sheet-overlay-down,
+html.tabloyar-cap-safe .sheet-overlay-left,
+html.tabloyar-cap-safe .modal-overlay {
+  top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) !important;
+  right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px)) !important;
+  bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) !important;
+  left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px)) !important;
+  width: auto !important;
+  height: auto !important;
 }

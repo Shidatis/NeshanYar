@@ -209,7 +209,7 @@ const BottomSheetMenu = ({
         placement="top"
         offset={18}
         dir="rtl"
-        className="entering:animate-in entering:fade-in entering:zoom-in-95 entering:duration-200 exiting:animate-out exiting:fade-out exiting:zoom-out-95 exiting:duration-150  z-50 w-[calc(100vw-16px)] overflow-visible bg-transparent p-0 shadow-none outline-none"
+        className="entering:animate-in entering:fade-in entering:zoom-in-95 entering:duration-200 exiting:animate-out exiting:fade-out exiting:zoom-out-95 exiting:duration-150 z-50 w-[calc(100vw-var(--safe-area-inset-left,0px)-var(--safe-area-inset-right,0px)-16px)] max-w-[calc(100%-16px)] overflow-visible bg-transparent p-0 shadow-none outline-none"
       >
         <div className=" bg-surface-defaultWhite rounded-12r p-8x flex w-full flex-col overflow-hidden shadow-sm">
           <div

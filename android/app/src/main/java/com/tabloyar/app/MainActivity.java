@@ -19,8 +19,8 @@ import java.util.Collections;
  */
 public class MainActivity extends BridgeActivity {
     /**
-     * Must stay in sync with {@code app/capacitor-native.css}. Injected at
-     * document-start so production works before the Next bundle is redeployed.
+     * Must stay in sync with {@code app/capacitor-native.css}. No transform on
+     * body — that breaks Floating UI popovers. Injected at document-start.
      */
     private static final String SAFE_AREA_BOOT_JS =
         "(function(){"
@@ -29,18 +29,24 @@ public class MainActivity extends BridgeActivity {
             + "var css=["
             + "'html.tabloyar-cap-safe{height:100%;overflow:hidden;background:#fff;}',"
             + "'html.tabloyar-cap-safe body{',"
-            + "'position:fixed!important;',"
+            + "'box-sizing:border-box!important;height:100%!important;min-height:0!important;',"
+            + "'max-width:none!important;margin:0!important;overflow:hidden!important;',"
+            + "'padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))!important;',"
+            + "'padding-right:var(--safe-area-inset-right,env(safe-area-inset-right,0px))!important;',"
+            + "'padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))!important;',"
+            + "'padding-left:var(--safe-area-inset-left,env(safe-area-inset-left,0px))!important;',"
+            + "'}',"
+            + "'html.tabloyar-cap-safe #__next{height:100%!important;max-height:100%!important;min-height:0!important;}',"
+            + "'html.tabloyar-cap-safe .h-dvh,html.tabloyar-cap-safe .h-screen{height:100%!important;max-height:100%!important;}',"
+            + "'html.tabloyar-cap-safe .min-h-dvh,html.tabloyar-cap-safe .min-h-screen{min-height:100%!important;}',"
+            + "'html.tabloyar-cap-safe .sheet-overlay,html.tabloyar-cap-safe .sheet-overlay-down,',"
+            + "'html.tabloyar-cap-safe .sheet-overlay-left,html.tabloyar-cap-safe .modal-overlay{',"
             + "'top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))!important;',"
             + "'right:var(--safe-area-inset-right,env(safe-area-inset-right,0px))!important;',"
             + "'bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))!important;',"
             + "'left:var(--safe-area-inset-left,env(safe-area-inset-left,0px))!important;',"
-            + "'width:auto!important;height:auto!important;min-height:0!important;',"
-            + "'max-width:none!important;margin:0!important;overflow:hidden!important;',"
-            + "'transform:translateZ(0);-webkit-transform:translateZ(0);',"
-            + "'}',"
-            + "'html.tabloyar-cap-safe #__next{height:100%!important;max-height:100%!important;min-height:0!important;}',"
-            + "'html.tabloyar-cap-safe .h-dvh,html.tabloyar-cap-safe .h-screen{height:100%!important;max-height:100%!important;}',"
-            + "'html.tabloyar-cap-safe .min-h-dvh,html.tabloyar-cap-safe .min-h-screen{min-height:100%!important;}'"
+            + "'width:auto!important;height:auto!important;',"
+            + "'}'"
             + "].join('');"
             + "var s=document.createElement('style');"
             + "s.id='tabloyar-cap-safe';"
