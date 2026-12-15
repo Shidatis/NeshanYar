@@ -10,9 +10,12 @@ import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import { validators } from "st/constants/validators";
 
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
-import { pickDefaultItem } from "@/modules/dashboard/pricing/form/pickDefault";
 import {
-  nextPricingDefault,
+  pickDefaultItem,
+  pickDefaultValue,
+} from "@/modules/dashboard/pricing/form/pickDefault";
+import {
+  nextPricingDefaultOrFirst,
   toPricingComboItems,
 } from "@/modules/dashboard/pricing/form/pricingOptionItems";
 import { useMetalBaseOptions } from "./useMetalBaseOptions";
@@ -331,31 +334,66 @@ const MetalBaseModule = () => {
   }, [isMetalBaseEnabled, options, getValues, setValue]);
 
   // -----------------------------------------
-  // مقدار پیش‌فرض حاشیه دوغی
+  // پیش‌فرض دوغی: isDefault، وگرنه اولین آیتم
   // -----------------------------------------
+
+  useEffect(() => {
+    if (!isDoughyEnabled || doughyBrandNames.length === 0) return;
+
+    const next = nextPricingDefaultOrFirst(
+      getValues("modules.metalBase.doughy.brandName"),
+      doughyBrandNames,
+    );
+    if (!next) return;
+
+    setValue("modules.metalBase.doughy.brandName", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [isDoughyEnabled, doughyBrandNames, getValues, setValue]);
+
+  useEffect(() => {
+    if (!isDoughyEnabled || !doughyBrandName || doughyThicknesses.length === 0) {
+      return;
+    }
+
+    const next = nextPricingDefaultOrFirst(
+      getValues("modules.metalBase.doughy.thickness"),
+      doughyThicknesses,
+    );
+    if (!next) return;
+
+    setValue("modules.metalBase.doughy.thickness", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [
+    isDoughyEnabled,
+    doughyBrandName,
+    doughyThicknesses,
+    getValues,
+    setValue,
+  ]);
 
   useEffect(() => {
     if (!isDoughyEnabled || !options) return;
 
-    const currentMargin = getValues("modules.metalBase.doughy.margin");
-
-    if (currentMargin != null) return;
-
-    const defaultMargin =
+    const margins = options.doughyMargins ?? [];
+    const next = pickDefaultValue(
+      getValues("modules.metalBase.doughy.margin"),
       options.defaultDoughyMargin ??
-      pickDefaultItem(options.doughyMargins)?.margin ??
-      null;
+        pickDefaultItem(margins)?.margin ??
+        margins[0]?.margin,
+      margins.map((item) => item.margin),
+    );
+    if (next == null) return;
 
-    if (
-      defaultMargin != null &&
-      options.doughyMargins.some((item) => item.margin === defaultMargin)
-    ) {
-      setValue("modules.metalBase.doughy.margin", String(defaultMargin), {
-        shouldDirty: false,
-        shouldValidate: false,
-      });
-    }
+    setValue("modules.metalBase.doughy.margin", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
   }, [isDoughyEnabled, options, getValues, setValue]);
+
   // -----------------------------------------
   // مقدار پیش‌فرض سایز رینگی دو لبه
   // -----------------------------------------
@@ -363,23 +401,20 @@ const MetalBaseModule = () => {
     if (!isDoubleEdgeRingEnabled || !options) return;
 
     const path = "modules.metalBase.doubleEdgeRing.edgeSize" as const;
-
-    if (getValues(path) != null) return;
-
-    const defaultSize =
+    const sizes = options.secondEdgeSizes ?? [];
+    const next = pickDefaultValue(
+      getValues(path),
       options.defaultSecondEdgeSize ??
-      pickDefaultItem(options.secondEdgeSizes)?.edgeSize ??
-      null;
+        pickDefaultItem(sizes)?.edgeSize ??
+        sizes[0]?.edgeSize,
+      sizes.map((item) => item.edgeSize),
+    );
+    if (next == null) return;
 
-    if (
-      defaultSize != null &&
-      options.secondEdgeSizes.some((item) => item.edgeSize === defaultSize)
-    ) {
-      setValue(path, String(defaultSize), {
-        shouldDirty: false,
-        shouldValidate: false,
-      });
-    }
+    setValue(path, next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
   }, [isDoubleEdgeRingEnabled, options, getValues, setValue]);
 
   const previousMetalPlasticBrand = useRef<string | null | undefined>(
@@ -480,48 +515,16 @@ const MetalBaseModule = () => {
     clearErrors,
   ]);
 
-  // پیش‌فرض دوغی و آهن‌پلاست از isDefault
+  // پیش‌فرض پلاست: isDefault، وگرنه اولین آیتم
   useEffect(() => {
-    if (!isDoughyEnabled || !doughyBrandNames.length) return;
-    const next = nextPricingDefault(
-      getValues("modules.metalBase.doughy.brandName"),
-      doughyBrandNames,
-    );
-    if (!next) return;
-    setValue("modules.metalBase.doughy.brandName", next, {
-      shouldDirty: false,
-      shouldValidate: false,
-    });
-  }, [isDoughyEnabled, doughyBrandNames, getValues, setValue]);
+    if (!isMetalPlasticEnabled || metalPlasticBrandNames.length === 0) return;
 
-  useEffect(() => {
-    if (!isDoughyEnabled || !doughyBrandName || !doughyThicknesses.length) {
-      return;
-    }
-    const next = nextPricingDefault(
-      getValues("modules.metalBase.doughy.thickness"),
-      doughyThicknesses,
-    );
-    if (!next) return;
-    setValue("modules.metalBase.doughy.thickness", next, {
-      shouldDirty: false,
-      shouldValidate: false,
-    });
-  }, [
-    isDoughyEnabled,
-    doughyBrandName,
-    doughyThicknesses,
-    getValues,
-    setValue,
-  ]);
-
-  useEffect(() => {
-    if (!isMetalPlasticEnabled || !metalPlasticBrandNames.length) return;
-    const next = nextPricingDefault(
+    const next = nextPricingDefaultOrFirst(
       getValues("modules.metalBase.metalPlastic.brandName"),
       metalPlasticBrandNames,
     );
     if (!next) return;
+
     setValue("modules.metalBase.metalPlastic.brandName", next, {
       shouldDirty: false,
       shouldValidate: false,
@@ -532,15 +535,17 @@ const MetalBaseModule = () => {
     if (
       !isMetalPlasticEnabled ||
       !metalPlasticBrandName ||
-      !metalPlasticColors.length
+      metalPlasticColors.length === 0
     ) {
       return;
     }
-    const next = nextPricingDefault(
+
+    const next = nextPricingDefaultOrFirst(
       getValues("modules.metalBase.metalPlastic.edgeColor"),
       metalPlasticColors,
     );
     if (!next) return;
+
     setValue("modules.metalBase.metalPlastic.edgeColor", next, {
       shouldDirty: false,
       shouldValidate: false,
@@ -558,15 +563,17 @@ const MetalBaseModule = () => {
       !isMetalPlasticEnabled ||
       !metalPlasticBrandName ||
       !metalPlasticEdgeColor ||
-      !metalPlasticSizes.length
+      metalPlasticSizes.length === 0
     ) {
       return;
     }
-    const next = nextPricingDefault(
+
+    const next = nextPricingDefaultOrFirst(
       getValues("modules.metalBase.metalPlastic.edgeSize"),
       metalPlasticSizes,
     );
     if (!next) return;
+
     setValue("modules.metalBase.metalPlastic.edgeSize", next, {
       shouldDirty: false,
       shouldValidate: false,
@@ -728,11 +735,7 @@ const MetalBaseModule = () => {
             Component={ComboboxById}
             items={doughyMarginItems}
             validate={validators.required}
-            isDisabled={
-              !doughyBrandName ||
-              !doughyThickness ||
-              doughyMarginItems.length === 0
-            }
+            isDisabled={doughyMarginItems.length === 0}
             portal
             size="sm"
           />

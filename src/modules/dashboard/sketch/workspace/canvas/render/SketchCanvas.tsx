@@ -28,6 +28,7 @@ import {
   type Ref,
   type ReactNode,
 } from "react";
+import { shortcutCode } from "../../shortcutCode";
 import { knifeEnd } from "../../../commands/knife";
 import type { Point } from "@/modules/dashboard/sketch/domain/documents";
 import {
@@ -1265,18 +1266,19 @@ const SketchCanvas = ({
         return;
       }
 
-      if ((event.code === "KeyG" || event.code === "KeyU") &&
-          (event.ctrlKey || event.metaKey) && !event.altKey && (!event.shiftKey || event.code === "KeyU") &&
+      const code = shortcutCode(event);
+      if ((code === "KeyG" || code === "KeyU") &&
+          (event.ctrlKey || event.metaKey) && !event.altKey && (!event.shiftKey || code === "KeyU") &&
           !event.isComposing && !event.repeat && !event.defaultPrevented &&
           sketchOwnsClipboardKeys && ownership.getActive() === null &&
           !isInteractiveKeyTarget(event.target) && !isInteractiveKeyTarget(active) &&
           !(event.target instanceof Element && event.target.closest('[role="dialog"], [role="alertdialog"], dialog'))) {
         event.preventDefault();
         event.stopPropagation();
-        latestKeyToolRef.current.onGroupSelection?.(event.code === "KeyU", event.shiftKey);
+        latestKeyToolRef.current.onGroupSelection?.(code === "KeyU", event.shiftKey);
         return;
       }
-      const alignment = alignmentCommands.find(command => event.code === "Key" + command.key);
+      const alignment = alignmentCommands.find(command => code === "Key" + command.key);
       if (alignment && sketchOwnsClipboardKeys &&
           (ownership.getActive() === null || (ownership.getActive()?.kind === "move" && alignment.id !== "page")) &&
           !event.defaultPrevented && !event.isComposing && !event.repeat &&
@@ -1352,7 +1354,7 @@ const SketchCanvas = ({
           canvasInteracted: canvasKeyOwnerRef.current,
         });
       const space = resolveSpaceKeyDown({
-        code: event.code,
+        code,
         repeat: event.repeat,
         held: spaceHeldRef.current,
         editable,
@@ -1377,7 +1379,7 @@ const SketchCanvas = ({
       if (
         selectTool &&
         shouldSelectHandOnKey({
-          code: event.code,
+          code,
           repeat: event.repeat,
           ctrlKey: event.ctrlKey,
           metaKey: event.metaKey,
@@ -1396,7 +1398,7 @@ const SketchCanvas = ({
       }
       if (
         shouldFitPageOnKey({
-          code: event.code,
+          code,
           repeat: event.repeat,
           ctrlKey: event.ctrlKey,
           metaKey: event.metaKey,
@@ -1413,7 +1415,7 @@ const SketchCanvas = ({
       }
     };
     const handleKeyUp = (event: KeyboardEvent) => {
-      if (event.code !== "Space" || !spaceHeldRef.current) return;
+      if (shortcutCode(event) !== "Space" || !spaceHeldRef.current) return;
       clearSpace();
       event.preventDefault();
       event.stopPropagation();

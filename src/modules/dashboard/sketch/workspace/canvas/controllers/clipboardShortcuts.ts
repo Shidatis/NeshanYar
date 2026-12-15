@@ -1,3 +1,4 @@
+import { shortcutCode } from "../../shortcutCode";
 import { isEditableKeyTarget } from "./quickPan";
 
 export type ClipboardShortcut = "copy" | "paste" | "duplicate";
@@ -27,7 +28,7 @@ export function resolveClipboardShortcut(
     | "metaKey"
     | "altKey"
     | "shiftKey"
-  >,
+  > & Partial<Pick<KeyboardEvent, "code">>,
   activeElement: unknown,
   sketchOwnsKeys: boolean,
   gestureActive: boolean,
@@ -47,14 +48,14 @@ export function resolveClipboardShortcut(
     return null;
   }
 
-  switch (event.key.toLowerCase()) {
-    case "c":
+  switch (shortcutCode(event)) {
+    case "KeyC":
       return "copy";
 
-    case "v":
+    case "KeyV":
       return "paste";
 
-    case "d":
+    case "KeyD":
       return "duplicate";
 
     default:
