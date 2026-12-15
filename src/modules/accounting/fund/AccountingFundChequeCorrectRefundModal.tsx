@@ -4,6 +4,7 @@ import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { useForm } from "react-hook-form";
 import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
+import { toYmd } from "st/components/Form/DatePicker/datePickerTime";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
@@ -118,6 +119,7 @@ export default function AccountingFundChequeCorrectRefundModal({
             label="تاریخ عملیات"
             placeholder="تاریخ را انتخاب کنید"
             Component={CustomDatePicker}
+            maxDate={toYmd(new Date())}
             validate={validators.required}
             hasClear
             portal

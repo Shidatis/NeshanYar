@@ -87,7 +87,7 @@ export default function SmsCreditModal({ ref }: { ref: ModalRefType }) {
               ))}
             </ul>
 
-            <Button className="w-full">خرید اعتبار</Button>
+            <Button className="w-full mt-auto">خرید اعتبار</Button>
           </div>
         ))}
       </div>

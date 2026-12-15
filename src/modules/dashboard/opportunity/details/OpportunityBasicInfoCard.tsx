@@ -1,37 +1,28 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { PERSON_TYPE_ITEMS } from "@/constants/constants";
 import DetailCard, {
   type DetailField,
 } from "@/modules/dashboard/components/DetailCard";
 import type { SalesOpDetail } from "@/modules/dashboard/opportunity/opportunity.types";
 import { useEditSalesOp } from "@/modules/dashboard/opportunity/useSalesOpportunities";
-import {
-  IconBillList,
-  IconChatLine,
-  IconPen,
-  IconPhone,
-  IconUser,
-  IconUserPlus,
-} from "icons";
+import { useFormSettings } from "@/modules/dashboard/settings/form-settings/useFormSettings";
+import { IconBillList, IconChatLine, IconPen, IconPhone, IconUserPlus } from "icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import Button from "st/components/Button";
 import Combobox, {
   type ComboOption,
 } from "st/components/Form/Combobox/Combobox";
-import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import ComboboxData from "st/components/Form/ComboboxData";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextInput from "st/components/Form/TextInput";
+import LoadingSpinner from "st/components/LoadingSpinner";
 import { GetApi } from "st/constants/api";
-import { validators } from "st/constants/validators";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useUserStore } from "st/store/user";
 import { formatNumber } from "st/utils/parser";
-import { toJalali } from "st/utils/utils";
 
 const AddCustomerModal = dynamic(
   () => import("@/components/modals/AddCustomerModal"),
@@ -42,44 +33,26 @@ const AddCustomerModal = dynamic(
 
 type OpportunityBasicInfo = {
   title: string;
-  customerType: string;
-  customerName: string;
-  phone: string;
-  registeredAt: string;
-  projectValue: string;
-  accountManager: string;
-  lastInteraction: string;
+  customerId: string;
+  approximateValueToman: string;
+  ownerUserId: string;
 };
 
 type OpportunityEditForm = {
   title: string;
   approximateValueToman: string;
+  owner: ComboOption | null;
+  customer: ComboOption | null;
   customerType: string;
   phone: string;
-  owner: ComboOption | null;
-  customer?: ComboOption;
 };
 
 const textOf = (value: unknown) =>
   typeof value === "string" && value.trim() ? value.trim() : "";
 
-const formatDate = (value?: string | null) => {
-  const text = textOf(value);
-  return text ? toJalali(text) : "";
-};
-
-const customerTypeLabel = (value?: string | null) => {
-  const raw = textOf(value);
-  if (!raw) return "—";
-  return PERSON_TYPE_ITEMS.find((item) => item.id === raw)?.label || raw;
-};
-
 const toViewInfo = (opportunity: SalesOpDetail): OpportunityBasicInfo => {
   const managerName = textOf(opportunity.ownerName);
   const managerRole = textOf(opportunity.ownerRole);
-  const phone = textOf(opportunity.customerPhone);
-  const interactionDate = formatDate(opportunity.lastInteractionAt);
-  const interactionNote = textOf(opportunity.lastInteractionNote);
   const value =
     opportunity.approximateValueToman != null
       ? `${formatNumber(opportunity.approximateValueToman)} تومان`
@@ -87,16 +60,11 @@ const toViewInfo = (opportunity: SalesOpDetail): OpportunityBasicInfo => {
 
   return {
     title: textOf(opportunity.title) || "—",
-    customerName: opportunity?.customerName,
-    customerType: customerTypeLabel(opportunity.customerType),
-    phone: phone || "—",
-    registeredAt: formatDate(opportunity.createdAt) || "—",
-    projectValue: value,
-    accountManager: managerRole
+    customerId: textOf(opportunity.customerName) || "—",
+    approximateValueToman: value,
+    ownerUserId: managerRole
       ? `${managerName || "—"} (${managerRole})`
       : managerName || "—",
-    lastInteraction:
-      [interactionDate, interactionNote].filter(Boolean).join(" - ") || "—",
   };
 };
 
@@ -128,6 +96,7 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
   const [isEditing, setIsEditing] = useState(false);
   const addCustomerRef = useModalRef();
   const workspaceId = useUserStore((s) => s.user?.activeWorkspace?.id);
+  const settings = useFormSettings("sales_opportunity");
   const methods = useForm<OpportunityEditForm>({
     defaultValues: toEditForm(opportunity),
   });
@@ -148,23 +117,26 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
       ]
     : [];
 
-  const fields: DetailField<OpportunityBasicInfo>[] = [
-    {
+  const fieldBuilders: Record<
+    string,
+    (label: string) => DetailField<OpportunityBasicInfo> | null
+  > = {
+    title: (label) => ({
       field: "title",
-      label: "نام فرصت فروش",
+      label,
       renderField: () => (
         <RField
           name="title"
-          label="نام فرصت فروش"
+          label={label}
           Component={TextInput}
-          validate={validators.required}
+          validate={settings.validateOf("title", true)}
           size="sm"
         />
       ),
-    },
-    {
-      field: "customerName",
-      label: "مشتری",
+    }),
+    customerId: (label) => ({
+      field: "customerId",
+      label,
       renderField: () => (
         <ComboboxData
           url={GetApi.customers.url}
@@ -176,10 +148,10 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
         >
           <RField
             name="customer"
-            label="مشتری"
+            label={label}
             Component={Combobox}
             canSearch
-            validate={validators.required}
+            validate={settings.validateOf("customerId", false)}
             emptyAction={{
               title: "مشتری پیدا نشد!",
               description: "برای افزودن مشتری، روی دکمه + کلیک کنید.",
@@ -188,70 +160,39 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
               onAction: () => addCustomerRef.current.open(),
             }}
             onChange={(value) => {
-              methods.setValue("customerType", value?.type);
-              methods.setValue("phone", value?.primaryPhone);
+              methods.setValue(
+                "customerType",
+                typeof value?.type === "string" ? value.type : "",
+              );
+              methods.setValue(
+                "phone",
+                typeof value?.primaryPhone === "string" ? value.primaryPhone : "",
+              );
             }}
             size="sm"
           />
         </ComboboxData>
       ),
-    },
-    {
-      field: "customerType",
-      label: "نوع مشتری",
-      renderField: () => (
-        <RField
-          name="customerType"
-          label="نوع مشتری"
-          Component={ComboboxById}
-          items={PERSON_TYPE_ITEMS}
-          hasClear={false}
-          size="sm"
-        />
-      ),
-    },
-    {
-      field: "phone",
-      label: "شماره تماس",
-      render: ({ value }) => (
-        <span dir="ltr">{value && value !== "—" ? String(value) : "—"}</span>
-      ),
-      renderField: () => (
-        <RField
-          name="phone"
-          label="شماره تماس"
-          Component={TextInput}
-          number
-          hasSeparator={false}
-          maxLength={11}
-          size="sm"
-        />
-      ),
-    },
-    {
-      field: "registeredAt",
-      label: "تاریخ ثبت",
-      editable: false,
-    },
-    {
-      field: "projectValue",
-      label: "ارزش تقریبی پروژه",
+    }),
+    approximateValueToman: (label) => ({
+      field: "approximateValueToman",
+      label,
       renderField: () => (
         <RField
           name="approximateValueToman"
-          label="ارزش تقریبی پروژه"
+          label={label}
           Component={TextInput}
           number
           hasSeparator
           Left={<p className="body-base text-font-neutral">تومان</p>}
-          validate={validators.required}
+          validate={settings.validateOf("approximateValueToman", false)}
           size="sm"
         />
       ),
-    },
-    {
-      field: "accountManager",
-      label: "مسئول پرونده",
+    }),
+    ownerUserId: (label) => ({
+      field: "ownerUserId",
+      label,
       renderField: () =>
         workspaceId ? (
           <ComboboxData
@@ -266,31 +207,43 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
           >
             <RField
               name="owner"
-              label="مسئول پرونده"
+              label={label}
               Component={Combobox}
               canSearch
               portal
-              validate={validators.required}
+              hasClear={false}
+              validate={settings.validateOf("ownerUserId", true)}
               size="sm"
             />
           </ComboboxData>
         ) : (
           <RField
             name="owner"
-            label="مسئول پرونده"
+            label={label}
             Component={Combobox}
             items={ownerFallbackItems}
-            validate={validators.required}
+            hasClear={false}
+            validate={settings.validateOf("ownerUserId", true)}
+            size="sm"
           />
         ),
-    },
-    {
-      field: "lastInteraction",
-      label: "آخرین تعامل",
-      cols: 2,
-      editable: false,
-    },
-  ];
+    }),
+  };
+
+  const fields = (() => {
+    const built = settings.fields.flatMap((setting) => {
+      if (!(setting.alwaysRequired || setting.visible)) return [];
+      // description stays on OpportunityDescriptionCard
+      if (setting.field === "description") return [];
+      const build = fieldBuilders[setting.field];
+      if (!build) return [];
+      const field = build(setting.label || setting.field);
+      return field ? [field] : [];
+    });
+    const compact = built.filter((field) => (field.cols ?? 1) === 1);
+    const wide = built.filter((field) => (field.cols ?? 1) === 2);
+    return [...compact, ...wide];
+  })();
 
   const startEdit = () => {
     methods.reset(toEditForm(opportunity));
@@ -308,16 +261,21 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
       data.owner?.id != null ? String(data.owner.id) : opportunity.ownerUserId;
     if (!ownerUserId) return;
 
-    // Hidden ids/stage taken from existing opportunity (not shown on card).
+    const approximateVisible = settings.isVisible("approximateValueToman", false);
+    const approximateValueToman = approximateVisible
+      ? Number(data.approximateValueToman) || null
+      : opportunity.approximateValueToman;
+
     updateOpportunity({
       title: data.title.trim(),
-      approximateValueToman: Number(data.approximateValueToman),
-      customerId: data?.customer?.id,
+      approximateValueToman,
+      customerId: data.customer?.id ?? opportunity.customerId ?? null,
       ownerUserId,
       description: textOf(opportunity.description) || null,
       stage: textOf(opportunity.stage) || "awareness",
-      customerPhone: textOf(data.phone) || null,
-      customerType: textOf(data.customerType) || null,
+      customerPhone: textOf(data.phone) || textOf(opportunity.customerPhone) || null,
+      customerType:
+        textOf(data.customerType) || textOf(opportunity.customerType) || null,
     });
   };
 
@@ -330,6 +288,10 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
     if (!phone) return;
     window.location.href = "sms:" + phone;
   };
+
+  if (settings.isLoading) {
+    return <LoadingSpinner fullPage={false} className="min-h-40 w-full" />;
+  }
 
   return (
     <>

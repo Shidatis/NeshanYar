@@ -5,6 +5,7 @@ import DetailCard, {
 } from "@/modules/dashboard/components/DetailCard";
 import type { SalesOpDetail } from "@/modules/dashboard/opportunity/opportunity.types";
 import { useEditSalesOp } from "@/modules/dashboard/opportunity/useSalesOpportunities";
+import { useFormSettings } from "@/modules/dashboard/settings/form-settings/useFormSettings";
 import { IconBillList } from "icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -12,6 +13,7 @@ import Button from "st/components/Button";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
+import LoadingSpinner from "st/components/LoadingSpinner";
 import { cn } from "st/utils/utils";
 
 type DescriptionInfo = {
@@ -31,6 +33,8 @@ const textOf = (value: unknown) =>
   typeof value === "string" && value.trim() ? value.trim() : "";
 
 const OpportunityDescriptionCard = ({ opportunity, className }: Props) => {
+  const settings = useFormSettings("sales_opportunity");
+  const descriptionLabel = settings.labelOf("description", "توضیحات");
   const trimmed = textOf(opportunity.description);
   const hasDescription = Boolean(trimmed);
   const [isEditing, setIsEditing] = useState(false);
@@ -51,7 +55,7 @@ const OpportunityDescriptionCard = ({ opportunity, className }: Props) => {
   const fields: DetailField<DescriptionInfo>[] = [
     {
       field: "description",
-      label: "توضیح کوتاه",
+      label: descriptionLabel,
       cols: 2,
       render: ({ value }) => {
         const text = typeof value === "string" ? value.trim() : "";
@@ -63,14 +67,23 @@ const OpportunityDescriptionCard = ({ opportunity, className }: Props) => {
       renderField: () => (
         <RField
           name="description"
-          label="توضیح کوتاه"
+          label={descriptionLabel}
           Component={TextAreaInput}
           rows={4}
           size="sm"
+          validate={settings.validateOf("description", false)}
         />
       ),
     },
   ];
+
+  if (settings.isLoading) {
+    return <LoadingSpinner fullPage={false} className="min-h-40 w-full" />;
+  }
+
+  if (!settings.isVisible("description", false)) {
+    return null;
+  }
 
   const startEdit = () => {
     methods.reset({ description: textOf(opportunity.description) });

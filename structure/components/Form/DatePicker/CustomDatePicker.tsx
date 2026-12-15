@@ -46,6 +46,11 @@ type PortalProps = {
   portal?: boolean;
 };
 
+type DateBoundProps = {
+  minDate?: string;
+  maxDate?: string;
+};
+
 type SingleProps = {
   isRange?: false;
   value?: SingleDate;
@@ -64,7 +69,8 @@ type RangeProps = {
 type ICustomDatePickerProps = DefaultFieldProps &
   (SingleProps | RangeProps) &
   starProps &
-  PortalProps;
+  PortalProps &
+  DateBoundProps;
 
 const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -126,11 +132,24 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
     if (value && parsed?.time) addSavedTime(timeToKey(parsed.time));
   };
 
+  const minDate = props.minDate
+    ? normalizeGregorianDate(props.minDate)
+    : undefined;
+  const maxDate = props.maxDate
+    ? normalizeGregorianDate(props.maxDate)
+    : undefined;
+  const minCalendarDate = toBoundDateObject(minDate);
+  const maxCalendarDate = toBoundDateObject(maxDate);
+
+  const isYmdInBounds = (ymd: string) =>
+    (!minDate || ymd >= minDate) && (!maxDate || ymd <= maxDate);
+
   const handleSelectToday = () => {
     const today = new DateObject({ calendar: persian, locale: persian_fa });
     const todayGregorian = faToEnDigits(
       today.convert(gregorian).format("YYYY-MM-DD"),
     );
+    if (!isYmdInBounds(todayGregorian)) return;
 
     if (isRange) {
       let newValue: RangeDate = [todayGregorian];
@@ -153,8 +172,8 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
   };
 
   const footer = (
-    <div className="mt-8x pt-12x border-border-subtle flex items-center justify-between border-t">
-      <DateButton className="text-primary-500" onClick={handleSelectToday}>
+    <div className="mt-8x pt-10x border-border-subtle flex items-center justify-between border-t">
+      <DateButton className="text-primary-500 font-medium" onClick={handleSelectToday}>
         امروز
       </DateButton>
       <DateButton
@@ -181,10 +200,12 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
     headerOrder: HEADER_ORDER,
     monthYearSeparator: "/",
     renderButton: renderNavButton,
+    ...(minCalendarDate ? { minDate: minCalendarDate } : {}),
+    ...(maxCalendarDate ? { maxDate: maxCalendarDate } : {}),
   };
 
   const calendarCard = (
-    <div className="rounded-12r bg-surface-default p-12x">
+    <div className="rounded-16r bg-surface-defaultWhite p-14x">
       {isRange ? (
         <Calendar
           range
@@ -195,10 +216,13 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
               return;
             }
 
-            const converted = dates.map((d) =>
-              faToEnDigits(d.convert(gregorian).format("YYYY-MM-DD")),
-            );
+            const converted = dates
+              .map((d) =>
+                faToEnDigits(d.convert(gregorian).format("YYYY-MM-DD")),
+              )
+              .filter(isYmdInBounds);
 
+            if (converted.length === 0) return;
             if (converted.length === 1) {
               props.onChange([converted[0]]);
             } else if (converted.length === 2) {
@@ -224,6 +248,7 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
               return;
             }
             const ymd = dateObjectToGregorianString(date as DateObject);
+            if (!ymd || !isYmdInBounds(ymd)) return;
             props.onChange(withTime ? buildIso(ymd, time) : ymd);
             if (withTime) setStep("time");
             else overlayState.close();
@@ -297,7 +322,7 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
               <div
                 className={cn(
                   STEP_CLASS,
-                  "rounded-12r bg-surface-default p-12x gap-12x flex w-0 min-w-full flex-col",
+                  "rounded-16r bg-surface-defaultWhite p-14x gap-12x flex w-0 min-w-full flex-col",
                   step !== "time" && HIDDEN_STEP_CLASS,
                 )}
                 aria-hidden={step !== "time"}
@@ -306,7 +331,7 @@ const CustomDatePicker: React.FC<ICustomDatePickerProps> = (props) => {
                   type="button"
                   onClick={() => setStep("date")}
                   aria-label={`بازگشت به تقویم (${pickedDateLabel})`}
-                  className="gap-4x rounded-8r px-4x py-4x body-base text-font-default hover:bg-surface-subtle flex w-fit cursor-pointer items-center font-medium transition-colors"
+                  className="gap-4x rounded-8r px-6x py-4x body-base text-font-default hover:bg-surface-subtle flex w-fit cursor-pointer items-center font-medium transition-colors"
                 >
                   <IconAltArrowRight width={20} height={20} />
                   <span>{pickedDateLabel}</span>
@@ -399,10 +424,10 @@ function DatePickerPopup({
         style={{ ...positionProps.style }}
         onWheel={(e) => e.stopPropagation()}
         className={cn(
-          "custom-datepicker-popover rounded-12r bg-surface-default z-[9999] origin-top border border-transparent shadow transition-opacity duration-150 ease-out select-none",
+          "custom-datepicker-popover rounded-16r bg-surface-defaultWhite z-[9999] origin-top border border-border-subtle shadow-md transition-[opacity,transform] duration-150 ease-out select-none motion-reduce:transition-none",
           state.isOpen && isReady
-            ? "opacity-100"
-            : "pointer-events-none opacity-0",
+            ? "opacity-100 scale-100"
+            : "pointer-events-none opacity-0 scale-[0.98]",
         )}
       >
         {children}
@@ -410,6 +435,15 @@ function DatePickerPopup({
     </Container>
   );
 }
+
+const toBoundDateObject = (ymd?: string): DateObject | undefined => {
+  if (!ymd) return undefined;
+  return new DateObject({
+    date: ymd,
+    calendar: gregorian,
+    format: "YYYY-MM-DD",
+  }).convert(persian, persian_fa);
+};
 
 const stringToDateObjectSingle = (value?: string): DateObject | undefined => {
   if (!value) return undefined;
@@ -498,12 +532,12 @@ const renderNavButton = (
     onClick={handleClick}
     disabled={isDisabled}
     aria-label={direction === "left" ? "ماه قبل" : "ماه بعد"}
-    className="rounded-8r bg-primary-500 text-font-inverse hover:bg-primary-600 flex size-9 shrink-0 cursor-pointer items-center justify-center transition-colors disabled:cursor-default disabled:opacity-40"
+    className="rounded-8r bg-primary-500 text-font-inverse hover:bg-primary-600 active:bg-primary-700 flex size-8 shrink-0 cursor-pointer items-center justify-center shadow-xs transition-colors disabled:cursor-default disabled:opacity-40"
   >
     {direction === "left" ? (
-      <IconAltArrowRight width={20} height={20} />
+      <IconAltArrowRight width={18} height={18} />
     ) : (
-      <IconAltArrowLeft width={20} height={20} />
+      <IconAltArrowLeft width={18} height={18} />
     )}
   </button>
 );
@@ -520,7 +554,7 @@ const DateButton = ({
   <button
     type="button"
     className={cn(
-      "body-base rounded-8r px-8x py-4x hover:bg-surface-subtle cursor-pointer transition-colors select-none",
+      "body-base rounded-8r px-8x py-4x hover:bg-surface-subtle active:bg-surface-muted cursor-pointer transition-colors select-none",
       className,
     )}
     onClick={onClick}

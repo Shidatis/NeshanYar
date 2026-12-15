@@ -3,6 +3,7 @@
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
+import { toYmd } from "st/components/Form/DatePicker/datePickerTime";
 import { useForm } from "react-hook-form";
 import Combobox, { type ComboOption } from "st/components/Form/Combobox/Combobox";
 import ComboboxData from "st/components/Form/ComboboxData";
@@ -142,6 +143,7 @@ export default function AccountingFundChequeTransferModal({
             label="تاریخ عملیات"
             placeholder="تاریخ را انتخاب کنید"
             Component={CustomDatePicker}
+            maxDate={toYmd(new Date())}
             validate={validators.required}
             hasClear
             portal

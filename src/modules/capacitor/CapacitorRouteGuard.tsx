@@ -18,6 +18,14 @@ export default function CapacitorRouteGuard() {
   const native = useIsCapacitorNative();
 
   useEffect(() => {
+    if (!native) {
+      document.documentElement.classList.remove("tabloyar-cap-safe");
+      return;
+    }
+    document.documentElement.classList.add("tabloyar-cap-safe");
+  }, [native]);
+
+  useEffect(() => {
     if (!native || !pathname) return;
     if (isCapacitorAllowedPath(pathname)) return;
     router.replace(CAPACITOR_FALLBACK_PATH);

@@ -56,35 +56,45 @@ cd android
 
 `android/app/build/outputs/apk/debug/app-debug.apk`
 
-## بیلد Release (APK / AAB)
+## بیلد Release برای توزیع مستقیم APK
 
-1. یک keystore بسازید (یک‌بار) و آن را خارج از گیت نگه دارید:
+`release` با minify + shrinkResources و فقط ABIهای گوشی (`armeabi-v7a`, `arm64-v8a`) است.
+
+1. (توصیه برای انتشار واقعی) یک keystore بسازید و commit نکنید:
 
 ```bash
 keytool -genkey -v -keystore tabloyar-release.keystore -alias tabloyar -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-2. در `android/app/build.gradle` بخش `signingConfigs` و `buildTypes.release.signingConfig` را با مسیر keystore تنظیم کنید (مقادیر را در فایل لوکال/`keystore.properties` بگذارید؛ keystore را commit نکنید).
+سپس `android/keystore.properties` (gitignored):
 
-3. بیلد:
-
-```bash
-cd android
-./gradlew assembleRelease
-# یا برای توزیع استوری‌شکل:
-./gradlew bundleRelease
+```properties
+storeFile=tabloyar-release.keystore
+storePassword=...
+keyAlias=tabloyar
+keyPassword=...
 ```
 
-خروجی تقریبی:
+بدون این فایل، فعلاً با کلید debug ساین می‌شود تا بتوانید APK تست بدهید.
 
-- APK: `android/app/build/outputs/apk/release/app-release.apk`
-- AAB: `android/app/build/outputs/bundle/release/app-release.aab`
+2. بیلد:
+
+```bash
+npm run android:sync
+cd android
+./gradlew assembleRelease
+```
+
+خروجی: `android/app/build/outputs/apk/release/app-release.apk`  
+(می‌توانید به `tmp/tabloyar-release.apk` کپی کنید؛ `*.apk` در گیت نیست.)
+
+برای استور بعداً: `./gradlew bundleRelease` → AAB.
 
 ## نکات
 
 - `appId`: `com.tabloyar.app` — قبل از انتشار عمومی در صورت نیاز عوض کنید و دوباره sync کنید.
 - دامنه مجاز WebView در `server.allowNavigation` است (`tabloyar.com` و زیر‌دامنه‌ها).
 - دکمه برگشت اندروید: اگر تاریخچه WebView باشد عقب می‌رود، وگرنه اپ بسته می‌شود.
-- نوتیف سیستم (بدون FCM): بعد از لاگین، لیست اعلان‌ها poll می‌شود و آیتم‌های unread جدید با Local Notifications نشان داده می‌شوند. MainActivity تایمر WebView را در پس‌زمینه زنده نگه می‌دارد تا poll قطع نشود؛ اگر سیستم اپ را Kill کند تا باز کردن دوباره نوتیف نمی‌آید (بدون FCM محدودیت است).
-- نوار وضعیت/ناو: سفید با آیکون تیره؛ محتوا زیر آن‌ها می‌ماند و ساعت دیده می‌شود.
+- نوتیف سیستم (بدون FCM): بعد از لاگین، JS poll + Local Notifications. `NotificationKeepAliveService` (Foreground Service با نوتیف ماندگار «دریافت اعلان‌ها در پس‌زمینه…») با کوکی سشن، وقتی UI دیده نمی‌شود REST را poll می‌کند تا با رفتن به Home هم اعلان برسد. Force-stop / قطع اجباری سیستم هنوز جلوی نوتیف را می‌گیرد؛ بعد از ریبوت یک‌بار اپ را باز کنید. بدون FCM محدودیت واقعی همین است.
+- Safe-area سراسری (targetSdk 36 / edge-to-edge): پدینگ روی `body` برای محتوای عادی + inset صریح روی overlayهای sheet/modal. عمداً `transform` روی body نداریم تا Popover/Menu (Floating UI) نشکند. منبع: `app/capacitor-native.css`؛ MainActivity همان را document-start inject می‌کند.
 - اپ remote URL را لود می‌کند؛ کد فرانت باید روی همان محیطی که APK باز می‌کند deploy شده باشد.

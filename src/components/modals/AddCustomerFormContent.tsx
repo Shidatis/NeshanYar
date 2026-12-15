@@ -6,7 +6,7 @@ import {
   useFormSettings,
 } from "@/modules/dashboard/settings/form-settings/useFormSettings";
 import { IconClose } from "icons";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import Button from "st/components/Button";
 import Combobox, {
@@ -24,6 +24,48 @@ import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { useUserStore } from "st/store/user";
+import { cn } from "st/utils/utils";
+
+type FieldSlot = {
+  key: string;
+  forceFull?: boolean;
+  node: ReactNode;
+};
+
+/**
+ * Stretch orphan half-width fields in a 2-col grid.
+ * `forceFull` slots split the list into segments; within each segment, if the
+ * half-width count is odd, the last one spans full width.
+ */
+function withOddLastFullWidth(
+  slots: FieldSlot[],
+): Array<FieldSlot & { full: boolean }> {
+  const fullFlags = slots.map((slot) => Boolean(slot.forceFull));
+  let segmentStart = 0;
+
+  const flushSegment = (end: number) => {
+    const halfIndexes: number[] = [];
+    for (let i = segmentStart; i < end; i++) {
+      if (!slots[i]?.forceFull) halfIndexes.push(i);
+    }
+    if (halfIndexes.length % 2 === 1) {
+      fullFlags[halfIndexes[halfIndexes.length - 1]!] = true;
+    }
+  };
+
+  for (let i = 0; i < slots.length; i++) {
+    if (slots[i]?.forceFull) {
+      flushSegment(i);
+      segmentStart = i + 1;
+    }
+  }
+  flushSegment(slots.length);
+
+  return slots.map((slot, index) => ({
+    ...slot,
+    full: fullFlags[index] ?? false,
+  }));
+}
 
 export type CreatedCustomerOption = ComboOption & {
   type: string;
@@ -284,20 +326,204 @@ export function AddCustomerFormContent({
     return <LoadingSpinner fullPage={false} className="min-h-60 w-full" />;
   }
 
-  const show = {
-    type: settings.isVisible("type", true),
-    fullName: settings.isVisible("fullName", true),
-    primaryPhone: settings.isVisible("primaryPhone", true),
-    secondaryPhone: settings.isVisible("secondaryPhone", false),
-    birthDate: settings.isVisible("birthDate", false),
-    jobCategoryId: settings.isVisible("jobCategoryId", true),
-    provinceId: settings.isVisible("provinceId", true),
-    cityId: settings.isVisible("cityId", true),
-    address: settings.isVisible("address", false),
-    referralSourceId: settings.isVisible("referralSourceId", true),
-    socialLink: settings.isVisible("socialLink", false),
-    description: settings.isVisible("description", true),
+  const slotBuilders: Record<string, (label: string) => FieldSlot | null> = {
+    type: (label) => ({
+      key: "type",
+      node: (
+        <RField
+          name="customerType"
+          label={label}
+          Component={ComboboxById}
+          items={PERSON_TYPE_ITEMS}
+          validate={settings.validateOf("type", true)}
+          hasClear={false}
+          portal
+        />
+      ),
+    }),
+    fullName: (label) => ({
+      key: "fullName",
+      node: (
+        <CustomerNameField
+          label={label}
+          validate={settings.validateOf("fullName", true)}
+        />
+      ),
+    }),
+    primaryPhone: (label) => ({
+      key: "primaryPhone",
+      node: (
+        <RField
+          name="phone"
+          label={label}
+          Component={TextInput}
+          number
+          hasSeparator={false}
+          maxLength={11}
+          validate={settings.validateOf("primaryPhone", true, [
+            validators.mobileNumber,
+          ])}
+        />
+      ),
+    }),
+    secondaryPhone: (label) => ({
+      key: "secondaryPhone",
+      node: (
+        <RField
+          name="secondaryPhone"
+          label={label}
+          Component={TextInput}
+          number
+          hasSeparator={false}
+          maxLength={11}
+          validate={settings.validateOf("secondaryPhone", false, [
+            validators.mobileNumber,
+          ])}
+        />
+      ),
+    }),
+    birthDate: (label) => ({
+      key: "birthDate",
+      node: (
+        <RField
+          name="birthDate"
+          label={label}
+          Component={CustomDatePicker}
+          validate={settings.validateOf("birthDate", false)}
+        />
+      ),
+    }),
+    jobCategoryId: (label) => ({
+      key: "jobCategoryId",
+      node: (
+        <ComboboxData
+          url={GetApi.jobCategories.url}
+          queryKey={GetApi.jobCategories.key}
+          datakey="data"
+        >
+          <RField
+            name="job"
+            label={label}
+            Component={Combobox}
+            canSearch
+            portal
+            validate={settings.validateOf("jobCategoryId", false)}
+          />
+        </ComboboxData>
+      ),
+    }),
+    provinceId: (label) => ({
+      key: "provinceId",
+      node: (
+        <ComboboxData
+          url={GetApi.provinces.url}
+          queryKey={GetApi.provinces.key}
+          datakey="data"
+        >
+          <RField
+            name="province"
+            label={label}
+            Component={Combobox}
+            canSearch
+            hasClear={false}
+            onChange={() => methods.setValue("city", null)}
+            portal
+            validate={settings.validateOf("provinceId", false)}
+          />
+        </ComboboxData>
+      ),
+    }),
+    cityId: (label) => ({
+      key: "cityId",
+      node: (
+        <ComboboxData
+          url={GetApi.cities.url}
+          queryKey={GetApi.cities.key}
+          datakey="data"
+          params={{ provinceId }}
+        >
+          <RField
+            name="city"
+            label={label}
+            Component={Combobox}
+            canSearch
+            isDisabled={!provinceId}
+            portal
+            validate={settings.validateOf("cityId", false)}
+          />
+        </ComboboxData>
+      ),
+    }),
+    address: (label) => ({
+      key: "address",
+      forceFull: true,
+      node: (
+        <RField
+          name="address"
+          label={label}
+          Component={TextAreaInput}
+          validate={settings.validateOf("address", false)}
+        />
+      ),
+    }),
+    referralSourceId: (label) => ({
+      key: "referralSourceId",
+      node: (
+        <ComboboxData
+          url={GetApi.referralSources.url}
+          queryKey={GetApi.referralSources.key}
+          datakey="data"
+        >
+          <RField
+            name="meetingMethod"
+            label={label}
+            Component={Combobox}
+            canSearch
+            portal
+            validate={settings.validateOf("referralSourceId", false)}
+          />
+        </ComboboxData>
+      ),
+    }),
+    socialLink: (label) => ({
+      key: "socialLink",
+      node: (
+        <RField
+          name="socialLink"
+          label={label}
+          Component={TextInput}
+          validate={settings.validateOf("socialLink", false)}
+        />
+      ),
+    }),
+    description: (label) => ({
+      key: "description",
+      forceFull: true,
+      node: (
+        <RField
+          name="description"
+          Component={TextAreaInput}
+          label={label}
+          placeholder="هرگونه توضیح اضافه در ارتباط با این مشتری را اینجا وارد کنید."
+          validate={settings.validateOf("description", false)}
+        />
+      ),
+    }),
   };
+
+  const fieldSlots = (() => {
+    const built = settings.fields.flatMap((setting) => {
+      if (!(setting.alwaysRequired || setting.visible)) return [];
+      const build = slotBuilders[setting.field];
+      if (!build) return [];
+      const slot = build(setting.label || setting.field);
+      return slot ? [slot] : [];
+    });
+    // Wide fields (textarea / full-row) go last; keep relative order within groups.
+    const compact = built.filter((slot) => !slot.forceFull);
+    const wide = built.filter((slot) => Boolean(slot.forceFull));
+    return [...compact, ...wide];
+  })();
 
   return (
     <RForm
@@ -320,154 +546,14 @@ export function AddCustomerFormContent({
         />
       </div>
       <div className="gap-24x flex flex-col sm:grid sm:grid-cols-2">
-        {show.type ? (
-          <RField
-            name="customerType"
-            label={settings.labelOf("type", "نوع مشتری")}
-            Component={ComboboxById}
-            items={PERSON_TYPE_ITEMS}
-            validate={settings.validateOf("type", true)}
-            hasClear={false}
-            portal
-          />
-        ) : null}
-        {show.fullName ? (
-          <CustomerNameField
-            label={settings.labelOf("fullName", "نام و نام خانوادگی")}
-            validate={settings.validateOf("fullName", true)}
-          />
-        ) : null}
-        {show.primaryPhone ? (
-          <RField
-            name="phone"
-            label={settings.labelOf("primaryPhone", "شماره تماس")}
-            Component={TextInput}
-            number
-            hasSeparator={false}
-            maxLength={11}
-            validate={settings.validateOf("primaryPhone", true, [
-              validators.mobileNumber,
-            ])}
-          />
-        ) : null}
-        {show.secondaryPhone ? (
-          <RField
-            name="secondaryPhone"
-            label={settings.labelOf("secondaryPhone", "شماره تماس دوم")}
-            Component={TextInput}
-            number
-            hasSeparator={false}
-            maxLength={11}
-            validate={settings.validateOf("secondaryPhone", false, [
-              validators.mobileNumber,
-            ])}
-          />
-        ) : null}
-        {show.birthDate ? (
-          <RField
-            name="birthDate"
-            label={settings.labelOf("birthDate", "تاریخ تولد")}
-            Component={CustomDatePicker}
-            validate={settings.validateOf("birthDate", false)}
-          />
-        ) : null}
-        {show.jobCategoryId ? (
-          <ComboboxData
-            url={GetApi.jobCategories.url}
-            queryKey={GetApi.jobCategories.key}
-            datakey="data"
+        {withOddLastFullWidth(fieldSlots).map((slot) => (
+          <div
+            key={slot.key}
+            className={cn(slot.full && "sm:col-span-2")}
           >
-            <RField
-              name="job"
-              label={settings.labelOf("jobCategoryId", "شغل")}
-              Component={Combobox}
-              canSearch
-              portal
-              validate={settings.validateOf("jobCategoryId", false)}
-            />
-          </ComboboxData>
-        ) : null}
-        {show.provinceId ? (
-          <ComboboxData
-            url={GetApi.provinces.url}
-            queryKey={GetApi.provinces.key}
-            datakey="data"
-          >
-            <RField
-              name="province"
-              label={settings.labelOf("provinceId", "انتخاب استان")}
-              Component={Combobox}
-              canSearch
-              hasClear={false}
-              onChange={() => methods.setValue("city", null)}
-              portal
-              validate={settings.validateOf("provinceId", false)}
-            />
-          </ComboboxData>
-        ) : null}
-        {show.cityId ? (
-          <ComboboxData
-            url={GetApi.cities.url}
-            queryKey={GetApi.cities.key}
-            datakey="data"
-            params={{ provinceId }}
-          >
-            <RField
-              name="city"
-              label={settings.labelOf("cityId", "انتخاب شهر")}
-              Component={Combobox}
-              canSearch
-              isDisabled={!provinceId}
-              portal
-              validate={settings.validateOf("cityId", false)}
-            />
-          </ComboboxData>
-        ) : null}
-        {show.address ? (
-          <RField
-            name="address"
-            label={settings.labelOf("address", "آدرس")}
-            Component={TextAreaInput}
-            className="col-span-2"
-            validate={settings.validateOf("address", false)}
-          />
-        ) : null}
-        {show.referralSourceId ? (
-          <ComboboxData
-            url={GetApi.referralSources.url}
-            queryKey={GetApi.referralSources.key}
-            datakey="data"
-          >
-            <RField
-              name="meetingMethod"
-              label={settings.labelOf("referralSourceId", "منبع آشنایی")}
-              Component={Combobox}
-              canSearch
-              className="col-span-2"
-              portal
-              validate={settings.validateOf("referralSourceId", false)}
-            />
-          </ComboboxData>
-        ) : null}
-        {show.socialLink ? (
-          <RField
-            name="socialLink"
-            label={settings.labelOf("socialLink", "لینک شبکه اجتماعی")}
-            Component={TextInput}
-            className="col-span-2"
-            validate={settings.validateOf("socialLink", false)}
-          />
-        ) : null}
-        {show.description ? (
-          <RField
-            name="description"
-            Component={TextAreaInput}
-            label={settings.labelOf("description", "توضیحات")}
-            placeholder="هرگونه توضیح اضافه در ارتباط با این مشتری را اینجا وارد کنید."
-            className="col-span-2"
-            validate={settings.validateOf("description", false)}
-          />
-        ) : null}
+            {slot.node}
+          </div>
+        ))}
       </div>
       <div className="pt-12x gap-16x border-border-subtle flex flex-col-reverse border-t border-dashed sm:flex-row">
         <Button color="ghost" className="w-full" onPress={onCancel}>

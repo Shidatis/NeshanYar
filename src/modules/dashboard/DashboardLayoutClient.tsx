@@ -36,10 +36,11 @@ export default function DashboardLayoutClient({
     };
   }, [isDesignPage]);
 
-  // Native shell already pads the WebView for system bars — skip CSS safe-area.
+  // Capacitor: global safe viewport is on body (capacitor-native.css) — shell
+  // only needs h-full. Browser/PWA still pads with env()/CSS vars.
   const shellClass = capacitorNative
-    ? "flex h-dvh overflow-hidden"
-    : "flex h-dvh overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]";
+    ? "flex h-full min-h-0 overflow-hidden"
+    : "flex h-dvh overflow-hidden pt-[var(--safe-area-inset-top,env(safe-area-inset-top,0px))] pr-[var(--safe-area-inset-right,env(safe-area-inset-right,0px))] pb-[var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))] pl-[var(--safe-area-inset-left,env(safe-area-inset-left,0px))]";
 
   return (
     <AuthGuard>

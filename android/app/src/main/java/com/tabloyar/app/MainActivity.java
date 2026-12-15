@@ -3,38 +3,79 @@ package com.tabloyar.app;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.webkit.WebView;
+import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.splashscreen.SplashScreen;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
+import java.util.Collections;
 
+/**
+ * targetSdk 36 is edge-to-edge. Keep CSS safe-area global (see
+ * {@code app/capacitor-native.css}): pin {@code body} to the safe rectangle and
+ * trap {@code position: fixed} with a transform — no per-sheet hacks.
+ */
 public class MainActivity extends BridgeActivity {
+    /**
+     * Must stay in sync with {@code app/capacitor-native.css}. No transform on
+     * body — that breaks Floating UI popovers. Injected at document-start.
+     */
+    private static final String SAFE_AREA_BOOT_JS =
+        "(function(){"
+            + "if(window.__tabloyarSafeAreaBoot)return;"
+            + "window.__tabloyarSafeAreaBoot=1;"
+            + "var css=["
+            + "'html.tabloyar-cap-safe{height:100%;overflow:hidden;background:#fff;}',"
+            + "'html.tabloyar-cap-safe body{',"
+            + "'box-sizing:border-box!important;height:100%!important;min-height:0!important;',"
+            + "'max-width:none!important;margin:0!important;overflow:hidden!important;',"
+            + "'padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))!important;',"
+            + "'padding-right:var(--safe-area-inset-right,env(safe-area-inset-right,0px))!important;',"
+            + "'padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))!important;',"
+            + "'padding-left:var(--safe-area-inset-left,env(safe-area-inset-left,0px))!important;',"
+            + "'}',"
+            + "'html.tabloyar-cap-safe #__next{height:100%!important;max-height:100%!important;min-height:0!important;}',"
+            + "'html.tabloyar-cap-safe .h-dvh,html.tabloyar-cap-safe .h-screen{height:100%!important;max-height:100%!important;}',"
+            + "'html.tabloyar-cap-safe .min-h-dvh,html.tabloyar-cap-safe .min-h-screen{min-height:100%!important;}',"
+            + "'html.tabloyar-cap-safe .sheet-overlay,html.tabloyar-cap-safe .sheet-overlay-down,',"
+            + "'html.tabloyar-cap-safe .sheet-overlay-left,html.tabloyar-cap-safe .modal-overlay{',"
+            + "'top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))!important;',"
+            + "'right:var(--safe-area-inset-right,env(safe-area-inset-right,0px))!important;',"
+            + "'bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))!important;',"
+            + "'left:var(--safe-area-inset-left,env(safe-area-inset-left,0px))!important;',"
+            + "'width:auto!important;height:auto!important;',"
+            + "'}'"
+            + "].join('');"
+            + "var s=document.createElement('style');"
+            + "s.id='tabloyar-cap-safe';"
+            + "s.textContent=css;"
+            + "(document.head||document.documentElement).appendChild(s);"
+            + "document.documentElement.classList.add('tabloyar-cap-safe');"
+            + "})();";
+
+    private static final String READ_SEEN_JS =
+        "(function(){try{return localStorage.getItem('neshanyar:native-notif-seen-ids');}catch(e){return null;}})()";
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
 
-        // Let the system reserve status / nav bars so clock & icons stay visible.
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
-        getWindow().setStatusBarColor(Color.WHITE);
-        getWindow().setNavigationBarColor(Color.WHITE);
-
-        WindowInsetsControllerCompat insetsController =
-            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        if (insetsController != null) {
-            // Dark icons on the light status / navigation bars.
-            insetsController.setAppearanceLightStatusBars(true);
-            insetsController.setAppearanceLightNavigationBars(true);
-        }
+        EdgeToEdge.enable(this);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
 
         Bridge bridge = getBridge();
         WebView webView = bridge != null ? bridge.getWebView() : null;
         if (webView != null) {
             WebView.setWebContentsDebuggingEnabled(true);
             webView.setBackgroundColor(Color.WHITE);
+            installSafeAreaBoot(webView);
         }
+
+        NotificationKeepAliveService.start(this);
 
         getOnBackPressedDispatcher()
             .addCallback(
@@ -54,11 +95,44 @@ public class MainActivity extends BridgeActivity {
             );
     }
 
-    /**
-     * Capacitor pauses the WebView on activity pause, which stops JS timers and the
-     * REST notification poll. Resume timers so new backend notifications can still
-     * surface as Local Notifications while the app is backgrounded (not force-stopped).
-     */
+    private void installSafeAreaBoot(WebView webView) {
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(
+                webView,
+                SAFE_AREA_BOOT_JS,
+                Collections.singleton("*")
+            );
+            return;
+        }
+        webView.post(() -> webView.evaluateJavascript(SAFE_AREA_BOOT_JS, null));
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        AppPresence.setVisible(true);
+    }
+
+    @Override
+    public void onStop() {
+        syncSeenIdsFromWebView();
+        AppPresence.setVisible(false);
+        super.onStop();
+    }
+
+    private void syncSeenIdsFromWebView() {
+        Bridge bridge = getBridge();
+        WebView webView = bridge != null ? bridge.getWebView() : null;
+        if (webView == null) return;
+        webView.evaluateJavascript(
+            READ_SEEN_JS,
+            value -> {
+                if (value == null || "null".equals(value)) return;
+                NotificationKeepAliveService.syncSeenIds(getApplicationContext(), value);
+            }
+        );
+    }
+
     @Override
     public void onPause() {
         super.onPause();

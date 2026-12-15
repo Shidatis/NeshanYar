@@ -62,6 +62,7 @@ export default function AccountingInvoiceChequeAllocation({
     onClose: () => methods.reset(EMPTY_VALUES),
   });
   const invoiceId = payload?.invoiceId ?? "";
+  // eslint-disable-next-line react-hooks/incompatible-library
   const selected = methods.watch("selected");
 
   const chequesQuery = useApiQuery({

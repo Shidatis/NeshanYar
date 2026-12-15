@@ -80,7 +80,7 @@ function DetailFieldCell<T>({
     <div
       className={cn(
         "gap-8x flex flex-col",
-        (item.cols ?? 1) === 2 && "col-span-2",
+        (item.cols ?? 1) === 2 && "sm:col-span-2",
       )}
     >
       {/* Label lives on the form control while editing (a11y + no duplicate). */}
@@ -105,6 +105,36 @@ function DetailFieldCell<T>({
   );
 }
 
+/**
+ * In a 2-col grid, stretch orphan half-width fields.
+ * Full-width fields (`cols: 2`) split the list into segments; within each
+ * segment, if the half-width count is odd, the last one spans full width.
+ */
+function withOddLastFullWidth<T extends { cols?: 1 | 2 }>(items: T[]): T[] {
+  const result = items.map((item) => ({ ...item }));
+  let segmentStart = 0;
+
+  const flushSegment = (end: number) => {
+    const halfIndexes: number[] = [];
+    for (let i = segmentStart; i < end; i++) {
+      if ((result[i]?.cols ?? 1) === 1) halfIndexes.push(i);
+    }
+    if (halfIndexes.length % 2 === 1) {
+      const lastHalfIndex = halfIndexes[halfIndexes.length - 1]!;
+      result[lastHalfIndex] = { ...result[lastHalfIndex], cols: 2 };
+    }
+  };
+
+  for (let i = 0; i < result.length; i++) {
+    if ((items[i]?.cols ?? 1) === 2) {
+      flushSegment(i);
+      segmentStart = i + 1;
+    }
+  }
+  flushSegment(result.length);
+  return result;
+}
+
 function DetailCard<T>({
   title,
   icon,
@@ -118,8 +148,7 @@ function DetailCard<T>({
   className,
 }: IDetailCardProps<T>) {
   const footer = isEditing ? editFooter : viewFooter;
-
-  const gridCols = fields.length === 2 ? "grid-cols-2" : "grid-cols-3";
+  const layoutFields = withOddLastFullWidth(fields);
 
   return (
     <div
@@ -135,8 +164,8 @@ function DetailCard<T>({
         </div>
         {headerExtra}
       </div>
-      <div className={cn("gap-16x p-16x grid", gridCols)}>
-        {fields.map((item) => (
+      <div className="gap-16x p-16x grid grid-cols-1 sm:grid-cols-2">
+        {layoutFields.map((item) => (
           <DetailFieldCell
             key={item.field}
             item={item}
