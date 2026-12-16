@@ -22,6 +22,7 @@ export function useWorkspaceHistory(
 
   useEffect(() => {
     const handleHistoryKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing) return;
       // Do not interrupt an active resize drag.
       if (resizeController.isActive() || rotateController.isActive()) {
         return;

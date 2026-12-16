@@ -34,23 +34,23 @@ const normalizeImplementationModels = (
   values: unknown,
 ): PricingOptionItem<string>[] => {
   if (!Array.isArray(values)) return [];
-  return values
-    .map((item) => {
-      if (typeof item === "string" || typeof item === "number") {
-        return { value: String(item), isDefault: false };
-      }
-      if (item && typeof item === "object") {
-        const record = item as Record<string, unknown>;
-        const id = record.value ?? record.id ?? record.label;
-        if (id == null) return null;
-        return {
+  return values.flatMap((item) => {
+    if (typeof item === "string" || typeof item === "number") {
+      return [{ value: String(item), isDefault: false }];
+    }
+    if (item && typeof item === "object") {
+      const record = item as Record<string, unknown>;
+      const id = record.value ?? record.id ?? record.label;
+      if (id == null) return [];
+      return [
+        {
           value: String(id),
           isDefault: record.isDefault === true,
-        };
-      }
-      return null;
-    })
-    .filter((item): item is PricingOptionItem<string> => Boolean(item));
+        },
+      ];
+    }
+    return [];
+  });
 };
 
 const EdgeModule = ({

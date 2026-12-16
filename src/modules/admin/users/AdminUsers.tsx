@@ -1,6 +1,7 @@
 "use client";
 
 import CreateAdminUserModal from "@/modules/admin/users/actions/CreateAdminUserModal";
+import ExportAdminUsersModal from "@/modules/admin/users/actions/ExportAdminUsersModal";
 import AdminSubscriptionFilter from "@/modules/admin/users/AdminSubscriptionFilter";
 import AdminSubscriptionTable from "@/modules/admin/users/AdminSubscriptionTable";
 import { IconAdd, IconChatLine, IconDocuments, IconDownload } from "icons";
@@ -25,6 +26,7 @@ const SUBSCRIPTION_URL_FILTER_KEYS = [
 
 const AdminUsers = () => {
   const createUserRef = useModalRef();
+  const exportUsersRef = useModalRef();
   const [tab, setTab] = useState<Key>("users");
 
   return (
@@ -38,7 +40,11 @@ const AdminUsers = () => {
           <p className="body-base">مشاهده و مدیریت کاربران تابلویار</p>
         </div>
         <div className="gap-8x flex flex-col flex-wrap items-start sm:flex-row sm:items-center">
-          <Button iconLeft={<IconDownload />} color="ghost">
+          <Button
+            iconLeft={<IconDownload />}
+            color="ghost"
+            onPress={() => exportUsersRef.current.open()}
+          >
             دانلود لیست کاربران
           </Button>
           <Button iconLeft={<IconChatLine color="" />} variant="outlined">
@@ -94,6 +100,7 @@ const AdminUsers = () => {
       />
 
       <CreateAdminUserModal ref={createUserRef} />
+      <ExportAdminUsersModal ref={exportUsersRef} />
     </div>
   );
 };

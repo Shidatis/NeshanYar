@@ -1,3 +1,5 @@
+import { shortcutCode } from "../shortcutCode";
+
 export type HistoryAction = "undo" | "redo";
 
 export type HistoryShortcutEvent = Pick<
@@ -15,21 +17,13 @@ export function resolveHistoryShortcut(
     return null;
   }
 
-  const letter = event.key.toLowerCase();
-  // Respect Latin layouts such as QWERTZ, and use physical keys for Persian.
-  const key = /^[a-z]$/.test(letter)
-    ? letter
-    : event.code === "KeyZ" || letter === "ظ"
-      ? "z"
-      : event.code === "KeyY" || letter === "غ"
-        ? "y"
-        : letter;
+  const key = shortcutCode(event);
 
-  if (key === "z") {
+  if (key === "KeyZ") {
     return event.shiftKey ? "redo" : "undo";
   }
 
-  if (key === "y" && !event.shiftKey) {
+  if (key === "KeyY" && !event.shiftKey) {
     return "redo";
   }
 
