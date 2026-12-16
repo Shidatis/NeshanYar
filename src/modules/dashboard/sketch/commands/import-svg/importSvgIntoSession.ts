@@ -1,5 +1,6 @@
 import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
 import type { SketchSession } from "../../application/editor/SketchSession";
+import { assembleSvgItems } from "./svgGroups";
 
 /**
  * Incremental SVG Import into the current document (DesignNext
@@ -12,6 +13,7 @@ export async function importSvgTextIntoSession(
   text: string,
   fileName: string,
   mode: "append" | "replace" = "append",
+  signal?: AbortSignal,
 ): Promise<string[]> {
   if (session.textEdit.getSnapshot()) {
     throw new Error("ابتدا ویرایش متن را به پایان برسانید.");
@@ -20,6 +22,13 @@ export async function importSvgTextIntoSession(
   const { importSvgWithDesignNext, designNextBoxToSketchItem } =
     await import("./designNextSvgImport");
   const { boxes } = await importSvgWithDesignNext(text, fileName);
+  const { editableSvgText } = await import("./editableSvgText");
+  const leaves = await Promise.all(boxes.map(async (box) => {
+    const item = designNextBoxToSketchItem(box, createSketchId());
+    return (await editableSvgText(item)) ?? item;
+  }));
+  signal?.throwIfAborted();
+  const items = assembleSvgItems(leaves, boxes);
   if (
     mode === "replace" &&
     session.documentStore.getState().getDocument() !== initialDocument
@@ -29,9 +38,6 @@ export async function importSvgTextIntoSession(
   if (session.textEdit.getSnapshot()) {
     throw new Error("ابتدا ویرایش متن را به پایان برسانید.");
   }
-  const items = boxes.map((box) =>
-    designNextBoxToSketchItem(box, createSketchId()),
-  );
   if (!items.length) throw new Error("هیچ شیئی ساخته نشد.");
 
   const store = session.documentStore.getState();
@@ -47,11 +53,11 @@ export async function importSvgTextIntoSession(
   );
   if (store.getDocument() === before) throw new Error("هیچ شیئی ساخته نشد.");
 
-  const ids = items.map((item) => item.id);
+  const ids = items.filter(item => !item.parentId).map(item => item.id);
   session.editorStore.getState().selectItems(ids, "replace", {
     styleOwner: "first",
   });
-  session.fitToItems(ids);
+  session.fitToItems(leaves.map(item => item.id));
   return ids;
 }
 

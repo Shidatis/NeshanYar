@@ -15,10 +15,11 @@ import type { DisplayUnit } from "@/modules/dashboard/sketch/domain/documents/pr
 
 import { applyAppearance } from "@/modules/dashboard/sketch/workspace/canvasRight/appearanceModel";
 import SketchSettings from "./SketchSettings";
+import { applyPaletteColor } from "../SketchColorPaletter";
+import { formatStrokeWidth } from "../../../domain/documents/strokeWidthUnits";
 import {
   colorToOption,
   optionToColor,
-  STROKE_WIDTH_UNIT_LABEL,
   optionToStrokeWidth,
   strokeWidthOption,
 } from "./SketchAppearanceSettings";
@@ -86,13 +87,15 @@ function field(html: string, label: string) {
 }
 
 describe("Settings appearance: fill (A)", () => {
-  it("fill control is enabled for supported shapes, disabled for text", () => {
+  it("the fill palette edits both shapes and text", () => {
     const session = createSession();
     session.editorStore.getState().selectItems(["A"], "replace");
-    expect(field(render(session), "رنگ داخلی")).toEqual({ disabled: false });
+    expect(applyPaletteColor(session, "#112233", "left")).toBe("applied");
+    expect(item(session, "A").fill).toBe("#112233");
 
     session.editorStore.getState().selectItems(["T"], "replace");
-    expect(field(render(session), "رنگ داخلی")).toEqual({ disabled: true });
+    expect(applyPaletteColor(session, "#445566", "left")).toBe("applied");
+    expect(item(session, "T").fill).toBe("#445566");
   });
 
   it("option mapping: 'no color' and clear map to null; null maps to the no-color option", () => {
@@ -116,7 +119,7 @@ describe("Settings appearance: fill (A)", () => {
     expect(item(session, "A").fill).toBe("#3d56a0");
     expect(history(session).past).toHaveLength(1);
     expect(session.editorStore.getState().selectedIds).toEqual(["A"]);
-    expect(render(session)).toContain("رنگ داخلی");
+    expect(render(session)).toContain("رنگ و ظاهر");
     expect(
       renderToStaticMarkup(
         <SketchCanvas
@@ -135,17 +138,17 @@ describe("Settings appearance: fill (A)", () => {
     });
     expect(item(session, "A").fill).toBeNull();
     expect(() => render(session)).not.toThrow();
-    expect(field(render(session), "رنگ داخلی")).toEqual({ disabled: false });
+    expect(applyPaletteColor(session, "#112233", "left")).toBe("applied");
   });
 
-  it("no-op adds no history; text is rejected", () => {
+  it("same fill on text and shapes adds no history", () => {
     const session = createSession();
     expect(
       applyAppearance(session, ["A"], { target: "fill", value: "#d4000f" }),
     ).toBe("noop");
     expect(
-      applyAppearance(session, ["T"], { target: "fill", value: "#fff" }),
-    ).toBe("unsupported");
+      applyAppearance(session, ["T"], { target: "fill", value: "#000" }),
+    ).toBe("noop");
     expect(
       applyAppearance(session, [], { target: "fill", value: "#fff" }),
     ).toBe("empty");
@@ -154,17 +157,18 @@ describe("Settings appearance: fill (A)", () => {
 });
 
 describe("Settings appearance: stroke (B)", () => {
-  it("stroke color / width / join enabled for shapes; position and stroke-to-shape stay disabled", () => {
+  it("stroke controls are enabled for a shape with a stroke", () => {
     const session = createSession();
     session.editorStore.getState().selectItems(["A"], "replace");
     const html = render(session);
     expect(field(html, "رنگ حاشیه")).toEqual({ disabled: false });
-    expect(field(html, "ضخامت حاشیه (px)")).toEqual({ disabled: false });
+    expect(field(html, "ضخامت حاشیه (mm)")).toEqual({ disabled: false });
     expect(field(html, "گوشه حاشیه")).toEqual({ disabled: false });
-    expect(field(html, "موقعیت حاشیه")).toEqual({ disabled: true });
+    expect(field(html, "موقعیت حاشیه")).toEqual({ disabled: false });
     const index = html.indexOf("تبدیل حاشیه به شکل");
     const open = html.lastIndexOf("<button", index);
-    expect(html.slice(open, html.indexOf(">", open))).toMatch(/disabled=""/);
+    expect(index).toBeGreaterThan(0);
+    expect(html.slice(open, html.indexOf(">", open))).not.toMatch(/disabled=""/);
     // Default stroke is hairline.
     expect(strokeWidthOption(item(session, "A").stroke)?.label).toBe("خط مویی");
   });
@@ -173,17 +177,17 @@ describe("Settings appearance: stroke (B)", () => {
     const session = createSession();
     session.editorStore.getState().selectItems(["T"], "replace");
     const html = render(session);
-    expect(field(html, "ضخامت حاشیه (px)")).toEqual({ disabled: true });
+    expect(field(html, "ضخامت حاشیه (mm)")).toEqual({ disabled: true });
   });
 
-  it("width presets are document px for mm / cm / inch documents (no display-unit conversion)", () => {
-    expect(STROKE_WIDTH_UNIT_LABEL).toBe("px");
+  it("displays the document unit while keeping presets in internal pixels", () => {
     for (const unit of ["mm", "cm", "inch"] as const) {
       const session = createSession(unit);
       session.editorStore.getState().selectItems(["A"], "replace");
       const before = item(session, "A").stroke!;
       const html = render(session);
-      expect(html).toContain(">ضخامت حاشیه (px)</label>");
+      expect(html).toContain(`ضخامت حاشیه (${unit})`);
+      expect(html).toContain(`value="${formatStrokeWidth(before.width, unit)}"`);
 
       const width = optionToStrokeWidth({ id: 2, label: "2" })!;
       expect(
@@ -208,7 +212,7 @@ describe("Settings appearance: stroke (B)", () => {
             document={session.documentStore.getState().getDocument()}
           />,
         ),
-      ).toContain('stroke-width="2"');
+      ).toContain('stroke-width="4"');
       expect(history(session).past).toHaveLength(1);
       expect(session.editorStore.getState().selectedIds).toEqual(["A"]);
     }
@@ -250,7 +254,7 @@ describe("Settings appearance: stroke (B)", () => {
     });
     expect(item(session, "A").stroke).toBeNull();
     const html = render(session);
-    expect(field(html, "ضخامت حاشیه (px)")).toEqual({ disabled: true });
+    expect(field(html, "ضخامت حاشیه (mm)")).toEqual({ disabled: true });
     expect(field(html, "رنگ حاشیه")).toEqual({ disabled: false });
 
     applyAppearance(session, ["A"], {

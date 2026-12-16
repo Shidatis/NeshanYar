@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { expect, it } from "vitest";
-import { cutDocument, knifeEnd, type PaperRuntime } from "./knife";
+import { cutDocument, knifeEnd, splitStrokePaths, type PaperRuntime } from "./knife";
 import {
   IDENTITY_MATRIX,
   type SketchDocument,
@@ -42,6 +42,26 @@ const doc: SketchDocument = {
 };
 const a = { x: -20, y: 50 },
   b = { x: 120, y: 50 };
+it.each([0, 1.2, -2])("keeps the diamond's three strokes together on each side at x=%s", x => {
+  const scope = new paper.PaperScope();
+  try {
+    scope.setup([1, 1]);
+    const d = "M -108 -76 H 108 M -65 -124 L -37 -76 L 0 -124 L 37 -76 L 65 -124 M -37 -76 L 0 62 L 37 -76";
+    const { paths } = splitStrokePaths(scope, new scope.CompoundPath(d), { x, y: -150 }, { x, y: 100 });
+    expect(paths).toHaveLength(2);
+    const [left, right] = paths.map(data => new scope.CompoundPath(data));
+    for (const half of [left, right]) {
+      expect(half.children).toHaveLength(3);
+      expect(half.children!.every(path => !path.closed)).toBe(true);
+    }
+    expect(left.bounds.x + left.bounds.width).toBeCloseTo(x, 6);
+    expect(right.bounds.x).toBeCloseTo(x, 6);
+  } finally {
+    paper.activate();
+    scope.remove();
+  }
+});
+
 it("splits selected items in place, undo and redo in one step", () => {
   const change = cutDocument(paper, doc, ["a"], a, b).change!;
   expect(change?.add).toHaveLength(2);
@@ -50,10 +70,65 @@ it("splits selected items in place, undo and redo in one step", () => {
   expect(undoDocument(history).present).toEqual(doc);
   expect(redoDocument(undoDocument(history)).present).toEqual(history.present);
   expect(
-    applyDocumentChange(doc, cutDocument(paper, doc, [], a, b).change!).items,
+    applyDocumentChange(doc, cutDocument(paper, doc, ["a", "b"], a, b).change!).items,
   ).toHaveLength(4);
 });
+it("cuts only the frontmost shape and leaves the lower layer intact", () => {
+  const change = cutDocument(paper, doc, [], a, b).change!;
+  expect(change.remove).toEqual(["b"]);
+  const items = applyDocumentChange(doc, change).items;
+  expect(items).toHaveLength(3);
+  expect(items[0]).toEqual(rect);
+  expect(items[1].id).toBe("b");
+});
+it("cuts a foreground object inside a background without crossing the background edges", () => {
+  const background = { ...rect, size: { width: 400, height: 300 } };
+  const front = { ...rect, id: "front", transform: { ...IDENTITY_MATRIX, e: 100 } };
+  const hidden = { ...front, id: "hidden", visible: false };
+  const scene = { ...doc, items: [background, front, hidden] };
+  const change = cutDocument(paper, scene, [], { x: 80, y: 50 }, { x: 220, y: 50 }).change!;
+  expect(change.remove).toEqual(["front"]);
+  expect(applyDocumentChange(scene, change).items[3]).toEqual(hidden);
+});
+it("cuts all crossed members of a selected group in one undo step", () => {
+  const group = { id: "g", type: "group" as const, visible: true, transform: IDENTITY_MATRIX };
+  const items = [...doc.items.map(item => ({ ...item, parentId: group.id })), group];
+  const scene = { ...doc, items };
+  const change = cutDocument(paper, scene, ["g"], a, b).change!;
+  expect(change.remove).toEqual(["a", "b"]);
+  expect(change.add).toHaveLength(4);
+  expect(change.add!.every(({item}) => item.parentId === group.id)).toBe(true);
+  const history = commitDocumentChange(createDocumentHistory(scene), change);
+  expect(history.present.items.at(-1)).toEqual(group);
+  expect(undoDocument(history).present).toEqual(scene);
+  expect(cutDocument(paper, scene, ["a"], a, b).change?.remove).toEqual(["a"]);
+  const automatic = cutDocument(paper, {
+    ...scene, items: [{ ...rect, id: "background" }, ...items],
+  }, [], a, b);
+  expect(automatic.targetGroupId).toBe("g");
+  expect(automatic.change?.remove).toEqual(["a", "b"]);
+});
+it("ignores a partial crossing, hidden subtree and unrelated foreground while cutting a nested group", () => {
+  const outer = { id: "outer", type: "group" as const, visible: true, transform: IDENTITY_MATRIX };
+  const inner = { ...outer, id: "inner", parentId: outer.id };
+  const hidden = { ...inner, id: "hidden", visible: false };
+  const items = [
+    { ...rect, parentId: inner.id }, inner,
+    { ...rect, id: "wide", parentId: outer.id, size: { width: 200, height: 100 } },
+    { ...rect, id: "invisible", parentId: hidden.id }, hidden, outer,
+    { ...rect, id: "other" },
+  ];
+  const scene = { ...doc, items };
+  const change = cutDocument(paper, scene, ["outer"], a, b).change!;
+  expect(change.remove).toEqual(["a"]);
+  expect(change.add!.map(({item}) => item.parentId)).toEqual(["inner", "inner"]);
+  expect(applyDocumentChange(scene, change).items.slice(2)).toEqual(items.slice(1));
+  expect(cutDocument(paper, scene, ["a", "wide"], a, b).change?.remove).toEqual(["a"]);
+});
 it("ignores incomplete and tangent cuts", () => {
+  const cover = { ...rect, id: "cover", size: { width: 300, height: 200 },
+    transform: { ...IDENTITY_MATRIX, e: -50 } };
+  expect(cutDocument(paper, { ...doc, items: [rect, cover] }, [], a, b).change).toBeNull();
   expect(cutDocument(paper, doc, [], a, { x: 40, y: 50 }).change).toBeNull();
   expect(
     cutDocument(paper, doc, [], { x: -1, y: 0 }, { x: 120, y: 0 }).change,

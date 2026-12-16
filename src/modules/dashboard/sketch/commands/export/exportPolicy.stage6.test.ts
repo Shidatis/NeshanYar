@@ -11,6 +11,7 @@ vi.mock("./designNextRuntime", () => ({
   })),
 }));
 vi.mock("./designNextAdapter", () => ({
+  exportItems: () => state.items,
   toDesignNextBoxes: () => ({ boxes: [], items: state.items, selectedIds: [] }),
 }));
 

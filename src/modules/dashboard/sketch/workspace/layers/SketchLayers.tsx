@@ -2,7 +2,6 @@
 import { memo } from "react";
 import { getLayerTree } from "./layerTree";
 import Button from "st/components/Button";
-import { getGroupDescendantIds } from "../../domain/groups/groupTree";
 import SketchCollapsiblePanel from "@/modules/dashboard/sketch/workspace/SketchCollapsiblePanel";
 
 import {
@@ -28,15 +27,17 @@ import {
   setLayerVisibility,
 } from "@/modules/dashboard/sketch/workspace/layers/layersModel";
 import SketchLayerQuickActions from "./SketchLayerQuickActions";
+import { shouldDeleteCanvasSelection } from "../canvas/controllers/deleteShortcut";
 
 type Props = {
   session: SketchSession;
   onDuplicate?: () => void;
+  onUngroup?: (id: string) => void;
   onDelete?: () => void;
   onClear?: () => void;
 };
 
-function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
+function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Props) {
   // Same subscription pattern as SketchWorkspace.
   // Snapshots are stable references owned by the stores.
   const document = useSyncExternalStore(
@@ -175,22 +176,13 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
     selectedIds.length === 1
       ? items.find((item) => item.id === selectedIds[0])
       : undefined;
-  const movingIds =
-    selectedLayer && isReorderEnabled(search)
-      ? [
-          selectedLayer.id,
-          ...(selectedLayer.type === "group"
-            ? getGroupDescendantIds(items, selectedLayer.id)
-            : []),
-        ]
-      : [];
-  const movingSet = new Set(movingIds);
-  const firstMovingIndex = items.findIndex((item) => movingSet.has(item.id));
-  const topLayer = [...items]
-    .reverse()
-    .findIndex((item) => movingSet.has(item.id));
-  const above = topLayer >= 0 ? items[items.length - topLayer] : undefined;
-  const below = firstMovingIndex > 0 ? items[firstMovingIndex - 1] : undefined;
+  const movingIds = selectedLayer && isReorderEnabled(search) ? [selectedLayer.id] : [];
+  const siblings = selectedLayer && movingIds.length
+    ? items.filter(item => (item.parentId ?? null) === (selectedLayer.parentId ?? null))
+    : [];
+  const index = siblings.findIndex(item => item.id === selectedLayer?.id);
+  const above = siblings[index + 1];
+  const below = siblings[index - 1];
 
   return (
     <SketchCollapsiblePanel
@@ -213,9 +205,23 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
         </div>
       </div>
 
+      <div
+        className="contents"
+        onKeyDownCapture={(event) => {
+          const list = event.currentTarget;
+          const active = list.ownerDocument.activeElement;
+          if (!onDelete || !selectedIds.length || !shouldDeleteCanvasSelection(
+            event.nativeEvent, active, list.contains(active), !!touchDrag.current, list,
+          )) return;
+          event.preventDefault();
+          event.stopPropagation();
+          onDelete();
+        }}
+      >
       <GridList
         aria-label="لایه‌های طراحی"
         items={filteredItems}
+        dependencies={[rows]}
         selectionMode="multiple"
         selectionBehavior="replace"
         selectedKeys={selectedIds}
@@ -260,14 +266,7 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
           const target = getTouchDrop(event);
           clearTouchDrag(event.pointerId);
           if (!target || !isReorderEnabled(search)) return;
-          const currentItems = session.documentStore
-            .getState()
-            .getDocument().items;
-          const ids = [
-            drag.layerId,
-            ...getGroupDescendantIds(currentItems, drag.layerId),
-          ];
-          reorderLayers(session, ids, target.layerId, target.position);
+          reorderLayers(session, [drag.layerId], target.layerId, target.position);
         }}
         onPointerCancel={(event) => clearTouchDrag(event.pointerId)}
         onLostPointerCapture={(event) => clearTouchDrag(event.pointerId)}
@@ -284,6 +283,7 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
         {(item) => (
           <SketchLayerItem
             item={item}
+            onUngroup={onUngroup}
             displayName={rowById.get(item.id)?.name}
             depth={rowById.get(item.id)?.depth}
             memberCount={rowById.get(item.id)?.count}
@@ -306,6 +306,7 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear }: Props) {
           />
         )}
       </GridList>
+      </div>
       <div className="flex flex-wrap gap-2 px-4 py-2 lg:[@media(pointer:fine)]:hidden">
         <Button
           color="ghost"

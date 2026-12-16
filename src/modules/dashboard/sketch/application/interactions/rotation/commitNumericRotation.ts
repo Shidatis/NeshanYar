@@ -22,7 +22,7 @@ export function commitNumericRotation(
     selectedIds.length === 1
       ? document.items.find((candidate) => candidate.id === selectedIds[0])
       : undefined;
-  const current = item
+  const current = item && item.type !== "group"
     ? getItemEditorRotation(item)
     : session.rotationState.getAngle(document, selectedIds);
   if (current === null) return false;

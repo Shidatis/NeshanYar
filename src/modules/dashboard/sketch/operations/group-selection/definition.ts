@@ -97,8 +97,7 @@ function buildGroupChange(
   };
 }
 
-// Temporary product switch: preserve the implementation and existing groups.
-export const GROUP_CREATION_ENABLED = false;
+export const GROUP_CREATION_ENABLED = true;
 
 export const groupSelectionOperation: OperationDefinition = {
   id: "group-selection",

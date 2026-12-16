@@ -252,3 +252,37 @@ describe("Layers reorder (Document store)", () => {
     expect(legacySnapshot()).toBe(before);
   });
 });
+
+describe("round-trip layer drops", () => {
+  it.each([false, true])("restores paint and hit order when raised again (group=%s)", (grouped) => {
+    const initial = createSession().documentStore.getState().getDocument();
+    const lower = rect("lower", "Lower");
+    const upper = rect("upper", "Upper");
+    const session = createSketchSession({
+      ...initial,
+      items: grouped ? [lower, {...upper, parentId:"group"}, {
+        id:"group", type:"group", visible:true, name:"Group", transform:upper.transform,
+      }] : [lower,upper],
+    });
+    const check = (top: string) => {
+      const current = session.documentStore.getState().getDocument();
+      const svg = renderToStaticMarkup(<SketchCanvas document={current}/>);
+      const order = Array.from(svg.matchAll(/data-sketch-shape-item="([^"]+)"/g), m=>m[1]);
+      expect(order).toEqual(top === "upper" ? ["lower","upper"] : ["upper","lower"]);
+      expect(hitTestDocument(current,{x:100,y:100})?.id).toBe(top);
+    };
+    const id = grouped ? "group" : "upper";
+    expect(reorderLayers(session,[id],"lower","after")).toBe(true);
+    check("lower");
+    expect(reorderLayers(session,[id],"lower","before")).toBe(true);
+    check("upper");
+    expect(reorderLayers(session,["lower"],id,"before")).toBe(true);
+    check("lower");
+    expect(reorderLayers(session,["lower"],id,"after")).toBe(true);
+    check("upper");
+    session.documentStore.getState().undo();
+    check("lower");
+    session.documentStore.getState().redo();
+    check("upper");
+  });
+});

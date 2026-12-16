@@ -82,6 +82,7 @@
       classAttr +
       fillNoneAttr +
       strokeAttrs +
+      (o.paint && o.paint.gradientStyle ? ' style="' + escapeXml(o.paint.gradientStyle) + '"' : "") +
       ' fill-rule="' +
       o.geometry.fillRule +
       '" d="' +
@@ -237,6 +238,7 @@
       "\n" +
       "   ]]>\n" +
       "  </style>\n" +
+      (scene.gradientDefs || "") +
       " </defs>\n" +
       ' <g id="' +
       root.layerId +

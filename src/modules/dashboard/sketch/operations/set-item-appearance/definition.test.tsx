@@ -52,7 +52,7 @@ const textItem = {
   fontFamily: "Vazir",
   fontSize: 12,
   letterSpacing: 0,
-} as SketchItem;
+} satisfies SketchItem;
 
 const svgItem = {
   id: "S",
@@ -131,8 +131,7 @@ describe("set-item-appearance: common validation", () => {
       ["A", "X"],
       ["H"],
       ["A", "H"],
-      ["T"],
-      ["A", "T"],
+      ["T", "X"],
       ["S"],
       ["A", "S"],
     ]) {
@@ -144,6 +143,20 @@ describe("set-item-appearance: common validation", () => {
 });
 
 describe("set-item-appearance: fill (A)", () => {
+  it("replaces a text gradient even when choosing its current swatch and restores it on undo", () => {
+    const textGradient = {
+      x1: 0, y1: 0, x2: 1, y2: 1,
+      stops: [{ offset: 0, color: "#000", opacity: 1 }, { offset: 1, color: "#fff", opacity: 1 }],
+    };
+    const source = createDocument([{ ...textItem, textGradient }]);
+    const store = createSketchDocumentStore(source);
+    const change = build(source, { ids: ["T"], target: "fill", value: "#000000" });
+    store.getState().applyChange(change!, "fill");
+    const item = store.getState().getDocument().items[0];
+    expect(item.type === "text" && item.textGradient).toBeUndefined();
+    store.getState().undo();
+    expect(store.getState().getDocument().items[0]).toMatchObject({ textGradient });
+  });
   it("changes a rectangle fill and keeps stroke / transform", () => {
     const document = createDocument();
     const change = build(document, {
@@ -372,7 +385,9 @@ describe("set-item-appearance: stroke (B)", () => {
     const svg = renderToStaticMarkup(
       <SketchCanvas document={store.getState().getDocument()} />,
     );
-    expect(svg).toContain('stroke-width="5"');
+    expect(get(store.getState().getDocument(), "A").stroke?.width).toBe(5);
+    // Outside alignment masks the inner half of the centered SVG stroke.
+    expect(svg).toContain('stroke-width="10"');
     expect(svg).toContain('stroke-linejoin="bevel"');
     store.getState().undo();
     store.getState().undo();

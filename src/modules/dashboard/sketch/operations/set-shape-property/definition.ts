@@ -12,6 +12,7 @@ import {
 } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationAngle";
 import {
   buildGroupShapePropertyChange,
+  isGroupSelection,
   getGroupSelectionProperties,
 } from "./groupSelectionProperties";
 import { resolveSvgLocalBounds } from "@/modules/dashboard/sketch/domain/transform/svgBounds";
@@ -103,7 +104,7 @@ export const setShapePropertyOperation: OperationDefinition = {
   canExecute(context, payload) {
     const data = parsePayload(payload);
     if (!data) return false;
-    if (context.selectedIds.length > 1) {
+    if (isGroupSelection(context.document, context.selectedIds)) {
       return (
         getGroupSelectionProperties(context.document, context.selectedIds) !==
         null
@@ -122,7 +123,7 @@ export const setShapePropertyOperation: OperationDefinition = {
     if (!this.canExecute(context, payload)) return null;
 
     const data = parsePayload(payload)!;
-    if (context.selectedIds.length > 1) {
+    if (isGroupSelection(context.document, context.selectedIds)) {
       return buildGroupShapePropertyChange(context, data);
     }
     const item = context.document.items.find(

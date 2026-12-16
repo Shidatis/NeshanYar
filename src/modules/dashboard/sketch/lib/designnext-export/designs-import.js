@@ -631,10 +631,11 @@
                         return;
                     }
                     let bbox = shapeBBoxInSvg(mounted, el);
-                    if (!bbox || !(bbox.width > 0.0001) || !(bbox.height > 0.0001)) {
+                    if (!bbox || !(bbox.width > 0.0001 || bbox.height > 0.0001)) {
                         return;
                     }
-                    const pad = maxStrokeExtent(el) || 0;
+                    const pad = maxStrokeExtent(el) || (bbox.width && bbox.height ? 0 :
+                        parseFloat(window.getComputedStyle(el).strokeWidth) / 2 || 0.5);
                     const frame = {
                         x: bbox.x - pad,
                         y: bbox.y - pad,
@@ -735,6 +736,7 @@
             const objects = measured.map(function (item) {
                 return {
                     name: item.name,
+                    sourceIndex: item.elIndex,
                     x: 0,
                     y: 0,
                     widthPx: item.widthPx,

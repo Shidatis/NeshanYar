@@ -1,5 +1,17 @@
 import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 
+/** A hit inside a selected subgroup drags that subgroup, not its parent. */
+export function selectionPath(items: readonly SketchItem[], leaf: string) {
+  const byId = new Map(items.map(item => [item.id, item]));
+  const path = [leaf];
+  let parent = byId.get(leaf)?.parentId;
+  while (parent && !path.includes(parent) && byId.get(parent)?.type === "group") {
+    path.push(parent);
+    parent = byId.get(parent)?.parentId;
+  }
+  return path.reverse();
+}
+
 export function getGroupDescendantIds(
   items: readonly SketchItem[],
   groupId: string,

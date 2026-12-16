@@ -10,6 +10,27 @@ import {
   type DesignNextImportedBox,
 } from "./designNextSvgImport";
 import { importSvgTextIntoSession } from "./importSvgIntoSession";
+import { getMultiAppearance } from "../../workspace/canvasRight/multiAppearanceModel";
+import { formatStrokeWidth } from "../../domain/documents/strokeWidthUnits";
+
+it("keeps the two diamond widths and joins independent of the three unstroked paths", () => {
+  const item = designNextBoxToSketchItem(box({
+    paintParts: [600, 350, 0, 0, 0].map((width, index) => ({
+      index, scale: 1, fill: width ? null : "#ffaa00",
+      strokeRef: width ? "gold" : undefined,
+      stroke: width ? {
+        width, color: "#ffaa00", mode: "normal", position: "outside",
+        join: index ? "round" : "miter", miterLimit: 4,
+      } : null,
+    })),
+  }), "diamond");
+  const appearance = getMultiAppearance([item]);
+  expect(appearance.hasStroke).toBe(true);
+  expect(appearance.strokeWidth).toBe("mixed");
+  expect(appearance.strokeJoin).toBe("mixed");
+  expect(appearance.strokeWidths.map(w => formatStrokeWidth(w, "cm"))).toEqual(["0.6", "0.35"]);
+  expect(item.importedAppearance?.parts?.filter(p => !p.stroke)).toHaveLength(3);
+});
 
 /**
  * Stage 6 SVG Import (DesignNext importSvgAdditive). DesignNext itself runs in
@@ -134,6 +155,17 @@ describe("Stage 6: SVG Import (DesignNext adapter)", () => {
     expect(s.editorStore.getState().selectedIds).toEqual(ids);
     s.documentStore.getState().undo();
     expect(s.documentStore.getState().getDocument()).toEqual(before);
+  });
+
+  it("does not commit an assistant design cancelled during import", async () => {
+    const s = session();
+    const before = s.documentStore.getState().getDocument();
+    boxes.value = [box()];
+    const controller = new AbortController();
+    const pending = importSvgTextIntoSession(s, "<svg/>", "assistant.svg", "append", controller.signal);
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    expect(s.documentStore.getState().getDocument()).toBe(before);
   });
 
   it("a failed import leaves document and History untouched", async () => {

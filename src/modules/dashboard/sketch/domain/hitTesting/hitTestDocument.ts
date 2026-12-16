@@ -14,6 +14,7 @@ import {
 } from "@/modules/dashboard/sketch/domain/hitTesting/text";
 import { hitTestOutsideStroke } from "@/modules/dashboard/sketch/domain/hitTesting/stroke";
 import { hitTestSvg } from "@/modules/dashboard/sketch/domain/hitTesting/svg";
+import { createItemVisibilityResolver } from "../groups/groupTree";
 /**
  * تشخیص برخورد با یک آیتم.
  *
@@ -52,7 +53,7 @@ export function hitTestItem(item: SketchItem, point: Point, zoom = 1): boolean {
       );
 
     case "svg":
-      return hitTestSvg(item, point);
+      return hitTestSvg(item, point, zoom);
     // Geometry for this type is not ready yet.
     case "path":
       return false;
@@ -80,10 +81,11 @@ export function hitTestDocument(
   }
 
   // Reverse traversal: topmost layer first.
+  const visible = createItemVisibilityResolver(document.items);
   for (let index = document.items.length - 1; index >= 0; index--) {
     const item = document.items[index];
 
-    if (hitTestItem(item, point, zoom)) {
+    if (hitTestItem(item, point, zoom) && visible(item.id)) {
       return item;
     }
   }

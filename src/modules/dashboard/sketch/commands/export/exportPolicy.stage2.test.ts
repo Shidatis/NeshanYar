@@ -17,11 +17,16 @@ import {
   type SketchDocument,
   type SketchItem,
 } from "../../domain/documents";
-import {
-  UNCONVERTED_TEXT_EXPORT_MESSAGE,
-  UnconvertedTextExportError,
-  prepareDesignNextExport,
-} from "./exportDocumentToSvg";
+import { prepareDesignNextExport } from "./exportDocumentToSvg";
+
+const convert = vi.hoisted(() => vi.fn(async (item: SketchItem) => ({
+  ...item, type: "svg", convertedFromText: true,
+  markup: "<svg/>", viewBox: { x: 0, y: 0, width: 10, height: 10 },
+  vectorPaths: [{ d: "M0 0L10 0L10 10Z", fill: "#111" }],
+})));
+vi.mock("../convert-to-curves/designNextTextToCurves", () => ({
+  designNextTextToVectorItem: convert,
+}));
 
 const text = (id: string, value = "سلام", visible = true): SketchItem => ({
   id,
@@ -58,20 +63,26 @@ const doc = (items: SketchItem[]): SketchDocument => ({
 describe("Stage 2 export policy: unconverted text never reaches the SVG", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("stops a page export that contains live text, before loading DesignNext, without converting", async () => {
-    const error = await prepareDesignNextExport(doc([rect, text("t")])).catch((e) => e);
-    expect(error).toBeInstanceOf(UnconvertedTextExportError);
-    expect(error.message).toBe(UNCONVERTED_TEXT_EXPORT_MESSAGE);
-    expect(error.itemIds).toEqual(["t"]);
-    expect(runtime.loadDesignNextExport).not.toHaveBeenCalled();
+  it("outlines text on the export copy only", async () => {
+    const source = doc([rect, text("t")]);
+    await prepareDesignNextExport(source);
+    expect(convert).toHaveBeenCalledOnce();
+    expect(source.items[1]).toEqual(text("t"));
+    expect(runtime.createDesignNextExporter).toHaveBeenCalledWith(
+      expect.anything(), expect.arrayContaining([expect.objectContaining({ id: "t", convertedFromText: true })]),
+      expect.anything(), "mm", [],
+    );
   });
 
-  it("stops a selection export only when the selection contains text", async () => {
-    await expect(prepareDesignNextExport(doc([rect, text("t")]), ["t"])).rejects.toBeInstanceOf(UnconvertedTextExportError);
+  it("only outlines selected text and propagates conversion failure", async () => {
+    convert.mockRejectedValueOnce(new Error("missing font"));
+    await expect(prepareDesignNextExport(doc([rect, text("t")]), ["t"])).rejects.toThrow("missing font");
     await expect(prepareDesignNextExport(doc([rect, text("t")]), ["r"])).resolves.toMatchObject({ svg: "<svg/>" });
+    expect(convert).toHaveBeenCalledOnce();
   });
 
   it("ignores hidden and blank text (they paint nothing)", async () => {
     await expect(prepareDesignNextExport(doc([rect, text("h", "سلام", false), text("b", "  ")]))).resolves.toMatchObject({ svg: "<svg/>" });
+    expect(convert).not.toHaveBeenCalled();
   });
 });

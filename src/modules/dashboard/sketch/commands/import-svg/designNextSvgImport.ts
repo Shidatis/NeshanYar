@@ -1,4 +1,6 @@
-import type { ImportedSvgItem, Matrix2D } from "../../domain/documents";
+import type { ImportedSvgItem, Matrix2D, SvgPaintPart } from "../../domain/documents";
+import { readPaintParts, summarizePaint } from "./svgPaintParts";
+import { splitSvgGroups, type SourceGroup } from "./svgGroups";
 import {
   createDesignNextExporter,
   loadDesignNextExport,
@@ -11,6 +13,8 @@ import {
  * are adapted to Sketch items (markup and viewBox kept verbatim).
  */
 export interface DesignNextImportedBox {
+  sourceIndex?: number;
+  groups?: SourceGroup[];
   id: number;
   name?: string;
   x: number;
@@ -26,6 +30,7 @@ export interface DesignNextImportedBox {
   fill?: string;
   stroke?: string;
   strokeWidth?: number;
+  paintParts?: SvgPaintPart[];
   strokeLineJoin?: "miter" | "round" | "bevel";
   strokeMiterLimit?: number;
   paintMode?: "single" | "mixed";
@@ -107,6 +112,7 @@ export async function importSvgWithDesignNext(
   const boxHelpers = g.DesignBoxes.create({ state });
   const view = g.DesignView.create({ state });
   const paint: Api = g.DesignPaint.create({
+    readPaintParts,
     state,
     normalizeFillHex: color.normalizeFillHex,
     rgbToHex: color.rgbToHex,
@@ -166,6 +172,7 @@ export async function importSvgWithDesignNext(
     readDeclaredViewBox: mount.readDeclaredViewBox,
     strokeImportFromDetected: paint.strokeImportFromDetected,
   });
+  const ancestry: SourceGroup[][] = [];
   const imp: Api = g.DesignImport.create({
     state,
     ...ui,
@@ -175,7 +182,8 @@ export async function importSvgWithDesignNext(
     buildTpRestoredObjectSpecs: objects.buildTpRestoredObjectSpecs,
     contentFramesOutsideDeclaredPage: objects.contentFramesOutsideDeclaredPage,
     withMountedSvg: objects.withMountedSvg,
-    detectSvgLogicalObjects: scope.detectSvgLogicalObjects,
+    detectSvgLogicalObjects: (svg: SVGSVGElement, raw: string) =>
+      splitSvgGroups(scope.detectSvgLogicalObjects(svg, raw), ancestry),
     scopeSvgIdsAndClasses: scope.scopeSvgIdsAndClasses,
     stripDnIdx: scope.stripDnIdx,
     inferUnitsPerCm: mount.inferUnitsPerCm,
@@ -202,7 +210,11 @@ export async function importSvgWithDesignNext(
   if (!ok) {
     throw new Error(status || "افزودن SVG ناموفق بود.");
   }
-  return { boxes: state.boxes.slice(), status };
+  const boxes = state.boxes.slice();
+  for (const box of boxes) {
+    if (box.sourceIndex != null) box.groups = ancestry[box.sourceIndex];
+  }
+  return { boxes, status };
 }
 
 /**
@@ -257,7 +269,11 @@ export function designNextBoxToSketchItem(
 
     convertedFromText: !!box.convertedFromText,
 
-    importedAppearance: {
+    importedAppearance: box.paintParts?.length ? summarizePaint(box.paintParts.map(part => ({
+      ...part,
+      scale: part.scale * sx,
+      stroke: part.stroke && { ...part.stroke, width: part.stroke.width * sx },
+    }))) : {
       fill: box.fill && box.fill !== "none" ? box.fill : null,
 
       stroke:

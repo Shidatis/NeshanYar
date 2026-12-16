@@ -47,6 +47,7 @@ export { default as IconExpressionlessCircle } from './src/ExpressionlessCircle'
 export { default as IconEye } from './src/Eye';
 export { default as IconEyeClosed } from './src/EyeClosed';
 export { default as IconFile } from './src/File';
+export { default as IconFocusStar } from './src/FocusStar';
 export { default as IconFolder } from './src/Folder';
 export { default as IconFolderOpen } from './src/FolderOpen';
 export { default as IconForbiddenCircle } from './src/ForbiddenCircle';

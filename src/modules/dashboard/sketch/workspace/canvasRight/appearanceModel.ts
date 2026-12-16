@@ -28,6 +28,26 @@ export type AppearanceTarget =
 
 export type AppearanceResult = "applied" | "noop" | "empty" | "unsupported";
 
+// Recolor existing SVG paints without filling open lines or outlining stars.
+export function paintTargetIds(items: readonly SketchItem[], ids: readonly string[], change: AppearanceTarget) {
+  const byId = new Map(items.map(item => [item.id, item]));
+  const key = change.target === "fill" ? "fill" : "stroke";
+  return [...new Set(ids.flatMap(id => {
+    if (byId.get(id)?.type !== "group") return [id];
+    const members = getAppearanceTargetIds(items, [id]);
+    const painted = members.filter(member => {
+      const item = byId.get(member);
+      return item?.type === "svg" && item.importedAppearance?.[key];
+    });
+    if (!painted.length) return members;
+    const keep = new Set(painted);
+    return members.filter(member => {
+      const item = byId.get(member);
+      return item?.type !== "svg" || !item.importedAppearance || keep.has(member);
+    });
+  }))];
+}
+
 /**
  * Applies one appearance change to the given ids through the
  * registered "set-item-appearance" operation (one history entry).
@@ -43,7 +63,7 @@ export function applyAppearance(
   if (edited !== null) return edited;
 
   const document = session.documentStore.getState().getDocument();
-  ids = getAppearanceTargetIds(document.items, ids);
+  ids = paintTargetIds(document.items, ids, change);
   const hasImportedSvg = document.items.some(
     (item) =>
       ids.includes(item.id) &&
@@ -105,8 +125,8 @@ export function applyAppearanceToTextEdit(
         Array.isArray(draft.charFills) &&
         result.charFills.length === draft.charFills.length &&
         result.charFills.every((v, i) => v === draft.charFills![i]));
-    if (colorKey(result.fill) !== colorKey(draft.fill) || !sameFills) {
-      next = { ...draft, fill: result.fill, charFills: result.charFills };
+    if (draft.textGradient || colorKey(result.fill) !== colorKey(draft.fill) || !sameFills) {
+      next = { ...draft, textGradient: undefined, fill: result.fill, charFills: result.charFills };
     }
   } else {
     if (
@@ -192,9 +212,10 @@ export async function applyImportedSvgAppearance(
   ids: readonly string[],
   change: AppearanceTarget,
 ): Promise<AppearanceResult> {
-  ids = getAppearanceTargetIds(
+  ids = paintTargetIds(
     session.documentStore.getState().getDocument().items,
     ids,
+    change,
   );
   if (!ids.length) return "empty";
 
@@ -249,10 +270,20 @@ export async function applyImportedSvgAppearance(
       continue;
     }
 
-    const stroke = nextStroke(appearance.stroke, {
-      ids: [item.id],
-      ...change,
-    });
+    const payload = { ids: [item.id], ...change };
+    let stroke = nextStroke(appearance.stroke, payload);
+    // The first path can already match the request while another path differs.
+    if (stroke === undefined && appearance.parts) {
+      for (const part of appearance.parts) {
+        if (!part.stroke) continue;
+        stroke = nextStroke(part.stroke, payload);
+        if (stroke !== undefined) break;
+        if (part.strokeRef && change.target === "stroke-color" && change.value) {
+          stroke = { ...part.stroke, color: change.value };
+          break;
+        }
+      }
+    }
 
     if (stroke === undefined) continue;
 

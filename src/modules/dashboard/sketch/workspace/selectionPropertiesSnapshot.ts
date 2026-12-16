@@ -2,7 +2,7 @@ import { getTextMetricsVersion, subscribeTextMetrics } from "../domain/text/text
 import type { SketchSession } from "../application/editor/SketchSession";
 import { fromDocumentUnit } from "../domain/documents";
 import { getShapeProperties } from "../operations/set-shape-property/definition";
-import { getGroupSelectionProperties } from "../operations/set-shape-property/groupSelectionProperties";
+import { getGroupSelectionProperties, isGroupSelection } from "../operations/set-shape-property/groupSelectionProperties";
 import {
   getItemEditorRotation,
   normalizeEditorAngle,
@@ -65,7 +65,7 @@ export function createSelectionPropertiesReader(
 
     let dimensions: { width: number; height: number } | null = null;
     let rotation: number | undefined;
-    if (selectedIds.length > 1) {
+    if (isGroupSelection(propertyDocument, selectedIds)) {
       const group = getGroupSelectionProperties(propertyDocument, selectedIds);
       const selected = new Set(selectedIds);
       const items = group

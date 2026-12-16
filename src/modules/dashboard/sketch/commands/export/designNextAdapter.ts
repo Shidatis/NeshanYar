@@ -18,6 +18,7 @@ import { getParagraphFrame, layoutText } from "../../domain/text/textMetrics";
 import { buildFillRuns } from "../../domain/text/charFills";
 import type { DesignNextBox } from "./designNextRuntime";
 import { buildNativeGeometrySource } from "./nativeGeometrySource";
+import { resolveSvgLocalBounds } from "../../domain/transform/svgBounds";
 const escape = (value: string) =>
   value
     .replaceAll("&", "&amp;")
@@ -41,9 +42,21 @@ function localMarkup(item: SketchItem): {
     const paths = item.convertedFromText
       ? compoundTextPaths(item.vectorPaths)
       : item.vectorPaths;
+    const gradient = item.textGradient;
     let markup = paths
-      .map((p) => pathMarkup(p.d, p.fill, p.fillRule ?? "nonzero", p.role))
+      .map((p) => pathMarkup(p.d, gradient && p.fill ? "url(#text-fill)" : p.fill, p.fillRule ?? "nonzero", p.role))
       .join("");
+    if (gradient) {
+      const b = resolveSvgLocalBounds(item);
+      const stops = gradient.stops.map(s =>
+        `<stop offset="${Number(s.offset)}" stop-color="${escape(s.color)}" stop-opacity="${Number(s.opacity)}"/>`
+      ).join("");
+      const tag = gradient.kind === "radial" ? "radialGradient" : "linearGradient";
+      const coords = gradient.kind === "radial"
+        ? `cx="${Number(gradient.cx)}" cy="${Number(gradient.cy)}" fx="${Number(gradient.fx)}" fy="${Number(gradient.fy)}" r="${Number(gradient.r)}" fr="${Number(gradient.fr)}"`
+        : `x1="${Number(gradient.x1)}" y1="${Number(gradient.y1)}" x2="${Number(gradient.x2)}" y2="${Number(gradient.y2)}"`;
+      markup = `<defs><${tag} id="text-fill" gradientUnits="userSpaceOnUse" gradientTransform="matrix(${b.width} 0 0 ${b.height} ${b.x} ${b.y})" ${coords}>${stops}</${tag}></defs>${markup}`;
+    }
     if (item.clipFrame) {
       markup = `<defs><clipPath id="frame"><rect width="${item.clipFrame.width}" height="${item.clipFrame.height}"/></clipPath></defs><g clip-path="url(#frame)">${markup}</g>`;
     }
@@ -163,12 +176,12 @@ const VIEWPORT_ATTRIBUTES = new Set([
 ]);
 
 /** Only adapt the document model. Geometry, paint and serialization belong to DesignNext. */
-export function toDesignNextBoxes(
+export function exportItems(
   document: SketchDocument,
   selectedIds: readonly string[] = [],
 ) {
   const selected = new Set(expandGroupSelection(document.items, selectedIds));
-  const items = document.items.filter(
+  return document.items.filter(
     (item) =>
       item.type !== "group" &&
       // Blank text paints nothing (DesignNext exports it as "empty").
@@ -176,6 +189,13 @@ export function toDesignNextBoxes(
       isItemEffectivelyVisible(document.items, item.id) &&
       (!selectedIds.length || selected.has(item.id)),
   );
+}
+
+export function toDesignNextBoxes(
+  document: SketchDocument,
+  selectedIds: readonly string[] = [],
+) {
+  const items = exportItems(document, selectedIds);
   const boxes: DesignNextBox[] = items.map((item) => {
     const { markup, stroke } = localMarkup(item);
     const { a, b, c, d, e, f } = item.transform;

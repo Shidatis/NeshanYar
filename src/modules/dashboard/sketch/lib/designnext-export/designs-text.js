@@ -663,7 +663,7 @@
             } catch (e) {
                 return null;
             }
-            if (!b || !(b.width > 0.0001) || !(b.height > 0.0001)) {
+            if (!b || !(b.width > 0.0001 || b.height > 0.0001)) {
                 return null;
             }
 
@@ -721,7 +721,7 @@
             }
             if (svg.contains && svg.contains(el)) {
                 const b = elementBBoxInSvgUserSpace(el, svg);
-                if (b && b.width > 0.0001 && b.height > 0.0001) {
+                if (b && (b.width > 0.0001 || b.height > 0.0001)) {
                     return b;
                 }
             }

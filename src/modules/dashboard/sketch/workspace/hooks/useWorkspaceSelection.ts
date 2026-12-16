@@ -121,6 +121,7 @@ export function useWorkspaceSelection({
     point: Point,
     shiftKey: boolean,
     deepSelect = false,
+    cycle = false,
   ) => {
     selectAtDocumentPoint(
       // Fresh: a text commit in the same press may have just changed it.
@@ -130,6 +131,7 @@ export function useWorkspaceSelection({
       shiftKey,
       viewport.zoom,
       deepSelect,
+      cycle,
     );
     setTransformMode("resize");
   };

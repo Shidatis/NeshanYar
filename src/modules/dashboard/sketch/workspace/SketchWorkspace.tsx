@@ -200,6 +200,7 @@ const SketchWorkspace = ({
   };
 
   const handleDeleteSelection = () =>
+    !canvasRef.current?.isGestureActive() &&
     removeSketchItems(session, "selection", () => {
       setPreviewDocument(null);
       setTransformMode("resize");
@@ -221,14 +222,14 @@ const SketchWorkspace = ({
     return removed;
   };
 
-  const handleGroupSelection = (ungroup: boolean, all = false): boolean => {
+  const handleGroupSelection = (ungroup: boolean, all = false, layerId?: string): boolean => {
     if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive())
       return false;
     const store = session.documentStore.getState();
     const editor = session.editorStore.getState();
     const context = {
       document: store.getDocument(),
-      selectedIds: editor.selectedIds,
+      selectedIds: layerId === undefined ? editor.selectedIds : [layerId],
     };
     const groupId = createSketchId();
     const change = ungroup
@@ -513,7 +514,7 @@ const SketchWorkspace = ({
           onRotateEnd={rotate.handleRotateEnd}
           onRotateCancel={rotate.handleRotateCancel}
           activeToolId={activeToolId}
-          onCut={async (a,b) => {
+          onCut={async (a,b,targets) => {
             const store=session.documentStore.getState();
             const editor=session.editorStore.getState();
             const before=store.getDocument();
@@ -528,14 +529,20 @@ const SketchWorkspace = ({
                 current.selectedIds.some((id, i) => id !== editor.selectedIds[i]) ||
                 session.textEdit.getSnapshot()
               ) return;
-              const {change,textHit,unsupported}=cutDocument((window as unknown as {paper:PaperRuntime}).paper,before,editor.selectedIds,a,b);
+              const {change,textHit,unsupported,targetGroupId}=cutDocument((window as unknown as {paper:PaperRuntime}).paper,before,targets,a,b);
               if(change){
                 store.applyChange(change,"برش شکل‌ها");
-                editor.selectItems(change.add!.map(({item})=>item.id),"replace");
+                const singleGroup = targets.length === 1 && before.items.some(
+                  item => item.id === targets[0] && item.type === "group",
+                );
+                const nextIds = targetGroupId ? [targetGroupId] : singleGroup
+                  ? targets : change.add!.map(({item}) => item.id);
+                editor.selectItems(nextIds, "replace");
+                return;
               }
               if(textHit)window.alert("برای برش متن، ابتدا آن را به منحنی تبدیل کنید.");
               else if(unsupported)store.setLastOperation("این SVG مسیر قابل برش ندارد.");
-              else if(!change)store.setLastOperation("خط برش باید از دو لبهٔ شکل عبور کند.");
+              else if(!change)store.setLastOperation("خط برش باید مسیر باز را قطع کند یا از دو لبهٔ شکل بسته بگذرد.");
             } catch {
               store.setLastOperation("برش انجام نشد. هندسهٔ شکل را بررسی کنید.");
             }
@@ -560,6 +567,7 @@ const SketchWorkspace = ({
       {isPanelInLayout("layers", layoutMode) && (
         <SketchLayers
           session={session}
+          onUngroup={(id) => handleGroupSelection(true, false, id)}
           onDuplicate={handleDuplicateSelection}
           onDelete={handleDeleteSelection}
           onClear={handleClearPage}
@@ -568,6 +576,7 @@ const SketchWorkspace = ({
       {/* E-41-F-1 drawers: the same components, mounted only while open. */}
       <WorkspaceDrawers
         session={session}
+        onUngroup={(id) => handleGroupSelection(true, false, id)}
         onDuplicate={handleDuplicateSelection}
         onDelete={handleDeleteSelection}
         onClear={handleClearPage}

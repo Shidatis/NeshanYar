@@ -1,7 +1,7 @@
 "use client";
 
 import type { PointerEvent } from "react";
-import { Button as AriaButton, GridListItem } from "react-aria-components";
+import { GridListItem } from "react-aria-components";
 
 import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 import { cn } from "st/utils/utils";
@@ -22,6 +22,7 @@ type Props = {
   memberCount?: number;
   expanded?: boolean;
   onToggleExpanded?: () => void;
+  onUngroup?: (id: string) => void;
   onTouchDragStart?: (
     event: PointerEvent<HTMLButtonElement>,
     id: string,
@@ -40,6 +41,7 @@ export default function SketchLayerItem({
   memberCount = 0,
   expanded = false,
   onToggleExpanded,
+  onUngroup,
 }: Props) {
   const { label, icon } = getSketchElementMeta(String(item.type), "layer");
 
@@ -69,30 +71,41 @@ export default function SketchLayerItem({
     >
       {({ isSelected, allowsDragging }) => (
         <>
-          <div className="gap-8x flex items-center">
+          <div className="gap-8x flex min-w-0 items-center">
             {item.type === "group" && (
-              <AriaButton
+              <Button
+                color="ghost"
+                size="sm"
+                iconOnly
                 aria-label={`${expanded ? "بستن" : "باز کردن"} ${name}`}
                 aria-expanded={expanded}
                 onPress={onToggleExpanded}
-                className="flex size-8 shrink-0 items-center justify-center rounded-md"
-              >
-                <IconAltArrowDown
-                  width={16}
-                  height={16}
-                  className={expanded ? "" : "rotate-90"}
-                />
-              </AriaButton>
+                className="h-8 w-8 shrink-0 !px-0"
+                icon={
+                  <IconAltArrowDown
+                    width={16}
+                    height={16}
+                    className={expanded ? "" : "rotate-90"}
+                  />
+                }
+              />
             )}
             {allowsDragging && (
-              <AriaButton
+              <Button
                 slot="drag"
-                onPointerDown={(event) => onTouchDragStart?.(event, item.id)}
+                color="ghost"
+                size="sm"
+                iconOnly
+                onPointerDown={(event) =>
+                  onTouchDragStart?.(
+                    event as PointerEvent<HTMLButtonElement>,
+                    item.id,
+                  )
+                }
                 aria-label={`جابه‌جایی ${name}`}
-                className="text-font-neutral focus-ring flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md lg:hidden"
-              >
-                <IconHamburgerMenu width={14} height={14} />
-              </AriaButton>
+                className="text-font-neutral h-8 w-8 shrink-0 cursor-grab touch-none !px-0 lg:hidden"
+                icon={<IconHamburgerMenu width={14} height={14} />}
+              />
             )}
             <span
               aria-hidden="true"
@@ -104,10 +117,10 @@ export default function SketchLayerItem({
               {icon}
             </span>
 
-            <div className="flex flex-col">
+            <div className="flex min-w-0 flex-col">
               <h6
                 className={cn(
-                  "heading-6 text-font-default",
+                  "heading-6 text-font-default truncate",
                   isSelected && "text-font-brand",
                 )}
               >
@@ -118,6 +131,17 @@ export default function SketchLayerItem({
                 {item.type === "group" ? `${memberCount} عضو` : label} -{" "}
                 {isVisible ? "قابل مشاهده" : "مخفی"}
               </p>
+              {item.type === "group" && onUngroup && (
+                <Button
+                  color="ghost"
+                  size="sm"
+                  aria-label={`لغو گروه‌بندی ${name}`}
+                  className="text-font-brand body-base h-8 min-h-8 self-start !px-0 hover:underline"
+                  onPress={() => onUngroup(item.id)}
+                >
+                  لغو گروه‌بندی
+                </Button>
+              )}
             </div>
           </div>
 
@@ -130,7 +154,7 @@ export default function SketchLayerItem({
             )}
             icon={
               isVisible ? (
-                <IconEye color="" width={18} height={18} />
+                <IconEye width={18} height={18} />
               ) : (
                 <IconEyeClosed width={18} height={18} />
               )

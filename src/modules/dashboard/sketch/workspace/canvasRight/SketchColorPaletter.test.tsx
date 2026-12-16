@@ -60,6 +60,11 @@ function createSession() {
         fill: "#fff",
       },
       textItem,
+      {
+        id: "P", type: "path", visible: true, transform: textItem.transform,
+        fill: "#fff", stroke: null,
+        geometry: { d: "M0 0H1V1Z", viewBox: { x: 0, y: 0, width: 1, height: 1 }, fillRule: "nonzero" },
+      },
     ],
   });
 }
@@ -181,7 +186,7 @@ describe("SketchColorPalette (SketchSession)", () => {
 
   it("mixed / unsupported selection is rejected with a visible reason", () => {
     const session = createSession();
-    session.editorStore.getState().selectItems(["A", "T"], "replace");
+    session.editorStore.getState().selectItems(["A", "P"], "replace");
     const html = render(session);
     expect(html).toContain(PALETTE_UNSUPPORTED_MESSAGE);
     expect(html).toContain('role="status"');

@@ -5,7 +5,7 @@ import type { SketchSession } from "@/modules/dashboard/sketch/application/edito
 
 import { cloneItems } from "@/modules/dashboard/sketch/domain/documents/cloneItems";
 
-import { getRenderableSelectionIds } from "@/modules/dashboard/sketch/domain/groups/groupTree";
+import { expandGroupSelection, getSelectionRoots } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 
 import { createSketchOperationRegistry } from "@/modules/dashboard/sketch/operations/createSketchOperationRegistry";
 
@@ -18,7 +18,7 @@ function getSelectedItems(session: SketchSession) {
 
   const selectedIds = session.editorStore.getState().selectedIds;
 
-  const ids = new Set(getRenderableSelectionIds(document.items, selectedIds));
+  const ids = new Set(expandGroupSelection(document.items, selectedIds));
 
   return document.items.filter((item) => ids.has(item.id));
 }
@@ -63,7 +63,7 @@ export function pasteSketchClipboard(session: SketchSession, target: Point): boo
     return false;
   }
 
-  session.editorStore.getState().selectItems(ids, "replace");
+  session.editorStore.getState().selectItems(getSelectionRoots(copies, ids).map(item => item.id), "replace");
 
   return true;
 }
@@ -107,7 +107,7 @@ export function duplicateSketchSelection(session: SketchSession): boolean {
     return false;
   }
 
-  session.editorStore.getState().selectItems(ids, "replace");
+  session.editorStore.getState().selectItems(getSelectionRoots(store.getDocument().items, ids).map(item => item.id), "replace");
 
   return true;
 }

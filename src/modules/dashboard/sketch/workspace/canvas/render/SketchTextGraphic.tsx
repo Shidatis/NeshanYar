@@ -1,6 +1,7 @@
 "use client";
 
 import { useFontCoverage } from "./useFontCoverage";
+import TextGradientDef from "./TextGradientDef";
 import { maskMissingCharacters, fontCoverageMessage } from "../../../domain/text/fontCoverage";
 import { useId, useSyncExternalStore } from "react";
 
@@ -58,6 +59,7 @@ const SketchTextGraphic = ({
   }
 
   const layout = layoutText(item);
+  const gradient = item.charFills?.some(Boolean) ? undefined : item.textGradient;
   const frame = getParagraphFrame(item);
   const fontFamily = resolveTextFontFamilyCss(item.fontFamily);
   const { a, b, c, d, e, f } = item.transform;
@@ -169,7 +171,7 @@ const SketchTextGraphic = ({
           style={{ whiteSpace: "pre" }}
           fill={
             layer === "fill"
-              ? (item.fill ?? "none")
+              ? (gradient ? `url(#text-fill-${uid})` : item.fill ?? "none")
               : layer === "glyph"
                 ? "#000"
                 : "none"
@@ -203,6 +205,7 @@ const SketchTextGraphic = ({
     >
       {coverage.missing.length > 0 && <title>{fontCoverageMessage(item.fontFamily, coverage.missing)}</title>}
       <defs>
+        {gradient && <TextGradientDef id={`text-fill-${uid}`} paint={gradient} />}
         {frame && (
           <clipPath id={frameClipId}>
             <rect x={0} y={0} width={frame.width} height={frame.height} />

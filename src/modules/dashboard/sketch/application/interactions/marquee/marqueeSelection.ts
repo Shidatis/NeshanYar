@@ -11,6 +11,7 @@ import {
 } from "@/modules/dashboard/sketch/domain/transform/sketchBoundsResolver";
 
 import { isRectFullyInside, isRectIntersecting } from "./marqueeGeometry";
+import { createItemVisibilityResolver } from "../../../domain/groups/groupTree";
 
 /**
  * Returns IDs of all visible geometric items
@@ -39,9 +40,10 @@ export function getMarqueeSelectedIds(
   }
 
   const result: string[] = [];
+  const visible = createItemVisibilityResolver(document.items);
 
   for (const item of document.items) {
-    if (item.visible === false) {
+    if (!visible(item.id)) {
       continue;
     }
 
