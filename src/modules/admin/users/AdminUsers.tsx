@@ -30,7 +30,7 @@ const AdminUsers = () => {
   const [tab, setTab] = useState<Key>("users");
 
   return (
-    <div className="gap-16x p-16x flex flex-col">
+    <div className="gap-16x flex flex-col">
       <div className="gap-16x flex flex-col flex-wrap justify-between sm:flex-row sm:items-center">
         <div className="gap-8x flex flex-col">
           <div className="gap-8x flex items-center">

@@ -9,8 +9,9 @@ import type { PlanFeature } from "./plans";
 type PlanCardProps = {
   title: string;
   description: string;
-  /** In toman */
   price: number;
+  originalPrice?: number;
+  discountPercent?: number;
   periodLabel: string;
   features: PlanFeature[];
   onPurchase?: () => void;
@@ -38,11 +39,16 @@ const PlanCard = ({
   title,
   description,
   price,
+  originalPrice,
+  discountPercent,
   periodLabel,
   features,
   onPurchase,
   isPending,
 }: PlanCardProps) => {
+  const hasDiscount =
+    discountPercent != null && discountPercent > 0 && originalPrice != null;
+
   return (
     <article className={`${CARD_SURFACE} p-24x gap-24x flex w-full flex-col`}>
       <span aria-hidden className={CARD_SURFACE_OVERLAY} />
@@ -51,12 +57,37 @@ const PlanCard = ({
         <p className="body-base text-font-neutral">{description}</p>
       </div>
 
-      <div className="relative flex items-baseline justify-between gap-8x">
-        <p className="gap-4x text-font-default flex items-baseline">
-          <span className="heading-b3">{formatNumber(price, "en")}</span>
-          <span className="body-base">تومان</span>
-        </p>
-        <span className="body-xs text-font-neutral shrink-0">{periodLabel}</span>
+      <div className="relative gap-4x flex flex-col">
+        {hasDiscount ? (
+          <>
+            <div className="flex items-baseline justify-between gap-8x">
+              <p className="gap-4x text-font-default body-base flex items-baseline line-through">
+                <span>{formatNumber(originalPrice, "en")}</span>
+                <span>تومان</span>
+              </p>
+              <span className="body-base text-font-default shrink-0">
+                {periodLabel}
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between gap-8x">
+              <p className="gap-4x text-font-accent flex items-baseline">
+                <span className="heading-b3">{formatNumber(price, "en")}</span>
+                <span className="body-base">تومان</span>
+              </p>
+              <span className="body-base text-font-accent shrink-0">
+                {String(discountPercent)}% تخفیف
+              </span>
+            </div>
+          </>
+        ) : (
+          <div className="flex items-baseline justify-between gap-8x">
+            <p className="gap-4x text-font-default flex items-baseline">
+              <span className="heading-b3">{formatNumber(price, "en")}</span>
+              <span className="body-base">تومان</span>
+            </p>
+            <span className="body-xs text-font-neutral shrink-0">{periodLabel}</span>
+          </div>
+        )}
       </div>
 
       <ul className="gap-8x relative flex flex-col">
@@ -79,7 +110,6 @@ const PlanCard = ({
 
       {onPurchase ? (
         <Button
-          shape="rounded"
           className="relative mt-auto w-full"
           onPress={onPurchase}
           isPending={isPending}
@@ -88,7 +118,7 @@ const PlanCard = ({
         </Button>
       ) : (
         <Link href={AllTab.dashboard.link} className="relative mt-auto w-full">
-          <Button shape="rounded" className="w-full">
+          <Button  className="w-full">
             خرید اشتراک
           </Button>
         </Link>

@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 const Loans = () => {
   const router = useRouter();
   return (
-    <div className="gap-32x  flex flex-col">
+    <div className="gap-16x  flex flex-col">
       <div className="gap-16x flex flex-col md:flex-row-reverse md:items-center md:justify-between">
         <div className="p-16x shadow-bDefault2 md:shadow-none">
           <Button

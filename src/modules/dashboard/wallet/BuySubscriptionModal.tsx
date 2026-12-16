@@ -1,18 +1,55 @@
 "use client";
 
 import ModalHeader from "@/components/modals/ModalHeader";
+import { getRemainingPlanDays } from "@/modules/dashboard/subscription/SubscriptionBanner";
 import PlanCard from "@/modules/public/home/pricing/PlanCard";
-import { PLANS } from "@/modules/public/home/pricing/plans";
+import {
+  PLAN_BILLING_PERIODS,
+  PLANS,
+  type Plan,
+  type PlanBillingPeriod,
+} from "@/modules/public/home/pricing/plans";
+import { useState } from "react";
 import { ResponsiveModal } from "st/components/Modal";
+import RSegmentedTabs from "st/components/Tab/RSegmentedTabs";
 import { GetApi, SendApi } from "st/constants/api";
-import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
-import { useApiMutation } from "st/hooks/useApi";
+import {
+  useModalController,
+  useModalRef,
+  type ModalRefType,
+} from "st/hooks/ModalRef";
+import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { useToast } from "st/hooks/useToast";
-import type { CheckoutResponse, StartCheckoutBody } from "./wallet.types";
+import SubscriptionActivationModal, {
+  type SubscriptionActivationPayload,
+} from "./SubscriptionActivationModal";
+import { savePaymentReceiptDraft } from "./paymentReceiptStorage";
+import type {
+  CheckoutResponse,
+  CurrentSubscriptionResponse,
+  StartCheckoutBody,
+} from "./wallet.types";
+import { WALLET_PLACEHOLDER } from "./walletDisplay";
 
 const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
   const { isOpen, setIsOpen } = useModalController({ ref });
   const { showToast } = useToast();
+  const activationRef = useModalRef();
+  const [billingMonths, setBillingMonths] = useState<PlanBillingPeriod>(1);
+
+  const { data: subscriptionData } = useApiQuery<CurrentSubscriptionResponse>({
+    url: GetApi.currentSubscription.url,
+    queryKey: GetApi.currentSubscription.key,
+    queryOptions: { enabled: isOpen },
+  });
+
+  const selectedPeriod =
+    PLAN_BILLING_PERIODS.find((period) => period.months === billingMonths) ??
+    PLAN_BILLING_PERIODS[0];
+
+  const subscription = subscriptionData?.data;
+  const hasPaidSubscription =
+    !!subscription && subscription.source !== "trial";
 
   const {
     mutate: checkout,
@@ -26,8 +63,9 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
       GetApi.wallet.key,
     ],
     onSuccess: (res) => {
+      activationRef.current?.close();
+      setIsOpen(false);
       if (res.data.paid || !res.data.paymentUrl) {
-        setIsOpen(false);
         showToast({
           type: "success",
           content: "اشتراک شما با موفقیت فعال شد.",
@@ -38,38 +76,99 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
         return;
       }
 
+      if (res.data.authority) {
+        savePaymentReceiptDraft({
+          kind: "subscription",
+          amountToman:
+            res.data.gatewayAmountToman > 0
+              ? res.data.gatewayAmountToman
+              : res.data.amountToman,
+          authority: res.data.authority,
+        });
+      }
       window.location.assign(res.data.paymentUrl);
     },
   });
 
-  return (
-    <ResponsiveModal
-      isOpen={isOpen}
-      onOpenChange={setIsOpen}
-      desktopModalClassName="w-full max-w-[1100px]"
-      modalName="buy-subscription"
-    >
-      <ModalHeader
-        title="خرید اشتراک"
-        description="مدل اشتراک مورد نظر خود را انتخاب کنید."
-        onOpenChange={setIsOpen}
-      />
+  const startCheckout = (planCode: Plan["code"]) => {
+    checkout({ planCode });
+  };
 
-      <div className="gap-16x grid grid-cols-1 md:grid-cols-3">
-        {PLANS.map((plan) => (
-          <PlanCard
-            key={plan.code}
-            title={plan.title}
-            description={plan.description}
-            price={plan.price}
-            periodLabel="ماهانه"
-            features={plan.features}
-            isPending={isPending && variables?.body.planCode === plan.code}
-            onPurchase={() => checkout({ planCode: plan.code })}
+  const handlePurchase = (plan: Plan) => {
+    if (!hasPaidSubscription || !subscription) {
+      startCheckout(plan.code);
+      return;
+    }
+
+    const endsAt = subscription.endsAt;
+    const currentDaysLeft = endsAt ? (getRemainingPlanDays(endsAt) ?? 0) : 0;
+
+    activationRef.current.open({
+      planCode: plan.code,
+      planTitle: plan.title,
+      price: plan.price,
+      billingMonths,
+      durationDays: billingMonths * 30,
+      currentPlanTitle: subscription.planTitle || WALLET_PLACEHOLDER,
+      currentDaysLeft,
+    } satisfies SubscriptionActivationPayload);
+  };
+
+  return (
+    <>
+      <ResponsiveModal
+        isOpen={isOpen}
+        onOpenChange={(open) => {
+          setIsOpen(open);
+          if (!open) setBillingMonths(1);
+        }}
+        desktopModalClassName="w-full max-w-[1100px]"
+        modalName="buy-subscription"
+      >
+        <ModalHeader
+          title="خرید اشتراک"
+          description="مدل اشتراک مورد نظر خود را انتخاب کنید."
+          onOpenChange={setIsOpen}
+        />
+
+        <div className="gap-16x flex flex-col">
+          <RSegmentedTabs
+            ariaLabel="مدت اشتراک"
+            value={String(billingMonths)}
+            onSelectChange={(key) =>
+              setBillingMonths(Number(key) as PlanBillingPeriod)
+            }
+            items={PLAN_BILLING_PERIODS.map((period) => ({
+              id: String(period.months),
+              label: period.label,
+            }))}
           />
-        ))}
-      </div>
-    </ResponsiveModal>
+
+          <div className="gap-16x grid grid-cols-1 md:grid-cols-3">
+            {PLANS.map((plan) => (
+              <PlanCard
+                key={plan.code}
+                title={plan.title}
+                description={plan.description}
+                price={plan.price}
+                originalPrice={plan.originalPrice}
+                discountPercent={plan.discountPercent}
+                periodLabel={selectedPeriod.periodLabel}
+                features={plan.features}
+                isPending={isPending && variables?.body.planCode === plan.code}
+                onPurchase={() => handlePurchase(plan)}
+              />
+            ))}
+          </div>
+        </div>
+      </ResponsiveModal>
+
+      <SubscriptionActivationModal
+        ref={activationRef}
+        isPending={isPending}
+        onContinue={(payload) => startCheckout(payload.planCode)}
+      />
+    </>
   );
 };
 

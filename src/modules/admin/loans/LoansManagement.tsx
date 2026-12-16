@@ -7,7 +7,7 @@ import LoanManagementFilters from "./LoansManagementFilters";
 
 const LoanManagement = () => {
   return (
-    <div className="gap-32x py-32x flex flex-col">
+    <div className="gap-32x py-16x flex flex-col">
       <div className="gap-16x flex flex-col md:flex-row-reverse md:items-center md:justify-between">
         <div className="shadow-bDefault2 p-16x md:shadow-none">
           <Button
