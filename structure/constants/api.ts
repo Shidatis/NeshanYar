@@ -806,6 +806,24 @@ export const GetApi = {
     key: ["admin-loans-plans"],
   },
 
+  //proactive support
+  adminProactiveSupportDashboard: {
+    url: "/admin/proactive-support/dashboard",
+    key: ["/admin/proactive-support/dashboard"],
+  },
+  adminProactiveSupportOptions: {
+    url: "/admin/proactive-support/options",
+    key: ["/admin/proactive-support/options"],
+  },
+  adminProactiveSupportGroup: {
+    url: (group: string) => `/admin/proactive-support/groups/${group}`,
+    key: (group: string) => [`/admin/proactive-support/groups/${group}`],
+  },
+  adminProactiveSupportSignals: {
+    url: "/admin/proactive-support/signals",
+    key: ["/admin/proactive-support/signals"],
+  },
+
   //media
   mediaSummary: {
     url: "/admin/media/summary",
