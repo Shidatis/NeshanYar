@@ -183,6 +183,29 @@ export const AllTab = {
     label: "درخواست‌های تماس با ما",
     link: "/admin/contact-us",
   },
+  adminProactiveSupport: {
+    label: "پشتیبانی پیش‌دستانه",
+  },
+  adminProactiveSupportDashboard: {
+    label: "نگاه فوری",
+    link: "/admin/proactive-support/dashboard",
+  },
+  adminProactiveSupportSignals: {
+    label: "همه سیگنال‌ها",
+    link: "/admin/proactive-support/signals",
+  },
+  adminProactiveSupportErrors: {
+    label: "خطاهای ثبت شده کاربران",
+    link: "/admin/proactive-support/errors",
+  },
+  adminProactiveSupportActivity: {
+    label: "لاگ فعالیت‌ها",
+    link: "/admin/proactive-support/activity",
+  },
+  adminProactiveSupportManage: {
+    label: "مدیریت سیگنال‌ها و خطاها",
+    link: "/admin/proactive-support/manage",
+  },
   adminLoans: {
     label: "مدیریت وام‌ها",
     link: "/admin/loan-management",

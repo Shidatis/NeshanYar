@@ -5,6 +5,7 @@ import {
   IconCashOut,
   IconDocuments,
   IconGarage,
+  IconHandHeart,
   IconHome,
   IconPen,
   IconInfoCircle,
@@ -43,6 +44,17 @@ export const adminNavConfig: NavItemConfig[] = [
     key: "adminConnect",
     icon: IconCallChatRounded,
     children: ["adminSmsPanel", "adminTickets", "adminContactUs"],
+  },
+  {
+    key: "adminProactiveSupport",
+    icon: IconHandHeart,
+    children: [
+      "adminProactiveSupportDashboard",
+      "adminProactiveSupportSignals",
+      "adminProactiveSupportErrors",
+      "adminProactiveSupportActivity",
+      "adminProactiveSupportManage",
+    ],
   },
   {
     key: "adminLoans",
