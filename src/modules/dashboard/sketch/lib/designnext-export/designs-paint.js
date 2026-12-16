@@ -335,9 +335,8 @@
             const svgSw = Math.max(0, Number(detected && detected.strokeWidth) || 0);
             if ((mode === "single" || mode === "mixed") && svgSw > 0) {
                 const panelSw = svgStrokeWidthToPanelPx(svgSw, boxWidthPx, viewBoxWidth);
-                const rounded = Math.round(panelSw * 1000) / 1000;
-                if (rounded > 0) {
-                    return { stroke: stroke, strokeWidth: rounded, strokeOverride: false };
+                if (panelSw > 0) {
+                    return { stroke: stroke, strokeWidth: panelSw, strokeOverride: false };
                 }
             }
             return { stroke: stroke, strokeWidth: 0, strokeOverride: false };
@@ -448,9 +447,11 @@
                     const els = Array.from(mounted.querySelectorAll(STROKE_GRAPHIC_SELECTOR)).filter(function (el) {
                         return !el.closest("defs, clipPath, mask, symbol, marker, pattern");
                     });
-                    return summarizeStrokeSources(els, function (el) {
+                    const summary = summarizeStrokeSources(els, function (el) {
                         return window.getComputedStyle(el);
                     });
+                    if (editor.readPaintParts) summary.paintParts = editor.readPaintParts(mounted);
+                    return summary;
                 });
             } catch (e) {
                 return empty;
@@ -967,7 +968,7 @@
                 let css = styleEl.textContent || "";
                 if (fillOverride) {
                     css = css.replace(/fill\s*:\s*([^;}{]+)/gi, function (full, value) {
-                        if (isPaintNone(value) || /^url\(/i.test(value)) {
+                        if (isPaintNone(value) || (!box.replacePaintServers && /^url\(/i.test(value))) {
                             return full;
                         }
                         return "fill:" + fill;
@@ -999,7 +1000,7 @@
                     const fillAttr = el.getAttribute("fill");
                     const styleFill = extractCssColor(el.getAttribute("style"), "fill") || (el.style && el.style.fill);
                     const current = fillAttr || styleFill;
-                    if (/^url\(/i.test(String(current || ""))) {
+                    if (!box.replacePaintServers && /^url\(/i.test(String(current || ""))) {
                         return;
                     }
                     el.setAttribute("fill", fill);

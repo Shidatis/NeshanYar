@@ -71,7 +71,8 @@ export function useWorkspaceRotation({
 
     rotatePointerRef.current = null;
 
-    if (selectedIds.length > 1) {
+    if (selectedIds.length > 1 || document.items.some(item =>
+        item.type === "group" && item.id === selectedIds[0])) {
       rotatePointerRef.current = {
         pointerId,
         startPoint: { ...point },

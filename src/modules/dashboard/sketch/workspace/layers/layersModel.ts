@@ -1,8 +1,4 @@
-// import {
-//   getGroupDescendantIds,
-//   getSelectionRoots,
-//   isItemEffectivelyVisible,
-// } from "@/modules/dashboard/sketch/domain/groups/groupTree";
+import { getSelectionRoots } from "../../domain/groups/groupTree";
 import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import { getSketchElementMeta } from "@/modules/dashboard/sketch/utils/SketchElementMeta";
@@ -238,14 +234,50 @@ export function reorderLayers(
 ): boolean {
   const document = session.documentStore.getState().getDocument();
 
-  const next = computeLayerReorder(
-    document.items.map((item) => item.id),
-    draggedIds,
-    targetId,
+  const items = document.items;
+  const byId = new Map(items.map(item => [item.id, item]));
+  if (new Set(draggedIds).size !== draggedIds.length ||
+      draggedIds.some(id => !byId.has(id))) return false;
+
+  // A row represents its entire subtree. Resolve a drop on an expanded
+  // descendant to the sibling that contains it, without changing parents.
+  const roots = getSelectionRoots(items, draggedIds);
+  if (!roots.length) return false;
+  const parent = roots[0].parentId ?? null;
+  if (roots.some(item => (item.parentId ?? null) !== parent)) return false;
+  let target = byId.get(targetId);
+  const seen = new Set<string>();
+  while (target && (target.parentId ?? null) !== parent) {
+    if (!target.parentId || seen.has(target.id)) return false;
+    seen.add(target.id);
+    target = byId.get(target.parentId);
+  }
+  if (!target) return false;
+
+  const children = new Map<string | null, string[]>();
+  for (const item of items) {
+    const key = item.parentId ?? null;
+    const siblings = children.get(key) ?? [];
+    siblings.push(item.id);
+    children.set(key, siblings);
+  }
+  const reordered = computeLayerReorder(
+    children.get(parent) ?? [],
+    roots.map(item => item.id),
+    target.id,
     position,
   );
+  if (!reordered) return false;
+  children.set(parent, reordered);
 
-  if (!next) return false;
+  // The canvas paints leaves in document order. Keep each group's children
+  // together immediately before their container, including nested groups.
+  const next: string[] = [];
+  function appendSubtree(id: string) {
+    children.get(id)?.forEach(appendSubtree);
+    next.push(id);
+  }
+  children.get(null)?.forEach(appendSubtree);
 
   const change = registry.buildChange(
     "reorder-items",

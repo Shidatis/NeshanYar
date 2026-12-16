@@ -15,6 +15,7 @@ import {
 import { createSelectionPropertiesReader } from "./selectionPropertiesSnapshot";
 import { createTransformPreviewStore } from "./transformPreview";
 import { shouldDeleteCanvasSelection } from "./canvas/controllers/deleteShortcut";
+import { applyLayerSelectionChange } from "./layers/layersModel";
 
 const rectangle: SketchItem = {
   id: "shape",
@@ -173,6 +174,24 @@ describe("E-43 numeric text rotation", () => {
 });
 
 describe("E-43 deletion", () => {
+  it("deletes a group selected in Layers, including nested hidden children, in one step", () => {
+    const group = { id: "g", type: "group" as const, visible: true, transform: IDENTITY_MATRIX };
+    const { session, document, read, store } = fixture([
+      rectangle,
+      { ...rectangle, id: "child", parentId: "g" },
+      { ...artistic, visible: false, parentId: "inner" },
+      { ...group, id: "inner", parentId: "g" },
+      group,
+    ], []);
+    applyLayerSelectionChange(session, ["g"], ["g", rectangle.id]);
+    expect(removeSketchItems(session, "selection", () => {})).toBe(true);
+    expect(read().items).toEqual([rectangle]);
+    expect(store().history.past).toHaveLength(1);
+    store().undo();
+    expect(read()).toEqual(document);
+    store().redo();
+    expect(read().items).toEqual([rectangle]);
+  });
   it.each(
     [[rectangle], [artistic], [artistic, rectangle]].map((items) => ({
       items,
@@ -292,6 +311,11 @@ describe("E-43 Delete key routing", () => {
     );
   });
   it("accepts plain Delete only when Sketch owns keys and no gesture is active", () => {
+    const dialog = {};
+    const row = { closest: (selector: string) => selector.includes('[role="dialog"]') ? dialog : null };
+    const key = { ...event, target: row as unknown as EventTarget };
+    expect(shouldDeleteCanvasSelection(key, row, true, false)).toBe(false);
+    expect(shouldDeleteCanvasSelection(key, row, true, false, row as unknown as HTMLElement)).toBe(true);
     expect(shouldDeleteCanvasSelection(event, null, true, false)).toBe(true);
     expect(shouldDeleteCanvasSelection(event, null, false, false)).toBe(false);
     expect(shouldDeleteCanvasSelection(event, null, true, true)).toBe(false);

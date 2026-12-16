@@ -334,6 +334,7 @@ const SketchEditor = ({
       >
         <div className="min-w-0 max-w-full shrink-0 overflow-hidden">
           <SketchHeader
+            session={session}
             onDownload={() => void handleDownload()}
             isDownloading={isDownloading}
             onOpenSvg={() => workspaceRef.current?.openSvg()}

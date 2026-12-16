@@ -154,6 +154,7 @@ export function textGlyphVectorItem(
     fill: item.fill,
     stroke: item.stroke,
     ...geometry,
+    textGradient: item.charFills?.some(Boolean) ? undefined : item.textGradient,
   } as EditableVectorItem;
 }
 

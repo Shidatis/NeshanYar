@@ -62,6 +62,19 @@ function createSession() {
 
 type Row = { key: string; selected: boolean; label: string };
 
+it("offers ungroup on the group row even when another layer is selected", () => {
+  const session = createSketchSession(createDocument([
+    { ...rect("A"), parentId: "G" },
+    { ...rect("B"), parentId: "G" },
+    { id: "G", type: "group", name: "Diamond", visible: true, transform: rect("A").transform },
+    rect("C", "Other"),
+  ]));
+  session.editorStore.getState().selectItems(["C"]);
+  const html = renderToStaticMarkup(<SketchLayers session={session} onUngroup={() => {}} />);
+  expect(html).toContain('aria-label="لغو گروه‌بندی Diamond"');
+  expect(html).not.toContain('aria-label="لغو گروه‌بندی Other"');
+});
+
 /** Real render of the panel (SSR markup) and parse of its rows. */
 function renderRows(session: ReturnType<typeof createSession>): {
   html: string;

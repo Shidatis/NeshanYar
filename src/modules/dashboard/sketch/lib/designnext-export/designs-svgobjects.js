@@ -427,6 +427,7 @@
                 // Source join (never force miter over a round declared in the file).
                 ...detectSvgStrokeSourceFields(markup),
                 name: spec.name || "svg",
+                sourceIndex: spec.sourceIndex,
                 x: Number(spec.x) || 0,
                 y: Number(spec.y) || 0,
                 width: width,

@@ -2,7 +2,7 @@ import { alignMovingSelection } from "../../application/interactions/move/alignM
 import type { Alignment } from "../../operations/align-selection/definition";
 import type { SketchDocument } from "../../domain/documents";
 import { createMoveAlignment, resolveMoveAlignment, type MoveGuide } from "../../application/interactions/move/moveAlignment";
-import { getOutermostGroupId } from "../../domain/groups/groupTree";
+import { selectionPath } from "../../domain/groups/groupTree";
 import { useState, useRef, type Dispatch, type SetStateAction } from "react";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import type { Point } from "@/modules/dashboard/sketch/domain/documents";
@@ -54,7 +54,7 @@ export function useWorkspaceMove({
     units: number;
     threshold: number;
     alignment: ReturnType<typeof createMoveAlignment>;
-    clickedId: string;
+    clickedId: string | undefined;
     selectedIdsBeforePointerDown: string[];
   } | null>(null);
 
@@ -62,6 +62,7 @@ export function useWorkspaceMove({
     point: Point,
     pointerId: number,
     documentUnitsPerCssPixel?: number,
+    groupId?: string,
   ): boolean => {
     if (resizeController.isActive() || marqueeController.isActive()) {
       return false;
@@ -71,14 +72,13 @@ export function useWorkspaceMove({
     const committed = session.documentStore.getState().getDocument();
     const hit = hitTestDocument(committed, point, viewport.zoom);
 
-    if (!hit) return false;
-
     const editor = session.editorStore.getState();
-
-    const clickedId = editor.selectedIds.includes(hit.id)
-      ? hit.id
-      : getOutermostGroupId(committed.items, hit.id);
-    const ids = resolveMoveSelectionIds(clickedId, editor.selectedIds);
+    const path = hit ? selectionPath(committed.items, hit.id) : [];
+    const clickedId = path.find(id => editor.selectedIds.includes(id)) ?? path[0];
+    // Reserve the selected frame for dragging. Resolve a plain click separately on release.
+    const dragId = groupId && editor.selectedIds.includes(groupId) ? groupId : clickedId;
+    if (!dragId) return false;
+    const ids = resolveMoveSelectionIds(dragId, editor.selectedIds);
 
     const started = moveController.start(
       committed,
@@ -109,8 +109,8 @@ export function useWorkspaceMove({
 
     // If a new object was clicked,
     // select it before dragging.
-    if (!editor.selectedIds.includes(clickedId)) {
-      editor.selectItems([clickedId], "replace");
+    if (!editor.selectedIds.includes(dragId)) {
+      editor.selectItems([dragId], "replace");
     }
 
     return true;
@@ -205,22 +205,28 @@ export function useWorkspaceMove({
     }
 
     // PointerUp without movement = click.
+    const clickedId = active.clickedId;
+    if (!clickedId) {
+      session.editorStore.getState().clearSelection();
+      setTransformMode("resize");
+      return;
+    }
     setTransformMode((currentMode) =>
       getNextSelectionTransformMode({
         currentMode,
         selectedIdsBeforePointerDown: active.selectedIdsBeforePointerDown,
-        clickedId: active.clickedId,
+        clickedId,
         shiftKey: false,
         didDrag: false,
       }),
     );
 
     const wasAlreadySelected = active.selectedIdsBeforePointerDown.includes(
-      active.clickedId,
+      clickedId,
     );
 
     if (!wasAlreadySelected) {
-      session.editorStore.getState().selectItems([active.clickedId], "replace");
+      session.editorStore.getState().selectItems([clickedId], "replace");
     }
   };
 

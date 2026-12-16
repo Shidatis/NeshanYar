@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import TextGradientDef from "./TextGradientDef";
 
 import type { EditableVectorItem } from "@/modules/dashboard/sketch/domain/documents";
 
@@ -106,7 +107,7 @@ export default function SketchVectorGraphic({ item, zoom = 1 }: Props) {
         <path
           key={index}
           d={path.d}
-          fill={path.fill ?? "none"}
+          fill={item.textGradient && path.fill ? `url(#vector-fill-${uid})` : path.fill ?? "none"}
           fillRule={path.fillRule ?? "nonzero"}
           stroke="none"
         />
@@ -142,6 +143,7 @@ export default function SketchVectorGraphic({ item, zoom = 1 }: Props) {
   return (
     <g data-sketch-vector-item={item.id} transform={transform}>
       <defs>
+        {item.textGradient && <TextGradientDef id={`vector-fill-${uid}`} paint={item.textGradient} bounds={bounds} />}
         {item.clipFrame && (
           <clipPath id={frameId}>
             <rect

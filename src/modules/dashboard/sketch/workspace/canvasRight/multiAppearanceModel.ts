@@ -1,6 +1,6 @@
 import type { SketchItem } from "@/modules/dashboard/sketch/domain/documents";
 
-import type { Stroke } from "@/modules/dashboard/sketch/domain/documents/appearance";
+import type { Appearance, Stroke } from "@/modules/dashboard/sketch/domain/documents/appearance";
 
 import {
   isAppearanceEditable,
@@ -28,7 +28,7 @@ export function getMultiAppearance(items: readonly SketchItem[]) {
       isAppearanceEditable(item) ||
       (item.type === "svg" && item.importedAppearance !== undefined),
   );
-  const appearances = items.flatMap((item) => {
+  const appearances = items.flatMap<Appearance & { paintMode: "single" | "mixed" }>((item) => {
     if (isAppearanceEditable(item)) {
       return [
         {
@@ -40,6 +40,8 @@ export function getMultiAppearance(items: readonly SketchItem[]) {
     }
 
     if (item.type === "svg" && item.importedAppearance) {
+      const parts = item.importedAppearance.parts;
+      if (parts?.length) return parts.map(part => ({ ...part, paintMode: "single" as const }));
       return [item.importedAppearance];
     }
 
@@ -71,12 +73,11 @@ export function getMultiAppearance(items: readonly SketchItem[]) {
           sameColor,
         ),
 
-    strokeColor: getSharedValue(
-      appearances.map((item) => item.stroke?.color ?? null),
-      sameColor,
-    ),
+    strokeColor: strokes.length ? getSharedValue(strokes.map(s => s.color), sameColor) : null,
+    strokeWidths: [...new Map(strokes.map(s => [s.width.toPrecision(12), s.width])).values()],
 
-    strokeWidth: getSharedValue(strokes.map((stroke) => stroke.width)),
+    strokeWidth: getSharedValue(strokes.map(stroke => stroke.width),
+      (a, b) => Math.abs(a - b) <= 1e-10 * Math.max(a, b)),
 
     strokeMode: getSharedValue(strokes.map((stroke) => stroke.mode)),
 

@@ -152,7 +152,7 @@ function nextItemWithFill(
 ): EditableShape | undefined {
   if (isEditableVectorItem(item)) {
     const unchanged =
-      sameColor(item.fill, value) &&
+      !item.textGradient && sameColor(item.fill, value) &&
       item.vectorPaths.every((path) => sameColor(path.fill, value));
 
     if (unchanged) return undefined;
@@ -160,6 +160,7 @@ function nextItemWithFill(
     return {
       ...item,
       fill: value,
+      textGradient: undefined,
       vectorPaths: item.vectorPaths.map((path) => ({
         ...path,
         fill: value,
@@ -167,10 +168,11 @@ function nextItemWithFill(
     };
   }
 
-  if (item.type === "text" && Array.isArray(item.charFills)) {
+  if (item.type === "text" && (item.textGradient || Array.isArray(item.charFills))) {
     return {
       ...item,
       fill: value,
+      textGradient: undefined,
       charFills: null,
     };
   }

@@ -1,4 +1,5 @@
 import { loadScript } from "../../domain/text/curves/vectorRuntime";
+import { exportGradient } from "./exportGradient";
 
 export type DesignNextBox = {
   id: string;
@@ -149,6 +150,7 @@ export function createDesignNextExporter(
   const selected = new Set(selectedIds);
 
   return runtime.DesignExport.create({
+    exportGradient,
     A4_MM_H: 297,
     A4_MM_W: 210,
     CSS_PPI: 96,

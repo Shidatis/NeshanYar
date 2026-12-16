@@ -1497,7 +1497,7 @@
             ? String(node.style[prop === "stroke-width" ? "strokeWidth" : prop])
             : "");
         if (inline && accept(String(inline).trim())) {
-          return String(inline).trim();
+          return String(inline).replace(/\s*!important\s*$/i, "").trim();
         }
         const classes = String(node.getAttribute("class") || "").split(/\s+/);
         for (let i = 0; i < classes.length; i += 1) {
@@ -1576,7 +1576,7 @@
       if (
         !stroke ||
         isPaintNone(stroke) ||
-        /^url\(/i.test(stroke) ||
+        (/^url\(/i.test(stroke) && !editor.exportGradient) ||
         !(swUu > 0)
       ) {
         return { fill: fill, stroke: "none", strokeWidthCanvasPx: 0 };
@@ -1585,7 +1585,7 @@
       const canvasPx = exportUserStrokeToPx(swUu, box, vb);
       return {
         fill: fill,
-        stroke: cssColorToHex(stroke),
+        stroke: /^url\(/i.test(stroke) ? stroke : cssColorToHex(stroke),
         strokeWidthCanvasPx: canvasPx,
       };
     }
@@ -1954,7 +1954,9 @@
     function sceneWrapStyles(styles) {
       const seen = new Set();
       const log = [];
+      const gradients = new Map();
       return {
+        gradients: gradients,
         log: log,
         fillClass: function (color) {
           const name = styles.fillClass(color);
@@ -2723,7 +2725,11 @@
       }
       const rule = fillRule === "evenodd" ? "evenodd" : "nonzero";
       const classes = [];
-      // 1. real fill, normalized (empty / none / url() -> "none", never #000000)
+      // Only local paint servers resolved for this export can be referenced.
+      const fillGradient = styles.gradients && styles.gradients.get(fill);
+      const strokeGradient = styles.gradients && styles.gradients.get(stroke);
+      if (fillGradient) fill = fillGradient.fallback;
+      if (strokeGradient) stroke = strokeGradient.fallback;
       let fillValue = fill;
       if (
         !fillValue ||
@@ -2766,7 +2772,10 @@
       const strokeAttrs = strokeStyle
         ? ` stroke-linejoin="${strokeStyle.lineJoin}" stroke-linecap="${strokeStyle.lineCap}" stroke-miterlimit="${strokeStyle.miterLimit}"`
         : "";
-      const markup = `  <path${classAttr}${fillNoneAttr}${strokeAttrs} fill-rule="${rule}" d="${d}"/>`;
+      const refs = (fillGradient ? "fill:url(#" + fillGradient.id + ");" : "") +
+        (strokeGradient && hasStroke ? "stroke:url(#" + strokeGradient.id + ");" : "");
+      const gradientAttr = refs ? ' style="' + refs + '"' : "";
+      const markup = `  <path${classAttr}${fillNoneAttr}${strokeAttrs}${gradientAttr} fill-rule="${rule}" d="${d}"/>`;
       if (lastDegeneratePathReport && sceneSrc && sceneSrc.box) {
         lastDegeneratePathReport.writtenBoxIds[sceneSrc.box.id] = true; // e7d2s3c2b: object has written geometry
       }
@@ -2782,6 +2791,7 @@
         );
       });
       if (rec && strokeStyle) rec.paint.strokeStyle = strokeStyle;
+      if (rec && refs) rec.paint.gradientStyle = refs;
       return { markup: markup, rec: rec };
     }
 
@@ -3972,6 +3982,21 @@
           };
           const closed = /[zZ]/.test(String(userD));
           const paint = resolveExportShapePaint(el, box, maps);
+          if (editor.exportGradient) {
+            for (const key of ["fill", "stroke"]) {
+              const ref = /^url\(\s*['"]?#([^'")\s]+)['"]?\s*\)$/i.exec(paint[key]);
+              if (!ref) continue;
+              const source = exportFindById(svg, ref[1]);
+              if (!source) continue;
+              const matrix = exportBoxMatrix(box, vb);
+              const gradient = editor.exportGradient(source, el,
+                elPlain ? DesignGeometry.multiplyMatrices(matrix, elPlain) : matrix,
+                "sketch-gradient-" + styles.gradients.size);
+              if (!gradient) continue;
+              paint[key] = "url(#" + gradient.id + ")";
+              styles.gradients.set(paint[key], gradient);
+            }
+          }
           if (!(box && box.strokeOverride) && paint.strokeWidthCanvasPx > 0) {
             // Inside a <use> instance the user stroke width scales with the instance.
             const useK = exportUseStrokeFactor(el, svg);
@@ -4450,12 +4475,14 @@
             const exportUnitCfg = Object.assign({}, getUnitConfig(), {
               decimals: 6,
             });
-            const oldSvg = DesignVector.buildCorelSvgDocument(
+            let oldSvg = DesignVector.buildCorelSvgDocument(
               pagePx,
               body,
               styles,
               exportUnitCfg,
             ); // pagePx carries widthMm/heightMm (pageSizeMm or exact A4)
+            const gradientDefs = Array.from(styles.gradients.values(), g => g.markup).join("");
+            if (gradientDefs) oldSvg = oldSvg.replace(" </defs>", () => gradientDefs + " </defs>");
             // e7b: scene model of this export (records were created at each draw op).
             try {
               if (sceneCollect.error) {
@@ -4467,6 +4494,7 @@
                 exportUnitCfg,
                 styles.log,
               );
+              if (gradientDefs) lastExportScene.gradientDefs = gradientDefs;
               scenePrimitiveCandidates(lastExportScene, parts); // e7d2s3b1: metadata only
               const po = lastExportScene.diagnostics.paintOrder;
               if (po.boxesWithViolations) {

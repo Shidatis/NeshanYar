@@ -23,6 +23,7 @@ import { applyAppearance } from "@/modules/dashboard/sketch/workspace/canvasRigh
 import type { Stroke } from "@/modules/dashboard/sketch/domain/documents/appearance";
 import FormAccordion from "st/components/Accordion/FormAccordion";
 import StrokeWidthInput from "./StrokeWidthInput";
+import { formatStrokeWidth } from "../../../domain/documents/strokeWidthUnits";
 import SketchWeldButton from "./SketchWeldButton";
 import SketchBreakApartButton from "./SketchBreakApartButton";
 import SketchConvertOutlineButton from "./SketchConvertOutlineButton";
@@ -69,8 +70,6 @@ export function optionToColor(option: ComboOption | null): string | null {
   return String(option.id);
 }
 
-export const STROKE_WIDTH_UNIT_LABEL = "px";
-
 /** Width option shown for a stroke (document px). */
 export function strokeWidthOption(stroke: Stroke | null): ComboOption | null {
   if (!stroke) return null;
@@ -105,6 +104,7 @@ type Props = {
  */
 const SketchAppearanceSettings = ({
   session,
+  displayUnit,
   item,
   items,
   onActionComplete,
@@ -122,10 +122,10 @@ const SketchAppearanceSettings = ({
     : selected;
 
   const appearance = getMultiAppearance(targets);
+  const ids = selected.map(target => target.id);
 
   const {
     editable,
-    ids,
     hasStroke,
     hasJoin,
     strokeColor,
@@ -145,8 +145,9 @@ const SketchAppearanceSettings = ({
     >
       <div className="gap-16x p-16x flex flex-col ">
         <div className="gap-16x grid grid-cols-2">
-          {/* عرض حاشیه (document px, see STROKE_WIDTH_UNIT_LABEL) */}
           <StrokeWidthInput
+            key={displayUnit}
+            unit={displayUnit}
             value={
               !mixedStrokeWidth && typeof strokeWidth === "number"
                 ? strokeWidth
@@ -163,7 +164,7 @@ const SketchAppearanceSettings = ({
 
           {mixedStrokeWidth && (
             <span className="caption-sm text-font-neutral">
-              ضخامت‌های متفاوت
+              ضخامت‌های متفاوت {appearance.strokeWidths.map(w => formatStrokeWidth(w, displayUnit)).join("، ")} {displayUnit}
             </span>
           )}
           {/* رنگ حاشیه (null => remove stroke) */}

@@ -1,14 +1,14 @@
 import { fromDocumentUnit, type SketchDocument } from "../../domain/documents";
-import { toDesignNextBoxes } from "./designNextAdapter";
+import { exportItems, toDesignNextBoxes } from "./designNextAdapter";
 import {
   createDesignNextExporter,
   loadDesignNextExport,
 } from "./designNextRuntime";
 
 export const UNCONVERTED_TEXT_EXPORT_MESSAGE =
-  "خروجی SVG متوقف شد: محدودهٔ خروجی شامل متن تبدیل‌نشده است. ابتدا متن‌ها را با «تبدیل به منحنی» تبدیل کنید.";
+  "یک متن درون SVG به منحنی تبدیل نشد. متن توکار را در فایل مبدأ به منحنی تبدیل کنید.";
 
-/** Stage 2 policy: no live text may reach the final SVG and export never auto-converts. */
+/** Never silently emit text that depends on a font on another machine. */
 export class UnconvertedTextExportError extends Error {
   readonly itemIds: readonly string[];
   constructor(itemIds: readonly string[]) {
@@ -23,7 +23,22 @@ export async function prepareDesignNextExport(
   document: SketchDocument,
   selectedIds: readonly string[] = [],
 ) {
-  const selected = toDesignNextBoxes(document, selectedIds);
+  const items = exportItems(document, selectedIds);
+  const converted = new Map<string, SketchDocument["items"][number]>();
+  for (const item of items) {
+    let text = item.type === "text" ? item : null;
+    if (item.type === "svg" && !("vectorPaths" in item) && LIVE_TEXT.test(item.markup)) {
+      const { editableSvgText } = await import("../import-svg/editableSvgText");
+      text = await editableSvgText(item);
+    }
+    if (!text) continue;
+    const { designNextTextToVectorItem } = await import("../convert-to-curves/designNextTextToCurves");
+    converted.set(item.id, await designNextTextToVectorItem(text));
+  }
+  const selected = toDesignNextBoxes(converted.size ? {
+    ...document,
+    items: document.items.map(item => converted.get(item.id) ?? item),
+  } : document, selectedIds);
   // Imported SVG objects keep their own <text> elements (DesignNext may emit
   // them as live <text>): the same rule applies to them.
   const textItems = selected.items.filter(

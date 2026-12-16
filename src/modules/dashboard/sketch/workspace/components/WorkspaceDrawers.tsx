@@ -59,6 +59,7 @@ const WorkspaceDrawers = ({
   settingsPreviewDocument,
   onCommitText,
   onDuplicate,
+  onUngroup,
   onDelete,
   onClear,
 }: {
@@ -69,6 +70,7 @@ const WorkspaceDrawers = ({
   settingsPreviewDocument: SketchDocument | null;
   onCommitText: () => void;
   onDuplicate: () => void;
+  onUngroup?: (id: string) => void;
   onDelete: () => void;
   onClear: () => void;
 }) => (
@@ -117,6 +119,7 @@ const WorkspaceDrawers = ({
         <SketchLayers
           session={session}
           onDuplicate={onDuplicate}
+          onUngroup={onUngroup}
           onDelete={onDelete}
           onClear={onClear}
         />

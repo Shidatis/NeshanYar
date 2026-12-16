@@ -247,7 +247,8 @@ export function createSelectionPivotState() {
     syncSelection(selectedIds);
 
     // A single item's geometric center is rotation-invariant: always exact.
-    if (new Set(selectedIds).size < 2) {
+    if (new Set(selectedIds).size < 2 && !document.items.some(item =>
+        item.id === selectedIds[0] && item.type === "group")) {
       return computeSelectionPivot(document, selectedIds);
     }
 
@@ -295,7 +296,7 @@ export function createSelectionPivotState() {
       !snapshot ||
       snapshot.selectionVersion !== selectionVersion ||
       snapshots.has(after) ||
-      !sameGeometry(before, after, selectedIds)
+      !sameGeometry(before, after, getRenderableSelectionIds(before.items, selectedIds))
     ) {
       return;
     }

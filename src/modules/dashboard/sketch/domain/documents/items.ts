@@ -97,7 +97,18 @@ export interface PathItem extends StyledItem {
 // Text
 // ============================================
 
+export type TextGradient = ({
+  kind?: "linear";
+  x1: number; y1: number; x2: number; y2: number;
+} | {
+  kind: "radial";
+  cx: number; cy: number; r: number; fx: number; fy: number; fr: number;
+}) & {
+  stops: { offset: number; color: string; opacity: number }[];
+};
+
 export interface TextItem extends StyledItem {
+  textGradient?: TextGradient;
   type: "text";
 
   text: string;
@@ -181,7 +192,17 @@ export interface ImportedSvgItem extends ItemBase {
   convertedFromText?: boolean;
   importedAppearance?: Appearance & {
     paintMode: "single" | "mixed";
+    parts?: SvgPaintPart[];
   };
+}
+
+/** Source order excludes definitions. Stroke widths are stored in document px. */
+export interface SvgPaintPart extends Appearance {
+  path?: { d: string; matrix: Matrix2D; rule: "evenodd" | "nonzero" };
+  index: number;
+  scale: number;
+  fillRef?: string;
+  strokeRef?: string;
 }
 
 // ============================================
@@ -213,6 +234,7 @@ export type SketchItem = ItemTypeMap[ItemType];
 export type ItemOf<T extends ItemType> = ItemTypeMap[T];
 
 export interface EditableVectorItem extends ImportedSvgItem, Appearance {
+  textGradient?: TextGradient;
   vectorPaths: VectorPath[];
   clipFrame?: Size | null;
 }

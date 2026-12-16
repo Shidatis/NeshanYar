@@ -1,5 +1,8 @@
 "use client";
 import CanvasHelp from "./workspace/canvasBottom/CanvasHelp";
+import type { SketchSession } from "./application/editor/SketchSession";
+import DesignPromptModal from "./ai/DesignPromptModal";
+import { useModalRef } from "st/hooks/ModalRef";
 import styles from "./SketchResponsiveControls.module.css";
 
 import {
@@ -7,6 +10,7 @@ import {
   IconAltArrowUp,
   IconArrowLeft,
   IconDownload,
+  IconFocusStar,
   IconFolderOpen,
   IconImport,
   IconRulerCrossPen,
@@ -17,6 +21,7 @@ import Button from "st/components/Button";
 import { useEffect, useId, useRef, useState } from "react";
 
 const SketchHeader = ({
+  session,
   canClearPage,
   onClearPage,
   onExport,
@@ -31,6 +36,7 @@ const SketchHeader = ({
   canExport,
   isCompleting = false,
 }: {
+  session: SketchSession;
   canClearPage: boolean;
   onClearPage: () => void;
   onExport: () => void;
@@ -60,6 +66,7 @@ const SketchHeader = ({
     setEditingName(null);
     if (next && next !== documentName) onRename(next);
   };
+  const promptRef = useModalRef();
   return (
     <div
       className={`${styles.header} bg-surface-subtle items-center justify-between`}
@@ -70,6 +77,16 @@ const SketchHeader = ({
         <IconRulerCrossPen width={24} height={24} color="" />
         <h6 className="heading-5">استودیو طراحی تابلویار</h6>
         <CanvasHelp />
+        <Button
+          variant="outlined"
+          size="md"
+          aria-label="دستیار طراحی"
+          onPress={() => promptRef.current.open()}
+          iconRight={<IconFocusStar width={20} height={20} />}
+        >
+          <span className="hidden 2xl:inline">دستیار طراحی</span>
+        </Button>
+        <DesignPromptModal session={session} ref={promptRef} />
         <Button
           className={`${styles.headerToggle} shadow-sm`}
           color="ghost"

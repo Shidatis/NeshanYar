@@ -99,7 +99,7 @@ import {
   shouldSelectHandOnKey,
   type PanStartRoute,
 } from "@/modules/dashboard/sketch/workspace/canvas/controllers/quickPan";
-import { getSelectionVisualBounds } from "@/modules/dashboard/sketch/workspace/canvas/selectionVisualBounds";
+import { getSelectionVisualBounds, groupDragTarget } from "@/modules/dashboard/sketch/workspace/canvas/selectionVisualBounds";
 import { shouldDeleteCanvasSelection } from "@/modules/dashboard/sketch/workspace/canvas/controllers/deleteShortcut";
 import SketchAlignedShape from "@/modules/dashboard/sketch/workspace/canvas/render/SketchAlignedShape";
 import { createItemVisibilityResolver } from "@/modules/dashboard/sketch/domain/groups/groupTree";
@@ -157,6 +157,7 @@ interface SketchCanvasProps {
     point: Point,
     shiftKey: boolean,
     deepSelect?: boolean,
+    cycle?: boolean,
   ) => void;
   onResizeStart?: (
     handle: ResizeHandle,
@@ -198,6 +199,7 @@ interface SketchCanvasProps {
     point: Point,
     pointerId: number,
     documentUnitsPerCssPixel?: number,
+    groupId?: string,
   ) => boolean;
 
   onMoveMove?: (pointerId: number, point: Point) => void;
@@ -216,7 +218,7 @@ interface SketchCanvasProps {
   onRotateCancel?: (pointerId: number) => void;
 
   activeToolId?: string;
-  onCut?: (a: Point, b: Point) => void;
+  onCut?: (a: Point, b: Point, targets: string[]) => void;
   onActiveToolChange?: (toolId: string) => void;
 
   onDrawStart?: (
@@ -598,7 +600,7 @@ const SketchCanvas = ({
   //refs
   const svgRef = useRef<SVGSVGElement>(null);
   const cutting = activeToolId === "knife";
-  const [cut, setCut] = useState<{ id: number; a: Point; b: Point } | null>(null);
+  const [cut, setCut] = useState<{ id: number; a: Point; b: Point; targets: string[] } | null>(null);
   if (!cutting && cut !== null) {
     setCut(null);
   }
@@ -1007,7 +1009,7 @@ const SketchCanvas = ({
       if(textDraft){onTextDraftCommit?.();return;}
       event.preventDefault();
       event.currentTarget.setPointerCapture(event.pointerId);
-      setCut({id:event.pointerId,a:point,b:point});
+      setCut({id:event.pointerId,a:point,b:point,targets:[...(selectedIds ?? [])]});
       return;
     }
     if (measureActive) {
@@ -1050,10 +1052,10 @@ const SketchCanvas = ({
     // Do not start Move or Marquee for this press.
     if (
       activeToolId === "select" &&
-      (event.ctrlKey || event.metaKey) &&
+      (event.ctrlKey || event.metaKey || (event.altKey && hitTestDocument(document, point, viewport.zoom))) &&
       ownership.getActive() === null
     ) {
-      onDocumentPointerDown?.(point, event.shiftKey, true);
+      onDocumentPointerDown?.(point, event.shiftKey, event.ctrlKey || event.metaKey, event.altKey);
       event.preventDefault();
       return;
     }
@@ -1066,6 +1068,9 @@ const SketchCanvas = ({
       return;
     }
 
+    const groupId = !event.shiftKey && !event.altKey && onMoveStart
+      ? groupDragTarget(document, selectedIds, selectionVisualBounds, point)
+      : undefined;
     const result = routeCanvasPointerDown({
       ownership,
       pointerId,
@@ -1082,6 +1087,7 @@ const SketchCanvas = ({
       startDraw: () =>
         onDrawStart?.(point, pointerId, documentUnitsPerCssPixel) === true,
       startMarquee: () =>
+        groupId === undefined &&
         onMarqueeStart?.(
           point,
           pointerId,
@@ -1090,7 +1096,7 @@ const SketchCanvas = ({
           documentUnitsPerCssPixel,
         ) === true,
       startMove: () =>
-        onMoveStart?.(point, pointerId, documentUnitsPerCssPixel) === true,
+        onMoveStart?.(point, pointerId, documentUnitsPerCssPixel, groupId) === true,
       selectClick: () => onDocumentPointerDown?.(point, event.shiftKey),
       cancel: cancelControllerByKind,
     });
@@ -1563,7 +1569,7 @@ const SketchCanvas = ({
     };
   }, []);
   const [arrangeMenu, setArrangeMenu] = useState<{ x: number; y: number } | null>(null);
-  const coverageItem = textDraft ?? document.items.find(item => item.type === "text" && selectedIds.includes(item.id));
+  const coverageItem = textDraft ?? document.items.find(item => item.type === "text" && selectedIds?.includes(item.id));
   const toggleMeasure = () => {
     if (measureActive) {
       onActiveToolChange?.("select");
@@ -1750,7 +1756,7 @@ const SketchCanvas = ({
           onPointerUp={(event) => {
             if (cut?.id === event.pointerId) {
               const point = clientPointToDocument(event.currentTarget,{x:event.clientX,y:event.clientY});
-              setCut(null); if(point && cutting) onCut?.(cut.a,knifeEnd(cut.a,point,event.shiftKey));
+              setCut(null); if(point && cutting) onCut?.(cut.a,knifeEnd(cut.a,point,event.shiftKey),cut.targets);
               return;
             }
             const svg = event.currentTarget;

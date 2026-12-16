@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   SKETCH_SCHEMA_VERSION,
+  toDocumentUnit,
   type SketchDocument,
 } from "@/modules/dashboard/sketch/domain/documents";
 
@@ -69,6 +70,8 @@ describe("Canvas Selection", () => {
       1,
       true,
     );
+    expect(store.getState().selectedIds).toEqual(["inner"]);
+    selectAtDocumentPoint(document, {x: 50, y: 50}, store.getState(), false, 1, true);
     expect(store.getState().selectedIds).toEqual(["top"]);
     selectAtDocumentPoint(
       document,
@@ -80,6 +83,15 @@ describe("Canvas Selection", () => {
     );
     expect(store.getState().selectedIds).toEqual([]);
   });
+  it("cycles overlapping objects with Alt", () => {
+    const doc = createDocument();
+    const store = createSketchEditorStore();
+    for (const id of ["top", "bottom", "top"]) {
+      selectAtDocumentPoint(doc, { x: 50, y: 50 }, store.getState(), false, 1, false, true);
+      expect(store.getState().selectedIds).toEqual([id]);
+    }
+  });
+
   it("selects the topmost item", () => {
     const document = createDocument();
     const store = createSketchEditorStore();
@@ -155,7 +167,7 @@ describe("Canvas Selection", () => {
 
     expect(item.fill).toBeNull();
     expect(item.stroke?.color).toBe("#111");
-    expect(item.stroke?.width).toBe(0.288);
+    expect(item.stroke?.width).toBe(toDocumentUnit(0.2, "mm"));
 
     selectAtDocumentPoint(document, { x: 50, y: 50 }, store.getState());
 

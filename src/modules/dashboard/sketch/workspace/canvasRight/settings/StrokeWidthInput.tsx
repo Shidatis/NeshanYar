@@ -2,17 +2,17 @@
 
 import { useRef, useState } from "react";
 import TextInput from "st/components/Form/TextInput";
-import {
-  fromDocumentUnit,
-  toDocumentUnit,
-} from "@/modules/dashboard/sketch/domain/documents";
+import type { DisplayUnit } from "../../../domain/documents";
+import { formatStrokeWidth, strokeWidthToDocument } from "../../../domain/documents/strokeWidthUnits";
 import { p2e } from "st/utils/parser";
 
 export default function StrokeWidthInput({
+  unit,
   value,
   isDisabled,
   onChange,
 }: {
+  unit: DisplayUnit;
   value: number | null;
   isDisabled: boolean;
   onChange: (value: number) => void;
@@ -22,7 +22,7 @@ export default function StrokeWidthInput({
   const displayed =
     value === null
       ? ""
-      : String(Number(fromDocumentUnit(value, "cm").toFixed(6)));
+      : formatStrokeWidth(value, unit);
   const commit = () => {
     if (!cancelled.current && draft !== null) {
       const text = p2e(draft).trim().replace(/٫|,/g, ".");
@@ -33,7 +33,8 @@ export default function StrokeWidthInput({
         number > 0 &&
         number !== Number(displayed)
       ) {
-        onChange(toDocumentUnit(number, "cm"));
+        const width = strokeWidthToDocument(number, unit);
+        if (width !== null) onChange(width);
       }
     }
     cancelled.current = false;
@@ -41,7 +42,7 @@ export default function StrokeWidthInput({
   };
   return (
     <TextInput
-      label="ضخامت حاشیه (cm)"
+      label={`ضخامت حاشیه (${unit})`}
       value={draft ?? displayed}
       onChange={(value) => setDraft(value ?? "")}
       onBlur={commit}
@@ -55,9 +56,9 @@ export default function StrokeWidthInput({
           event.currentTarget.blur();
         }
       }}
-      Left={<p>cm</p>}
+      Left={<p>{unit}</p>}
       isDisabled={isDisabled}
-      placeholder="ضخامت به سانتی‌متر"
+      placeholder="ضخامت حاشیه"
       hasDecimal
     />
   );

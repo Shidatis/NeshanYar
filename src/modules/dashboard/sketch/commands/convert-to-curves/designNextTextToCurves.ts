@@ -264,6 +264,7 @@ export async function designNextTextToVectorItem(
     markup: parsed.markup,
     fill: item.fill,
     stroke: item.stroke ? { ...item.stroke } : null,
+    textGradient: item.charFills?.some(Boolean) ? undefined : item.textGradient,
     vectorPaths,
     // Sketch paints paragraph text clipped to its frame; keep that clip so the
     // converted object looks the same (DesignNext export intersects it).

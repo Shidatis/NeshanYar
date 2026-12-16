@@ -19,10 +19,13 @@ import {
   normalizeEditorAngle,
 } from "@/modules/dashboard/sketch/application/interactions/rotation/rotationAngle";
 
-type EditableItem = Extract<
-  SketchItem,
-  { type: "rectangle" | "ellipse" | "polygon" | "star" }
->;
+import { getRenderableSelectionIds } from "../../domain/groups/groupTree";
+import { isGeometryBoundsSupported } from "../../domain/transform/sketchBoundsResolver";
+
+export function isGroupSelection(document: SketchDocument, ids: readonly string[]) {
+  return ids.length > 1 || (ids.length === 1 &&
+    document.items.some(item => item.id === ids[0] && item.type === "group"));
+}
 
 export type GroupProperty = "width" | "height" | "rotation";
 
@@ -36,21 +39,12 @@ const resizeOperation = createResizeSelectionOperation(
   resolveSketchGeometryBounds,
 );
 
-function isEditableItem(item: SketchItem): item is EditableItem {
-  return (
-    item.type === "rectangle" ||
-    item.type === "ellipse" ||
-    item.type === "polygon" ||
-    item.type === "star"
-  );
-}
-
 function getGroupItems(
   document: SketchDocument,
   selectedIds: readonly string[],
-): EditableItem[] | null {
+): SketchItem[] | null {
   if (
-    selectedIds.length < 2 ||
+    !isGroupSelection(document, selectedIds) ||
     new Set(selectedIds).size !== selectedIds.length
   ) {
     return null;
@@ -58,15 +52,16 @@ function getGroupItems(
 
   const byId = new Map(document.items.map((item) => [item.id, item] as const));
 
-  const items: EditableItem[] = [];
+  if (selectedIds.some(id => !byId.get(id)?.visible)) return null;
+  const items: SketchItem[] = [];
 
-  for (const id of selectedIds) {
+  for (const id of getRenderableSelectionIds(document.items, selectedIds)) {
     const item = byId.get(id);
 
     if (
       !item ||
       !item.visible ||
-      !isEditableItem(item) ||
+      !isGeometryBoundsSupported(item) ||
       !Object.values(item.transform).every(Number.isFinite)
     ) {
       return null;
@@ -75,7 +70,7 @@ function getGroupItems(
     items.push(item);
   }
 
-  return items;
+  return items.length ? items : null;
 }
 
 export function getGroupSelectionProperties(
@@ -90,7 +85,7 @@ export function getGroupSelectionProperties(
     // Same world-space bounds as SketchWorkspace.
     const bounds = getSelectionGeometryBounds(
       document,
-      selectedIds,
+      items.map(item => item.id),
       resolveSketchGeometryBounds,
     );
 

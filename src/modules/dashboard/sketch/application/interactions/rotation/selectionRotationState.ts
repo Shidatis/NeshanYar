@@ -1,5 +1,6 @@
 import type { SketchDocument } from "@/modules/dashboard/sketch/domain/documents";
 import { getItemEditorRotation } from "./rotationAngle";
+import { getRenderableSelectionIds } from "../../../domain/groups/groupTree";
 
 type RotationSnapshot = {
   selectionVersion: number;
@@ -20,7 +21,8 @@ function getInitialSelectionAngle(
 
   let maxAngle = -Infinity;
 
-  for (const id of selectedIds) {
+  if (selectedIds.some(id => !itemsById.get(id)?.visible)) return null;
+  for (const id of getRenderableSelectionIds(document.items, selectedIds)) {
     const item = itemsById.get(id);
 
     if (!item || item.visible === false) {
@@ -55,7 +57,7 @@ function getInitialSelectionAngle(
 function getSelectionKey(selectedIds: readonly string[]): string | null {
   const uniqueIds = [...new Set(selectedIds)];
 
-  if (uniqueIds.length < 2) {
+  if (!uniqueIds.length) {
     return null;
   }
 
@@ -87,6 +89,8 @@ export function createSelectionRotationState() {
     selectedIds: readonly string[],
   ): number | null {
     syncSelection(selectedIds);
+    if (selectedIds.length === 1 && !document.items.some(item =>
+      item.id === selectedIds[0] && item.type === "group")) return null;
 
     if (!activeSelectionKey) {
       return null;
