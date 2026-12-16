@@ -77,7 +77,7 @@ const SketchHeader = ({
         <IconRulerCrossPen width={24} height={24} color="" />
         <h6 className="heading-5">استودیو طراحی تابلویار</h6>
         <CanvasHelp />
-        <Button
+        {/* <Button
           variant="outlined"
           size="md"
           aria-label="دستیار طراحی"
@@ -86,7 +86,7 @@ const SketchHeader = ({
         >
           <span className="hidden 2xl:inline">دستیار طراحی</span>
         </Button>
-        <DesignPromptModal session={session} ref={promptRef} />
+        <DesignPromptModal session={session} ref={promptRef} /> */}
         <Button
           className={`${styles.headerToggle} shadow-sm`}
           color="ghost"
