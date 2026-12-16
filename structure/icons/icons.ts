@@ -9,6 +9,7 @@ export { default as IconAltDashedArrowLeft } from './src/AltDashedArrowLeft';
 export { default as IconAltDashedArrowRight } from './src/AltDashedArrowRight';
 export { default as IconArrowLeft } from './src/ArrowLeft';
 export { default as IconArrowRight } from './src/ArrowRight';
+export { default as IconArrowToTopRight } from './src/ArrowToTopRight';
 export { default as IconBale } from './src/Bale';
 export { default as IconBell } from './src/Bell';
 export { default as IconBill } from './src/Bill';

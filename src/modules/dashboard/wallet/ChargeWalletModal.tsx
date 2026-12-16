@@ -11,6 +11,9 @@ import { SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
+import { formatNumber } from "st/utils/parser";
+import { multiplyValidator } from "st/utils/utils";
+import { savePaymentReceiptDraft } from "./paymentReceiptStorage";
 import type { WalletTopupBody, WalletTopupResponse } from "./wallet.types";
 
 type ChargeWalletValues = {
@@ -19,6 +22,17 @@ type ChargeWalletValues = {
 
 const DEFAULT_VALUES: ChargeWalletValues = {
   amountToman: "",
+};
+
+const MIN_TOPUP_TOMAN = 2000;
+
+const minTopupAmount = (value: unknown) => {
+  if (value == null || value === "") return;
+  const amount = Number(value);
+  if (Number.isNaN(amount)) return "مبلغ نامعتبر است";
+  if (amount < MIN_TOPUP_TOMAN) {
+    return `حداقل مبلغ شارژ ${formatNumber(MIN_TOPUP_TOMAN, "en")} تومان است`;
+  }
 };
 
 const ChargeWalletModal = ({ ref }: { ref: ModalRefType }) => {
@@ -35,7 +49,14 @@ const ChargeWalletModal = ({ ref }: { ref: ModalRefType }) => {
   >({
     url: SendApi.walletTopup,
     hasSuccessToast: false,
-    onSuccess: (res) => window.location.assign(res.data.paymentUrl),
+    onSuccess: (res) => {
+      savePaymentReceiptDraft({
+        kind: "topup",
+        amountToman: res.data.amountToman,
+        authority: res.data.authority,
+      });
+      window.location.assign(res.data.paymentUrl);
+    },
   });
 
   const handleSubmit = (values: ChargeWalletValues) => {
@@ -67,7 +88,7 @@ const ChargeWalletModal = ({ ref }: { ref: ModalRefType }) => {
           number
           hasSeparator
           placeholder="مبلغ را به تومان وارد کنید."
-          validate={validators.required}
+          validate={multiplyValidator([validators.required, minTopupAmount])}
           Left={
             <span className="body-base text-font-neutral shrink-0">تومان</span>
           }

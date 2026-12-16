@@ -28,6 +28,8 @@ const Pricing = () => {
               title={plan.title}
               description={plan.description}
               price={plan.price}
+              originalPrice={plan.originalPrice}
+              discountPercent={plan.discountPercent}
               periodLabel="ماهانه"
               features={plan.features}
             />

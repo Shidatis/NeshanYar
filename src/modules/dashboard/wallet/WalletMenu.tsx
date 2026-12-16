@@ -1,10 +1,12 @@
 "use client";
 
 import SmsCreditModal from "@/modules/dashboard/sms-panel/SmsCreditModal";
+import { getRemainingPlanDays } from "@/modules/dashboard/subscription/SubscriptionBanner";
 import {
   IconAdd,
   IconAltArrowDown,
   IconAltArrowLeft,
+  IconArrowToTopRight,
   IconClose,
   IconWalletMoney,
 } from "icons";
@@ -61,6 +63,10 @@ const WalletMenu = ({ className, triggerClassName }: WalletMenuProps) => {
   });
 
   const planTitle = subscriptionData?.data?.planTitle;
+  const endsAt = subscriptionData?.data?.endsAt;
+  const daysLeft = endsAt ? getRemainingPlanDays(endsAt) : null;
+  const remainingLabel =
+    daysLeft == null ? WALLET_PLACEHOLDER : `${String(daysLeft)} روز`;
   const balanceLabel = formatTomanAmount(getWalletBalanceToman(walletData));
 
   const openChargeModal = () => {
@@ -130,13 +136,22 @@ const WalletMenu = ({ className, triggerClassName }: WalletMenuProps) => {
                   {planTitle || WALLET_PLACEHOLDER}
                 </span>
               </div>
+              <div className="gap-8x flex items-center justify-between">
+                <span className="body-base text-font-neutral">
+                  زمان باقی‌مانده تا پایان
+                </span>
+                <span className="gap-4x body-base flex items-center text-font-accent">
+                  {remainingLabel}
+                </span>
+              </div>
               <Button
                 variant="outlined"
                 color="primary"
+                iconLeft={<IconArrowToTopRight width={20} height={20} />}
                 className="w-full"
                 onPress={openBuySubscriptionModal}
               >
-                خرید اشتراک
+                خرید / ارتقا اشتراک
               </Button>
             </div>
 

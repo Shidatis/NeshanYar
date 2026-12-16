@@ -159,6 +159,7 @@ export function CreateConversationFormContent({ onCancel }: Props) {
             canSearch
             className="col-span-2"
             size="sm"
+            portal
           />
         </ComboboxData>
         <p className="body-base text-font-neutral col-span-2">

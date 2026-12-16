@@ -7,14 +7,31 @@ export type PlanFeature = {
 
 export type PlanCode = "basic" | "advanced" | "professional";
 
+export type PlanBillingPeriod = 1 | 3 | 6 | 12;
+
 export type Plan = {
   code: PlanCode;
   title: string;
   description: string;
-  /** In toman */
+  /** Final price in toman */
   price: number;
+  /** Strikethrough list price when discounted */
+  originalPrice?: number;
+  /** e.g. 10 → «10% تخفیف» */
+  discountPercent?: number;
   features: PlanFeature[];
 };
+
+export const PLAN_BILLING_PERIODS: {
+  months: PlanBillingPeriod;
+  label: string;
+  periodLabel: string;
+}[] = [
+  { months: 1, label: "1 ماه", periodLabel: "ماهانه" },
+  { months: 3, label: "3 ماه", periodLabel: "3 ماهه" },
+  { months: 6, label: "6 ماه", periodLabel: "6 ماهه" },
+  { months: 12, label: "1 سال", periodLabel: "سالانه" },
+];
 
 const FEATURE_LABELS = [
   "مدیریت ارتباط با مشتری (CRM)",
@@ -57,7 +74,9 @@ export const PLANS: Plan[] = [
     code: "basic",
     title: "عادی",
     description: "برای شروع و مدیریت روزمره",
-    price: 1_790_000,
+    price: 1_590_000,
+    originalPrice: 1_790_000,
+    discountPercent: 10,
     features: features([
       true,
       "50 درخواست",
@@ -65,7 +84,7 @@ export const PLANS: Plan[] = [
       "300 سند",
       "-",
       "-",
-      true,
+      "-",
       "-",
       "-",
       "-",
