@@ -116,8 +116,66 @@ export type ProactiveSignalsListResponse = {
   };
 };
 
+export type ProactiveSignalFollowUp = {
+  id: string;
+  note: string;
+  adminUserId: string;
+  adminName: string;
+  createdAt: string;
+};
+
+export type ProactiveSignalDetailData = ProactiveDashboardSignal & {
+  followUps: ProactiveSignalFollowUp[];
+};
+
+export type ProactiveSignalDetailResponse = {
+  data?: ProactiveSignalDetailData;
+};
+
+export type ProactiveErrorItem = {
+  id: string;
+  code: string;
+  title: string;
+  lastMessage: string;
+  occurrenceCount: number;
+  affectedUserCount: number;
+  urgent: boolean;
+  hasFollowUp: boolean;
+  lastOccurredAt: string;
+};
+
+export type ProactiveErrorsListResponse = {
+  data?: {
+    total: number;
+    page: number;
+    limit: number;
+    items: ProactiveErrorItem[];
+  };
+};
+
+export type ProactiveErrorAffectedUser = {
+  userId: string;
+  userName: string;
+  userPhone: string;
+  workspaceId: string;
+  workspaceName: string;
+  hitCount: number;
+  lastMessage: string;
+  lastOccurredAt: string;
+};
+
+export type ProactiveErrorDetailData = ProactiveErrorItem & {
+  dismissed: boolean;
+  users: ProactiveErrorAffectedUser[];
+  followUps: ProactiveSignalFollowUp[];
+};
+
+export type ProactiveErrorDetailResponse = {
+  data?: ProactiveErrorDetailData;
+};
+
 export const getProactiveUrgencyMeta = (urgent: boolean) =>
   urgent
-    ? { label: "فوری", color: "error" as const }
+    ? { label: "فوری", color: "accent" as const }
     : { label: "معمولی", color: "success" as const };
 

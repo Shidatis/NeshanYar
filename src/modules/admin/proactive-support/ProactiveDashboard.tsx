@@ -1,8 +1,10 @@
 "use client";
 
 import { IconHandHeart } from "icons";
+import { useRouter } from "next/navigation";
 import LoadingSpinner from "st/components/LoadingSpinner";
 import { GetApi } from "st/constants/api";
+import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useApiQuery } from "st/hooks/useApi";
 import { formatRelativeTime } from "./formatRelativeTime";
@@ -25,6 +27,7 @@ const emptyData: ProactiveDashboardData = {
 };
 
 const ProactiveDashboard = () => {
+  const { push } = useRouter();
   const groupModalRef = useModalRef();
   const { data, isLoading, isError } =
     useApiQuery<ProactiveDashboardResponse>({
@@ -76,6 +79,7 @@ const ProactiveDashboard = () => {
           title="آخرین سیگنال‌ها"
           subtitle="آخرین سیگنال‌های ثبت شده در پلتفرم"
           accent="success"
+          onViewAll={() => push(AllTab.adminProactiveSupportSignals.link)}
         >
           {dashboard.latestSignals.length === 0 ? (
             <p className="body-base text-font-neutral py-12x">
@@ -114,6 +118,7 @@ const ProactiveDashboard = () => {
           title="خطاهای دریافت شده از فعالیت‌ها"
           subtitle="مشاهده آخرین خطاهای ثبت شده در فعالیت‌های سیستم"
           accent="error"
+          onViewAll={() => push(AllTab.adminProactiveSupportErrors.link)}
         >
           {dashboard.latestErrors.length === 0 ? (
             <p className="body-base text-font-neutral py-12x">
