@@ -195,8 +195,12 @@ export const AllTab = {
     link: "/admin/proactive-support/signals",
   },
   adminProactiveSupportErrors: {
-    label: "خطاهای ثبت شده کاربران",
+    label: "خطاهای ثبت شده",
     link: "/admin/proactive-support/errors",
+  },
+  adminProactiveSupportUsers: {
+    label: "کاربران",
+    link: "/admin/proactive-support/users",
   },
   adminProactiveSupportActivity: {
     label: "لاگ فعالیت‌ها",

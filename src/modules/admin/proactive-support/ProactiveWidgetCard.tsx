@@ -9,6 +9,7 @@ type Props = {
   title: string;
   subtitle?: string;
   viewAllLabel?: string;
+  onViewAll?: () => void;
   accent: ProactiveWidgetAccent;
   children: ReactNode;
 };
@@ -31,6 +32,7 @@ const ProactiveWidgetCard = ({
   title,
   subtitle,
   viewAllLabel = "مشاهده همه",
+  onViewAll,
   accent,
   children,
 }: Props) => {
@@ -47,6 +49,7 @@ const ProactiveWidgetCard = ({
           color="ghost"
           size="sm"
           className="order-1 w-full shrink-0 md:order-2 md:w-auto"
+          onPress={onViewAll}
         >
           {viewAllLabel}
         </Button>

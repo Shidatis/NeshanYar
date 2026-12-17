@@ -52,6 +52,7 @@ export const adminNavConfig: NavItemConfig[] = [
       "adminProactiveSupportDashboard",
       "adminProactiveSupportSignals",
       "adminProactiveSupportErrors",
+      "adminProactiveSupportUsers",
       "adminProactiveSupportActivity",
       "adminProactiveSupportManage",
     ],

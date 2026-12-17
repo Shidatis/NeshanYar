@@ -30,17 +30,23 @@ const ProactiveSignals = () => {
 
   const sample = items[0];
   const groupTitle =
-    searchParams.get("groupTitle") || sample?.groupTitle || undefined;
+    searchParams.get("groupTitle") ||
+    (groupFilter && codeFilter ? sample?.groupTitle : undefined) ||
+    undefined;
   const codeTitle =
-    searchParams.get("codeTitle") || sample?.codeTitle || undefined;
+    searchParams.get("codeTitle") ||
+    (groupFilter && codeFilter ? sample?.codeTitle : undefined) ||
+    undefined;
+
   const showCategoryContext = Boolean(
-    groupFilter || codeFilter || groupTitle || codeTitle,
+    searchParams.get("groupTitle") ||
+    searchParams.get("codeTitle") ||
+    (groupFilter && codeFilter),
   );
-  const pageTitle =
-    codeTitle ||
-    (showCategoryContext
-      ? "سیگنال‌های فیلترشده"
-      : AllTab.adminProactiveSupportSignals.label);
+
+  const pageTitle = showCategoryContext
+    ? codeTitle || "سیگنال‌های فیلترشده"
+    : AllTab.adminProactiveSupportSignals.label;
 
   const { data: optionsResponse } = useApiQuery<ProactiveOptionsResponse>({
     url: GetApi.adminProactiveSupportOptions.url,
@@ -87,7 +93,7 @@ const ProactiveSignals = () => {
         <div className="gap-4x flex flex-col">
           <h1 className="heading-b5 text-font-default">{pageTitle}</h1>
           <p className="body-base text-font-neutral">
-            مشاهده و پیگیری سیگنال‌های ثبت‌شده کاربران
+            همه سیگنال‌های ثبت شده را مشاهده و مدیریت کنید
           </p>
         </div>
       )}
@@ -97,13 +103,15 @@ const ProactiveSignals = () => {
           role="note"
           className="border-border-accentSubtle bg-surface-accentSubtle text-font-accent p-12x body-base rounded-12r border"
         >
-          ! موارد فوری در صورتی اختصاص داده می‌شوند که یک سیگنال بیش از{" "}
-          {String(urgentAfter)} بار تکرار شود.
+          ! موارد فوری در صورت تکرار یک سیگنال از سمت کاربر به تعداد بیشتر از{" "}
+          {String(urgentAfter)} بار تعلق می‌گیرد
         </div>
       ) : null}
 
-      <ProactiveSignalsFilters />
-      <ProactiveSignalsTable />
+      <ProactiveSignalsFilters showSignalTypeFilter={!showCategoryContext} />
+      <ProactiveSignalsTable
+        variant={showCategoryContext ? "category" : "all"}
+      />
     </div>
   );
 };

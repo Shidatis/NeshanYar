@@ -823,6 +823,18 @@ export const GetApi = {
     url: "/admin/proactive-support/signals",
     key: ["/admin/proactive-support/signals"],
   },
+  adminProactiveSupportSignalDetail: {
+    url: (id: string) => `/admin/proactive-support/signals/${id}`,
+    key: (id: string) => [`/admin/proactive-support/signals/${id}`],
+  },
+  adminProactiveSupportErrors: {
+    url: "/admin/proactive-support/errors",
+    key: ["/admin/proactive-support/errors"],
+  },
+  adminProactiveSupportErrorDetail: {
+    url: (id: string) => `/admin/proactive-support/errors/${id}`,
+    key: (id: string) => [`/admin/proactive-support/errors/${id}`],
+  },
 
   //media
   mediaSummary: {
