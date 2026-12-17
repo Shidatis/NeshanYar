@@ -1,5 +1,5 @@
 import type { ImportedSvgItem, TextItem, TextGradient } from "../../domain/documents";
-import { layoutText } from "../../domain/text/textMetrics";
+import { layoutText, TEXT_DEFAULT_FONT_FAMILY } from "../../domain/text/textMetrics";
 import { multiplyMatrices, scaleMatrix, translationMatrix } from "../../domain/transform/matrix";
 import { SKETCH_FONTS } from "../../constants/SketchFonts";
 
@@ -92,8 +92,8 @@ export async function editableSvgText(item: ImportedSvgItem): Promise<TextItem |
   const fontFamily = el.getAttribute("font-family")?.split(",")
     .map(name => name.trim().replace(/^['"]|['"]$/g, ""))
     .map(name => name === "IranNastaliq" ? "IranNastaliq 3.04" : name)
-    .find(name => SKETCH_FONTS.some(font => font.id === name));
-  if (!text || /[\r\n]/.test(text) || !fontFamily) return null;
+    .find(name => SKETCH_FONTS.some(font => font.id === name)) ?? TEXT_DEFAULT_FONT_FAMILY;
+  if (!text || /[\r\n]/.test(text)) return null;
   const number = (name: string) => Number(el.getAttribute(name)?.replace(/px$/, "") ?? 0);
   const x = number("x"), y = number("y");
   const fontSize = number("font-size"), letterSpacing = number("letter-spacing");

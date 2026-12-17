@@ -16,8 +16,7 @@ export async function restoreAssistantText(
       layer.type !== "svg" ||
       "vectorPaths" in layer ||
       !layer.name?.startsWith("طرح دستیار") ||
-      !/<text\b/.test(layer.markup) ||
-      !/<g\b/.test(layer.markup)
+      !/<text\b/.test(layer.markup)
     )
       continue;
     const item = await editableSvgText(layer);
