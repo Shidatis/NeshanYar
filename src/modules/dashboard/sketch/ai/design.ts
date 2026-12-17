@@ -25,12 +25,12 @@ export async function designBrief(
 }
 
 const tags = new Set(
-  "svg g title desc defs linearGradient radialGradient stop path rect circle ellipse line polyline polygon text tspan".split(
+  "svg g title desc defs path rect circle ellipse polygon text tspan".split(
     " ",
   ),
 );
 const attributes = new Set(
-  "xmlns id width height viewBox preserveAspectRatio x y x1 y1 x2 y2 cx cy r rx ry fx fy dx dy d points transform fill fill-opacity fill-rule stroke stroke-width stroke-linecap stroke-linejoin stroke-opacity stroke-dasharray opacity font-size font-weight font-family font-style text-anchor direction unicode-bidi dominant-baseline letter-spacing gradientUnits gradientTransform offset stop-color stop-opacity".split(
+  "xmlns id width height viewBox preserveAspectRatio x y cx cy r rx ry dx dy d points transform fill fill-opacity fill-rule stroke stroke-width stroke-linecap stroke-linejoin stroke-opacity stroke-dasharray opacity font-size font-weight font-family font-style text-anchor direction unicode-bidi dominant-baseline letter-spacing".split(
     " ",
   ),
 );
@@ -65,16 +65,9 @@ export function readDesignSvg(raw: string) {
   const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
   if (
     doc.documentElement.tagName !== "svg" ||
-    ![
-      "path",
-      "rect",
-      "circle",
-      "ellipse",
-      "line",
-      "polyline",
-      "polygon",
-      "text",
-    ].some((tag) => doc.getElementsByTagName(tag).length)
+    !["path", "rect", "circle", "ellipse", "polygon", "text"].some(
+      (tag) => doc.getElementsByTagName(tag).length,
+    )
   )
     throw invalid;
   for (const element of Array.from(doc.getElementsByTagName("*"))) {
@@ -87,7 +80,7 @@ export function readDesignSvg(raw: string) {
       if (
         !isDesignAttribute(element.tagName, name, value) ||
         /[\\;{}<>]|\/\*/.test(value) ||
-        (/url\s*\(/i.test(value) && !/^url\(#[\w-]+\)$/.test(value))
+        /url\s*\(/i.test(value)
       )
         throw invalid;
     }

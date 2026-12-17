@@ -1289,22 +1289,6 @@ export const SKETCH_FONTS = [
     "label": "Vazir"
   },
   {
-    "id": "Vazir Black",
-    "label": "Vazir Black"
-  },
-  {
-    "id": "Vazir Light",
-    "label": "Vazir Light"
-  },
-  {
-    "id": "Vazir Medium",
-    "label": "Vazir Medium"
-  },
-  {
-    "id": "Vazir Thin",
-    "label": "Vazir Thin"
-  },
-  {
     "id": "Vazirmatn",
     "label": "Vazirmatn"
   },

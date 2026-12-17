@@ -85,8 +85,8 @@ const SketchHeader = ({
           iconRight={<IconFocusStar width={20} height={20} />}
         >
           <span className="hidden 2xl:inline">دستیار طراحی</span>
-        </Button>
-        <DesignPromptModal session={session} ref={promptRef} /> */}
+        </Button> */}
+        <DesignPromptModal session={session} ref={promptRef} />
         <Button
           className={`${styles.headerToggle} shadow-sm`}
           color="ghost"

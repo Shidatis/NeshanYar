@@ -23,6 +23,19 @@ export function splitSvgGroups(roots: Element[], ancestry: SourceGroup[][]) {
         return;
       }
     }
+    // The mini-SVG builder retains paint and transforms but omits inherited font attributes.
+    if (node.localName === "text") {
+      for (const key of ["font-family", "font-size", "font-weight", "font-style", "letter-spacing", "direction", "text-anchor", "xml:lang"]) {
+        if (node.hasAttribute(key)) continue;
+        for (let ancestor = node.parentElement; ancestor; ancestor = ancestor.parentElement) {
+          if (ancestor.hasAttribute(key)) {
+            node.setAttribute(key, ancestor.getAttribute(key)!);
+            break;
+          }
+          if (ancestor.localName === "svg") break;
+        }
+      }
+    }
     leaves.push(node);
     ancestry.push(parents);
   };

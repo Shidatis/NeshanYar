@@ -1,5 +1,5 @@
 import type { ImportedSvgItem, TextItem, TextGradient } from "../../domain/documents";
-import { layoutText } from "../../domain/text/textMetrics";
+import { layoutText, TEXT_DEFAULT_FONT_FAMILY } from "../../domain/text/textMetrics";
 import { multiplyMatrices, scaleMatrix, translationMatrix } from "../../domain/transform/matrix";
 import { SKETCH_FONTS } from "../../constants/SketchFonts";
 
@@ -42,39 +42,58 @@ function editableFill(root: Element, value: string): { fill: string; textGradien
 export async function editableSvgText(item: ImportedSvgItem): Promise<TextItem | null> {
   if (!/<text\b/.test(item.markup) || typeof DOMParser === "undefined") return null;
   const root = new DOMParser().parseFromString(item.markup, "image/svg+xml").documentElement;
-  const content = Array.from(root.children).filter(el => !["defs", "title", "desc"].includes(el.localName));
-  const el = content[0];
-  if (content.length !== 1 || !(el instanceof SVGTextElement) ||
-      root.querySelector("style") || root.hasAttribute("style")) return null;
+  if (root.querySelector("style") || root.hasAttribute("style")) return null;
+  const styles = ["fill", "font-family", "font-size", "letter-spacing", "direction",
+    "text-anchor", "stroke", "stroke-width", "stroke-linejoin", "stroke-miterlimit"];
+  const inherited = [...styles, "font-weight", "xml:lang"];
+  const singleChild = (node: Element) => {
+    const children = Array.from(node.children).filter(el => !["defs", "title", "desc"].includes(el.localName));
+    return children.length === 1 ? children[0] : null;
+  };
+  // Mini SVGs retain presentation groups. Only unwrap a single chain, never siblings.
+  let placement = item.transform;
+  let el = singleChild(root);
+  let parent: Element = root;
+  while (el) {
+    for (const key of inherited) {
+      if (!el.hasAttribute(key) && parent.hasAttribute(key))
+        el.setAttribute(key, parent.getAttribute(key)!);
+    }
+    if (!(el instanceof SVGGElement)) break;
+    if (el.getAttributeNames().some(key => !["id", "xmlns", "style", "transform", ...inherited].includes(key))) return null;
+    for (const prop of Array.from(el.style)) {
+      if (!inherited.includes(prop)) return null;
+      el.setAttribute(prop, el.style.getPropertyValue(prop));
+    }
+    const groupMatrix = el.transform.baseVal.consolidate()?.matrix;
+    if (groupMatrix) placement = multiplyMatrices(placement, groupMatrix);
+    parent = el;
+    el = singleChild(parent);
+  }
+  if (!(el instanceof SVGTextElement)) return null;
   if (el.childElementCount && Array.from(el.children).some(child =>
     child.localName !== "tspan" || child.childElementCount || child.getAttributeNames().some(a => a !== "xmlns")
   )) return null;
   const part = item.importedAppearance?.parts?.[0];
   if (part?.strokeRef) return null;
-  const styles = ["fill", "font-family", "font-size", "letter-spacing", "direction",
-    "text-anchor", "stroke", "stroke-width", "stroke-linejoin", "stroke-miterlimit"];
   for (const prop of Array.from(el.style)) {
     if (!styles.includes(prop)) return null;
     el.setAttribute(prop, el.style.getPropertyValue(prop));
   }
   const fitWidth = el.hasAttribute("textLength") && el.getAttribute("lengthAdjust") === "spacingAndGlyphs";
   const supported = ["xml:lang", "id", "xmlns", "x", "y", "transform", "aria-label", "style", ...styles];
-  if (fitWidth) {
-    supported.push("textLength", "lengthAdjust");
-    if (el.getAttribute("unicode-bidi") === "embed") supported.push("unicode-bidi");
-    if (/^(400|700|normal|bold)$/.test(el.getAttribute("font-weight") ?? "")) supported.push("font-weight");
-  }
+  if (fitWidth) supported.push("textLength", "lengthAdjust");
+  if (el.getAttribute("unicode-bidi") === "embed") supported.push("unicode-bidi");
+  if (/^(400|700|normal|bold)$/.test(el.getAttribute("font-weight") ?? "")) supported.push("font-weight");
   if (el.getAttributeNames().some(name => !supported.includes(name))) return null;
 
   const text = el.textContent?.trim();
-  const families = el.getAttribute("font-family");
-  const family = fitWidth ? families?.split(",")
+  // Resolve the first installed face even when the SVG uses natural text width.
+  const fontFamily = el.getAttribute("font-family")?.split(",")
     .map(name => name.trim().replace(/^['"]|['"]$/g, ""))
-    .find(name => SKETCH_FONTS.some(font => font.id === name))
-    : families?.replace(/^['"]|['"]$/g, "");
-  const fontFamily = family === "IranNastaliq" ? "IranNastaliq 3.04" : family;
-  if (!text || /[\r\n]/.test(text) || !fontFamily ||
-      !SKETCH_FONTS.some(font => font.id === fontFamily)) return null;
+    .map(name => name === "IranNastaliq" ? "IranNastaliq 3.04" : name)
+    .find(name => SKETCH_FONTS.some(font => font.id === name)) ?? TEXT_DEFAULT_FONT_FAMILY;
+  if (!text || /[\r\n]/.test(text)) return null;
   const number = (name: string) => Number(el.getAttribute(name)?.replace(/px$/, "") ?? 0);
   const x = number("x"), y = number("y");
   const fontSize = number("font-size"), letterSpacing = number("letter-spacing");
@@ -84,16 +103,16 @@ export async function editableSvgText(item: ImportedSvgItem): Promise<TextItem |
   if (!paint || (paint.fill !== null && !CSS.supports("color", paint.fill))) return null;
   if (!part && el.hasAttribute("stroke")) return null;
   const matrix = el.transform.baseVal.consolidate()?.matrix;
-  const placement = matrix ? multiplyMatrices(item.transform, matrix) : item.transform;
+  if (matrix) placement = multiplyMatrices(placement, matrix);
   try {
     await document.fonts.load(fontSize + 'px "' + fontFamily + '"', text);
   } catch {
     return null;
   }
-  if (fitWidth) {
-    const { whenDesignNextTextFontReady } = await import("../convert-to-curves/designNextTextLayout");
-    if (!(await whenDesignNextTextFontReady(fontFamily))) return null;
-  }
+  // Measure with the same font as the curve exporter, including natural-width RTL text.
+  const { whenDesignNextTextFontReady } = await import("../convert-to-curves/designNextTextLayout");
+  const ready = await whenDesignNextTextFontReady(fontFamily);
+  if (!ready && fitWidth) return null;
   const layout = layoutText({ text, fontFamily, fontSize, letterSpacing });
   const sx = fitWidth ? number("textLength") / layout.width : 1;
   if (!Number.isFinite(sx) || sx <= 0) return null;

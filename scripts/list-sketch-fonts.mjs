@@ -9,7 +9,7 @@ const outputFile = path.join(
   "src/modules/dashboard/sketch/constants/SketchFonts.ts",
 );
 
-const extensions = new Set([".ttf", ".otf", ".woff", ".woff2"]);
+const extensions = new Set([".ttf", ".otf"]);
 
 function getFontFiles(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
