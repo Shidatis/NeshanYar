@@ -18,7 +18,7 @@ import {
 } from "icons";
 import { useRouter } from "next/navigation";
 import Button from "st/components/Button";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 
 const SketchHeader = ({
   session,
@@ -30,8 +30,6 @@ const SketchHeader = ({
   onImportSvg,
   onPageSetup,
   isDownloading = false,
-  documentName,
-  onRename,
   opportunityTitle,
   canExport,
   isCompleting = false,
@@ -45,8 +43,6 @@ const SketchHeader = ({
   onImportSvg: () => void;
   onPageSetup: () => void;
   isDownloading?: boolean;
-  documentName: string;
-  onRename: (name: string) => void;
   opportunityTitle?: string | null;
   canExport: boolean;
   isCompleting?: boolean;
@@ -54,18 +50,6 @@ const SketchHeader = ({
   const router = useRouter();
   const [headerOpen, setHeaderOpen] = useState(false);
   const headerPanelId = useId();
-  const [editingName, setEditingName] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const isEditingName = editingName !== null;
-  useEffect(() => {
-    if (isEditingName) inputRef.current?.select();
-  }, [isEditingName]);
-  const commitName = () => {
-    if (editingName === null) return;
-    const next = editingName.trim();
-    setEditingName(null);
-    if (next && next !== documentName) onRename(next);
-  };
   const promptRef = useModalRef();
   return (
     <div
@@ -109,46 +93,15 @@ const SketchHeader = ({
         className={styles.headerPanel}
         data-open={headerOpen}
       >
-        <div
-          className={`${styles.document} gap-8x dark:bg-surface-subtle flex flex-row  items-center`}
+        {opportunityTitle && (
+          <div
+            className={`${styles.document} gap-8x dark:bg-surface-subtle flex flex-row items-center`}
         >
-          {opportunityTitle ? (
             <p className="bg-surface-default p-8x rounded-8r border-border-subtle body-base text-font-neutral border">
               طرح تابلو - {opportunityTitle}
             </p>
-          ) : editingName === null ? (
-            <p
-              className="bg-surface-default p-8x rounded-8r border-border-subtle body-base text-font-neutral cursor-text border"
-              title="برای تغییر نام کلیک کنید"
-              role="button"
-              tabIndex={0}
-              onClick={() => setEditingName(documentName)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  setEditingName(documentName);
-                }
-              }}
-            >
-              {documentName}
-            </p>
-          ) : (
-            <input
-              ref={inputRef}
-              aria-label="نام طرح"
-              className="bg-surface-default p-8x rounded-8r border-border-subtle body-base text-font-neutral border outline-none"
-              value={editingName}
-              maxLength={120}
-              onChange={(event) => setEditingName(event.target.value)}
-              onBlur={commitName}
-              onKeyDown={(event) => {
-                event.stopPropagation();
-                if (event.key === "Enter") commitName();
-                if (event.key === "Escape") setEditingName(null);
-              }}
-            />
-          )}
-        </div>
+          </div>
+        )}
       </div>
       <div
         className={`${styles.headerActions} gap-8x flex w-full min-w-0 flex-row items-center `}
@@ -224,9 +177,6 @@ const SketchHeader = ({
         </Button>
         <Button
           size="lg"
-          iconLeft={
-            <IconDownload width={24} height={24} className="shrink-0" />
-          }
           className={`${styles.headerExport} shrink-0`}
           isDisabled={!canExport || isCompleting}
           onPress={onExport}
@@ -235,8 +185,8 @@ const SketchHeader = ({
             "در حال ارسال طرح…"
           ) : (
             <>
-              <span className={styles.desktopStatus}>اتمام طراحی</span>
-              <span className={styles.mobileStatus}>اتمام طراحی</span>
+              <span className={styles.desktopStatus}>انتقال به قیمت‌گذاری</span>
+              <span className={styles.mobileStatus}>انتقال به قیمت‌گذاری</span>
             </>
           )}
         </Button>

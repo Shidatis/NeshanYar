@@ -85,12 +85,6 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
     () => getLayerTree(items, expanded, search),
     [items, expanded, search],
   );
-  const filteredItems = useMemo(() => rows.map((row) => row.item), [rows]);
-  const rowById = useMemo(
-    () => new Map(rows.map((row) => [row.item.id, row])),
-    [rows],
-  );
-
   // Order always comes from the Document store; React Aria only
   // reports the drop. Disabled while a search filter is active.
   const { dragAndDropHooks } = useDragAndDrop({
@@ -240,8 +234,6 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
       >
       <GridList
         aria-label="لایه‌های طراحی"
-        items={filteredItems}
-        dependencies={[rows, touchDrop, search]}
         selectionMode="multiple"
         selectionBehavior="replace"
         selectedKeys={selectedIds}
@@ -249,7 +241,7 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
           applyLayerSelectionChange(
             session,
             keys,
-            filteredItems.map((item) => item.id),
+            rows.map(({ item }) => item.id),
           );
         }}
         onPointerDown={(e) => {
@@ -280,14 +272,15 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
           </p>
         )}
       >
-        {(item) => (
+        {rows.map(({ item, name, depth, count, expanded }) => (
           <SketchLayerItem
+            key={item.id}
             item={item}
             onUngroup={onUngroup}
-            displayName={rowById.get(item.id)?.name}
-            depth={rowById.get(item.id)?.depth}
-            memberCount={rowById.get(item.id)?.count}
-            expanded={rowById.get(item.id)?.expanded}
+            displayName={name}
+            depth={depth}
+            memberCount={count}
+            expanded={expanded}
             onToggleExpanded={() =>
               setExpanded((previous) => {
                 const next = new Set(previous);
@@ -304,7 +297,7 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
               setLayerVisibility(session, id, visible);
             }}
           />
-        )}
+        ))}
       </GridList>
       </div>
       <div className="flex flex-wrap gap-2 px-4 py-2 lg:[@media(pointer:fine)]:hidden">

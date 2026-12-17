@@ -104,6 +104,7 @@ import { shouldDeleteCanvasSelection } from "@/modules/dashboard/sketch/workspac
 import SketchAlignedShape from "@/modules/dashboard/sketch/workspace/canvas/render/SketchAlignedShape";
 import { createItemVisibilityResolver } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 import { resolveClipboardShortcut } from "@/modules/dashboard/sketch/workspace/canvas/controllers/clipboardShortcuts";
+import { previewStrokeOpacity, usesPixelStroke } from "./canvasStroke";
 import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 import SketchImportedSvgGraphic from "@/modules/dashboard/sketch/workspace/canvas/render/SketchImportedSvgGraphic";
 import MeasureOverlay, {
@@ -128,7 +129,7 @@ interface SketchCanvasProps {
   ref?: Ref<SketchCanvasHandle>;
   onDeleteSelection?: () => boolean;
   onSelectAll?: () => boolean;
-  onAlignSelection?: (mode: Alignment) => boolean;
+  onAlignSelection?: (mode: Alignment, pointer?: Point) => boolean;
   onGroupSelection?: (ungroup: boolean, all?: boolean) => boolean;
   onCopySelection?: () => boolean;
   onPasteSelection?: (target: Point) => boolean;
@@ -273,7 +274,7 @@ type ShapeItem = Extract<
   }
 >;
 
-function getShapeStrokeProps(item: Pick<ShapeItem, "stroke" | "transform">) {
+function getShapeStrokeProps(item: Pick<ShapeItem, "stroke" | "transform">, zoom: number) {
   const stroke = item.stroke;
 
   if (!stroke) {
@@ -282,14 +283,15 @@ function getShapeStrokeProps(item: Pick<ShapeItem, "stroke" | "transform">) {
     };
   }
 
-  const isHairline = stroke.mode === "hairline";
+  const pixelStroke = usesPixelStroke(stroke, zoom);
 
   return {
     stroke: stroke.color,
 
     // Hairline: always 1 CSS pixel on screen.
     // Normal: DesignNext model, width in LOCAL units scaled by the transform.
-    strokeWidth: isHairline
+    strokeOpacity: previewStrokeOpacity(stroke, zoom),
+    strokeWidth: pixelStroke
       ? 1
       : localStrokeWidth(stroke.width, item.transform),
 
@@ -297,7 +299,7 @@ function getShapeStrokeProps(item: Pick<ShapeItem, "stroke" | "transform">) {
     strokeMiterlimit: stroke.miterLimit,
 
     // Keep Hairline thickness independent of zoom.
-    vectorEffect: isHairline ? ("non-scaling-stroke" as const) : undefined,
+    vectorEffect: pixelStroke ? ("non-scaling-stroke" as const) : undefined,
   };
 }
 
@@ -412,7 +414,7 @@ function renderItemGeometry(item: SketchItem, zoom: number) {
           height={item.size.height}
           transform={transform}
           fill={item.fill ?? "none"}
-          {...getShapeStrokeProps(item)}
+          {...getShapeStrokeProps(item, zoom)}
         />
       );
 
@@ -426,7 +428,7 @@ function renderItemGeometry(item: SketchItem, zoom: number) {
           ry={item.size.height / 2}
           transform={transform}
           fill={item.fill ?? "none"}
-          {...getShapeStrokeProps(item)}
+          {...getShapeStrokeProps(item, zoom)}
         />
       );
 
@@ -437,7 +439,7 @@ function renderItemGeometry(item: SketchItem, zoom: number) {
           d={verticesToClosedPath(getPolygonVertices(item))}
           transform={transform}
           fill={item.fill ?? "none"}
-          {...getShapeStrokeProps(item)}
+          {...getShapeStrokeProps(item, zoom)}
         />
       );
 
@@ -448,7 +450,7 @@ function renderItemGeometry(item: SketchItem, zoom: number) {
           d={verticesToClosedPath(getStarVertices(item))}
           transform={transform}
           fill={item.fill ?? "none"}
-          {...getShapeStrokeProps(item)}
+          {...getShapeStrokeProps(item, zoom)}
         />
       );
 
@@ -484,11 +486,7 @@ function getCanvasItemZoom(item: SketchItem, zoom: number): number {
     case "ellipse":
     case "polygon":
     case "star":
-      // Only aligned hairlines calculate a zoom-dependent mask.
-      return item.stroke?.mode === "hairline" &&
-        (item.stroke.position === "inside" || item.stroke.position === "outside")
-        ? zoom
-        : 1;
+      return item.stroke ? zoom : 1;
     default:
       return zoom;
   }
@@ -1069,7 +1067,7 @@ const SketchCanvas = ({
     }
 
     const groupId = !event.shiftKey && !event.altKey && onMoveStart
-      ? groupDragTarget(document, selectedIds, selectionVisualBounds, point)
+      ? groupDragTarget(document, selectedIds, selectionVisualBounds, point, viewport.zoom)
       : undefined;
     const result = routeCanvasPointerDown({
       ownership,
@@ -1291,7 +1289,12 @@ const SketchCanvas = ({
           !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey &&
           !isInteractiveKeyTarget(event.target) && !isInteractiveKeyTarget(active) &&
           !(event.target instanceof Element && event.target.closest('[role="dialog"], [role="alertdialog"], dialog'))) {
-        if (latestKeyToolRef.current.onAlignSelection?.(alignment.id)) {
+        const svg = svgRef.current;
+        const pointer = svg && pointerClient && !ownership.getActive() &&
+          svg.contains(svg.ownerDocument.elementFromPoint(pointerClient.x, pointerClient.y))
+          ? clientPointToDocument(svg, pointerClient) ?? undefined
+          : undefined;
+        if (latestKeyToolRef.current.onAlignSelection?.(alignment.id, pointer)) {
           event.preventDefault();
           event.stopPropagation();
         }

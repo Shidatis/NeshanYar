@@ -1,3 +1,6 @@
+import { toDesignNextBoxes } from "../../commands/export/designNextAdapter";
+import { strokeWidthToDocument } from "../../domain/documents/strokeWidthUnits";
+
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -395,4 +398,28 @@ describe("set-item-appearance: stroke (B)", () => {
       normalStroke,
     );
   });
+});
+
+it.each([0.4, 1, 2])("round-trips 0.02 cm at zoom %s with a canvas-only pixel minimum", zoom => {
+  const shape = rectangleDefinition.create({id: "r", center: {x: 100, y: 100}});
+  let doc = createDocument([shape]);
+  const preview: number[] = [];
+  for (const cm of [null, 0.01, 0.02]) {
+    if (cm !== null) {
+      doc = apply(doc, {ids: ["r"], target: "stroke-width", value: strokeWidthToDocument(cm, "cm")});
+    }
+    const markup = renderToStaticMarkup(
+      <SketchCanvas document={doc} viewport={{zoom, offsetX: 0, offsetY: 0}} />,
+    );
+    const path = markup.match(/<path[^>]*stroke="#111"[^>]*>/)?.[0] ?? "";
+    expect(path).toContain("mask=");
+    const pixels = Number(path.match(/stroke-width="([^"]+)"/)?.[1]) / 2 *
+      (path.includes("non-scaling-stroke") ? 1 : zoom);
+    const actual = (cm ?? 0.02) * 96 / 2.54;
+    expect(pixels).toBeCloseTo(Math.max(1, actual * zoom), 8);
+    expect(toDesignNextBoxes(doc).boxes[0].strokeWidth).toBeCloseTo(actual, 8);
+    preview.push(pixels * Number(path.match(/stroke-opacity="([^"]+)"/)?.[1] ?? 1));
+  }
+  expect(preview[1]).toBeLessThan(preview[0]);
+  expect(preview[2]).toBeCloseTo(preview[0], 8);
 });

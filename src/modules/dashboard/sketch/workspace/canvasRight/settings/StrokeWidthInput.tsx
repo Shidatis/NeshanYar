@@ -3,7 +3,11 @@
 import { useRef, useState } from "react";
 import TextInput from "st/components/Form/TextInput";
 import type { DisplayUnit } from "../../../domain/documents";
-import { formatStrokeWidth, strokeWidthToDocument } from "../../../domain/documents/strokeWidthUnits";
+import {
+  formatStrokeWidth,
+  committedStrokeWidth,
+  MIN_STROKE_WIDTH_PX,
+} from "../../../domain/documents/strokeWidthUnits";
 import { p2e } from "st/utils/parser";
 
 export default function StrokeWidthInput({
@@ -19,10 +23,7 @@ export default function StrokeWidthInput({
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   const cancelled = useRef(false);
-  const displayed =
-    value === null
-      ? ""
-      : formatStrokeWidth(value, unit);
+  const displayed = value === null ? "" : formatStrokeWidth(value, unit);
   const commit = () => {
     if (!cancelled.current && draft !== null) {
       const text = p2e(draft).trim().replace(/٫|,/g, ".");
@@ -33,8 +34,8 @@ export default function StrokeWidthInput({
         number > 0 &&
         number !== Number(displayed)
       ) {
-        const width = strokeWidthToDocument(number, unit);
-        if (width !== null) onChange(width);
+        const width = committedStrokeWidth(number, unit);
+        if (width !== null && width !== value) onChange(width);
       }
     }
     cancelled.current = false;
@@ -56,6 +57,7 @@ export default function StrokeWidthInput({
           event.currentTarget.blur();
         }
       }}
+      min={Number(formatStrokeWidth(MIN_STROKE_WIDTH_PX, unit))}
       Left={<p>{unit}</p>}
       isDisabled={isDisabled}
       placeholder="ضخامت حاشیه"

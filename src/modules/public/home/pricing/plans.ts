@@ -74,9 +74,9 @@ export const PLANS: Plan[] = [
     code: "basic",
     title: "عادی",
     description: "برای شروع و مدیریت روزمره",
-    price: 1_590_000,
-    originalPrice: 1_790_000,
-    discountPercent: 10,
+    price: 1_900_000,
+    originalPrice: 2_400_000,
+    discountPercent: 20,
     features: features([
       true,
       "50 درخواست",
@@ -95,7 +95,9 @@ export const PLANS: Plan[] = [
     code: "advanced",
     title: "پیشرفته",
     description: "برای مدیریت یکپارچه و توسعه کسب‌وکار",
-    price: 3_900_000,
+    price: 4_900_000,
+    originalPrice: 6_100_000,
+    discountPercent: 20,
     features: features([
       true,
       "100 درخواست",
@@ -115,6 +117,8 @@ export const PLANS: Plan[] = [
     title: "حرفه‌ای",
     description: "برای کسب‌وکارهای بزرگ و نیازهای گسترده",
     price: 9_900_000,
+    originalPrice: 12_400_000,
+    discountPercent: 20,
     features: features([
       true,
       "500 درخواست",

@@ -217,12 +217,12 @@ describe("SketchCanvas SVG Renderer", () => {
       items: [rectangle],
     };
 
-    it("renders Hairline as one screen pixel", () => {
+    it("previews the default numeric stroke at one screen pixel", () => {
       const markup = renderToStaticMarkup(
         <SketchCanvas document={documentWithRectangle} />,
       );
 
-      expect(rectangle.stroke?.mode).toBe("hairline");
+      expect(rectangle.stroke?.mode).toBe("normal");
 
 
       expect(outsideStroke(markup)).toContain('stroke-width="2"');
@@ -344,6 +344,7 @@ describe("SketchCanvas SVG Renderer", () => {
 
       const markup = renderToStaticMarkup(
         <SketchCanvas
+          viewport={{ zoom: 4, offsetX: 0, offsetY: 0 }}
           document={{
             ...documentWithRectangle,
             items: [normal],

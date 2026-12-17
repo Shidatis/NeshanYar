@@ -1,3 +1,4 @@
+import { hitTestItem } from "../../domain/hitTesting/hitTestDocument";
 import type { Point, Rect, SketchDocument } from "../../domain/documents";
 import { unionBounds } from "../../domain/transform/bounds";
 import { isGeometryBoundsSupported } from "../../domain/transform/sketchBoundsResolver";
@@ -9,11 +10,17 @@ export function groupDragTarget(
   selectedIds: readonly string[] | undefined,
   bounds: Rect | null,
   point: Point,
+  zoom = 1,
 ) {
   if (!bounds || selectedIds?.length !== 1 ||
       point.x < bounds.x || point.x > bounds.x + bounds.width ||
       point.y < bounds.y || point.y > bounds.y + bounds.height) return undefined;
-  return document.items.find(item => item.id === selectedIds[0] && item.type === "group")?.id;
+  const selected = document.items.find(item => item.id === selectedIds[0]);
+  if (!selected) return undefined;
+  // Drag the selected object through overlapping layers. A click still picks the top hit.
+  return selected.type === "group" || hitTestItem(selected, point, zoom)
+    ? selected.id
+    : undefined;
 }
 /** Painted envelope of the current (possibly preview) selection.
  * The displayed handles and pointer gestures use this same envelope.

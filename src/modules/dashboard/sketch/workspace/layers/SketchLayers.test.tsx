@@ -1,3 +1,4 @@
+import { removeSketchItems } from "../../application/editor/removeSketchItems";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -351,3 +352,26 @@ describe("SketchLayers (SketchSession)", () => {
     expect(legacySnapshot()).toBe(before);
   });
 });
+
+it("removes canvas deletions from a long layer list and restores exact IDs on undo", () => {
+  const items = Array.from({ length: 160 }, (_, i) => rect(`shape-${i}`, "مستطیل"));
+  const session = createSketchSession(createDocument(items));
+  const order = items.map(item => item.id).reverse();
+  const keys = () => renderRows(session).rows.map(row => row.key);
+  const remove = (ids: string[]) => {
+    session.editorStore.getState().selectItems(ids, "replace");
+    expect(removeSketchItems(session, "selection", () => {})).toBe(true);
+  };
+  const batch = order.filter((_, i) => i % 3 === 0);
+  remove(batch);
+  const remaining = order.filter(id => !batch.includes(id));
+  expect(keys()).toEqual(remaining);
+  remove([remaining[50]]);
+  const after = remaining.filter(id => id !== remaining[50]);
+  expect(keys()).toEqual(after);
+  session.documentStore.getState().undo();
+  expect(keys()).toEqual(remaining);
+  session.documentStore.getState().redo();
+  expect(keys()).toEqual(after);
+  session.dispose();
+}, 15000);

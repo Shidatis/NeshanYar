@@ -1,6 +1,7 @@
-import type { Rect, SketchItem } from "../../domain/documents";
+import { hitTestDocument } from "../../domain/hitTesting/hitTestDocument";
+import type { Point, SketchDocument, Rect, SketchItem } from "../../domain/documents";
 import type { OperationDefinition, OperationContext } from "../../registry/OperationRegistry.types";
-import { getSelectionRoots, getRenderableSelectionIds } from "../../domain/groups/groupTree";
+import { getOutermostGroupId, getSelectionRoots, getRenderableSelectionIds } from "../../domain/groups/groupTree";
 import { resolveSketchGeometryBounds, isGeometryBoundsSupported } from "../../domain/transform/sketchBoundsResolver";
 import { unionBounds } from "../../domain/transform/bounds";
 
@@ -17,6 +18,23 @@ export type Alignment = typeof alignmentCommands[number]["id"];
 function isAlignment(value: unknown): value is Alignment {
   return alignmentCommands.some(command => command.id === value);
 }
+// A single selection may use the hovered object as its reference without
+// changing the actual selection. Multiple selections keep their last anchor.
+export function alignmentSelectionIds(
+  document: SketchDocument, selectedIds: readonly string[], mode: Alignment,
+  pointer: Point | undefined, zoom: number,
+): string[] {
+  const ids = [...selectedIds];
+  if (!pointer || mode === "page" || ids.length !== 1) return ids;
+  const root = getOutermostGroupId(document.items, ids[0]);
+  const excluded = new Set(getRenderableSelectionIds(document.items, [root]));
+  const hit = hitTestDocument({
+    ...document, items: document.items.filter(item => !excluded.has(item.id)),
+  }, pointer, zoom);
+  if (hit) ids.push(getOutermostGroupId(document.items, hit.id));
+  return ids;
+}
+
 function targets(context: OperationContext) {
   const { document, selectedIds } = context;
   const roots = new Map(getSelectionRoots(document.items, selectedIds).map(item => [item.id, item]));

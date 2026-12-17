@@ -139,20 +139,10 @@ const SketchEditor = ({
       .catch(error => console.warn("Assistant text recovery failed", error));
     return () => controller.abort();
   }, [session]);
-  const documentName = useSyncExternalStore(
-    session.documentStore.subscribe,
-    () => session.documentStore.getState().getDocument().name,
-    () => boot.document.name,
-  );
   const lastOperation = useSyncExternalStore(
     session.documentStore.subscribe,
     () => session.documentStore.getState().lastOperation,
     () => null,
-  );
-  const handleRename = useCallback(
-    (name: string) =>
-      session.documentStore.getState().setDocumentProperties({ name }),
-    [session],
   );
 
   const [previewStore] = useState(createTransformPreviewStore);
@@ -350,8 +340,6 @@ const SketchEditor = ({
             canClearPage={canClearPage || measurementCount > 0}
             onClearPage={openClearDialog}
             onExport={() => boot.opportunityId ? completeDesignRef.current.open() : void handleExport()}
-            documentName={documentName}
-            onRename={handleRename}
             opportunityTitle={boot.opportunityId ? opportunity?.title : null}
             canExport={canExport}
             isCompleting={isCompleting}

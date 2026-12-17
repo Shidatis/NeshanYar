@@ -41,3 +41,11 @@ export function formatStrokeWidth(widthPx: number, unit: DisplayUnit): string {
 
   return Number(value.toPrecision(12)).toString();
 }
+
+export const MIN_STROKE_WIDTH_PX = toDocumentUnit(0.2, "mm");
+
+// Apply the minimum only to new input, preserving existing thin strokes.
+export function committedStrokeWidth(width: number, unit: DisplayUnit): number | null {
+  const px = strokeWidthToDocument(width, unit);
+  return px === null ? null : Math.max(MIN_STROKE_WIDTH_PX, px);
+}

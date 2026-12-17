@@ -155,7 +155,7 @@ describe("Canvas Selection", () => {
     expect(store.getState().selectedIds).toEqual(["bottom"]);
   });
 
-  it("selects shapes with default hairline outline", () => {
+  it("selects shapes with the default numeric outline", () => {
     const document = createDocument();
     const store = createSketchEditorStore();
 
