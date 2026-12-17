@@ -1,3 +1,5 @@
+import { alignmentSelectionIds } from "../../operations/align-selection/definition";
+import { selectAtDocumentPoint } from "./canvasSelection";
 import { expect, it } from "vitest";
 import { createSketchSession } from "../../application/editor/SketchSession";
 import { createMoveSelectionPointerController } from "../../application/interactions/move/moveSelectionPointer";
@@ -34,4 +36,27 @@ it("drags the selected group over another layer and across gaps between members"
     expect(result?.change?.update?.map(item => item.id)).toEqual(["a", "b"]);
   }
   expect(groupDragTarget(doc, ids, bounds, { x: 510, y: 100 })).toBeUndefined();
+});
+
+it("moves the lower Alt-selected shape and uses the hovered layer for alignment", () => {
+  const point = { x: 100, y: 100 };
+  const session = createSketchSession({
+    id: "test", name: "layers", schemaVersion: SKETCH_SCHEMA_VERSION,
+    displayUnit: "mm", page: { width: 600, height: 300 }, customFonts: [],
+    items: ["back", "front"].map(id => ({
+      ...rectangleDefinition.create({ id, center: point }), fill: "#ff0000",
+    })),
+  });
+  const doc = session.documentStore.getState().getDocument();
+  applyLayerSelectionChange(session, ["front"], ["front", "back"]);
+  selectAtDocumentPoint(doc, point, session.editorStore.getState(), false, 1, false, true);
+  const ids = session.editorStore.getState().selectedIds;
+  expect(ids).toEqual(["back"]);
+  const target = groupDragTarget(doc, ids, getSelectionVisualBounds(doc, ids, 1), point, 1);
+  expect(target).toBe("back");
+  const move = createMoveSelectionPointerController();
+  move.start(doc, [target!], point, 1);
+  expect(move.finish(1, { x: 130, y: 100 })?.change?.update?.map(item => item.id)).toEqual(ids);
+  expect(alignmentSelectionIds(doc, ids, "left", point, 1)).toEqual(["back", "front"]);
+  expect(alignmentSelectionIds(doc, ids, "page", point, 1)).toEqual(ids);
 });

@@ -723,6 +723,29 @@
         const a = ref.getImageData(0, 0, cw, ch).data;
         const b = cand.getImageData(0, 0, cw, ch).data;
         const f = fillOnly ? fillOnly.getImageData(0, 0, cw, ch).data : null;
+        // Mask compositing and direct fills round edge coverage differently.
+        // For narrow bands compare support within one sample in both directions.
+        if (!f && w * scale <= 8.001) {
+            const threshold = Math.min(24, 32 * w * scale);
+            function nearby(data, i) {
+                const x = (i >> 2) % cw;
+                for (let dy = -1; dy <= 1; dy++) {
+                    const j = i + dy * cw * 4;
+                    if (data[j] > threshold || (x && data[j - 4] > threshold) ||
+                        (x + 1 < cw && data[j + 4] > threshold)) return true;
+                }
+                return false;
+            }
+            let samples = 0;
+            let missing = 0;
+            for (let i = 3; i < a.length; i += 4) {
+                const source = a[i] > threshold;
+                const target = b[i] > threshold;
+                if (source) samples++;
+                if (source !== target && !nearby(source ? b : a, i)) missing++;
+            }
+            return samples ? missing / samples : 1;
+        }
         let refPx = 0;
         let bandPx = 0;
         let diff = 0;
@@ -742,6 +765,34 @@
         // whole silhouette, so a gap in the band is not hidden by a large interior).
         const denom = f && pos !== "inside" && bandPx > 0 ? bandPx : refPx;
         return denom ? diff / denom : (diff ? 1 : 0);
+    }
+
+    // A rounded rectangle has four axis-aligned sides with tangent corners.
+    // Its stroke must reach all four extrema, even below raster resolution.
+    function roundedStrokeBounds(d, w, pos) {
+        if (!/[cq]/i.test(d)) return null;
+        const path = new paper.Path({ pathData: d, insert: false });
+        const curves = path.curves;
+        if (!path.closed || curves.length !== 8) return null;
+        const bounds = path.bounds;
+        const edges = new Set();
+        for (const curve of curves) {
+            if (!curve.isStraight()) continue;
+            const a = curve.point1, b = curve.point2;
+            if (a.x === b.x && (a.x === bounds.left || a.x === bounds.right)) edges.add("x" + a.x);
+            if (a.y === b.y && (a.y === bounds.top || a.y === bounds.bottom)) edges.add("y" + a.y);
+        }
+        if (edges.size !== 4 || !curves.every(c => c.getTangentAtTime(1).dot(c.next.getTangentAtTime(0)) > 0.999999)) return null;
+        const pad = pos === "outside" ? w : 0;
+        return [bounds.left - pad, bounds.top - pad, bounds.right + pad, bounds.bottom + pad];
+    }
+
+    function matchesStrokeBounds(d, expected, width) {
+        const bounds = window.DesignGeometry.getPathBounds(d);
+        if (!bounds) return false;
+        const edges = [bounds.x, bounds.y, bounds.x + bounds.width, bounds.y + bounds.height];
+        const tolerance = Math.min(0.01, width * 0.05);
+        return edges.every((value, i) => Math.abs(value - expected[i]) <= tolerance);
     }
 
     const RING_MAX_MISMATCH = 0.03;
@@ -766,16 +817,21 @@
         if (!d || !Number.isFinite(w) || w <= 0) return null;
         // Scale both dimensions together to avoid absolute stroke tolerances.
         if (w <= 0.1) {
-            const scale = 1 / w;
-            if (!Number.isFinite(scale)) return null;
             const resize = (path, factor) => window.DesignGeometry.transformPathData(
                 path, { a: factor, b: 0, c: 0, d: factor, e: 0, f: 0 },
                 { decimals: 10, absolute: true }
             );
-            const scaled = outlinePathForPosition(resize(d, scale), 1, fillRule, strokeStyle, position, options);
-            if (!scaled || !scaled.d) return null;
-            const restored = resize(scaled.d, w);
-            return restored ? { ...scaled, d: restored } : null;
+            // Large paths can lose precision at unit stroke width. Retry at
+            // a smaller scale, still above the absolute tolerance threshold.
+            for (const target of [1, 0.25]) {
+                const scale = target / w;
+                if (!Number.isFinite(scale)) return null;
+                const scaled = outlinePathForPosition(resize(d, scale), target, fillRule, strokeStyle, position, options);
+                if (!scaled || !scaled.d) continue;
+                const restored = resize(scaled.d, w / target);
+                if (restored) return { ...scaled, d: restored };
+            }
+            return null;
         }
         const src = strokeStyle || {};
         const style = { lineCap: src.lineCap, lineJoin: src.lineJoin, miterLimit: src.miterLimit };
@@ -787,6 +843,8 @@
             splitPathSubpaths(cleanD).forEach(function (sd) {
                 (/[zZ]/.test(String(sd)) ? closed : open).push(sd);
             });
+            const expected = closed.length === 1 && !open.length && pos !== "center"
+                ? roundedStrokeBounds(closed[0], w, pos) : null;
             const methods = [
                 { name: "ribbon", fn: positionStrokeBand },
                 { name: "legacy", fn: legacyStrokeBand },
@@ -796,6 +854,7 @@
                 if (!ringD) {
                     continue;
                 }
+                if (expected && !matchesStrokeBounds(ringD, expected, w)) continue;
                 const mismatch = ringRasterMismatch(closed, open, ringD, w, fillRule, style, pos, interiorMode);
                 if (mismatch == null || mismatch <= RING_MAX_MISMATCH) {
                     return { d: ringD, method: methods[i].name, mismatch: mismatch };

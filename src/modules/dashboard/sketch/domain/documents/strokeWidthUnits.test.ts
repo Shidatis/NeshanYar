@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  committedStrokeWidth,
   strokeWidthToDisplay,
   strokeWidthToDocument,
   formatStrokeWidth,
@@ -43,5 +44,18 @@ describe("Stroke width unit conversion", () => {
     const restored = strokeWidthToDocument(display, "mm");
 
     expect(restored).toBeCloseTo(original, 10);
+  });
+});
+
+describe("stroke input minimum", () => {
+  it.each(["cm", "mm", "inch"] as const)("clamps only positive subminimum input in %s", unit => {
+    const minimum = 0.2 * 96 / 25.4;
+    const displayed = Number(formatStrokeWidth(minimum, unit));
+    expect(committedStrokeWidth(displayed / 2, unit)).toBeCloseTo(minimum, 10);
+    expect(committedStrokeWidth(displayed, unit)).toBeCloseTo(minimum, 10);
+    expect(committedStrokeWidth(displayed * 2, unit)).toBeCloseTo(minimum * 2, 10);
+    expect(committedStrokeWidth(0, unit)).toBeNull();
+    expect(committedStrokeWidth(-1, unit)).toBeNull();
+    expect(committedStrokeWidth(NaN, unit)).toBeNull();
   });
 });

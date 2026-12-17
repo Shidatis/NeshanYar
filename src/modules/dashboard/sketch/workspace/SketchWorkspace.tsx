@@ -1,9 +1,11 @@
 "use client";
+import type { Point } from "../domain/documents";
 import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
 
 import { groupSelectionOperation } from "../operations/group-selection/definition";
 import { ungroupSelectionOperation } from "../operations/ungroup-selection/definition";
 import {
+  alignmentSelectionIds,
   alignSelectionOperation,
   type Alignment,
 } from "../operations/align-selection/definition";
@@ -247,18 +249,15 @@ const SketchWorkspace = ({
     return true;
   };
 
-  const handleAlignSelection = (mode: Alignment): boolean => {
+  const handleAlignSelection = (mode: Alignment, pointer?: Point): boolean => {
     if (move.handleMoveAlign(mode)) return true;
     if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive())
       return false;
     const store = session.documentStore.getState();
-    const change = alignSelectionOperation.buildChange(
-      {
-        document: store.getDocument(),
-        selectedIds: session.editorStore.getState().selectedIds,
-      },
-      mode,
-    );
+    const document = store.getDocument();
+    const selectedIds = alignmentSelectionIds(document, session.editorStore.getState().selectedIds,
+      mode, pointer, session.viewportStore.getState().zoom);
+    const change = alignSelectionOperation.buildChange({ document, selectedIds }, mode);
     if (!change) return false;
     store.applyChange(change, "تراز اشیا");
     return true;

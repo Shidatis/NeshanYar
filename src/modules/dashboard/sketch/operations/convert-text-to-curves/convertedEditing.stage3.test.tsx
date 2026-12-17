@@ -251,7 +251,7 @@ describe("Stage 3: appearance on converted objects", () => {
     const d = apply(d0, "reset-appearance", {});
     const v = get(d);
     expect(v.vectorPaths.every((p) => p.fill === v.fill)).toBe(true);
-    expect(v.stroke).toMatchObject({ mode: "hairline", position: "outside" });
+    expect(v.stroke).toMatchObject({ mode: "normal", position: "outside" });
   });
 });
 

@@ -169,8 +169,8 @@ describe("Settings appearance: stroke (B)", () => {
     const open = html.lastIndexOf("<button", index);
     expect(index).toBeGreaterThan(0);
     expect(html.slice(open, html.indexOf(">", open))).not.toMatch(/disabled=""/);
-    // Default stroke is hairline.
-    expect(strokeWidthOption(item(session, "A").stroke)?.label).toBe("خط مویی");
+    // The width field and the default stroke both use numeric widths.
+    expect(item(session, "A").stroke?.mode).toBe("normal");
   });
 
   it("text keeps stroke controls disabled", () => {

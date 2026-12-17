@@ -8,6 +8,7 @@ import type {
 } from "@/modules/dashboard/sketch/domain/documents";
 
 import { boundsFromPoints } from "@/modules/dashboard/sketch/domain/transform/bounds";
+import { previewStrokeOpacity, usesPixelStroke } from "./canvasStroke";
 import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 
 import {
@@ -80,7 +81,7 @@ export default function SketchAlignedShape({
   const transform = `matrix(${a} ${b} ${c} ${mD} ${e} ${f})`;
 
   const safeZoom = Math.max(zoom, MIN_ZOOM);
-  const isHairline = stroke.mode === "hairline";
+  const pixelStroke = usesPixelStroke(stroke, safeZoom);
   const isInside = stroke.position === "inside";
 
   // Normal Stroke: DesignNext model (C-4-F stretch fix). The width lives in
@@ -88,10 +89,10 @@ export default function SketchAlignedShape({
   // exactly like the DesignNext canvas and SVG export (anisotropic after a
   // non-uniform stretch). Hairline: fixed width in CSS pixels.
   const localWidth = localStrokeWidth(stroke.width, item.transform);
-  const documentWidth = isHairline ? 1 / safeZoom : stroke.width;
+  const documentWidth = pixelStroke ? 1 / safeZoom : stroke.width;
 
   // Outside / inside: a centred stroke of twice the width, masked / clipped.
-  const paintedStrokeWidth = isHairline ? 2 : localWidth * 2;
+  const paintedStrokeWidth = pixelStroke ? 2 : localWidth * 2;
 
   // Smallest singular value of the object transform.
   const sumSquares = a * a + b * b + c * c + mD * mD;
@@ -105,7 +106,7 @@ export default function SketchAlignedShape({
   const minimumScale = Math.sqrt(Math.max(0, (sumSquares - discriminant) / 2));
 
   // Mask and ClipPath use local geometry coordinates.
-  const localReach = isHairline
+  const localReach = pixelStroke
     ? documentWidth / Math.max(minimumScale, 1e-6)
     : localWidth;
 
@@ -149,10 +150,11 @@ export default function SketchAlignedShape({
         d={d}
         fill="none"
         stroke={stroke.color}
+        strokeOpacity={previewStrokeOpacity(stroke, safeZoom)}
         strokeWidth={paintedStrokeWidth}
         strokeLinejoin={stroke.join}
         strokeMiterlimit={stroke.miterLimit}
-        vectorEffect={isHairline ? "non-scaling-stroke" : undefined}
+        vectorEffect={pixelStroke ? "non-scaling-stroke" : undefined}
         clipPath={isInside ? `url(#${insideClipId})` : undefined}
         mask={!isInside ? `url(#${outsideMaskId})` : undefined}
       />

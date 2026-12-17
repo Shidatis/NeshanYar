@@ -7,7 +7,7 @@ import { toDocumentUnit } from "../domain/documents";
  * - Thin black outline
  * - Outside-aligned stroke
  * - Normal stroke width is fixed in document units
- * - Hairline is one CSS pixel
+ * - The canvas applies a one-pixel preview minimum
  */
 export function createDefaultShapeAppearance(): Appearance {
   return {
@@ -19,7 +19,7 @@ export function createDefaultShapeAppearance(): Appearance {
       join: "miter",
       miterLimit: 4,
       position: "outside",
-      mode: "hairline",
+      mode: "normal",
     },
   };
 }

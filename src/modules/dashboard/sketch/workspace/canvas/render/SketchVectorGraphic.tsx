@@ -6,6 +6,7 @@ import TextGradientDef from "./TextGradientDef";
 import type { EditableVectorItem } from "@/modules/dashboard/sketch/domain/documents";
 
 import { resolveSvgLocalBounds } from "@/modules/dashboard/sketch/domain/transform/svgBounds";
+import { previewStrokeOpacity, usesPixelStroke } from "./canvasStroke";
 import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 
 type Props = {
@@ -35,7 +36,7 @@ export default function SketchVectorGraphic({ item, zoom = 1 }: Props) {
 
   const safeZoom = Number.isFinite(zoom) && zoom > 0 ? zoom : 1;
 
-  const isHairline = stroke?.mode === "hairline";
+  const pixelStroke = usesPixelStroke(stroke, safeZoom);
 
   const isInside = stroke?.position === "inside";
 
@@ -56,9 +57,9 @@ export default function SketchVectorGraphic({ item, zoom = 1 }: Props) {
     ? localStrokeWidth(stroke.width, item.transform)
     : 0;
 
-  const paintedStrokeWidth = stroke ? (isHairline ? 2 : localWidth * 2) : 0;
+  const paintedStrokeWidth = stroke ? (pixelStroke ? 2 : localWidth * 2) : 0;
 
-  const documentWidth = stroke ? (isHairline ? 1 / safeZoom : stroke.width) : 0;
+  const documentWidth = stroke ? (pixelStroke ? 1 / safeZoom : stroke.width) : 0;
 
   const bounds = resolveSvgLocalBounds(item);
 
@@ -72,7 +73,7 @@ export default function SketchVectorGraphic({ item, zoom = 1 }: Props) {
 
   const minimumScale = Math.sqrt(Math.max(0, (sumSquares - discriminant) / 2));
 
-  const localReach = isHairline
+  const localReach = pixelStroke
     ? documentWidth / Math.max(minimumScale, 1e-6)
     : localWidth;
 
@@ -130,10 +131,11 @@ export default function SketchVectorGraphic({ item, zoom = 1 }: Props) {
             d={path.d}
             fill="none"
             stroke={stroke.color}
+            strokeOpacity={previewStrokeOpacity(stroke, safeZoom)}
             strokeWidth={paintedStrokeWidth}
             strokeLinejoin={stroke.join}
             strokeMiterlimit={stroke.miterLimit}
-            vectorEffect={isHairline ? "non-scaling-stroke" : undefined}
+            vectorEffect={pixelStroke ? "non-scaling-stroke" : undefined}
           />
         ))}
       </g>

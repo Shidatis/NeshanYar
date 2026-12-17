@@ -13,6 +13,7 @@ import {
   type TextItem,
 } from "@/modules/dashboard/sketch/domain/text/textMetrics";
 import { buildFillRuns } from "@/modules/dashboard/sketch/domain/text/charFills";
+import { previewStrokeOpacity, usesPixelStroke } from "./canvasStroke";
 import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 import SketchVectorGraphic from "./SketchVectorGraphic";
 import {
@@ -104,9 +105,9 @@ const SketchTextGraphic = ({
 
   const minimumScale = Math.sqrt(Math.max(0, (sumSquares - discriminant) / 2));
 
-  const isHairline = stroke?.mode === "hairline";
+  const pixelStroke = usesPixelStroke(stroke, safeZoom);
 
-  const documentWidth = stroke ? (isHairline ? 1 / safeZoom : stroke.width) : 0;
+  const documentWidth = stroke ? (pixelStroke ? 1 / safeZoom : stroke.width) : 0;
 
   // Normal: DesignNext model (C-4-F stretch fix), width in LOCAL units
   // (width / hypot(a, b)) scaled by the text transform, identical to the
@@ -115,9 +116,9 @@ const SketchTextGraphic = ({
     ? localStrokeWidth(stroke.width, item.transform)
     : 0;
 
-  const paintedStrokeWidth = stroke ? (isHairline ? 2 : localWidth * 2) : 0;
+  const paintedStrokeWidth = stroke ? (pixelStroke ? 2 : localWidth * 2) : 0;
 
-  const localReach = isHairline
+  const localReach = pixelStroke
     ? documentWidth / Math.max(minimumScale, 1e-6)
     : localWidth;
 
@@ -147,10 +148,11 @@ const SketchTextGraphic = ({
         layer === "stroke" && stroke
           ? {
               stroke: stroke.color,
+              strokeOpacity: previewStrokeOpacity(stroke, safeZoom),
               strokeWidth: paintedStrokeWidth,
               strokeLinejoin: stroke.join,
               strokeMiterlimit: stroke.miterLimit,
-              vectorEffect: isHairline
+              vectorEffect: pixelStroke
                 ? ("non-scaling-stroke" as const)
                 : undefined,
             }
