@@ -24,7 +24,7 @@ type Props = {
   onToggleExpanded?: () => void;
   onUngroup?: (id: string) => void;
   onTouchDragStart?: (
-    event: PointerEvent<HTMLButtonElement>,
+    event: PointerEvent<HTMLSpanElement>,
     id: string,
   ) => void;
   dropPosition?: "before" | "after";
@@ -57,7 +57,7 @@ export default function SketchLayerItem({
       style={{ paddingInlineStart: 8 + Math.min(depth, 6) * 16 }}
       className={({ isSelected, isFocusVisible }) =>
         cn(
-          "gap-8x group flex w-full items-center justify-between transition-all duration-300",
+          "gap-8x group flex w-full items-center justify-between transition-none lg:transition-colors lg:duration-300",
           "rounded-8r p-8x border",
           "cursor-pointer outline-none",
           "border-border-subtle",
@@ -75,6 +75,7 @@ export default function SketchLayerItem({
             {item.type === "group" && (
               <Button
                 color="ghost"
+                variant="outlined"
                 size="sm"
                 iconOnly
                 aria-label={`${expanded ? "بستن" : "باز کردن"} ${name}`}
@@ -85,27 +86,27 @@ export default function SketchLayerItem({
                   <IconAltArrowDown
                     width={16}
                     height={16}
-                    className={expanded ? "" : "rotate-90"}
+                    className={cn(expanded ? "" : "rotate-90", "shrink-0")}
                   />
                 }
               />
             )}
             {allowsDragging && (
-              <Button
-                slot="drag"
-                color="ghost"
-                size="sm"
-                iconOnly
-                onPointerDown={(event) =>
-                  onTouchDragStart?.(
-                    event as PointerEvent<HTMLButtonElement>,
-                    item.id,
-                  )
-                }
-                aria-label={`جابه‌جایی ${name}`}
-                className="text-font-neutral h-8 w-8 shrink-0 cursor-grab touch-none !px-0 lg:hidden"
-                icon={<IconHamburgerMenu width={14} height={14} />}
-              />
+              <span
+                className="shrink-0 touch-none select-none lg:hidden"
+                onPointerDownCapture={(event) => onTouchDragStart?.(event, item.id)}
+                onContextMenu={(event) => event.preventDefault()}
+              >
+                <Button
+                  slot="drag"
+                  color="ghost"
+                  size="sm"
+                  iconOnly
+                  aria-label={`جابه‌جایی ${name}`}
+                  className="text-font-neutral h-8 w-8 cursor-grab touch-none !px-0"
+                  icon={<IconHamburgerMenu width={14} height={14} />}
+                />
+              </span>
             )}
             <span
               aria-hidden="true"

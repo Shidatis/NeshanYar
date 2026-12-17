@@ -81,10 +81,25 @@ export const JODIT_FA_I18N: Record<string, string> = Object.freeze({
   "Insert Special Character": "درج نماد خاص",
   Border: "مرز",
   "Vertical align": "تراز عمودی",
-  Normal: "عادی",
+  "Horizontal align": "تراز افقی",
+  Normal: "پیش‌فرض",
+  Align: "تراز تصویر",
+  Left: "چپ",
+  Center: "وسط",
+  Right: "راست",
   Top: "بالا",
   Middle: "وسط",
   Bottom: "پایین",
+  "Image properties": "ویژگی‌های تصویر",
+  Alternative: "متن جایگزین",
+  Caption: "زیرنویس",
+  Styles: "استایل",
+  Classes: "کلاس‌ها",
+  Margin: "حاشیه",
+  top: "بالا",
+  right: "راست",
+  bottom: "پایین",
+  left: "چپ",
   Split: "جداسازی",
   "Split vertical": "جداسازی عمودی",
   "Split horizontal": "جداسازی افقی",
@@ -116,6 +131,33 @@ export const JODIT_FA_I18N: Record<string, string> = Object.freeze({
 
 export const TOOLBAR_BUTTONS =
   "bold,italic,underline,strikethrough,|,font,fontsize,brush,paragraph,|,align,|,ul,ol,outdent,indent,|,link,customImage,video,customTable,|,undo,redo,|,cut,copy,paste,find,selectall,|,source,print,fullsize,preview";
+
+/** فونت‌های پروژه که در layout به‌صورت CSS variable لود می‌شوند */
+const RTE_PROJECT_FONTS = [
+  { cssVar: "--font-iransans", label: "ایران‌سنس" },
+  { cssVar: "--font-shabnam", label: "شبنم" },
+  { cssVar: "--font-kahroba-vf", label: "کهربا" },
+] as const;
+
+/**
+ * لیست فونت RTE با نام واقعی font-family (نه var()).
+ * جودیت برای اعمال/تشخیص فونت به نام computed نیاز دارد؛ var() معمولاً اعمال نمی‌شود.
+ */
+export function resolveRteFontList(): Record<string, string> {
+  const list: Record<string, string> = { "": "پیش‌فرض" };
+
+  if (typeof window !== "undefined") {
+    const root = getComputedStyle(document.documentElement);
+    for (const { cssVar, label } of RTE_PROJECT_FONTS) {
+      const family = root.getPropertyValue(cssVar).trim();
+      if (family) list[family] = label;
+    }
+  }
+
+  list["Tahoma, Geneva, sans-serif"] = "تاهوما";
+  list["Arial, Helvetica, sans-serif"] = "Arial";
+  return list;
+}
 
 export const DEFAULT_RTE_CONFIG = {
   readonly: false,
@@ -149,7 +191,7 @@ export const DEFAULT_RTE_CONFIG = {
   },
   style: {
     fontSize: "14px",
-    fontFamily: "Dana, sans-serif",
+    fontFamily: "var(--fontfamily-iransans)",
   },
   editorClassName: "jodit-wysiwyg-custom",
   iframe: false,

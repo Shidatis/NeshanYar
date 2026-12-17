@@ -12,9 +12,6 @@ import type { Key, MenuTriggerProps } from "react-aria-components";
 import { Menu, MenuItem, MenuTrigger, Popover } from "react-aria-components";
 import type { SvgIcon } from "st/icons/icon.types";
 import { cn } from "st/utils/utils";
-import Button from "./Button";
-import { IconClose } from "icons";
-import { IconArrowLeft } from "icons";
 
 import ActionMenuSections from "./ActionMenuSections";
 

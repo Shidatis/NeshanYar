@@ -106,3 +106,22 @@ it.runIf(process.env.SKETCH_LIVE_TEST === "1")(
   },
   100000,
 );
+
+it("accepts flat paths and polygons and rejects lines and gradient paints anywhere", () => {
+  vi.stubGlobal("DOMParser", DOMParser);
+  const wrap = (extra: string) =>
+    '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L10 10" stroke="#006B54" fill="none"/><g>' +
+    extra +
+    "</g></svg>";
+  const flat = wrap('<polygon points="0,0 1,1 0,1" fill="#abc"/>');
+  expect(readDesignSvg(flat)).toBe(flat);
+  for (const extra of [
+    '<line x2="1"/>',
+    '<polyline points="0,0 1,1"/>',
+    '<defs><linearGradient id="g"/></defs>',
+    '<defs><radialGradient id="g"/></defs>',
+    '<text fill="url(#g)">آرین</text>',
+    '<rect stroke="url(#g)"/>',
+  ])
+    expect(() => readDesignSvg(wrap(extra))).toThrow();
+});

@@ -14,6 +14,7 @@ const TableMenuAction: React.FC<Props> = (props) => {
           aria-label="table-menu-action"
           shape="default"
           color="ghost"
+          variant="outlined"
         />
       }
       {...props}

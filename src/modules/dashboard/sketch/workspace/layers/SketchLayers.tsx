@@ -126,7 +126,7 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
   } | null>(null);
 
   const handleTouchDragStart = (
-    event: PointerEvent<HTMLButtonElement>,
+    event: PointerEvent<HTMLSpanElement>,
     layerId: string,
   ) => {
     if (
@@ -146,7 +146,7 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
     if (
       !drag ||
       drag.id !== event.pointerId ||
-      Math.abs(event.clientY - drag.startY) < 6
+      Math.abs(event.clientY - drag.startY) < 3
     )
       return null;
     const row = event.currentTarget.ownerDocument
@@ -207,6 +207,26 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
 
       <div
         className="contents"
+        onPointerMove={(event) => {
+          if (touchDrag.current?.id !== event.pointerId) return;
+          const next = getTouchDrop(event);
+          setTouchDrop((previous) =>
+            previous?.layerId === next?.layerId &&
+            previous?.position === next?.position
+              ? previous
+              : next,
+          );
+        }}
+        onPointerUp={(event) => {
+          const drag = touchDrag.current;
+          if (!drag || drag.id !== event.pointerId) return;
+          const target = getTouchDrop(event);
+          clearTouchDrag(event.pointerId);
+          if (!target || !isReorderEnabled(search)) return;
+          reorderLayers(session, [drag.layerId], target.layerId, target.position);
+        }}
+        onPointerCancel={(event) => clearTouchDrag(event.pointerId)}
+        onLostPointerCapture={(event) => clearTouchDrag(event.pointerId)}
         onKeyDownCapture={(event) => {
           const list = event.currentTarget;
           const active = list.ownerDocument.activeElement;
@@ -221,7 +241,7 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
       <GridList
         aria-label="لایه‌های طراحی"
         items={filteredItems}
-        dependencies={[rows]}
+        dependencies={[rows, touchDrop, search]}
         selectionMode="multiple"
         selectionBehavior="replace"
         selectedKeys={selectedIds}
@@ -250,26 +270,6 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
             session.editorStore.getState().clearSelection();
           }
         }}
-        onPointerMove={(event) => {
-          if (touchDrag.current?.id !== event.pointerId) return;
-          const next = getTouchDrop(event);
-          setTouchDrop((previous) =>
-            previous?.layerId === next?.layerId &&
-            previous?.position === next?.position
-              ? previous
-              : next,
-          );
-        }}
-        onPointerUp={(event) => {
-          const drag = touchDrag.current;
-          if (!drag || drag.id !== event.pointerId) return;
-          const target = getTouchDrop(event);
-          clearTouchDrag(event.pointerId);
-          if (!target || !isReorderEnabled(search)) return;
-          reorderLayers(session, [drag.layerId], target.layerId, target.position);
-        }}
-        onPointerCancel={(event) => clearTouchDrag(event.pointerId)}
-        onLostPointerCapture={(event) => clearTouchDrag(event.pointerId)}
         dragAndDropHooks={dragAndDropHooks}
         className="gap-8x py-8x px-16x flex min-h-0 flex-1 flex-col overflow-y-auto outline-none"
         renderEmptyState={() => (

@@ -39,7 +39,7 @@ export const isLoanUnderReview = (status?: string | null): boolean =>
 /** Admin can approve/reject only while the request is still open. */
 export const canDecideLoanStatus = (status?: string | null): boolean => {
   const normalized = normalizeLoanStatus(status);
-  return normalized === "draft" || normalized === "under_review";
+  return normalized === "under_review";
 };
 
 export const loanStatusLabel = (status: string): string => {

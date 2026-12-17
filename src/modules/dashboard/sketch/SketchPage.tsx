@@ -132,6 +132,13 @@ const SketchEditor = ({
       autosave.dispose();
     };
   }, [session, boot, isCurrent]);
+  useEffect(() => {
+    const controller = new AbortController();
+    void import("./commands/import-svg/restoreAssistantText")
+      .then(({ restoreAssistantText }) => restoreAssistantText(session, controller.signal))
+      .catch(error => console.warn("Assistant text recovery failed", error));
+    return () => controller.abort();
+  }, [session]);
   const documentName = useSyncExternalStore(
     session.documentStore.subscribe,
     () => session.documentStore.getState().getDocument().name,

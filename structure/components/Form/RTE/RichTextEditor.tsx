@@ -25,6 +25,7 @@ import {
   DEFAULT_RTE_CONFIG,
   JODIT_FA_I18N,
   JODIT_PREVIEW_ICON_SVG,
+  resolveRteFontList,
 } from "st/constants/RTE";
 import { BLOG_ARTICLE_CONTENT_CLASSNAME } from "st/constants/blogArticleContent";
 import Button from "st/components/Button";
@@ -34,6 +35,7 @@ import ModalHeader from "@/components/modals/ModalHeader";
 import { useTheme } from "st/hooks/useTheme";
 import { isDarkTheme } from "st/constants/theme";
 import { cn } from "st/utils/utils";
+import Spinner from "st/components/Spinner";
 import RteImageUploadButton from "./RteImageUploadButton";
 import { normalizeEditorValue } from "./normalizeEditorValue";
 import { useRteTable } from "./Table/useRteTable";
@@ -108,6 +110,7 @@ function RichTextEditor<T extends FieldValues>({
     escape,
   } = useRteTable();
   const [previewHosts, setPreviewHosts] = useState<HTMLElement[]>([]);
+  const [isImageUploading, setIsImageUploading] = useState(false);
   const imageUploadTriggerRef = useRef<HTMLButtonElement>(null);
   const {
     field: { onChange, value, ref, onBlur },
@@ -149,6 +152,26 @@ function RichTextEditor<T extends FieldValues>({
   useEffect(() => {
     const editor = tableEditor;
     if (!editor || editor.isInDestruct) return;
+    editor.container
+      .querySelectorAll<HTMLElement>(
+        ".jodit-toolbar-button[data-ref='customImage']",
+      )
+      .forEach((button) => {
+        button.setAttribute(
+          "aria-busy",
+          isImageUploading ? "true" : "false",
+        );
+        button.title = isImageUploading
+          ? "در حال بارگذاری تصویر..."
+          : "درج تصویر";
+        button.classList.toggle("opacity-50", isImageUploading);
+        button.classList.toggle("pointer-events-none", isImageUploading);
+      });
+  }, [tableEditor, isImageUploading]);
+
+  useEffect(() => {
+    const editor = tableEditor;
+    if (!editor || editor.isInDestruct) return;
     const entries: { host: HTMLElement; native: HTMLElement }[] = [];
     const mount = () => {
       let changed = false;
@@ -178,6 +201,11 @@ function RichTextEditor<T extends FieldValues>({
       });
     };
   }, [tableEditor]);
+
+  const fontList = useMemo(
+    () => (isClient ? resolveRteFontList() : { "": "پیش‌فرض" }),
+    [isClient],
+  );
 
   const config = useMemo(() => {
     const merged = { ...DEFAULT_RTE_CONFIG, ...resolvedCustomConfig };
@@ -220,8 +248,42 @@ function RichTextEditor<T extends FieldValues>({
         ? mergedControlsRaw.preview
         : {};
 
+    const protoFont = defaultControls?.font;
+    const baseFont: Record<string, unknown> =
+      protoFont && typeof protoFont === "object" ? { ...protoFont } : {};
+    const fontUser =
+      typeof mergedControlsRaw.font === "object" &&
+      mergedControlsRaw.font !== null
+        ? mergedControlsRaw.font
+        : {};
+    const baseFontData =
+      typeof baseFont.data === "object" && baseFont.data !== null
+        ? (baseFont.data as Record<string, unknown>)
+        : {};
+    const fontUserData =
+      typeof fontUser.data === "object" && fontUser.data !== null
+        ? (fontUser.data as Record<string, unknown>)
+        : {};
+
     const controls = {
       ...mergedControlsRaw,
+
+      font: {
+        ...baseFont,
+        ...fontUser,
+        // بدون command، انتخاب از لیست فونت اعمال نمی‌شود
+        command: "fontname",
+        list: fontUser.list ?? fontList,
+        childTemplate: (_editor: unknown, key: string, value: string) =>
+          key
+            ? `<span data-style="${key}" style="font-family: ${key} !important;">${value}</span>`
+            : value,
+        data: {
+          ...baseFontData,
+          ...fontUserData,
+          cssRule: "font-family",
+        },
+      },
 
       preview: {
         ...basePreview,
@@ -307,6 +369,7 @@ function RichTextEditor<T extends FieldValues>({
     };
   }, [
     appTheme,
+    fontList,
     openImageUpload,
     openTable,
     resolvedCustomConfig,
@@ -361,8 +424,21 @@ function RichTextEditor<T extends FieldValues>({
             restType={uploadRestType}
             triggerRef={imageUploadTriggerRef}
             onUploaded={insertUploadedImage}
+            onUploadingChange={setIsImageUploading}
           />
         </div>
+
+        {isImageUploading && (
+          <p
+            className="body-xs text-font-neutral gap-8x mt-6x flex items-center"
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+          >
+            <Spinner size={16} className="shrink-0" />
+            در حال بارگذاری تصویر...
+          </p>
+        )}
 
         {error && (
           <p

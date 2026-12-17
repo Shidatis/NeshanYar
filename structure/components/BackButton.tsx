@@ -27,6 +27,7 @@ const BackButton = ({
       color={color}
       iconLeft={<IconArrowLeft />}
       onPress={goBack}
+      variant="outlined"
       {...rest}
     >
       بازگشت
