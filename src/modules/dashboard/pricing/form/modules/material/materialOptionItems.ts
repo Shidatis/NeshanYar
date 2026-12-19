@@ -6,5 +6,5 @@ export {
   toPricingComboItems as toMaterialComboItems,
   hasPricingOption as hasMaterialOption,
   pickPricingDefault as pickMaterialDefault,
-  nextPricingDefault as nextMaterialDefault,
+  nextPricingDefaultOrFirst as nextMaterialDefault,
 } from "@/modules/dashboard/pricing/form/pricingOptionItems";

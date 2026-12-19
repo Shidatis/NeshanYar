@@ -9,6 +9,7 @@ import { useApiQuery } from "st/hooks/useApi";
 import { useRouter } from "next/navigation";
 import { useModalRef } from "st/hooks/ModalRef";
 import PricingForm from "@/modules/dashboard/pricing/form/PricingForm";
+import { readPricingSavedInput } from "@/modules/dashboard/pricing/form/PricingForm.hydration";
 import SalesOpportunitySelectionModal, {
   SelectedSalesOpportunity,
 } from "./SalesOpportunitySelectionModal";
@@ -70,20 +71,24 @@ const PricingPage = () => {
 
   const hasInvalidParams = !isDirectEntry && !hasSource;
 
-  const { data: sourceData } = useApiQuery<{ data: any }>({
-    url: hasSource ? config.url(id) : "",
-    queryKey: hasSource ? config.key(id) : ["pricing-direct"],
-    queryOptions: {
-      enabled: hasSource,
+  const { data: sourceData, isError: sourceError } = useApiQuery<{ data: any }>(
+    {
+      url: hasSource ? config.url(id) : "",
+      queryKey: hasSource ? config.key(id) : ["pricing-direct"],
+      queryOptions: {
+        enabled: hasSource,
+      },
     },
-  });
+  );
 
   const linkedOpportunity =
     source === "performa" ? sourceData?.data?.opportunity : null;
   const canSelectOpportunity =
     isDirectEntry ||
     (source === "performa" && !!sourceData?.data && !linkedOpportunity?.id);
-  const chosenOpportunity = canSelectOpportunity ? selectedSalesOpportunity : null;
+  const chosenOpportunity = canSelectOpportunity
+    ? selectedSalesOpportunity
+    : null;
   const salesOpportunityId =
     source === "opportunity"
       ? id
@@ -104,12 +109,19 @@ const PricingPage = () => {
         sourceData?.data?.customerName ??
         "---");
 
+  const isPerformaItemEdit = source === "performa" && !!itemId;
+  const editedItem = itemId
+    ? sourceData?.data?.items?.find(
+        (item: { id?: string; title?: string; calculationInput?: unknown }) =>
+          item.id === itemId,
+      )
+    : undefined;
   // عنوان آیتم ذخیره‌شده پیش‌فاکتور برای پر کردن title فرم در ویرایش
-  const itemTitle: string | null = itemId
-    ? (sourceData?.data?.items?.find(
-        (item: { id?: string }) => item.id === itemId,
-      )?.title ?? null)
-    : null;
+  const itemTitle: string | null = editedItem?.title ?? null;
+  const savedInput = readPricingSavedInput(editedItem?.calculationInput);
+  const itemInputPending = isPerformaItemEdit && !sourceData && !sourceError;
+  const itemInputError =
+    isPerformaItemEdit && (sourceError || (!!sourceData && !editedItem));
 
   const hasOpportunity = !!salesOpportunityId;
 
@@ -134,7 +146,7 @@ const PricingPage = () => {
     <div className="">
       <div className="p-16x flex w-full justify-center shadow-md md:hidden">
         <Button
-          variant="default"
+          variant="outlined"
           color="ghost"
           size="lg"
           className="w-full"
@@ -158,7 +170,7 @@ const PricingPage = () => {
               </p>
             </div>
             <Button
-              variant="default"
+              variant="outlined"
               color="ghost"
               size="lg"
               className="hidden md:block"
@@ -197,11 +209,10 @@ const PricingPage = () => {
                   <Button
                     size="lg"
                     onPress={() => customerRef.current.open()}
-                    planLocked={!canWritePricing} planFeature="pricing"
+                    planLocked={!canWritePricing}
+                    planFeature="pricing"
                   >
-                    {hasOpportunity
-                      ? "تغییر فرصت فروش"
-                      : "انتخاب فرصت فروش"}
+                    {hasOpportunity ? "تغییر فرصت فروش" : "انتخاب فرصت فروش"}
                   </Button>
                 )}
               </div>
@@ -227,6 +238,10 @@ const PricingPage = () => {
         itemId={itemId}
         priceCalculationId={priceCalculationId}
         itemTitle={itemTitle}
+        savedInput={savedInput}
+        waitForItemInput={isPerformaItemEdit}
+        itemInputPending={itemInputPending}
+        itemInputError={itemInputError}
       />
     </div>
   );

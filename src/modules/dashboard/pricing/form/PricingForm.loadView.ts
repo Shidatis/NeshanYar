@@ -26,6 +26,7 @@ export const resolvePricingLoadView = ({
   hydration,
   details,
   isConfigError,
+  itemInput,
 }: {
   priceCalculationId?: string | null;
   hydration: PricingHydrationState;
@@ -36,34 +37,51 @@ export const resolvePricingLoadView = ({
     savedId: string | null | undefined;
   };
   isConfigError: boolean;
+  itemInput?: {
+    pending: boolean;
+    error: boolean;
+    hasInput: boolean;
+  };
 }): PricingLoadView => {
-  // فرم جدید: بدون انتظار
-  if (!priceCalculationId) {
-    return { kind: "ready", optionWarnings: [] };
-  }
-
   const error = (message: string, extra: string[] = []): PricingLoadView => ({
     kind: "error",
     message,
     details: extra,
   });
 
-  if (details.isError) {
-    return error("دریافت اطلاعات محاسبه قبلی ناموفق بود.");
+  // فرم جدید: بدون انتظار
+  if (!priceCalculationId && !itemInput?.hasInput) {
+    return { kind: "ready", optionWarnings: [] };
   }
 
-  const hasSaved = details.savedId != null;
-
-  if (!details.isLoading && !details.isFetching && !hasSaved) {
-    return error("اطلاعات محاسبه قبلی دریافت نشد.");
+  if (itemInput?.pending) {
+    return { kind: "loading" };
   }
 
-  if (
-    hasSaved &&
-    !details.isFetching &&
-    details.savedId !== priceCalculationId
-  ) {
-    return error("پاسخ دریافتی متعلق به محاسبه درخواست‌شده نیست.");
+  if (itemInput?.error) {
+    return error("دریافت اطلاعات آیتم پیش‌فاکتور ناموفق بود.");
+  }
+
+  const useItemInput = itemInput?.hasInput === true;
+
+  if (!useItemInput) {
+    if (details.isError) {
+      return error("دریافت اطلاعات محاسبه قبلی ناموفق بود.");
+    }
+
+    const hasSaved = details.savedId != null;
+
+    if (!details.isLoading && !details.isFetching && !hasSaved) {
+      return error("اطلاعات محاسبه قبلی دریافت نشد.");
+    }
+
+    if (
+      hasSaved &&
+      !details.isFetching &&
+      details.savedId !== priceCalculationId
+    ) {
+      return error("پاسخ دریافتی متعلق به محاسبه درخواست‌شده نیست.");
+    }
   }
 
   const isCurrent = hydration.id === priceCalculationId;

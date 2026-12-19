@@ -33,17 +33,53 @@ type PriceCalculationDetailsResponse = {
  * بارگذاری یک‌باره محاسبه قبلی در فرم و پاک کردن اطلاعات فرم.
  * منبع مقادیر همچنان خود فرم (react-hook-form) است.
  */
+const hydrateFromInput = ({
+  methods,
+  input,
+  categories,
+  fallbackTitle,
+  detailTitle,
+}: {
+  methods: UseFormReturn<PricingFormValues>;
+  input: PricingSavedInput;
+  categories: NonNullable<PricingOptionsState["categories"]>;
+  fallbackTitle?: string | null;
+  detailTitle?: string | null;
+}) => {
+  const savedInput: PricingSavedInput = {
+    ...input,
+    title: input.title || detailTitle || fallbackTitle || null,
+  };
+
+  methods.reset(
+    mapPricingInputToFormValues(
+      savedInput,
+      getPricingInitialValues(),
+      categories,
+    ),
+  );
+};
+
 export const usePricingFormHydration = ({
   methods,
   priceCalculationId,
   options,
   fallbackTitle,
+  savedInput,
+  waitForItemInput,
+  itemInputPending,
+  itemInputError,
 }: {
   methods: UseFormReturn<PricingFormValues>;
   priceCalculationId?: string | null;
   options: PricingOptionsState;
   // عنوان آیتم ذخیره‌شده پیش‌فاکتور (ویرایش آیتم)
   fallbackTitle?: string | null;
+  // ورودی فعلی آیتم پیش‌فاکتور؛ بعد از ویرایش، calculationInput به‌روز است
+  savedInput?: PricingSavedInput | null;
+  waitForItemInput?: boolean;
+  itemInputPending?: boolean;
+  itemInputError?: boolean;
 }): {
   view: PricingLoadView;
   // key بخش‌های فرم؛ با هر بارگذاری یا پاک کردن، ماژول‌ها remount می‌شوند
@@ -53,22 +89,29 @@ export const usePricingFormHydration = ({
   const { categories, currentConfig, isFreshConfigForValues, isConfigError } =
     options;
 
+  const hasItemInput = waitForItemInput === true && savedInput != null;
+  const shouldFetchCalculation =
+    !!priceCalculationId &&
+    !itemInputPending &&
+    !itemInputError &&
+    !hasItemInput;
+
   const {
     data: detailsResponse,
     isLoading,
     isError,
     isFetching,
   } = useApiQuery<PriceCalculationDetailsResponse>({
-    url: priceCalculationId
+    url: shouldFetchCalculation
       ? GetApi.priceCalculationDetails.url(priceCalculationId)
       : "",
 
-    queryKey: priceCalculationId
+    queryKey: shouldFetchCalculation
       ? GetApi.priceCalculationDetails.key(priceCalculationId)
       : ["pricing-calculation-detail", null],
 
     queryOptions: {
-      enabled: !!priceCalculationId,
+      enabled: shouldFetchCalculation,
     },
   });
 
@@ -89,15 +132,26 @@ export const usePricingFormHydration = ({
       return;
     }
 
+    if (itemInputPending || itemInputError) return;
+
     // هر شناسه فقط یک بار؛ refetch یا rerender ویرایش کاربر را پاک نمی‌کند
     if (hydration.id === priceCalculationId) return;
 
-    // پاسخ باید متعلق به همین شناسه درخواستی باشد
-    if (!savedDetail || savedDetail.id !== priceCalculationId) return;
-
     if (!categories?.length) return;
 
-    const issues = getPricingHydrationIssues(savedDetail.input, categories);
+    // ویرایش آیتم: ورودی فعلی پیش‌فاکتور مقدم است؛ شناسه محاسبه ممکن است کهنه باشد
+    const inputFromItem = hasItemInput ? savedInput : null;
+    const inputFromCalculation =
+      !hasItemInput &&
+      savedDetail &&
+      savedDetail.id === priceCalculationId
+        ? savedDetail.input
+        : null;
+    const input = inputFromItem ?? inputFromCalculation;
+
+    if (!input) return;
+
+    const issues = getPricingHydrationIssues(input, categories);
 
     if (issues.length > 0) {
       setHydration({
@@ -110,20 +164,13 @@ export const usePricingFormHydration = ({
     }
 
     // title فرم: عنوان input، سپس عنوان محاسبه، سپس عنوان آیتم پیش‌فاکتور
-    const savedInput: PricingSavedInput = {
-      ...savedDetail.input,
-      title:
-        savedDetail.input.title || savedDetail.title || fallbackTitle || null,
-    };
-
-    // reset کامل از مقادیر اولیه تازه؛ چیزی از شناسه قبلی باقی نمی‌ماند
-    methods.reset(
-      mapPricingInputToFormValues(
-        savedInput,
-        getPricingInitialValues(),
-        categories,
-      ),
-    );
+    hydrateFromInput({
+      methods,
+      input,
+      categories,
+      fallbackTitle,
+      detailTitle: inputFromItem ? null : savedDetail?.title,
+    });
 
     setHydration({
       id: priceCalculationId,
@@ -138,6 +185,10 @@ export const usePricingFormHydration = ({
     hydration.id,
     methods,
     fallbackTitle,
+    savedInput,
+    hasItemInput,
+    itemInputPending,
+    itemInputError,
   ]);
 
   // عنوان آیتم پیش‌فاکتور ممکن است بعد از اولین hydration برسد
@@ -208,6 +259,13 @@ export const usePricingFormHydration = ({
       savedId: savedDetail?.id,
     },
     isConfigError,
+    itemInput: waitForItemInput
+      ? {
+          pending: !!itemInputPending,
+          error: !!itemInputError,
+          hasInput: hasItemInput,
+        }
+      : undefined,
   });
 
   return {

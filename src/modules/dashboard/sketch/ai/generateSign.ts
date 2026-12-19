@@ -1,3 +1,5 @@
+import { SendApi } from "st/constants/api";
+import { api } from "st/lib/api";
 import { inspectDesignGeometry } from "./designGeometry";
 import { readDesignSvg } from "./design";
 
@@ -10,6 +12,11 @@ export interface SignInput {
   logoDescription: string | null;
 }
 
+interface DesignResponse {
+  svg: string;
+  usage?: { estimatedCostUsd: number; totalTokens: number };
+}
+
 export async function generateSign(
   input: SignInput,
   signal: AbortSignal,
@@ -19,48 +26,35 @@ export async function generateSign(
   const height = Number((input.heightCm * 10).toFixed(6));
   if (![width, height].every((n) => Number.isFinite(n) && n > 0))
     throw new Error("ابعاد تابلو معتبر نیست.");
-  const body = JSON.stringify({
+  const body = {
     widthMm: width,
     heightMm: height,
     businessName: input.businessName.trim(),
     businessDescription: input.businessNote.trim(),
     primaryColor: input.primaryColor,
     generateLogo: input.logoDescription !== null,
-    logoDescription: input.logoDescription?.trim(),
-  });
-  const response = await fetch("/api/sketch/design", {
+    ...(input.logoDescription !== null && { logoDescription: input.logoDescription.trim() }),
+  };
+  signal.throwIfAborted();
+  const response = await api<Partial<DesignResponse> & { data?: DesignResponse }>(SendApi.createAiDesign, {
     method: "POST",
-    headers: { "Content-Type": "text/plain;charset=UTF-8" },
     body,
     signal,
+  }).catch((error) => {
+    signal.throwIfAborted();
+    throw error;
   });
-  const cost = response.headers.get("X-Design-Cost");
-  if (cost) {
-    try {
-      const report = JSON.parse(decodeURIComponent(cost));
-      console.info(
-        `[Design AI] Estimated USD $${report.estimatedCostUsd.toFixed(8)}`,
-        report,
-      );
-    } catch {
-      console.warn("[Design AI] Invalid cost report");
-    }
-  }
-  const text = await response.text();
   signal.throwIfAborted();
-  if (!response.ok) {
-    const message = response.headers
-      .get("content-type")
-      ?.startsWith("text/plain")
-      ? text.trim().slice(0, 300)
-      : "";
-    throw new Error(
-      response.status === 403
-        ? "تولید طرح فقط روی localhost در محیط توسعه فعال است."
-        : message || "تولید طرح ناموفق بود.",
+  const result = response?.data ?? response;
+  if (typeof result?.svg !== "string" || !result.svg.trim())
+    throw new Error("پاسخ سرویس طراحی فاقد SVG است.");
+  if (result.usage && Number.isFinite(result.usage.estimatedCostUsd)) {
+    console.info(
+      `[Design AI] Estimated USD $${result.usage.estimatedCostUsd.toFixed(8)}`,
+      result.usage,
     );
   }
-  const svg = readDesignSvg(text);
+  const svg = readDesignSvg(result.svg);
   const root = new DOMParser().parseFromString(
     svg,
     "image/svg+xml",

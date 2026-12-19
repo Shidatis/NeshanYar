@@ -8,6 +8,7 @@ import Checkbox from "st/components/Form/Checkbox";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
+import { nextPricingDefaultOrFirst } from "@/modules/dashboard/pricing/form/pricingOptionItems";
 
 import { getCrystalDefaults } from "./Crystal.defaults";
 import { useCrystalOptions } from "./useCrystalOptions";
@@ -67,13 +68,14 @@ const CrystalModule = () => {
   useEffect(() => {
     if (!isCrystalEnabled || !options) return;
 
-    const current = getValues("modules.crystal.color");
-    if (current != null && current !== "") return;
+    const next = nextPricingDefaultOrFirst(
+      getValues("modules.crystal.color"),
+      colors,
+      options.defaultColor,
+    );
+    if (!next) return;
 
-    const defaultColor = options.defaultColor;
-    if (!defaultColor || !colors.includes(defaultColor)) return;
-
-    setValue("modules.crystal.color", defaultColor, {
+    setValue("modules.crystal.color", next, {
       shouldDirty: false,
       shouldValidate: false,
     });

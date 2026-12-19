@@ -1,3 +1,4 @@
+import type { NestingRuntime } from "./prepareNestingPaths";
 import { loadScript } from "../../domain/text/curves/vectorRuntime";
 import { exportGradient } from "./exportGradient";
 
@@ -56,7 +57,7 @@ export interface DesignNextScene {
 type Factory = {
   create: (editor: Record<string, unknown>) => Record<string, any>;
 };
-type Runtime = Window & {
+type Runtime = Window & NestingRuntime & {
   DesignColor: Factory;
   DesignBoxes: Factory;
   DesignPaint: Factory;

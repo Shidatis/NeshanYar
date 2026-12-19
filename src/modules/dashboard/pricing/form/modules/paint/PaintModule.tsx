@@ -11,7 +11,7 @@ import { validators } from "st/constants/validators";
 
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
 import {
-  nextPricingDefault,
+  nextPricingDefaultOrFirst,
   toPricingComboItems,
 } from "@/modules/dashboard/pricing/form/pricingOptionItems";
 
@@ -68,7 +68,7 @@ const PaintModule = () => {
   useEffect(() => {
     if (!isPaintEnabled || !colors.length) return;
 
-    const next = nextPricingDefault(
+    const next = nextPricingDefaultOrFirst(
       getValues("modules.paint.color"),
       colors,
       options?.defaultColor,

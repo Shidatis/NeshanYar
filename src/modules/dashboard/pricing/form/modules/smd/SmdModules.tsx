@@ -5,6 +5,7 @@ import { useFormContext, useWatch } from "react-hook-form";
 
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
+import { nextPricingDefaultOrFirst } from "@/modules/dashboard/pricing/form/pricingOptionItems";
 import { getSmdDefaults } from "./Smd.defaults";
 import { isSmdActive } from "./Smd.rules";
 import { useSmdOptions } from "./useSmdOptions";
@@ -101,15 +102,25 @@ const SmdModule = ({ smdAllowsFront, category }: Props) => {
 
       const qualityPath = `modules.smd.${side}.qualityName` as const;
 
-      if (!getValues(brandPath) && options.defaultBrandName) {
-        setValue(brandPath, options.defaultBrandName, {
+      const nextBrand = nextPricingDefaultOrFirst(
+        getValues(brandPath),
+        options.brandNames,
+        options.defaultBrandName,
+      );
+      if (nextBrand) {
+        setValue(brandPath, nextBrand, {
           shouldDirty: false,
           shouldValidate: false,
         });
       }
 
-      if (!getValues(qualityPath) && options.defaultQualityName) {
-        setValue(qualityPath, options.defaultQualityName, {
+      const nextQuality = nextPricingDefaultOrFirst(
+        getValues(qualityPath),
+        options.qualityNames,
+        options.defaultQualityName,
+      );
+      if (nextQuality) {
+        setValue(qualityPath, nextQuality, {
           shouldDirty: false,
           shouldValidate: false,
         });

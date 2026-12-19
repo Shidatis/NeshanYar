@@ -121,4 +121,38 @@ describe("resolvePricingLoadView", () => {
   it("config error after the form is ready does not hide the form", () => {
     expect(view({ isConfigError: true }).kind).toBe("ready");
   });
+
+  it("waits for the proforma item before hydrating", () => {
+    expect(
+      view({
+        hydration: IDLE_HYDRATION,
+        details: details({ savedId: undefined }),
+        itemInput: { pending: true, error: false, hasInput: false },
+      }),
+    ).toEqual({ kind: "loading" });
+  });
+
+  it("hydrates from the current proforma item input without the calculation request", () => {
+    expect(
+      view({
+        details: details({
+          isError: true,
+          savedId: undefined,
+        }),
+        itemInput: { pending: false, error: false, hasInput: true },
+      }),
+    ).toEqual({ kind: "ready", optionWarnings: [] });
+  });
+
+  it("missing proforma item is visible", () => {
+    expect(
+      view({
+        hydration: IDLE_HYDRATION,
+        itemInput: { pending: false, error: true, hasInput: false },
+      }),
+    ).toMatchObject({
+      kind: "error",
+      message: "دریافت اطلاعات آیتم پیش‌فاکتور ناموفق بود.",
+    });
+  });
 });

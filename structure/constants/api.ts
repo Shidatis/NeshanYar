@@ -200,6 +200,9 @@ export const SendApi = {
   //services
   deleteService: (id: string) => `/services/${id}`,
   editService: (id: string) => `/services/${id}`,
+
+  //designs
+  createAiDesign: "/ai-designs",
   /**************admin********************/
   // adminTicket
   adminTicketEdit: (id: string) => `/admin/tickets/${id}`,
@@ -702,6 +705,15 @@ export const GetApi = {
   loanDetail: {
     url: (id: string) => `/loans/${id}`,
     key: (id: string) => [`/loans/${id}`],
+  },
+  //ai designs
+  aiDesigns: {
+    url: "/ai-designs",
+    key: ["/ai-designs"],
+  },
+  aiDesignDetail: {
+    url: (id: string) => `/ai-designs/${id}`,
+    key: (id: string) => [`/ai-designs/${id}`],
   },
   /********************admin********************/
   //users

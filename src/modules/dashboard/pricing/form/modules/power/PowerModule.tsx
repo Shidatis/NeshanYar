@@ -8,6 +8,7 @@ import Checkbox from "st/components/Form/Checkbox";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
+import { nextPricingDefaultOrFirst } from "@/modules/dashboard/pricing/form/pricingOptionItems";
 import { usePowerOption } from "./usePowerOption";
 
 const PowerModule = () => {
@@ -45,18 +46,17 @@ const PowerModule = () => {
   useEffect(() => {
     if (!enabled || !options) return;
 
-    const current = getValues("modules.power.qualityFactor");
+    const next = nextPricingDefaultOrFirst(
+      getValues("modules.power.qualityFactor"),
+      qualityFactors,
+      options.defaultQualityFactor,
+    );
+    if (!next) return;
 
-    if (
-      !current &&
-      options.defaultQualityFactor &&
-      qualityFactors.includes(options.defaultQualityFactor)
-    ) {
-      setValue("modules.power.qualityFactor", options.defaultQualityFactor, {
-        shouldDirty: false,
-        shouldValidate: false,
-      });
-    }
+    setValue("modules.power.qualityFactor", next, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
   }, [enabled, options, qualityFactors, getValues, setValue]);
 
   return (
