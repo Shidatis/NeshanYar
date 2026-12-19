@@ -174,6 +174,26 @@ export type ProactiveErrorDetailResponse = {
   data?: ProactiveErrorDetailData;
 };
 
+export type ProactiveUserItem = {
+  userId: string;
+  userName: string;
+  userPhone: string;
+  workspaceId: string;
+  workspaceName: string;
+  signalCount: number;
+  errorCount: number;
+  lastActivityAt: string;
+};
+
+export type ProactiveUsersListResponse = {
+  data?: {
+    total: number;
+    page: number;
+    limit: number;
+    items: ProactiveUserItem[];
+  };
+};
+
 export const getProactiveUrgencyMeta = (urgent: boolean) =>
   urgent
     ? { label: "فوری", color: "accent" as const }

@@ -2,8 +2,10 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { NavItemConfig } from "st/constants/Sidebar";
+import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import NotificationBell from "@/modules/dashboard/notifications/NotificationBell";
 import AccountMenu from "./AccountMenu";
@@ -121,48 +123,64 @@ const DashboardHeader = ({
           [&.is-scrolled]:shadow-xs
         "
       >
-        {showGreeting ? (
-          <div
-            className="
-              gap-8x flex min-w-0 items-center
-              md:col-start-1 md:row-start-1
-              xl:col-start-1 xl:row-start-1
-            "
+        <div
+          className="
+            gap-8x flex min-w-0 items-center
+            md:col-start-1 md:row-start-1
+            xl:col-start-1 xl:row-start-1
+          "
+        >
+          <Link
+            href={AllTab.home.link}
+            aria-label="صفحه اصلی تابلویار"
+            className="focus-visible:ring-primary-500 shrink-0 rounded-4r outline-none focus-visible:ring-2 md:hidden"
           >
-            <button
-              type="button"
-              aria-label="باز کردن پروفایل کاربری"
-              onClick={() => profileRef.current.open()}
-              className="focus-visible:ring-primary-500 relative hidden size-12 shrink-0 cursor-pointer overflow-hidden rounded-full outline-none focus-visible:ring-2 md:block"
-            >
-              <Image
-                src={imageSrc}
-                alt="profile"
-                className="object-cover"
-                fill
-              />
-            </button>
+            <Image
+              src="/images/Logotype.svg"
+              alt="لوگو تابلویار"
+              width={80}
+              height={40}
+              className="aspect-[2/1] h-7 w-auto"
+            />
+          </Link>
 
-            <div className="gap-4x flex min-w-0 flex-col">
-              <h6 className="heading-b6 truncate" suppressHydrationWarning>
-                {greeting}، {firstName}{" "}
-                {role ? (
-                  <span className="body-xs font-normal">( {role} )</span>
-                ) : null}
-              </h6>
+          {showGreeting ? (
+            <>
+              <button
+                type="button"
+                aria-label="باز کردن پروفایل کاربری"
+                onClick={() => profileRef.current.open()}
+                className="focus-visible:ring-primary-500 relative hidden size-12 shrink-0 cursor-pointer overflow-hidden rounded-full outline-none focus-visible:ring-2 md:block"
+              >
+                <Image
+                  src={imageSrc}
+                  alt="profile"
+                  className="object-cover"
+                  fill
+                />
+              </button>
 
-              <p className="body-base text-font-neutral hidden truncate md:block">
-                {description}
-              </p>
+              <div className="gap-4x flex min-w-0 flex-col">
+                <h6 className="heading-b6 truncate" suppressHydrationWarning>
+                  {greeting}، {firstName}{" "}
+                  {role ? (
+                    <span className="body-xs font-normal">( {role} )</span>
+                  ) : null}
+                </h6>
 
-              <p className="body-base text-font-default gap-4x flex items-center md:hidden">
-                <span className="bg-success-500 size-2 shrink-0 rounded-full" />
-                تاریخ امروز:
-                <span suppressHydrationWarning>{today}</span>
-              </p>
-            </div>
-          </div>
-        ) : null}
+                <p className="body-base text-font-neutral hidden truncate md:block">
+                  {description}
+                </p>
+
+                <p className="body-base text-font-default gap-4x flex items-center md:hidden">
+                  <span className="bg-success-500 size-2 shrink-0 rounded-full" />
+                  تاریخ امروز:
+                  <span suppressHydrationWarning>{today}</span>
+                </p>
+              </div>
+            </>
+          ) : null}
+        </div>
 
         <div className="gap-8x flex shrink-0 items-center md:hidden">
           {notificationButton}
