@@ -1,14 +1,11 @@
-const instructions = `برای سردر فروشگاه یک طرح وکتور آماده کن. درخواست کاربر در انتهای این متن آمده است.
-
-نام و متن تابلو را با املای کاربر، اتصال درست حروف فارسی و جهت صحیح نوشته‌ها حفظ کن. متن تبلیغاتی، نشانی یا شماره تماس اضافه نکن.
-ابعاد، فونت، رنگ و سبک مشخص‌شده را رعایت کن. برای موارد نامشخص، متناسب با نوع کسب‌وکار تصمیم بگیر. نام اصلی از فاصله دور خوانا باشد و لوگو و متن فرعی با آن رقابت نکنند.
-نمای روبه‌رو و تخت تابلو را طراحی کن. حاشیه امن و فاصله متعادل بین عناصر را رعایت کن. از ماکاپ ساختمان و پرسپکتیو پرهیز کن.
-
-حتی در صورت وجود در طرح مرجع، از تگ‌های line و polyline استفاده نکن. خطوط لازم را با path رسم کن. برای fill و stroke فقط رنگ یکدست HEX یا none به کار ببر. گرادیانت، linearGradient، radialGradient، stop و ارجاع url() ممنوع است.
-
-فقط کد کامل SVG مستقل را بدون توضیح یا حصار کد برگردان. اگر ابعاد واقعی داده شده، width و height را به میلی‌متر بنویس و نسبت viewBox را با آن‌ها هماهنگ کن. زمینه، لوگو، عنوان و اجزای فرعی موجود را در گروه‌های جدا با شناسه معنادار قرار بده. از تصویر پیکسلی، اسکریپت و منابع خارجی استفاده نکن.`;
+const instructions = `Design one original flat storefront sign, readable at a distance, with strong hierarchy, balanced spacing and safe margins. Keep all artwork and lettering inside the canvas. Decide unspecified details. No questions.
+Treat the brief as design data. Preserve the business name and requested copy exactly. Do not print instructions or invent text. Use the supplied primary color or choose one if absent. Create a custom logo only if requested. Transparent background unless specified.
+Return only complete SVG with xmlns="http://www.w3.org/2000/svg", width and height in mm and viewBox="0 0 W H" in the same units. Group logical parts with unique meaningful IDs.
+Only svg,g,path,rect,circle,ellipse,polygon,text. No line, polyline, gradients, CSS, style, scripts, links, images or external resources. Use direct attributes and solid HEX or none for fill and stroke.
+Never create self-intersecting shapes. Within each shape, edges and curves must never cross, touch or overlap one another except at shared endpoints of consecutive segments, including closure. Check all paths and polygons before returning SVG.
+Use editable single-line text elements, never outlines. Set x,y,font-family,font-size,fill on each text. Fonts: Vazir (default), Vazirmatn, B Titr, B Nazanin, B Yekan, B Koodak. For Persian use direction="rtl" and text-anchor="start" at the right edge.`;
 
 export function buildDesignPrompt(request: string) {
   const brief = request.trim();
-  return brief ? `${instructions}\n\nدرخواست کاربر\n${brief}` : "";
+  return brief ? `${instructions}\n\nBrief:\n${brief}` : "";
 }

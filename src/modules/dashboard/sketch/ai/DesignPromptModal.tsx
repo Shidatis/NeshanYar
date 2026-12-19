@@ -1,18 +1,80 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import ModalFooter from "@/components/modals/ModalFooter";
-import ModalHeader from "@/components/modals/ModalHeader";
-import ComboboxById from "st/components/Form/Combobox/ComboboxById";
-import TextAreaInput from "st/components/Form/TextAreaInput";
-import Button from "st/components/Button";
-import { ResponsiveModal } from "st/components/Modal";
 import { useToast } from "st/hooks/useToast";
+import { generateSign } from "./generateSign";
+import { ColorSwatch } from "react-aria-components";
+import ModalHeader from "@/components/modals/ModalHeader";
+import { COLORS } from "@/constants/constants";
+import Button from "st/components/Button";
+import Checkbox from "st/components/Form/Checkbox";
+import NumberInput from "st/components/Form/NumberInput";
+import TextAreaInput from "st/components/Form/TextAreaInput";
+import TextInput from "st/components/Form/TextInput";
+import { ResponsiveModal } from "st/components/Modal";
+import Stepper from "st/components/stepper/Stepper";
 import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
+import { validators } from "st/constants/validators";
+import { cn } from "st/utils/utils";
 import type { SketchSession } from "../application/editor/SketchSession";
-import { buildDesignPrompt } from "./buildDesignPrompt";
-import { designBrief, readDesignSvg, type ReferenceMode } from "./design";
-import VoiceInput from "./VoiceInput";
+import { fromDocumentUnit } from "../domain/documents";
+
+const STEPS = [
+  { id: "size", label: "ابعاد تابلو", description: "" },
+  { id: "business", label: "کسب‌وکار", description: "" },
+  { id: "look", label: "رنگ‌ولوگو", description: "" },
+  { id: "preview", label: "پیش‌نمایش", description: "" },
+];
+
+const TEXT_LIMIT = 1000;
+const LOGO_LIMIT = 500;
+
+type StepIndex = 1 | 2 | 3 | 4;
+
+function pageSizeCm(session: SketchSession) {
+  const document = session.documentStore.getState().getDocument();
+  return {
+    width: String(
+      Number(fromDocumentUnit(document.page.width, "cm").toFixed(6)),
+    ),
+    height: String(
+      Number(fromDocumentUnit(document.page.height, "cm").toFixed(6)),
+    ),
+  };
+}
+
+function parseSize(value: string) {
+  const size = Number(value);
+  return Number.isFinite(size) && size > 0 ? size : null;
+}
+
+function SizePreview({
+  width,
+  height,
+}: {
+  width: number | null;
+  height: number | null;
+}) {
+  const ratio = width && height ? width / height : 1;
+  const max = 160;
+  const boxWidth = ratio >= 1 ? max : Math.max(48, max * ratio);
+  const boxHeight = ratio >= 1 ? Math.max(48, max / ratio) : max;
+
+  return (
+    <div className="bg-surface-subtle rounded-12r flex min-h-[180px] items-center justify-center">
+      <div
+        className="bg-surface-accentMuted text-font-accent body-base rounded-8r px-8x flex items-center justify-center text-center"
+        style={{ width: boxWidth, height: boxHeight }}
+      >
+        {width && height ? (
+          <span dir="ltr">
+            {width} × {height}
+          </span>
+        ) : null}
+      </div>
+    </div>
+  );
+}
 
 export default function DesignPromptModal({
   ref,
@@ -21,197 +83,475 @@ export default function DesignPromptModal({
   ref: ModalRefType;
   session: SketchSession;
 }) {
+  const [step, setStep] = useState<StepIndex>(1);
+  const [width, setWidth] = useState("");
+  const [height, setHeight] = useState("");
+  const [businessName, setBusinessName] = useState("");
+  const [businessNote, setBusinessNote] = useState("");
+  const [chooseColor, setChooseColor] = useState(false);
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [designLogo, setDesignLogo] = useState(false);
+  const [logoNote, setLogoNote] = useState("");
+  const [generatedSvg, setGeneratedSvg] = useState<string | null>(null);
+  const [showErrors, setShowErrors] = useState(false);
+
   const { showToast } = useToast();
-  const [request, setRequest] = useState("");
-  const [feedback, setFeedback] = useState("");
-  const [mode, setMode] = useState<ReferenceMode>("none");
-  const [rawResponse, setRawResponse] = useState("");
-  const [pending, setPending] = useState(false);
   const active = useRef<AbortController | null>(null);
+  const [pending, setPending] = useState(false);
+
+  const cancel = () => {
+    active.current?.abort();
+    active.current = null;
+    setPending(false);
+  };
+
+  useEffect(() => () => active.current?.abort(), []);
+
+  const resetFromCanvas = () => {
+    cancel();
+    const size = pageSizeCm(session);
+    setStep(1);
+    setWidth(size.width);
+    setHeight(size.height);
+    setBusinessName("");
+    setBusinessNote("");
+    setChooseColor(false);
+    setSelectedColor(null);
+    setDesignLogo(false);
+    setLogoNote("");
+    setGeneratedSvg(null);
+    setShowErrors(false);
+  };
+
   const { isOpen, setIsOpen } = useModalController({
     ref,
-    onOpen: () => {
-      setFeedback("");
-      setMode("none");
-    },
+    onOpen: resetFromCanvas,
   });
-  useEffect(() => () => active.current?.abort(), [isOpen, session]);
-  const prompt = buildDesignPrompt(request);
 
-  const local = process.env.NODE_ENV === "development";
-  async function copyPrompt() {
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setFeedback("پرامپت کپی شد.");
-    } catch {
-      setFeedback("متن را انتخاب و کپی کنید.");
-    }
-  }
-  async function submit() {
-    if (!prompt || active.current) return;
-    if (!local) return copyPrompt();
+  const widthValue = parseSize(width);
+  const heightValue = parseSize(height);
+  const stepIsValid =
+    step === 1
+      ? widthValue !== null && heightValue !== null
+      : step === 2
+        ? !validators.required(businessName.trim()) &&
+          !validators.required(businessNote.trim())
+        : step === 3
+          ? (!chooseColor || !validators.required(selectedColor)) &&
+            (!designLogo || !validators.required(logoNote.trim()))
+          : true;
+
+  const changeOpen = (open: boolean) => {
+    if (!open) cancel();
+    setIsOpen(open);
+  };
+
+  const run = async (action: "generate" | "transfer") => {
+    if (active.current || !widthValue || !heightValue) return;
     const controller = new AbortController();
     active.current = controller;
     setPending(true);
-    setFeedback("");
     try {
-      const body = await designBrief(session, request, mode);
-      if (body.length > 60000)
-        throw new Error("حجم طرح زیاد است. بخش کوچک‌تری را انتخاب کنید.");
-      const response = await fetch("/api/sketch/design", {
-        method: "POST",
-        body,
-        signal: controller.signal,
-        headers: { "Content-Type": "text/plain;charset=UTF-8" },
-      });
-      const text = await response.text();
-      if (!response.ok)
-        throw new Error(
-          response.status === 403
-            ? "تولید طرح فقط روی localhost در محیط توسعه فعال است."
-            : (response.headers.get("content-type")?.startsWith("text/plain") &&
-                text.length < 200 &&
-                text) ||
-                "تولید طرح ناموفق بود.",
+      if (action === "generate") {
+        const svg = await generateSign(
+          {
+            widthCm: widthValue,
+            heightCm: heightValue,
+            businessName,
+            businessNote,
+            primaryColor: chooseColor ? selectedColor : null,
+            logoDescription: designLogo ? logoNote : null,
+          },
+          controller.signal,
+          (count) =>
+            showToast({
+              type: "info",
+              content: `خودتقاطع ${count} شکل اصلاح شد. قبل از انتقال، پیش‌نمایش را بررسی کنید.`,
+            }),
         );
-      controller.signal.throwIfAborted();
-      setRawResponse(text);
-      const svg = readDesignSvg(text);
-      const { importSvgTextIntoSession } =
-        await import("../commands/import-svg/importSvgIntoSession");
-      controller.signal.throwIfAborted();
-      await importSvgTextIntoSession(
-        session,
-        svg,
-        "طرح دستیار.svg",
-        "append",
-        controller.signal,
-      );
-      setIsOpen(false);
+        controller.signal.throwIfAborted();
+        setGeneratedSvg(svg);
+        setStep(4);
+      } else if (generatedSvg) {
+        const { importSvgTextIntoSession } =
+          await import("../commands/import-svg/importSvgIntoSession");
+        controller.signal.throwIfAborted();
+        await importSvgTextIntoSession(
+          session,
+          generatedSvg,
+          "طرح دستیار.svg",
+          "replace",
+          controller.signal,
+        );
+        if (!controller.signal.aborted) setIsOpen(false);
+      }
     } catch (error) {
-      if (controller.signal.aborted) return;
-      const message =
-        error instanceof Error ? error.message : "عملیات ناموفق بود.";
-      setFeedback(message);
-      showToast({
-        type: "error",
-        content: message,
-        hasClose: true,
-        hasCopy: true,
-      });
+      if (!controller.signal.aborted)
+        showToast({
+          type: "error",
+          content:
+            error instanceof Error ? error.message : "عملیات ناموفق بود.",
+          hasClose: true,
+          hasCopy: true,
+        });
     } finally {
-      active.current = null;
-      setPending(false);
+      if (active.current === controller) {
+        active.current = null;
+        setPending(false);
+      }
     }
-  }
+  };
+
+  const goNext = () => {
+    if (step === 4) return;
+    if (!stepIsValid) {
+      setShowErrors(true);
+      return;
+    }
+    setShowErrors(false);
+    if (step === 3) return void run("generate");
+    setStep((current) => (current + 1) as StepIndex);
+  };
 
   return (
     <ResponsiveModal
       isOpen={isOpen}
-      onOpenChange={setIsOpen}
-      modalName="sketch-design-prompt"
-      desktopModalClassName="w-[600px] max-w-[92vw]"
+      onOpenChange={changeOpen}
+      modalName="دستیار هوش مصنوعی"
+      desktopModalClassName="w-[640px] max-w-[92vw]"
     >
-      <form
-        className="gap-16x flex flex-col"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void submit();
-        }}
-      >
+      <div className="gap-16x flex flex-col">
         <ModalHeader
-          title="دستیار طراحی"
-          description={
-            !local
-              ? "پرامپت را پیش‌نمایش و کپی کنید. درخواستی به OpenAI ارسال نمی‌شود."
-              : "درخواست و مرجع انتخابی به OpenAI ارسال می‌شود. طرح مستقیم به صفحه اضافه می‌شود و با یک بازگشت قابل حذف است."
-          }
-          onOpenChange={setIsOpen}
+          title="دستیار هوش مصنوعی"
+          description="از مشخصات تابلو تا طرح قابل ویرایش"
+          onOpenChange={changeOpen}
         />
-        <fieldset disabled={pending} className="gap-12x flex min-w-0 flex-col">
-          <TextAreaInput
-            label="درخواست طراحی"
-            placeholder="مثلاً برای هایپر آرین یک تابلوی ۳ در ۱٫۲ متر با نوشته طلایی طراحی کن."
-            rows={3}
-            value={request}
-            onChange={(value) => {
-              setRequest(value ?? "");
-              setFeedback("");
-            }}
+
+        <Stepper currentStep={step} steps={STEPS} />
+
+        <div inert={pending} aria-busy={pending}>
+          <StepBody
+            step={step}
+            width={width}
+            height={height}
+            widthValue={widthValue}
+            heightValue={heightValue}
+            businessName={businessName}
+            businessNote={businessNote}
+            chooseColor={chooseColor}
+            selectedColor={selectedColor}
+            designLogo={designLogo}
+            logoNote={logoNote}
+            generatedSvg={generatedSvg}
+            showErrors={showErrors}
+            onWidth={setWidth}
+            onHeight={setHeight}
+            onBusinessName={setBusinessName}
+            onBusinessNote={setBusinessNote}
+            onChooseColor={setChooseColor}
+            onSelectedColor={setSelectedColor}
+            onDesignLogo={setDesignLogo}
+            onLogoNote={setLogoNote}
           />
-          {isOpen && !pending && (
-            <VoiceInput
-              onText={(text) => {
-                setRequest(
-                  (previous) =>
-                    previous +
-                    (previous && !/\s$/.test(previous) ? " " : "") +
-                    text,
-                );
-                setFeedback("");
-              }}
-            />
-          )}
-          {local && (
-            <ComboboxById
-              portal
-              label="مرجع طراحی"
-              value={mode}
-              isDisabled={pending}
-              items={[
-                { id: "none", label: "بدون ارسال طرح" },
-                { id: "selection", label: "ارسال اجزای انتخاب‌شده" },
-                { id: "all", label: "ارسال تمام اجزای قابل‌مشاهده" },
-              ]}
-              onChange={(id) => {
-                setMode(id === "selection" || id === "all" ? id : "none");
-                setFeedback("");
-              }}
-            />
-          )}
-          {prompt && (
-            <details open={!local} className="body-base">
-              <summary className="cursor-pointer">پرامپت متنی</summary>
-              <textarea
-                readOnly
-                value={prompt}
-                className="bg-surface-subtle rounded-8r p-12x h-[16dvh] w-full"
-              />
-              {local && (
-                <Button type="button" variant="outlined" onPress={copyPrompt}>
-                  کپی پرامپت
+        </div>
+        <div className="border-border-subtle pt-12x gap-12x flex flex-col border-t border-dashed sm:flex-row sm:items-center sm:justify-between">
+          <p className="body-base text-font-neutral">مرحله {step} از 4</p>
+          {pending ? (
+            <div className="gap-8x flex items-center">
+              <span role="status" className="body-base animate-pulse">
+                {step === 4 ? "در حال انتقال…" : "در حال طراحی…"}
+              </span>
+              <Button variant="outlined" onPress={cancel}>
+                لغو
+              </Button>
+            </div>
+          ) : step < 4 ? (
+            <div className="gap-8x flex">
+              {step > 1 && (
+                <Button
+                  variant="outlined"
+                  onPress={() => {
+                    setShowErrors(false);
+                    setStep(step === 3 ? 2 : 1);
+                  }}
+                >
+                  قبلی
                 </Button>
               )}
-            </details>
+              <Button className="w-full sm:w-fit" onPress={goNext}>
+                {step === 3 ? "تولید طرح" : "ادامه"}
+              </Button>
+            </div>
+          ) : (
+            <div className="gap-8x flex w-full flex-col sm:w-auto sm:flex-row">
+              <Button
+                variant="outlined"
+                className="order-2 w-full sm:order-1 sm:w-fit"
+                onPress={() => setStep(3)}
+              >
+                طراحی دوباره
+              </Button>
+              <Button
+                className="order-1 w-full sm:order-2 sm:w-fit"
+                onPress={() => void run("transfer")}
+              >
+                انتقال به بوم
+              </Button>
+            </div>
           )}
-        </fieldset>
-        {local && rawResponse && (
-          <details className="body-base">
-            <summary className="cursor-pointer">
-              متن آخرین پاسخ مدل پیش از اعتبارسنجی
-            </summary>
-            <textarea
-              aria-label="متن پاسخ مدل"
-              dir="ltr"
-              readOnly
-              spellCheck={false}
-              value={rawResponse}
-              className="bg-surface-subtle rounded-8r p-12x h-[20dvh] w-full font-mono text-sm"
-            />
-          </details>
-        )}
-        <p role="status" className="body-base">
-          {pending ? "در حال طراحی…" : feedback}
-        </p>
-        {prompt && (
-          <ModalFooter
-            onOpenChange={setIsOpen}
-            isPending={pending}
-            cancelButtonText="بستن"
-            submitButtonText={!local ? "کپی پرامپت" : "تولید طرح"}
-          />
-        )}
-      </form>
+        </div>
+      </div>
     </ResponsiveModal>
+  );
+}
+
+function StepBody({
+  step,
+  width,
+  height,
+  widthValue,
+  heightValue,
+  businessName,
+  businessNote,
+  chooseColor,
+  selectedColor,
+  designLogo,
+  logoNote,
+  generatedSvg,
+  showErrors,
+  onWidth,
+  onHeight,
+  onBusinessName,
+  onBusinessNote,
+  onChooseColor,
+  onSelectedColor,
+  onDesignLogo,
+  onLogoNote,
+}: {
+  step: StepIndex;
+  width: string;
+  height: string;
+  widthValue: number | null;
+  heightValue: number | null;
+  businessName: string;
+  businessNote: string;
+  chooseColor: boolean;
+  selectedColor: string | null;
+  designLogo: boolean;
+  logoNote: string;
+  generatedSvg: string | null;
+  showErrors: boolean;
+  onWidth: (value: string) => void;
+  onHeight: (value: string) => void;
+  onBusinessName: (value: string) => void;
+  onBusinessNote: (value: string) => void;
+  onChooseColor: (value: boolean) => void;
+  onSelectedColor: (value: string | null) => void;
+  onDesignLogo: (value: boolean) => void;
+  onLogoNote: (value: string) => void;
+}) {
+  if (step === 1) {
+    return (
+      <div className="gap-16x flex flex-col">
+        <div className="gap-4x flex flex-col">
+          <h6 className="heading-b6">تابلو چه ابعادی دارد؟</h6>
+          <p className="body-base text-font-neutral">
+            ابعاد اولیه از بوم فعلی گرفته شده است. می‌توانید آن‌ها را تغییر
+            دهید.
+          </p>
+        </div>
+        <div className="gap-16x grid grid-cols-1 sm:grid-cols-2">
+          <NumberInput
+            label="عرض (سانتی‌متر)"
+            placeholder="مثال: 100"
+            value={width}
+            onChange={(value) => onWidth(value ?? "")}
+            decimalLength={6}
+            allowNegative={false}
+            hasStar
+            errorMessage={
+              showErrors ? validators.required(widthValue) : undefined
+            }
+          />
+          <NumberInput
+            label="ارتفاع (سانتی‌متر)"
+            placeholder="مثال: 100"
+            value={height}
+            onChange={(value) => onHeight(value ?? "")}
+            decimalLength={6}
+            allowNegative={false}
+            hasStar
+            errorMessage={
+              showErrors ? validators.required(heightValue) : undefined
+            }
+          />
+        </div>
+        <SizePreview width={widthValue} height={heightValue} />
+      </div>
+    );
+  }
+
+  if (step === 2) {
+    return (
+      <div className="gap-16x flex flex-col">
+        <h6 className="heading-b6">چه نامی روی تابلو نوشته شود؟</h6>
+        <TextInput
+          label="نام کسب‌وکار"
+          placeholder="مثال: تابلو رادین"
+          value={businessName}
+          onChange={(value) => onBusinessName(value ?? "")}
+          hasStar
+          errorMessage={
+            showErrors ? validators.required(businessName.trim()) : undefined
+          }
+        />
+        <div className="gap-4x flex flex-col">
+          <TextAreaInput
+            label="توضیح کوتاه در مورد کسب‌وکار"
+            placeholder="یک توضیح کوتاه در مورد کسب‌وکار خود بنویسید"
+            rows={4}
+            value={businessNote}
+            onChange={(value) =>
+              onBusinessNote((value ?? "").slice(0, TEXT_LIMIT))
+            }
+            hasStar
+            errorMessage={
+              showErrors ? validators.required(businessNote.trim()) : undefined
+            }
+          />
+          <p className="caption-sm text-font-neutral">
+            {businessNote.length} از {TEXT_LIMIT}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (step === 3) {
+    return (
+      <div className="gap-12x flex flex-col">
+        <div className="gap-4x flex flex-col">
+          <h6 className="heading-b6">برای رنگ و لوگو ترجیحی دارید؟</h6>
+          <p className="body-base text-font-neutral">
+            هر دو انتخاب اختیاری‌اند. در حالت پیش‌فرض، رنگ به‌صورت خودکار انتخاب
+            می‌شود و طرح بدون لوگو است.
+          </p>
+        </div>
+
+        <div
+          className={cn(
+            "rounded-12r gap-12x p-16x flex flex-col",
+            chooseColor
+              ? "border-border-brand bg-surface-brandSubtle border"
+              : "bg-surface-subtle",
+          )}
+        >
+          <Checkbox
+            label="رنگ اصلی تابلو را خودم انتخاب می‌کنم"
+            value={chooseColor}
+            onChange={(value) => {
+              onChooseColor(value);
+              if (!value) onSelectedColor(null);
+            }}
+          />
+          {chooseColor && (
+            <>
+              <div className="gap-8x flex flex-wrap">
+                {COLORS.map((color) => {
+                  const selected = selectedColor === color;
+                  return (
+                    <button
+                      key={color}
+                      type="button"
+                      aria-label={`انتخاب رنگ ${color}`}
+                      aria-pressed={selected}
+                      onClick={() => onSelectedColor(color)}
+                      className={cn(
+                        "rounded-8r focus-visible:shadow-focus overflow-hidden outline-none",
+                        selected && "ring-primary-500 ring-2",
+                      )}
+                    >
+                      <ColorSwatch
+                        color={color}
+                        className="rounded-8r size-8 border-0"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              {selectedColor && (
+                <p className="body-base text-font-neutral">
+                  رنگ انتخاب شده: {selectedColor}
+                </p>
+              )}
+              {showErrors && !selectedColor && (
+                <p role="alert" className="caption-sm text-font-error">
+                  {validators.required(selectedColor)}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+
+        <div
+          className={cn(
+            "rounded-12r gap-12x p-16x flex flex-col",
+            designLogo
+              ? "border-border-brand bg-surface-brandSubtle border"
+              : "bg-surface-subtle",
+          )}
+        >
+          <Checkbox
+            label="دستیار برای تابلو لوگو طراحی کند"
+            value={designLogo}
+            onChange={onDesignLogo}
+          />
+          {designLogo && (
+            <div className="gap-4x flex flex-col">
+              <TextAreaInput
+                label="توضیح لوگوی دلخواه"
+                placeholder="یک توضیح برای لوگو مورد نظر خود بنویسید"
+                rows={4}
+                value={logoNote}
+                onChange={(value) =>
+                  onLogoNote((value ?? "").slice(0, LOGO_LIMIT))
+                }
+                hasStar
+                errorMessage={
+                  showErrors ? validators.required(logoNote.trim()) : undefined
+                }
+              />
+              <p className="caption-sm text-font-neutral">
+                {logoNote.length} از {LOGO_LIMIT}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="gap-16x flex flex-col">
+      <h6 className="heading-b6">پیش‌نمایش طرح تولید شده</h6>
+      <div className="bg-surface-subtle rounded-12r p-16x flex min-h-[180px] items-center justify-center overflow-hidden">
+        {generatedSvg ? (
+          <img
+            alt="پیش‌نمایش طرح تولید شده"
+            src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(generatedSvg)}`}
+            className="max-h-[220px] w-full object-contain"
+          />
+        ) : null}
+      </div>
+      {widthValue && heightValue && (
+        <p className="body-base text-font-neutral">
+          عرض {widthValue} × ارتفاع {heightValue} · سانتی‌متر · لایه قابل ویرایش
+        </p>
+      )}
+      <p className="bg-surface-brandSubtle text-font-brand body-base rounded-8r p-12x">
+        با انتقال به بوم، طرح جایگزین بوم فعلی می‌شود. برای برگشت از ↶ استفاده
+        کنید.
+      </p>
+    </div>
   );
 }

@@ -140,6 +140,27 @@ export const usePricingFormHydration = ({
     fallbackTitle,
   ]);
 
+  // عنوان آیتم پیش‌فاکتور ممکن است بعد از اولین hydration برسد
+  useEffect(() => {
+    if (!priceCalculationId || hydration.status !== "done") return;
+    if (hydration.id !== priceCalculationId) return;
+    if (!fallbackTitle) return;
+
+    const currentTitle = methods.getValues("title");
+    if (currentTitle) return;
+
+    methods.setValue("title", fallbackTitle, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [
+    priceCalculationId,
+    hydration.status,
+    hydration.id,
+    fallbackTitle,
+    methods,
+  ]);
+
   useEffect(() => {
     if (
       hydration.status === "done" &&
