@@ -87,10 +87,12 @@ function ShapeFamily({
   family,
   activeToolId,
   onToolChange,
+  readOnly = false,
 }: {
   family: (typeof families)[number];
   activeToolId: string;
   onToolChange: (id: SketchToolbarToolId) => void;
+  readOnly?: boolean;
 }) {
   const [lastUsed, setLastUsed] = useState(family.ids[0]);
   const active = family.ids.find((id) => id === activeToolId);
@@ -111,6 +113,8 @@ function ShapeFamily({
       variant="outlined"
       iconRight={<Icon width={24} height={24} />}
       aria-pressed={!!active}
+      planLocked={readOnly}
+      planFeature="design"
       onPress={() => choose(current)}
     >
       <span className={styles.toolLabel}>{label}</span>
@@ -126,6 +130,8 @@ function ShapeFamily({
       icon={<Icon width={24} height={24} />}
       iconOnly
       aria-pressed={!!active}
+      planLocked={readOnly}
+      planFeature="design"
       onPress={() => choose(current)}
     />
   );
@@ -140,6 +146,8 @@ function ShapeFamily({
           id,
           label: shapes[id].label,
           icon: shapes[id].icon,
+          planLocked: readOnly,
+          planFeature: "design",
           onAction: () => choose(id),
         }))}
         trigger={
@@ -149,6 +157,8 @@ function ShapeFamily({
             variant="outlined"
             icon={<IconAltArrowDown width={14} height={14} />}
             iconOnly
+            planLocked={readOnly}
+      planFeature="design"
             aria-label={`انتخاب از ${family.label}`}
             title={family.label}
           ></Button>
@@ -161,9 +171,11 @@ function ShapeFamily({
 export default function SketchShapeTools({
   activeToolId,
   onToolChange,
+  readOnly = false,
 }: {
   activeToolId: string;
   onToolChange: (id: SketchToolbarToolId) => void;
+  readOnly?: boolean;
 }) {
   return (
     <>
@@ -173,6 +185,7 @@ export default function SketchShapeTools({
           family={family}
           activeToolId={activeToolId}
           onToolChange={onToolChange}
+          readOnly={readOnly}
         />
       ))}
     </>

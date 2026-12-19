@@ -27,6 +27,8 @@ import { useApiMutation } from "st/hooks/useApi";
 import { normalizeDigits } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
 import { CustomerDetail, CustomerLookup } from "../customer";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 type CustomerGeneralInfo = {
   fullName: string;
@@ -125,6 +127,9 @@ const CustomerGeneralInfoCard = ({
 }: {
   customer?: CustomerDetail;
 }) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const notifyPlanLock = useNotifyPlanLock();
   const viewInfo = toInfo(customer);
   const [isEditing, setIsEditing] = useState(false);
   const methods = useForm<CustomerEditForm>({
@@ -382,6 +387,10 @@ const CustomerGeneralInfoCard = ({
   })();
 
   const startEdit = () => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     methods.reset(toEditForm(viewInfo, customer));
     setIsEditing(true);
   };
@@ -442,6 +451,7 @@ const CustomerGeneralInfoCard = ({
               color="secondary"
               variant="outlined"
               onPress={startEdit}
+              planLocked={!canWriteCrm} planFeature="crm"
             >
               ویرایش اطلاعات مشتری
             </Button>

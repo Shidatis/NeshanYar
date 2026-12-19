@@ -14,6 +14,8 @@ import { toSearchParamsFull } from "st/lib/api";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
 import { cn } from "tailwind-variants";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 type CustomerRow = {
   id: string;
@@ -94,6 +96,9 @@ const LastInteractionCell = ({ row }: { row: CustomerRow }) => {
 
 const CustomerTable = () => {
   const router = useRouter();
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const notifyPlanLock = useNotifyPlanLock();
   const deleteCustomerRef = useRef<ConfirmationModalRef>(null);
   const [customerToDelete, setCustomerToDelete] = useState<CustomerRow | null>(
     null,
@@ -120,6 +125,10 @@ const CustomerTable = () => {
   };
 
   const handleDeleteProfile = (rowData: CustomerRow) => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     setCustomerToDelete(rowData);
     deleteCustomerRef.current?.open();
   };
@@ -190,6 +199,7 @@ const CustomerTable = () => {
               label: "حذف پروفایل کاربر",
               tone: "danger",
               icon: IconTrashBin,
+              planLocked: !canWriteCrm, planFeature: "crm",
               onAction: () => handleDeleteProfile(rowData),
             },
           ]}
@@ -252,6 +262,7 @@ const CustomerTable = () => {
         <Button
           color="error"
           variant="outlined"
+          planLocked={!canWriteCrm} planFeature="crm"
           onPress={() => handleDeleteProfile(rowData)}
         >
           حذف پروفایل کاربر

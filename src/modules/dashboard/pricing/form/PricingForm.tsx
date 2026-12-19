@@ -16,6 +16,7 @@ import { getPricingInitialValues } from "./PricingForm.defaults";
 import { usePricingOptions } from "./usePricingOptions";
 import { usePricingFormHydration } from "./usePricingFormHydration";
 import { usePricingSubmit } from "./usePricingSubmit";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const PricingErrorBox = ({
   message,
@@ -51,6 +52,8 @@ const PricingForm = ({
   itemTitle?: string | null;
   salesOpportunityId?: string | null;
 }) => {
+  const { canOperate } = usePlanAccess();
+  const canWritePricing = canOperate("pricing");
   const methods = useForm<PricingFormValues>({
     defaultValues: { ...getPricingInitialValues(), fileAddress: initialFileAddress ?? null },
   });
@@ -123,6 +126,7 @@ const PricingForm = ({
         submitBlockReason={submitBlockReason}
         onClearForm={clearForm}
         isEditMode={source === "performa" && !!proformaId && !!itemId}
+        canWritePricing={canWritePricing}
       />
     </RForm>
   );

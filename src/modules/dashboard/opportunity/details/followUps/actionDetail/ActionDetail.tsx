@@ -46,6 +46,7 @@ import { useModalRef } from "st/hooks/ModalRef";
 import { useSmartBack } from "st/hooks/useSmartBack";
 import { formatNumber } from "st/utils/parser";
 import { cn, toJalali } from "st/utils/utils";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const FollowUpModal = dynamic(
   () => import("@/components/modals/FollowUpModal/FollowUpModal"),
@@ -237,6 +238,8 @@ const ActionDetail = () => {
 
   const { action, isLoading, isError } = useSalesOpAction(id, actionId);
   const { detail: opportunity } = useSalesOpportunityDetail(id);
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
 
   const [historyItem, setHistoryItem] = useState<ActionHistoryRow | null>(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -374,7 +377,7 @@ const ActionDetail = () => {
           color="ghost"
           size="sm"
           aria-label="تغییر وضعیت"
-          isDisabled={!canChangeStatus(rowData)}
+          planLocked={!canWriteCrm} planFeature="crm" isDisabled={canWriteCrm && (!canChangeStatus(rowData))}
           iconLeft={<IconRefresh width={18} height={18} />}
           onPress={openFollowUp}
         />
@@ -420,7 +423,7 @@ const ActionDetail = () => {
         <Button
           color="ghost"
           iconLeft={<IconRefresh />}
-          isDisabled={!canChangeStatus(rowData)}
+          planLocked={!canWriteCrm} planFeature="crm" isDisabled={canWriteCrm && (!canChangeStatus(rowData))}
           onPress={openFollowUp}
         >
           تغییر وضعیت
@@ -572,7 +575,11 @@ const ActionDetail = () => {
   ) : null;
 
   const registerFollowUpButton = (
-    <Button iconLeft={<IconAdd className="shrink-0" />} onPress={openFollowUp}>
+    <Button
+      iconLeft={<IconAdd className="shrink-0" />}
+      onPress={openFollowUp}
+      planLocked={!canWriteCrm} planFeature="crm"
+    >
       ثبت پیگیری
     </Button>
   );

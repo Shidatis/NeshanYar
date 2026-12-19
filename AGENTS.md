@@ -27,7 +27,7 @@
 
 ## Guides
 
-Read `AI_CONTEXT.md` for sales workflow changes. Read `docs/accounting.md` for accounting domain logic (invoices, inventory, treasury, journal). After meaningful accounting logic changes, update that doc’s Changelog and the relevant section. Use the matching skill; do not invent parallel patterns:
+Read `AI_CONTEXT.md` for sales workflow changes. Read `docs/accounting.md` for accounting domain logic (invoices, inventory, treasury, journal). After meaningful accounting logic changes, update that doc’s Changelog and the relevant section. For dashboard or accounting writes, read `docs/plan-access.md`. Use the matching skill; do not invent parallel patterns:
 
 - Lists: `.agents/skills/dashboard-list/SKILL.md`
 - Forms and API writes: `.agents/skills/dashboard-form/SKILL.md`
@@ -44,6 +44,10 @@ reference `docs\style.md` for detailed Styling
 ## Number
 
 - Keep digits as ASCII `0-9`. Do not convert them to Persian digits (or the reverse).
+
+## Plan access
+
+reference `docs\plan-access.md` for detailed Plan access
 
 <!-- BEGIN:nextjs-agent-rules -->
 

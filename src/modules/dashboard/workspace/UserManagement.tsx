@@ -25,9 +25,11 @@ import { useApiMutation } from "st/hooks/useApi";
 import ListToolbar, { ALL_FILTER_ID } from "./components/ListToolbar";
 import {
   useWorkspaceMembers,
+  useWorkspaces,
   workspaceMembershipKeys,
 } from "./useWorkspaceApi";
 import {
+  canManageWorkspaceMembers,
   getRoleLabel,
   INVITATION_STATUS_META,
   sortByCreatedAt,
@@ -84,8 +86,16 @@ const UserManagement = ({
   const [memberToRemove, setMemberToRemove] =
     useState<WorkspaceMemberRow | null>(null);
 
+  const { workspaces, isSuccess: workspacesReady } = useWorkspaces();
+  const listedWorkspace = workspaces.find(
+    (item) => String(item.id) === String(workspace.id),
+  );
+  const canManageMembers =
+    workspacesReady && canManageWorkspaceMembers(listedWorkspace);
+
   const { members, isLoading, isError, refetch } = useWorkspaceMembers(
     workspace.id,
+    { enabled: canManageMembers },
   );
 
   const rows = useMemo(() => {

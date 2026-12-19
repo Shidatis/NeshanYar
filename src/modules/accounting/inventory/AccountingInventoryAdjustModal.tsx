@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { useForm } from "react-hook-form";
@@ -42,6 +44,7 @@ export default function AccountingInventoryAdjustModal({
 }: {
   ref: ModalRefType;
 }) {
+  const canWrite = useAccountingWrite();
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
   const { isOpen, close, payload: product } =
     useModalController<AccountingInventoryItem>({
@@ -156,7 +159,8 @@ export default function AccountingInventoryAdjustModal({
           cancelButtonText="لغو و بازگشت"
           submitButtonText="اصلاح موجودی"
           isPending={isPending}
-        />
+          planLocked={!canWrite} planFeature="accounting"
+          />
       </RForm>
     </ResponsiveModal>
   );

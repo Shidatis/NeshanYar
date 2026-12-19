@@ -14,6 +14,7 @@ import type { UploadedFileAttachment } from "st/components/Form/FileUpload/FileU
 import { GetApi } from "st/constants/api";
 import { useApiQuery } from "st/hooks/useApi";
 import LoanStepShell from "../LoanStepShell";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const Documents = ({
   onNext,
@@ -25,6 +26,8 @@ const Documents = ({
   isSubmitting?: boolean;
 }) => {
   const { trigger, setValue, getValues } = useFormContext<NewLoanForm>();
+  const { canOperate } = usePlanAccess();
+  const canWriteLoans = canOperate("loans");
   const [showErrors, setShowErrors] = useState(false);
   const planId = useWatch<NewLoanForm, "planId">({ name: "planId" });
   const documents = useWatch<NewLoanForm, "documents">({ name: "documents" });
@@ -75,7 +78,7 @@ const Documents = ({
             <Button
               type="button"
               isPending={isSubmitting}
-              isDisabled={isSubmitting}
+              planLocked={!canWriteLoans} planFeature="loans" isDisabled={canWriteLoans && (isSubmitting)}
               onPress={() => void handleNext()}
             >
               مرحله بعد

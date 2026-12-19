@@ -14,6 +14,7 @@ import AccountingInvoiceSettingsModal from "./AccountingInvoiceSettingsModal";
 import AccountingInvoicesFilters from "./AccountingInvoicesFilters";
 import AccountingInvoicesKpis from "./AccountingInvoicesKpis";
 import AccountingInvoicesTable from "./AccountingInvoicesTable";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
 
 export default function AccountingInvoices() {
   const settingsRef = useModalRef();
@@ -24,6 +25,7 @@ export default function AccountingInvoices() {
   const purchaseInvoiceRef = useModalRef();
   const wasteInvoiceRef = useModalRef();
   const creditRef = useModalRef();
+  const canWrite = useAccountingWrite();
 
   return (
     <>
@@ -32,6 +34,7 @@ export default function AccountingInvoices() {
           className="w-full"
           iconLeft={<IconAdd />}
           onPress={() => saleInvoiceRef.current?.open()}
+          planLocked={!canWrite} planFeature="accounting"
         >
           ایجاد فاکتور فروش
         </Button>
@@ -41,6 +44,7 @@ export default function AccountingInvoices() {
           color="primary"
           iconLeft={<IconAdd />}
           onPress={() => purchaseInvoiceRef.current?.open()}
+          planLocked={!canWrite} planFeature="accounting"
         >
           ایجاد فاکتور خرید
         </Button>
@@ -62,6 +66,7 @@ export default function AccountingInvoices() {
               className="max-sm:border-border-subtle"
               iconLeft={<IconSettings />}
               onPress={() => settingsRef.current.open()}
+              planLocked={!canWrite} planFeature="accounting"
             >
               تنظیمات فاکتور
             </Button>
@@ -70,6 +75,7 @@ export default function AccountingInvoices() {
               className="max-sm:border-border-subtle"
               iconLeft={<IconBill />}
               onPress={() => wasteInvoiceRef.current.open()}
+              planLocked={!canWrite} planFeature="accounting"
             >
               ثبت فاکتور ضایعات
             </Button>
@@ -79,6 +85,7 @@ export default function AccountingInvoices() {
               color="primary"
               iconLeft={<IconAdd />}
               onPress={() => purchaseInvoiceRef.current?.open()}
+              planLocked={!canWrite} planFeature="accounting"
             >
               ایجاد فاکتور خرید
             </Button>
@@ -86,6 +93,7 @@ export default function AccountingInvoices() {
               className="hidden sm:flex"
               iconLeft={<IconAdd />}
               onPress={() => saleInvoiceRef.current?.open()}
+              planLocked={!canWrite} planFeature="accounting"
             >
               ایجاد فاکتور فروش
             </Button>

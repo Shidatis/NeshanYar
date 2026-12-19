@@ -7,6 +7,8 @@ import Button from "st/components/Button";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useMediaQuery } from "st/hooks/useMediaQuery";
 import { useUserProgress } from "st/store/user";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const AddSaleChanceModal = dynamic(() => import("@/components/modals/AddSaleChanceModal"), {
   ssr: false,
@@ -22,9 +24,17 @@ const AddSaleChance = ({ customerId, customerName }: Props) => {
   const formRef = useModalRef();
   const tutorialRef = useModalRef();
   const { hasSalesOpportunity } = useUserProgress();
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const notifyPlanLock = useNotifyPlanLock();
 
-  const handleOpen = () =>
+  const handleOpen = () => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     (hasSalesOpportunity ? formRef : tutorialRef).current.open();
+  };
 
   return (
     <>
@@ -33,6 +43,7 @@ const AddSaleChance = ({ customerId, customerName }: Props) => {
         onPress={handleOpen}
         iconLeft={!isMobile ? <IconAdd /> : undefined}
         className="w-full sm:w-fit"
+        planLocked={!canWriteCrm} planFeature="crm"
       >
         ایجاد فرصت فروش
       </Button>

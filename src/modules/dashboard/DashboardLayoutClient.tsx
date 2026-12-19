@@ -7,6 +7,7 @@ import DashboardMobileToolbar from "@/modules/dashboard/main/DashboardMobileTool
 import DashboardSidebar from "@/modules/dashboard/main/DashboardSidebar";
 import { useIsCapacitorNative } from "@/modules/capacitor/useIsCapacitorNative";
 import CapacitorLocalNotificationBridge from "@/modules/dashboard/notifications/CapacitorLocalNotificationBridge";
+import PlanLockNoticeProvider from "@/modules/dashboard/subscription/PlanLockNoticeProvider";
 import SubscriptionBanner from "@/modules/dashboard/subscription/SubscriptionBanner";
 import PwaInstallPrompt from "@/modules/pwa/PwaInstallPrompt";
 
@@ -15,6 +16,7 @@ import { PropsWithChildren, useEffect } from "react";
 import { DashboardMainArea } from "st/components/DashboardChildLayer";
 import { AccountingNavConfig } from "st/constants/Sidebar";
 import AuthGuard from "st/provider/AuthGuard";
+import WorkspaceGuard from "st/provider/WorkspaceGuard";
 
 export default function DashboardLayoutClient({
   children,
@@ -44,6 +46,8 @@ export default function DashboardLayoutClient({
 
   return (
     <AuthGuard>
+      <WorkspaceGuard>
+        <PlanLockNoticeProvider>
       <div className={shellClass}>
         {!isDesignPage && <DashboardSidebar items={navItems} />}
 
@@ -71,6 +75,8 @@ export default function DashboardLayoutClient({
       <PwaInstallPrompt />
       <CapacitorLocalNotificationBridge />
       {!isDesignPage && <CommandPaletteHost />}
+        </PlanLockNoticeProvider>
+      </WorkspaceGuard>
     </AuthGuard>
   );
 }

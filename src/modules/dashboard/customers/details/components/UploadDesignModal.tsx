@@ -15,6 +15,7 @@ import {
   useDesignSalesOp,
   type DesignSalesOpBody,
 } from "@/modules/dashboard/opportunity/useSalesOpportunities";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 type UploadDesignForm = {
   title: string;
@@ -45,6 +46,8 @@ const UploadDesignModal = ({
   opportunityId,
   onLocalAdd,
 }: Props) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteDesign = canOperate("design");
   const getDefaults = (): UploadDesignForm => ({
     title: "",
     designDate: todayGregorian(),
@@ -172,7 +175,7 @@ const UploadDesignModal = ({
             type="submit"
             className="w-full sm:order-2"
             isPending={isPending}
-            isDisabled={!opportunityId && !onLocalAdd}
+            planLocked={!canWriteDesign} planFeature="design" isDisabled={canWriteDesign && ((!opportunityId && !onLocalAdd))}
           >
             ثبت طرح
           </Button>

@@ -14,6 +14,8 @@ import ModalFooter from "@/components/modals/ModalFooter";
 import { useDesignSalesOp } from "../../opportunity/useSalesOpportunities";
 import type { SketchSession } from "../application/editor/SketchSession";
 import type { SketchDocument } from "../domain/documents";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 export default function CompleteOpportunityDesignModal({ ref, session, opportunityId, isCurrent, onComplete }: {
   ref: ModalRefType;
@@ -22,6 +24,9 @@ export default function CompleteOpportunityDesignModal({ ref, session, opportuni
   isCurrent: () => boolean;
   onComplete: (svgUrl: string) => void;
 }) {
+  const { canOperate } = usePlanAccess();
+  const canWriteDesign = canOperate("design");
+  const notifyPlanLock = useNotifyPlanLock();
   const methods = useForm<{ title: string }>({ defaultValues: { title: "" } });
   const busy = useRef(false);
   const [pending, setPending] = useState(false);
@@ -41,6 +46,10 @@ export default function CompleteOpportunityDesignModal({ ref, session, opportuni
   const saveDesign = useDesignSalesOp(opportunityId);
   const setOpen = (open: boolean) => { if (!open && !busy.current) close(); };
   const submit = async ({ title }: { title: string }) => {
+    if (!canWriteDesign) {
+      notifyPlanLock?.("design");
+      return;
+    }
     if (busy.current || !isCurrent()) return;
     if (!title.trim()) { methods.setError("title", { message: "عنوان طرح را وارد کنید." }); return; }
     busy.current = true;
@@ -91,7 +100,7 @@ export default function CompleteOpportunityDesignModal({ ref, session, opportuni
       <ModalHeader title="اتمام طراحی" onOpenChange={setOpen} />
       <RField Component={TextInput} name="title" label="عنوان طرح" validate={validators.required} />
       {error && <p role="alert" className="body-base text-font-error">{error}</p>}
-      <ModalFooter onOpenChange={setOpen} submitButtonText="ثبت طرح و محاسبه قیمت" isPending={pending} />
+      <ModalFooter onOpenChange={setOpen} submitButtonText="ثبت طرح و محاسبه قیمت" isPending={pending} planLocked={!canWriteDesign} planFeature="design" />
     </RForm>
   </ResponsiveModal>;
 }

@@ -17,6 +17,8 @@ import OpportunityProformas, { newProformaHref } from "./OpportunityProformas";
 import SalesOpActionsList from "./followUps/SalesOpActionsList";
 import type { SalesOpDesign } from "../opportunity.types";
 import NotesAttachments from "./NotesAttachments";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const listHref =
   typeof AllTab.Opportunity.link === "string"
@@ -50,6 +52,10 @@ const OpportunityDetail = () => {
     isError,
   } = useSalesOpportunityDetail(id);
   const tab = searchParams.get("tab") ?? "basic";
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const canWriteLoans = canOperate("loans");
+  const notifyPlanLock = useNotifyPlanLock();
 
   const designs = useMemo(
     () => mapDesigns(opportunity?.designs),
@@ -83,10 +89,19 @@ const OpportunityDetail = () => {
   const changeTab = (key: string | number) =>
     router.replace(`?tab=${String(key)}`, { scroll: false });
 
-  const openProformaForm = () =>
+  const openProformaForm = () => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     router.push(newProformaHref(opportunity, currentPageHref()));
+  };
 
   const openLoanForm = () => {
+    if (!canWriteLoans) {
+      notifyPlanLock?.("loans");
+      return;
+    }
     if (!opportunity.customerId) return;
     router.push(
       withReturnTo(
@@ -96,15 +111,17 @@ const OpportunityDetail = () => {
     );
   };
 
-  const openPricing = () =>
+  const openPricing = () => {
     router.push(
       `${AllTab.pricing.link}?${new URLSearchParams({ source: "opportunity", id: opportunity.id })}`,
     );
+  };
 
-  const openDesignStudio = () =>
+  const openDesignStudio = () => {
     router.push(
       `${AllTab.design.link}?${new URLSearchParams({ source: "opportunity", id: opportunity.id })}`,
     );
+  };
 
   const headerActions = (
     <>
@@ -112,7 +129,7 @@ const OpportunityDetail = () => {
         variant="outlined"
         className="w-full sm:w-auto"
         onPress={openLoanForm}
-        isDisabled={!opportunity.customerId}
+        planLocked={!canWriteLoans} planFeature="loans" isDisabled={canWriteLoans && (!opportunity.customerId)}
       >
         اعطای وام
       </Button>
@@ -123,6 +140,7 @@ const OpportunityDetail = () => {
         className="w-full sm:w-auto"
         iconLeft={<IconWalletMoney />}
         onPress={openProformaForm}
+        planLocked={!canWriteCrm} planFeature="crm"
       >
         افزودن پیش‌فاکتور
       </Button>
@@ -146,7 +164,12 @@ const OpportunityDetail = () => {
   return (
     <>
       <div className="gap-8x p-16x bg-surface-defaultWhite sticky top-0 z-50 flex shadow sm:hidden">
-        <Button color="secondary" className="w-full" onPress={openProformaForm}>
+        <Button
+          color="secondary"
+          className="w-full"
+          onPress={openProformaForm}
+          planLocked={!canWriteCrm} planFeature="crm"
+        >
           افزودن پیش‌فاکتور
         </Button>
         <Button className="w-full" onPress={openDesignStudio}>
@@ -169,7 +192,7 @@ const OpportunityDetail = () => {
               color="primary"
               className="w-full"
               onPress={openLoanForm}
-              isDisabled={!opportunity.customerId}
+              planLocked={!canWriteLoans} planFeature="loans" isDisabled={canWriteLoans && (!opportunity.customerId)}
             >
               اعطای وام
             </Button>

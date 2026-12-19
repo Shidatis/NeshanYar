@@ -20,6 +20,8 @@ import {
   type ChequeStatus,
   type ChequeType,
 } from "./cheques.types";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+import { lockWriteActions } from "@/modules/dashboard/subscription/lockWriteActions";
 
 const formatDate = (value?: string | null) => (value ? toJalali(value) : "—");
 
@@ -89,7 +91,14 @@ export default function AccountingFundChequesTable({
   onCancel,
   onHistory,
 }: Props) {
-  const rowActions = (row: AccountingCheque): ActionMenuItem[] => {
+  const canWrite = useAccountingWrite();
+  const rowActions = (row: AccountingCheque): ActionMenuItem[] =>
+    lockWriteActions(buildRowActions(row), !canWrite, [
+      "history",
+      "transfer-history",
+    ], "accounting");
+
+  const buildRowActions = (row: AccountingCheque): ActionMenuItem[] => {
     const status = getChequeStatus(row.status);
     const type = getChequeType(row.type);
     const historyAction: ActionMenuItem = {
@@ -415,6 +424,9 @@ export default function AccountingFundChequesTable({
               color="ghost"
               className="w-full"
               onPress={action.onAction}
+              isDisabled={action.isDisabled}
+            planLocked={action.planLocked}
+            planFeature={action.planFeature}
             >
               {action.label}
             </Button>

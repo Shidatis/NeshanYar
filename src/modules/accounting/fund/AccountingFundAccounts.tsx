@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { IconAdd } from "icons";
 import Button from "st/components/Button";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
 import AccountingFundAccountsFilters from "./AccountingFundAccountsFilters";
 import AccountingFundAccountsTable from "./AccountingFundAccountsTable";
 import type { AccountingFundAccount } from "./fund.types";
@@ -41,8 +42,14 @@ export function AccountingFundAddAccountButton({
   className?: string;
   onPress: () => void;
 }) {
+  const canWrite = useAccountingWrite();
   return (
-    <Button className={className} iconLeft={<IconAdd />} onPress={onPress}>
+    <Button
+      className={className}
+      iconLeft={<IconAdd />}
+      onPress={onPress}
+      planLocked={!canWrite} planFeature="accounting"
+    >
       افزودن حساب
     </Button>
   );

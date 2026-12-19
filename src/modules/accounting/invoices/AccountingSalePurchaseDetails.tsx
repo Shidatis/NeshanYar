@@ -27,6 +27,7 @@ import {
   type AccountingInvoiceDetailItem,
   type AccountingInvoiceReturnRecord,
 } from "./invoices.types";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
 
 type Props = {
   detail: AccountingInvoiceDetail;
@@ -148,6 +149,7 @@ export default function AccountingSalePurchaseDetails({
     (state) => state.user?.activeWorkspace?.name ?? "",
   );
   const isSale = detail.type === "sale";
+  const canWrite = useAccountingWrite();
   const invoiceId = detail.id;
   const allocatePaymentRef = useModalRef();
   const allocateChequeRef = useModalRef();
@@ -534,7 +536,11 @@ export default function AccountingSalePurchaseDetails({
                     </tbody>
                   </table>
                 </div>
-                <Button className="self-end" onPress={openAllocatePayment}>
+                <Button
+                  className="self-end"
+                  onPress={openAllocatePayment}
+                  planLocked={!canWrite} planFeature="accounting"
+                >
                   تخصیص به فاکتور
                 </Button>
               </div>
@@ -564,7 +570,11 @@ export default function AccountingSalePurchaseDetails({
                     چک قابل تخصیصی برای این شخص وجود ندارد.
                   </p>
                 ) : null}
-                <Button className="self-end" onPress={openAllocateCheque}>
+                <Button
+                  className="self-end"
+                  onPress={openAllocateCheque}
+                  planLocked={!canWrite} planFeature="accounting"
+                >
                   اعمال چک به فاکتور
                 </Button>
               </div>
@@ -615,6 +625,7 @@ export default function AccountingSalePurchaseDetails({
               </Button>
               <Button
                 className="flex-1"
+                planLocked={!canWrite} planFeature="accounting"
                 onPress={() =>
                   onReturn?.({
                     id: detail.id,

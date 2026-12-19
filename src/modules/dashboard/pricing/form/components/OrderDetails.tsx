@@ -22,6 +22,7 @@ type Props = {
   submitBlockReason: string | null;
   onClearForm: () => void;
   isEditMode?: boolean;
+  canWritePricing?: boolean;
 };
 const OrderDetails = ({
   config,
@@ -29,6 +30,7 @@ const OrderDetails = ({
   submitBlockReason,
   onClearForm,
   isEditMode = false,
+  canWritePricing = true,
 }: Props) => {
   const { control } = useFormContext<PricingFormValues>();
 
@@ -112,7 +114,7 @@ const OrderDetails = ({
               type="submit"
               className="w-full lg:w-full"
               isPending={isPending}
-              isDisabled={!!submitBlockReason || isPending}
+              planLocked={!canWritePricing} planFeature="pricing" isDisabled={canWritePricing && (!!submitBlockReason || isPending)}
             >
               {isEditMode ? "به‌روزرسانی پیش‌فاکتور" : "افزودن به پیش‌فاکتور"}
             </Button>

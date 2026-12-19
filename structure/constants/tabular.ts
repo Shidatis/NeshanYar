@@ -61,6 +61,10 @@ export const AllTab = {
     label: "تنظیمات",
     link: "/dashboard/settings",
   },
+  workspaces: {
+    label: "مدیریت میزکارها",
+    link: "/dashboard/workspaces",
+  },
   help: {
     label: "راهنما",
     link: "/dashboard/help",

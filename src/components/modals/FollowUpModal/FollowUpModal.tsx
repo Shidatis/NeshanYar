@@ -16,6 +16,8 @@ import { AllTab } from "st/constants/tabular";
 import { ModalRefType, useModalController, useModalRef } from "st/hooks/ModalRef";
 import { useToast } from "st/hooks/useToast";
 import { useUserStore } from "st/store/user";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 import AddFollowUpModal, {
   toCreateSalesOpActionBody,
   type AddFollowUpForm,
@@ -84,6 +86,9 @@ const getSuccessMessage = ({
 /** مدال پیگیری اقدام (چندمرحله‌ای) */
 const FollowUpModal = ({ ref, ...callbacks }: Props) => {
   const router = useRouter();
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const notifyPlanLock = useNotifyPlanLock();
   const [task, setTask] = useState<FollowUpPayload | null>(null);
   const [customerPhone, setCustomerPhone] = useState<string>();
   const [nextPhone, setNextPhone] = useState<string>();
@@ -198,6 +203,10 @@ const FollowUpModal = ({ ref, ...callbacks }: Props) => {
       },
     });
   const recordResult = (body: RecordActionResultBody, owner?: ComboOption) => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     const withAttachments =
       attachment && !body.attachments?.length
         ? { ...body, attachments: [attachment] }

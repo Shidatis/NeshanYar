@@ -26,12 +26,54 @@ export const PLAN_BILLING_PERIODS: {
   months: PlanBillingPeriod;
   label: string;
   periodLabel: string;
+  /** Extra discount for longer billing, applied on the plan's already-discounted monthly price */
+  discountPercent: number;
 }[] = [
-  { months: 1, label: "1 ماه", periodLabel: "ماهانه" },
-  { months: 3, label: "3 ماه", periodLabel: "3 ماهه" },
-  { months: 6, label: "6 ماه", periodLabel: "6 ماهه" },
-  { months: 12, label: "1 سال", periodLabel: "سالانه" },
+  { months: 1, label: "1 ماه", periodLabel: "ماهانه", discountPercent: 0 },
+  { months: 3, label: "3 ماه", periodLabel: "3 ماهه", discountPercent: 5 },
+  { months: 6, label: "6 ماه", periodLabel: "6 ماهه", discountPercent: 10 },
+  { months: 12, label: "1 سال", periodLabel: "سالانه", discountPercent: 20 },
 ];
+
+export type PlanPeriodPricing = {
+  price: number;
+  originalPrice?: number;
+  discountPercent?: number;
+};
+
+/** Monthly discounted price × period discount × month count. */
+export function getPlanPeriodPricing(
+  plan: Plan,
+  months: PlanBillingPeriod,
+): PlanPeriodPricing {
+  const period =
+    PLAN_BILLING_PERIODS.find((item) => item.months === months) ??
+    PLAN_BILLING_PERIODS[0];
+
+  if (period.months === 1) {
+    return {
+      price: plan.price,
+      originalPrice: plan.originalPrice,
+      discountPercent: plan.discountPercent,
+    };
+  }
+
+  const monthlyOriginal = plan.originalPrice ?? plan.price;
+  const originalPrice = monthlyOriginal * period.months;
+  const price = Math.round(
+    plan.price * (1 - period.discountPercent / 100) * period.months,
+  );
+  const discountPercent =
+    originalPrice > price
+      ? Math.round((1 - price / originalPrice) * 100)
+      : undefined;
+
+  return {
+    price,
+    originalPrice: discountPercent != null ? originalPrice : undefined,
+    discountPercent,
+  };
+}
 
 const FEATURE_LABELS = [
   "مدیریت ارتباط با مشتری (CRM)",

@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { RFieldRialTomanHint } from "@/modules/accounting/RialTomanHint";
@@ -103,6 +105,7 @@ export default function AccountingPartyInitialBalanceModal({
 }: {
   ref: ModalRefType;
 }) {
+  const canWrite = useAccountingWrite();
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
   const side = useWatch({
     control: methods.control,
@@ -253,7 +256,8 @@ export default function AccountingPartyInitialBalanceModal({
               cancelButtonText="لغو و بازگشت"
               submitButtonText="ذخیره"
               isPending={isPending}
-            />
+              planLocked={!canWrite} planFeature="accounting"
+          />
           </>
         )}
       </RForm>

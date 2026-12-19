@@ -11,17 +11,20 @@ import AccountingProductsFilters from "./AccountingProductsFilters";
 import AccountingProductsKpis from "./AccountingProductsKpis";
 import AccountingProductsTable from "./AccountingProductsTable";
 import type { AccountingProduct } from "./products.types";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
 
 export default function AccountingProducts() {
   const formRef = useModalRef();
   const inventoryRef = useModalRef();
   const detailsRef = useModalRef();
+  const canWrite = useAccountingWrite();
 
   const addButton = (
     <Button
       className="w-full sm:w-auto"
       iconLeft={<IconAdd />}
       onPress={() => formRef.current.open()}
+      planLocked={!canWrite} planFeature="accounting"
     >
       افزودن کالا یا خدمت
     </Button>

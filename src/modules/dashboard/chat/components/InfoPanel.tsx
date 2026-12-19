@@ -6,8 +6,11 @@ import { useActiveConversation } from "../hooks/useActiveConversation";
 import { useApiQuery } from "st/hooks/useApi";
 import { GetApi } from "st/constants/api";
 import LoadingSpinner from "st/components/LoadingSpinner";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const InfoPanel = () => {
+  const { canOperate } = usePlanAccess();
+  const canWriteChat = canOperate("chat");
   const chatId = useActiveConversation().activeId ?? "";
   const { data, isLoading } = useApiQuery<{
     data: {
@@ -53,16 +56,19 @@ const InfoPanel = () => {
         {conversationInfoData && (
           <EndConversation
             className="w-full"
+            planLocked={!canWriteChat}
+            planFeature="chat"
             isDisabled={
-              conversationInfoData.accessRevoked ||
-              conversationInfoData.status?.toLowerCase() === "ended"
+              canWriteChat &&
+              (conversationInfoData.accessRevoked ||
+                conversationInfoData.status?.toLowerCase() === "ended")
             }
           />
         )}
         {conversationInfoData && (
           <DisableLink
             className="w-full"
-            isDisabled={conversationInfoData.accessRevoked}
+            planLocked={!canWriteChat} planFeature="chat" isDisabled={canWriteChat && (conversationInfoData.accessRevoked)}
           />
         )}
       </div>

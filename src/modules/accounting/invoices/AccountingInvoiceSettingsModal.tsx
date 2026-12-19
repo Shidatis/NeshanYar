@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { useEffect } from "react";
@@ -65,6 +67,7 @@ export default function AccountingInvoiceSettingsModal({
 }: {
   ref: ModalRefType;
 }) {
+  const canWrite = useAccountingWrite();
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
 
   const { isOpen, setIsOpen } = useModalController({
@@ -163,7 +166,8 @@ export default function AccountingInvoiceSettingsModal({
           cancelButtonText="لغو و بازگشت"
           submitButtonText="ذخیره تنظیمات"
           isPending={isPending}
-        />
+          planLocked={!canWrite} planFeature="accounting"
+          />
       </RForm>
     </ResponsiveModal>
   );

@@ -15,6 +15,7 @@ import type { DisplayUnit } from "@/modules/dashboard/sketch/domain/documents";
 import { IconUndoLeft, IconUndoRight } from "icons";
 
 import Button from "st/components/Button";
+import PlanLockCapture from "@/modules/dashboard/subscription/PlanLockCapture";
 
 export type SketchToolbarToolId =
   | PredefinedShapeId
@@ -45,6 +46,7 @@ interface SketchToolbarProps {
   onUnitChange: (unit: DisplayUnit) => void;
   measureActive: boolean;
   onToggleMeasure: () => void;
+  readOnly?: boolean;
 }
 
 const SketchToolbar = ({
@@ -65,6 +67,7 @@ const SketchToolbar = ({
   onUnitChange,
   measureActive,
   onToggleMeasure,
+  readOnly = false,
 }: SketchToolbarProps) => {
   const selectionCount = useSyncExternalStore(
     session.editorStore.subscribe,
@@ -104,6 +107,7 @@ const SketchToolbar = ({
             <SketchShapeTools
               activeToolId={activeToolId}
               onToolChange={onToolChange}
+              readOnly={readOnly}
             />
           </div>
 
@@ -118,11 +122,14 @@ const SketchToolbar = ({
               measureActive={measureActive}
               onToggleMeasure={onToggleMeasure}
               onToolChange={onToolChange}
+              readOnly={readOnly}
             />
           </div>
 
           <div className={styles.toolbarEnd}>
-            <SketchArrange session={session} onArrange={onArrange} />
+            <PlanLockCapture locked={readOnly} feature="design">
+              <SketchArrange session={session} onArrange={onArrange} />
+            </PlanLockCapture>
             <div className={styles.mobileSelectionActions}>
               <Button
                 size="sm"
@@ -141,7 +148,9 @@ const SketchToolbar = ({
                 color="ghost"
                 variant="outlined"
                 className="shadow-sm"
-                isDisabled={!GROUP_CREATION_ENABLED || selectionCount < 2}
+                planLocked={readOnly}
+                planFeature="design"
+                isDisabled={!readOnly && (!GROUP_CREATION_ENABLED || selectionCount < 2)}
                 onPress={() => {
                   onGroup(false);
                 }}
@@ -153,7 +162,9 @@ const SketchToolbar = ({
                 color="ghost"
                 variant="outlined"
                 className="shadow-sm"
-                isDisabled={!canUngroup}
+                planLocked={readOnly}
+                planFeature="design"
+                isDisabled={!readOnly && !canUngroup}
                 onPress={() => {
                   onGroup(true);
                 }}
@@ -165,7 +176,9 @@ const SketchToolbar = ({
                 color="ghost"
                 variant="outlined"
                 className="shadow-sm"
-                isDisabled={!canUngroup}
+                planLocked={readOnly}
+                planFeature="design"
+                isDisabled={!readOnly && !canUngroup}
                 onPress={() => onGroup(true, true)}
               >
                 باز کردن همهٔ گروه‌ها
@@ -181,7 +194,9 @@ const SketchToolbar = ({
                 icon={<IconUndoRight width={24} height={24} />}
                 iconOnly
                 onPress={handleRedo}
-                isDisabled={!canRedo}
+                planLocked={readOnly}
+                planFeature="design"
+                isDisabled={!readOnly && !canRedo}
               />
               <Button
                 color="ghost"
@@ -190,7 +205,9 @@ const SketchToolbar = ({
                 icon={<IconUndoLeft width={24} height={24} />}
                 iconOnly
                 onPress={handleUndo}
-                isDisabled={!canUndo}
+                planLocked={readOnly}
+                planFeature="design"
+                isDisabled={!readOnly && !canUndo}
               />
             </div>
           </div>
@@ -198,7 +215,9 @@ const SketchToolbar = ({
             className={styles.selectionProperties}
             data-has-selection={selectionCount > 0}
           >
-            <SketchSelectionProperties session={session} />
+            <PlanLockCapture locked={readOnly} feature="design">
+              <SketchSelectionProperties session={session} />
+            </PlanLockCapture>
           </div>
         </div>
       </div>

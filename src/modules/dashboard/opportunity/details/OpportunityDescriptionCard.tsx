@@ -15,6 +15,8 @@ import RForm from "st/components/Form/RForm";
 import TextAreaInput from "st/components/Form/TextAreaInput";
 import LoadingSpinner from "st/components/LoadingSpinner";
 import { cn } from "st/utils/utils";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 type DescriptionInfo = {
   description: string;
@@ -33,6 +35,9 @@ const textOf = (value: unknown) =>
   typeof value === "string" && value.trim() ? value.trim() : "";
 
 const OpportunityDescriptionCard = ({ opportunity, className }: Props) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const notifyPlanLock = useNotifyPlanLock();
   const settings = useFormSettings("sales_opportunity");
   const descriptionLabel = settings.labelOf("description", "توضیحات");
   const trimmed = textOf(opportunity.description);
@@ -86,6 +91,10 @@ const OpportunityDescriptionCard = ({ opportunity, className }: Props) => {
   }
 
   const startEdit = () => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     methods.reset({ description: textOf(opportunity.description) });
     setIsEditing(true);
   };
@@ -120,7 +129,12 @@ const OpportunityDescriptionCard = ({ opportunity, className }: Props) => {
         isEditing={isEditing}
         className={cn("h-fit", className)}
         viewFooter={
-          <Button type="button" color="ghost" onPress={startEdit}>
+          <Button
+            type="button"
+            color="ghost"
+            onPress={startEdit}
+            planLocked={!canWriteCrm} planFeature="crm"
+          >
             {hasDescription ? "ویرایش توضیح کوتاه" : "افزودن توضیح کوتاه"}
           </Button>
         }

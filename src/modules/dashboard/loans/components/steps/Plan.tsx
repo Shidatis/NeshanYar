@@ -25,6 +25,7 @@ import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
 import { multiplyValidator } from "st/utils/utils";
 import LoanStepShell from "../LoanStepShell";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const getQuoteKey = ({
   planId,
@@ -52,6 +53,8 @@ const Plan = ({
   onPrevious: () => void;
 }) => {
   const { trigger, getValues } = useFormContext<NewLoanForm>();
+  const { canOperate } = usePlanAccess();
+  const canWriteLoans = canOperate("loans");
   const [quoteResult, setQuoteResult] = useState<{
     key: string;
     data: LoanQuote;
@@ -158,7 +161,7 @@ const Plan = ({
             <Button
               type="button"
               isPending={isSavingPlan}
-              isDisabled={isSavingPlan}
+              planLocked={!canWriteLoans} planFeature="loans" isDisabled={canWriteLoans && (isSavingPlan)}
               onPress={() => void handleNext()}
             >
               مرحله بعد
@@ -297,7 +300,7 @@ const Plan = ({
           variant="outlined"
           className="w-full"
           isPending={isQuoting}
-          isDisabled={!hasPlan || isQuoting}
+          planLocked={!canWriteLoans} planFeature="loans" isDisabled={canWriteLoans && (!hasPlan || isQuoting)}
           onPress={() => void handleQuote()}
         >
           محاسبه اقساط

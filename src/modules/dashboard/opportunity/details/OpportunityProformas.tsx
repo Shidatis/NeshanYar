@@ -21,6 +21,7 @@ import { useModalRef } from "st/hooks/ModalRef";
 import { useUserStore } from "st/store/user";
 import { currentPageHref, withReturnTo } from "@/modules/dashboard/returnTo";
 import type { SalesOpDetail } from "../opportunity.types";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 type ProformaOpportunity = Pick<
   SalesOpDetail,
@@ -54,6 +55,8 @@ export const proformaDetailHref = (id: string, returnTo?: string | null) =>
 
 const OpportunityProformas = ({ opportunity }: Props) => {
   const router = useRouter();
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
   const deleteRef = useModalRef();
 
   const followUpRef = useModalRef();
@@ -152,6 +155,7 @@ const OpportunityProformas = ({ opportunity }: Props) => {
                   onPress={() =>
                     router.push(newProformaHref(opportunity, currentPageHref()))
                   }
+                  planLocked={!canWriteCrm} planFeature="crm"
                 >
                   افزودن پیش‌فاکتور جدید
                 </Button>
@@ -171,22 +175,35 @@ const OpportunityProformas = ({ opportunity }: Props) => {
                   onView={() =>
                     router.push(proformaDetailHref(item.id, currentPageHref()))
                   }
-                  onFollowUp={() => openFollowUp(item)}
-                  onSend={() => {
-                    if (!isSending)
-                      sendProforma(undefined, SendApi.sendProforma(item.id));
-                  }}
+                  onFollowUp={
+                    canWriteCrm ? () => openFollowUp(item) : undefined
+                  }
+                  onSend={
+                    canWriteCrm
+                      ? () => {
+                          if (!isSending)
+                            sendProforma(
+                              undefined,
+                              SendApi.sendProforma(item.id),
+                            );
+                        }
+                      : undefined
+                  }
                   isSending={
                     isSending &&
                     sendingVars?.url === SendApi.sendProforma(item.id)
                   }
-                  onDelete={() => handleDelete(item)}
+                  onDelete={canWriteCrm ? () => handleDelete(item) : undefined}
                   isDeleting={
                     isDeleting &&
                     deletingVars?.url === SendApi.editProforma(item.id)
                   }
                   isMain={item.isFinal === true}
-                  onMainChange={(isFinal) => handleFinalChange(item, isFinal)}
+                  onMainChange={
+                    canWriteCrm
+                      ? (isFinal) => handleFinalChange(item, isFinal)
+                      : undefined
+                  }
                   isMainPending={
                     isSettingFinal &&
                     finalVars?.url === SendApi.editProforma(item.id)

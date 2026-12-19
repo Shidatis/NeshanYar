@@ -4,6 +4,8 @@ import { Button as RACButton } from "react-aria-components";
 import { cn, noOp } from "st/utils/utils";
 import { IButtonProps } from "st/types/elementTypes";
 import { tv } from "tailwind-variants";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
+import type { PlanFeatureKey } from "@/modules/dashboard/subscription/planAccess";
 
 const buttonVariants = tv({
   base: "text-white body-base border border-transparent leading-none px-12x inline-flex flex-row items-center justify-center cursor-pointer relative overflow-hidden transition-[color,background-color,border-color,box-shadow,opacity] ease-in-out duration-150 motion-reduce:transition-none hover:shadow-sm appearance-none [-webkit-tap-highlight-color:transparent] whitespace-nowrap focus-ring ",
@@ -35,6 +37,9 @@ const buttonVariants = tv({
     },
     isDisabled: {
       true: "opacity-30 pointer-events-none cursor-not-allowed",
+    },
+    planLocked: {
+      true: "opacity-30 cursor-not-allowed",
     },
     isPending: {
       true: "opacity-80 pointer-events-none cursor-wait",
@@ -229,6 +234,8 @@ const Button = ({
   color = "primary",
   shape,
   isDisabled,
+  planLocked,
+  planFeature,
   id,
   onPress,
   className,
@@ -241,11 +248,25 @@ const Button = ({
   position = "center",
   ...rest
 }: IButtonProps & { position?: ButtonPosition }) => {
+  const notifyPlanLock = useNotifyPlanLock();
   const childIcon = getSingleElementChild(children);
   const iconContent = icon ?? iconRight ?? iconLeft ?? childIcon;
   const isIconOnlyButton =
     iconOnly ||
     Boolean(iconContent && !iconRight && !iconLeft && (!children || childIcon));
+  const blockedByPlan = Boolean(planLocked);
+  const pressDisabled = Boolean(isDisabled) && !blockedByPlan;
+  const handlePress = !isPending
+    ? (event: Parameters<NonNullable<IButtonProps["onPress"]>>[0]) => {
+        if (blockedByPlan) {
+          if (planFeature) notifyPlanLock?.(planFeature as PlanFeatureKey);
+          return;
+        }
+        onPress?.(event);
+      }
+    : noOp;
+  const resolvedType =
+    !isPending && !blockedByPlan ? (type ?? "button") : "button";
 
   if (isIconOnlyButton && iconContent) {
     return (
@@ -255,19 +276,21 @@ const Button = ({
             variant,
             color,
             shape,
-            isDisabled,
+            isDisabled: pressDisabled,
+            planLocked: blockedByPlan,
             isPending,
             size,
           }),
           " px-6x md:px-12x",
           className,
         )}
-        onPress={!isPending ? onPress : noOp}
-        isDisabled={isDisabled}
-        type={!isPending ? (type ?? "button") : "button"}
+        onPress={handlePress}
+        isDisabled={pressDisabled}
+        type={resolvedType}
         id={id}
         data-testid={dataTestId}
         ref={ref}
+        aria-disabled={blockedByPlan || undefined}
         {...rest}
       >
         {isPending && (
@@ -288,24 +311,26 @@ const Button = ({
   }
 
   return (
-    <RACButton
+      <RACButton
       className={cn(
         buttonVariants({
           variant,
           color,
           shape,
-          isDisabled,
+          isDisabled: pressDisabled,
+          planLocked: blockedByPlan,
           isPending,
           size,
         }),
         className,
       )}
-      onPress={!isPending ? onPress : noOp}
-      isDisabled={isDisabled}
-      type={!isPending ? (type ?? "button") : "button"}
+      onPress={handlePress}
+      isDisabled={pressDisabled}
+      type={resolvedType}
       id={id}
       data-testid={dataTestId}
       ref={ref}
+      aria-disabled={blockedByPlan || undefined}
       {...rest}
     >
       {isPending && (

@@ -24,6 +24,7 @@ import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useUserStore } from "st/store/user";
 import { toJalali } from "st/utils/utils";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const UploadDesignModal = dynamic(() => import("@/modules/dashboard/customers/details/components/UploadDesignModal"), {
   ssr: false,
@@ -64,12 +65,18 @@ const mapSalesOpDesignToDesignVersion = (
 const DesignVersionCard = ({
   item,
   canManage,
+  canManageDesign,
+  canWriteCrm,
+  canWriteDesign,
   onOpenPreview,
   onAddFollowUp,
   onDelete,
 }: {
   item: DesignVersion;
   canManage: boolean;
+  canManageDesign: boolean;
+  canWriteCrm: boolean;
+  canWriteDesign: boolean;
   onOpenPreview: (item: DesignVersion) => void;
   onAddFollowUp: (item: DesignVersion) => void;
   onDelete: (item: DesignVersion) => void;
@@ -138,7 +145,9 @@ const DesignVersionCard = ({
         iconOnly
         icon={<IconTrashBin />}
         aria-label="حذف طرح"
-        isDisabled={!canManage}
+        planLocked={!canWriteDesign}
+        planFeature="design"
+        isDisabled={canWriteDesign && !canManageDesign}
         onPress={() => onDelete(item)}
       />
     </div>
@@ -147,7 +156,9 @@ const DesignVersionCard = ({
       variant="outlined"
       color="primary"
       className="w-full"
-      isDisabled={!canManage}
+      planLocked={!canWriteCrm}
+      planFeature="crm"
+      isDisabled={canWriteCrm && !canManage}
       onPress={() => onAddFollowUp(item)}
     >
       افزودن اقدام
@@ -167,6 +178,9 @@ const DesignVersions = ({
   customerId,
 }: DesignVersionsProps = {}) => {
   const router = useRouter();
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const canWriteDesign = canOperate("design");
   const {
     designs: designsByCustomer = [],
     isLoading: isLoadingCustomerDesigns,
@@ -270,6 +284,7 @@ const DesignVersions = ({
             color="secondary"
             iconLeft={<IconImport />}
             onPress={() => uploadRef.current?.open()}
+            planLocked={!canWriteDesign} planFeature="design"
           >
             بارگذاری فایل svg
           </Button>
@@ -309,6 +324,7 @@ const DesignVersions = ({
                   color="secondary"
                   iconLeft={<IconImport className="shrink-0" />}
                   onPress={() => uploadRef.current?.open()}
+                  planLocked={!canWriteDesign} planFeature="design"
                 >
                   بارگذاری فایل svg
                 </Button>
@@ -322,7 +338,10 @@ const DesignVersions = ({
             <DesignVersionCard
               key={item.id}
               item={item}
-              canManage={Boolean(getOpportunityId(item))}
+              canManage={Boolean(getOpportunityId(item)) && canWriteCrm}
+              canManageDesign={Boolean(getOpportunityId(item)) && canWriteDesign}
+              canWriteCrm={canWriteCrm}
+              canWriteDesign={canWriteDesign}
               onOpenPreview={openPreview}
               onAddFollowUp={openAddFollowUp}
               onDelete={askDelete}

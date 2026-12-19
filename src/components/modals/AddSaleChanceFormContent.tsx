@@ -6,6 +6,7 @@ import { useEffect, useMemo, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { useFormSettings } from "@/modules/dashboard/settings/form-settings/useFormSettings";
 import { SALES_OP_CHECKLIST_KEY } from "@/modules/dashboard/opportunity/useOpportunityChecklist";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 import Button from "st/components/Button";
 import Combobox, {
   type ComboOption,
@@ -97,6 +98,8 @@ export function AddSaleChanceFormContent({
   customerId,
   customerName,
 }: Props) {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
   const router = useRouter();
   const pathname = usePathname();
   const isCustomerLocked = Boolean(customerId);
@@ -391,6 +394,7 @@ export function AddSaleChanceFormContent({
           type="submit"
           className="md:order-2"
           isPending={isPending}
+          planLocked={!canWriteCrm} planFeature="crm"
         >
           ثبت فرصت فروش
         </Button>

@@ -20,6 +20,8 @@ import { GetApi, SendApi } from "st/constants/api";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
 import SmsCampaignStatusBadge from "./SmsCampaignStatusBadge";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 import SmsSectionHeader from "./SmsSectionHeader";
 import {
   formatCost,
@@ -88,6 +90,9 @@ const CampaignsListContent = ({ children }: { children: ReactNode }) => {
 
 /** لیست «کمپین‌های شما»؛ جستجو، فیلتر وضعیت، مرتب‌سازی و صفحه‌بندی سمت سرور */
 const SmsCampaigns = () => {
+  const { canOperate } = usePlanAccess();
+  const canWriteSms = canOperate("sms");
+  const notifyPlanLock = useNotifyPlanLock();
   const detailsRef = useModalRef();
   const cancelRef = useRef<ConfirmationModalRef>(null);
   const [campaignToCancel, setCampaignToCancel] = useState<SmsCampaign | null>(
@@ -110,11 +115,19 @@ const SmsCampaigns = () => {
     detailsRef.current?.open(campaign);
 
   const openCancel = (campaign: SmsCampaign) => {
+    if (!canWriteSms) {
+      notifyPlanLock?.("sms");
+      return;
+    }
     setCampaignToCancel(campaign);
     cancelRef.current?.open();
   };
 
   const handleConfirmCancel = () => {
+    if (!canWriteSms) {
+      notifyPlanLock?.("sms");
+      return;
+    }
     if (!campaignToCancel) return;
     cancelCampaign(undefined, SendApi.smsCampaign(campaignToCancel.id));
   };
@@ -178,7 +191,7 @@ const SmsCampaigns = () => {
               label: CANCEL_LABEL,
               tone: "danger",
               icon: IconForbiddenCircle,
-              isDisabled: !canCancel(rowData),
+              planLocked: !canWriteSms, planFeature: "sms", isDisabled: canWriteSms && (!canCancel(rowData)),
               onAction: () => openCancel(rowData),
             },
           ]}
@@ -231,7 +244,7 @@ const SmsCampaigns = () => {
           color="error"
           variant="outlined"
           className="w-full"
-          isDisabled={!canCancel(rowData)}
+          planLocked={!canWriteSms} planFeature="sms" isDisabled={canWriteSms && (!canCancel(rowData))}
           onPress={() => openCancel(rowData)}
         >
           {CANCEL_LABEL}

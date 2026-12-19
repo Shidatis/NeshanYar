@@ -3,6 +3,7 @@
 import { IconAdd } from "icons";
 import type { ReactNode } from "react";
 import Button from "st/components/Button";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
 import AccountingFundPaymentsFilters from "./AccountingFundPaymentsFilters";
 import AccountingFundPaymentsTable from "./AccountingFundPaymentsTable";
 
@@ -31,8 +32,14 @@ export function AccountingFundAddPaymentButton({
   className?: string;
   onPress: () => void;
 }) {
+  const canWrite = useAccountingWrite();
   return (
-    <Button className={className} iconLeft={<IconAdd />} onPress={onPress}>
+    <Button
+      className={className}
+      iconLeft={<IconAdd />}
+      onPress={onPress}
+      planLocked={!canWrite} planFeature="accounting"
+    >
       ثبت سند جدید
     </Button>
   );

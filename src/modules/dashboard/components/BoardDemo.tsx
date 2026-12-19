@@ -50,6 +50,8 @@ import { GetApi, SendApi } from "st/constants/api";
 import Spinner from "st/components/Spinner";
 import ChangeStatusModal from "./ChangeStatusModal";
 import ProjectsCard from "./Projects";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 export type BoardDemoHandle = {
   openLost: () => void;
   closeLost: () => void;
@@ -307,6 +309,9 @@ const BoardDemoView = ({
   customerId,
 }: BoardDemoProps) => {
   const router = useRouter();
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const notifyPlanLock = useNotifyPlanLock();
   const queryClient = useQueryClient();
   const followUpRef = useModalRef();
   const [followUpOpportunityId, setFollowUpOpportunityId] = useState("");
@@ -397,6 +402,11 @@ const BoardDemoView = ({
 
   /** ذخیره‌ی مرحله‌ی جدید؛ جابه‌جایی کارت قبلاً به‌صورت خوش‌بینانه انجام شده */
   const persistStageChange = (itemId: Key, stage: string) => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      requestResync();
+      return;
+    }
     const body: ChangeSalesOpStageBody = { stage: stage as SalesOpStage };
 
     beginStagePending();
@@ -412,6 +422,10 @@ const BoardDemoView = ({
   };
 
   const handleConfirmMove = (nextColumnId: string) => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     if (!moveTarget) return;
     const { itemId, columnId: previousColumnId } = moveTarget;
     setMoveTarget(null);
@@ -422,11 +436,19 @@ const BoardDemoView = ({
   };
 
   const openLostConfirm = (item: OpportunityBoardItem) => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     setLostTarget(item);
     lostConfirmModalRef.current?.open();
   };
 
   const openFollowUp = (item: OpportunityBoardItem) => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     if (isCreatingFollowUp) return;
     setFollowUpOpportunityId(String(item.id));
     followUpRef.current?.open();
@@ -434,11 +456,19 @@ const BoardDemoView = ({
 
   const handleFollowUpSubmit = (values: AddFollowUpForm) => {
     const userId = useUserStore.getState().user?.id;
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     if (!userId || isCreatingFollowUp) return;
     const body = toCreateSalesOpActionBody(values, userId);
     if (body) createFollowUp(body);
   };
   const handleConfirmLost = () => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     if (!lostTarget || isMarkingLost) return;
     const target = lostTarget;
 
@@ -502,6 +532,8 @@ const BoardDemoView = ({
               formatCount={formatOpportunityCount}
               getItemLabel={(item) => item.title}
               onColumnChange={persistStageChange}
+              isDisabled={!canWriteCrm}
+              onLockedDragAttempt={() => notifyPlanLock?.("crm")}
               className={cn(
                 "border-border-subtle rounded-12r  p-16x w-full max-w-full min-w-0 border lg:w-auto lg:max-w-none lg:min-w-75 lg:flex-1 lg:border-0 lg:shadow-sm",
                 ix % 2 === 0 ? "bg-surface-default" : "bg-surface-brandSubtle",
@@ -526,15 +558,31 @@ const BoardDemoView = ({
                   sellerName={item.sellerName}
                   status={item.status}
                   nextStep={item.nextStep}
-                  onChangeStatus={() =>
+                  onChangeStatus={() => {
+                    if (!canWriteCrm) {
+                      notifyPlanLock?.("crm");
+                      return;
+                    }
                     setMoveTarget({
                       itemId: item.id,
                       columnId: item.columnId,
                       label: item.title,
-                    })
-                  }
-                  onLostOpportunity={() => openLostConfirm(item)}
-                  onFollowUp={() => openFollowUp(item)}
+                    });
+                  }}
+                  onLostOpportunity={() => {
+                    if (!canWriteCrm) {
+                      notifyPlanLock?.("crm");
+                      return;
+                    }
+                    openLostConfirm(item);
+                  }}
+                  onFollowUp={() => {
+                    if (!canWriteCrm) {
+                      notifyPlanLock?.("crm");
+                      return;
+                    }
+                    openFollowUp(item);
+                  }}
                   isFollowUpPending={
                     isCreatingFollowUp &&
                     followUpOpportunityId === String(item.id)

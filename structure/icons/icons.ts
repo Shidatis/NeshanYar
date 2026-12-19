@@ -34,6 +34,7 @@ export { default as IconConfetti } from './src/Confetti';
 export { default as IconContrast } from './src/Contrast';
 export { default as IconCopy } from './src/Copy';
 export { default as IconCourseUp } from './src/CourseUp';
+export { default as IconCrown } from './src/Crown';
 export { default as IconCursor } from './src/Cursor';
 export { default as IconDangerTriangle } from './src/DangerTriangle';
 export { default as IconDatabase } from './src/Database';

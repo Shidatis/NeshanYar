@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import type { Key } from "react-aria-components";
 import Button from "st/components/Button";
@@ -20,6 +20,7 @@ import { useUserStore, type WorkspaceRole } from "st/store/user";
 import { multiplyValidator } from "st/utils/utils";
 import { useWorkspaces, workspaceMembershipKeys } from "./useWorkspaceApi";
 import {
+  canManageWorkspaceMembers,
   WORKSPACE_ROLE_OPTIONS,
   type WorkspaceInvitePayload,
   type WorkspaceMemberRow,
@@ -66,18 +67,42 @@ const WorkspaceUserForm = ({
   const isEdit = mode === "edit";
 
   const { workspaces } = useWorkspaces();
-  const workspaceOptions = useMemo(
-    () => workspaces.map((ws) => ({ id: String(ws.id), label: ws.name })),
+  const manageableWorkspaces = useMemo(
+    () => workspaces.filter(canManageWorkspaceMembers),
     [workspaces],
   );
+  const workspaceOptions = useMemo(
+    () =>
+      manageableWorkspaces.map((ws) => ({
+        id: String(ws.id),
+        label: ws.name,
+      })),
+    [manageableWorkspaces],
+  );
+  const preferredWorkspaceId = (() => {
+    const preset = workspaceId ?? activeWorkspaceId;
+    if (
+      preset &&
+      manageableWorkspaces.some((ws) => String(ws.id) === String(preset))
+    ) {
+      return String(preset);
+    }
+    return manageableWorkspaces[0] ? String(manageableWorkspaces[0].id) : null;
+  })();
 
   const methods = useForm<FormValues>({
     defaultValues: {
       role: member?.role ?? null,
       phone: member?.phone ?? "",
-      workspaceId: workspaceId ?? activeWorkspaceId ?? null,
+      workspaceId: preferredWorkspaceId,
     },
   });
+
+  useEffect(() => {
+    if (methods.getValues("workspaceId") != null) return;
+    if (preferredWorkspaceId == null) return;
+    methods.setValue("workspaceId", preferredWorkspaceId);
+  }, [methods, preferredWorkspaceId]);
 
   const invalidateMembership = (id: string) =>
     workspaceMembershipKeys(id).forEach((key) =>
@@ -125,6 +150,10 @@ const WorkspaceUserForm = ({
     }
 
     if (values.workspaceId == null) return;
+    const canInviteToWorkspace = manageableWorkspaces.some(
+      (ws) => String(ws.id) === String(values.workspaceId),
+    );
+    if (!canInviteToWorkspace) return;
     invite.mutate(
       { phone, role },
       SendApi.workSpaceInvitation(String(values.workspaceId)),

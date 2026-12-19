@@ -1,5 +1,6 @@
 "use client";
 
+import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { IconPhone } from "icons";
 import { useEffect, useState } from "react";
@@ -13,9 +14,9 @@ import {
   MobileCardConfig,
   TableResponsiveOffline,
 } from "st/components/Table";
-import { GetApi } from "st/constants/api";
+import { GetApi, SendApi } from "st/constants/api";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
-import { useApiQuery } from "st/hooks/useApi";
+import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { toJalali } from "st/utils/utils";
 import {
   getProactiveUrgencyMeta,
@@ -51,6 +52,25 @@ const ProactiveErrorDetailModal = ({ ref }: { ref: ModalRefType }) => {
   const detail = data?.data;
   const urgency = detail ? getProactiveUrgencyMeta(detail.urgent) : null;
 
+  const { mutate: dismissError, isPending } = useApiMutation<unknown, undefined>(
+    {
+      url: "",
+      method: "POST",
+      successMessage: "خطا برطرف شد",
+      invalidateQueries: errorId
+        ? [
+            GetApi.adminProactiveSupportErrors.key,
+            GetApi.adminProactiveSupportErrorDetail.key(errorId),
+            GetApi.adminProactiveSupportDashboard.key,
+          ]
+        : [
+            GetApi.adminProactiveSupportErrors.key,
+            GetApi.adminProactiveSupportDashboard.key,
+          ],
+      onSuccess: () => setIsOpen(false),
+    },
+  );
+
   useEffect(() => {
     if (isOpen && isSuccess && detail) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -59,7 +79,16 @@ const ProactiveErrorDetailModal = ({ ref }: { ref: ModalRefType }) => {
   }, [isOpen, isSuccess, detail?.dismissed, detail]);
 
   const handleOpenChange = (open: boolean) => {
-    setIsOpen(open);
+    if (!isPending) setIsOpen(open);
+  };
+
+  const handleSave = () => {
+    if (!errorId || !detail) return;
+    if (!dismissed || detail.dismissed) {
+      setIsOpen(false);
+      return;
+    }
+    dismissError(undefined, SendApi.adminProactiveSupportErrorDismiss(errorId));
   };
 
   const lastOccurredLabel = detail?.lastOccurredAt
@@ -133,7 +162,13 @@ const ProactiveErrorDetailModal = ({ ref }: { ref: ModalRefType }) => {
       modalName="proactive-support-error-detail"
       desktopModalClassName="w-full max-w-[800px]"
     >
-      <div className="gap-24x flex flex-col">
+      <form
+        className="gap-24x flex flex-col"
+        onSubmit={(event) => {
+          event.preventDefault();
+          handleSave();
+        }}
+      >
         <ModalHeader
           title={
             detail
@@ -186,7 +221,7 @@ const ProactiveErrorDetailModal = ({ ref }: { ref: ModalRefType }) => {
               )}
             </div>
 
-            <div className="gap-8x flex flex-col">
+            <div className="gap-8x flex flex-col p-8x rounded-8r bg-surface-default">
               <Checkbox
                 label="خطا برطرف شد"
                 value={dismissed}
@@ -201,18 +236,14 @@ const ProactiveErrorDetailModal = ({ ref }: { ref: ModalRefType }) => {
           </>
         )}
 
-        <div className="pt-12x border-border-subtle gap-12x flex flex-col-reverse border-t border-dashed sm:flex-row sm:justify-end">
-          <Button
-            color="ghost"
-            variant="outlined"
-            className="w-full sm:w-fit"
-            onPress={() => handleOpenChange(false)}
-          >
-            بستن
-          </Button>
-          <Button className="w-full sm:w-fit">ذخیره تغییرات</Button>
-        </div>
-      </div>
+        <ModalFooter
+          onOpenChange={handleOpenChange}
+          submitButtonText="ذخیره تغییرات"
+          cancelButtonText="بستن"
+          isPending={isPending}
+          actionsEnd
+        />
+      </form>
     </ResponsiveModal>
   );
 };

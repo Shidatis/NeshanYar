@@ -5,6 +5,7 @@ import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { cn } from "st/utils/utils";
 import FollowUpOwnerField from "../FollowUpOwnerField";
 import { StageBadge, StepFooter } from "../FollowUpModalParts";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const choiceClassName = (isSelected: boolean) =>
   cn(
@@ -41,7 +42,10 @@ const SendProformaStep = ({
   onSend,
   onBack,
   isSubmitting,
-}: Props) => (
+}: Props) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  return (
   <div className="gap-24x flex flex-col">
     <StageBadge stage={stage} />
     <FollowUpOwnerField owner={owner} onChange={onChangeOwner} />
@@ -62,6 +66,7 @@ const SendProformaStep = ({
         className="w-full"
         onPress={onShare}
         isPending={isSubmitting}
+        planLocked={!canWriteCrm} planFeature="crm"
       >
         اشتراک‌گذاری در شبکه‌های اجتماعی
       </Button>
@@ -86,11 +91,17 @@ const SendProformaStep = ({
     </div>
 
     <StepFooter onBack={onBack}>
-      <Button className="w-full" onPress={onSend} isPending={isSubmitting}>
+      <Button
+        className="w-full"
+        onPress={onSend}
+        isPending={isSubmitting}
+        planLocked={!canWriteCrm} planFeature="crm"
+      >
         ارسال پیش‌فاکتور
       </Button>
     </StepFooter>
   </div>
-);
+  );
+};
 
 export default SendProformaStep;

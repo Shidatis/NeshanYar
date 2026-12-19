@@ -16,6 +16,8 @@ import { useApiMutation } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
 import ProformaStatusBadge from "../ProformaStatusBadge";
 import type { ProformaListItem } from "../proforma.types";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { lockWriteActions } from "@/modules/dashboard/subscription/lockWriteActions";
 
 const toman = (value: number) => `${formatNumber(value)} تومان`;
 
@@ -39,6 +41,8 @@ const CustomerCell = ({ row }: { row: ProformaListItem }) => (
 
 const PerformaInvoicesTable = () => {
   const router = useRouter();
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
   const deleteRef = useRef<ConfirmationModalRef>(null);
   const [proformaToDelete, setProformaToDelete] =
     useState<ProformaListItem | null>(null);
@@ -81,30 +85,36 @@ const PerformaInvoicesTable = () => {
     deleteProforma(undefined, SendApi.proforma(proformaToDelete.id));
   };
 
-  const rowActions = (row: ProformaListItem): ActionMenuItem[] => [
-    {
-      id: "view",
-      label: "مشاهده پیش‌فاکتور",
-      onAction: () => router.push(viewHref(row.id)),
-    },
-    {
-      id: "edit",
-      label: "ویرایش پیش‌فاکتور",
-      onAction: () => router.push(editLink(row.id)),
-    },
-    {
-      id: "send",
-      label: "ارسال برای مشتری",
-      onAction: () => handleSend(row),
-    },
-    {
-      id: "delete",
-      label: "حذف پیش‌فاکتور",
-      tone: "danger",
-      icon: IconTrashBin,
-      onAction: () => handleDelete(row),
-    },
-  ];
+  const rowActions = (row: ProformaListItem): ActionMenuItem[] =>
+    lockWriteActions(
+      [
+        {
+          id: "view",
+          label: "مشاهده پیش‌فاکتور",
+          onAction: () => router.push(viewHref(row.id)),
+        },
+        {
+          id: "edit",
+          label: "ویرایش پیش‌فاکتور",
+          onAction: () => router.push(editLink(row.id)),
+        },
+        {
+          id: "send",
+          label: "ارسال برای مشتری",
+          onAction: () => handleSend(row),
+        },
+        {
+          id: "delete",
+          label: "حذف پیش‌فاکتور",
+          tone: "danger",
+          icon: IconTrashBin,
+          onAction: () => handleDelete(row),
+        },
+      ],
+      !canWriteCrm,
+      ["view"],
+      "crm",
+    );
 
   const columns: Column<ProformaListItem>[] = [
     {
@@ -215,6 +225,9 @@ const PerformaInvoicesTable = () => {
             variant="outlined"
             color={action.tone === "danger" ? "error" : "ghost"}
             onPress={() => action.onAction?.()}
+            isDisabled={action.isDisabled}
+            planLocked={action.planLocked}
+            planFeature={action.planFeature}
           >
             {action.label}
           </Button>

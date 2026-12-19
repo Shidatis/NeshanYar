@@ -20,6 +20,8 @@ import DesignVersions from "./components/DesignVersions";
 import { CustomerDetailResponse, isCustomerDetail } from "./customer";
 import CustomerLoans from "./components/CustomerLoans";
 import { ListContainer } from "st/components/ListContainer";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const CustomerDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -27,6 +29,9 @@ const CustomerDetail = () => {
   const searchParams = useSearchParams();
   const deleteCustomerRef = useModalRef();
   const tab = searchParams.get("tab") ?? "profile";
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const notifyPlanLock = useNotifyPlanLock();
 
   const { data } = useApiQuery<CustomerDetailResponse>({
     url: id ? GetApi.customer.url(id) : "",
@@ -61,7 +66,13 @@ const CustomerDetail = () => {
     successMessage: "حذف با موفقیت انجام گرفت",
   });
 
-  const openDeleteModal = () => deleteCustomerRef.current.open();
+  const openDeleteModal = () => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
+    deleteCustomerRef.current.open();
+  };
 
   const handleConfirmDelete = () => {
     if (!id) return;
@@ -76,7 +87,7 @@ const CustomerDetail = () => {
           variant="outlined"
           className="w-full"
           onPress={openDeleteModal}
-          isDisabled={!id}
+          planLocked={!canWriteCrm} planFeature="crm" isDisabled={canWriteCrm && (!id)}
         >
           حذف مشتری
         </Button>
@@ -101,7 +112,7 @@ const CustomerDetail = () => {
               variant="outlined"
               iconLeft={<IconTrashBin />}
               onPress={openDeleteModal}
-              isDisabled={!id}
+              planLocked={!canWriteCrm} planFeature="crm" isDisabled={canWriteCrm && (!id)}
             >
               حذف مشتری
             </Button>

@@ -14,6 +14,8 @@ import Stepper from "st/components/stepper/Stepper";
 import { GetApi, SendApi } from "st/constants/api";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const RESULT_STEP_INDEX =
   LOAN_STEPS.findIndex((s) => s.id === "credit-verification") + 1;
@@ -24,7 +26,9 @@ const LoanResult = () => {
   const { data, isLoading } = useListContainer();
   const loanData = data?.data as LoanManagementDetailData | undefined;
   const loanId = loanData?.id;
-  const canCancel = isLoanUnderReview(loanData?.status);
+  const { canOperate } = usePlanAccess();
+  const canWriteLoans = canOperate("loans");
+  const notifyPlanLock = useNotifyPlanLock();
 
   const { mutate: cancelLoan, isPending: isCancelPending } = useApiMutation<
     unknown,
@@ -89,8 +93,14 @@ const LoanResult = () => {
             status={loanData?.status}
             isCancelPending={isCancelPending}
             onCancel={
-              canCancel && loanId
-                ? () => cancelLoanRef.current?.open()
+              isLoanUnderReview(loanData?.status) && loanId
+                ? () => {
+                    if (!canWriteLoans) {
+                      notifyPlanLock?.("loans");
+                      return;
+                    }
+                    cancelLoanRef.current?.open();
+                  }
                 : undefined
             }
           />

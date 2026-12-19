@@ -20,6 +20,8 @@ import {
   getFundAccountType,
   type AccountingFundAccount,
 } from "./fund.types";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+import { lockWriteActions } from "@/modules/dashboard/subscription/lockWriteActions";
 
 const formatBalance = (value?: number | null) =>
   value == null ? "—" : formatNumber(value, "en");
@@ -35,6 +37,7 @@ export default function AccountingFundAccountsTable({
   onEdit,
   onViewTurnover,
 }: Props) {
+  const canWrite = useAccountingWrite();
   const deleteRef = useRef<ConfirmationModalRef>(null);
   const [accountToDelete, setAccountToDelete] =
     useState<AccountingFundAccount | null>(null);
@@ -66,7 +69,8 @@ export default function AccountingFundAccountsTable({
     );
   };
 
-  const rowActions = (row: AccountingFundAccount): ActionMenuItem[] => [
+  const rowActions = (row: AccountingFundAccount): ActionMenuItem[] =>
+    lockWriteActions([
     {
       id: "edit",
       label: "ویرایش",
@@ -84,7 +88,7 @@ export default function AccountingFundAccountsTable({
       icon: IconTrashBin,
       onAction: () => handleDelete(row),
     },
-  ];
+  ], !canWrite, ["turnover"], "accounting");
 
   const columns: Column<AccountingFundAccount>[] = [
     {
@@ -189,6 +193,9 @@ export default function AccountingFundAccountsTable({
             color={action.tone === "danger" ? "error" : "ghost"}
             className="w-full"
             onPress={action.onAction}
+            isDisabled={action.isDisabled}
+            planLocked={action.planLocked}
+            planFeature={action.planFeature}
           >
             {action.label}
           </Button>

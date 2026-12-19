@@ -1,5 +1,8 @@
 "use client";
 
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
+
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { IconTrashBin } from "icons";
@@ -178,6 +181,8 @@ const useIsNarrow = () => {
 };
 
 export default function AccountingWasteInvoiceModal({ ref }: Props) {
+  const canWrite = useAccountingWrite();
+  const notifyPlanLock = useNotifyPlanLock();
   const { showToast } = useToast();
   const methods = useForm<FormValues>({ defaultValues: emptyValues() });
   const { fields, append, remove } = useFieldArray({
@@ -292,6 +297,10 @@ export default function AccountingWasteInvoiceModal({ ref }: Props) {
   };
 
   const handleSubmit = (values: FormValues) => {
+    if (!canWrite) {
+      notifyPlanLock?.("accounting");
+      return;
+    }
     if (isPending) return;
     const date = values.date.trim().slice(0, 10);
     if (!date) {
@@ -511,6 +520,7 @@ export default function AccountingWasteInvoiceModal({ ref }: Props) {
               cancelButtonText="لغو و بازگشت"
               isPending={isPending}
               actionsEnd
+              planLocked={!canWrite} planFeature="accounting"
             />
           </>
         ) : null}

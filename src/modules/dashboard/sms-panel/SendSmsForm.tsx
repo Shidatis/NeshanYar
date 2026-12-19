@@ -33,6 +33,8 @@ import {
   type SmsToken,
 } from "./smsCampaign.types";
 import { useSmsAudiencePreview, useSmsOptions } from "./useSmsPanel";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const NEW_MESSAGE_TEMPLATE: ComboOption = {
   id: "new",
@@ -127,6 +129,9 @@ const toCampaignBody = (
 
 /** فرم «ارسال پیامک جدید» */
 const SendSmsForm = () => {
+  const { canOperate } = usePlanAccess();
+  const canWriteSms = canOperate("sms");
+  const notifyPlanLock = useNotifyPlanLock();
   const { showToast } = useToast();
   const messageFieldRef = useRef<HTMLDivElement>(null);
   const sendingRef = useModalRef();
@@ -214,6 +219,10 @@ const SendSmsForm = () => {
   };
 
   const handleSubmit = (values: SendSmsFormValues) => {
+    if (!canWriteSms) {
+      notifyPlanLock?.("sms");
+      return;
+    }
     const audienceBody = toAudienceBody(values);
     if (!audienceBody) return;
     if (!isScheduledOption(values.schedule)) sendingRef.current?.open();
@@ -287,6 +296,7 @@ const SendSmsForm = () => {
                 iconLeft={<IconAdd className="shrink-0" />}
                 className="max-md:first:order-last"
                 onPress={() => insertToken(toDisplayToken(item))}
+                planLocked={!canWriteSms} planFeature="sms"
               >
                 {item.label}
               </Button>
@@ -390,6 +400,7 @@ const SendSmsForm = () => {
           <Button
             type="submit"
             isPending={isSending}
+            planLocked={!canWriteSms} planFeature="sms"
             className="w-full md:w-auto md:self-start"
           >
             تایید و ارسال پیامک

@@ -16,6 +16,8 @@ import { useUserProgress } from "st/store/user";
 import CustomerKpis from "./CustomerKpis";
 import CustomerFilters from "./CustomerFilters";
 import CustomerTable from "./CustomerTable";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const AddCustomerModal = dynamic(
   () => import("@/components/modals/AddCustomerModal"),
@@ -47,15 +49,27 @@ const Customers = () => {
   const exportRef = useModalRef();
   const bulkSmsRef = useModalRef();
   const { hasCustomer } = useUserProgress();
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const notifyPlanLock = useNotifyPlanLock();
 
-  const openAddCustomer = () =>
+  const openAddCustomer = () => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     (hasCustomer ? customerRef : customerTutorialRef).current.open();
+  };
   useOpenOnNewParam(openAddCustomer, [customerRef, customerTutorialRef]);
 
   return (
     <>
       <div className="gap-8x p-16x  bg-surface-defaultWhite sticky top-0 z-50 flex shadow sm:hidden">
-        <Button onPress={openAddCustomer} className="w-full">
+        <Button
+          onPress={openAddCustomer}
+          className="w-full"
+          planLocked={!canWriteCrm} planFeature="crm"
+        >
           افزودن مشتری جدید
         </Button>
         {/* <Button
@@ -84,6 +98,7 @@ const Customers = () => {
               color="ghost"
               className="max-sm:border-border-subtle"
               onPress={() => importRef.current.open()}
+              planLocked={!canWriteCrm} planFeature="crm"
             >
               بارگذاری اکسل
             </Button>
@@ -92,6 +107,7 @@ const Customers = () => {
               color="ghost"
               className="max-sm:border-border-subtle max-sm:order-first"
               onPress={() => exportRef.current.open()}
+              planLocked={!canWriteCrm} planFeature="crm"
             >
               دانلود لیست مشتریان
             </Button>
@@ -107,6 +123,7 @@ const Customers = () => {
               iconLeft={<IconAdd className="shrink-0" />}
               onPress={openAddCustomer}
               className="hidden sm:block"
+              planLocked={!canWriteCrm} planFeature="crm"
             >
               افزودن مشتری جدید
             </Button>

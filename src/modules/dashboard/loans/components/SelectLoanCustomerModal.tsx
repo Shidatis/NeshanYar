@@ -21,6 +21,7 @@ import {
   useModalRef,
   type ModalRefType,
 } from "st/hooks/ModalRef";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 type SelectLoanCustomerForm = {
   customer: ComboOption | null;
@@ -32,6 +33,8 @@ const DEFAULT_VALUES: SelectLoanCustomerForm = {
 
 const SelectLoanCustomerModal = ({ ref }: { ref: ModalRefType }) => {
   const router = useRouter();
+  const { canOperate } = usePlanAccess();
+  const canWriteLoans = canOperate("loans");
   const addCustomerRef = useModalRef();
   const methods = useForm<SelectLoanCustomerForm>({
     defaultValues: DEFAULT_VALUES,
@@ -107,6 +110,7 @@ const SelectLoanCustomerModal = ({ ref }: { ref: ModalRefType }) => {
           <ModalFooter
             submitButtonText="ادامه"
             onOpenChange={handleOpenChange}
+            planLocked={!canWriteLoans} planFeature="loans"
           />
         </RForm>
       </ResponsiveModal>

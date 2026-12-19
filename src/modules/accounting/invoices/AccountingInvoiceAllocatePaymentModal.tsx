@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { IconClose } from "icons";
@@ -56,6 +58,7 @@ export default function AccountingInvoiceAllocatePaymentModal({
 }: {
   ref: ModalRefType;
 }) {
+  const canWrite = useAccountingWrite();
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
   const { isOpen, close, payload } = useModalController<Payload>({
     ref,
@@ -204,7 +207,8 @@ export default function AccountingInvoiceAllocatePaymentModal({
           cancelButtonText="لغو و بازگشت"
           submitButtonText="ثبت دریافت / پرداخت"
           isPending={isPending}
-        />
+          planLocked={!canWrite} planFeature="accounting"
+          />
       </RForm>
     </ResponsiveModal>
   );

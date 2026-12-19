@@ -42,6 +42,7 @@ import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useUserStore } from "st/store/user";
 import { toJalali } from "st/utils/utils";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const ALL_TYPES = "all";
 
@@ -95,7 +96,13 @@ const getRelatedLabel = (action: SalesOpAction, designs?: ComboOption[]) =>
 const getResponsibleLabel = (action: SalesOpAction) =>
   action.responsibleName || EMPTY_LABEL;
 
-const ActionsToolbar = ({ onAdd }: { onAdd?: () => void }) => {
+const ActionsToolbar = ({
+  onAdd,
+  canWriteCrm,
+}: {
+  onAdd?: () => void;
+  canWriteCrm?: boolean;
+}) => {
   const { filters, setFilters } = useListContainer();
   const typeId = typeof filters.type === "string" ? filters.type : ALL_TYPES;
   const sort: SortOption = filters.sortDir === "asc" ? "oldest" : "newest";
@@ -154,6 +161,7 @@ const ActionsToolbar = ({ onAdd }: { onAdd?: () => void }) => {
         iconLeft={<IconAdd className="shrink-0" />}
         onPress={onAdd}
         className="w-full lg:w-auto"
+        planLocked={!canWriteCrm} planFeature="crm"
       >
         ثبت اقدام جدید
       </Button>
@@ -179,10 +187,12 @@ const ActionsToolbar = ({ onAdd }: { onAdd?: () => void }) => {
 const ActionsListContent = ({
   onAdd,
   emptyCard,
+  canWriteCrm,
   children,
 }: {
   onAdd?: () => void;
   emptyCard?: ReactNode;
+  canWriteCrm?: boolean;
   children: ReactNode;
 }) => {
   const { data, isLoading, isError, filters } = useListContainer();
@@ -198,7 +208,7 @@ const ActionsListContent = ({
 
   return (
     <>
-      <ActionsToolbar onAdd={onAdd} />
+      <ActionsToolbar onAdd={onAdd} canWriteCrm={canWriteCrm} />
       {children}
     </>
   );
@@ -209,6 +219,8 @@ type Props =
   | { customerId: string; opportunityId?: never; designs?: never };
 
 const SalesOpActionsList = ({ opportunityId, customerId, designs }: Props) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
   const isCustomerMode = Boolean(customerId);
   const listSource = opportunityId
     ? GetApi.salesOpActions
@@ -325,6 +337,7 @@ const SalesOpActionsList = ({ opportunityId, customerId, designs }: Props) => {
               id: "delete",
               label: "حذف پیگیری",
               tone: "danger",
+              planLocked: !canWriteCrm, planFeature: "crm",
               onAction: () => askDelete(rowData),
             },
           ]}
@@ -368,6 +381,7 @@ const SalesOpActionsList = ({ opportunityId, customerId, designs }: Props) => {
           variant="outlined"
           color="error"
           onPress={() => askDelete(rowData)}
+          planLocked={!canWriteCrm} planFeature="crm"
         >
           حذف
         </Button>
@@ -388,7 +402,11 @@ const SalesOpActionsList = ({ opportunityId, customerId, designs }: Props) => {
             ارتباطات، کارهای انجام‌شده و پیگیری‌های بعدی را یکجا مدیریت کنید.
           </p>
         </div>
-        <Button iconLeft={<IconAdd className="shrink-0" />} onPress={openForm}>
+        <Button
+          iconLeft={<IconAdd className="shrink-0" />}
+          onPress={openForm}
+          planLocked={!canWriteCrm} planFeature="crm"
+        >
           افزودن اقدام جدید
         </Button>
       </div>
@@ -406,6 +424,7 @@ const SalesOpActionsList = ({ opportunityId, customerId, designs }: Props) => {
         <ActionsListContent
           onAdd={opportunityId ? openForm : undefined}
           emptyCard={opportunityId ? emptyCard : undefined}
+          canWriteCrm={canWriteCrm}
         >
           <h6 className="heading-b6 text-font-default sm:hidden">
             لیست اقدامات

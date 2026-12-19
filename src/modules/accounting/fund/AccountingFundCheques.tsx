@@ -4,6 +4,7 @@ import { IconAdd, IconWidget3 } from "icons";
 import type { ReactNode } from "react";
 import ActionMenu from "st/components/ActionMenu";
 import Button from "st/components/Button";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
 import { useModalRef } from "st/hooks/ModalRef";
 import AccountingFundChequeBooksModal from "./AccountingFundChequeBooksModal";
 import AccountingFundChequeHistoryModal from "./AccountingFundChequeHistoryModal";
@@ -161,8 +162,14 @@ export function AccountingFundAddChequeButton({
   className?: string;
   onPress: () => void;
 }) {
+  const canWrite = useAccountingWrite();
   return (
-    <Button className={className} iconLeft={<IconAdd />} onPress={onPress}>
+    <Button
+      className={className}
+      iconLeft={<IconAdd />}
+      onPress={onPress}
+      planLocked={!canWrite} planFeature="accounting"
+    >
       ثبت چک جدید
     </Button>
   );
@@ -181,6 +188,7 @@ export function AccountingFundChequesToolsButton({
   onChequebookManagement: () => void;
   onChequeSettings: () => void;
 }) {
+  const canWrite = useAccountingWrite();
   return (
     <ActionMenu
       ariaLabel="ابزارهای چک"
@@ -208,6 +216,7 @@ export function AccountingFundChequesToolsButton({
         {
           id: "cheque-settings",
           label: "تنظیمات چک‌ها",
+          planLocked: !canWrite, planFeature: "accounting",
           onAction: onChequeSettings,
         },
         {

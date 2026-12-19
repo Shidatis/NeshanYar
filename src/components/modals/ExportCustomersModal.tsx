@@ -20,6 +20,8 @@ import {
   useExportCustomers,
 } from "@/modules/dashboard/customers/useCustomerExport";
 import ModalHeader from "./ModalHeader";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const defaultValues = (
   audience: CustomerExportAudience,
@@ -32,6 +34,9 @@ const defaultValues = (
 });
 
 const ExportCustomersModal = ({ ref }: { ref: ModalRefType }) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const notifyPlanLock = useNotifyPlanLock();
   const { filters } = useListContainer();
   const activeAudience = isCustomerExportAudience(filters.tab)
     ? filters.tab
@@ -68,7 +73,13 @@ const ExportCustomersModal = ({ ref }: { ref: ModalRefType }) => {
     >
       <RForm
         methods={methods}
-        onSubmit={download}
+        onSubmit={(values) => {
+          if (!canWriteCrm) {
+            notifyPlanLock?.("crm");
+            return;
+          }
+          download(values);
+        }}
         className="gap-24x flex flex-col"
       >
         <ModalHeader
@@ -130,7 +141,7 @@ const ExportCustomersModal = ({ ref }: { ref: ModalRefType }) => {
             size="lg"
             className="w-full"
             isPending={isDownloading}
-            isDisabled={!hasColumns}
+            planLocked={!canWriteCrm} planFeature="crm" isDisabled={canWriteCrm && (!hasColumns)}
           >
             دانلود لیست
           </Button>

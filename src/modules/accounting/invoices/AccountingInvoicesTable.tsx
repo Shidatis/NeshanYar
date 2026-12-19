@@ -17,6 +17,8 @@ import {
   type AccountingInvoice,
   type InvoiceType,
 } from "./invoices.types";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+import { lockWriteActions } from "@/modules/dashboard/subscription/lockWriteActions";
 
 const formatDate = (value?: string | null) => (value ? toJalali(value) : "—");
 
@@ -73,6 +75,7 @@ export default function AccountingInvoicesTable({
   onReturn,
   onCancel,
 }: Props) {
+  const canWrite = useAccountingWrite();
   const rowActions = (row: AccountingInvoice): ActionMenuItem[] => {
     const canEdit =
       row.type === "sale" || row.type === "purchase" || row.type === "waste";
@@ -80,7 +83,7 @@ export default function AccountingInvoicesTable({
     const isCancelled =
       row.isCancelled === true || row.status === "cancelled";
     const hasReturns = row.hasReturns === true;
-    return [
+    return lockWriteActions([
       {
         id: "details",
         label: "جزئیات",
@@ -115,7 +118,7 @@ export default function AccountingInvoicesTable({
             },
           ]
         : []),
-    ];
+    ], !canWrite, ["details"], "accounting");
   };
 
   const columns: Column<AccountingInvoice>[] = [
@@ -238,6 +241,9 @@ export default function AccountingInvoicesTable({
             color={action.tone === "danger" ? "error" : "ghost"}
             className="w-full"
             onPress={action.onAction}
+            isDisabled={action.isDisabled}
+            planLocked={action.planLocked}
+            planFeature={action.planFeature}
           >
             {action.label}
           </Button>

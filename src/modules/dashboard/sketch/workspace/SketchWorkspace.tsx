@@ -46,6 +46,8 @@ import {
   pickAndImportSvg,
 } from "@/modules/dashboard/sketch/commands/import-svg/importSvgIntoSession";
 import { createWorkspaceControllers } from "./utils/workspaceControllers";
+import PlanLockCapture from "@/modules/dashboard/subscription/PlanLockCapture";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 import { useWorkspacePreview } from "./hooks/useWorkspacePreview";
 import { useWorkspaceSelection } from "./hooks/useWorkspaceSelection";
 import { useWorkspaceResize } from "./hooks/useWorkspaceResize";
@@ -89,6 +91,7 @@ interface SketchWorkspaceProps {
   onMeasurementCountChange?: (count: number) => void;
   session: SketchSession;
   onPreviewChange?: (preview: SketchTransformPreview | null) => void;
+  readOnly?: boolean;
 }
 
 const SketchWorkspace = ({
@@ -99,15 +102,26 @@ const SketchWorkspace = ({
   ref,
   session,
   onPreviewChange,
+  readOnly = false,
 }: SketchWorkspaceProps) => {
+  const notifyPlanLock = useNotifyPlanLock();
   // ---------------------------------------------------------------------------
   // Store subscriptions
   // ---------------------------------------------------------------------------
   const handleActiveToolChange = useCallback(
     (toolId: string) => {
+      if (
+        readOnly &&
+        toolId !== "select" &&
+        toolId !== "hand" &&
+        toolId !== "ruler"
+      ) {
+        notifyPlanLock?.("design");
+        return;
+      }
       session.editorStore.getState().setActiveTool(toolId);
     },
-    [session],
+    [session, readOnly, notifyPlanLock],
   );
   const viewport = useSyncExternalStore(
     session.viewportStore.subscribe,
@@ -178,7 +192,7 @@ const SketchWorkspace = ({
     transformMode,
   });
   const draw = useWorkspaceDraw({ ...gesture, document, activeToolId, text });
-  useWorkspaceHistory(session, controllers);
+  useWorkspaceHistory(session, controllers, !readOnly);
   const {
     sectionRef,
     layout,
@@ -191,6 +205,10 @@ const SketchWorkspace = ({
   } = useWorkspaceLayout();
 
   const handleDuplicateSelection = () => {
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return false;
+    }
     const result = duplicateSketchSelection(session);
 
     if (result) {
@@ -201,14 +219,25 @@ const SketchWorkspace = ({
     return result;
   };
 
-  const handleDeleteSelection = () =>
-    !canvasRef.current?.isGestureActive() &&
-    removeSketchItems(session, "selection", () => {
-      setPreviewDocument(null);
-      setTransformMode("resize");
-    });
+  const handleDeleteSelection = () => {
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return false;
+    }
+    return (
+      !canvasRef.current?.isGestureActive() &&
+      removeSketchItems(session, "selection", () => {
+        setPreviewDocument(null);
+        setTransformMode("resize");
+      })
+    );
+  };
 
   const handleClearPage = () => {
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return false;
+    }
     const clearView = () => {
       canvasRef.current?.endGestureForClear();
       textAnchorRef.current = null;
@@ -225,6 +254,10 @@ const SketchWorkspace = ({
   };
 
   const handleGroupSelection = (ungroup: boolean, all = false, layerId?: string): boolean => {
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return false;
+    }
     if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive())
       return false;
     const store = session.documentStore.getState();
@@ -250,6 +283,10 @@ const SketchWorkspace = ({
   };
 
   const handleAlignSelection = (mode: Alignment, pointer?: Point): boolean => {
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return false;
+    }
     if (move.handleMoveAlign(mode)) return true;
     if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive())
       return false;
@@ -264,6 +301,10 @@ const SketchWorkspace = ({
   };
 
   const handleArrangeSelection = (mode: ArrangeMode): boolean => {
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return false;
+    }
     if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive())
       return false;
     const store = session.documentStore.getState();
@@ -280,8 +321,18 @@ const SketchWorkspace = ({
   };
   const arrangeItems = useArrangeItems(session, handleArrangeSelection);
 
-  const handleImportSvg = () => pickAndImportSvg(session);
+  const handleImportSvg = () => {
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return;
+    }
+    pickAndImportSvg(session);
+  };
   const handleOpenSvg = () => {
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return;
+    }
     if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive())
       return;
     if (session.documentStore.getState().getDocument().items.length > 0) {
@@ -305,6 +356,10 @@ const SketchWorkspace = ({
     const svg = Array.from(files).find(isSvgFile);
     if (!svg) return;
     event.preventDefault();
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return;
+    }
     if (canvasRef.current?.isGestureActive()) return;
     if (session.textEdit.getSnapshot()) {
       window.alert("ابتدا ویرایش متن را به پایان برسانید.");
@@ -346,14 +401,18 @@ const SketchWorkspace = ({
     >
       {/* پنل تنظیمات - سمت راست */}
       {isPanelInLayout("palette", layoutMode) && (
-        <SketchColorPalette session={session} colors={COLORS} />
+        <PlanLockCapture locked={readOnly} feature="design">
+          <SketchColorPalette session={session} colors={COLORS} />
+        </PlanLockCapture>
       )}
       {isPanelInLayout("settings", layoutMode) && (
-        <SketchSettings
-          session={session}
-          previewDocument={previewStore ? null : previewDocument}
-          onCommitText={commitTextDraft}
-        />
+        <PlanLockCapture locked={readOnly} feature="design">
+          <SketchSettings
+            session={session}
+            previewDocument={previewStore ? null : previewDocument}
+            onCommitText={commitTextDraft}
+          />
+        </PlanLockCapture>
       )}{" "}
       {/* </aside> */}
       {/* محیط طراحی - وسط */}
@@ -379,6 +438,7 @@ const SketchWorkspace = ({
           arrangeItems={arrangeItems}
           quickSelectionControls={
             <>
+              <PlanLockCapture locked={readOnly} feature="design">
               <SketchArrange
                 session={session}
                 onArrange={handleArrangeSelection}
@@ -389,10 +449,12 @@ const SketchWorkspace = ({
                 onAlign={handleAlignSelection}
                 onGroup={handleGroupSelection}
               />
+              </PlanLockCapture>
               <details ref={propertiesRef} className="static">
                 <summary className="body-base focus-ring rounded-8r bg-surface-default flex h-7 cursor-pointer list-none items-center px-2 shadow-sm">
                   ابعاد و زاویه
                 </summary>
+                <PlanLockCapture locked={readOnly} feature="design">
                 <div dir="rtl" className="border-border-subtle bg-surface-default absolute inset-x-0 bottom-full mb-1 flex items-center gap-2 rounded-lg border p-2 shadow-sm">
                   <div className="min-w-0 flex-1 overflow-x-auto">
                     <SketchSelectionProperties session={session} stacked />
@@ -413,6 +475,7 @@ const SketchWorkspace = ({
                     اعمال
                   </Button>
                 </div>
+                </PlanLockCapture>
               </details>
               {drawerPanels.some(
                 (panel) => panel === "settings" || panel === "layers",
@@ -457,6 +520,10 @@ const SketchWorkspace = ({
           onCopySelection={() => copySketchSelection(session)}
 
           onPasteSelection={(target) => {
+            if (readOnly) {
+              notifyPlanLock?.("design");
+              return false;
+            }
             const result = pasteSketchClipboard(session, target);
 
             if (result) {
@@ -475,10 +542,20 @@ const SketchWorkspace = ({
           onCanvasSizeChange={
             layout.ready ? session.updateCanvasSize : undefined
           }
-          onPageOrientationChange={session.setPageOrientation}
+          onPageOrientationChange={(orientation) => {
+            if (readOnly) {
+              notifyPlanLock?.("design");
+              return;
+            }
+            session.setPageOrientation(orientation);
+          }}
           onImportSvg={handleImportSvg}
           onOpenSvg={handleOpenSvg}
           onUnitChange={(unit) => {
+            if (readOnly) {
+              notifyPlanLock?.("design");
+              return;
+            }
             const store = session.documentStore.getState();
             if (store.getDocument().displayUnit === unit) return;
             store.applyChange(
@@ -495,7 +572,14 @@ const SketchWorkspace = ({
           marqueeBounds={marquee.marqueeBounds}
           moveGuides={move.moveGuides}
           onDocumentPointerDown={selection.handleDocumentPointerDown}
-          onResizeStart={resize.handleResizeStart}
+          onResizeStart={
+            readOnly
+              ? () => {
+                  notifyPlanLock?.("design");
+                  return false;
+                }
+              : resize.handleResizeStart
+          }
           onResizeMove={resize.handleResizeMove}
           onResizeEnd={resize.handleResizeEnd}
           onResizeCancel={resize.handleResizeCancel}
@@ -503,17 +587,28 @@ const SketchWorkspace = ({
           onMarqueeMove={marquee.handleMarqueeMove}
           onMarqueeEnd={marquee.handleMarqueeEnd}
           onMarqueeCancel={marquee.handleMarqueeCancel}
-          onMoveStart={move.handleMoveStart}
+          onMoveStart={readOnly ? undefined : move.handleMoveStart}
           onMoveMove={move.handleMoveMove}
           onMoveEnd={move.handleMoveEnd}
           onMoveCancel={move.handleMoveCancel}
           transformMode={transformMode}
-          onRotateStart={rotate.handleRotateStart}
+          onRotateStart={
+            readOnly
+              ? () => {
+                  notifyPlanLock?.("design");
+                  return false;
+                }
+              : rotate.handleRotateStart
+          }
           onRotateMove={rotate.handleRotateMove}
           onRotateEnd={rotate.handleRotateEnd}
           onRotateCancel={rotate.handleRotateCancel}
           activeToolId={activeToolId}
           onCut={async (a,b,targets) => {
+            if (readOnly) {
+              notifyPlanLock?.("design");
+              return;
+            }
             const store=session.documentStore.getState();
             const editor=session.editorStore.getState();
             const before=store.getDocument();
@@ -547,13 +642,41 @@ const SketchWorkspace = ({
             }
           }}
           onActiveToolChange={handleActiveToolChange}
-          onDrawStart={draw.handleDrawStart}
+          onDrawStart={
+            readOnly
+              ? () => {
+                  notifyPlanLock?.("design");
+                  return false;
+                }
+              : draw.handleDrawStart
+          }
           onDrawMove={draw.handleDrawMove}
           onDrawEnd={draw.handleDrawEnd}
           onDrawCancel={draw.handleDrawCancel}
-          onTextPlace={text.handleTextPlace}
-          onTextCreateStart={text.handleTextCreateStart}
-          onTextEditAt={text.handleTextEditAt}
+          onTextPlace={
+            readOnly
+              ? () => {
+                  notifyPlanLock?.("design");
+                  return false;
+                }
+              : text.handleTextPlace
+          }
+          onTextCreateStart={
+            readOnly
+              ? () => {
+                  notifyPlanLock?.("design");
+                  return false;
+                }
+              : text.handleTextCreateStart
+          }
+          onTextEditAt={
+            readOnly
+              ? () => {
+                  notifyPlanLock?.("design");
+                  return false;
+                }
+              : text.handleTextEditAt
+          }
           textDraft={text.textDraft}
           onTextDraftChange={text.handleTextDraftChange}
           onTextDraftCommit={commitTextDraft}
@@ -570,6 +693,7 @@ const SketchWorkspace = ({
           onDuplicate={handleDuplicateSelection}
           onDelete={handleDeleteSelection}
           onClear={handleClearPage}
+          readOnly={readOnly}
         />
       )}
       {/* E-41-F-1 drawers: the same components, mounted only while open. */}
@@ -579,6 +703,7 @@ const SketchWorkspace = ({
         onDuplicate={handleDuplicateSelection}
         onDelete={handleDeleteSelection}
         onClear={handleClearPage}
+        readOnly={readOnly}
         drawerPanel={drawerPanel}
         drawerOpenChange={drawerOpenChange}
         closeDrawer={closeDrawer}
@@ -590,6 +715,10 @@ const SketchWorkspace = ({
         onOpenChange={setOpenSvgConfirmOpen}
         onConfirm={() => {
           setOpenSvgConfirmOpen(false);
+          if (readOnly) {
+            notifyPlanLock?.("design");
+            return;
+          }
           pickAndImportSvg(session, "replace");
         }}
       />

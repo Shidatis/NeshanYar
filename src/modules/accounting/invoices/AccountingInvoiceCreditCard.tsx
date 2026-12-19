@@ -1,6 +1,7 @@
 "use client";
 
 import Button from "st/components/Button";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
 
 // داده ثابت تا API آماده شود
 const REMAINING_INVOICES = "10";
@@ -11,6 +12,7 @@ export default function AccountingInvoiceCreditCard({
 }: {
   onBuy: () => void;
 }) {
+  const canWrite = useAccountingWrite();
   return (
     <div className="border-border-brand p-16x gap-12x flex flex-col justify-between rounded-12r border bg-surface-defaultWhite">
       <p className="body-base font-bold">
@@ -25,7 +27,9 @@ export default function AccountingInvoiceCreditCard({
             {REMAINING_INVOICES} فاکتور از {TOTAL_INVOICES}
           </span>
         </div>
-        <Button onPress={onBuy}>خرید اعتبار</Button>
+        <Button onPress={onBuy} planLocked={!canWrite} planFeature="accounting">
+          خرید اعتبار
+        </Button>
       </div>
     </div>
   );

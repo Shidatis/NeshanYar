@@ -17,6 +17,8 @@ import {
   type AccountingInventoryItem,
   type InventoryStatus,
 } from "./inventory.types";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+import { lockWriteActions } from "@/modules/dashboard/subscription/lockWriteActions";
 
 const formatQuantity = (value?: number | null) =>
   value == null ? "—" : formatNumber(value, "en");
@@ -44,7 +46,9 @@ export default function AccountingInventoryTable({
   onConsumption,
   onAdjust,
 }: Props) {
-  const rowActions = (row: AccountingInventoryItem): ActionMenuItem[] => [
+  const canWrite = useAccountingWrite();
+  const rowActions = (row: AccountingInventoryItem): ActionMenuItem[] =>
+    lockWriteActions([
     {
       id: "adjust",
       label: "اصلاح موجودی",
@@ -55,7 +59,7 @@ export default function AccountingInventoryTable({
       label: "ثبت مصرف",
       onAction: () => onConsumption(row),
     },
-  ];
+  ], !canWrite, [], "accounting");
 
   const columns: Column<AccountingInventoryItem>[] = [
     {
@@ -163,6 +167,9 @@ export default function AccountingInventoryTable({
               color="ghost"
               className="w-full"
               onPress={action.onAction}
+              isDisabled={action.isDisabled}
+            planLocked={action.planLocked}
+            planFeature={action.planFeature}
             >
               {action.label}
             </Button>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+
 import { IconClose, IconMaximizeSquare } from "icons";
 import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useQuery } from "@tanstack/react-query";
@@ -137,6 +139,7 @@ const loadProductNames = async (items: AccountingInvoiceDetailItem[]) => {
 };
 
 export default function AccountingInvoiceReturnModal({ ref }: Props) {
+  const canWrite = useAccountingWrite();
   const methods = useForm<FormValues>({
     defaultValues: { date: getTodayYmd(), reason: "" },
   });
@@ -493,6 +496,7 @@ export default function AccountingInvoiceReturnModal({ ref }: Props) {
             cancelButtonText="لغو و بازگشت"
             isPending={isPending}
             actionsEnd
+            planLocked={!canWrite} planFeature="accounting"
           />
         </RForm>
       )}

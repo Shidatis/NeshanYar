@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type PointerEvent, type ReactNode } from "react";
 import type { Key } from "react-stately";
 import {
   GridList,
@@ -37,6 +37,7 @@ export type BoardColumnProps<T extends BoardItemBase> = {
   getItemLabel?: (item: T) => string;
   dragType?: string;
   isDisabled?: boolean;
+  onLockedDragAttempt?: () => void;
   selectionMode?: GridListProps<T>["selectionMode"];
   "aria-label"?: string;
   onColumnChange?: (
@@ -64,12 +65,30 @@ export default function BoardColumn<T extends BoardItemBase>({
   getItemLabel,
   dragType,
   isDisabled,
+  onLockedDragAttempt,
   selectionMode = "none",
   "aria-label": ariaLabel,
   onColumnChange,
 }: BoardColumnProps<T>) {
   const items = list.items.filter((item) => item.columnId === columnId);
   const dndActive = !isDisabled;
+  const lockedDragStart = useRef<{ x: number; y: number } | null>(null);
+  const handleLockedPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!isDisabled || !onLockedDragAttempt) return;
+    lockedDragStart.current = { x: event.clientX, y: event.clientY };
+  };
+  const handleLockedPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const start = lockedDragStart.current;
+    if (!start || !onLockedDragAttempt) return;
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) < 8) {
+      return;
+    }
+    lockedDragStart.current = null;
+    onLockedDragAttempt();
+  };
+  const handleLockedPointerUp = () => {
+    lockedDragStart.current = null;
+  };
   const { dragAndDropHooks } = useBoardColumnDnD({
     list,
     columnId,
@@ -136,6 +155,10 @@ export default function BoardColumn<T extends BoardItemBase>({
                 "dragging:opacity-50 selected:bg-surface-brandSubtle focus-visible:ring-border-brand outline-none focus-visible:ring-2",
                 resolvedItemClassName,
               )}
+              onPointerDown={handleLockedPointerDown}
+              onPointerMove={handleLockedPointerMove}
+              onPointerUp={handleLockedPointerUp}
+              onPointerCancel={handleLockedPointerUp}
             >
               {children(item)}
               {renderDragHandle?.(item)}

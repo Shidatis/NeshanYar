@@ -30,6 +30,7 @@ import type {
   CreateChequeBookBody,
 } from "./cheques.types";
 import AccountingFundChequeBookLeavesModal from "./AccountingFundChequeBookLeavesModal";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
 
 type FormValues = {
   treasuryAccount: ComboOption | null;
@@ -86,6 +87,7 @@ export default function AccountingFundChequeBooksModal({
   ref: ModalRefType;
 }) {
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
+  const canWrite = useAccountingWrite();
   const leavesRef = useModalRef();
   const deleteRef = useRef<ConfirmationModalRef>(null);
   const [bookToDelete, setBookToDelete] = useState<AccountingChequeBook | null>(
@@ -227,6 +229,7 @@ export default function AccountingFundChequeBooksModal({
             aria-label="حذف دسته‌چک"
             iconLeft={<IconTrashBin />}
             onPress={() => openDelete(rowData)}
+            planLocked={!canWrite} planFeature="accounting"
           />
         </div>
       ),
@@ -284,6 +287,7 @@ export default function AccountingFundChequeBooksModal({
           className="w-full"
           iconLeft={<IconTrashBin />}
           onPress={() => openDelete(rowData)}
+          planLocked={!canWrite} planFeature="accounting"
         >
           حذف دسته‌چک
         </Button>
@@ -367,6 +371,7 @@ export default function AccountingFundChequeBooksModal({
                   type="submit"
                   className="w-full lg:w-auto"
                   isPending={isCreating}
+                  planLocked={!canWrite} planFeature="accounting"
                 >
                   ثبت دسته‌چک
                 </Button>

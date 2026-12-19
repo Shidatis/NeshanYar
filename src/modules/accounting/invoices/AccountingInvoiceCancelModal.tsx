@@ -12,6 +12,8 @@ import { validators } from "st/constants/validators";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
 import type { AccountingInvoice } from "./invoices.types";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 type FormValues = {
   reason: string;
@@ -26,6 +28,8 @@ export default function AccountingInvoiceCancelModal({
 }: {
   ref: ModalRefType;
 }) {
+  const canWrite = useAccountingWrite();
+  const notifyPlanLock = useNotifyPlanLock();
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
 
   const {
@@ -59,6 +63,10 @@ export default function AccountingInvoiceCancelModal({
   };
 
   const handleSubmit = (values: FormValues) => {
+    if (!canWrite) {
+      notifyPlanLock?.("accounting");
+      return;
+    }
     if (!invoiceId || isPending) return;
     const reason = values.reason.trim();
     if (!reason) return;
@@ -115,6 +123,7 @@ export default function AccountingInvoiceCancelModal({
             type="submit"
             className="w-full"
             isPending={isPending}
+            planLocked={!canWrite} planFeature="accounting"
           >
             تایید ابطال
           </Button>

@@ -39,6 +39,8 @@ import { useUserStore } from "st/store/user";
 import { filterNavByAccess, getNavLink } from "st/utils/navigation";
 import { formatNumber } from "st/utils/parser";
 import { cn } from "st/utils/utils";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 import {
   matchesSearch,
   normalizeSearch,
@@ -261,6 +263,9 @@ const PaletteContent = ({ onClose }: { onClose: () => void }) => {
     inputRef.current?.focus();
   }, []);
   const user = useUserStore((state) => state.user);
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const notifyPlanLock = useNotifyPlanLock();
   // Recents are per user and workspace; nothing is read or saved without a user.
   const recentScope = user
     ? `${user.id}:${user.activeWorkspace?.id ?? "none"}`
@@ -357,7 +362,8 @@ const PaletteContent = ({ onClose }: { onClose: () => void }) => {
       isError ? "error" : isFetching || isDebouncing ? "loading" : undefined;
 
     const actions: PaletteItem[] = QUICK_ACTIONS.filter(
-      (action) => keys.has(action.access) && matchesSearch(term, action.label),
+      (action) =>
+        keys.has(action.access) && matchesSearch(term, action.label),
     ).map((action) => ({
       id: `action:${action.href}`,
       kind: "action",
@@ -598,6 +604,10 @@ const PaletteContent = ({ onClose }: { onClose: () => void }) => {
 
   const openItem = (item: PaletteItem, inNewTab: boolean) => {
     if (!isSameOriginHref(item.href)) return;
+    if (item.kind === "action" && !canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     remember(item);
     onClose();
     if (inNewTab) window.open(item.href, "_blank", "noopener,noreferrer");
@@ -804,6 +814,11 @@ const PaletteContent = ({ onClose }: { onClose: () => void }) => {
                     tabIndex={-1}
                     onMouseMove={() => setActiveIndex(index)}
                     onClick={(event) => {
+                      if (item.kind === "action" && !canWriteCrm) {
+                        event.preventDefault();
+                        notifyPlanLock?.("crm");
+                        return;
+                      }
                       remember(item);
                       if (!isModified(event) && !event.shiftKey) onClose();
                     }}

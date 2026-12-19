@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { RFieldRialTomanHint } from "@/modules/accounting/RialTomanHint";
@@ -68,6 +70,7 @@ export default function AccountingProductFormModal({
   onCreated,
   onCreatedWithInitialInventory,
 }: Props) {
+  const canWrite = useAccountingWrite();
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
   const pendingInitialInventoryRef = useRef(false);
   const purchaseUnit = useWatch({
@@ -362,7 +365,8 @@ export default function AccountingProductFormModal({
           submitButtonText="ذخیره"
           isPending={isPending}
           actionsEnd
-        />
+          planLocked={!canWrite} planFeature="accounting"
+            />
       </RForm>
     </ResponsiveModal>
   );

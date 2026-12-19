@@ -12,6 +12,8 @@ import type { Key, MenuTriggerProps } from "react-aria-components";
 import { Menu, MenuItem, MenuTrigger, Popover } from "react-aria-components";
 import type { SvgIcon } from "st/icons/icon.types";
 import { cn } from "st/utils/utils";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
+import type { PlanFeatureKey } from "@/modules/dashboard/subscription/planAccess";
 
 import ActionMenuSections from "./ActionMenuSections";
 
@@ -30,6 +32,8 @@ export type ActionMenuItem = {
   icon?: ComponentType<SvgIcon>;
   tone?: ActionMenuTone;
   isDisabled?: boolean;
+  planLocked?: boolean;
+  planFeature?: string;
   onAction?: () => void;
 };
 
@@ -85,6 +89,7 @@ const FlatActionMenu = ({
   className,
   matchTriggerWidth = false,
 }: ActionMenuProps) => {
+  const notifyPlanLock = useNotifyPlanLock();
   const [triggerNode, setTriggerNode] = useState<HTMLElement | null>(null);
   const [resolvedPlacement, setResolvedPlacement] =
     useState<Placement>(placement);
@@ -94,7 +99,14 @@ const FlatActionMenu = ({
   }, []);
 
   const handleAction = (key: Key) => {
-    items.find((item) => item.id === String(key))?.onAction?.();
+    const item = items.find((entry) => entry.id === String(key));
+    if (item?.planLocked) {
+      if (item.planFeature) {
+        notifyPlanLock?.(item.planFeature as PlanFeatureKey);
+      }
+      return;
+    }
+    item?.onAction?.();
     onAction?.(key);
   };
 
@@ -155,13 +167,21 @@ const FlatActionMenu = ({
           )}
         >
           {items.map(
-            ({ id, label, icon: Icon, tone = "default", isDisabled }) => (
+            ({
+              id,
+              label,
+              icon: Icon,
+              tone = "default",
+              isDisabled,
+              planLocked,
+            }) => (
               <MenuItem
                 key={id}
                 id={id}
-                isDisabled={isDisabled}
+                isDisabled={Boolean(isDisabled) && !planLocked}
                 className={cn(
                   "gap-12x px-16x py-12x rtl body-base flex cursor-pointer items-center outline-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40",
+                  planLocked && "cursor-not-allowed opacity-40",
                   matchTriggerWidth ? "min-w-0" : "whitespace-nowrap",
                   itemToneClass[tone],
                 )}
