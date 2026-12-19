@@ -225,20 +225,12 @@ export const SKETCH_FONTS = [
     "label": "B Yekan"
   },
   {
-    "id": "B Yekan+",
-    "label": "B Yekan+"
-  },
-  {
     "id": "B Zar",
     "label": "B Zar"
   },
   {
     "id": "B Ziba",
     "label": "B Ziba"
-  },
-  {
-    "id": "Dima Classic",
-    "label": "Dima Classic"
   },
   {
     "id": "Dima Esfahan",

@@ -6,6 +6,7 @@ import { createSketchOperationRegistry } from "@/modules/dashboard/sketch/operat
 import { resolveSketchVisualBounds } from "@/modules/dashboard/sketch/domain/transform/sketchVisualBoundsResolver";
 import type { SketchDocument } from "@/modules/dashboard/sketch/domain/documents";
 import {
+  applySvgPaintDefaults,
   designNextBoxToSketchItem,
   type DesignNextImportedBox,
 } from "./designNextSvgImport";
@@ -59,7 +60,7 @@ vi.mock("./designNextSvgImport", async (actual) => ({
   ...(await actual<typeof import("./designNextSvgImport")>()),
   importSvgWithDesignNext: vi.fn(async () => {
     if (!boxes.value.length) throw new Error("فایل SVG معتبر نیست.");
-    return { boxes: boxes.value, status: "" };
+    return { boxes: boxes.value, status: "", page: { width: 100 * MM, height: 60 * MM } };
   }),
 }));
 
@@ -151,10 +152,14 @@ describe("Stage 6: SVG Import (DesignNext adapter)", () => {
     const before = s.documentStore.getState().getDocument();
     boxes.value = [box()];
     const ids = await importSvgTextIntoSession(s, "<svg/>", "replacement.svg", "replace");
+    const opened = s.documentStore.getState().getDocument();
+    expect(opened.page).toMatchObject({ width: 100 * MM, height: 60 * MM });
     expect(s.documentStore.getState().getDocument().items.map((item) => item.id)).toEqual(ids);
     expect(s.editorStore.getState().selectedIds).toEqual(ids);
     s.documentStore.getState().undo();
     expect(s.documentStore.getState().getDocument()).toEqual(before);
+    s.documentStore.getState().redo();
+    expect(s.documentStore.getState().getDocument()).toEqual(opened);
   });
 
   it("does not commit an assistant design cancelled during import", async () => {
@@ -232,5 +237,37 @@ describe("Stage 6: SVG Import (DesignNext adapter)", () => {
     );
 
     expect(item.convertedFromText).toBe(true);
+  });
+});
+
+describe("SVG paint defaults", () => {
+  function root(attrs: Record<string, string>) {
+    return {
+      getAttribute: (name: string) => attrs[name] ?? null,
+      setAttribute: (name: string, value: string) => { attrs[name] = value; },
+    } as unknown as SVGSVGElement;
+  }
+
+  it("inherits black without adding a stroke", () => {
+    const attrs: Record<string, string> = {};
+    applySvgPaintDefaults(root(attrs));
+    expect(attrs.fill).toBe("#000000");
+    expect(attrs.stroke).toBeUndefined();
+    expect(attrs["stroke-width"]).toBe("1");
+  });
+
+  it("uses one SVG user unit for a declared stroke with no width", () => {
+    const attrs: Record<string, string> = { stroke: "red", fill: "none" };
+    applySvgPaintDefaults(root(attrs));
+    expect(attrs.stroke).toBe("red");
+    expect(attrs.fill).toBe("none");
+    expect(attrs["stroke-width"]).toBe("1");
+  });
+
+  it.each(["0", "0.001", "4"])("preserves explicit width %s and paint", width => {
+    const attrs = { fill: "url(#g)", stroke: "none", "stroke-width": width };
+    const before = { ...attrs };
+    applySvgPaintDefaults(root(attrs));
+    expect(attrs).toEqual(before);
   });
 });

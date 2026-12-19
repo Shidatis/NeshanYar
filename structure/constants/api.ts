@@ -736,13 +736,7 @@ export const GetApi = {
     key: (id: string, workspaceId: string) =>
       [`/admin/users/${id}/workspaces/${workspaceId}/transactions`] as const,
   },
-  /** Placeholder until admin manual-payments API is ready. */
-  adminUserWorkspaceManualPayments: {
-    url: (id: string, workspaceId: string) =>
-      `/admin/users/${id}/workspaces/${workspaceId}/manual-payments`,
-    key: (id: string, workspaceId: string) =>
-      [`/admin/users/${id}/workspaces/${workspaceId}/manual-payments`] as const,
-  },
+
   adminUserNotes: {
     url: (id: string) => `/admin/users/${id}/notes`,
     key: (id: string) => [`/admin/users/${id}/notes`] as const,

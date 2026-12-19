@@ -600,6 +600,7 @@
             // preserveAspectRatio). px only via MM_TO_PX when boxes are created.
             const scale = docMap.mmPerUserX * __S.MM_TO_PX;
             const scaleY = docMap.mmPerUserY * __S.MM_TO_PX;
+            editor.applySvgPaintDefaults?.(svg);
             const importUnitsPerCm = docMap.unitsPerCm;
             // Logical objects are chosen on the SOURCE tree once (root hoisted), tagged with
             // data-dn-idx, then matched in the mounted clone by attribute (never by position).
@@ -1076,10 +1077,11 @@
          * Never clears boxes, never changes page size, keeps undo/redo; the whole import = 1 undo step.
          * On any error the document, history and dirty flag are restored untouched. View-only fit after.
          */
-        function importSvgAdditive(text, fileName) {
+        function importSvgAdditive(text, fileName, onPageSize) {
             let parsed;
             try {
                 parsed = parseSvgForOpen(text, fileName);
+                if (onPageSize) onPageSize(parsed.openPage);
             } catch (err) {
                 setStatus("افزودن SVG ناموفق: " + (err && err.message ? err.message : "SVG نامعتبر"));
                 return false;

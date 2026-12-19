@@ -12,9 +12,11 @@ export function groupDragTarget(
   point: Point,
   zoom = 1,
 ) {
-  if (!bounds || selectedIds?.length !== 1 ||
+  if (!bounds || !selectedIds?.length ||
       point.x < bounds.x || point.x > bounds.x + bounds.width ||
       point.y < bounds.y || point.y > bounds.y + bounds.height) return undefined;
+  // Any selected id starts a move of the full selection, including its gaps.
+  if (selectedIds.length > 1) return selectedIds[0];
   const selected = document.items.find(item => item.id === selectedIds[0]);
   if (!selected) return undefined;
   // Drag the selected object through overlapping layers. A click still picks the top hit.

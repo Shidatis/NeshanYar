@@ -21,7 +21,7 @@ export async function importSvgTextIntoSession(
   const initialDocument = session.documentStore.getState().getDocument();
   const { importSvgWithDesignNext, designNextBoxToSketchItem } =
     await import("./designNextSvgImport");
-  const { boxes } = await importSvgWithDesignNext(text, fileName);
+  const { boxes, page } = await importSvgWithDesignNext(text, fileName, mode === "replace");
   const { editableSvgText } = await import("./editableSvgText");
   const leaves = await Promise.all(boxes.map(async (box) => {
     const item = designNextBoxToSketchItem(box, createSketchId());
@@ -44,6 +44,7 @@ export async function importSvgTextIntoSession(
   const before = store.getDocument();
   store.applyChange(
     {
+      ...(mode === "replace" && page ? { page } : {}),
       remove: mode === "replace" ? before.items.map((item) => item.id) : [],
       add: items.map((item) => ({ item })),
     },
@@ -57,7 +58,8 @@ export async function importSvgTextIntoSession(
   session.editorStore.getState().selectItems(ids, "replace", {
     styleOwner: "first",
   });
-  session.fitToItems(leaves.map(item => item.id));
+  if (mode === "replace" && page) session.fitToPage();
+  else session.fitToItems(leaves.map(item => item.id));
   return ids;
 }
 

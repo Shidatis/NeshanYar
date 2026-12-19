@@ -43,7 +43,7 @@ export default function SketchLayerItem({
   onToggleExpanded,
   onUngroup,
 }: Props) {
-  const { label, icon } = getSketchElementMeta(String(item.type), "layer");
+  const { label, icon } = getSketchElementMeta(item, "layer");
 
   const name = displayName ?? getLayerName(item);
 

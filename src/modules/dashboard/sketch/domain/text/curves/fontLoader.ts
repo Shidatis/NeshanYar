@@ -35,6 +35,7 @@ export type FontGlyph = {
 };
 
 export type ParsedFont = {
+  numGlyphs?: number;
   charToGlyphIndex?: (character: string) => number;
   unitsPerEm: number;
   ascender: number;
@@ -77,7 +78,7 @@ async function fetchAndParseFont(
 
   const buffer = await response.arrayBuffer();
 
-  const font = opentype.parse(buffer) as ParsedFont;
+  const font = opentype.parse(buffer, { lowMemory: true }) as ParsedFont;
 
   if (
     !font?.glyphs ||
