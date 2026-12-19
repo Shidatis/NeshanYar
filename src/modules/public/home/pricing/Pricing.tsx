@@ -5,6 +5,7 @@ import { useState } from "react";
 import RSegmentedTabs from "st/components/Tab/RSegmentedTabs";
 import PlanCard from "./PlanCard";
 import {
+  getPlanPeriodPricing,
   PLAN_BILLING_PERIODS,
   PLANS,
   type PlanBillingPeriod,
@@ -49,18 +50,21 @@ const Pricing = () => {
             }))}
           />
           <div className="gap-16x flex w-full flex-col justify-center md:flex-row">
-            {PLANS.map((plan) => (
-              <PlanCard
-                key={plan.title}
-                title={plan.title}
-                description={plan.description}
-                price={plan.price}
-                originalPrice={plan.originalPrice}
-                discountPercent={plan.discountPercent}
-                periodLabel={selectedPeriod.periodLabel}
-                features={plan.features}
-              />
-            ))}
+            {PLANS.map((plan) => {
+              const pricing = getPlanPeriodPricing(plan, billingMonths);
+              return (
+                <PlanCard
+                  key={plan.title}
+                  title={plan.title}
+                  description={plan.description}
+                  price={pricing.price}
+                  originalPrice={pricing.originalPrice}
+                  discountPercent={pricing.discountPercent}
+                  periodLabel={selectedPeriod.periodLabel}
+                  features={plan.features}
+                />
+              );
+            })}
           </div>
         </div>
       </div>

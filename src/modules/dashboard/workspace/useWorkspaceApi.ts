@@ -35,11 +35,15 @@ export function useWorkspaces() {
 }
 
 /** GET /workspaces/:id/members */
-export function useWorkspaceMembers(workspaceId: string) {
+export function useWorkspaceMembers(
+  workspaceId: string,
+  options?: { enabled?: boolean },
+) {
+  const enabled = (options?.enabled ?? true) && !!workspaceId;
   const query = useApiQuery<unknown>({
     url: GetApi.workspaceMembers.url(workspaceId),
     queryKey: GetApi.workspaceMembers.key(workspaceId),
-    queryOptions: { enabled: !!workspaceId },
+    queryOptions: { enabled },
   });
 
   const members = useMemo(

@@ -25,10 +25,12 @@ import { useToast } from "st/hooks/useToast";
 import { api } from "st/lib/api";
 import {
   useWorkspaceMembers,
+  useWorkspaces,
   workspaceMembershipKeys,
 } from "./useWorkspaceApi";
 import { openUserManagement } from "./UserManagement";
 import {
+  canManageWorkspaceMembers,
   getRoleLabel,
   INVITATION_STATUS_META,
   type CreateWorkspacePayload,
@@ -231,7 +233,15 @@ const EditWorkspaceForm = ({
 }: Omit<WorkspaceFormProps, "mode"> & { workspace: WorkspaceRef }) => {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
-  const { members } = useWorkspaceMembers(workspace.id);
+  const { workspaces, isSuccess: workspacesReady } = useWorkspaces();
+  const listedWorkspace = workspaces.find(
+    (item) => String(item.id) === String(workspace.id),
+  );
+  const canManageMembers =
+    workspacesReady && canManageWorkspaceMembers(listedWorkspace);
+  const { members } = useWorkspaceMembers(workspace.id, {
+    enabled: canManageMembers,
+  });
   const [removedIds, setRemovedIds] = useState<Set<string>>(new Set());
 
   const methods = useForm<FormValues>({
@@ -329,23 +339,25 @@ const EditWorkspaceForm = ({
               میزکار یا حذف کاربر است.
             </p>
           </div>
-          <UsersSection
-            chips={visibleMembers.map(({ id, name, phone, userId }) => ({
-              id,
-              label: userId
-                ? name || phone
-                : `${name || phone} (${INVITATION_STATUS_META.pending.label})`,
-              onRemove: userId ? () => removeMember(userId) : undefined,
-            }))}
-            onManageUsers={() => openUserManagement(workspace)}
-            onAddUser={() =>
-              openWorkspaceUserForm({
-                mode: "add",
-                workspaceId: workspace.id,
-                lockWorkspace: true,
-              })
-            }
-          />
+          {canManageMembers ? (
+            <UsersSection
+              chips={visibleMembers.map(({ id, name, phone, userId }) => ({
+                id,
+                label: userId
+                  ? name || phone
+                  : `${name || phone} (${INVITATION_STATUS_META.pending.label})`,
+                onRemove: userId ? () => removeMember(userId) : undefined,
+              }))}
+              onManageUsers={() => openUserManagement(workspace)}
+              onAddUser={() =>
+                openWorkspaceUserForm({
+                  mode: "add",
+                  workspaceId: workspace.id,
+                  lockWorkspace: true,
+                })
+              }
+            />
+          ) : null}
         </div>
       </ChildLayerPanel>
     </RForm>

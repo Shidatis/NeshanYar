@@ -16,6 +16,7 @@ import { PropsWithChildren, useEffect } from "react";
 import { DashboardMainArea } from "st/components/DashboardChildLayer";
 import { AccountingNavConfig } from "st/constants/Sidebar";
 import AuthGuard from "st/provider/AuthGuard";
+import WorkspaceGuard from "st/provider/WorkspaceGuard";
 
 export default function DashboardLayoutClient({
   children,
@@ -45,7 +46,8 @@ export default function DashboardLayoutClient({
 
   return (
     <AuthGuard>
-      <PlanLockNoticeProvider>
+      <WorkspaceGuard>
+        <PlanLockNoticeProvider>
       <div className={shellClass}>
         {!isDesignPage && <DashboardSidebar items={navItems} />}
 
@@ -73,7 +75,8 @@ export default function DashboardLayoutClient({
       <PwaInstallPrompt />
       <CapacitorLocalNotificationBridge />
       {!isDesignPage && <CommandPaletteHost />}
-      </PlanLockNoticeProvider>
+        </PlanLockNoticeProvider>
+      </WorkspaceGuard>
     </AuthGuard>
   );
 }

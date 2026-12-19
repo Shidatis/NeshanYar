@@ -11,6 +11,17 @@ export type WorkspaceListItem = ActiveWorkspace & {
   isActive: boolean;
 };
 
+/** Member management is limited to the workspace owner and manager. */
+export function canManageWorkspaceMembers(
+  workspace:
+    | Pick<ActiveWorkspace, "role" | "isOwner">
+    | null
+    | undefined,
+): boolean {
+  if (!workspace) return false;
+  return workspace.isOwner || workspace.role === "manager";
+}
+
 export type InvitationStatus = "pending" | "accepted" | "rejected";
 
 export type WorkspaceInvitation = {

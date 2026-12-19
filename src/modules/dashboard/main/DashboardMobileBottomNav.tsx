@@ -80,7 +80,7 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
     label: "میزکار",
     icon: IconUser,
     kind: "workspace",
-    matchPrefixes: [AllTab.settings.link],
+    matchPrefixes: [AllTab.settings.link, AllTab.workspaces.link],
   },
 ];
 

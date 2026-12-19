@@ -2,7 +2,6 @@
 
 import UserProfileModal from "@/components/modals/UserProfileModal";
 import { clearAllRecents } from "@/modules/dashboard/main/commandPalette/paletteUtils";
-import { openWorkspaceManagement } from "@/modules/dashboard/workspace/openWorkspaceManagement";
 import {
   IconAltArrowDown,
   IconRefresh,
@@ -41,7 +40,7 @@ export const ACCOUNT_MENU_ITEMS: (ActionMenuItem & { href?: string })[] = [
     id: "workspace",
     label: "تغییر / افزودن میزکار",
     icon: IconRefresh,
-    onAction: () => openWorkspaceManagement(),
+    href: AllTab.workspaces.link,
   },
   {
     id: "settings",
@@ -60,7 +59,7 @@ const AccountMenu = ({ className, placement }: AccountMenuProps) => {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const workspaceName = useUserStore(
-    (s) => s.user?.activeWorkspace?.name ?? "اصلی",
+    (s) => s.user?.activeWorkspace?.name ?? "انتخاب نشده",
   );
   const profileRef = useModalRef();
 

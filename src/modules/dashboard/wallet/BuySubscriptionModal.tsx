@@ -4,6 +4,7 @@ import ModalHeader from "@/components/modals/ModalHeader";
 import { getRemainingPlanDays } from "@/modules/dashboard/subscription/SubscriptionBanner";
 import PlanCard from "@/modules/public/home/pricing/PlanCard";
 import {
+  getPlanPeriodPricing,
   PLAN_BILLING_PERIODS,
   PLANS,
   type Plan,
@@ -106,7 +107,7 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
     activationRef.current.open({
       planCode: plan.code,
       planTitle: plan.title,
-      price: plan.price,
+      price: getPlanPeriodPricing(plan, billingMonths).price,
       billingMonths,
       durationDays: billingMonths * 30,
       currentPlanTitle: subscription.planTitle || WALLET_PLACEHOLDER,
@@ -145,20 +146,25 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
           />
 
           <div className="gap-16x grid grid-cols-1 md:grid-cols-3">
-            {PLANS.map((plan) => (
-              <PlanCard
-                key={plan.code}
-                title={plan.title}
-                description={plan.description}
-                price={plan.price}
-                originalPrice={plan.originalPrice}
-                discountPercent={plan.discountPercent}
-                periodLabel={selectedPeriod.periodLabel}
-                features={plan.features}
-                isPending={isPending && variables?.body.planCode === plan.code}
-                onPurchase={() => handlePurchase(plan)}
-              />
-            ))}
+            {PLANS.map((plan) => {
+              const pricing = getPlanPeriodPricing(plan, billingMonths);
+              return (
+                <PlanCard
+                  key={plan.code}
+                  title={plan.title}
+                  description={plan.description}
+                  price={pricing.price}
+                  originalPrice={pricing.originalPrice}
+                  discountPercent={pricing.discountPercent}
+                  periodLabel={selectedPeriod.periodLabel}
+                  features={plan.features}
+                  isPending={
+                    isPending && variables?.body.planCode === plan.code
+                  }
+                  onPurchase={() => handlePurchase(plan)}
+                />
+              );
+            })}
           </div>
         </div>
       </ResponsiveModal>
