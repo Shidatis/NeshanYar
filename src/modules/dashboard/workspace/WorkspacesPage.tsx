@@ -30,7 +30,10 @@ import { SearchBar } from "st/components/Table";
 import { GetApi, SendApi } from "st/constants/api";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
-import { resolveWorkspaceReturnRedirect } from "st/lib/auth-redirect";
+import {
+  needsWorkspaceChoice,
+  resolveWorkspaceReturnRedirect,
+} from "st/lib/auth-redirect";
 import { useUserStore } from "st/store/user";
 import { cn } from "st/utils/utils";
 import {
@@ -91,7 +94,9 @@ const getWorkspaceRoleDisplay = (workspace: {
 
 const WorkspacesPage = () => {
   const router = useRouter();
-  const activeWorkspace = useUserStore((s) => s.user?.activeWorkspace ?? null);
+  const user = useUserStore((s) => s.user);
+  const activeWorkspace = user?.activeWorkspace ?? null;
+  const isSelectingOnEntry = needsWorkspaceChoice(user);
   const syncActiveWorkspace = useSyncActiveWorkspace();
 
   const buySubscriptionRef = useModalRef();
@@ -381,7 +386,13 @@ const WorkspacesPage = () => {
           </section>
         ) : null}
 
-        <div className="gap-16x grid grid-cols-1 items-start lg:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)]">
+        <div
+          className={cn(
+            "gap-16x grid grid-cols-1 items-start",
+            !isSelectingOnEntry &&
+              "lg:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)]",
+          )}
+        >
         {/* Workspaces list card */}
         <section className="rounded-16r border-border-subtle bg-surface-default p-16x md:p-20x gap-16x flex flex-col border">
           <div className="gap-8x flex items-center">
@@ -528,63 +539,65 @@ const WorkspacesPage = () => {
           </RestSync>
         </section>
 
-        <div className="gap-16x flex flex-col">
-          <section className="rounded-16r border-border-subtle bg-surface-defaultWhite p-16x md:p-20x gap-16x flex flex-col justify-between border">
-            <div className="gap-12x flex flex-col">
-              <div className="gap-8x flex items-center">
-                <h6 className="heading-b6 text-font-default">دعوت‌های من</h6>
-                <Badge color="warning" variant="filled" size="sm">
-                  {String(pendingInvites)}
-                </Badge>
-              </div>
-              <p className="body-base text-font-neutral">
-                {pendingInvites > 0
-                  ? `${String(pendingInvites)} دعوت برای پیوستن به میزکار منتظر پاسخ شماست.`
-                  : "دعوت در انتظاری ندارید."}
-              </p>
-            </div>
-            <div>
-              <Button
-                color="primary"
-                className="w-full sm:w-auto"
-                iconLeft={<IconArrowLeft />}
-                onPress={openMyInvitations}
-              >
-                مشاهده دعوت‌ها
-              </Button>
-            </div>
-          </section>
-
-          {canManageActiveMembers && activeWorkspace ? (
+        {!isSelectingOnEntry ? (
+          <div className="gap-16x flex flex-col">
             <section className="rounded-16r border-border-subtle bg-surface-defaultWhite p-16x md:p-20x gap-16x flex flex-col justify-between border">
               <div className="gap-12x flex flex-col">
-                <h6 className="heading-b6 text-font-default">
-                  اعضای میزکار فعال
-                </h6>
-                <div className="gap-8x body-base text-font-neutral flex flex-wrap items-center">
-                  <span>{`${String(activeMembersCount)} عضو فعال`}</span>
-                  <MetaDot />
-                  <span>{`${String(pendingMembersCount)} دعوت در انتظار`}</span>
+                <div className="gap-8x flex items-center">
+                  <h6 className="heading-b6 text-font-default">دعوت‌های من</h6>
+                  <Badge color="warning" variant="filled" size="sm">
+                    {String(pendingInvites)}
+                  </Badge>
                 </div>
+                <p className="body-base text-font-neutral">
+                  {pendingInvites > 0
+                    ? `${String(pendingInvites)} دعوت برای پیوستن به میزکار منتظر پاسخ شماست.`
+                    : "دعوت در انتظاری ندارید."}
+                </p>
               </div>
               <div>
                 <Button
                   color="primary"
                   className="w-full sm:w-auto"
                   iconLeft={<IconArrowLeft />}
-                  onPress={() =>
-                    openUserManagement({
-                      id: String(activeWorkspace.id),
-                      name: activeWorkspace.name,
-                    })
-                  }
+                  onPress={openMyInvitations}
                 >
-                  مشاهده اعضا
+                  مشاهده دعوت‌ها
                 </Button>
               </div>
             </section>
-          ) : null}
-        </div>
+
+            {canManageActiveMembers && activeWorkspace ? (
+              <section className="rounded-16r border-border-subtle bg-surface-defaultWhite p-16x md:p-20x gap-16x flex flex-col justify-between border">
+                <div className="gap-12x flex flex-col">
+                  <h6 className="heading-b6 text-font-default">
+                    اعضای میزکار فعال
+                  </h6>
+                  <div className="gap-8x body-base text-font-neutral flex flex-wrap items-center">
+                    <span>{`${String(activeMembersCount)} عضو فعال`}</span>
+                    <MetaDot />
+                    <span>{`${String(pendingMembersCount)} دعوت در انتظار`}</span>
+                  </div>
+                </div>
+                <div>
+                  <Button
+                    color="primary"
+                    className="w-full sm:w-auto"
+                    iconLeft={<IconArrowLeft />}
+                    onPress={() =>
+                      openUserManagement({
+                        id: String(activeWorkspace.id),
+                        name: activeWorkspace.name,
+                      })
+                    }
+                  >
+                    مشاهده اعضا
+                  </Button>
+                </div>
+              </section>
+            ) : null}
+          </div>
+        ) : null}
         </div>
       </div>
 

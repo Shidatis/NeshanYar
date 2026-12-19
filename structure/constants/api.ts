@@ -851,6 +851,10 @@ export const GetApi = {
       workspaceId,
     ],
   },
+  adminProactiveSupportLogs: {
+    url: "/admin/proactive-support/logs",
+    key: ["/admin/proactive-support/logs"],
+  },
 
   //media
   mediaSummary: {
