@@ -27,6 +27,8 @@ import type {
 } from "./dashboard.types";
 import splitStyles from "./OpportunityActionSplitButton.module.css";
 import { useDashboard } from "./useDashboard";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const AddCustomerModal = dynamic(
   () => import("@/components/modals/AddCustomerModal"),
@@ -104,9 +106,11 @@ type OnFollowUp = (task: DashboardTodayTask) => void;
 const ActionFollowUpSplitButton = ({
   onFollowUp,
   onActionDetail,
+  isFollowUpDisabled,
 }: {
   onFollowUp: () => void;
   onActionDetail: () => void;
+  isFollowUpDisabled?: boolean;
 }) => (
   <div className={splitStyles.buttons}>
     <button
@@ -118,8 +122,13 @@ const ActionFollowUpSplitButton = ({
     </button>
     <button
       type="button"
-      className="body-base leading-none"
       onClick={onFollowUp}
+      aria-disabled={isFollowUpDisabled || undefined}
+      className={
+        isFollowUpDisabled
+          ? "body-base leading-none cursor-not-allowed opacity-30"
+          : "body-base leading-none"
+      }
     >
       <span>نتیجه پیگیری</span>
     </button>
@@ -129,9 +138,11 @@ const ActionFollowUpSplitButton = ({
 const TaskCard = ({
   task,
   onFollowUp,
+  isFollowUpDisabled,
 }: {
   task: DashboardTodayTask;
   onFollowUp: OnFollowUp;
+  isFollowUpDisabled?: boolean;
 }) => {
   const router = useRouter();
   const related = RELATED_TYPES[task.relatedType];
@@ -173,6 +184,7 @@ const TaskCard = ({
         <ActionFollowUpSplitButton
           onFollowUp={() => onFollowUp(task)}
           onActionDetail={openActionDetail}
+          isFollowUpDisabled={isFollowUpDisabled}
         />
       </div>
     </div>
@@ -257,10 +269,12 @@ const TaskPagesSlider = ({
   items,
   gridClassName,
   onFollowUp,
+  isFollowUpDisabled,
 }: {
   items: DashboardTodayTask[];
   gridClassName: string;
   onFollowUp: OnFollowUp;
+  isFollowUpDisabled?: boolean;
 }) => {
   const pages = toPages(items);
   const [currentPage, setCurrentPage] = useState(0);
@@ -282,7 +296,12 @@ const TaskPagesSlider = ({
             className={cn("keen-slider__slide", gridClassName)}
           >
             {page.map((task) => (
-              <TaskCard key={task.id} task={task} onFollowUp={onFollowUp} />
+              <TaskCard
+                key={task.id}
+                task={task}
+                onFollowUp={onFollowUp}
+                isFollowUpDisabled={isFollowUpDisabled}
+              />
             ))}
           </div>
         ))}
@@ -318,6 +337,9 @@ const TodayWork = () => {
   const saleChanceTutorialRef = useModalRef();
   const followUpRef = useModalRef();
   const { hasCustomer, hasSalesOpportunity } = useUserProgress();
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const notifyPlanLock = useNotifyPlanLock();
   const [showAllTasks, setShowAllTasks] = useState(false);
   const {
     todayTasks,
@@ -326,14 +348,28 @@ const TodayWork = () => {
   } = useDashboard();
   const awaitingTasks = isLoading && todayTasks.length === 0;
   const showTaskSkeleton = useDeferredLoading(awaitingTasks);
-  const openAddCustomer = () =>
+  const openAddCustomer = () => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     (hasCustomer ? customerRef : customerTutorialRef).current.open();
-  const openAddSaleChance = () =>
+  };
+  const openAddSaleChance = () => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     (hasSalesOpportunity
       ? saleChanceRef
       : saleChanceTutorialRef
     ).current.open();
-  const openFollowUp = (task: DashboardTodayTask) =>
+  };
+  const openFollowUp = (task: DashboardTodayTask) => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     followUpRef.current.open({
       actionTitle: task.title,
       actionId: task.id,
@@ -353,6 +389,7 @@ const TodayWork = () => {
         ? { id: task.ownerUserId, label: task.ownerName || task.ownerUserId }
         : undefined,
     } satisfies FollowUpPayload);
+  };
   const isFirst = !hasCustomer && !hasSalesOpportunity;
   const content = EMPTY_STATE_CONTENT[isFirst ? "first" : "empty"];
 
@@ -363,6 +400,8 @@ const TodayWork = () => {
         onPress={
           isFirst ? openAddCustomer : () => router.push(AllTab.Opportunity.link)
         }
+        planLocked={isFirst && !canWriteCrm}
+        planFeature="crm"
       >
         {isFirst ? "ثبت مشتری" : "ثبت اقدام"}
       </Button>
@@ -372,6 +411,7 @@ const TodayWork = () => {
           className="px-16x"
           onPress={openAddSaleChance}
           variant="outlined"
+          planLocked={!canWriteCrm} planFeature="crm"
         >
           فرصت فروش
         </Button>
@@ -398,7 +438,12 @@ const TodayWork = () => {
         <>
           <div className="gap-12x flex w-full flex-col md:hidden">
             {mobileTasks.map((task) => (
-              <TaskCard key={task.id} task={task} onFollowUp={openFollowUp} />
+              <TaskCard
+                key={task.id}
+                task={task}
+                onFollowUp={openFollowUp}
+                isFollowUpDisabled={!canWriteCrm}
+              />
             ))}
           </div>
           {hasMoreTasks && !showAllTasks && (
@@ -420,6 +465,7 @@ const TodayWork = () => {
                 items={todayTasks}
                 gridClassName={gridClassName}
                 onFollowUp={openFollowUp}
+                isFollowUpDisabled={!canWriteCrm}
                 key={todayTaskUpdatedAt}
               />
             ) : (
@@ -429,6 +475,7 @@ const TodayWork = () => {
                     key={task.id}
                     task={task}
                     onFollowUp={openFollowUp}
+                    isFollowUpDisabled={!canWriteCrm}
                   />
                 ))}
               </div>

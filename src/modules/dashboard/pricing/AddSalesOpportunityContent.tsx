@@ -9,6 +9,7 @@ import { SearchBar } from "st/components/Table";
 import { GetApi } from "st/constants/api";
 import { useApiQuery } from "st/hooks/useApi";
 import { toJalali } from "st/utils/utils";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 export type SelectedSalesOpportunity = {
   id: string;
@@ -77,6 +78,8 @@ const AddSalesOpportunityContent = ({
 }: AddCustomerContentProps) => {
   const [search, setSearch] = useState<string | undefined>();
   const [addingOpportunity, setAddingOpportunity] = useState(false);
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
 
   const { data: suggestedOpportunities, isLoading } = useApiQuery<{
     data?: {
@@ -151,6 +154,7 @@ const AddSalesOpportunityContent = ({
             size="sm"
             iconLeft={<IconAdd />}
             onPress={() => setAddingOpportunity(true)}
+            planLocked={!canWriteCrm} planFeature="crm"
           >
             افزودن فرصت فروش
           </Button>
@@ -170,6 +174,7 @@ const AddSalesOpportunityContent = ({
             <EmptyOpportunities
               search={search}
               onAdd={() => setAddingOpportunity(true)}
+              canWriteCrm={canWriteCrm}
             />
           ) : null}
         </div>
@@ -219,9 +224,11 @@ const ChooseOpportunityCard = ({
 const EmptyOpportunities = ({
   search,
   onAdd,
+  canWriteCrm,
 }: {
   search?: string;
   onAdd: () => void;
+  canWriteCrm?: boolean;
 }) => (
   <div className="p-16x gap-16x rounded-8r border-border-brandSubtle bg-surface-default flex flex-col items-center border border-dashed">
     <div className="bg-surface-brandMuted rounded-8r p-8x text-font-brand w-fit">
@@ -236,7 +243,7 @@ const EmptyOpportunities = ({
       می‌توانید همین‌جا فرصت فروش جدید بسازید و در صورت نیاز مشتری هم اضافه
       کنید.
     </p>
-    <Button iconLeft={<IconAdd />} onPress={onAdd}>
+    <Button iconLeft={<IconAdd />} onPress={onAdd} planLocked={!canWriteCrm} planFeature="crm">
       افزودن فرصت فروش
     </Button>
   </div>

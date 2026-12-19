@@ -4,6 +4,7 @@ import ModalHeader from "@/components/modals/ModalHeader";
 import Button from "st/components/Button";
 import { ResponsiveModal } from "st/components/Modal";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
 
 type InvoiceCreditPlan = {
   title: string;
@@ -55,6 +56,7 @@ export default function AccountingInvoiceCreditModal({
   ref: ModalRefType;
 }) {
   const { isOpen, setIsOpen } = useModalController({ ref });
+  const canWrite = useAccountingWrite();
 
   return (
     <ResponsiveModal
@@ -95,7 +97,9 @@ export default function AccountingInvoiceCreditModal({
               ))}
             </ul>
 
-            <Button className="w-full">خرید اعتبار</Button>
+            <Button className="w-full" planLocked={!canWrite} planFeature="accounting">
+              خرید اعتبار
+            </Button>
           </div>
         ))}
       </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { RFieldRialTomanHint } from "@/modules/accounting/RialTomanHint";
@@ -63,6 +65,7 @@ export default function AccountingFundChequeBounceModal({
 }: {
   ref: ModalRefType;
 }) {
+  const canWrite = useAccountingWrite();
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
 
   const {
@@ -229,7 +232,8 @@ export default function AccountingFundChequeBounceModal({
           cancelButtonText="لغو و بازگشت"
           submitButtonText="ثبت عملیات"
           isPending={isPending}
-        />
+          planLocked={!canWrite} planFeature="accounting"
+          />
       </RForm>
     </ResponsiveModal>
   );

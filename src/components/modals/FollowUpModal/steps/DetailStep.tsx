@@ -7,6 +7,7 @@ import { useToast } from "st/hooks/useToast";
 import { formatNumber } from "st/utils/parser";
 import { cn, toJalali } from "st/utils/utils";
 import type { FollowUpProforma } from "../followUpModal.types";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const formatDueAt = (dueAt: string) => {
   const { date, time } = toJalali(dueAt, true, true);
@@ -30,6 +31,8 @@ type Props = {
 };
 
 const DetailStep = ({ dueAt, phone, proforma, owner, onSubmit }: Props) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
   const breakpoint = useBreakpoint();
   const isPhone = breakpoint === "xs" || breakpoint === "sm";
   const { showToast } = useToast();
@@ -103,7 +106,9 @@ const DetailStep = ({ dueAt, phone, proforma, owner, onSubmit }: Props) => {
             کپی شماره تماس
           </Button>
         )}
-        <Button onPress={onSubmit}>ثبت نتیجه</Button>
+        <Button onPress={onSubmit} planLocked={!canWriteCrm} planFeature="crm">
+          ثبت نتیجه
+        </Button>
       </div>
     </div>
   );

@@ -17,6 +17,7 @@ import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useUserStore } from "st/store/user";
 import ModalFooter from "../ModalFooter";
 import ModalHeader from "../ModalHeader";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 import {
   FOLLOW_UP_TYPES,
   RELATED_FIELD,
@@ -114,6 +115,8 @@ const AddFollowUpModal = ({
   isPending,
   onSubmit,
 }: Props) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
   const workspaceReminderMinutes = useUserStore(
     (s) => s.user?.activeWorkspace?.actionReminderMinutes,
   );
@@ -293,6 +296,7 @@ const AddFollowUpModal = ({
           submitButtonText="ثبت اقدام"
           cancelButtonText="لغو و بازگشت"
           isPending={isPending}
+          planLocked={!canWriteCrm} planFeature="crm"
         />
       </RForm>
     </ResponsiveModal>

@@ -39,6 +39,8 @@ interface IButtonProps extends Omit<AriaButtonProps, "children" | "className"> {
   ref?: React.RefObject<HTMLButtonElement>;
   isPending?: boolean;
   isDisabled?: boolean;
+  planLocked?: boolean;
+  planFeature?: string;
   onPress?: (e: PressEvent) => void;
   dataTestId?: string;
   children?: React.ReactNode;

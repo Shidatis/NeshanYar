@@ -84,6 +84,7 @@ const ProjectsCard = ({
             className="flex-1"
             variant="outlined"
             onPress={onChangeStatus}
+            isDisabled={!onChangeStatus}
           >
             تغییر وضعیت
           </Button>
@@ -92,6 +93,7 @@ const ProjectsCard = ({
             variant="outlined"
             color="error"
             onPress={onLostOpportunity}
+            isDisabled={!onLostOpportunity}
           >
             فرصت از دست‌رفته
           </Button>
@@ -103,6 +105,7 @@ const ProjectsCard = ({
           className="w-full"
           onPress={onFollowUp}
           isPending={isFollowUpPending}
+          isDisabled={!onFollowUp}
         >
           ثبت اقدام
         </Button>

@@ -33,6 +33,7 @@ const SketchHeader = ({
   opportunityTitle,
   canExport,
   isCompleting = false,
+  readOnly = false,
 }: {
   session: SketchSession;
   canClearPage: boolean;
@@ -46,6 +47,7 @@ const SketchHeader = ({
   opportunityTitle?: string | null;
   canExport: boolean;
   isCompleting?: boolean;
+  readOnly?: boolean;
 }) => {
   const router = useRouter();
   const [headerOpen, setHeaderOpen] = useState(false);
@@ -117,6 +119,8 @@ const SketchHeader = ({
             variant="outlined"
             className="shadow-sm"
             onPress={onPageSetup}
+            planLocked={readOnly}
+            planFeature="design"
           >
             ابعاد زمینه
           </Button>
@@ -126,6 +130,8 @@ const SketchHeader = ({
             variant="outlined"
             className="shadow-sm"
             onPress={onImportSvg}
+            planLocked={readOnly}
+            planFeature="design"
             iconLeft={
               <IconUpload width={20} height={20} className="shrink-0" />
             }
@@ -138,7 +144,9 @@ const SketchHeader = ({
             variant="outlined"
             className="shadow-sm"
             onPress={onDownload}
-            isDisabled={!canExport || isDownloading}
+            planLocked={readOnly}
+            planFeature="design"
+            isDisabled={!readOnly && (!canExport || isDownloading)}
             iconLeft={<IconDownload width={20} height={20} />}
           >
             {isDownloading ? "در حال خروجی…" : "Export"}
@@ -149,6 +157,8 @@ const SketchHeader = ({
             variant="outlined"
             className="shadow-sm"
             onPress={onOpenSvg}
+            planLocked={readOnly}
+            planFeature="design"
             iconLeft={
               <IconFolderOpen width={20} height={20} className="shrink-0" />
             }
@@ -159,7 +169,9 @@ const SketchHeader = ({
             size="lg"
             color="error"
             className={`${styles.clearAction} shrink-0`}
-            isDisabled={!canClearPage}
+            planLocked={readOnly}
+            planFeature="design"
+            isDisabled={!readOnly && !canClearPage}
             onPress={onClearPage}
           >
             پاکسازی صفحه
@@ -178,7 +190,9 @@ const SketchHeader = ({
         <Button
           size="lg"
           className={`${styles.headerExport} shrink-0`}
-          isDisabled={!canExport || isCompleting}
+          planLocked={readOnly}
+          planFeature="design"
+          isDisabled={!readOnly && (!canExport || isCompleting)}
           onPress={onExport}
         >
           {isCompleting ? (

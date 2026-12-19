@@ -7,9 +7,12 @@ import PerformaInvoicesFilter from "./PerformaInvoicesFilter";
 import PerformaInvoicesTable from "./PerformaInvoicesTable";
 import { useRouter } from "next/navigation";
 import { AllTab } from "st/constants/tabular";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const PerformaInvoices = () => {
   const router = useRouter();
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
 
   return (
     <>
@@ -18,6 +21,7 @@ const PerformaInvoices = () => {
           iconLeft={<IconAdd />}
           className="w-full"
           onPress={() => router.push(AllTab.performaInvoicesForm.link)}
+          planLocked={!canWriteCrm} planFeature="crm"
         >
           ایجاد پیش‌فاکتور جدید
         </Button>
@@ -37,6 +41,7 @@ const PerformaInvoices = () => {
           iconLeft={<IconAdd />}
           className="hidden sm:block"
           onPress={() => router.push(AllTab.performaInvoicesForm.link)}
+          planLocked={!canWriteCrm} planFeature="crm"
         >
           ایجاد پیش‌فاکتور جدید
         </Button>

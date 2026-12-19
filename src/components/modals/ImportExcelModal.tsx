@@ -6,6 +6,8 @@ import FileInput from "st/components/Form/FileUpload/FileInput";
 import { ResponsiveModal } from "st/components/Modal";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import ModalHeader from "./ModalHeader";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const ACCEPTED_FILE_TYPES = [
   "text/csv",
@@ -39,6 +41,9 @@ const ImportExcelModal = ({
   useImport,
   useDownloadTemplate,
 }: ImportExcelModalProps) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const notifyPlanLock = useNotifyPlanLock();
   const [fileUrl, setFileUrl] = useState<string | null>(null);
   const { isOpen, setIsOpen } = useModalController({
     ref,
@@ -51,6 +56,10 @@ const ImportExcelModal = ({
   const { download, isDownloading } = useDownloadTemplate();
 
   const handleSubmit = () => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     if (!fileUrl) return;
     importFile({ fileUrl });
   };
@@ -111,7 +120,7 @@ const ImportExcelModal = ({
           <Button
             size="lg"
             className="w-full"
-            isDisabled={!fileUrl}
+            planLocked={!canWriteCrm} planFeature="crm" isDisabled={canWriteCrm && (!fileUrl)}
             isPending={isPending}
             onPress={handleSubmit}
           >

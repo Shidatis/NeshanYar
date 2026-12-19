@@ -32,6 +32,8 @@ import {
   type SketchSaveStatus,
 } from "@/modules/dashboard/sketch/application/persistence/sketchAutosave";
 import { useSalesOpportunityDetail } from "@/modules/dashboard/opportunity/useSalesOpportunities";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const SketchPage = () => {
   const searchParams = useSearchParams();
@@ -94,6 +96,10 @@ const SketchEditor = ({
   const { detail: opportunity } = useSalesOpportunityDetail(
     boot.opportunityId ?? undefined,
   );
+  const { canOperate } = usePlanAccess();
+  const canWriteDesign = canOperate("design");
+  const readOnly = !canWriteDesign;
+  const notifyPlanLock = useNotifyPlanLock();
   const [session] = useState(() =>
     createSketchSession(boot.document, boot.viewport),
   );
@@ -103,6 +109,7 @@ const SketchEditor = ({
     message: boot.notice,
   }));
   useEffect(() => {
+    if (readOnly) return;
     const autosave = createSketchAutosave(session.documentStore, boot.storage, {
       baseline: boot.baseline,
       initiallySaved: boot.initiallySaved,
@@ -131,14 +138,15 @@ const SketchEditor = ({
       unsubscribe();
       autosave.dispose();
     };
-  }, [session, boot, isCurrent]);
+  }, [session, boot, isCurrent, readOnly]);
   useEffect(() => {
+    if (readOnly) return;
     const controller = new AbortController();
     void import("./commands/import-svg/restoreAssistantText")
       .then(({ restoreAssistantText }) => restoreAssistantText(session, controller.signal))
       .catch(error => console.warn("Assistant text recovery failed", error));
     return () => controller.abort();
-  }, [session]);
+  }, [session, readOnly]);
   const lastOperation = useSyncExternalStore(
     session.documentStore.subscribe,
     () => session.documentStore.getState().lastOperation,
@@ -165,6 +173,10 @@ const SketchEditor = ({
   );
   const openClearDialog = useCallback(() => setClearOpen(true), []);
   const confirmClearPage = () => {
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return;
+    }
     workspaceRef.current?.clearPage();
     setClearOpen(false);
   };
@@ -181,12 +193,20 @@ const SketchEditor = ({
   );
 
   const handleUndo = useCallback(() => {
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return;
+    }
     session.documentStore.getState().undo();
-  }, [session]);
+  }, [session, readOnly, notifyPlanLock]);
 
   const handleRedo = useCallback(() => {
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return;
+    }
     session.documentStore.getState().redo();
-  }, [session]);
+  }, [session, readOnly, notifyPlanLock]);
 
   const sessionDisposeTimer = useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -205,10 +225,18 @@ const SketchEditor = ({
 
   const handleToolChange = useCallback(
     (toolId: string) => {
+      if (
+        readOnly &&
+        toolId !== "select" &&
+        toolId !== "hand" &&
+        toolId !== "ruler"
+      ) {
+        return;
+      }
       setMultiSelect(false);
       session.editorStore.getState().setActiveTool(toolId);
     },
-    [session],
+    [session, readOnly],
   );
   const activeToolId = useSyncExternalStore(
     session.editorStore.subscribe,
@@ -235,8 +263,9 @@ const SketchEditor = ({
   const completeDesignRef = useModalRef();
   const pageSetupRef = useModalRef();
   useEffect(() => {
-    if (boot.needsPageSetup) pageSetupRef.current.open();
-  }, [boot.needsPageSetup, pageSetupRef]);
+    if (readOnly || !boot.needsPageSetup) return;
+    pageSetupRef.current.open();
+  }, [boot.needsPageSetup, pageSetupRef, readOnly]);
   const [isCompleting, setIsCompleting] = useState(false);
   const uploadDesign = useApiMutation<{ data?: { url?: string } }, FormData>({
     url: "/upload/file", method: "POST", hasSuccessToast: false, hasErrorToast: false,
@@ -244,6 +273,10 @@ const SketchEditor = ({
   const [isDownloading, setIsDownloading] = useState(false);
   const downloadInProgress = useRef(false);
   const handleDownload = async () => {
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return;
+    }
     if (downloadInProgress.current) return;
     downloadInProgress.current = true;
     setIsDownloading(true);
@@ -268,6 +301,10 @@ const SketchEditor = ({
     }
   };
   const handleExport = async (): Promise<void> => {
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return;
+    }
     if (exportInProgressRef.current) return;
 
     exportInProgressRef.current = true;
@@ -334,12 +371,38 @@ const SketchEditor = ({
             session={session}
             onDownload={() => void handleDownload()}
             isDownloading={isDownloading}
-            onOpenSvg={() => workspaceRef.current?.openSvg()}
-            onImportSvg={() => workspaceRef.current?.importSvg()}
-            onPageSetup={() => pageSetupRef.current.open()}
+            onOpenSvg={() => {
+              if (readOnly) {
+                notifyPlanLock?.("design");
+                return;
+              }
+              workspaceRef.current?.openSvg();
+            }}
+            onImportSvg={() => {
+              if (readOnly) {
+                notifyPlanLock?.("design");
+                return;
+              }
+              workspaceRef.current?.importSvg();
+            }}
+            onPageSetup={() => {
+              if (readOnly) {
+                notifyPlanLock?.("design");
+                return;
+              }
+              pageSetupRef.current.open();
+            }}
             canClearPage={canClearPage || measurementCount > 0}
             onClearPage={openClearDialog}
-            onExport={() => boot.opportunityId ? completeDesignRef.current.open() : void handleExport()}
+            onExport={() => {
+              if (readOnly) {
+                notifyPlanLock?.("design");
+                return;
+              }
+              if (boot.opportunityId) completeDesignRef.current.open();
+              else void handleExport();
+            }}
+            readOnly={readOnly}
             opportunityTitle={boot.opportunityId ? opportunity?.title : null}
             canExport={canExport}
             isCompleting={isCompleting}
@@ -360,12 +423,23 @@ const SketchEditor = ({
             canRedo={canRedo}
             handleUndo={handleUndo}
             handleRedo={handleRedo}
+            readOnly={readOnly}
             activeToolId={activeToolId}
             onToolChange={handleToolChange}
             pageOrientation={pageOrientation}
-            onPageOrientationChange={session.setPageOrientation}
+            onPageOrientationChange={(orientation) => {
+              if (readOnly) {
+                notifyPlanLock?.("design");
+                return;
+              }
+              session.setPageOrientation(orientation);
+            }}
             displayUnit={displayUnit}
             onUnitChange={(unit) => {
+              if (readOnly) {
+                notifyPlanLock?.("design");
+                return;
+              }
               const store = session.documentStore.getState();
               if (store.getDocument().displayUnit === unit) return;
               store.applyChange(
@@ -381,7 +455,7 @@ const SketchEditor = ({
         </div>
         {/* محیط اصلی طراحی */}
         <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-          <SketchWorkspace operationStatus={saveStatus.state === "error" ? `خطا در ذخیره: ${saveStatus.message ?? ""}` : (lastOperation ?? "آماده طراحی")} onPageSetup={() => pageSetupRef.current.open()} multiSelect={multiSelect && activeToolId === "select"} ref={workspaceRef} session={session} onMeasurementCountChange={setMeasurementCount} />
+          <SketchWorkspace operationStatus={saveStatus.state === "error" ? `خطا در ذخیره: ${saveStatus.message ?? ""}` : (lastOperation ?? "آماده طراحی")} onPageSetup={() => { if (readOnly) { notifyPlanLock?.("design"); return; } pageSetupRef.current.open(); }} multiSelect={multiSelect && activeToolId === "select"} ref={workspaceRef} session={session} onMeasurementCountChange={setMeasurementCount} readOnly={readOnly} />
         </div>
       </div>
       {boot.opportunityId && <CompleteOpportunityDesignModal

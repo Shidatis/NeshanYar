@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { useForm } from "react-hook-form";
@@ -31,6 +33,7 @@ export default function AccountingFundChequePassModal({
 }: {
   ref: ModalRefType;
 }) {
+  const canWrite = useAccountingWrite();
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
 
   const {
@@ -125,7 +128,8 @@ export default function AccountingFundChequePassModal({
           cancelButtonText="لغو و بازگشت"
           submitButtonText="ثبت عملیات"
           isPending={isPending}
-        />
+          planLocked={!canWrite} planFeature="accounting"
+          />
       </RForm>
     </ResponsiveModal>
   );

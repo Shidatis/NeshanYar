@@ -17,6 +17,8 @@ import { GetApi, SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
 import { cn, toJalali } from "st/utils/utils";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+import { lockWriteActions } from "@/modules/dashboard/subscription/lockWriteActions";
 import {
   getPartyRoles,
   getPartyStatus,
@@ -124,6 +126,7 @@ export default function AccountingPartiesTable({
   onSettle,
   onOpeningBalance,
 }: Props) {
+  const canWrite = useAccountingWrite();
   const deleteRef = useRef<ConfirmationModalRef>(null);
   const [partyToDelete, setPartyToDelete] = useState<AccountingParty | null>(
     null,
@@ -153,7 +156,8 @@ export default function AccountingPartiesTable({
     deleteParty(undefined, SendApi.deleteAccountingParty(partyToDelete.id));
   };
 
-  const rowActions = (row: AccountingParty): ActionMenuItem[] => [
+  const rowActions = (row: AccountingParty): ActionMenuItem[] =>
+    lockWriteActions([
     {
       id: "edit",
       label: "ویرایش کاربر",
@@ -176,7 +180,7 @@ export default function AccountingPartiesTable({
       icon: IconTrashBin,
       onAction: () => handleDelete(row),
     },
-  ];
+  ], !canWrite, ["settle"], "accounting");
 
   const columns: Column<AccountingParty>[] = [
     {
@@ -282,6 +286,9 @@ export default function AccountingPartiesTable({
             color={action.tone === "danger" ? "error" : "ghost"}
             className="w-full"
             onPress={action.onAction}
+            isDisabled={action.isDisabled}
+            planLocked={action.planLocked}
+            planFeature={action.planFeature}
           >
             {action.label}
           </Button>

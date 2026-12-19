@@ -5,6 +5,7 @@ import { useModalRef } from "st/hooks/ModalRef";
 import SmsCreditCard from "./SmsCreditCard";
 import SmsCreditModal from "./SmsCreditModal";
 import { useSmsSummary } from "./useSmsPanel";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const tomanUnit = (value?: number | null) =>
   value == null ? undefined : "تومان";
@@ -12,6 +13,8 @@ const tomanUnit = (value?: number | null) =>
 const SmsPanelStats = () => {
   const summary = useSmsSummary();
   const creditRef = useModalRef();
+  const { canOperate } = usePlanAccess();
+  const canWriteSms = canOperate("sms");
 
   return (
     <>
@@ -41,7 +44,10 @@ const SmsPanelStats = () => {
           color="white"
           variant="outlined"
         />
-        <SmsCreditCard onBuy={() => creditRef.current.open()} />
+        <SmsCreditCard
+          onBuy={() => creditRef.current.open()}
+          planLocked={!canWriteSms} planFeature="sms"
+        />
       </div>
       <SmsCreditModal ref={creditRef} />
     </>

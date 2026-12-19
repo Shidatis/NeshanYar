@@ -23,6 +23,7 @@ import LoadingSpinner from "st/components/LoadingSpinner";
 import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 import { useUserStore } from "st/store/user";
 import { cn } from "st/utils/utils";
 
@@ -240,6 +241,8 @@ export function AddCustomerFormContent({
   onCancel,
   onCreated,
 }: AddCustomerFormContentProps) {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
   const methods = useForm<AddCustomerFormValues>({
     defaultValues: {
       customerType: "individual",
@@ -559,7 +562,12 @@ export function AddCustomerFormContent({
         <Button color="ghost" className="w-full" onPress={onCancel}>
           لغو و بازگشت
         </Button>
-        <Button className="w-full" type="submit" isPending={isPending}>
+        <Button
+          className="w-full"
+          type="submit"
+          isPending={isPending}
+          planLocked={!canWriteCrm} planFeature="crm"
+        >
           ثبت مشتری
         </Button>
       </div>

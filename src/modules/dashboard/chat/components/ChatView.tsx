@@ -11,6 +11,8 @@ import { normalizeAuthorSide } from "../utils/authorSide";
 import ChatHeader from "./ChatHeader";
 import MessageList from "./message/MessageList";
 import MessageInput from "./message/MessageInput";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const normalizeMessages = (messages: Message[] | undefined): Message[] =>
   (messages ?? []).map((message) => ({
@@ -25,6 +27,9 @@ export interface ChatViewProps {
 }
 
 const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteChat = canOperate("chat");
+  const notifyPlanLock = useNotifyPlanLock();
   const [messageSearch, setMessageSearch] = useState("");
   const { status } = useChatSocket();
   useChatSocketRoom(activeId);
@@ -106,12 +111,25 @@ const ChatView = ({ activeId, onTogglePanel }: ChatViewProps) => {
         viewerSide="staff"
         isMessageLiked={isMessageLiked}
         getMessageLikeCount={getMessageLikeCount}
-        onReply={setReplyTo}
-        onToggleLike={toggleLike}
+        onReply={
+          canWriteChat
+            ? setReplyTo
+            : () => {
+                notifyPlanLock?.("chat");
+              }
+        }
+        onToggleLike={
+          canWriteChat
+            ? toggleLike
+            : () => {
+                notifyPlanLock?.("chat");
+              }
+        }
       />
       <MessageInput
         activeId={activeId}
         disabled={isClosed}
+        writeLocked={!canWriteChat}
         replyTo={replyTo}
         onClearReply={clearReply}
       />

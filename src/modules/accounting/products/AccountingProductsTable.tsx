@@ -25,6 +25,8 @@ import {
   type ProductStatus,
   type ProductType,
 } from "./products.types";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+import { lockWriteActions } from "@/modules/dashboard/subscription/lockWriteActions";
 
 const formatPrice = (value?: number | null) =>
   value == null ? "—" : `${formatNumber(value, "en")} تومان`;
@@ -92,6 +94,7 @@ export default function AccountingProductsTable({
   onInitialInventory,
   onMoreDetails,
 }: Props) {
+  const canWrite = useAccountingWrite();
   const deleteRef = useRef<ConfirmationModalRef>(null);
   const [productToDelete, setProductToDelete] =
     useState<AccountingProduct | null>(null);
@@ -120,7 +123,8 @@ export default function AccountingProductsTable({
     );
   };
 
-  const rowActions = (row: AccountingProduct): ActionMenuItem[] => [
+  const rowActions = (row: AccountingProduct): ActionMenuItem[] =>
+    lockWriteActions([
     {
       id: "edit",
       label: "ویرایش",
@@ -147,7 +151,7 @@ export default function AccountingProductsTable({
       icon: IconTrashBin,
       onAction: () => handleDelete(row),
     },
-  ];
+  ], !canWrite, ["more-details"], "accounting");
 
   const columns: Column<AccountingProduct>[] = [
     {
@@ -307,6 +311,9 @@ export default function AccountingProductsTable({
             color={action.tone === "danger" ? "error" : "ghost"}
             className="w-full"
             onPress={action.onAction}
+            isDisabled={action.isDisabled}
+            planLocked={action.planLocked}
+            planFeature={action.planFeature}
           >
             {action.label}
           </Button>

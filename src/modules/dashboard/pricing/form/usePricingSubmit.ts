@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { GetApi, SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
 import { useToast } from "st/hooks/useToast";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 import { FOLLOW_UP_RETURN_PARAM } from "@/components/modals/FollowUpModal/followUpReturn";
 import { proformaDetailHref } from "@/modules/dashboard/opportunity/details/OpportunityProformas";
@@ -63,6 +65,9 @@ export const usePricingSubmit = ({
 }) => {
   const router = useRouter();
   const { showToast } = useToast();
+  const { canOperate } = usePlanAccess();
+  const canWritePricing = canOperate("pricing");
+  const notifyPlanLock = useNotifyPlanLock();
 
   const mode = resolvePricingSubmitMode({
     source,
@@ -100,6 +105,10 @@ export const usePricingSubmit = ({
     isSubmitting || calculateMutation.isPending || updateItemMutation.isPending;
 
   const onSubmit = async (values: PricingFormValues) => {
+    if (!canWritePricing) {
+      notifyPlanLock?.("pricing");
+      return;
+    }
     if (submittingRef.current) return;
 
     if (mode.kind === "invalid") {

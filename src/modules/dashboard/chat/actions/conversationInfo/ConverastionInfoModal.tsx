@@ -9,6 +9,7 @@ import Button from "st/components/Button";
 import { useActiveConversation } from "../../hooks/useActiveConversation";
 import { GetApi } from "st/constants/api";
 import { useApiQuery } from "st/hooks/useApi";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 export type Related = {
   typeLabel: string;
   title: string;
@@ -19,6 +20,8 @@ type Props = {
 };
 
 const ConverastionInfoModal = ({ ref }: Props) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteChat = canOperate("chat");
   const { isOpen, setIsOpen } = useModalController({ ref });
   const chatId = useActiveConversation().activeId ?? "";
   const { data } = useApiQuery<{
@@ -68,16 +71,19 @@ const ConverastionInfoModal = ({ ref }: Props) => {
         {conversationInfoData && (
           <EndConversation
             className="md:order-2"
+            planLocked={!canWriteChat}
+            planFeature="chat"
             isDisabled={
-              conversationInfoData.accessRevoked ||
-              conversationInfoData.status?.toLowerCase() === "ended"
+              canWriteChat &&
+              (conversationInfoData.accessRevoked ||
+                conversationInfoData.status?.toLowerCase() === "ended")
             }
           />
         )}
         {conversationInfoData && (
           <DisableLink
             className="md:order-3"
-            isDisabled={conversationInfoData.accessRevoked}
+            planLocked={!canWriteChat} planFeature="chat" isDisabled={canWriteChat && (conversationInfoData.accessRevoked)}
           />
         )}
         <Button

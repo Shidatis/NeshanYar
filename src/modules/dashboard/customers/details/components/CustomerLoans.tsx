@@ -9,6 +9,7 @@ import { useListContainer } from "st/components/ListContainer";
 import { SearchBar } from "st/components/Table";
 import Tag from "st/components/Tag";
 import { AllTab } from "st/constants/tabular";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const STATUS_TAGS = [
   { id: "all", label: "همه" },
@@ -44,6 +45,8 @@ const CustomerLoans = () => {
   const router = useRouter();
   const { id: customerId } = useParams<{ id: string }>();
   const { data, isLoading, isError, filters, setFilters } = useListContainer();
+  const { canOperate } = usePlanAccess();
+  const canWriteLoans = canOperate("loans");
 
   const activeStatus =
     typeof filters.status === "string" ? filters.status : "all";
@@ -72,7 +75,7 @@ const CustomerLoans = () => {
           <Button
             iconLeft={<IconAdd width={24} height={24} />}
             onPress={openNewLoan}
-            isDisabled={!customerId}
+            planLocked={!canWriteLoans} planFeature="loans" isDisabled={canWriteLoans && (!customerId)}
           >
             اعطای وام به مشتری
           </Button>
@@ -118,7 +121,7 @@ const CustomerLoans = () => {
         onPress={openNewLoan}
         className="w-full sm:w-fit"
         color="secondary"
-        isDisabled={!customerId}
+        planLocked={!canWriteLoans} planFeature="loans" isDisabled={canWriteLoans && (!customerId)}
       >
         اعطای وام جدید
       </Button>

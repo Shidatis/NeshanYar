@@ -12,6 +12,7 @@ import AccountingInventoryKpis from "./AccountingInventoryKpis";
 import AccountingInventoryReportModal from "./AccountingInventoryReportModal";
 import AccountingInventoryStocktakeModal from "./AccountingInventoryStocktakeModal";
 import AccountingInventoryTable from "./AccountingInventoryTable";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
 
 export default function AccountingInventory() {
   const kardexRef = useModalRef();
@@ -19,6 +20,7 @@ export default function AccountingInventory() {
   const adjustRef = useModalRef();
   const reportRef = useModalRef();
   const stocktakeRef = useModalRef();
+  const canWrite = useAccountingWrite();
 
   const headerActions = (
     <>
@@ -32,6 +34,7 @@ export default function AccountingInventory() {
       <Button
         className="w-full sm:w-auto"
         onPress={() => stocktakeRef.current.open()}
+        planLocked={!canWrite} planFeature="accounting"
       >
         انبارگردانی
       </Button>

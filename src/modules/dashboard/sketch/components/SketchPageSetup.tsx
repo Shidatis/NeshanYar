@@ -13,6 +13,8 @@ import {
   type DisplayUnit,
 } from "../domain/documents";
 import type { SketchSession } from "../application/editor/SketchSession";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const units = [
   { id: "cm", label: "سانتی‌متر" },
@@ -27,6 +29,9 @@ export default function SketchPageSetup({
   session: SketchSession;
   ref: ModalRefType;
 }) {
+  const { canOperate } = usePlanAccess();
+  const canWriteDesign = canOperate("design");
+  const notifyPlanLock = useNotifyPlanLock();
   const initialDoc = session.documentStore.getState().getDocument();
   const initialUnit: DisplayUnit =
     initialDoc.displayUnit === "mm" || initialDoc.displayUnit === "inch"
@@ -67,6 +72,10 @@ export default function SketchPageSetup({
         className="gap-16x flex flex-col"
         onSubmit={(event) => {
           event.preventDefault();
+          if (!canWriteDesign) {
+            notifyPlanLock?.("design");
+            return;
+          }
           const w = toDocumentUnit(Number(width), unit);
           const h = toDocumentUnit(Number(height), unit);
           if (![w, h].every((value) => Number.isFinite(value) && value > 0)) {
@@ -134,6 +143,7 @@ export default function SketchPageSetup({
         <ModalFooter
           onOpenChange={setOpen}
           submitButtonText="اعمال ابعاد"
+          planLocked={!canWriteDesign} planFeature="design"
         />
       </form>
     </ResponsiveModal>

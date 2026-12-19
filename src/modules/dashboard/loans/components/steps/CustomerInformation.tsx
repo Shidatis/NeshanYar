@@ -16,6 +16,7 @@ import { validators } from "st/constants/validators";
 import { useApiMutation } from "st/hooks/useApi";
 import { multiplyValidator } from "st/utils/utils";
 import LoanStepShell from "../LoanStepShell";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const CustomerInformation = ({
   onNext,
@@ -25,6 +26,8 @@ const CustomerInformation = ({
   onPrevious: () => void;
 }) => {
   const { trigger, getValues } = useFormContext<NewLoanForm>();
+  const { canOperate } = usePlanAccess();
+  const canWriteLoans = canOperate("loans");
   const loanId = useWatch<NewLoanForm, "loanId">({ name: "loanId" });
 
   const { mutate: savePersonal, isPending: isSaving } = useApiMutation<
@@ -63,7 +66,7 @@ const CustomerInformation = ({
             <Button
               type="button"
               isPending={isSaving}
-              isDisabled={isSaving}
+              planLocked={!canWriteLoans} planFeature="loans" isDisabled={canWriteLoans && (isSaving)}
               onPress={() => void handleNext()}
             >
               مرحله بعد

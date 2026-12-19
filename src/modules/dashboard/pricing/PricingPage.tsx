@@ -12,6 +12,7 @@ import PricingForm from "@/modules/dashboard/pricing/form/PricingForm";
 import SalesOpportunitySelectionModal, {
   SelectedSalesOpportunity,
 } from "./SalesOpportunitySelectionModal";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 export type PricingSource = "project" | "opportunity" | "performa";
 type PricingSourceConfig = {
@@ -46,6 +47,8 @@ const PricingPage = () => {
   const searchParams = useSearchParams();
   const [selectedSalesOpportunity, setSelectedSalesOpportunity] =
     useState<SelectedSalesOpportunity>(null);
+  const { canOperate } = usePlanAccess();
+  const canWritePricing = canOperate("pricing");
 
   const incomingFileAddress = searchParams.get("fileAddress")?.trim() || null;
   const sourceParam = searchParams.get("source");
@@ -191,7 +194,11 @@ const PricingPage = () => {
                   )}
                 </div>
                 {canSelectOpportunity && (
-                  <Button size="lg" onPress={() => customerRef.current.open()}>
+                  <Button
+                    size="lg"
+                    onPress={() => customerRef.current.open()}
+                    planLocked={!canWritePricing} planFeature="pricing"
+                  >
                     {hasOpportunity
                       ? "تغییر فرصت فروش"
                       : "انتخاب فرصت فروش"}

@@ -8,6 +8,7 @@ import Button from "st/components/Button";
 import Combobox from "st/components/Form/Combobox/Combobox";
 import { Tab, TabList, Tabs } from "st/components/Tab/Tab";
 import { DisplayUnit } from "@/modules/dashboard/sketch/domain/documents";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 export type CanvasToolId = "select" | "hand" | "knife";
 
@@ -80,6 +81,7 @@ interface SketchCanvasToolbarProps {
   onToggleMeasure?: () => void;
   /** Inline next to the main sketch tools (no sticky canvas chrome). */
   embedded?: boolean;
+  readOnly?: boolean;
 }
 
 /**
@@ -145,12 +147,15 @@ function InteractionTabs({
   measureActive,
   onToolChange,
   onToggleMeasure,
+  readOnly = false,
 }: {
   activeToolId: string;
   measureActive?: boolean;
   onToolChange?: (toolId: CanvasToolId) => void;
   onToggleMeasure?: () => void;
+  readOnly?: boolean;
 }) {
+  const notifyPlanLock = useNotifyPlanLock();
   return (
     <Tabs
       selectedKey={resolveCanvasInteractionSelectedKey(activeToolId)}
@@ -185,6 +190,10 @@ function InteractionTabs({
                   : ""
               }`}
               onPress={() => {
+                if (readOnly && id === "knife") {
+                  notifyPlanLock?.("design");
+                  return;
+                }
                 if (id === "ruler") {
                   onToggleMeasure?.();
                   return;
@@ -218,13 +227,16 @@ function PaperControls({
   displayUnit,
   onUnitChange,
   compact,
+  readOnly = false,
 }: {
   pageOrientation: "landscape" | "portrait";
   onPageOrientationChange?: (orientation: "landscape" | "portrait") => void;
   displayUnit?: DisplayUnit;
   onUnitChange?: (unit: DisplayUnit) => void;
   compact?: boolean;
+  readOnly?: boolean;
 }) {
+  const notifyPlanLock = useNotifyPlanLock();
   return (
     <>
       <Tabs selectedKey={pageOrientation} className="shrink-0 overflow-hidden">
@@ -249,6 +261,10 @@ function PaperControls({
                   : "h-11 min-w-fit select-none"
               }
               onPress={() => {
+                if (readOnly) {
+                  notifyPlanLock?.("design");
+                  return;
+                }
                 if (tab.id === "landscape" || tab.id === "portrait") {
                   onPageOrientationChange?.(tab.id);
                 }
@@ -267,6 +283,10 @@ function PaperControls({
         className="w-[100px] shrink-0"
         value={{ id: displayUnit, label: displayUnit }}
         onChange={(item) => {
+          if (readOnly) {
+            notifyPlanLock?.("design");
+            return;
+          }
           if (item.id === "mm" || item.id === "cm" || item.id === "inch") {
             onUnitChange?.(item.id);
           }
@@ -286,7 +306,9 @@ const SketchCanvasToolbar = ({
   measureActive,
   onToggleMeasure,
   embedded = false,
+  readOnly = false,
 }: SketchCanvasToolbarProps) => {
+  const notifyPlanLock = useNotifyPlanLock();
   const interactionId = measureActive
     ? "ruler"
     : resolveCanvasInteractionTabValue(activeToolId);
@@ -299,6 +321,10 @@ const SketchCanvasToolbar = ({
         id: tool.id,
         label: tool.label,
         onAction: () => {
+          if (readOnly && tool.id === "knife") {
+            notifyPlanLock?.("design");
+            return;
+          }
           if (tool.id === "ruler") onToggleMeasure?.();
           else {
             const id = resolveCanvasInteractionTabValue(tool.id);
@@ -334,6 +360,7 @@ const SketchCanvasToolbar = ({
             measureActive={measureActive}
             onToolChange={onToolChange}
             onToggleMeasure={onToggleMeasure}
+            readOnly={readOnly}
           />
         </div>
         {/* Mobile: compact menu */}
@@ -349,6 +376,7 @@ const SketchCanvasToolbar = ({
             onPageOrientationChange={onPageOrientationChange}
             displayUnit={displayUnit}
             onUnitChange={onUnitChange}
+            readOnly={readOnly}
           />
         </div>
         {/* Mobile: flat paper + unit (height forced by toolbar CSS) */}
@@ -359,6 +387,7 @@ const SketchCanvasToolbar = ({
             onPageOrientationChange={onPageOrientationChange}
             displayUnit={displayUnit}
             onUnitChange={onUnitChange}
+            readOnly={readOnly}
           />
         </div>
       </div>
@@ -382,6 +411,7 @@ const SketchCanvasToolbar = ({
             onPageOrientationChange={onPageOrientationChange}
             displayUnit={displayUnit}
             onUnitChange={onUnitChange}
+            readOnly={readOnly}
           />
         </div>
       </div>
@@ -392,6 +422,7 @@ const SketchCanvasToolbar = ({
           measureActive={measureActive}
           onToolChange={onToolChange}
           onToggleMeasure={onToggleMeasure}
+          readOnly={readOnly}
         />
         <div className="gap-8x p-8x rounded-12r bg-surface-default border-border-subtle flex shrink-0 flex-row items-center border shadow-sm">
           <PaperControls
@@ -399,6 +430,7 @@ const SketchCanvasToolbar = ({
             onPageOrientationChange={onPageOrientationChange}
             displayUnit={displayUnit}
             onUnitChange={onUnitChange}
+            readOnly={readOnly}
           />
         </div>
       </div>

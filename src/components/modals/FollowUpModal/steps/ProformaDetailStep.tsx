@@ -6,6 +6,7 @@ import { toJalali } from "st/utils/utils";
 import { StepFooter } from "../FollowUpModalParts";
 import { STAGE_LABELS } from "../followUpModal.constants";
 import type { FollowUpProforma } from "../followUpModal.types";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const toman = (value: number) => `${formatNumber(value)} تومان`;
 
@@ -31,7 +32,10 @@ const ProformaDetailStep = ({
   stage,
   onEdit,
   onBack,
-}: Props) => (
+}: Props) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  return (
   <div className="gap-24x flex flex-col">
     <div className="border-border-subtle rounded-12r p-12x gap-12x md:p-16x md:gap-16x flex flex-col border">
       <div className="border-border-subtle pb-12x md:pb-16x gap-8x flex items-start justify-between border-b border-dashed">
@@ -62,11 +66,16 @@ const ProformaDetailStep = ({
     </div>
 
     <StepFooter onBack={onBack}>
-      <Button className="w-full" onPress={onEdit}>
+      <Button
+        className="w-full"
+        onPress={onEdit}
+        planLocked={!canWriteCrm} planFeature="crm"
+      >
         ویرایش پیش‌فاکتور
       </Button>
     </StepFooter>
   </div>
-);
+  );
+};
 
 export default ProformaDetailStep;

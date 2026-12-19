@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { useEffect, useRef } from "react";
@@ -104,6 +106,7 @@ export default function AccountingPartyFormModal({
   onCreated,
   onCreatedWithPriorBalance,
 }: Props) {
+  const canWrite = useAccountingWrite();
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
   const selectedRoles = useWatch({ control: methods.control, name: "roles" });
   const pendingPriorBalanceRef = useRef(false);
@@ -293,6 +296,7 @@ export default function AccountingPartyFormModal({
               cancelButtonText="لغو و بازگشت"
               submitButtonText={isEdit ? "ذخیره تغییرات" : "افزودن کاربر"}
               isPending={isPending}
+              planLocked={!canWrite} planFeature="accounting"
             />
           </>
         )}

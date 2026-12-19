@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { IconTrashBin } from "icons";
@@ -217,6 +219,7 @@ export default function AccountingConsumablesModal({
   warehouseByProductId,
   onAssign,
 }: Props) {
+  const canWrite = useAccountingWrite();
   const { showToast } = useToast();
   const methods = useForm<FormValues>({
     defaultValues: { search: null, items: [] },
@@ -435,7 +438,8 @@ export default function AccountingConsumablesModal({
           onOpenChange={handleOpenChange}
           submitButtonText="تخصیص به فاکتور"
           cancelButtonText="لغو و بازگشت"
-        />
+          planLocked={!canWrite} planFeature="accounting"
+            />
       </RForm>
     </ResponsiveModal>
   );

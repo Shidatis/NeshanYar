@@ -46,6 +46,7 @@ import {
   copyReturnTo,
   readReturnTo,
 } from "@/modules/dashboard/returnTo";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const AddCustomerModal = dynamic(
   () => import("@/components/modals/AddCustomerModal"),
@@ -271,6 +272,8 @@ const prefillFromUrl = (params: URLSearchParams): PerformaInvoiceFormValues => {
 const PerformaInvoiceForm = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
   const methods = useForm<PerformaInvoiceFormValues>({
     defaultValues: prefillFromUrl(searchParams),
   });
@@ -457,7 +460,12 @@ const PerformaInvoiceForm = () => {
         <span ref={submitAnchorRef} hidden />
         {!pinSubmit && (
           <div className="bg-surface-defaultWhite p-16x -mx-16x -mt-16x sticky top-0 z-50 shadow-sm sm:hidden">
-            <Button type="submit" className="w-full" isPending={isPending}>
+            <Button
+              type="submit"
+              className="w-full"
+              isPending={isPending}
+              planLocked={!canWriteCrm} planFeature="crm"
+            >
               {isEdit ? "ویرایش پیش‌فاکتور" : "افزودن پیش‌فاکتور"}
             </Button>
           </div>
@@ -568,6 +576,7 @@ const PerformaInvoiceForm = () => {
                 className="w-full sm:w-auto"
                 onPress={goToPricing}
                 isPending={isSavingForPricing}
+                planLocked={!canWriteCrm} planFeature="crm"
               >
                 قیمت‌گذاری محصول
               </Button>
@@ -619,7 +628,11 @@ const PerformaInvoiceForm = () => {
         />
         {!pinSubmit && (
           <div className="col-span-2 hidden justify-end sm:flex ">
-            <Button type="submit" isPending={isPending}>
+            <Button
+              type="submit"
+              isPending={isPending}
+              planLocked={!canWriteCrm} planFeature="crm"
+            >
               {isEdit ? "ویرایش پیش‌فاکتور" : "افزودن پیش‌فاکتور"}
             </Button>
           </div>
@@ -641,7 +654,7 @@ const PerformaInvoiceForm = () => {
             <Button
               className="w-full sm:w-auto"
               isPending={isPending}
-              isDisabled={!hasChanges}
+              planLocked={!canWriteCrm} planFeature="crm" isDisabled={canWriteCrm && (!hasChanges)}
               onPress={() =>
                 submitAnchorRef.current?.closest("form")?.requestSubmit()
               }

@@ -58,6 +58,7 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
             variant="outlined"
             onPress={onDelete}
             isPending={isDeleting}
+            isDisabled={!onDelete}
             size="sm"
           />
         </div>
@@ -108,6 +109,7 @@ const ReceiptChooseBox: React.FC<IReceiptChooseBoxProps> = ({
               className=" shrink-0"
               onPress={onSend}
               isPending={isSending}
+              isDisabled={!onSend}
             >
               <span className="md:hidden">ارسال پیش‌فاکتور</span>
               <span className="hidden md:inline">ارسال فاکتور</span>

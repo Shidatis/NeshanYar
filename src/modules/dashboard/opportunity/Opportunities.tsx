@@ -29,6 +29,8 @@ import { useModalRef } from "st/hooks/ModalRef";
 import { useUserProgress } from "st/store/user";
 import { formatCompactPrice } from "st/utils/unitDisplay";
 import { cn } from "st/utils/utils";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const AddSaleChanceModal = dynamic(
   () => import("@/components/modals/AddSaleChanceModal"),
@@ -82,6 +84,9 @@ const Opportunities = () => {
     );
   };
   const { hasSalesOpportunity } = useUserProgress();
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const notifyPlanLock = useNotifyPlanLock();
   const {
     checklist,
     isOpen: isChecklistOpen,
@@ -120,8 +125,13 @@ const Opportunities = () => {
     totalOpportunityCount === 0 &&
     boardItems.length === 0;
 
-  const openAddOpportunity = () =>
+  const openAddOpportunity = () => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     (hasSalesOpportunity ? formRef : tutorialRef).current.open();
+  };
   useOpenOnNewParam(openAddOpportunity, [formRef, tutorialRef]);
 
   const handleChecklistItem = (id: string) => {
@@ -148,10 +158,15 @@ const Opportunities = () => {
             color="primary"
             className="w-full"
             onPress={() => importRef.current.open()}
+            planLocked={!canWriteCrm} planFeature="crm"
           >
             بارگذاری فایل اکسل
           </Button>
-          <Button className="w-full" onPress={openAddOpportunity}>
+          <Button
+            className="w-full"
+            onPress={openAddOpportunity}
+            planLocked={!canWriteCrm} planFeature="crm"
+          >
             افزودن فرصت فروش
           </Button>
         </div>
@@ -195,12 +210,14 @@ const Opportunities = () => {
               variant="outlined"
               color="primary"
               onPress={() => importRef.current.open()}
+              planLocked={!canWriteCrm} planFeature="crm"
             >
               بارگذاری فایل اکسل
             </Button>
             <Button
               iconLeft={<IconAdd className="shrink-0" />}
               onPress={openAddOpportunity}
+              planLocked={!canWriteCrm} planFeature="crm"
             >
               افزودن فرصت فروش
             </Button>

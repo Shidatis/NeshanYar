@@ -9,6 +9,7 @@ import SketchColorPalette from "@/modules/dashboard/sketch/workspace/canvasRight
 import { COLORS } from "@/constants/constants";
 import type { WorkspacePanel } from "../layout/workspaceLayout";
 import WorkspaceDrawerHeader, { PANEL_TITLE } from "./WorkspaceDrawerHeader";
+import PlanLockCapture from "@/modules/dashboard/subscription/PlanLockCapture";
 
 /** E-41-F-1: open buttons for the panels that are not in the layout. */
 export const WorkspacePanelBar = ({
@@ -62,6 +63,7 @@ const WorkspaceDrawers = ({
   onUngroup,
   onDelete,
   onClear,
+  readOnly = false,
 }: {
   session: SketchSession;
   drawerPanel: WorkspacePanel | null;
@@ -73,6 +75,7 @@ const WorkspaceDrawers = ({
   onUngroup?: (id: string) => void;
   onDelete: () => void;
   onClear: () => void;
+  readOnly?: boolean;
 }) => (
   <>
     <Sheet
@@ -84,14 +87,18 @@ const WorkspaceDrawers = ({
       dialogClassName="flex flex-col"
     >
       <WorkspaceDrawerHeader panel="settings" onClose={closeDrawer} />
-      <div className="flex min-h-0 flex-1 *:w-full!">
+      <PlanLockCapture
+        locked={readOnly}
+        feature="design"
+        className="flex min-h-0 flex-1 *:w-full!"
+      >
         <SketchSettings
           session={session}
           previewDocument={settingsPreviewDocument}
           onCommitText={onCommitText}
           onActionComplete={closeDrawer}
         />
-      </div>
+      </PlanLockCapture>
     </Sheet>
     <Sheet
       isOpen={drawerPanel === "palette"}
@@ -103,7 +110,9 @@ const WorkspaceDrawers = ({
     >
       <WorkspaceDrawerHeader panel="palette" onClose={closeDrawer} />
       <div className="flex min-h-0 flex-1 justify-start">
-        <SketchColorPalette session={session} colors={COLORS} />
+        <PlanLockCapture locked={readOnly} feature="design">
+          <SketchColorPalette session={session} colors={COLORS} />
+        </PlanLockCapture>
       </div>
     </Sheet>
     <LeftSheet
@@ -122,6 +131,7 @@ const WorkspaceDrawers = ({
           onUngroup={onUngroup}
           onDelete={onDelete}
           onClear={onClear}
+          readOnly={readOnly}
         />
       </div>
     </LeftSheet>

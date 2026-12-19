@@ -7,6 +7,9 @@ interface Props {
   submitButtonText: string;
   cancelButtonText?: string;
   isPending?: boolean;
+  isDisabled?: boolean;
+  planLocked?: boolean;
+  planFeature?: string;
   actionsEnd?: boolean;
   type?: "delete" | "default";
 }
@@ -16,6 +19,9 @@ const ModalFooter: React.FC<Props> = ({
   cancelButtonText = "لغو و بستن",
   onOpenChange,
   isPending,
+  isDisabled,
+  planLocked,
+  planFeature,
   type = "default",
   actionsEnd = false,
 }) => {
@@ -38,6 +44,9 @@ const ModalFooter: React.FC<Props> = ({
         type="submit"
         color={type === "delete" ? "error" : "primary"}
         isPending={isPending}
+        isDisabled={isDisabled}
+        planLocked={planLocked}
+        planFeature={planFeature}
       >
         {submitButtonText}
       </Button>

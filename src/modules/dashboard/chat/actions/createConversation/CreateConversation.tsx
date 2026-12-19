@@ -17,6 +17,8 @@ import { multiplyValidator } from "st/utils/utils";
 import { useState, useEffect } from "react";
 import { CopyInviteLink } from "../copyInviteLink/CopyInviteLink";
 import { useApiMutation } from "st/hooks/useApi";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 type CreateConversationForm = {
   subject: string;
@@ -32,6 +34,9 @@ type Props = {
 };
 
 export function CreateConversationFormContent({ onCancel }: Props) {
+  const { canOperate } = usePlanAccess();
+  const canWriteChat = canOperate("chat");
+  const notifyPlanLock = useNotifyPlanLock();
   const [chatCreated, setChatCreated] = useState<boolean>(false);
   const [chatLink, setChatLink] = useState<string>("");
   const methods = useForm<CreateConversationForm>({});
@@ -83,6 +88,10 @@ export function CreateConversationFormContent({ onCancel }: Props) {
   });
 
   const handleSubmit = (values: CreateConversationForm) => {
+    if (!canWriteChat) {
+      notifyPlanLock?.("chat");
+      return;
+    }
     const payload = {
       subject: values.subject,
       customerName: values.customerName,
@@ -184,6 +193,7 @@ export function CreateConversationFormContent({ onCancel }: Props) {
           type="submit"
           className="md:order-2"
           isPending={isPending}
+          planLocked={!canWriteChat} planFeature="chat"
         >
           ارسال لینک دعوت
         </Button>

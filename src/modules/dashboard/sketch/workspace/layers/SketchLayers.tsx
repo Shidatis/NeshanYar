@@ -27,6 +27,7 @@ import {
   setLayerVisibility,
 } from "@/modules/dashboard/sketch/workspace/layers/layersModel";
 import SketchLayerQuickActions from "./SketchLayerQuickActions";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 import { shouldDeleteCanvasSelection } from "../canvas/controllers/deleteShortcut";
 
 type Props = {
@@ -35,9 +36,11 @@ type Props = {
   onUngroup?: (id: string) => void;
   onDelete?: () => void;
   onClear?: () => void;
+  readOnly?: boolean;
 };
 
-function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Props) {
+function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup, readOnly = false }: Props) {
+  const notifyPlanLock = useNotifyPlanLock();
   // Same subscription pattern as SketchWorkspace.
   // Snapshots are stable references owned by the stores.
   const document = useSyncExternalStore(
@@ -88,7 +91,7 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
   // Order always comes from the Document store; React Aria only
   // reports the drop. Disabled while a search filter is active.
   const { dragAndDropHooks } = useDragAndDrop({
-    isDisabled: !isReorderEnabled(search),
+    isDisabled: readOnly || !isReorderEnabled(search),
     getItems: (keys) => {
       const byId = new Map(items.map((item) => [item.id, item] as const));
 
@@ -123,6 +126,10 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
     event: PointerEvent<HTMLSpanElement>,
     layerId: string,
   ) => {
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return;
+    }
     if (
       event.pointerType !== "touch" ||
       !event.isPrimary ||
@@ -216,7 +223,7 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
           if (!drag || drag.id !== event.pointerId) return;
           const target = getTouchDrop(event);
           clearTouchDrag(event.pointerId);
-          if (!target || !isReorderEnabled(search)) return;
+          if (readOnly || !target || !isReorderEnabled(search)) return;
           reorderLayers(session, [drag.layerId], target.layerId, target.position);
         }}
         onPointerCancel={(event) => clearTouchDrag(event.pointerId)}
@@ -229,6 +236,10 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
           )) return;
           event.preventDefault();
           event.stopPropagation();
+          if (readOnly) {
+            notifyPlanLock?.("design");
+            return;
+          }
           onDelete();
         }}
       >
@@ -294,6 +305,10 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
               touchDrop?.layerId === item.id ? touchDrop.position : undefined
             }
             onToggleVisibility={(id, visible) => {
+              if (readOnly) {
+                notifyPlanLock?.("design");
+                return;
+              }
               setLayerVisibility(session, id, visible);
             }}
           />
@@ -306,7 +321,9 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
           variant="outlined"
           className="shadow-sm"
           size="sm"
-          isDisabled={!above}
+          planLocked={readOnly}
+          planFeature="design"
+          isDisabled={!readOnly && !above}
           onPress={() => {
             if (above) reorderLayers(session, movingIds, above.id, "before");
           }}
@@ -318,7 +335,9 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
           variant="outlined"
           className="shadow-sm"
           size="sm"
-          isDisabled={!below}
+          planLocked={readOnly}
+          planFeature="design"
+          isDisabled={!readOnly && !below}
           onPress={() => {
             if (below) reorderLayers(session, movingIds, below.id, "after");
           }}
@@ -332,6 +351,7 @@ function SketchLayers({ session, onDuplicate, onDelete, onClear, onUngroup }: Pr
         onDuplicate={() => onDuplicate?.()}
         onDelete={() => onDelete?.()}
         onClear={() => onClear?.()}
+        readOnly={readOnly}
       />
     </SketchCollapsiblePanel>
   );

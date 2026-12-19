@@ -34,6 +34,7 @@ import {
   readReturnTo,
   withReturnTo,
 } from "@/modules/dashboard/returnTo";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const formHref =
   typeof AllTab.performaInvoicesForm.link === "string"
@@ -148,6 +149,8 @@ const PerformaInvoiceDetail = () => {
   const searchParams = useSearchParams();
   const returnTo = readReturnTo(searchParams.get(RETURN_TO_PARAM));
   const backHref = returnTo ?? AllTab.performaInvoices.link;
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
 
   const [pricingResult, setPricingResult] = useState<PricingResultView | null>(
     null,
@@ -272,7 +275,11 @@ const PerformaInvoiceDetail = () => {
   const backButton = <BackButton fallbackHref={backHref} preferFallback />;
 
   const editButton = (
-    <Button className="w-full sm:w-auto" onPress={goToEdit}>
+    <Button
+      className="w-full sm:w-auto"
+      onPress={goToEdit}
+      planLocked={!canWriteCrm} planFeature="crm"
+    >
       ویرایش پیش‌فاکتور
     </Button>
   );
@@ -296,6 +303,7 @@ const PerformaInvoiceDetail = () => {
           iconLeft={<IconPlain />}
           onPress={handleSend}
           isPending={isSending}
+          planLocked={!canWriteCrm} planFeature="crm"
         >
           ارسال پیش‌فاکتور برای مشتری
         </Button>
@@ -433,6 +441,7 @@ const PerformaInvoiceDetail = () => {
             iconLeft={<IconAdd />}
             className="w-full sm:w-auto"
             onPress={goToEdit}
+            planLocked={!canWriteCrm} planFeature="crm"
           >
             افزودن ملزومات - خدمات
           </Button>

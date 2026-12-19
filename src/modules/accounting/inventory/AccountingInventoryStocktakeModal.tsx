@@ -1,5 +1,8 @@
 "use client";
 
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
+
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { useEffect, useMemo, useState } from "react";
@@ -75,6 +78,8 @@ export default function AccountingInventoryStocktakeModal({
 }: {
   ref: ModalRefType;
 }) {
+  const canWrite = useAccountingWrite();
+  const notifyPlanLock = useNotifyPlanLock();
   const { isOpen, close } = useModalController({
     ref,
     onClose: () => {
@@ -151,6 +156,10 @@ export default function AccountingInventoryStocktakeModal({
   }, [rows, search, showEdited, showUnchanged]);
 
   const handleSubmit = () => {
+    if (!canWrite) {
+      notifyPlanLock?.("accounting");
+      return;
+    }
     const lines = rows
       .map((row) => {
         const actualQuantity = toNumber(row.actualText);
@@ -388,7 +397,8 @@ export default function AccountingInventoryStocktakeModal({
           submitButtonText="ثبت انبارگردانی"
           isPending={isPending}
           actionsEnd
-        />
+          planLocked={!canWrite} planFeature="accounting"
+          />
       </form>
     </ResponsiveModal>
   );

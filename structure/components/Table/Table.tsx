@@ -308,6 +308,18 @@ export function Table<T extends Record<string, any>>({
             </TableHeader>
             <TableBody
               items={dataTable}
+              dependencies={[
+                columns,
+                expandedKey,
+                onRowClick,
+                canClickRow,
+                isRowClickEnabled,
+                useDetailRow,
+                variant,
+                tableBodyCellClassName,
+                selectionMode,
+                breakpoint,
+              ]}
               className={cn(
                 tableBodyStyle({ variant }),
                 OtherMode ? "h-auto" : "",

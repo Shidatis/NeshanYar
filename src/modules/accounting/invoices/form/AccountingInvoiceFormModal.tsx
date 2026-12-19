@@ -1,6 +1,8 @@
 "use client";
 
 import { RFieldRialTomanHint } from "@/modules/accounting/RialTomanHint";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 import AccountingPartyFormModal from "@/modules/accounting/parties/AccountingPartyFormModal";
 import AccountingProductFormModal from "@/modules/accounting/products/AccountingProductFormModal";
 import AccountingProductInitialInventoryModal from "@/modules/accounting/products/AccountingProductInitialInventoryModal";
@@ -282,6 +284,8 @@ export default function AccountingInvoiceFormModal({
   ref,
   type = "sale",
 }: Props) {
+  const canWrite = useAccountingWrite();
+  const notifyPlanLock = useNotifyPlanLock();
   const copy = INVOICE_FORM_COPY[type];
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
   const { fields, append, remove } = useFieldArray({
@@ -543,6 +547,10 @@ export default function AccountingInvoiceFormModal({
   };
 
   const handleSubmit = (values: FormValues) => {
+    if (!canWrite) {
+      notifyPlanLock?.("accounting");
+      return;
+    }
     if (isPending) return;
     if (!values.customer?.id) {
       showToast({
@@ -744,12 +752,17 @@ export default function AccountingInvoiceFormModal({
                       </ComboboxData>
                       <button
                         type="button"
-                        className="text-font-brand body-base gap-4x flex cursor-pointer items-center"
-                        onClick={() =>
+                        className={`text-font-brand body-base gap-4x flex cursor-pointer items-center ${!canWrite ? "cursor-not-allowed opacity-50" : ""}`}
+                        aria-disabled={!canWrite || undefined}
+                        onClick={() => {
+                          if (!canWrite) {
+                            notifyPlanLock?.("accounting");
+                            return;
+                          }
                           partyFormRef.current.open({
                             defaultRole: INVOICE_PARTY_ROLE[type],
-                          })
-                        }
+                          });
+                        }}
                       >
                         {type === "sale" ? "ثبت مشتری جدید" : "ثبت شخص جدید"}
                         <IconAdd />
@@ -812,6 +825,7 @@ export default function AccountingInvoiceFormModal({
                         iconLeft={<IconAdd />}
                         className="shrink-0"
                         onPress={() => productFormRef.current.open()}
+                        planLocked={!canWrite} planFeature="accounting"
                       >
                         تعریف سریع کالا یا خدمت
                       </Button>
@@ -897,6 +911,7 @@ export default function AccountingInvoiceFormModal({
                               methods.getValues("consumables"),
                             )
                           }
+                          planLocked={!canWrite} planFeature="accounting"
                         >
                           افزودن مواد مصرفی
                         </Button>
@@ -960,6 +975,7 @@ export default function AccountingInvoiceFormModal({
                       type="submit"
                       className="w-full sm:w-auto"
                       isPending={isPending}
+                      planLocked={!canWrite} planFeature="accounting"
                     >
                       {submitLabel}
                     </Button>

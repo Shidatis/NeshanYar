@@ -7,9 +7,13 @@ import { cn } from "st/utils/utils";
 const DisableLink = ({
   className,
   isDisabled,
+  planLocked,
+  planFeature,
 }: {
   className?: string;
   isDisabled?: boolean;
+  planLocked?: boolean;
+  planFeature?: string;
 }) => {
   const ref = useModalRef();
 
@@ -23,6 +27,8 @@ const DisableLink = ({
         color="error"
         className={cn("w-full", className)}
         isDisabled={isDisabled}
+        planLocked={planLocked}
+        planFeature={planFeature}
       >
         لغو لینک دسترسی
       </Button>

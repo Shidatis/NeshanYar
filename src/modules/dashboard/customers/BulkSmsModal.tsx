@@ -27,6 +27,8 @@ import { GetApi, SendApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 import { formatNumber } from "st/utils/parser";
 import { toJalali } from "st/utils/utils";
 
@@ -47,6 +49,9 @@ const validateMessage = (value?: string) =>
 
 /** «ارسال پیامک گروهی» از صفحه مشتریان؛ همان API پنل پیامک، با ارسال فوری */
 const BulkSmsModal = ({ ref }: { ref: ModalRefType }) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteSms = canOperate("sms");
+  const notifyPlanLock = useNotifyPlanLock();
 
   const groups = useSmsOptions().groups.filter(({ id }) => id !== MANUAL_GROUP);
   const [sentCount, setSentCount] = useState<number | null>(null);
@@ -84,6 +89,10 @@ const BulkSmsModal = ({ ref }: { ref: ModalRefType }) => {
   });
 
   const handleSubmit = (values: BulkSmsValues) => {
+    if (!canWriteSms) {
+      notifyPlanLock?.("sms");
+      return;
+    }
     if (!values.group) return;
     createCampaign({
       group: String(values.group.id),
@@ -151,6 +160,7 @@ const BulkSmsModal = ({ ref }: { ref: ModalRefType }) => {
                 size="lg"
                 className="w-full"
                 isPending={isPending}
+                planLocked={!canWriteSms} planFeature="sms"
               >
                 ارسال پیامک
               </Button>

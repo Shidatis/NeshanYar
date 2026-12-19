@@ -48,6 +48,7 @@ import { GetApi } from "st/constants/api";
 import { useModalRef } from "st/hooks/ModalRef";
 import { formatNumber } from "st/utils/parser";
 import { cn } from "st/utils/utils";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 export type PerformaInvoiceItem = {
   key?: string;
@@ -168,6 +169,8 @@ const useRowFields = (index: number, includeEye = true) => {
   const dirtyClass = (changed: boolean) =>
     changed ? "bg-surface-brandSubtle" : undefined;
   const remove = useContext(RemoveContext);
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
   const count = row?.count ?? 0;
   const unitPrice = row?.unitPrice ?? 0;
   const typeId = row?.productType?.id;
@@ -327,7 +330,7 @@ const useRowFields = (index: number, includeEye = true) => {
                 className="size-8"
                 iconOnly
                 aria-label="ویرایش"
-                isDisabled={!pricingEditHref}
+                planLocked={!canWriteCrm} planFeature="crm" isDisabled={canWriteCrm && (!pricingEditHref)}
                 onPress={() => router.push(pricingEditHref)}
               >
                 <IconPen color="" />
@@ -341,6 +344,7 @@ const useRowFields = (index: number, includeEye = true) => {
               iconOnly
               aria-label="حذف ردیف"
               onPress={() => remove(index)}
+              planLocked={!canWriteCrm} planFeature="crm"
             >
               <IconClose />
             </Button>
@@ -490,6 +494,8 @@ const PerformaInvoiceItemsTable = ({
 }: {
   pricingButton?: ReactNode;
 }) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
   const { control, getValues } = useFormContext<ItemsForm>();
   const { fields, append, remove } = useFieldArray({
     control,
@@ -555,6 +561,7 @@ const PerformaInvoiceItemsTable = ({
             iconLeft={<IconAdd />}
             className="w-full sm:w-auto"
             onPress={() => append(createItem())}
+            planLocked={!canWriteCrm} planFeature="crm"
           >
             افزودن ملزومات - خدمات
           </Button>

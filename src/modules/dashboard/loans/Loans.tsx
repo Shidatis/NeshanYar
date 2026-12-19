@@ -5,9 +5,12 @@ import { IconAdd, IconWalletMoney } from "icons";
 import LoansFilters from "./LoansFilters";
 import LoansTable from "./LoansTable";
 import { useRouter } from "next/navigation";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const Loans = () => {
   const router = useRouter();
+  const { canOperate } = usePlanAccess();
+  const canWriteLoans = canOperate("loans");
   return (
     <div className="gap-16x  flex flex-col">
       <div className="gap-16x flex flex-col md:flex-row-reverse md:items-center md:justify-between">
@@ -16,6 +19,7 @@ const Loans = () => {
             iconLeft={<IconAdd width={24} height={24} />}
             onPress={() => router.push("/dashboard/loans/new")}
             className="w-full"
+            planLocked={!canWriteLoans} planFeature="loans"
           >
             اعطای وام جدید
           </Button>

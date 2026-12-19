@@ -10,6 +10,8 @@ import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useUserProgress } from "st/store/user";
 import { cn } from "st/utils/utils";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 import styles from "./QuickAccess.module.css";
 
 const AddCustomerModal = dynamic(
@@ -44,15 +46,35 @@ const QuickAccess = () => {
   const saleChanceTutorialRef = useModalRef();
   const loanCustomerRef = useModalRef();
   const { hasCustomer, hasSalesOpportunity } = useUserProgress();
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const canWriteLoans = canOperate("loans");
+  const notifyPlanLock = useNotifyPlanLock();
 
-  const openAddCustomer = () =>
+  const openAddCustomer = () => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     (hasCustomer ? customerRef : customerTutorialRef).current.open();
-  const openAddSaleChance = () =>
+  };
+  const openAddSaleChance = () => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     (hasSalesOpportunity
       ? saleChanceRef
       : saleChanceTutorialRef
     ).current.open();
-  const openLoan = () => loanCustomerRef.current.open();
+  };
+  const openLoan = () => {
+    if (!canWriteLoans) {
+      notifyPlanLock?.("loans");
+      return;
+    }
+    loanCustomerRef.current.open();
+  };
   const openDesign = () => {
     if (AllTab.design.link) router.push(AllTab.design.link);
   };
@@ -82,6 +104,7 @@ const QuickAccess = () => {
               color="primary"
               iconLeft={<IconAdd className="shrink-0" />}
               onPress={openAddCustomer}
+              planLocked={!canWriteCrm} planFeature="crm"
             >
               افزودن مشتری جدید
             </Button>
@@ -91,6 +114,7 @@ const QuickAccess = () => {
               color="primary"
               iconLeft={<IconAdd className="shrink-0" />}
               onPress={openAddSaleChance}
+              planLocked={!canWriteCrm} planFeature="crm"
             >
               فرصت فروش
             </Button>
@@ -110,6 +134,7 @@ const QuickAccess = () => {
               color="secondary"
               iconLeft={<IconWalletMoney className="shrink-0" />}
               onPress={openLoan}
+              planLocked={!canWriteLoans} planFeature="loans"
             >
               دریافت وام
             </Button>
@@ -130,6 +155,7 @@ const QuickAccess = () => {
             className={cn("px-8x w-full", raised(undefined, styles.lipPrimary))}
             color="primary"
             onPress={openAddCustomer}
+            planLocked={!canWriteCrm} planFeature="crm"
           >
             افزودن مشتری جدید
           </Button>
@@ -138,6 +164,7 @@ const QuickAccess = () => {
             variant="outlined"
             color="primary"
             onPress={openAddSaleChance}
+            planLocked={!canWriteCrm} planFeature="crm"
           >
             فرصت فروش
           </Button>
@@ -153,6 +180,7 @@ const QuickAccess = () => {
             variant="outlined"
             color="secondary"
             onPress={openLoan}
+            planLocked={!canWriteLoans} planFeature="loans"
           >
             دریافت وام
           </Button>

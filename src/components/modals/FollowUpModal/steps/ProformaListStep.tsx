@@ -6,6 +6,7 @@ import { cn, toJalali } from "st/utils/utils";
 import { StageBadge, StepFooter } from "../FollowUpModalParts";
 import ProformaStatusBadge from "@/modules/dashboard/performaInvoices/ProformaStatusBadge";
 import type { FollowUpProforma } from "../followUpModal.types";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const MetaDot = () => (
   <span aria-hidden className="bg-primary-500 size-1.5 rounded-full" />
@@ -28,7 +29,10 @@ const ProformaListStep = ({
   onSend,
   onCreate,
   onBack,
-}: Props) => (
+}: Props) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  return (
   <div className="gap-24x flex flex-col">
     <StageBadge stage={stage} />
 
@@ -80,6 +84,7 @@ const ProformaListStep = ({
                 size="md"
                 className="w-full md:w-auto"
                 onPress={() => onSend(proforma.id)}
+                planLocked={!canWriteCrm} planFeature="crm"
               >
                 ارسال پیش‌فاکتور
               </Button>
@@ -103,6 +108,7 @@ const ProformaListStep = ({
         className="w-full"
         iconLeft={<IconAdd className="shrink-0" />}
         onPress={onCreate}
+        planLocked={!canWriteCrm} planFeature="crm"
       >
         ایجاد پیش‌فاکتور جدید
       </Button>
@@ -110,6 +116,7 @@ const ProformaListStep = ({
 
     <StepFooter onBack={onBack} />
   </div>
-);
+  );
+};
 
 export default ProformaListStep;

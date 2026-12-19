@@ -11,17 +11,20 @@ import AccountingPartyFormModal from "./AccountingPartyFormModal";
 import AccountingPartyInitialBalanceModal from "./AccountingPartyInitialBalanceModal";
 import AccountingPartyLedgerModal from "./AccountingPartyLedgerModal";
 import type { AccountingParty } from "./parties.types";
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
 
 export default function AccountingParties() {
   const formRef = useModalRef();
   const ledgerRef = useModalRef();
   const openingBalanceRef = useModalRef();
+  const canWrite = useAccountingWrite();
 
   const addButton = (
     <Button
       className="w-full sm:w-auto"
       iconLeft={<IconAdd />}
       onPress={() => formRef.current.open()}
+      planLocked={!canWrite} planFeature="accounting"
     >
       افزودن کاربر جدید
     </Button>

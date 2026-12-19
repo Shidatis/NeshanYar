@@ -7,6 +7,7 @@ type Props = {
   onDuplicate: () => void;
   onDelete: () => void;
   onClear: () => void;
+  readOnly?: boolean;
 };
 
 const SketchLayerQuickActions = ({
@@ -15,6 +16,7 @@ const SketchLayerQuickActions = ({
   onDuplicate,
   onDelete,
   // onClear,
+  readOnly = false,
 }: Props) => {
   return (
     <div className="gap-8x p-16x border-border-subtle flex shrink-0 flex-col border-t">
@@ -24,7 +26,9 @@ const SketchLayerQuickActions = ({
         color="ghost"
         variant="outlined"
         size="sm"
-        isDisabled={!hasSelection}
+        planLocked={readOnly}
+        planFeature="design"
+        isDisabled={!readOnly && !hasSelection}
         onPress={onDuplicate}
         className="w-full shadow-sm"
         position="start"
@@ -39,7 +43,9 @@ const SketchLayerQuickActions = ({
         color="error"
         variant="outlined"
         size="sm"
-        isDisabled={!hasSelection}
+        planLocked={readOnly}
+        planFeature="design"
+        isDisabled={!readOnly && !hasSelection}
         onPress={onDelete}
         position="start"
         className="w-full"

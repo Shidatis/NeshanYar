@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { SketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 import { resolveHistoryShortcut } from "@/modules/dashboard/sketch/workspace/history/historyShortcuts";
 import type { WorkspaceControllers } from "../utils/workspaceControllers";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 /**
  * Undo / Redo keyboard shortcuts (window keydown, cleaned up on unmount).
@@ -16,7 +17,9 @@ export function useWorkspaceHistory(
     move: moveController,
     rotate: rotateController,
   }: WorkspaceControllers,
+  enabled = true,
 ) {
+  const notifyPlanLock = useNotifyPlanLock();
   // 39-B-4: Escape gesture cancellation lives only in SketchCanvas's
   // central owner route (it calls the owner's onXCancel wrapper below).
 
@@ -50,6 +53,12 @@ export function useWorkspaceHistory(
         return;
       }
 
+      if (!enabled) {
+        event.preventDefault();
+        notifyPlanLock?.("design");
+        return;
+      }
+
       event.preventDefault();
 
       const documentState = session.documentStore.getState();
@@ -72,5 +81,7 @@ export function useWorkspaceHistory(
     marqueeController,
     moveController,
     rotateController,
+    enabled,
+    notifyPlanLock,
   ]);
 }

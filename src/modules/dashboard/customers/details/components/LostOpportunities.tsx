@@ -24,6 +24,7 @@ import type { SortOption } from "st/components/Table/TableRelated/SortToggle";
 import { GetApi, SendApi } from "st/constants/api";
 import { AllTab } from "st/constants/tabular";
 import { formatCompactPrice } from "st/utils/unitDisplay";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 type FiltersProps = {
   onBack: () => void;
@@ -130,6 +131,8 @@ const LostOpportunitiesFilters = ({ onBack }: FiltersProps) => {
 
 const LostOpportunities = ({ onBack, customerId }: Props) => {
   const router = useRouter();
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
   const openDetails = (row: SalesOpLostItem) =>
     router.push(AllTab.opportunityDetail.link(row.id));
   const params = useMemo(
@@ -226,7 +229,7 @@ const LostOpportunities = ({ onBack, customerId }: Props) => {
               label: "بازگردانی به لیست فرصت‌های فروش",
               icon: IconRefresh,
               onAction: () => handleRestore(rowData),
-              isDisabled: isRestoring || isDeleting,
+              planLocked: !canWriteCrm, planFeature: "crm", isDisabled: canWriteCrm && (isRestoring || isDeleting),
             },
             {
               id: "delete",
@@ -234,7 +237,7 @@ const LostOpportunities = ({ onBack, customerId }: Props) => {
               tone: "danger",
               icon: IconTrashBin,
               onAction: () => openDeleteConfirm(rowData),
-              isDisabled: isRestoring || isDeleting,
+              planLocked: !canWriteCrm, planFeature: "crm", isDisabled: canWriteCrm && (isRestoring || isDeleting),
             },
           ]}
           ariaLabel="lost-opportunity-action"
@@ -250,7 +253,7 @@ const LostOpportunities = ({ onBack, customerId }: Props) => {
         <Button
           onPress={() => handleRestore(rowData)}
           isPending={isRestoring}
-          isDisabled={isDeleting}
+          planLocked={!canWriteCrm} planFeature="crm" isDisabled={canWriteCrm && (isDeleting)}
         >
           بازگردانی به لیست فرصت‌های فروش
         </Button>
@@ -258,7 +261,7 @@ const LostOpportunities = ({ onBack, customerId }: Props) => {
           color="error"
           variant="outlined"
           onPress={() => openDeleteConfirm(rowData)}
-          isDisabled={isRestoring || isDeleting}
+          planLocked={!canWriteCrm} planFeature="crm" isDisabled={canWriteCrm && (isRestoring || isDeleting)}
         >
           حذف کامل
         </Button>

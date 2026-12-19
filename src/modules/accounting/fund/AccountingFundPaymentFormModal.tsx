@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { RFieldRialTomanHint } from "@/modules/accounting/RialTomanHint";
@@ -83,6 +85,7 @@ export default function AccountingFundPaymentFormModal({
 }: {
   ref: ModalRefType;
 }) {
+  const canWrite = useAccountingWrite();
   const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
   const { fields, append, remove } = useFieldArray({
     control: methods.control,
@@ -347,7 +350,8 @@ export default function AccountingFundPaymentFormModal({
           submitButtonText="ثبت سند"
           isPending={isPending}
           actionsEnd
-        />
+          planLocked={!canWrite} planFeature="accounting"
+          />
       </RForm>
     </ResponsiveModal>
   );

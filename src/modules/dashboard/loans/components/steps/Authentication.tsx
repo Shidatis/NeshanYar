@@ -26,6 +26,7 @@ import { useModalRef } from "st/hooks/ModalRef";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { multiplyValidator } from "st/utils/utils";
 import LoanStepShell from "../LoanStepShell";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 const Authentication = ({
   lockedCustomerId,
@@ -38,6 +39,8 @@ const Authentication = ({
   const addCustomerRef = useModalRef();
   const isCustomerLocked = Boolean(lockedCustomerId);
   const { trigger, getValues, setValue } = useFormContext<NewLoanForm>();
+  const { canOperate } = usePlanAccess();
+  const canWriteLoans = canOperate("loans");
 
   const { data: customerResponse } = useApiQuery<CustomerDetailResponse>({
     url: lockedCustomerId ? GetApi.customer.url(lockedCustomerId) : "",
@@ -138,6 +141,7 @@ const Authentication = ({
               <Button
                 type="button"
                 isPending={isPending}
+                planLocked={!canWriteLoans} planFeature="loans"
                 onPress={() => void handleAuthenticate()}
               >
                 بررسی و احراز هویت

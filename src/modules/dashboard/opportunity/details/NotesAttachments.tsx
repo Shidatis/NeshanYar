@@ -20,6 +20,7 @@ import { useModalRef } from "st/hooks/ModalRef";
 import { APP_TIME_ZONE, cn } from "st/utils/utils";
 import type { ActionAttachment, SalesOpNote } from "../opportunity.types";
 import NotesAttachmentsModal from "./NotesAttachmentsModal";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 type NoteList = SalesOpNote[] | { items?: SalesOpNote[] };
 
@@ -63,6 +64,8 @@ const NotesAttachmentsWrapper = ({
 );
 
 const NotesAttachments = ({ opportunityId }: { opportunityId: string }) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
   const { data, isLoading, isError, refetch, filters, setFilters } =
     useListContainer();
   const showNotes = filters.type !== "file";
@@ -139,6 +142,7 @@ const NotesAttachments = ({ opportunityId }: { opportunityId: string }) => {
                 color="secondary"
                 iconLeft={<IconAdd />}
                 onPress={() => noteModalRef.current?.open()}
+                planLocked={!canWriteCrm} planFeature="crm"
               >
                 افزودن یادداشت جدید
               </Button>
@@ -160,8 +164,10 @@ const NotesAttachments = ({ opportunityId }: { opportunityId: string }) => {
                     onEdit={() => noteModalRef.current?.open(item)}
                     onDelete={() => askDelete(item)}
                     isPinning={isPinning}
-                    isPinDisabled={pin.isPending || isDeleting}
-                    isDeleteDisabled={remove.isPending || isPinning}
+                    isPinDisabled={!canWriteCrm || pin.isPending || isDeleting}
+                    isDeleteDisabled={!canWriteCrm || remove.isPending || isPinning}
+                    isEditDisabled={!canWriteCrm}
+                    canWriteCrm={canWriteCrm}
                   />
                 );
               })}
@@ -182,6 +188,7 @@ const NotesAttachments = ({ opportunityId }: { opportunityId: string }) => {
                 variant="outlined"
                 iconLeft={<IconAdd />}
                 onPress={() => fileModalRef.current?.open()}
+                planLocked={!canWriteCrm} planFeature="crm"
               >
                 بارگذاری فایل
               </Button>
@@ -194,7 +201,8 @@ const NotesAttachments = ({ opportunityId }: { opportunityId: string }) => {
                   fileName={item.fileName}
                   authorName={item.authorName}
                   onDelete={() => askDelete(item)}
-                  isDeleteDisabled={remove.isPending}
+                  isDeleteDisabled={!canWriteCrm || remove.isPending}
+                  canWriteCrm={canWriteCrm}
                 />
               ))}
             </div>
@@ -233,6 +241,8 @@ const NoteCard = ({
   isPinning,
   isPinDisabled,
   isDeleteDisabled,
+  isEditDisabled,
+  canWriteCrm,
 }: {
   item: SalesOpNote;
   onPinChange: () => void;
@@ -241,6 +251,8 @@ const NoteCard = ({
   isPinning: boolean;
   isPinDisabled: boolean;
   isDeleteDisabled: boolean;
+  isEditDisabled?: boolean;
+  canWriteCrm: boolean;
 }) => {
   const { authorName, createdAt, content, attachment, isPinned } = item;
   const timestamp = Date.parse(createdAt);
@@ -272,7 +284,9 @@ const NoteCard = ({
         <Button
           iconLeft={<IconPin />}
           color={isPinned ? "primary" : "ghost"}
-          isDisabled={isPinDisabled}
+          planLocked={!canWriteCrm}
+          planFeature="crm"
+          isDisabled={canWriteCrm && isPinDisabled}
           isPending={isPinning}
           onPress={onPinChange}
         >
@@ -302,14 +316,22 @@ const NoteCard = ({
           )}
         </div>
         <div className="gap-8x flex shrink-0 flex-col sm:flex-row">
-          <Button color="ghost" onPress={onEdit}>
+          <Button
+            color="ghost"
+            onPress={onEdit}
+            planLocked={!canWriteCrm}
+            planFeature="crm"
+            isDisabled={canWriteCrm && Boolean(isEditDisabled)}
+          >
             ویرایش
           </Button>
           <Button
             color="error"
             variant="outlined"
             onPress={onDelete}
-            isDisabled={isDeleteDisabled}
+            planLocked={!canWriteCrm}
+            planFeature="crm"
+            isDisabled={canWriteCrm && isDeleteDisabled}
           >
             حذف
           </Button>
@@ -325,12 +347,14 @@ const AttachmentCard = ({
   authorName,
   onDelete,
   isDeleteDisabled,
+  canWriteCrm,
 }: {
   attachment: ActionAttachment;
   fileName?: string | null;
   authorName?: string | null;
   onDelete: () => void;
   isDeleteDisabled: boolean;
+  canWriteCrm: boolean;
 }) => {
   const { originalName, size, url } = attachment;
   const title = fileName?.trim() || originalName;
@@ -388,7 +412,9 @@ const AttachmentCard = ({
           color="error"
           variant="outlined"
           onPress={onDelete}
-          isDisabled={isDeleteDisabled}
+          planLocked={!canWriteCrm}
+          planFeature="crm"
+          isDisabled={canWriteCrm && isDeleteDisabled}
         >
           حذف
         </Button>

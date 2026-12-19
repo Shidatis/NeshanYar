@@ -18,6 +18,7 @@ import { validators } from "st/constants/validators";
 import { useApiMutation } from "st/hooks/useApi";
 import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
 import type { SalesOpNote } from "../opportunity.types";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 type NoteKind = NonNullable<SalesOpNote["type"]>;
 
@@ -194,6 +195,8 @@ const NotesAttachmentsModal = ({
   kind: NoteKind;
   opportunityId: string;
 }) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
   const methods = useForm<FormValues>({ defaultValues: DEFAULT_VALUES });
   const [isUploading, setIsUploading] = useState(false);
   const {
@@ -301,6 +304,7 @@ const NotesAttachmentsModal = ({
           submitButtonText={copy.submit}
           cancelButtonText="لغو و بازگشت"
           isPending={isBusy}
+          planLocked={!canWriteCrm} planFeature="crm"
         />
       </RForm>
     </ResponsiveModal>

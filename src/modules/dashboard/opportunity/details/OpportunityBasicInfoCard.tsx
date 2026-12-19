@@ -23,6 +23,8 @@ import { GetApi } from "st/constants/api";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useUserStore } from "st/store/user";
 import { formatNumber } from "st/utils/parser";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const AddCustomerModal = dynamic(
   () => import("@/components/modals/AddCustomerModal"),
@@ -92,6 +94,9 @@ type Props = {
 };
 
 const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
+  const { canOperate } = usePlanAccess();
+  const canWriteCrm = canOperate("crm");
+  const notifyPlanLock = useNotifyPlanLock();
   const viewInfo = toViewInfo(opportunity);
   const [isEditing, setIsEditing] = useState(false);
   const addCustomerRef = useModalRef();
@@ -246,6 +251,10 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
   })();
 
   const startEdit = () => {
+    if (!canWriteCrm) {
+      notifyPlanLock?.("crm");
+      return;
+    }
     methods.reset(toEditForm(opportunity));
     setIsEditing(true);
   };
@@ -312,6 +321,7 @@ const OpportunityBasicInfoCard = ({ opportunity }: Props) => {
                   color="ghost"
                   iconLeft={<IconPen />}
                   onPress={startEdit}
+                  planLocked={!canWriteCrm} planFeature="crm"
                 >
                   ویرایش اطلاعات فرصت فروش
                 </Button>

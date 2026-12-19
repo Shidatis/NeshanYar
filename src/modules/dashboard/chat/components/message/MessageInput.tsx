@@ -19,6 +19,8 @@ import {
 import { uploadVoiceFile } from "../../utils/uploadVoice";
 import { attachmentsPreviewLabel, isImageAttachment } from "../../utils/voice";
 import VoiceRecorderBar from "./VoiceRecorderBar";
+import PlanLockCapture from "@/modules/dashboard/subscription/PlanLockCapture";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const VOICE_ERRORS: Record<VoiceRecorderError, string> = {
   unsupported:
@@ -31,6 +33,7 @@ const VOICE_ERRORS: Record<VoiceRecorderError, string> = {
 interface MessageInputProps {
   activeId: string;
   disabled: boolean;
+  writeLocked?: boolean;
   role?: "staff" | "customer";
   sendUrl?: string;
   invalidateQueries?: readonly (readonly unknown[])[];
@@ -43,6 +46,7 @@ interface MessageInputProps {
 const MessageInput = ({
   activeId,
   disabled,
+  writeLocked = false,
   role = "staff",
   sendUrl,
   invalidateQueries,
@@ -51,6 +55,7 @@ const MessageInput = ({
   initialText = "",
   initialAttachments = [],
 }: MessageInputProps) => {
+  const notifyPlanLock = useNotifyPlanLock();
   const [text, setText] = useState(initialText);
   const [attachments, setAttachments] =
     useState<UploadedFileAttachment[]>(initialAttachments);
@@ -86,6 +91,10 @@ const MessageInput = ({
   });
 
   const sendVoice = async () => {
+    if (writeLocked) {
+      notifyPlanLock?.("chat");
+      return;
+    }
     if (isSendingVoice) return;
     const recording = await recorder.stop();
     if (!recording) {
@@ -125,6 +134,10 @@ const MessageInput = ({
     !isUploading;
 
   const submit = () => {
+    if (writeLocked) {
+      notifyPlanLock?.("chat");
+      return;
+    }
     if (!canSubmit) return;
     send({
       body: text.trim(),
@@ -256,10 +269,13 @@ const MessageInput = ({
                 uploading={uploading}
                 onUploadingChange={setIsUploading}
                 isDisabled={isPending || uploading}
+                planLocked={writeLocked}
+                planFeature="chat"
               />
             )}
           </FileUploadProvider>
 
+          <PlanLockCapture locked={writeLocked} feature="chat" className="w-full">
           <TextInput
             value={text}
             onChange={(value) => setText(value ?? "")}
@@ -268,7 +284,7 @@ const MessageInput = ({
             placeholder="متن پیام را وارد کنید"
             className="w-full"
             groupClassName="items-end"
-            isDisabled={isPending}
+            isDisabled={writeLocked || isPending}
             Left={
               showMic ? (
                 <Button
@@ -277,7 +293,9 @@ const MessageInput = ({
                   size="sm"
                   aria-label="ضبط ویس"
                   onPress={() => void recorder.start()}
-                  isDisabled={isPending}
+                  planLocked={writeLocked}
+                  planFeature="chat"
+                  isDisabled={!writeLocked && isPending}
                   icon={<IconMicrophone width={20} height={20} color="" />}
                 />
               ) : (
@@ -288,12 +306,15 @@ const MessageInput = ({
                   aria-label="ارسال پیام"
                   onPress={submit}
                   isPending={isPending}
-                  isDisabled={!canSubmit}
+                  planLocked={writeLocked}
+                  planFeature="chat"
+                  isDisabled={!writeLocked && !canSubmit}
                   icon={<IconPlain width={20} height={20} />}
                 />
               )
             }
           />
+          </PlanLockCapture>
         </div>
       )}
       <p className="body-xs text-font-neutral">
@@ -307,10 +328,14 @@ const AttachmentButton = ({
   uploading,
   onUploadingChange,
   isDisabled,
+  planLocked,
+  planFeature,
 }: {
   uploading: boolean;
   onUploadingChange: (uploading: boolean) => void;
   isDisabled: boolean;
+  planLocked?: boolean;
+  planFeature?: string;
 }) => {
   useLayoutEffect(() => {
     onUploadingChange(uploading);
@@ -325,6 +350,8 @@ const AttachmentButton = ({
       aria-label="پیوست فایل"
       isPending={uploading}
       isDisabled={isDisabled}
+      planLocked={planLocked}
+      planFeature={planFeature}
       icon={<IconPaperclip width={20} height={20} />}
     />
   );
