@@ -525,6 +525,42 @@ describe("PricingForm hydration — issues", () => {
     expect(form.modules.material.layer1.material.brandName).toBe("A+");
   });
 
+  it("warns about a saved edge brand missing from current options without replacing it", () => {
+    const form = map({
+      ...realInput,
+      edge: {
+        ...realInput.edge,
+        property: {
+          ...realInput.edge?.property,
+          brandName: "B",
+          edgeColor: "طلایی",
+          edgeSize: 9,
+        },
+      },
+    });
+
+    const issues = getPricingOptionIssues(form, {
+      ...config,
+      edge: {
+        ...config.edge,
+        brandNames: [{ value: "آلووان", isDefault: true }],
+        edgeColors: [
+          { value: "طلایی", isDefault: false },
+          { value: "نقره ای", isDefault: true },
+        ],
+        edgeSizes: [
+          { value: 7, isDefault: true },
+          { value: 9, isDefault: false },
+        ],
+      },
+    });
+
+    expect(issues).toContain("لبه: برند «B» در گزینه‌ها نیست.");
+    expect(form.modules.edge.brandName).toBe("B");
+    expect(form.modules.edge.edgeColor).toBe("طلایی");
+    expect(form.modules.edge.edgeSize).toBe("9");
+  });
+
   it("no warnings when options contain the saved values", () => {
     const form = map(realInput);
 

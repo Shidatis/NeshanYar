@@ -33,6 +33,8 @@ describe("Stage 6 export policy for imported SVG", () => {
     state.svg = "<svg><text>x</text></svg>";
     await expect(prepareDesignNextExport(doc)).rejects.toBeInstanceOf(UnconvertedTextExportError);
     state.svg = "<svg><path d='M0 0h1v1z'/></svg>";
-    await expect(prepareDesignNextExport(doc)).resolves.toMatchObject({ svg: state.svg });
+    const { svg } = await prepareDesignNextExport(doc);
+    expect(svg).toContain('<path class="fil0"');
+    expect(svg).toContain(".fil0 {fill:#000000}");
   });
 });

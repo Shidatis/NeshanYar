@@ -98,7 +98,7 @@ const SketchHeader = ({
       <div
         className={`${styles.headerActions} gap-8x flex w-full min-w-0 flex-row items-center `}
       >
-        <Button
+        {/* <Button
           className={styles.assistantAction}
           color="accent"
           size="md"
@@ -107,7 +107,7 @@ const SketchHeader = ({
           iconLeft={<IconStarsMinimalistic width={20} height={20} />}
         >
           دستیار هوش مصنوعی
-        </Button>
+        </Button> */}
         <div
           id={`${headerPanelId}-actions`}
           className={styles.secondaryHeaderActions}

@@ -1,3 +1,4 @@
+import { inspectDesignGeometry } from "./designGeometry";
 import { readDesignSvg } from "./design";
 
 export interface SignInput {
@@ -9,7 +10,11 @@ export interface SignInput {
   logoDescription: string | null;
 }
 
-export async function generateSign(input: SignInput, signal: AbortSignal) {
+export async function generateSign(
+  input: SignInput,
+  signal: AbortSignal,
+  onRepair?: (count: number) => void,
+) {
   const width = Number((input.widthCm * 10).toFixed(6));
   const height = Number((input.heightCm * 10).toFixed(6));
   if (![width, height].every((n) => Number.isFinite(n) && n > 0))
@@ -80,5 +85,10 @@ export async function generateSign(input: SignInput, signal: AbortSignal) {
     box[3] !== height
   )
     throw new Error("ابعاد طرح دریافتی با اندازه تابلو مطابقت ندارد.");
-  return svg;
+  const repaired = await inspectDesignGeometry(root, signal);
+  signal.throwIfAborted();
+  if (!repaired) return svg;
+  const updated = readDesignSvg(new XMLSerializer().serializeToString(root));
+  onRepair?.(repaired);
+  return updated;
 }

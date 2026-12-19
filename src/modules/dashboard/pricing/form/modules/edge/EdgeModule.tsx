@@ -11,7 +11,6 @@ import { validators } from "st/constants/validators";
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
 import { pickDefaultItem } from "@/modules/dashboard/pricing/form/pickDefault";
 import {
-  hasPricingOption,
   nextPricingDefault,
   toPricingComboItems,
   type PricingOptionItem,
@@ -262,57 +261,6 @@ const EdgeModule = ({
     clearErrors(path);
   }, [showImplementationModel, getValues, setValue, clearErrors]);
 
-  // بررسی اعتبار گزینه‌های انتخاب‌شده
-  useEffect(() => {
-    if (!options || isEdgeOptionsFetching) return;
-
-    const validateSelection = (
-      field:
-        | "brandName"
-        | "edgeColor"
-        | "secondEdgeColor"
-        | "edgeThickness"
-        | "edgeSize"
-        | "implementationModel",
-      availableValues: PricingOptionItem[],
-    ) => {
-      const path = `modules.edge.${field}` as const;
-      const currentValue = getValues(path);
-      if (currentValue == null || currentValue === "") return;
-
-      if (!hasPricingOption(availableValues, currentValue)) {
-        setValue(path, null, {
-          shouldDirty: true,
-          shouldValidate: false,
-        });
-        clearErrors(path);
-      }
-    };
-
-    validateSelection("brandName", options.brandNames);
-    validateSelection("edgeColor", options.edgeColors);
-    if (requiresSecondColor) {
-      validateSelection("secondEdgeColor", options.edgeColors2);
-    }
-    if (showEdgeThickness) {
-      validateSelection("edgeThickness", options.edgeThicknesses);
-    }
-    validateSelection("edgeSize", options.edgeSizes);
-    if (showImplementationModel) {
-      validateSelection("implementationModel", implementationModels);
-    }
-  }, [
-    options,
-    isEdgeOptionsFetching,
-    requiresSecondColor,
-    showEdgeThickness,
-    showImplementationModel,
-    implementationModels,
-    getValues,
-    setValue,
-    clearErrors,
-  ]);
-
   // پیش‌فرض‌های isDefault برای فیلدهای خالی لبه
   useEffect(() => {
     if (!options || isEdgeOptionsFetching) return;
@@ -418,6 +366,9 @@ const EdgeModule = ({
 
     const isValid = punches.some((item) => String(item.id) === String(punchId));
     if (isValid) return;
+
+    // مقدار ذخیره‌شده حتی اگر در گزینه‌های فعلی نباشد حفظ می‌شود
+    if (punchId != null && punchId !== "") return;
 
     const defaultPunch = pickDefaultItem(punches);
     const nextPunchId = defaultPunch ? String(defaultPunch.id) : null;

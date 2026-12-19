@@ -211,4 +211,24 @@ describe("PricingForm hydration", () => {
 
     expect(result.modules.paint.color).toBe("سفید");
   });
+
+  it("restores power from the saved proportionalToSmd payload", () => {
+    const result = mapPricingInputToFormValues(
+      {
+        category: "SimpleSteel",
+        layerMode: "Single",
+        power: {
+          proportionalToSmd: true,
+          qualityFactor: "+A",
+        },
+      },
+      defaults,
+      categories,
+    );
+
+    expect(result.modules.power).toEqual({
+      enabled: true,
+      qualityFactor: "+A",
+    });
+  });
 });
