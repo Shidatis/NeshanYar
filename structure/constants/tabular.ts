@@ -187,6 +187,10 @@ export const AllTab = {
     label: "درخواست‌های تماس با ما",
     link: "/admin/contact-us",
   },
+  adminSmsMessages: {
+    label: "مدیریت پیام‌ها",
+    link: "/admin/sms-messages",
+  },
   adminProactiveSupport: {
     label: "پشتیبانی پیش‌دستانه",
   },

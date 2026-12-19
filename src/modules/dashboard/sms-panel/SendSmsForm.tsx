@@ -1,7 +1,7 @@
 "use client";
 
 import { IconAdd } from "icons";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import Button from "st/components/Button";
 import Combobox, {
@@ -90,6 +90,10 @@ const renderCustomerOption = (item: ComboOption) => (
 const isScheduledOption = (option?: ComboOption | null) =>
   option?.id === "scheduled";
 
+/** «نوشتن پیام جدید» — free text that waits for admin approval */
+const isCustomMessage = (template?: ComboOption | null) =>
+  !template || template.id === NEW_MESSAGE_TEMPLATE.id;
+
 const isManualGroup = (group?: ComboOption | null) =>
   group?.id === MANUAL_GROUP;
 
@@ -135,6 +139,15 @@ const SendSmsForm = () => {
   const { showToast } = useToast();
   const messageFieldRef = useRef<HTMLDivElement>(null);
   const sendingRef = useModalRef();
+  const awaitsAdminReviewRef = useRef(false);
+  const [awaitsAdminReview, setAwaitsAdminReview] = useState(false);
+  const [reviewIsScheduled, setReviewIsScheduled] = useState(false);
+
+  const markAdminReviewNotice = (awaitsReview: boolean, scheduled: boolean) => {
+    awaitsAdminReviewRef.current = awaitsReview;
+    setAwaitsAdminReview(awaitsReview);
+    setReviewIsScheduled(scheduled);
+  };
 
   const { groups, customerStatuses, tokens } = useSmsOptions();
   const tokenChips = tokens.filter((item) => !isLinkToken(item));
@@ -169,7 +182,7 @@ const SendSmsForm = () => {
     invalidateQueries: [GetApi.smsSummary.key, GetApi.smsCampaigns.key],
     hasSuccessToast: false,
     onSuccess: (_, body) => {
-      if (body.scheduledAt) {
+      if (body.scheduledAt && !awaitsAdminReviewRef.current) {
         showToast({
           type: "success",
           content: "ارسال پیامک با موفقیت زمان‌بندی شد",
@@ -180,7 +193,10 @@ const SendSmsForm = () => {
       methods.reset(DEFAULT_VALUES);
     },
     // Values are kept so the campaign can be fixed and resent
-    onError: () => sendingRef.current?.close(),
+    onError: () => {
+      sendingRef.current?.close();
+      markAdminReviewNotice(false, false);
+    },
   });
 
   const applyTemplate = (option: ComboOption | null) => {
@@ -225,7 +241,11 @@ const SendSmsForm = () => {
     }
     const audienceBody = toAudienceBody(values);
     if (!audienceBody) return;
-    if (!isScheduledOption(values.schedule)) sendingRef.current?.open();
+    const scheduled = isScheduledOption(values.schedule);
+    const awaitsReview = isCustomMessage(values.template);
+    markAdminReviewNotice(awaitsReview, scheduled);
+    // Custom text is not sent yet; the modal explains that it waits for admin approval
+    if (!scheduled || awaitsReview) sendingRef.current?.open();
     createCampaign(toCampaignBody(values, audienceBody, tokens));
   };
 
@@ -407,7 +427,12 @@ const SendSmsForm = () => {
           </Button>
         </div>
       </div>
-      <SmsSendingModal ref={sendingRef} isSending={isSending} />
+      <SmsSendingModal
+        ref={sendingRef}
+        isSending={isSending}
+        awaitsAdminReview={awaitsAdminReview}
+        isScheduled={reviewIsScheduled}
+      />
     </RForm>
   );
 };

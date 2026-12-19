@@ -62,7 +62,14 @@ export type CreateSmsCampaignBody = SmsAudienceBody & {
 };
 
 export type SmsCampaignStatus =
-  "scheduled" | "sending" | "sent" | "partial" | "failed";
+  | "pending_review"
+  | "scheduled"
+  | "sending"
+  | "sent"
+  | "partial"
+  | "failed"
+  | "rejected"
+  | "cancelled";
 
 /** Item of GET /sms-marketing/campaigns */
 export type SmsCampaign = {
@@ -73,6 +80,7 @@ export type SmsCampaign = {
   body: string;
   status: SmsCampaignStatus;
   statusLabel: string;
+  rejectionReason: string | null;
   recipientCount: number;
   sentCount: number;
   failedCount: number;
@@ -112,20 +120,26 @@ export const SMS_CAMPAIGN_STATUS_COLORS: Record<
   SmsCampaignStatus,
   IBadgeColor
 > = {
+  pending_review: "warning",
   scheduled: "info",
   sending: "warning",
   sent: "success",
   partial: "accent",
   failed: "error",
+  rejected: "error",
+  cancelled: "neutral",
 };
 
 /** Status filter options only; rows show the backend `statusLabel` */
 export const SMS_CAMPAIGN_STATUS_LABELS: Record<SmsCampaignStatus, string> = {
+  pending_review: "در انتظار تایید",
   scheduled: "زمان‌بندی شده",
   sending: "در حال ارسال",
   sent: "ارسال شده",
   partial: "ارسال ناقص",
   failed: "ناموفق",
+  rejected: "رد شده",
+  cancelled: "لغو شده",
 };
 
 /** `null` cost → «—» */

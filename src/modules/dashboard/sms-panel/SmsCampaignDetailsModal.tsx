@@ -75,6 +75,14 @@ const SmsCampaignDetailsModal = ({ ref }: { ref: ModalRefType }) => {
                 </span>
               </div>
             </div>
+            {campaign.status === "rejected" && campaign.rejectionReason ? (
+              <div className="border-border-subtle rounded-12r p-16x gap-12x flex flex-col border">
+                <p className="heading-b6 text-font-default">علت</p>
+                <p className="bg-surface-default rounded-8r p-12x body-base text-font-neutral whitespace-pre-line">
+                  {campaign.rejectionReason}
+                </p>
+              </div>
+            ) : null}
             <div className="border-border-subtle rounded-12r p-16x gap-12x flex flex-col border">
               <p className="heading-b6 text-font-default">متن پیامک</p>
               <p className="bg-surface-default rounded-8r p-12x body-base text-font-neutral whitespace-pre-line">

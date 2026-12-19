@@ -21,7 +21,7 @@ const SmsCampaignStatusBadge = ({
   <Badge
     variant={variant}
     size={size}
-    color={SMS_CAMPAIGN_STATUS_COLORS[status]}
+    color={SMS_CAMPAIGN_STATUS_COLORS[status] ?? "neutral"}
     className={className}
   >
     {statusLabel}
