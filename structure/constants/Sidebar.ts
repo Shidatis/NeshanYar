@@ -97,10 +97,10 @@ export const UserNavConfig: NavItemConfig[] = [
     key: "design",
     icon: IconPen,
   },
-];
-
-export const UserSupportNavConfig: NavItemConfig[] = [
-  { key: "help", icon: IconInfoCircle },
+  {
+    key: "help",
+    icon: IconInfoCircle,
+  },
 ];
 
 export const AccountingNavConfig: NavItemConfig[] = [

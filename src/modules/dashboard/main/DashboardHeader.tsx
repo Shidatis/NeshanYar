@@ -13,6 +13,8 @@ import WalletMenu from "@/modules/dashboard/wallet/WalletMenu";
 import AppearanceSettingsButton from "./AppearanceSettingsButton";
 import DashboardSearch from "./DashboardSearch";
 import HamburgerMenu from "./HamburgerMenu";
+import { IconUser } from "icons";
+import Button from "st/components/Button";
 import { useUserStore } from "st/store/user";
 import { getHourInTehran, toJalali } from "st/utils/utils";
 import { getRoleLabel } from "@/modules/dashboard/workspace/workspace.types";
@@ -227,6 +229,13 @@ const DashboardHeader = ({
             <AppearanceSettingsButton />
             {notificationButton}
           </div>
+          <Button
+            color="primary"
+            shape="rounded"
+            iconLeft={<IconUser />}
+            aria-label="باز کردن پروفایل کاربری"
+            onPress={() => profileRef.current.open()}
+          />
         </div>
       </header>
 

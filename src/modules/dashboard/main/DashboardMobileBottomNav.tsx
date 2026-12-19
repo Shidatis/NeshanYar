@@ -28,7 +28,6 @@ import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import type { SvgIcon } from "st/icons/icon.types";
 import { cn } from "st/utils/utils";
-import { ACCOUNT_MENU_ITEMS } from "./AccountMenu";
 
 type NavVisualState = "idle" | "activePage";
 
@@ -38,7 +37,7 @@ type BottomNavItem = {
   icon: ComponentType<SvgIcon>;
   href?: string;
   matchPrefixes?: string[];
-  kind: "link" | "sales" | "workspace" | "disabled";
+    kind: "link" | "sales" | "workspace" | "disabled";
 };
 
 const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
@@ -134,12 +133,19 @@ const SALES_MENU_ITEMS = [
   },
 ];
 
-const WORKSPACE_MENU_ITEMS = ACCOUNT_MENU_ITEMS.filter((item) =>
-  ["profile", "workspace", "settings"].includes(item.id),
-).map((item) => ({
-  ...item,
-  label: item.id === "workspace" ? "تغییر - افزودن میزکار" : item.label,
-}));
+const WORKSPACE_MENU_ITEMS = [
+  { id: "profile", label: "پروفایل کاربری" },
+  {
+    id: "workspace",
+    label: "تغییر - افزودن میزکار",
+    href: AllTab.workspaces.link,
+  },
+  {
+    id: "settings",
+    label: AllTab.settings.label,
+    href: AllTab.settings.link,
+  },
+];
 
 const isPrefixActive = (pathname: string, prefixes?: string[]) => {
   if (!prefixes?.length) return false;
