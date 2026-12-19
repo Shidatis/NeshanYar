@@ -1,3 +1,4 @@
+const stylesheetSources = new Map<string, string>();
 const customSources = new Map<string, string>();
 export function registerFontSource(family: string, url: string): void {
   customSources.set(normalizeFamily(family), url);
@@ -60,11 +61,16 @@ export function resolveFontSource(fontFamily: string): string {
   const family = normalizeFamily(fontFamily);
   const custom = customSources.get(family);
   if (custom) return custom;
+  const cached = stylesheetSources.get(family);
+  if (cached) return cached;
 
   for (const sheet of Array.from(document.styleSheets)) {
     const source = findInStyleSheet(sheet, family);
 
-    if (source) return source;
+    if (source) {
+      stylesheetSources.set(family, source);
+      return source;
+    }
   }
 
   throw new Error(`فایل TTF/OTF برای فونت «${fontFamily}» یافت نشد.`);

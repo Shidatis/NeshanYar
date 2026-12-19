@@ -1,3 +1,4 @@
+import { toDocumentUnit } from "../../domain/documents";
 import type { ImportedSvgItem, Matrix2D, SvgPaintPart } from "../../domain/documents";
 import { readPaintParts, summarizePaint } from "./svgPaintParts";
 import { splitSvgGroups, type SourceGroup } from "./svgGroups";
@@ -40,6 +41,7 @@ export interface DesignNextImportedBox {
 export interface DesignNextImportResult {
   boxes: DesignNextImportedBox[];
   status: string;
+  page?: { width: number; height: number };
 }
 
 type Api = Record<string, (...args: any[]) => any>;
@@ -67,9 +69,19 @@ function late(get: () => Api, name: string) {
   return (...args: unknown[]) => get()[name](...args);
 }
 
+// Presentation attributes inherit without overriding child or CSS declarations.
+// A width alone never creates a stroke (the SVG default stroke is none).
+export function applySvgPaintDefaults(svg: SVGSVGElement) {
+  if (!svg.getAttribute("fill")?.trim()) svg.setAttribute("fill", "#000000");
+  if (!svg.getAttribute("stroke-width")?.trim()) {
+    svg.setAttribute("stroke-width", "1");
+  }
+}
+
 export async function importSvgWithDesignNext(
   text: string,
   fileName: string,
+  readPage = false,
 ): Promise<DesignNextImportResult> {
   await loadImportModules();
   const runtime = (await loadDesignNextExport()) as unknown as Record<
@@ -174,6 +186,7 @@ export async function importSvgWithDesignNext(
   });
   const ancestry: SourceGroup[][] = [];
   const imp: Api = g.DesignImport.create({
+    applySvgPaintDefaults,
     state,
     ...ui,
     addSvgItem: objects.addSvgItem,
@@ -206,7 +219,11 @@ export async function importSvgWithDesignNext(
     fitViewToDocumentSettled: noop,
   });
 
-  const ok = imp.importSvgAdditive(text, fileName);
+  let page: DesignNextImportResult["page"];
+  const capturePage = (size: { w: number; h: number } | null) => {
+    if (size) page = { width: toDocumentUnit(size.w, "mm"), height: toDocumentUnit(size.h, "mm") };
+  };
+  const ok = imp.importSvgAdditive(text, fileName, readPage ? capturePage : undefined);
   if (!ok) {
     throw new Error(status || "افزودن SVG ناموفق بود.");
   }
@@ -214,7 +231,7 @@ export async function importSvgWithDesignNext(
   for (const box of boxes) {
     if (box.sourceIndex != null) box.groups = ancestry[box.sourceIndex];
   }
-  return { boxes, status };
+  return { boxes, status, page };
 }
 
 /**

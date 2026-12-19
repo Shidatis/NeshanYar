@@ -10,10 +10,9 @@ import {
   IconAltArrowUp,
   IconArrowLeft,
   IconDownload,
-  IconFocusStar,
   IconFolderOpen,
-  IconImport,
   IconRulerCrossPen,
+  IconStarsMinimalistic,
   IconUpload,
 } from "icons";
 import { useRouter } from "next/navigation";
@@ -63,15 +62,6 @@ const SketchHeader = ({
         <IconRulerCrossPen width={24} height={24} color="" />
         <h6 className="heading-5">استودیو طراحی تابلویار</h6>
         <CanvasHelp />
-        {/* <Button
-          variant="outlined"
-          size="md"
-          aria-label="دستیار طراحی"
-          onPress={() => promptRef.current.open()}
-          iconRight={<IconFocusStar width={20} height={20} />}
-        >
-          <span className="hidden 2xl:inline">دستیار طراحی</span>
-        </Button> */}
         <DesignPromptModal session={session} ref={promptRef} />
         <Button
           className={`${styles.headerToggle} shadow-sm`}
@@ -98,7 +88,7 @@ const SketchHeader = ({
         {opportunityTitle && (
           <div
             className={`${styles.document} gap-8x dark:bg-surface-subtle flex flex-row items-center`}
-        >
+          >
             <p className="bg-surface-default p-8x rounded-8r border-border-subtle body-base text-font-neutral border">
               طرح تابلو - {opportunityTitle}
             </p>
@@ -108,6 +98,16 @@ const SketchHeader = ({
       <div
         className={`${styles.headerActions} gap-8x flex w-full min-w-0 flex-row items-center `}
       >
+        <Button
+          className={styles.assistantAction}
+          color="accent"
+          size="md"
+          aria-label="دستیار طراحی"
+          onPress={() => promptRef.current.open()}
+          iconLeft={<IconStarsMinimalistic width={20} height={20} />}
+        >
+          دستیار هوش مصنوعی
+        </Button>
         <div
           id={`${headerPanelId}-actions`}
           className={styles.secondaryHeaderActions}

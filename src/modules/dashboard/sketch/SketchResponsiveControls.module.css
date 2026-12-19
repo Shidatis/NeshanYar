@@ -766,9 +766,16 @@
     width: 18px;
     height: 18px;
   }
-  .document {
+  .headerActions .assistantAction {
     grid-column: 1 / -1;
     grid-row: 2;
+    min-width: 0;
+    width: 100%;
+    padding-inline: 4px;
+  }
+  .document {
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
   .secondaryHeaderActions[data-open="false"] {
     display: none;
@@ -776,7 +783,7 @@
   .secondaryHeaderActions[data-open="true"] {
     display: grid;
     grid-column: 1 / -1;
-    grid-row: 3;
+    grid-row: 4;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     padding-block-start: 8px;
@@ -790,7 +797,7 @@
   }
   .headerActions .dashboard {
     grid-column: 1 / -1;
-    grid-row: 4;
+    grid-row: 5;
   }
 }
 
@@ -806,6 +813,10 @@
     width: 100%;
     min-width: 0;
     padding-inline: 8px;
+  }
+
+  .headerActions .assistantAction {
+    grid-column: 1;
   }
 
   .secondaryHeaderActions .clearAction {

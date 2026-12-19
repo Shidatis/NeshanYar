@@ -12,16 +12,28 @@ import SubscriptionRenew from "./actions/SubscriptionRenew";
 import { GetApi, SendApi } from "st/constants/api";
 import { useApiMutation } from "st/hooks/useApi";
 import { useRouter } from "next/navigation";
+import { toJalali } from "st/utils/utils";
 
 type AdminUserRow = {
   id: string;
-  accountStatus?: string;
-  fullName?: string;
-  phone?: string;
-  workspaceCount?: number;
-  statusWorkspace?: string;
-  statusSubscription?: string;
-  totalPaidToman?: number;
+  fullName: string;
+  phone: string;
+  email?: string;
+  avatarUrl?: string;
+  role: "user" | "admin";
+  accountStatus: "active" | "blocked";
+  workspaceCount: number;
+  hasSubscription: boolean;
+  planCode: "free" | "basic" | "professional" | "advanced";
+  planTitle: string;
+  subscriptionStartsAt?: string;
+  subscriptionEndsAt?: string;
+  activeSubscriptionCount: number;
+  dueSoonSubscriptionCount: number;
+  expiredSubscriptionCount: number;
+  statusSubscription: string;
+  totalPaidToman: number;
+  createdAt: string;
 };
 
 const AdminUserTable = () => {
@@ -81,24 +93,32 @@ const AdminUserTable = () => {
     },
     summary: [
       {
-        field: "workspaceCount",
-        label: "تعداد میزکار",
+        field: "subscriptionStartsAt",
+        label: "تاریخ شروع اشتراک",
         render: ({ rowData }) => (
           <span className="body-base text-font-brand">
-            {rowData.workspaceCount} میزکار
+            {toJalali(rowData.subscriptionStartsAt)}
           </span>
         ),
       },
       {
-        field: "statusWorkspace",
-        label: "وضعیت میزکار‌ها",
+        field: "subscriptionEndsAt",
+        label: "تاریخ پایان اشتراک",
+        render: ({ rowData }) => (
+          <span className="body-base text-font-brand">
+            {toJalali(rowData.subscriptionEndsAt)}
+          </span>
+        ),
       },
       {
         type: "divider",
       },
       {
-        field: "statusSubscription",
-        label: "وضعیت اشتراک",
+        field: "planTitle",
+        label: "نوع اشتراک",
+        render: ({ rowData }) => (
+          <span className="body-base text-font-brand">{rowData.planTitle}</span>
+        ),
       },
       {
         field: "totalPaidToman",
@@ -152,8 +172,27 @@ const AdminUserTable = () => {
       ),
     },
     {
-      field: "workspaceCount",
+      field: "",
       title: "وضعیت میزکار‌ها",
+      render: ({ rowData }) => (
+        <div className="gap-2x px-8x flex flex-col">
+          {rowData.activeSubscriptionCount > 0 && (
+            <span className="body-base text-font-success">
+              {rowData.activeSubscriptionCount} فعال
+            </span>
+          )}
+          {rowData.expiredSubscriptionCount > 0 && (
+            <span className="body-base text-font-warning">
+              {rowData.expiredSubscriptionCount} منقضی
+            </span>
+          )}
+          {rowData.dueSoonSubscriptionCount > 0 && (
+            <span className="body-base text-font-error">
+              {rowData.dueSoonSubscriptionCount} سررسید
+            </span>
+          )}
+        </div>
+      ),
     },
     {
       field: "StatusSubscription",

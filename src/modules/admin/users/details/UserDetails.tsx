@@ -10,7 +10,6 @@ import UserUsageStatsCard from "@/modules/admin/users/details/UserUsageStatsCard
 import type {
   AdminUserDetailData,
   AdminUserWorkspaceDetailData,
-  AdminUserWorkspaceTransaction,
 } from "@/modules/admin/users/details/userDetails.types";
 import { IconAdd, IconRefresh } from "icons";
 import { useMemo, useState } from "react";

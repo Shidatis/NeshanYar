@@ -1,6 +1,6 @@
 type VectorRuntimeWindow = Window & {
   opentype?: {
-    parse: (buffer: ArrayBuffer) => unknown;
+    parse: (buffer: ArrayBuffer, options?: { lowMemory?: boolean }) => unknown;
   };
 
   DesignHarfBuzz?: {

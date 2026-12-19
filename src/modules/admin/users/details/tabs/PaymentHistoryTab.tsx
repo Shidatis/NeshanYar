@@ -1,46 +1,65 @@
 "use client";
 
 import { PLAN_CODES } from "@/constants/constants";
-import type { AdminUserWorkspaceTransaction } from "@/modules/admin/users/details/userDetails.types";
 import Badge from "st/components/Badge";
 import type { IBadgeColor } from "st/components/Badge";
 import { Column, MobileCardConfig, TableResponsive } from "st/components/Table";
 import { formatNumber } from "st/utils/parser";
-import { toJalali } from "st/utils/utils";
 
-const TRANSACTION_STATUS_META: Record<
-  AdminUserWorkspaceTransaction["status"],
-  { label: string; color: IBadgeColor }
-> = {
-  pending: { label: "در انتظار", color: "warning" },
-  succeeded: { label: "موفق", color: "success" },
-  failed: { label: "ناموفق", color: "error" },
+export interface AdminUserWorkspaceTransactionItem {
+  id: string;
+  publicCode: string;
+  type: string;
+  typeLabel: string;
+  planCode: string;
+  planTitle: string;
+  amountToman: number;
+  status: string;
+  statusLabel: string;
+  source: string;
+  authority: string | null;
+  refId: string | null;
+  receiptUrl: string | null;
+  createdAt: string;
+}
+
+const TRANSACTION_STATUS_COLOR: Record<string, IBadgeColor> = {
+  pending: "warning",
+  succeeded: "success",
+  failed: "error",
 };
 
-const planLabel = (
-  planCode?: AdminUserWorkspaceTransaction["targetPlanCode"],
-) => PLAN_CODES.find((plan) => plan.id === planCode)?.label ?? planCode ?? "—";
+const planLabel = (row: AdminUserWorkspaceTransactionItem) =>
+  row.planTitle?.trim() ||
+  PLAN_CODES.find((plan) => plan.id === row.planCode)?.label ||
+  row.planCode ||
+  "—";
 
-const statusMeta = (status?: AdminUserWorkspaceTransaction["status"]) =>
-  status
-    ? TRANSACTION_STATUS_META[status]
-    : { label: "—", color: "neutral" as const };
+const transactionId = (row: AdminUserWorkspaceTransactionItem) =>
+  row.publicCode?.trim() || row.id || "—";
+
+const statusMeta = (row: AdminUserWorkspaceTransactionItem) => ({
+  label: row.statusLabel?.trim() || "—",
+  color: TRANSACTION_STATUS_COLOR[row.status] ?? ("neutral" as const),
+});
 
 const PaymentHistoryTab = () => {
-  const columns: Column<AdminUserWorkspaceTransaction>[] = [
+  const columns: Column<AdminUserWorkspaceTransactionItem>[] = [
     {
-      field: "id",
+      field: "publicCode",
       title: "شناسه تراکنش",
       hasFullSize: true,
+      render: ({ rowData }) => transactionId(rowData),
     },
     {
-      field: "transactionType",
+      field: "typeLabel",
       title: "نوع تراکنش",
+      render: ({ rowData }) => rowData.typeLabel?.trim() || "—",
     },
     {
-      field: "targetPlanCode",
+      field: "planCode",
       title: "نوع طرح",
-      render: ({ rowData }) => planLabel(rowData.targetPlanCode),
+      render: ({ rowData }) => planLabel(rowData),
     },
     {
       field: "createdAt",
@@ -61,15 +80,15 @@ const PaymentHistoryTab = () => {
       field: "status",
       title: "وضعیت پرداخت",
       render: ({ rowData }) => {
-        const meta = statusMeta(rowData.status);
+        const meta = statusMeta(rowData);
         return <Badge color={meta.color}>{meta.label}</Badge>;
       },
     },
   ];
 
-  const mobileCard: MobileCardConfig<AdminUserWorkspaceTransaction> = {
+  const mobileCard: MobileCardConfig<AdminUserWorkspaceTransactionItem> = {
     badge: (row) => {
-      const meta = statusMeta(row.status);
+      const meta = statusMeta(row);
       return (
         <Badge
           color={meta.color}
@@ -81,34 +100,32 @@ const PaymentHistoryTab = () => {
       );
     },
     title: {
-      field: "id",
+      field: "publicCode",
       render: ({ rowData }) => (
-        <span className="body-base text-font-brand">{`شناسه تراکنش: ${rowData.id}`}</span>
+        <span className="body-base text-font-brand">
+          {`شناسه تراکنش: ${transactionId(rowData)}`}
+        </span>
       ),
     },
     subtitle: {
-      field: "transactionType",
+      field: "typeLabel",
       render: ({ rowData }) =>
-        `نوع تراکنش: ${rowData.transactionType?.trim() || "—"}`,
+        `نوع تراکنش: ${rowData.typeLabel?.trim() || "—"}`,
     },
     summary: [
       {
-        field: "targetPlanCode",
+        field: "planCode",
         label: "نوع طرح",
         render: ({ rowData }) => (
           <span className="body-base text-font-brand">
-            {planLabel(rowData.targetPlanCode)}
+            {planLabel(rowData)}
           </span>
         ),
       },
       {
         field: "createdAt",
         label: "تاریخ تراکنش",
-        render: ({ rowData }) => (
-          <span className="body-base text-font-brand">
-            {toJalali(rowData.createdAt ?? "")}
-          </span>
-        ),
+        hasDateFormatter: true,
       },
       { type: "divider" },
       {
