@@ -1,3 +1,4 @@
+import { normalizePathPaint } from "./normalizePathPaint";
 import { normalizeExportedText } from "./normalizeExportedText";
 import { fromDocumentUnit, type SketchDocument } from "../../domain/documents";
 import { exportItems, toDesignNextBoxes } from "./designNextAdapter";
@@ -76,7 +77,7 @@ export async function prepareDesignNextExport(
     mode: selectedIds.length ? "selection" : "page",
   });
 
-  const svg = normalizeExportedText(rawSvg);
+  const svg = normalizePathPaint(normalizeExportedText(rawSvg));
   if (LIVE_TEXT.test(svg)) {
     throw new UnconvertedTextExportError([]);
   }
