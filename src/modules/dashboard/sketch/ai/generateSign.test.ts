@@ -1,13 +1,16 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { DOMParser } from "@xmldom/xmldom";
-import { POST } from "../../../../../app/api/sketch/design/route";
 import { generateSign } from "./generateSign";
+
+vi.mock("st/lib/auth", () => ({
+  getAuthStrategy: () => ({ getRequestAuth: () => ({ headers: {} }) }),
+}));
 
 const input = {
   widthCm: 300,
   heightCm: 100,
   businessName: "هایپر آرین",
-  businessNote: "فروشگاه مواد غذایی",
+  businessNote: "فروشگاه مواد غذایی و میوه",
   primaryColor: null,
   logoDescription: null,
 };
@@ -16,80 +19,31 @@ const svg =
 
 afterEach(() => {
   vi.restoreAllMocks();
-  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
 
-it.each([false, true])(
-  "builds the sign request through the local route, logo=%s",
-  async (logo) => {
-    vi.stubEnv("NODE_ENV", "development");
-    vi.stubEnv("OPENAI_API_KEY", "test");
-    vi.stubGlobal("DOMParser", DOMParser);
-    const log = vi.spyOn(console, "info").mockImplementation(() => {});
-    const provider = vi.fn().mockImplementation(() =>
-      Response.json({
-        status: "completed",
-        id: "resp_test",
-        usage: {
-          input_tokens: 850,
-          output_tokens: 3200,
-          output_tokens_details: { reasoning_tokens: 1200 },
-          input_tokens_details: logo
-            ? {
-                cached_tokens: 200,
-                cache_write_tokens: 300,
-                cache_write_tokens_details: {
-                  ttl_30m_tokens: 200,
-                  ttl_12h_tokens: 100,
-                },
-              }
-            : { cached_tokens: 0, cache_write_tokens: 0 },
-        },
-        output: [
-          { type: "message", content: [{ type: "output_text", text: svg }] },
-        ],
-      }),
-    );
-    vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
-      if (url !== "/api/sketch/design") return provider(url, init);
-      const origin = "http://localhost:3000";
-      return POST(
-        new Request(origin + url, {
-          ...init,
-          headers: { ...init.headers, origin, host: "localhost:3000" },
-        }),
-      );
-    });
-    const options = logo
-      ? { ...input, primaryColor: "#112233", logoDescription: "سبد میوه" }
-      : input;
-    expect(await generateSign(options, new AbortController().signal)).toBe(svg);
-    expect(provider).toHaveBeenCalledTimes(1);
-    expect(log).toHaveBeenCalledWith(
-      logo
-        ? "[Design AI] Estimated USD $0.01686000"
-        : "[Design AI] Estimated USD $0.01685000",
-      expect.objectContaining({ responseId: "resp_test", totalTokens: 4050 }),
-    );
-    const payload = JSON.parse(provider.mock.calls[0][1].body);
-    expect(payload).toMatchObject({
-      model: "gpt-6.1-terra",
-      reasoning: { effort: "medium" },
-      store: false,
-    });
-    const brief = JSON.parse(payload.input.split("Brief:\n")[1]);
-    expect(brief).toEqual({
-      widthMm: 3000,
-      heightMm: 1000,
-      businessName: input.businessName,
-      businessDescription: input.businessNote,
-      primaryColor: options.primaryColor,
-      generateLogo: logo,
-      ...(logo ? { logoDescription: "سبد میوه" } : {}),
-    });
-  },
-);
+it.each([true, false])("posts the brief to createAiDesign with logo=%s", async (logo) => {
+  vi.stubGlobal("DOMParser", DOMParser);
+  const usage = { totalTokens: 4000, estimatedCostUsd: 0.01 };
+  const log = vi.spyOn(console, "info").mockImplementation(() => {});
+  const request = vi.fn(async (_url: string, _init: RequestInit) =>
+    Response.json({ data: { id: "design", svg, usage, quota: { used: 1, limit: 5, remaining: 4 } }, meta: {} }));
+  vi.stubGlobal("fetch", request);
+  const signal = new AbortController().signal;
+  const logoDescription = "لوگوی اختصاصی با ترکیب سبد خرید و برگ";
+  expect(await generateSign(logo ? { ...input, primaryColor: "#087C7C", logoDescription } : input, signal)).toBe(svg);
+  expect(request).toHaveBeenCalledTimes(1);
+  const [url, init] = request.mock.calls[0];
+  expect(url.endsWith("/ai-designs")).toBe(true);
+  expect(init.method).toBe("POST");
+  expect(init.signal).toBe(signal);
+  expect(JSON.parse(String(init.body))).toEqual({
+    widthMm: 3000, heightMm: 1000, businessName: "هایپر آرین",
+    businessDescription: "فروشگاه مواد غذایی و میوه", generateLogo: logo,
+    ...(logo ? { primaryColor: "#087C7C", logoDescription } : {}),
+  });
+  expect(log).toHaveBeenCalledWith("[Design AI] Estimated USD $0.01000000", usage);
+});
 
 it("rejects a mismatched page, unsupported SVG, server errors and cancelled results", async () => {
   vi.stubGlobal("DOMParser", DOMParser);
@@ -98,12 +52,12 @@ it("rejects a mismatched page, unsupported SVG, server errors and cancelled resu
     "fetch",
     vi
       .fn()
-      .mockResolvedValueOnce(new Response(svg.replace("3000mm", "300mm")))
+      .mockResolvedValueOnce(Response.json({ svg: svg.replace("3000mm", "300mm") }))
       .mockResolvedValueOnce(
-        new Response(svg.replace("</svg>", "<line/></svg>")),
+        Response.json({ svg: svg.replace("</svg>", "<line/></svg>") }),
       )
       .mockResolvedValueOnce(new Response("خطای تولید", { status: 502 }))
-      .mockResolvedValueOnce(new Response(svg)),
+      .mockResolvedValueOnce(Response.json({ svg })),
   );
   await expect(generateSign(input, controller.signal)).rejects.toThrow("ابعاد");
   await expect(generateSign(input, controller.signal)).rejects.toThrow("SVG");
@@ -114,4 +68,20 @@ it("rejects a mismatched page, unsupported SVG, server errors and cancelled resu
   await expect(generateSign(input, controller.signal)).rejects.toMatchObject({
     name: "AbortError",
   });
+});
+
+it("preserves cancellation while the API request is in flight", async () => {
+  const controller = new AbortController();
+  vi.stubGlobal("fetch", vi.fn(async () => {
+    controller.abort();
+    throw controller.signal.reason;
+  }));
+  await expect(generateSign(input, controller.signal)).rejects.toMatchObject({
+    name: "AbortError",
+  });
+});
+
+it("rejects an empty nested SVG", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ data: { svg: " " }, meta: {} })));
+  await expect(generateSign(input, new AbortController().signal)).rejects.toThrow("فاقد SVG");
 });

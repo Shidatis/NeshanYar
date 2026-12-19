@@ -13,6 +13,7 @@ import OrderDetails from "./components/OrderDetails";
 
 import type { PricingFormValues } from "./PricingForm.types";
 import { getPricingInitialValues } from "./PricingForm.defaults";
+import type { PricingSavedInput } from "./PricingForm.hydration";
 import { usePricingOptions } from "./usePricingOptions";
 import { usePricingFormHydration } from "./usePricingFormHydration";
 import { usePricingSubmit } from "./usePricingSubmit";
@@ -43,6 +44,10 @@ const PricingForm = ({
   priceCalculationId,
   itemTitle,
   salesOpportunityId,
+  savedInput,
+  waitForItemInput,
+  itemInputPending,
+  itemInputError,
 }: {
   initialFileAddress?: string | null;
   source?: "project" | "opportunity" | "performa";
@@ -51,6 +56,10 @@ const PricingForm = ({
   priceCalculationId?: string | null;
   itemTitle?: string | null;
   salesOpportunityId?: string | null;
+  savedInput?: PricingSavedInput | null;
+  waitForItemInput?: boolean;
+  itemInputPending?: boolean;
+  itemInputError?: boolean;
 }) => {
   const { canOperate } = usePlanAccess();
   const canWritePricing = canOperate("pricing");
@@ -68,6 +77,10 @@ const PricingForm = ({
     priceCalculationId,
     options,
     fallbackTitle: itemTitle,
+    savedInput,
+    waitForItemInput,
+    itemInputPending,
+    itemInputError,
   });
 
   // محاسبه و در حالت ویرایش، به‌روزرسانی آیتم پیش‌فاکتور

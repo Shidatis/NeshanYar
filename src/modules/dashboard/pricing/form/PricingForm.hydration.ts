@@ -125,6 +125,16 @@ export type PricingSavedInput = {
   power?: SavedPower;
 };
 
+export const readPricingSavedInput = (
+  value: unknown,
+): PricingSavedInput | null => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return null;
+  }
+
+  return value as PricingSavedInput;
+};
+
 type MaterialFormLayer = PricingFormValues["modules"]["material"]["layer1"];
 
 type SmdFormLight = PricingFormValues["modules"]["smd"]["front"];

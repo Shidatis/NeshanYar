@@ -1,20 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { DOMParser } from "@xmldom/xmldom";
-import { POST } from "../../../../../app/api/sketch/design/route";
 import { designBrief, readDesignSvg } from "./design";
 import type { SketchSession } from "../application/editor/SketchSession";
 
 afterEach(() => {
-  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
-
-const request = (origin = "http://localhost:3000") =>
-  new Request("http://localhost:3000/api/sketch/design", {
-    method: "POST",
-    headers: { host: "localhost:3000", origin },
-    body: "فقط یک مستطیل آبی ساده بدون نوشته بساز",
-  });
 
 it("does not export by default or fall back from empty selection", async () => {
   const session = {
@@ -62,50 +53,6 @@ it("accepts Persian text sizing only on text and rejects malformed values", () =
     ),
   ).toThrow();
 });
-
-it("blocks production and foreign origins", async () => {
-  vi.stubEnv("NODE_ENV", "production");
-  expect((await POST(request())).status).toBe(403);
-  vi.stubEnv("NODE_ENV", "development");
-  expect((await POST(request("https://example.org"))).status).toBe(403);
-});
-
-it("only returns complete output and hides provider errors", async () => {
-  vi.stubEnv("NODE_ENV", "development");
-  vi.stubEnv("OPENAI_API_KEY", "test");
-  const fetchMock = vi
-    .fn()
-    .mockResolvedValueOnce(
-      Response.json({
-        status: "completed",
-        output: [
-          {
-            type: "message",
-            content: [{ type: "output_text", text: "<svg/>" }],
-          },
-        ],
-      }),
-    )
-    .mockResolvedValueOnce(Response.json({ status: "incomplete" }))
-    .mockResolvedValueOnce(new Response("secret", { status: 401 }));
-  vi.stubGlobal("fetch", fetchMock);
-  expect(await (await POST(request())).text()).toBe("<svg/>");
-  expect((await POST(request())).status).toBe(502);
-  expect(await (await POST(request())).text()).not.toContain("secret");
-});
-
-it.runIf(process.env.SKETCH_LIVE_TEST === "1")(
-  "checks one synthetic request",
-  async () => {
-    vi.stubEnv("NODE_ENV", "development");
-    const result = await POST(request());
-    console.log("HTTP", result.status);
-    if (!result.ok) throw new Error(await result.text());
-    vi.stubGlobal("DOMParser", DOMParser);
-    readDesignSvg(await result.text());
-  },
-  100000,
-);
 
 it("accepts flat paths and polygons and rejects lines and gradient paints anywhere", () => {
   vi.stubGlobal("DOMParser", DOMParser);

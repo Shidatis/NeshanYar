@@ -9,6 +9,14 @@ export function pickDefaultItem<T extends { isDefault?: boolean }>(
   return items.find((item) => item.isDefault) ?? null;
 }
 
+/** isDefault، وگرنه اولین آیتم لیست */
+export function pickDefaultItemOrFirst<T extends { isDefault?: boolean }>(
+  items: T[] | null | undefined,
+): T | null {
+  if (!items?.length) return null;
+  return pickDefaultItem(items) ?? items[0] ?? null;
+}
+
 /**
  * اگر مقدار فعلی خالی باشد و candidate در لیست مجاز باشد، همان را برمی‌گرداند.
  */

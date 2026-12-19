@@ -1,5 +1,7 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useToast } from "st/hooks/useToast";
 import { generateSign } from "./generateSign";
@@ -13,11 +15,18 @@ import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
 import { ResponsiveModal } from "st/components/Modal";
 import Stepper from "st/components/stepper/Stepper";
-import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
+import { GetApi } from "st/constants/api";
+import {
+  useModalController,
+  useModalRef,
+  type ModalRefType,
+} from "st/hooks/ModalRef";
 import { validators } from "st/constants/validators";
 import { cn } from "st/utils/utils";
 import type { SketchSession } from "../application/editor/SketchSession";
 import { fromDocumentUnit } from "../domain/documents";
+import DesignHistoryModal from "./DesignHistoryModal";
+import { IconHistory } from "icons";
 
 const STEPS = [
   { id: "size", label: "ابعاد تابلو", description: "" },
@@ -96,6 +105,8 @@ export default function DesignPromptModal({
   const [showErrors, setShowErrors] = useState(false);
 
   const { showToast } = useToast();
+  const queryClient = useQueryClient();
+  const historyRef = useModalRef();
   const active = useRef<AbortController | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -142,7 +153,10 @@ export default function DesignPromptModal({
           : true;
 
   const changeOpen = (open: boolean) => {
-    if (!open) cancel();
+    if (!open) {
+      cancel();
+      historyRef.current.close();
+    }
     setIsOpen(open);
   };
 
@@ -172,6 +186,7 @@ export default function DesignPromptModal({
         controller.signal.throwIfAborted();
         setGeneratedSvg(svg);
         setStep(4);
+        void queryClient.invalidateQueries({ queryKey: GetApi.aiDesigns.key });
       } else if (generatedSvg) {
         const { importSvgTextIntoSession } =
           await import("../commands/import-svg/importSvgIntoSession");
@@ -214,94 +229,115 @@ export default function DesignPromptModal({
   };
 
   return (
-    <ResponsiveModal
-      isOpen={isOpen}
-      onOpenChange={changeOpen}
-      modalName="دستیار هوش مصنوعی"
-      desktopModalClassName="w-[640px] max-w-[92vw]"
-    >
-      <div className="gap-16x flex flex-col">
-        <ModalHeader
-          title="دستیار هوش مصنوعی"
-          description="از مشخصات تابلو تا طرح قابل ویرایش"
-          onOpenChange={changeOpen}
-        />
-
-        <Stepper currentStep={step} steps={STEPS} />
-
-        <div inert={pending} aria-busy={pending}>
-          <StepBody
-            step={step}
-            width={width}
-            height={height}
-            widthValue={widthValue}
-            heightValue={heightValue}
-            businessName={businessName}
-            businessNote={businessNote}
-            chooseColor={chooseColor}
-            selectedColor={selectedColor}
-            designLogo={designLogo}
-            logoNote={logoNote}
-            generatedSvg={generatedSvg}
-            showErrors={showErrors}
-            onWidth={setWidth}
-            onHeight={setHeight}
-            onBusinessName={setBusinessName}
-            onBusinessNote={setBusinessNote}
-            onChooseColor={setChooseColor}
-            onSelectedColor={setSelectedColor}
-            onDesignLogo={setDesignLogo}
-            onLogoNote={setLogoNote}
-          />
-        </div>
-        <div className="border-border-subtle pt-12x gap-12x flex flex-col border-t border-dashed sm:flex-row sm:items-center sm:justify-between">
-          <p className="body-base text-font-neutral">مرحله {step} از 4</p>
-          {pending ? (
-            <div className="gap-8x flex items-center">
-              <span role="status" className="body-base animate-pulse">
-                {step === 4 ? "در حال انتقال…" : "در حال طراحی…"}
-              </span>
-              <Button variant="outlined" onPress={cancel}>
-                لغو
+    <>
+      <ResponsiveModal
+        isOpen={isOpen}
+        onOpenChange={changeOpen}
+        modalName="دستیار هوش مصنوعی"
+        desktopModalClassName="w-[640px] max-w-[92vw]"
+      >
+        <div className="gap-16x flex flex-col">
+          <ModalHeader
+            title="دستیار هوش مصنوعی"
+            description="از مشخصات تابلو تا طرح قابل ویرایش"
+            onOpenChange={changeOpen}
+            action={
+              <Button
+                size="md"
+                variant="outlined"
+                color="primary"
+                onPress={() => historyRef.current.open()}
+                iconLeft={<IconHistory width={24} height={24} color="" />}
+              >
+                تاریخچه طرح
               </Button>
-            </div>
-          ) : step < 4 ? (
-            <div className="gap-8x flex">
-              {step > 1 && (
+            }
+          />
+
+          <Stepper currentStep={step} steps={STEPS} />
+
+          <div inert={pending} aria-busy={pending}>
+            <StepBody
+              step={step}
+              width={width}
+              height={height}
+              widthValue={widthValue}
+              heightValue={heightValue}
+              businessName={businessName}
+              businessNote={businessNote}
+              chooseColor={chooseColor}
+              selectedColor={selectedColor}
+              designLogo={designLogo}
+              logoNote={logoNote}
+              generatedSvg={generatedSvg}
+              showErrors={showErrors}
+              onWidth={setWidth}
+              onHeight={setHeight}
+              onBusinessName={setBusinessName}
+              onBusinessNote={setBusinessNote}
+              onChooseColor={setChooseColor}
+              onSelectedColor={setSelectedColor}
+              onDesignLogo={setDesignLogo}
+              onLogoNote={setLogoNote}
+            />
+          </div>
+          <div className="border-border-subtle pt-12x gap-12x flex flex-col border-t border-dashed sm:flex-row sm:items-center sm:justify-between">
+            <p className="body-base text-font-neutral">مرحله {step} از 4</p>
+            {pending ? (
+              <div className="gap-8x flex items-center">
+                <span role="status" className="body-base animate-pulse">
+                  {step === 4 ? "در حال انتقال…" : "در حال طراحی…"}
+                </span>
+                <Button variant="outlined" onPress={cancel}>
+                  لغو
+                </Button>
+              </div>
+            ) : step < 4 ? (
+              <div className="gap-8x flex">
+                {step > 1 && (
+                  <Button
+                    variant="outlined"
+                    onPress={() => {
+                      setShowErrors(false);
+                      setStep(step === 3 ? 2 : 1);
+                    }}
+                  >
+                    قبلی
+                  </Button>
+                )}
+                <Button className="w-full sm:w-fit" onPress={goNext}>
+                  {step === 3 ? "تولید طرح" : "ادامه"}
+                </Button>
+              </div>
+            ) : (
+              <div className="gap-8x flex w-full flex-col sm:w-auto sm:flex-row">
                 <Button
                   variant="outlined"
-                  onPress={() => {
-                    setShowErrors(false);
-                    setStep(step === 3 ? 2 : 1);
-                  }}
+                  className="order-2 w-full sm:order-1 sm:w-fit"
+                  onPress={() => setStep(3)}
                 >
-                  قبلی
+                  طراحی دوباره
                 </Button>
-              )}
-              <Button className="w-full sm:w-fit" onPress={goNext}>
-                {step === 3 ? "تولید طرح" : "ادامه"}
-              </Button>
-            </div>
-          ) : (
-            <div className="gap-8x flex w-full flex-col sm:w-auto sm:flex-row">
-              <Button
-                variant="outlined"
-                className="order-2 w-full sm:order-1 sm:w-fit"
-                onPress={() => setStep(3)}
-              >
-                طراحی دوباره
-              </Button>
-              <Button
-                className="order-1 w-full sm:order-2 sm:w-fit"
-                onPress={() => void run("transfer")}
-              >
-                انتقال به بوم
-              </Button>
-            </div>
-          )}
+                <Button
+                  className="order-1 w-full sm:order-2 sm:w-fit"
+                  onPress={() => void run("transfer")}
+                >
+                  انتقال به بوم
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-    </ResponsiveModal>
+      </ResponsiveModal>
+      <DesignHistoryModal
+        ref={historyRef}
+        session={session}
+        onUsed={() => {
+          historyRef.current.close();
+          setIsOpen(false);
+        }}
+      />
+    </>
   );
 }
 
@@ -534,12 +570,15 @@ function StepBody({
   return (
     <div className="gap-16x flex flex-col">
       <h6 className="heading-b6">پیش‌نمایش طرح تولید شده</h6>
-      <div className="bg-surface-subtle rounded-12r p-16x flex min-h-[180px] items-center justify-center overflow-hidden">
+      <div className="bg-surface-subtle rounded-12r p-16x relative flex h-[220px] w-full items-center justify-center overflow-hidden">
         {generatedSvg ? (
-          <img
+          <Image
             alt="پیش‌نمایش طرح تولید شده"
             src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(generatedSvg)}`}
-            className="max-h-[220px] w-full object-contain"
+            fill
+            unoptimized
+            sizes="(max-width: 640px) 92vw, 640px"
+            className="p-16x object-contain"
           />
         ) : null}
       </div>

@@ -1,9 +1,10 @@
+import { loadGeometry } from "../loadTestGeometry";
 import { describe, expect, it, vi } from "vitest";
 
 /** Stage 6: live text from imported SVG objects never reaches the final SVG. */
 const state = vi.hoisted(() => ({ svg: "", items: [] as unknown[], loads: 0 }));
 vi.mock("./designNextRuntime", () => ({
-  loadDesignNextExport: vi.fn(async () => { state.loads++; return {}; }),
+  loadDesignNextExport: vi.fn(async () => { state.loads++; const { paper, vector, geometry } = loadGeometry(); return { paper, DesignVector: vector, DesignGeometry: geometry }; }),
   createDesignNextExporter: vi.fn(() => ({
     buildExportSvg: async () => state.svg,
     getLastExportScene: () => ({}),

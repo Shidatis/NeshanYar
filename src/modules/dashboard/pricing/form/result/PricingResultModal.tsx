@@ -13,6 +13,7 @@ import type { PricingResultView } from "./toPricingResultView";
 
 type PriceCalculationDetailsResponse = {
   data?: {
+    grandTotal?: number;
     nesting?: {
       areas?: {
         pvcPerimeter?: number;
@@ -20,6 +21,9 @@ type PriceCalculationDetailsResponse = {
     };
   };
 };
+
+const finiteNumber = (value: unknown): number | undefined =>
+  typeof value === "number" && Number.isFinite(value) ? value : undefined;
 
 type Props = {
   isOpen: boolean;
@@ -93,9 +97,18 @@ const PricingResultModal = ({ isOpen, onClose, result }: Props) => {
 
   if (!result) return null;
 
-  const pvcPerimeter = calculationDetails?.data?.nesting?.areas?.pvcPerimeter;
-  const hasPvcPerimeter =
-    typeof pvcPerimeter === "number" && Number.isFinite(pvcPerimeter);
+  // priceCalculationId آیتم بعد از ویرایش ممکن است کهنه بماند؛ متراژ فقط از
+  // snapshot همین نتیجه، یا از محاسبه‌ای که جمعش با snapshot یکی است.
+  const snapshotPerimeter = finiteNumber(result.nesting?.areas?.pvcPerimeter);
+  const fetchedCalculation = calculationDetails?.data;
+  const fetchedMatchesResult =
+    finiteNumber(fetchedCalculation?.grandTotal) === result.grandTotal;
+  const pvcPerimeter =
+    snapshotPerimeter ??
+    (fetchedMatchesResult
+      ? finiteNumber(fetchedCalculation?.nesting?.areas?.pvcPerimeter)
+      : undefined);
+  const hasPvcPerimeter = pvcPerimeter != null;
 
   const moduleEntries = Object.entries(result.modules).filter(
     (entry): entry is [PricingModuleKey, number] =>

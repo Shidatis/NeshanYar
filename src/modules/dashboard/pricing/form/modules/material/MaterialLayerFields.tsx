@@ -14,7 +14,7 @@ import type {
   PunchOption,
 } from "@/modules/dashboard/pricing/form/PricingForm.types";
 
-import { pickDefaultItem } from "@/modules/dashboard/pricing/form/pickDefault";
+import { pickDefaultItemOrFirst } from "@/modules/dashboard/pricing/form/pickDefault";
 
 import type { MaterialLayer } from "./Material.types";
 import {
@@ -449,7 +449,7 @@ const MaterialLayerFields = ({
     }
 
     // پانچ قبلی نامعتبر است؛ انتخاب پیش‌فرض جنس جدید
-    const defaultPunch = pickDefaultItem(availablePunches);
+    const defaultPunch = pickDefaultItemOrFirst(availablePunches);
     const nextPunchId = defaultPunch ? String(defaultPunch.id) : null;
 
     if (currentPunchId !== nextPunchId) {

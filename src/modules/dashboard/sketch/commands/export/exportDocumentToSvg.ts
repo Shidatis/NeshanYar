@@ -1,3 +1,4 @@
+import { prepareNestingPaths } from "./prepareNestingPaths";
 import { normalizePathPaint } from "./normalizePathPaint";
 import { normalizeExportedText } from "./normalizeExportedText";
 import { fromDocumentUnit, type SketchDocument } from "../../domain/documents";
@@ -77,7 +78,8 @@ export async function prepareDesignNextExport(
     mode: selectedIds.length ? "selection" : "page",
   });
 
-  const svg = normalizePathPaint(normalizeExportedText(rawSvg));
+  const painted = normalizePathPaint(normalizeExportedText(rawSvg));
+  const svg = prepareNestingPaths(painted, runtime);
   if (LIVE_TEXT.test(svg)) {
     throw new UnconvertedTextExportError([]);
   }

@@ -9,9 +9,9 @@ import Checkbox from "st/components/Form/Checkbox";
 import { validators } from "st/constants/validators";
 
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
-import { pickDefaultItem } from "@/modules/dashboard/pricing/form/pickDefault";
+import { pickDefaultItemOrFirst } from "@/modules/dashboard/pricing/form/pickDefault";
 import {
-  nextPricingDefault,
+  nextPricingDefaultOrFirst,
   toPricingComboItems,
   type PricingOptionItem,
 } from "@/modules/dashboard/pricing/form/pricingOptionItems";
@@ -276,7 +276,7 @@ const EdgeModule = ({
       items: PricingOptionItem[],
     ) => {
       const path = `modules.edge.${field}` as const;
-      const next = nextPricingDefault(getValues(path), items);
+      const next = nextPricingDefaultOrFirst(getValues(path), items);
       if (!next) return;
       setValue(path, next, {
         shouldDirty: false,
@@ -370,7 +370,7 @@ const EdgeModule = ({
     // مقدار ذخیره‌شده حتی اگر در گزینه‌های فعلی نباشد حفظ می‌شود
     if (punchId != null && punchId !== "") return;
 
-    const defaultPunch = pickDefaultItem(punches);
+    const defaultPunch = pickDefaultItemOrFirst(punches);
     const nextPunchId = defaultPunch ? String(defaultPunch.id) : null;
 
     if (punchId !== nextPunchId) {

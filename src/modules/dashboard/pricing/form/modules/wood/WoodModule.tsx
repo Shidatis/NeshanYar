@@ -10,7 +10,7 @@ import { validators } from "st/constants/validators";
 
 import type { PricingFormValues } from "@/modules/dashboard/pricing/form/PricingForm.types";
 import {
-  nextPricingDefault,
+  nextPricingDefaultOrFirst,
   toPricingComboItems,
 } from "@/modules/dashboard/pricing/form/pricingOptionItems";
 import { useWoodOptions } from "./useWoodOptions";
@@ -58,7 +58,7 @@ const WoodModule = () => {
   useEffect(() => {
     if (!enabled || !materialThicknesses.length) return;
 
-    const next = nextPricingDefault(
+    const next = nextPricingDefaultOrFirst(
       getValues("modules.wood.thickness"),
       materialThicknesses,
     );
@@ -73,7 +73,7 @@ const WoodModule = () => {
   useEffect(() => {
     if (!enabled || !brandNames.length) return;
 
-    const next = nextPricingDefault(
+    const next = nextPricingDefaultOrFirst(
       getValues("modules.wood.brandName"),
       brandNames,
     );

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { mapPricingInputToFormValues } from "./PricingForm.hydration";
+import {
+  mapPricingInputToFormValues,
+  readPricingSavedInput,
+} from "./PricingForm.hydration";
 
 import type { PricingFormValues } from "./PricingForm.types";
 
@@ -230,5 +233,14 @@ describe("PricingForm hydration", () => {
       enabled: true,
       qualityFactor: "+A",
     });
+  });
+
+  it("reads the saved proforma item input", () => {
+    expect(readPricingSavedInput({ category: "Chanelium", pvc: { enabled: true } })).toEqual({
+      category: "Chanelium",
+      pvc: { enabled: true },
+    });
+    expect(readPricingSavedInput(null)).toBeNull();
+    expect(readPricingSavedInput([])).toBeNull();
   });
 });
