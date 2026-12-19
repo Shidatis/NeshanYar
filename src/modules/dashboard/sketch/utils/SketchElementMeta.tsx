@@ -1,3 +1,4 @@
+import type { SketchItem } from "../domain/documents";
 import {
   IconEllipse,
   IconEllipsePill,
@@ -19,7 +20,7 @@ const ELEMENT_META = {
     Icon: IconEllipsePill,
   },
   polygon: {
-    label: "پنج‌ضلعی",
+    label: "چندضلعی",
     Icon: IconPolygon,
   },
   rectangle: {
@@ -68,11 +69,39 @@ function resolveElementMeta(type: string): ElementMeta {
   return UNKNOWN_META;
 }
 
+const polygonLabels: Record<number, string> = {
+  4: "لوزی",
+  5: "پنج‌ضلعی",
+  6: "شش‌ضلعی",
+  8: "هشت‌ضلعی",
+};
+
+function itemMeta(item: SketchItem): ElementMeta {
+  if (item.type === "polygon") {
+    if (item.sides === 3) return ELEMENT_META.triangle;
+    return {
+      ...ELEMENT_META.polygon,
+      label: polygonLabels[item.sides] ?? `${item.sides.toLocaleString("fa-IR")} ضلعی`,
+    };
+  }
+  if (item.type === "ellipse") {
+    // Compare transformed axes so rotation and mirroring preserve a circle.
+    const { a, b, c, d } = item.transform;
+    const width = item.size.width * Math.hypot(a, b);
+    const height = item.size.height * Math.hypot(c, d);
+    if (Math.abs(width - height) <= 1e-8 * Math.max(width, height) &&
+        Math.abs(a * c + b * d) <= 1e-8 * Math.hypot(a, b) * Math.hypot(c, d)) {
+      return ELEMENT_META.circle;
+    }
+  }
+  return resolveElementMeta(item.type);
+}
+
 export function getSketchElementMeta(
-  type: string,
+  item: SketchItem,
   location: "settings" | "layer" = "settings"
 ) {
-  const { label, Icon } = resolveElementMeta(type);
+  const { label, Icon } = itemMeta(item);
 
   const size = location === "layer" ? 12 : 24;
 
@@ -82,7 +111,7 @@ export function getSketchElementMeta(
       <Icon
         width={size}
         height={size}
-        fill={(location==="layer" && type!=="text") ? "black" : "none"}
+        fill={location === "layer" && item.type !== "text" ? "black" : "none"}
       />
     ),
   };

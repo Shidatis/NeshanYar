@@ -1058,17 +1058,18 @@ const SketchCanvas = ({
       return;
     }
 
-    if (multiSelect && activeToolId === "select" && event.pointerType === "touch") {
-      if (!ownership.getActive() && hitTestDocument(document, point, viewport.zoom)) {
-        onDocumentPointerDown?.(point, true);
-      }
-      event.preventDefault();
-      return;
-    }
-
     const groupId = !event.shiftKey && !event.altKey && onMoveStart
       ? groupDragTarget(document, selectedIds, selectionVisualBounds, point, viewport.zoom)
       : undefined;
+    if (multiSelect && activeToolId === "select" && event.pointerType === "touch") {
+      const hit = hitTestDocument(document, point, viewport.zoom);
+      // Keep tapping shapes to toggle them, but allow dragging from a gap.
+      if (hit || groupId === undefined || ownership.getActive()) {
+        if (hit && !ownership.getActive()) onDocumentPointerDown?.(point, true);
+        event.preventDefault();
+        return;
+      }
+    }
     const result = routeCanvasPointerDown({
       ownership,
       pointerId,

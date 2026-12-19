@@ -1,7 +1,6 @@
 "use client";
 
 import { PLAN_CODES } from "@/constants/constants";
-import type { AdminUserManualPayment } from "@/modules/admin/users/details/userDetails.types";
 import { IconEye } from "icons";
 import Badge from "st/components/Badge";
 import type { IBadgeColor } from "st/components/Badge";
@@ -9,28 +8,42 @@ import Button from "st/components/Button";
 import { Column, MobileCardConfig, TableResponsive } from "st/components/Table";
 import { formatNumber } from "st/utils/parser";
 
-const PAYMENT_STATUS_META: Record<
-  AdminUserManualPayment["status"],
-  { label: string; color: IBadgeColor }
-> = {
-  paid: { label: "موفق", color: "success" },
-  pending: { label: "در انتظار", color: "warning" },
-  failed: { label: "ناموفق", color: "error" },
+export interface AdminUserManualPaymentItem {
+  id: string;
+  publicCode: string;
+  type: string;
+  typeLabel: string;
+  planCode: string;
+  planTitle: string;
+  amountToman: number;
+  status: string;
+  statusLabel: string;
+  source: string;
+  authority: string | null;
+  refId: string;
+  receiptUrl: string;
+  createdAt: string;
+}
+
+const PAYMENT_STATUS_COLOR: Record<string, IBadgeColor> = {
+  succeeded: "success",
+  pending: "warning",
+  failed: "error",
 };
 
-const planLabel = (row: AdminUserManualPayment) =>
+const planLabel = (row: AdminUserManualPaymentItem) =>
   row.planTitle?.trim() ||
   PLAN_CODES.find((plan) => plan.id === row.planCode)?.label ||
   row.planCode ||
   "—";
 
-const statusMeta = (status?: AdminUserManualPayment["status"]) =>
-  status
-    ? PAYMENT_STATUS_META[status]
-    : { label: "—", color: "neutral" as const };
+const transactionId = (row: AdminUserManualPaymentItem) =>
+  row.publicCode?.trim() || row.id || "—";
 
-const monthsLabel = (months?: number | null) =>
-  months == null ? "—" : `${months} ماه`;
+const statusMeta = (row: AdminUserManualPaymentItem) => ({
+  label: row.statusLabel?.trim() || "—",
+  color: PAYMENT_STATUS_COLOR[row.status] ?? ("neutral" as const),
+});
 
 const openReceipt = (receiptUrl?: string | null) => {
   if (!receiptUrl) return;
@@ -38,11 +51,12 @@ const openReceipt = (receiptUrl?: string | null) => {
 };
 
 const ManualPaymentsTab = () => {
-  const columns: Column<AdminUserManualPayment>[] = [
+  const columns: Column<AdminUserManualPaymentItem>[] = [
     {
-      field: "id",
+      field: "publicCode",
       title: "شناسه تراکنش",
       hasFullSize: true,
+      render: ({ rowData }) => transactionId(rowData),
     },
     {
       field: "planCode",
@@ -50,18 +64,8 @@ const ManualPaymentsTab = () => {
       render: ({ rowData }) => planLabel(rowData),
     },
     {
-      field: "months",
-      title: "مدت اشتراک",
-      render: ({ rowData }) => monthsLabel(rowData.months),
-    },
-    {
-      field: "startsAt",
-      title: "شروع اشتراک",
-      hasDateFormatter: true,
-    },
-    {
-      field: "endsAt",
-      title: "پایان اشتراک",
+      field: "createdAt",
+      title: "تاریخ تراکنش",
       hasDateFormatter: true,
     },
     {
@@ -78,7 +82,7 @@ const ManualPaymentsTab = () => {
       field: "status",
       title: "وضعیت پرداخت",
       render: ({ rowData }) => {
-        const meta = statusMeta(rowData.status);
+        const meta = statusMeta(rowData);
         return <Badge color={meta.color}>{meta.label}</Badge>;
       },
     },
@@ -99,9 +103,9 @@ const ManualPaymentsTab = () => {
     },
   ];
 
-  const mobileCard: MobileCardConfig<AdminUserManualPayment> = {
+  const mobileCard: MobileCardConfig<AdminUserManualPaymentItem> = {
     badge: (row) => {
-      const meta = statusMeta(row.status);
+      const meta = statusMeta(row);
       return (
         <Badge
           color={meta.color}
@@ -113,10 +117,10 @@ const ManualPaymentsTab = () => {
       );
     },
     title: {
-      field: "id",
+      field: "publicCode",
       render: ({ rowData }) => (
         <span className="body-base text-font-brand">
-          {`شناسه تراکنش: ${rowData.id}`}
+          {`شناسه تراکنش: ${transactionId(rowData)}`}
         </span>
       ),
     },
@@ -126,14 +130,9 @@ const ManualPaymentsTab = () => {
     },
     summary: [
       {
-        field: "startsAt",
-        label: "تاریخ شروع اشتراک",
+        field: "createdAt",
+        label: "تاریخ تراکنش",
         hasDateFormatter: true,
-      },
-      {
-        field: "months",
-        label: "مدت اشتراک",
-        render: ({ rowData }) => monthsLabel(rowData.months),
       },
       {
         field: "amountToman",
@@ -143,11 +142,6 @@ const ManualPaymentsTab = () => {
             {formatNumber(rowData.amountToman ?? 0)} تومان
           </span>
         ),
-      },
-      {
-        field: "endsAt",
-        label: "تاریخ پایان اشتراک",
-        hasDateFormatter: true,
       },
     ],
     expanded: [

@@ -1433,18 +1433,18 @@
         let ruleMatch;
         while ((ruleMatch = ruleRe.exec(css))) {
           const cls = ruleMatch[1];
-          const body = ruleMatch[2];
+          const body = ruleMatch[2].trim();
           const fill = extractCssColor(body, "fill");
-          if (fill && !isPaintNone(fill) && !/^url\(/i.test(fill)) {
+          if (fill) {
             classFillMap[cls] = fill;
           }
           const stroke = extractCssColor(body, "stroke");
-          if (stroke && !isPaintNone(stroke) && !/^url\(/i.test(stroke)) {
+          if (stroke) {
             classStrokeMap[cls] = stroke;
           }
           const swRaw = extractCssColor(body, "stroke-width");
           const swNum = parseFloat(swRaw);
-          if (Number.isFinite(swNum) && swNum > 0) {
+          if (Number.isFinite(swNum) && swNum >= 0) {
             classStrokeWidthMap[cls] = swNum;
           }
         }
@@ -1569,7 +1569,7 @@
         classStrokeWidthMap,
         function (t) {
           const n = parseFloat(t);
-          return Number.isFinite(n) && n > 0;
+          return Number.isFinite(n) && n >= 0;
         },
       );
       swUu = parseFloat(swRaw) || 0;
@@ -2712,6 +2712,28 @@
     }
 
     /** One <path> draw op: { markup, rec }. The markup is exactly the old buildCorelPathMarkup line. */
+    // The export mount is hidden. Stop at the SVG root so its host's opacity
+    // never affects the design. Fill/stroke opacity are already inherited by CSS.
+    function exportOpacity(el, svg) {
+      const css = getComputedStyle(el);
+      let opacity = 1;
+      for (let node = el; node; node = node.parentElement) {
+        const value = parseFloat((node === el ? css : getComputedStyle(node)).opacity);
+        if (Number.isFinite(value)) opacity *= value;
+        if (node === svg) break;
+      }
+      return { opacity, fill: parseFloat(css.fillOpacity), stroke: parseFloat(css.strokeOpacity) };
+    }
+
+    function pathOpacityStyle(src, hasStroke) {
+      if (!src || !src.alpha) return "";
+      const { opacity, fill, stroke } = src.alpha;
+      const band = src.role === "ring" || src.part === "stroke-band";
+      const attr = (name, value) => Number.isFinite(value) && value < 1 ? name + ":" + value + ";" : "";
+      return attr("opacity", opacity) + attr("fill-opacity", band ? stroke : fill) +
+        (hasStroke ? attr("stroke-opacity", stroke) : "");
+    }
+
     function buildPathOp(
       d,
       fill,
@@ -2773,7 +2795,8 @@
         ? ` stroke-linejoin="${strokeStyle.lineJoin}" stroke-linecap="${strokeStyle.lineCap}" stroke-miterlimit="${strokeStyle.miterLimit}"`
         : "";
       const refs = (fillGradient ? "fill:url(#" + fillGradient.id + ");" : "") +
-        (strokeGradient && hasStroke ? "stroke:url(#" + strokeGradient.id + ");" : "");
+        (strokeGradient && hasStroke ? "stroke:url(#" + strokeGradient.id + ");" : "") +
+        pathOpacityStyle(sceneSrc, hasStroke);
       const gradientAttr = refs ? ' style="' + refs + '"' : "";
       const markup = `  <path${classAttr}${fillNoneAttr}${strokeAttrs}${gradientAttr} fill-rule="${rule}" d="${d}"/>`;
       if (lastDegeneratePathReport && sceneSrc && sceneSrc.box) {
@@ -3938,6 +3961,7 @@
               // parts, glyph runs of a <text>) belongs to one paint group.
               paintGroupId: "b" + box.id + ":e" + elIndex,
               paintGroupOrder: elIndex,
+              alpha: exportOpacity(el, svg),
               strokeStyle: exportStrokeStyle(el, box),
               useInstance: useG ? sceneUseIds.get(useG) : null,
             };

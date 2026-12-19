@@ -40,7 +40,15 @@ const HambugerMenu = () => {
         dialogClassName="from-surface-defaultWhite to-primary-50 bg-gradient-to-r flex flex-col"
       >
         <div className="p-24x flex justify-between">
-          <h4 className="heading-b4">تابلویار</h4>
+          <Link href={AllTab.home.link} className="shrink-0" onClick={closeMenu}>
+            <Image
+              src="/images/Logotype.svg"
+              alt="لوگو تابلویار"
+              width={90}
+              height={20}
+              className="h-fit"
+            />
+          </Link>
           <Button
             color="ghost"
             shape="rounded"

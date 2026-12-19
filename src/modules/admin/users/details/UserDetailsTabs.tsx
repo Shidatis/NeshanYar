@@ -31,6 +31,7 @@ const UserDetailsTabs = ({ userId, workspaceId }: Props) => {
                 userId,
                 workspaceId,
               )}
+              params={{ source: "purchase" }}
             >
               <PaymentHistoryTab />
             </ListContainer>
@@ -41,17 +42,16 @@ const UserDetailsTabs = ({ userId, workspaceId }: Props) => {
           label: "پرداخت‌های دستی",
           render: (
             <ListContainer
-              key={`manual-${userId}-${workspaceId}`}
-              url={GetApi.adminUserWorkspaceManualPayments.url(
+              key={`${userId}-${workspaceId}`}
+              url={GetApi.adminUserWorkspaceTransactions.url(
                 userId,
                 workspaceId,
               )}
-              queryKey={GetApi.adminUserWorkspaceManualPayments.key(
+              queryKey={GetApi.adminUserWorkspaceTransactions.key(
                 userId,
                 workspaceId,
               )}
-              enabled={false}
-              initialData={{ data: { items: [], total: 0 } }}
+              params={{ source: "manual" }}
             >
               <ManualPaymentsTab />
             </ListContainer>

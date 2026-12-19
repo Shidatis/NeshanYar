@@ -38,6 +38,8 @@ import {
   TransformPreviewContext,
   noopPreviewSubscribe,
 } from "@/modules/dashboard/sketch/workspace/transformPreview";
+import { getLoadedFont, loadFont } from "../../../domain/text/curves/fontLoader";
+import { useFontCoverage } from "../../canvas/render/useFontCoverage";
 import { convertSelectedTextToCurves } from "./selectionActions";
 
 import { uploadCustomFont } from "@/modules/dashboard/sketch/commands/fonts/customFonts";
@@ -159,9 +161,40 @@ const TextSettingsFields = ({
   const content = useFieldDraft(item.id, (id, value) => {
     applyTextProperty(session, id, "text", value);
   });
+  // Don't queue a font download for every row passed while scrolling.
+  // Keep the last preview visible until the hovered font is ready.
+  const pendingPreview = useRef<number | null>(null);
+  const cancelPreview = () => {
+    if (pendingPreview.current !== null) window.clearTimeout(pendingPreview.current);
+    pendingPreview.current = null;
+  };
+  const previewFamily = (family: string | null) => {
+    cancelPreview();
+    if (!family || getLoadedFont(family)) {
+      previewTextProperty(session, item.id, "font-family", family);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void loadFont(family).then(() => {
+        if (pendingPreview.current === timer) {
+          pendingPreview.current = null;
+          previewTextProperty(session, item.id, "font-family", family);
+        }
+      }, () => {
+        if (pendingPreview.current === timer) {
+          pendingPreview.current = null;
+          clearTextPropertyPreview(session, item.id);
+        }
+      });
+    }, 70);
+    pendingPreview.current = timer;
+  };
   // A preview never outlives its field (selection change / unmount).
   useEffect(
-    () => () => clearTextPropertyPreview(session, item.id),
+    () => () => {
+      cancelPreview();
+      clearTextPropertyPreview(session, item.id);
+    },
     [session, item.id],
   );
 
@@ -191,10 +224,9 @@ const TextSettingsFields = ({
         label="فونت"
         placeholder="انتخاب فونت"
         value={item.fontFamily ?? null}
-        onPreview={(value) =>
-          previewTextProperty(session, item.id, "font-family", value)
-        }
+        onPreview={previewFamily}
         onChange={(value) => {
+          cancelPreview();
           clearTextPropertyPreview(session, item.id);
           applyTextProperty(session, item.id, "font-family", value || "Vazir");
         }}
@@ -250,7 +282,13 @@ const LayerNameField = ({ session, item }: Props) => {
 };
 
 const SketchLayerSettings = ({ session, item, onCommitText, onActionComplete }: Props) => {
-  const { label, icon } = getSketchElementMeta(String(item.type), "settings");
+  const { label, icon } = getSketchElementMeta(item, "settings");
+  const coverage = useFontCoverage(
+    item.type === "text" ? item.text : "",
+    item.type === "text" ? item.fontFamily : "",
+  );
+  const conversionBlocked = item.type !== "text" || !item.text.trim() ||
+      coverage.status !== "ready" || coverage.missing.length > 0;
   const [isConverting, setIsConverting] = useState(false);
   const [isUploadingFont, setIsUploadingFont] = useState(false);
   const fontInput = useRef<HTMLInputElement>(null);
@@ -280,7 +318,7 @@ const SketchLayerSettings = ({ session, item, onCommitText, onActionComplete }: 
   };
 
   const handleConvertToCurves = async () => {
-    if (isConverting) return;
+    if (isConverting || conversionBlocked || isUploadingFont) return;
 
     setIsConverting(true);
 
@@ -354,7 +392,7 @@ const SketchLayerSettings = ({ session, item, onCommitText, onActionComplete }: 
                       viewBox="0 0 24 24"
                     />
                   }
-                  isDisabled={isConverting}
+                  isDisabled={isConverting || conversionBlocked || isUploadingFont}
                   onPress={handleConvertToCurves}
                 >
                   تبدیل به منحنی

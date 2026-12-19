@@ -31,7 +31,6 @@
             Pinar: "/lib/persian-fonts/Pinar-Regular.ttf",
             Morabba: "/lib/persian-fonts/Morabba-Regular.ttf",
             Esfahan: "/lib/persian-fonts/DimaEsfahan.ttf",
-            Classic: "/lib/persian-fonts/Dima-Classic-Medium.ttf",
             Farnaz: "/lib/persian-fonts/BFarnaz.ttf",
             Zemestan: "/lib/persian-fonts/Zemestan.ttf",
             Luxury: "/lib/persian-fonts/IR-Luxury.ttf",
@@ -40,7 +39,6 @@
             "B Yekan": "/lib/persian-fonts/BYekan.ttf",
             "IranNastaliq 3.04": "/lib/persian-fonts/IranNastaliq-v304-Regular.ttf",
             "Dima Esfahan": "/lib/persian-fonts/DimaEsfahan.ttf",
-            "Dima Classic": "/lib/persian-fonts/Dima-Classic-Medium.ttf",
             "B Farnaz": "/lib/persian-fonts/BFarnaz.ttf",
             "IR Luxury": "/lib/persian-fonts/IR-Luxury.ttf",
             // B-series main faces
@@ -97,7 +95,6 @@
             "B Vosta": "/lib/persian-fonts/BVosta.ttf",
             "B Yagut": "/lib/persian-fonts/BYagut.ttf",
             "B Yas": "/lib/persian-fonts/BYas.ttf",
-            "B Yekan+": "/lib/persian-fonts/BYekan+.ttf",
             "B Zar": "/lib/persian-fonts/BZar.ttf",
             "B Ziba": "/lib/persian-fonts/BZiba.ttf",
             // MJ (Mj_*) main faces

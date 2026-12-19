@@ -133,23 +133,6 @@
 }
 
 @font-face {
-    font-family: "Dima Classic";
-    src: url("/lib/persian-fonts/Dima-Classic-Medium.ttf") format("truetype");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-/* Legacy short key (Classic) for designs saved before internal family names. */
-@font-face {
-    font-family: Classic;
-    src: url("/lib/persian-fonts/Dima-Classic-Medium.ttf") format("truetype");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
     font-family: "B Farnaz";
     src: url("/lib/persian-fonts/BFarnaz.ttf") format("truetype");
     font-weight: 400;
@@ -611,14 +594,6 @@
 @font-face {
     font-family: "B Yas";
     src: url("/lib/persian-fonts/BYas.ttf") format("truetype");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "B Yekan+";
-    src: url("/lib/persian-fonts/BYekan+.ttf") format("truetype");
     font-weight: 400;
     font-style: normal;
     font-display: swap;

@@ -1,6 +1,8 @@
 "use client";
 
 import { IconClose } from "icons";
+import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Button from "st/components/Button";
 import { LeftSheet } from "st/components/Modal";
@@ -14,6 +16,7 @@ import {
   UserNavConfig,
   UserSupportNavConfig,
 } from "st/constants/Sidebar";
+import { AllTab } from "st/constants/tabular";
 import { getSelectedNavKey } from "st/utils/navigation";
 import { cn } from "st/utils/utils";
 import LogoutNavButton from "./LogoutNavButton";
@@ -51,7 +54,19 @@ const MobileNavDrawer = ({
       <div className="gap-16x flex h-full flex-col">
         <div className="gap-8x flex items-center justify-between">
           <div className="gap-2x flex flex-col">
-            <h6 className="heading-b6">تابلویار</h6>
+            <Link
+              href={AllTab.home.link}
+              className="w-fit"
+              onClick={() => onOpenChange(false)}
+            >
+              <Image
+                src="/images/Logotype.svg"
+                alt="لوگو تابلویار"
+                width={80}
+                height={40}
+                className="aspect-[2/1] h-7 w-auto"
+              />
+            </Link>
             <p className="body-xs text-font-neutral">مسیر روشن کسب و کار شما</p>
           </div>
           <Button

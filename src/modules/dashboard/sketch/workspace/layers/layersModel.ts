@@ -19,7 +19,7 @@ export function getLayerName(item: SketchItem): string {
 
   if (name) return name;
 
-  return getSketchElementMeta(String(item.type ?? ""), "layer").label;
+  return getSketchElementMeta(item, "layer").label;
 }
 
 /**

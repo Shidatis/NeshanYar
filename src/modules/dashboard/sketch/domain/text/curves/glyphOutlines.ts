@@ -83,7 +83,8 @@ export function outlinesFromGlyphRun(
     if (
       shaped.missing ||
       shaped.glyphId <= 0 ||
-      shaped.glyphId >= loadedFont.font.glyphs.length
+      // Lazy glyph storage counts only materialized glyphs.
+      shaped.glyphId >= (loadedFont.font.numGlyphs ?? loadedFont.font.glyphs.length)
     ) {
       throw new Error(`Invalid glyph: ${shaped.glyphId}`);
     }

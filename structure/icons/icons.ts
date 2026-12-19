@@ -118,6 +118,7 @@ export { default as IconSortFromBottomToTop } from './src/SortFromBottomToTop';
 export { default as IconSortHorizontal } from './src/SortHorizontal';
 export { default as IconSortVertical } from './src/SortVertical';
 export { default as IconStar } from './src/Star';
+export { default as IconStarsMinimalistic } from './src/StarsMinimalistic';
 export { default as IconSun } from './src/Sun';
 export { default as IconTagPrice } from './src/TagPrice';
 export { default as IconTarget } from './src/Target';

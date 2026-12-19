@@ -14,7 +14,7 @@ const pending: Coverage = { status: "loading", missing: [] };
 const empty: Coverage = { status: "ready", missing: [] };
 
 export function useFontCoverage(text: string, family: string): Coverage {
-  const cached = useMemo(() => getLoadedFont(family)?.font, [family]);
+  const cached = useMemo(() => family ? getLoadedFont(family)?.font : undefined, [family]);
   const [result, setResult] = useState<{
     family: string;
     font?: ParsedFont;
@@ -22,7 +22,7 @@ export function useFontCoverage(text: string, family: string): Coverage {
   } | null>(null);
   const hasText = Boolean(text.trim());
   useEffect(() => {
-    if (!hasText || cached) return;
+    if (!family || cached) return;
     let active = true;
     void loadFont(family).then(
       ({ font }) => {
@@ -35,7 +35,7 @@ export function useFontCoverage(text: string, family: string): Coverage {
     return () => {
       active = false;
     };
-  }, [hasText, family, cached]);
+  }, [family, cached]);
   const current = result?.family === family ? result : null;
   const font = cached ?? current?.font;
   return useMemo<Coverage>(() => {
