@@ -11,11 +11,7 @@ import {
   sidebarTone,
   sidebarToneFromPath,
 } from "st/components/Navigation/sidebar/styles";
-import {
-  type NavItemConfig,
-  UserNavConfig,
-  UserSupportNavConfig,
-} from "st/constants/Sidebar";
+import { type NavItemConfig, UserNavConfig } from "st/constants/Sidebar";
 import { AllTab } from "st/constants/tabular";
 import { getSelectedNavKey } from "st/utils/navigation";
 import { cn } from "st/utils/utils";
@@ -29,7 +25,7 @@ type MobileNavDrawerProps = {
   items?: NavItemConfig[];
 };
 
-const userMobileNavItems = [...UserNavConfig, ...UserSupportNavConfig];
+const userMobileNavItems = UserNavConfig;
 
 const MobileNavDrawer = ({
   isOpen,

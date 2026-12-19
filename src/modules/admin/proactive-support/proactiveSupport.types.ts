@@ -194,6 +194,78 @@ export type ProactiveUsersListResponse = {
   };
 };
 
+export type ProactiveLogStatus = "success" | "fail";
+
+export type ProactiveLogSection =
+  | "auth"
+  | "workspace"
+  | "customer"
+  | "sales"
+  | "action"
+  | "proforma"
+  | "design"
+  | "accounting"
+  | "inventory"
+  | "sms"
+  | "loan"
+  | "subscription"
+  | "ticket"
+  | "chat"
+  | "other";
+
+export type ProactiveLogItem = {
+  id: string;
+  userId: string;
+  userName: string;
+  userPhone: string;
+  workspaceId: string;
+  workspaceName: string;
+  section: ProactiveLogSection | string;
+  sectionTitle: string;
+  page: string;
+  activity: string;
+  status: ProactiveLogStatus | string;
+  statusLabel: string;
+  message: string;
+  createdAt: string;
+};
+
+export type ProactiveLogsListResponse = {
+  data?: {
+    total: number;
+    page: number;
+    limit: number;
+    items: ProactiveLogItem[];
+  };
+};
+
+export const PROACTIVE_LOG_SECTION_LABEL: Record<ProactiveLogSection, string> = {
+  auth: "ورود",
+  workspace: "میزکار",
+  customer: "مشتریان",
+  sales: "فروش",
+  action: "اقدام",
+  proforma: "پیش‌فاکتور",
+  design: "طراحی",
+  accounting: "حسابداری",
+  inventory: "انبار",
+  sms: "پیامک",
+  loan: "وام",
+  subscription: "اشتراک",
+  ticket: "تیکت",
+  chat: "گفتگو",
+  other: "سایر",
+};
+
+export const PROACTIVE_LOG_SECTIONS = Object.keys(
+  PROACTIVE_LOG_SECTION_LABEL,
+) as ProactiveLogSection[];
+
+export const getProactiveLogStatusMeta = (status: string) =>
+  status === "fail"
+    ? { color: "error" as const }
+    : { color: "success" as const };
+
 export const getProactiveUrgencyMeta = (urgent: boolean) =>
   urgent
     ? { label: "فوری", color: "accent" as const }

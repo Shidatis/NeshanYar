@@ -207,6 +207,8 @@ export const SendApi = {
   adminTicketClose: (id: string) => `/admin/tickets/${id}/close`,
   adminContactUsRead: (id: string) => `/admin/contact-us/${id}/read`,
   adminContactUsUnread: (id: string) => `/admin/contact-us/${id}/unread`,
+  adminSmsMessageApprove: (id: string) => `/admin/sms-messages/${id}/approve`,
+  adminSmsMessageReject: (id: string) => `/admin/sms-messages/${id}/reject`,
   /** POST — no body */
   adminProactiveSupportErrorDismiss: (id: string) =>
     `/admin/proactive-support/errors/${id}/dismiss`,
@@ -757,6 +759,14 @@ export const GetApi = {
     url: "/admin/contact-us",
     key: ["/admin/contact-us"],
   },
+  adminSmsMessages: {
+    url: "/admin/sms-messages",
+    key: ["/admin/sms-messages"] as const,
+  },
+  adminSmsMessageDetail: {
+    url: (id: string) => `/admin/sms-messages/${id}`,
+    key: (id: string) => ["/admin/sms-messages", id] as const,
+  },
   adminBlogs: {
     url: "/admin/blog/articles",
     key: ["/admin/blog/articles"],
@@ -850,6 +860,10 @@ export const GetApi = {
       `/admin/proactive-support/users/${userId}/errors`,
       workspaceId,
     ],
+  },
+  adminProactiveSupportLogs: {
+    url: "/admin/proactive-support/logs",
+    key: ["/admin/proactive-support/logs"],
   },
 
   //media

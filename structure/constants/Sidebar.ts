@@ -43,7 +43,12 @@ export const adminNavConfig: NavItemConfig[] = [
   {
     key: "adminConnect",
     icon: IconCallChatRounded,
-    children: ["adminSmsPanel", "adminTickets", "adminContactUs"],
+    children: [
+      "adminSmsPanel",
+      "adminTickets",
+      "adminContactUs",
+      "adminSmsMessages",
+    ],
   },
   {
     key: "adminProactiveSupport",
@@ -97,10 +102,10 @@ export const UserNavConfig: NavItemConfig[] = [
     key: "design",
     icon: IconPen,
   },
-];
-
-export const UserSupportNavConfig: NavItemConfig[] = [
-  { key: "help", icon: IconInfoCircle },
+  {
+    key: "help",
+    icon: IconInfoCircle,
+  },
 ];
 
 export const AccountingNavConfig: NavItemConfig[] = [
