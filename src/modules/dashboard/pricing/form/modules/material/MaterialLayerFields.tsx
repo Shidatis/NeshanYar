@@ -394,8 +394,14 @@ const MaterialLayerFields = ({
   // مدیریت پانچ هر لایه
   // -----------------------------------------
 
+  const previousPunchMaterial = useRef<string | null | undefined>(undefined);
+
   useEffect(() => {
     const currentPunchId = getValues(punchIdPath);
+    const materialChanged =
+      previousPunchMaterial.current !== undefined &&
+      previousPunchMaterial.current !== materialName;
+    previousPunchMaterial.current = materialName ?? null;
 
     // پانچ مجاز نیست یا گزینه‌ای برای جنس وجود ندارد
     if (!canMaterialPunch) {
@@ -437,6 +443,11 @@ const MaterialLayerFields = ({
 
     if (isValid) return;
 
+    // مقدار ذخیره‌شده حفظ شود؛ پیش‌فرض فقط برای فیلد خالی یا بعد از تغییر جنس
+    if (!materialChanged && currentPunchId != null && currentPunchId !== "") {
+      return;
+    }
+
     // پانچ قبلی نامعتبر است؛ انتخاب پیش‌فرض جنس جدید
     const defaultPunch = pickDefaultItem(availablePunches);
     const nextPunchId = defaultPunch ? String(defaultPunch.id) : null;
@@ -451,6 +462,7 @@ const MaterialLayerFields = ({
     canMaterialPunch,
     isPunchEnabled,
     availablePunches,
+    materialName,
     enablePunchPath,
     punchIdPath,
     getValues,

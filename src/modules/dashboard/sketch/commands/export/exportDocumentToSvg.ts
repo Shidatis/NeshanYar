@@ -1,3 +1,4 @@
+import { normalizeExportedText } from "./normalizeExportedText";
 import { fromDocumentUnit, type SketchDocument } from "../../domain/documents";
 import { exportItems, toDesignNextBoxes } from "./designNextAdapter";
 import {
@@ -71,10 +72,11 @@ export async function prepareDesignNextExport(
     document.displayUnit,
     selected.selectedIds,
   );
-  const svg = await exporter.buildExportSvg({
+  const rawSvg = await exporter.buildExportSvg({
     mode: selectedIds.length ? "selection" : "page",
   });
 
+  const svg = normalizeExportedText(rawSvg);
   if (LIVE_TEXT.test(svg)) {
     throw new UnconvertedTextExportError([]);
   }

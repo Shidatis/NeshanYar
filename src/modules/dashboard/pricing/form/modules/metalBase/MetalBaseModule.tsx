@@ -291,45 +291,40 @@ const MetalBaseModule = () => {
     clearErrors,
   ]);
   // -----------------------------------------
-  // مقداردهی پیش‌فرض نوع و ارتفاع پایه
+  // پیش‌فرض نوع و ارتفاع پایه: isDefault، وگرنه اولین آیتم
   // -----------------------------------------
 
   useEffect(() => {
     if (!isMetalBaseEnabled || !options) return;
 
-    const currentBaseType = getValues("modules.metalBase.baseType");
-
-    if (currentBaseType == null) {
-      const defaultBaseType =
-        options.defaultBaseType ??
-        pickDefaultItem(options.bases)?.baseType ??
-        null;
-
-      if (
-        defaultBaseType &&
-        options.bases.some((item) => item.baseType === defaultBaseType)
-      ) {
-        setValue("modules.metalBase.baseType", defaultBaseType, {
-          shouldDirty: false,
-          shouldValidate: false,
-        });
-      }
+    const nextBaseType = nextPricingDefaultOrFirst(
+      getValues("modules.metalBase.baseType"),
+      (options.bases ?? []).map((item) => ({
+        value: item.baseType,
+        isDefault: item.isDefault,
+      })),
+      options.defaultBaseType,
+    );
+    if (nextBaseType) {
+      setValue("modules.metalBase.baseType", nextBaseType, {
+        shouldDirty: false,
+        shouldValidate: false,
+      });
     }
 
-    const currentBaseHeight = getValues("modules.metalBase.baseHeight");
-
-    if (currentBaseHeight == null) {
-      const defaultBaseHeight =
-        options.defaultBaseHeight ??
-        pickDefaultItem(options.baseHeights)?.height ??
-        null;
-
-      if (defaultBaseHeight != null) {
-        setValue("modules.metalBase.baseHeight", String(defaultBaseHeight), {
-          shouldDirty: false,
-          shouldValidate: false,
-        });
-      }
+    const nextBaseHeight = nextPricingDefaultOrFirst(
+      getValues("modules.metalBase.baseHeight"),
+      (options.baseHeights ?? []).map((item) => ({
+        value: item.height,
+        isDefault: item.isDefault,
+      })),
+      options.defaultBaseHeight,
+    );
+    if (nextBaseHeight) {
+      setValue("modules.metalBase.baseHeight", nextBaseHeight, {
+        shouldDirty: false,
+        shouldValidate: false,
+      });
     }
   }, [isMetalBaseEnabled, options, getValues, setValue]);
 

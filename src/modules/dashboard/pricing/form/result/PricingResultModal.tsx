@@ -5,12 +5,21 @@ import { formatNumber } from "st/utils/parser";
 import ResponsiveModal from "st/components/Modal/ResponsiveModal";
 import Button from "st/components/Button";
 import { IconClose } from "icons";
+import { GetApi } from "st/constants/api";
+import { useApiQuery } from "st/hooks/useApi";
 
-import type {
-  MetalsBreakdown,
-  PricingModuleKey,
-} from "./PricingResult.types";
+import type { MetalsBreakdown, PricingModuleKey } from "./PricingResult.types";
 import type { PricingResultView } from "./toPricingResultView";
+
+type PriceCalculationDetailsResponse = {
+  data?: {
+    nesting?: {
+      areas?: {
+        pvcPerimeter?: number;
+      };
+    };
+  };
+};
 
 type Props = {
   isOpen: boolean;
@@ -57,8 +66,7 @@ const metalsBreakdownLabel = (
   }
 };
 
-const formatCost = (value: number) =>
-  value !== 0 ? formatNumber(value) : "-";
+const formatCost = (value: number) => (value !== 0 ? formatNumber(value) : "-");
 
 const DetailRow = ({ label, value }: { label: string; value: ReactNode }) => (
   <div className="gap-16x border-border-subtle py-8x flex items-start justify-between border-b last:border-b-0 last:pb-0">
@@ -71,7 +79,23 @@ const DetailRow = ({ label, value }: { label: string; value: ReactNode }) => (
 );
 
 const PricingResultModal = ({ isOpen, onClose, result }: Props) => {
+  const calculationId = result?.id ?? "";
+  const { data: calculationDetails } =
+    useApiQuery<PriceCalculationDetailsResponse>({
+      url: calculationId
+        ? GetApi.priceCalculationDetails.url(calculationId)
+        : "",
+      queryKey: calculationId
+        ? GetApi.priceCalculationDetails.key(calculationId)
+        : ["/price-quote/calculations", null],
+      queryOptions: { enabled: isOpen && Boolean(calculationId) },
+    });
+
   if (!result) return null;
+
+  const pvcPerimeter = calculationDetails?.data?.nesting?.areas?.pvcPerimeter;
+  const hasPvcPerimeter =
+    typeof pvcPerimeter === "number" && Number.isFinite(pvcPerimeter);
 
   const moduleEntries = Object.entries(result.modules).filter(
     (entry): entry is [PricingModuleKey, number] =>
@@ -80,10 +104,7 @@ const PricingResultModal = ({ isOpen, onClose, result }: Props) => {
   const metalsBreakdown = result.metalsBreakdown;
   const metalsBreakdownEntries = metalsBreakdown
     ? (
-        Object.entries(metalsBreakdown) as [
-          keyof MetalsBreakdown,
-          number,
-        ][]
+        Object.entries(metalsBreakdown) as [keyof MetalsBreakdown, number][]
       ).filter(([, value]) => typeof value === "number" && value !== 0)
     : [];
 
@@ -115,6 +136,12 @@ const PricingResultModal = ({ isOpen, onClose, result }: Props) => {
         </div>
         {/* ریز هزینه ماژول‌ها */}
         <div className="gap-24x flex flex-col">
+          {hasPvcPerimeter ? (
+            <DetailRow
+              label="متراژ کل کار"
+              value={`${formatNumber(pvcPerimeter)} متر`}
+            />
+          ) : null}
           <div className="gap-16x flex flex-col">
             <h6 className="heading-b6 text-font-default">ریز هزینه‌ها</h6>
 

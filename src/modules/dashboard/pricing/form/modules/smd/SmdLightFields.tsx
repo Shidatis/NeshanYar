@@ -49,7 +49,11 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
   const isSingle = qualityName === "تکرنگ";
   const isCombined = qualityName === "ترکیبی";
 
-  // دریافت گزینه‌های وابسته به برند و کیفیت
+  // گزینه‌های اولیه برای فهرست کیفیت؛ وابسته به انتخاب کیفیت نیست
+  const baseOptionsQuery = useSmdOptions({}, isEnabled);
+  const baseOptions = baseOptionsQuery.data?.data;
+
+  // دریافت گزینه‌های وابسته به کیفیت
   const costOptionsQuery = useSmdOptions(
     {
       qualityName,
@@ -57,16 +61,19 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
     isEnabled && !!qualityName,
   );
   const filteredOptions = costOptionsQuery.data?.data;
+  const optionsReady = filteredOptions != null;
 
-  // برند از API اولیه و کیفیت و رنگ از API وابسته
+  // برند از API وابسته به کیفیت؛ کیفیت از API اولیه یا وابسته
   const brandNames = qualityName ? (filteredOptions?.brandNames ?? []) : [];
 
-  const qualityNames = filteredOptions?.qualityNames ?? [];
+  const qualityNames =
+    filteredOptions?.qualityNames ?? baseOptions?.qualityNames ?? [];
 
   const colors =
     brandName && qualityName ? (filteredOptions?.colors ?? []) : [];
 
-  const requiresColor = filteredOptions?.requiresColor === true;
+  // تا رسیدن گزینه‌ها، رنگ ذخیره‌شده/انتخاب‌شده کیفیت حفظ شود
+  const requiresColor = !optionsReady || filteredOptions.requiresColor === true;
   const showFirstColor = requiresColor && (isSingle || isCombined);
   const showSecondColor = requiresColor && isCombined;
 

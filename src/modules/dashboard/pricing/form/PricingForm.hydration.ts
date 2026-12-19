@@ -5,6 +5,7 @@ import type {
 } from "./PricingForm.types";
 import { getMaterialDefaults } from "./modules/material/Material.defaults";
 import { hasMaterialOption } from "./modules/material/materialOptionItems";
+import { hasPricingOption } from "./pricingOptionItems";
 import { getMaterialCategoryRule } from "./modules/material/MaterialRules";
 
 type SavedNumber = string | number | null;
@@ -33,6 +34,7 @@ type SavedSmdLight = {
 
 type SavedPower = {
   enabled?: boolean;
+  proportionalToSmd?: boolean;
   qualityFactor?: string | null;
 };
 export type PricingSavedInput = {
@@ -388,7 +390,10 @@ export const mapPricingInputToFormValues = (
       power: {
         ...defaults.modules.power,
 
-        enabled: input.power != null,
+        enabled:
+          input.power != null &&
+          input.power.enabled !== false &&
+          input.power.proportionalToSmd !== false,
         qualityFactor: input.power?.qualityFactor ?? null,
       },
     },
@@ -487,8 +492,8 @@ const checkMaterialLayer = (
 /**
  * هشدارهای غیرمسدودکننده: مقدار ذخیره‌شده حفظ می‌شود اما در گزینه‌های
  * فعلی API پیدا نشد. هیچ مقدار جایگزینی انتخاب نمی‌شود.
- * فقط متریال لایه‌ها و PVC بررسی می‌شوند؛ گزینه‌های سایر ماژول‌ها
- * در کوئری‌های جداگانه همان ماژول‌ها هستند.
+ * متریال لایه‌ها، PVC و لبه از تنظیمات قیمت‌گذاری بررسی می‌شوند.
+ * مقدار ذخیره‌شده حفظ می‌شود و با پیش‌فرض جایگزین نمی‌شود.
  */
 export const getPricingOptionIssues = (
   values: PricingFormValues,
@@ -523,6 +528,69 @@ export const getPricingOptionIssues = (
       rule?.fixedMaterialNames.layer2,
       issues,
     );
+  }
+
+  const edge = values.modules.edge;
+
+  if (config.edge) {
+    if (
+      edge.brandName != null &&
+      !hasPricingOption(config.edge.brandNames, edge.brandName)
+    ) {
+      issues.push(`لبه: برند «${edge.brandName}» در گزینه‌ها نیست.`);
+    }
+
+    if (
+      edge.edgeColor != null &&
+      !hasPricingOption(config.edge.edgeColors, edge.edgeColor)
+    ) {
+      issues.push(`لبه: رنگ «${edge.edgeColor}» در گزینه‌ها نیست.`);
+    }
+
+    if (
+      edge.secondEdgeColor != null &&
+      config.edgeRequiresSecondColor &&
+      !hasPricingOption(config.edge.edgeColors2, edge.secondEdgeColor)
+    ) {
+      issues.push(`لبه: رنگ دوم «${edge.secondEdgeColor}» در گزینه‌ها نیست.`);
+    }
+
+    if (
+      edge.edgeThickness != null &&
+      config.edge.edgeThicknesses.length > 0 &&
+      !hasPricingOption(config.edge.edgeThicknesses, Number(edge.edgeThickness))
+    ) {
+      issues.push(`لبه: ضخامت «${edge.edgeThickness}» در گزینه‌ها نیست.`);
+    }
+
+    if (
+      edge.edgeSize != null &&
+      !hasPricingOption(config.edge.edgeSizes, Number(edge.edgeSize))
+    ) {
+      issues.push(`لبه: سایز «${edge.edgeSize}» در گزینه‌ها نیست.`);
+    }
+
+    if (
+      edge.implementationModel != null &&
+      config.edge.implementationModels.length > 0 &&
+      !hasPricingOption(
+        config.edge.implementationModels,
+        edge.implementationModel,
+      )
+    ) {
+      issues.push(
+        `لبه: مدل اجرا «${edge.implementationModel}» در گزینه‌ها نیست.`,
+      );
+    }
+
+    if (
+      edge.enablePunch &&
+      edge.punchId != null &&
+      config.edgePunches.length > 0 &&
+      !config.edgePunches.some((punch) => String(punch.id) === edge.punchId)
+    ) {
+      issues.push(`لبه: پانچ با شناسه ${edge.punchId} در گزینه‌ها نیست.`);
+    }
   }
 
   const pvc = values.modules.pvc;
