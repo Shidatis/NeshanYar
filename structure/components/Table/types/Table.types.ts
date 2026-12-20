@@ -97,7 +97,7 @@ export interface ITableProps<T> {
   title?: string;
   columns: Column<T>[];
   data: T[];
-  rowKey?: keyof T;
+  rowKey?: keyof T | ((row: T) => string | number);
   api?: TableApi<T>;
   onRowClick?: (item: T) => void;
   canClickRow?: (item: T) => boolean;

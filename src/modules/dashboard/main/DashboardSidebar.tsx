@@ -14,9 +14,6 @@ const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
   return (
     <ul className="gap-12x border-border-subtle flex flex-col border-t border-dashed p-8x lg:p-12x">
       <li>
-        <PanelSwitchCombo collapsed={collapsed} />
-      </li>
-      <li>
         <SidebarNavItem
           itemKey="settings"
           icon={IconSettings}
@@ -42,11 +39,13 @@ const DashboardSidebar = ({ items }: { items?: NavItemConfig[] }) => {
   return (
     <Sidebar
       items={navItems}
+      top={(collapsed) => (
+        <PanelSwitchCombo collapsed={collapsed} placement="bottom" />
+      )}
       footer={
         items
           ? (collapsed) => (
               <div className="gap-12x border-border-subtle flex flex-col border-t border-dashed p-8x lg:p-12x">
-                <PanelSwitchCombo collapsed={collapsed} />
                 <SidebarNavItem
                   itemKey="settings"
                   icon={IconSettings}

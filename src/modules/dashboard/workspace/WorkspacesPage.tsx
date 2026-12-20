@@ -18,8 +18,8 @@ import {
   IconWidget3,
 } from "icons";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Key } from "react-aria-components";
 import ActionMenu, { type ActionMenuItem } from "st/components/ActionMenu";
 import Badge from "st/components/Badge";
@@ -33,6 +33,7 @@ import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import {
   needsWorkspaceChoice,
   resolveWorkspaceReturnRedirect,
+  WORKSPACE_INVITATION_PARAM,
 } from "st/lib/auth-redirect";
 import { useUserStore } from "st/store/user";
 import { cn } from "st/utils/utils";
@@ -94,6 +95,10 @@ const getWorkspaceRoleDisplay = (workspace: {
 
 const WorkspacesPage = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const invitationId =
+    searchParams.get(WORKSPACE_INVITATION_PARAM)?.trim() ?? "";
+  const openedInvitationId = useRef<string | null>(null);
   const user = useUserStore((s) => s.user);
   const activeWorkspace = user?.activeWorkspace ?? null;
   const isSelectingOnEntry = needsWorkspaceChoice(user);
@@ -211,17 +216,16 @@ const WorkspacesPage = () => {
               icon: IconUsersGroupRounded,
               onAction: () => openUserManagement(toRef(workspace)),
             } satisfies ActionMenuItem,
-          ]
-        : []),
-      {
-        id: "settings",
-        label: "تنظیمات میزکار",
-        icon: IconSettings,
-        onAction: () =>
-          openWorkspaceForm({ mode: "edit", workspace: toRef(workspace) }),
-      },
-      ...(canManage
-        ? [
+            {
+              id: "settings",
+              label: "تنظیمات میزکار",
+              icon: IconSettings,
+              onAction: () =>
+                openWorkspaceForm({
+                  mode: "edit",
+                  workspace: toRef(workspace),
+                }),
+            } satisfies ActionMenuItem,
             {
               id: "invite",
               label: "دعوت کاربر",
@@ -237,7 +241,10 @@ const WorkspacesPage = () => {
               id: "buy",
               label: "خرید اشتراک",
               icon: IconCrown,
-              onAction: () => buySubscriptionRef.current.open(),
+              onAction: () =>
+                buySubscriptionRef.current.open({
+                  workspaceId: String(workspace.id),
+                }),
             } satisfies ActionMenuItem,
           ]
         : []),
@@ -261,6 +268,12 @@ const WorkspacesPage = () => {
 
   const openCreateWorkspace = () => openWorkspaceForm({ mode: "create" });
   const openInviteUser = () => openWorkspaceUserForm({ mode: "add" });
+
+  useEffect(() => {
+    if (!invitationId || openedInvitationId.current === invitationId) return;
+    openedInvitationId.current = invitationId;
+    openMyInvitations();
+  }, [invitationId]);
 
   return (
     <>
@@ -357,7 +370,11 @@ const WorkspacesPage = () => {
                     <Button
                       color="primary"
                       iconLeft={<IconCrown />}
-                      onPress={() => buySubscriptionRef.current.open()}
+                      onPress={() =>
+                        buySubscriptionRef.current.open({
+                          workspaceId: String(activeWorkspace.id),
+                        })
+                      }
                     >
                       خرید اشتراک
                     </Button>
@@ -494,7 +511,11 @@ const WorkspacesPage = () => {
                             color="primary"
                             variant="outlined"
                             className="w-full sm:w-auto"
-                            onPress={() => buySubscriptionRef.current.open()}
+                            onPress={() =>
+                              buySubscriptionRef.current.open({
+                                workspaceId: String(workspace.id),
+                              })
+                            }
                           >
                             خرید اشتراک
                           </Button>

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Column } from "../types/Table.types";
+import { Column, ITableProps } from "../types/Table.types";
 import SelectionCheckbox from "../TableRelated/SelectionCheckbox";
 import { toJalali } from "st/utils/utils";
 
@@ -96,4 +96,11 @@ export function createSelectionColumn<T extends Record<string, any>>({
       ),
     render: () => <SelectionCheckbox slot="selection" label="انتخاب ردیف" />,
   };
+}
+
+export function resolveTableRowKey<T extends Record<string, any>>(
+  row: T,
+  rowKey: NonNullable<ITableProps<T>["rowKey"]>,
+) {
+  return typeof rowKey === "function" ? String(rowKey(row)) : String(row[rowKey]);
 }

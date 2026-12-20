@@ -17,6 +17,11 @@ export type CurrentSubscriptionResponse = {
 
 export type StartCheckoutBody = {
   planCode: PlanCode;
+  workspaceId?: string;
+};
+
+export type BuySubscriptionPayload = {
+  workspaceId: string;
 };
 
 export type CheckoutResponse = {

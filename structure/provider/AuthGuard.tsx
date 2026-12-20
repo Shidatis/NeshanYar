@@ -27,7 +27,8 @@ export default function AuthGuard({ children }: AuthGuardProps) {
     if (authStatus === "checking") return;
 
     if (isUnauthenticated) {
-      window.location.href = `/login?redirect=${encodeURIComponent(pathname)}`;
+      const search = window.location.search;
+      window.location.href = `/login?redirect=${encodeURIComponent(`${pathname}${search}`)}`;
       return;
     }
 

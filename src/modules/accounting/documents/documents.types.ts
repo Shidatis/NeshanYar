@@ -23,7 +23,7 @@ export type AccountingDocumentLine = {
 
 export type AccountingDocument = {
   id: string;
-  sourceNumber: string;
+  number: string;
   date: string;
   sourceDate?: string | null;
   sourceType: DocumentSourceType | string;

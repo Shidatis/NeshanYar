@@ -11,9 +11,6 @@ import PanelSwitchCombo from "@/modules/dashboard/main/PanelSwitchCombo";
 const AdminFooter = (collapsed: boolean, isSettingsSelected: boolean) => (
   <ul className="gap-12x border-border-subtle flex flex-col border-t border-dashed p-8x lg:p-12x">
     <li>
-      <PanelSwitchCombo collapsed={collapsed} />
-    </li>
-    <li>
       <SidebarNavItem
         itemKey="adminSettings"
         icon={IconSettings}
@@ -37,6 +34,9 @@ const AdminSidebar = () => {
   return (
     <Sidebar
       items={adminNavConfig}
+      top={(collapsed) => (
+        <PanelSwitchCombo collapsed={collapsed} placement="bottom" />
+      )}
       footer={(collapsed) => AdminFooter(collapsed, isSettingsSelected)}
       selectedKey={selectedKey}
     />

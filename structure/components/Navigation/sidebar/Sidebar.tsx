@@ -23,6 +23,7 @@ type SidebarProps = {
   selectedKey: TabKey;
   /** محتوای فوتر؛ collapsed را می‌گیرد تا خودش را جمع کند */
   footer?: (collapsed: boolean) => ReactNode;
+  top?: (collapsed: boolean) => ReactNode;
   className?: string;
   tone?: SidebarTone;
 };
@@ -31,6 +32,7 @@ const Sidebar = ({
   items,
   selectedKey,
   footer,
+  top,
   className,
   tone,
 }: SidebarProps) => {
@@ -49,10 +51,13 @@ const Sidebar = ({
       )}
       data-collapsed={collapsed || undefined}
     >
+      {top?.(collapsed)}
       <header
         className={cn(
           "border-border-subtle flex shrink-0 items-center overflow-hidden border-b border-dashed",
-          "gap-8x px-8x pt-20x pb-16x lg:gap-12x lg:px-12x lg:pt-32x lg:pb-20x",
+          top
+            ? "gap-8x px-8x pt-8x pb-16x lg:gap-12x lg:px-12x lg:pb-20x"
+            : "gap-8x px-8x pt-20x pb-16x lg:gap-12x lg:px-12x lg:pt-32x lg:pb-20x",
           collapsed ? "flex-col justify-center" : "flex-row justify-between",
         )}
       >

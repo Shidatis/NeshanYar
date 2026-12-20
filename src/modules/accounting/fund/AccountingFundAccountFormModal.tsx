@@ -4,6 +4,7 @@ import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccounti
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
+import { toPlainAccountingNumber } from "@/modules/accounting/accountingNumbers";
 import { RFieldRialTomanHint } from "@/modules/accounting/RialTomanHint";
 import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useEffect } from "react";
@@ -81,7 +82,7 @@ const toFormValues = (account?: AccountingFundAccount | null): FormValues => {
   return {
     name: account.name ?? "",
     type: account.type ?? "bank",
-    openingBalance: openingBalance != null ? String(openingBalance) : "",
+    openingBalance: toPlainAccountingNumber(openingBalance),
     openingBalanceDate: toPickerDate(account.openingBalanceDate),
   };
 };

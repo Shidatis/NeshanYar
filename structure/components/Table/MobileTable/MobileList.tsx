@@ -6,7 +6,8 @@ import TableIllustratedEmpty from "../TableIllustratedEmpty";
 import { TableCardSkeleton } from "../TableSkeleton";
 import { useDeferredLoading } from "../hook/tableHook";
 import TablePagination from "../TableRelated/TablePagination";
-import type { TableEmptyStateConfig } from "../types/Table.types";
+import type { ITableProps, TableEmptyStateConfig } from "../types/Table.types";
+import { resolveTableRowKey } from "../utils/tableUtils";
 
 export type MobileComponentType<T = any, TActions = any> = {
   item: T;
@@ -40,7 +41,7 @@ interface IMobileListProps<
   filteredEmptyTitle?: string;
   filteredEmptyDescription?: string;
   itemActions?: TActions;
-  rowKey?: keyof T;
+  rowKey?: ITableProps<T>["rowKey"];
   selectionMode?: "none" | "single" | "multiple";
   selectedKeys?: Set<string>;
   onSelectionChange?: (keys: Set<string>) => void;
@@ -67,7 +68,7 @@ export function MobileList<T extends Record<string, any>>({
   filteredEmptyTitle = "داده‌ای یافت نشد",
   filteredEmptyDescription = "با فیلترهای فعلی نتیجه‌ای پیدا نشد.",
   itemActions,
-  rowKey = "id" as keyof T,
+  rowKey = "id",
   selectionMode = "none",
   selectedKeys,
   onSelectionChange,
@@ -122,7 +123,7 @@ export function MobileList<T extends Record<string, any>>({
           !isError &&
           !!(data.length > 0) &&
           data.map((item, index) => {
-            const key = String(item[rowKey]);
+            const key = resolveTableRowKey(item, rowKey);
             const isSelected = selectedKeys?.has(key) ?? false;
 
             return (

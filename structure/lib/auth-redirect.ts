@@ -1,6 +1,7 @@
 import { ADMIN_USER_ROLES, type User } from "st/store/user";
 
 export const WORKSPACES_ROUTE = "/dashboard/workspaces";
+export const WORKSPACE_INVITATION_PARAM = "invitationId";
 
 export function canAccessAdminPanel(role: User["role"] | undefined): boolean {
   if (!role) return false;
@@ -43,16 +44,27 @@ function isSafeInternalRedirect(
   return true;
 }
 
+function workspacesUrlFromReturn(returnTo: string): string {
+  const queryIndex = returnTo.indexOf("?");
+  const query = queryIndex >= 0 ? returnTo.slice(queryIndex + 1) : "";
+  const invitationId = new URLSearchParams(query)
+    .get(WORKSPACE_INVITATION_PARAM)
+    ?.trim();
+
+  if (!invitationId) return WORKSPACES_ROUTE;
+
+  return `${WORKSPACES_ROUTE}?${WORKSPACE_INVITATION_PARAM}=${encodeURIComponent(invitationId)}`;
+}
+
 export function buildWorkspacesRedirectUrl(
   returnTo: string | null | undefined,
 ): string {
-  if (
-    !returnTo ||
-    !returnTo.startsWith("/") ||
-    returnTo.startsWith("//") ||
-    isWorkspaceSelectionPath(returnTo.split("?")[0])
-  ) {
+  if (!returnTo || !returnTo.startsWith("/") || returnTo.startsWith("//")) {
     return WORKSPACES_ROUTE;
+  }
+
+  if (isWorkspaceSelectionPath(returnTo.split("?")[0])) {
+    return workspacesUrlFromReturn(returnTo);
   }
 
   return `${WORKSPACES_ROUTE}?redirect=${encodeURIComponent(returnTo)}`;

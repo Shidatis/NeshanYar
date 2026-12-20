@@ -1,11 +1,11 @@
 "use client";
 
 import { useWatch } from "react-hook-form";
-import { normalizeDigits } from "st/utils/parser";
 import { formatPrice } from "st/utils/utils";
+import { readAccountingNumber } from "./accountingNumbers";
 
 export const rialToTomanLabel = (value: unknown) =>
-  formatPrice(Number(normalizeDigits(String(value ?? ""))) || 0, "rial");
+  formatPrice(readAccountingNumber(value) ?? 0, "rial");
 
 /** Equivalent Toman line under a Rial price input (sales invoice row pattern). */
 export function RialTomanHint({ value }: { value: unknown }) {

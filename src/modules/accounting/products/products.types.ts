@@ -19,11 +19,6 @@ export const toFiniteNumber = (value: unknown) => {
   return null;
 };
 
-export const toPlainNumberString = (value: unknown) => {
-  const n = toFiniteNumber(value);
-  return n == null ? "" : String(n);
-};
-
 export type AccountingProduct = {
   id: string;
   code: string;

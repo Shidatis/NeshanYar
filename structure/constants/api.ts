@@ -215,6 +215,9 @@ export const SendApi = {
   /** POST — no body */
   adminProactiveSupportErrorDismiss: (id: string) =>
     `/admin/proactive-support/errors/${id}/dismiss`,
+  /** PATCH — body: `{ enabled, priority }` */
+  adminProactiveSupportRule: (kind: string, code: string) =>
+    `/admin/proactive-support/rules/${kind}/${code}`,
 
   // admin blogs
   adminCreateBlog: "/admin/blog/articles",
@@ -876,6 +879,10 @@ export const GetApi = {
   adminProactiveSupportLogs: {
     url: "/admin/proactive-support/logs",
     key: ["/admin/proactive-support/logs"],
+  },
+  adminProactiveSupportRules: {
+    url: "/admin/proactive-support/rules",
+    key: ["/admin/proactive-support/rules"],
   },
 
   //media

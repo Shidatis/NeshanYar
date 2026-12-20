@@ -171,16 +171,16 @@ const PlaylistAside = ({
             width={24}
             height={24}
             className={cn(
-              "transition-transform duration-300 lg:hidden",
-              !playlistOpen && "rotate-180",
+              "transition-transform duration-300 lg:hidden cursor-pointer",
+              playlistOpen && "rotate-180",
             )}
           />
           <IconAltArrowLeft
             width={24}
             height={24}
             className={cn(
-              "hidden transition-transform duration-300 lg:block",
-              !playlistOpen && "rotate-180",
+              "hidden transition-transform duration-300 lg:block cursor-pointer",
+              playlistOpen && "rotate-180",
             )}
           />
         </button>

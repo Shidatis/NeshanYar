@@ -1832,6 +1832,8 @@ h3 {
     var(--color-surface-brandSubtle) 70%,
     var(--color-surface-defaultWhite)
   );
+  --panel-switch-from: var(--color-primary-600);
+  --panel-switch-to: var(--color-primary-800);
   background-image: linear-gradient(
     var(--sidebar-gradient-angle),
     var(--color-surface-defaultWhite),
@@ -1850,14 +1852,20 @@ html:is([data-theme="dark"], [data-theme="dim"]) .sidebar-panel {
 
 .sidebar-tone-dashboard {
   --sidebar-gradient-angle: 180deg;
+  --panel-switch-from: var(--color-primary-600);
+  --panel-switch-to: var(--color-primary-800);
 }
 
 .sidebar-tone-accounting {
   --sidebar-gradient-angle: 135deg;
+  --panel-switch-from: var(--color-accent-600);
+  --panel-switch-to: var(--color-accent-800);
 }
 
 .sidebar-tone-admin {
   --sidebar-gradient-angle: 45deg;
+  --panel-switch-from: var(--color-secondary-600);
+  --panel-switch-to: var(--color-secondary-800);
 }
 
 @supports (background: linear-gradient(in oklab, white, black)) {
@@ -1869,6 +1877,112 @@ html:is([data-theme="dark"], [data-theme="dim"]) .sidebar-panel {
       var(--sidebar-tint)
     );
   }
+}
+
+.sidebar-panel-switch {
+  display: flex;
+  height: 38px !important;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-start;
+  padding-inline: 12px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background-color: var(--panel-switch-to) !important;
+  background-image: linear-gradient(
+    90deg,
+    var(--panel-switch-from),
+    var(--panel-switch-to)
+  ) !important;
+  color: #fff !important;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.sidebar-panel-switch:hover {
+  filter: brightness(1.08);
+}
+
+.sidebar-panel-switch[data-focus-visible],
+.sidebar-panel-switch:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #fff !important;
+}
+
+@media (forced-colors: active) {
+  .sidebar-panel-switch[data-focus-visible],
+  .sidebar-panel-switch:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+.sidebar-panel-switch-collapsed {
+  justify-content: center;
+  padding-inline: 8px !important;
+}
+
+.sidebar-panel-switch-caret {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background-color: color-mix(in srgb, white 18%, transparent);
+}
+
+.sidebar-panel-switch-arrow {
+  transition: transform 150ms ease-out;
+}
+
+.sidebar-panel-switch[aria-expanded="true"] .sidebar-panel-switch-arrow {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-panel-switch-arrow {
+    transition: none;
+  }
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  .sidebar-panel-switch {
+    background-image: linear-gradient(
+      90deg in oklab,
+      var(--panel-switch-from),
+      var(--panel-switch-to)
+    ) !important;
+  }
+}
+
+.sidebar-panel-switch-menu {
+  --panel-switch-menu-hover: var(--color-surface-brandMuted);
+  background-color: var(--color-surface-subtle) !important;
+  border-color: var(--color-border-subtle) !important;
+  color: var(--color-font-default);
+}
+
+.sidebar-panel-switch-menu.sidebar-tone-dashboard {
+  --panel-switch-menu-hover: var(--color-surface-brandMuted);
+}
+
+.sidebar-panel-switch-menu.sidebar-tone-accounting {
+  --panel-switch-menu-hover: var(--color-surface-accentMuted);
+}
+
+.sidebar-panel-switch-menu.sidebar-tone-admin {
+  --panel-switch-menu-hover: var(--color-surface-secondaryMuted);
+}
+
+.sidebar-panel-switch-menu [role="menuitem"] {
+  color: var(--color-font-default);
+}
+
+.sidebar-panel-switch-menu [role="menuitem"][data-hovered],
+.sidebar-panel-switch-menu [role="menuitem"][data-focused] {
+  background-color: var(--panel-switch-menu-hover) !important;
 }
 
 /* Dashboard home sections: a faint hue on the shared card gray. */

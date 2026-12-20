@@ -128,7 +128,11 @@ const ProactiveUsersTable = () => {
   ];
 
   return (
-    <TableResponsive columns={columns} mobile={mobileCard} rowKey="userId" />
+    <TableResponsive
+      columns={columns}
+      mobile={mobileCard}
+      rowKey={(row) => `${row.userId}:${row.workspaceId}`}
+    />
   );
 };
 

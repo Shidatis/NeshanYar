@@ -1,6 +1,6 @@
 import { tv } from "tailwind-variants";
 
-/** همان رنگ گرادیان برند؛ فقط زاویه بین پنل‌ها فرق می‌کند. */
+/** بدنهٔ سایدبار روشن است؛ گرادیان فقط روی نوار پنل می‌آید. */
 export type SidebarTone = "dashboard" | "accounting" | "admin";
 
 export const sidebarToneFromPath = (pathname: string): SidebarTone => {

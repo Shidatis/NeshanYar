@@ -28,8 +28,10 @@ import {
 import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
 import { lockWriteActions } from "@/modules/dashboard/subscription/lockWriteActions";
 
-const formatPrice = (value?: number | null) =>
-  value == null ? "—" : `${formatNumber(value, "en")} تومان`;
+const formatPrice = (value?: number | string | null) => {
+  const amount = toFiniteNumber(value);
+  return amount == null ? "—" : `${formatNumber(amount / 10, "en")} تومان`;
+};
 
 const renderOpeningStock = (row: AccountingProduct) => {
   const stock = row.openingStock;
@@ -270,7 +272,7 @@ export default function AccountingProductsTable({
       {
         label: "قیمت فروش پیش‌فرض",
         field: "defaultSalePrice",
-        hasSeparator: true,
+        render: ({ rowData }) => formatPrice(rowData.defaultSalePrice),
       },
       {
         type: "divider",

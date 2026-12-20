@@ -40,6 +40,7 @@ import {
   getTruncateWrapperClassName,
   getTruncateInnerWrapperClassName,
 } from "./shared/tableStyles";
+import { resolveTableRowKey } from "./utils/tableUtils";
 import "./table-columns.css";
 // import { IconIcInfoCircle, IconIcSortFromTopToBottom } from "icons";
 
@@ -148,7 +149,7 @@ export function Table<T extends Record<string, any>>({
     };
 
     return data.flatMap((row, ix) => {
-      const key = String(row[rowKey]);
+      const key = resolveTableRowKey(row, rowKey);
       const items: FlatRow[] = [{ id: key, type: "data", data: row, ix }];
 
       if (useDetailRow && expandedKey === key) {
@@ -186,7 +187,7 @@ export function Table<T extends Record<string, any>>({
   );
 
   const handleSelectionChange = (keys: Selection) => {
-    const selectableKeys = data.map((row) => String(row[rowKey]));
+    const selectableKeys = data.map((row) => resolveTableRowKey(row, rowKey));
 
     const nextKeys =
       keys === "all"
@@ -201,8 +202,10 @@ export function Table<T extends Record<string, any>>({
 
     if (onFullDataChange) {
       const knownRows = new Map<string, T>();
-      fullData?.forEach((row) => knownRows.set(String(row[rowKey]), row));
-      data.forEach((row) => knownRows.set(String(row[rowKey]), row));
+      fullData?.forEach((row) =>
+        knownRows.set(resolveTableRowKey(row, rowKey), row),
+      );
+      data.forEach((row) => knownRows.set(resolveTableRowKey(row, rowKey), row));
 
       onFullDataChange(
         Array.from(nextKeys)
@@ -358,7 +361,7 @@ export function Table<T extends Record<string, any>>({
               {(item) => {
                 const rowData = item.data;
                 const isActionRow = item.type === "action";
-                const rowId = String(rowData[rowKey]);
+                const rowId = resolveTableRowKey(rowData, rowKey);
                 const isExpanded = !isActionRow && expandedKey === rowId;
                 const rowAction =
                   !isActionRow &&

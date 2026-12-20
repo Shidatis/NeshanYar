@@ -88,7 +88,10 @@ const NavGroup = ({
       >
         <button
           type="button"
-          className={cn("flex flex-1 items-center text-start outline-none cursor-pointer", triggerClassName)}
+          className={cn(
+            "flex min-w-0 flex-1 items-center text-start outline-none cursor-pointer",
+            triggerClassName,
+          )}
           disabled={disabled}
           aria-label={triggerAriaLabel}
           title={triggerTitle}
@@ -101,7 +104,7 @@ const NavGroup = ({
         {showToggle && (
           <button
             type="button"
-            className={cn("outline-none cursor-pointer", toggleClassName)}
+            className={cn("shrink-0 outline-none cursor-pointer", toggleClassName)}
             disabled={disabled}
             aria-expanded={expanded}
             aria-label={expanded ? "بستن زیرمنو" : "باز کردن زیرمنو"}
