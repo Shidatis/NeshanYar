@@ -400,11 +400,22 @@ const PerformaInvoiceForm = () => {
       searchParams.get(FOLLOW_UP_RETURN_PARAM) === "1"
         ? readFollowUpReturn()?.href
         : null;
+    const opportunityId =
+      values.saleOp?.id != null ? String(values.saleOp.id) : "";
     try {
       await saveProforma(values);
-      router.push(
-        returnHref ? hrefWithFollowUpReturn(returnHref) : afterSaveHref,
-      );
+      if (returnHref) {
+        router.push(hrefWithFollowUpReturn(returnHref));
+        return;
+      }
+      // فرصت انتخاب شده: همیشه تب پیش‌فاکتورهای همان فرصت، حتی با returnTo
+      if (opportunityId) {
+        router.push(
+          `${AllTab.opportunityDetail.link(opportunityId)}?tab=proformas`,
+        );
+        return;
+      }
+      router.push(afterSaveHref);
     } catch {
       /* toast from useApiMutation */
     }

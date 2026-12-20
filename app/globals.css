@@ -1978,6 +1978,7 @@ html:is([data-theme="dark"], [data-theme="dim"]) .sidebar-panel {
 
 .sidebar-panel-switch-menu [role="menuitem"] {
   color: var(--color-font-default);
+  padding-inline: var(--spacing-24x);
 }
 
 .sidebar-panel-switch-menu [role="menuitem"][data-hovered],

@@ -6,14 +6,19 @@ import {
   getWalletBalanceToman,
   type WalletResponse,
 } from "@/modules/dashboard/wallet/wallet.types";
+import { useListContainer } from "st/components/ListContainer";
 import { GetApi } from "st/constants/api";
 import { useApiQuery } from "st/hooks/useApi";
 import { useUserStore } from "st/store/user";
 import { formatNumber } from "st/utils/parser";
+import type { FinancialTransactionsResponse } from "./financialTransactions.types";
 
 const FinancialTransactionsKpis = () => {
   const workspace = useUserStore((s) => s.user?.activeWorkspace);
   const canSeeWallet = canAccessWallet(workspace);
+  const { data } = useListContainer();
+  const summary = (data as FinancialTransactionsResponse | undefined)?.data
+    ?.summary;
 
   const { data: walletData } = useApiQuery<WalletResponse>({
     url: GetApi.wallet.url,
@@ -35,13 +40,13 @@ const FinancialTransactionsKpis = () => {
       />
       <KpiCard
         title="تراکنش‌های انجام شده"
-        value={undefined}
+        value={summary?.successfulCount}
         color="white"
         variant="outlined"
       />
       <KpiCard
         title="تراکنش‌های ناموفق"
-        value={undefined}
+        value={summary?.failedCount}
         color="white"
         variant="outlined"
         className="sm:col-span-2 lg:col-span-1"

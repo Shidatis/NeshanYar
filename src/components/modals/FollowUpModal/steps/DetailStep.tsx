@@ -9,10 +9,12 @@ import { cn, toJalali } from "st/utils/utils";
 import type { FollowUpProforma } from "../followUpModal.types";
 import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
-const formatDueAt = (dueAt: string) => {
-  const { date, time } = toJalali(dueAt, true, true);
-  const isToday = date === toJalali(Date.now(), true, true).date;
-  return `${isToday ? "امروز" : date}، ساعت ${time}`;
+const formatDueAt = (dueAt?: string | null) => {
+  if (!dueAt) return "—";
+  const parsed = toJalali(dueAt, true, true);
+  if (typeof parsed === "string") return parsed;
+  const isToday = parsed.date === toJalali(Date.now(), true, true).date;
+  return `${isToday ? "امروز" : parsed.date}، ساعت ${parsed.time}`;
 };
 
 const InfoRow = ({ label, value }: { label: string; value: ReactNode }) => (
@@ -23,7 +25,7 @@ const InfoRow = ({ label, value }: { label: string; value: ReactNode }) => (
 );
 
 type Props = {
-  dueAt: string;
+  dueAt?: string | null;
   phone?: string;
   proforma?: FollowUpProforma;
   owner?: ComboOption;

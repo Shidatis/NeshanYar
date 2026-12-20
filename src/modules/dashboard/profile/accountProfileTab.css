@@ -1,0 +1,74 @@
+.profile-progress-ring-wrapper {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+}
+
+.profile-progress-ring {
+  --thickness: 6px;
+  appearance: none;
+  border: var(--thickness) solid transparent;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--color-primary-500) calc(var(--profile-progress) * 1%),
+    var(--color-surface-brandSubtle) 0
+  );
+  background-clip: border-area;
+  background-origin: border-box;
+}
+
+@supports not (background-clip: border-area) {
+  .profile-progress-ring {
+    mask-image: radial-gradient(
+      transparent calc(50% - var(--thickness)),
+      black calc(50% - var(--thickness) + 0.5px)
+    );
+    border: 0;
+  }
+}
+
+.profile-progress-ring::-webkit-progress-bar,
+.profile-progress-ring::-webkit-progress-value,
+.profile-progress-ring::-moz-progress-bar {
+  display: none;
+  background: none;
+}
+
+.profile-progress-ring-content {
+  position: absolute;
+}
+
+.profile-license-progress {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-surface-default);
+}
+
+.profile-license-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.profile-license-progress::-webkit-progress-value {
+  background: var(--color-primary-500);
+  border-radius: 999px;
+}
+
+.profile-license-progress::-moz-progress-bar {
+  background: var(--color-primary-500);
+  border-radius: 999px;
+}
+
+@media (forced-colors: active) {
+  .profile-progress-ring {
+    forced-color-adjust: none;
+    background: conic-gradient(CanvasText calc(var(--profile-progress) * 1%), Canvas 0);
+  }
+}

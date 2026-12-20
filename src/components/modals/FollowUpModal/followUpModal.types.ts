@@ -11,7 +11,7 @@ export type FollowUpPayload = {
   actionId: string;
   opportunityId: string;
   opportunityTitle: string;
-  dueAt: string;
+  dueAt?: string | null;
   /** نوع اقدام برای شاخه‌بندی فلو پیگیری */
   actionType?: SalesOpActionType;
   /** e.g. «طراحی‌ها» — used in the result-step header subtitle */

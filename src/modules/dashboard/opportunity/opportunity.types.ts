@@ -230,7 +230,7 @@ export type SalesOpAction = {
   relatedId?: string | null;
   relatedTitle?: string | null;
   relatedPaymentTerm?: string | null;
-  dueAt: string;
+  dueAt?: string | null;
   reminderMinutes: number;
   note?: string | null;
   responsibleUserId?: string | null;
