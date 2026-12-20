@@ -32,7 +32,7 @@ function generate(body: string, notify = vi.fn()) {
   vi.stubGlobal("XMLSerializer", XMLSerializer);
   vi.stubGlobal(
     "fetch",
-    vi.fn(async () => Response.json({ svg: wrap(body) })),
+    vi.fn(async () => Response.json({ data: { svg: wrap(body) } })),
   );
   return generateSign(
     {

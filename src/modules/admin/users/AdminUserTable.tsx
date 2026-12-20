@@ -3,6 +3,7 @@
 import TableMenuAction from "@/components/TableMenuAction";
 import { IconUser, IconUserBlock } from "icons";
 import type { ActionMenuItem } from "st/components/ActionMenu";
+import Badge, { type IBadgeColor } from "st/components/Badge";
 import Button from "st/components/Button";
 import { Column, MobileCardConfig, TableResponsive } from "st/components/Table";
 import { useModalRef } from "st/hooks/ModalRef";
@@ -34,6 +35,24 @@ type AdminUserRow = {
   statusSubscription: string;
   totalPaidToman: number;
   createdAt: string;
+  subscriptionBucket: "active" | "expired" | "due_soon";
+};
+const SUBSCRIPTION_BUCKET_META: Record<
+  AdminUserRow["subscriptionBucket"],
+  { label: string; color: IBadgeColor }
+> = {
+  active: { label: "فعال", color: "success" },
+  due_soon: { label: "سررسید امروز", color: "error" },
+  expired: { label: "منقضی", color: "warning" },
+};
+
+const StatusBadge = ({
+  status,
+}: {
+  status: AdminUserRow["subscriptionBucket"];
+}) => {
+  const meta = SUBSCRIPTION_BUCKET_META[status];
+  return <Badge color={meta.color}>{meta.label}</Badge>;
 };
 
 const AdminUserTable = () => {
@@ -195,8 +214,11 @@ const AdminUserTable = () => {
       ),
     },
     {
-      field: "StatusSubscription",
+      field: "subscriptionBucket",
       title: "وضعیت اشتراک",
+      render: ({ rowData }) => (
+        <StatusBadge status={rowData.subscriptionBucket} />
+      ),
       responsive: { hideBelow: "lg" },
     },
     {

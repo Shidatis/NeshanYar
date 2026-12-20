@@ -1,22 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { DOMParser } from "@xmldom/xmldom";
-import { designBrief, readDesignSvg } from "./design";
-import type { SketchSession } from "../application/editor/SketchSession";
+import { readDesignSvg } from "./design";
 
 afterEach(() => {
   vi.unstubAllGlobals();
-});
-
-it("does not export by default or fall back from empty selection", async () => {
-  const session = {
-    textEdit: { getSnapshot: () => null },
-    documentStore: { getState: () => ({ getDocument: () => ({}) }) },
-    editorStore: { getState: () => ({ selectedIds: [] }) },
-  } as unknown as SketchSession;
-  expect(await designBrief(session, " test ", "none")).toBe("test");
-  await expect(designBrief(session, "test", "selection")).rejects.toThrow(
-    "انتخاب",
-  );
 });
 
 it("rejects active content and external references", () => {

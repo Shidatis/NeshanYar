@@ -285,7 +285,7 @@ const NotesAttachmentsModal = ({
             <RField
               name="fileName"
               label="عنوان فایل"
-              placeholder="مثلاً: فایل طراحی رادین"
+              placeholder="مثلاً: فایل طراحی تابلویار"
               Component={TextInput}
               isDisabled={isSaving}
               validate={(value: string) => validators.required(value.trim())}
@@ -304,7 +304,8 @@ const NotesAttachmentsModal = ({
           submitButtonText={copy.submit}
           cancelButtonText="لغو و بازگشت"
           isPending={isBusy}
-          planLocked={!canWriteCrm} planFeature="crm"
+          planLocked={!canWriteCrm}
+          planFeature="crm"
         />
       </RForm>
     </ResponsiveModal>

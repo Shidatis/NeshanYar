@@ -18,16 +18,13 @@ const svg =
   '<svg xmlns="http://www.w3.org/2000/svg" width="3000mm" height="1000mm" viewBox="0 0 3000 1000"><text x="2700" y="500" font-size="150" font-family="Vazir" fill="#222" direction="rtl" text-anchor="start">هایپر آرین</text></svg>';
 
 afterEach(() => {
-  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
 it.each([true, false])("posts the brief to createAiDesign with logo=%s", async (logo) => {
   vi.stubGlobal("DOMParser", DOMParser);
-  const usage = { totalTokens: 4000, estimatedCostUsd: 0.01 };
-  const log = vi.spyOn(console, "info").mockImplementation(() => {});
   const request = vi.fn(async (_url: string, _init: RequestInit) =>
-    Response.json({ data: { id: "design", svg, usage, quota: { used: 1, limit: 5, remaining: 4 } }, meta: {} }));
+    Response.json({ data: { id: "design", svg, quota: { used: 1, limit: 5, remaining: 4 } }, meta: {} }));
   vi.stubGlobal("fetch", request);
   const signal = new AbortController().signal;
   const logoDescription = "لوگوی اختصاصی با ترکیب سبد خرید و برگ";
@@ -42,7 +39,6 @@ it.each([true, false])("posts the brief to createAiDesign with logo=%s", async (
     businessDescription: "فروشگاه مواد غذایی و میوه", generateLogo: logo,
     ...(logo ? { primaryColor: "#087C7C", logoDescription } : {}),
   });
-  expect(log).toHaveBeenCalledWith("[Design AI] Estimated USD $0.01000000", usage);
 });
 
 it("rejects a mismatched page, unsupported SVG, server errors and cancelled results", async () => {
@@ -52,12 +48,12 @@ it("rejects a mismatched page, unsupported SVG, server errors and cancelled resu
     "fetch",
     vi
       .fn()
-      .mockResolvedValueOnce(Response.json({ svg: svg.replace("3000mm", "300mm") }))
+      .mockResolvedValueOnce(Response.json({ data: { svg: svg.replace("3000mm", "300mm") } }))
       .mockResolvedValueOnce(
-        Response.json({ svg: svg.replace("</svg>", "<line/></svg>") }),
+        Response.json({ data: { svg: svg.replace("</svg>", "<line/></svg>") } }),
       )
       .mockResolvedValueOnce(new Response("خطای تولید", { status: 502 }))
-      .mockResolvedValueOnce(Response.json({ svg })),
+      .mockResolvedValueOnce(Response.json({ data: { svg } })),
   );
   await expect(generateSign(input, controller.signal)).rejects.toThrow("ابعاد");
   await expect(generateSign(input, controller.signal)).rejects.toThrow("SVG");

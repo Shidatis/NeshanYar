@@ -22,16 +22,3 @@ export type AiDesignQuota = {
   limit: number;
   remaining: number;
 };
-
-export type AiDesignListData = {
-  total: number;
-  page: number;
-  limit: number;
-  items: AiDesign[];
-  quota: AiDesignQuota;
-};
-
-export type AiDesignListResponse = {
-  data: AiDesignListData;
-  meta: Record<string, unknown>;
-};

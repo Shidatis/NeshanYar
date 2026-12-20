@@ -433,7 +433,7 @@ function StepBody({
         <h6 className="heading-b6">چه نامی روی تابلو نوشته شود؟</h6>
         <TextInput
           label="نام کسب‌وکار"
-          placeholder="مثال: تابلو رادین"
+          placeholder="مثال: تابلو یار"
           value={businessName}
           onChange={(value) => onBusinessName(value ?? "")}
           hasStar

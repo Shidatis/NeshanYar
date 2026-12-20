@@ -1,4 +1,5 @@
 "use client";
+import PricingDiagnosticModal from "./PricingDiagnosticModal";
 import { useForm } from "react-hook-form";
 
 import LoadingSpinner from "st/components/LoadingSpinner";
@@ -84,7 +85,7 @@ const PricingForm = ({
   });
 
   // محاسبه و در حالت ویرایش، به‌روزرسانی آیتم پیش‌فاکتور
-  const { onSubmit, isPending, submitBlockReason } = usePricingSubmit({
+  const { onSubmit, isPending, submitBlockReason, diagnostic, dismissDiagnostic } = usePricingSubmit({
     source,
     proformaId,
     salesOpportunityId,
@@ -141,6 +142,9 @@ const PricingForm = ({
         isEditMode={source === "performa" && !!proformaId && !!itemId}
         canWritePricing={canWritePricing}
       />
+      {diagnostic && (
+        <PricingDiagnosticModal {...diagnostic} onClose={dismissDiagnostic} />
+      )}
     </RForm>
   );
 };
