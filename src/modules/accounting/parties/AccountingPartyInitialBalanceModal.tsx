@@ -4,6 +4,7 @@ import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccounti
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
+import { toPlainAccountingNumber } from "@/modules/accounting/accountingNumbers";
 import { RFieldRialTomanHint } from "@/modules/accounting/RialTomanHint";
 import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useEffect } from "react";
@@ -90,7 +91,7 @@ const toFormValues = (balance?: PartyOpeningBalance | null): FormValues => {
       : "debtor";
   return {
     side,
-    amount: balance.amount != null ? String(balance.amount) : "",
+    amount: toPlainAccountingNumber(balance.amount),
     date: toPickerDate(balance.date),
   };
 };

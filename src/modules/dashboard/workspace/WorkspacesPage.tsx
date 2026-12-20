@@ -237,7 +237,10 @@ const WorkspacesPage = () => {
               id: "buy",
               label: "خرید اشتراک",
               icon: IconCrown,
-              onAction: () => buySubscriptionRef.current.open(),
+              onAction: () =>
+                buySubscriptionRef.current.open({
+                  workspaceId: String(workspace.id),
+                }),
             } satisfies ActionMenuItem,
           ]
         : []),
@@ -357,7 +360,11 @@ const WorkspacesPage = () => {
                     <Button
                       color="primary"
                       iconLeft={<IconCrown />}
-                      onPress={() => buySubscriptionRef.current.open()}
+                      onPress={() =>
+                        buySubscriptionRef.current.open({
+                          workspaceId: String(activeWorkspace.id),
+                        })
+                      }
                     >
                       خرید اشتراک
                     </Button>
@@ -494,7 +501,11 @@ const WorkspacesPage = () => {
                             color="primary"
                             variant="outlined"
                             className="w-full sm:w-auto"
-                            onPress={() => buySubscriptionRef.current.open()}
+                            onPress={() =>
+                              buySubscriptionRef.current.open({
+                                workspaceId: String(workspace.id),
+                              })
+                            }
                           >
                             خرید اشتراک
                           </Button>

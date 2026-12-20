@@ -4,6 +4,7 @@ import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccounti
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
+import { toPlainAccountingNumber } from "@/modules/accounting/accountingNumbers";
 import { RFieldRialTomanHint } from "@/modules/accounting/RialTomanHint";
 import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useEffect, useRef } from "react";
@@ -116,7 +117,7 @@ const toFormValues = (cheque?: AccountingCheque | null): FormValues => {
     number: isIssued ? "" : (cheque.number ?? ""),
     sayadId: cheque.sayadId ?? "",
     bankName: cheque.bankName ?? "",
-    amount: cheque.amount != null ? String(cheque.amount) : "",
+    amount: toPlainAccountingNumber(cheque.amount),
     dueDate: toPickerDate(cheque.dueDate),
   };
 };

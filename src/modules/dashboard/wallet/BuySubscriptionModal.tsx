@@ -25,7 +25,9 @@ import SubscriptionActivationModal, {
   type SubscriptionActivationPayload,
 } from "./SubscriptionActivationModal";
 import { savePaymentReceiptDraft } from "./paymentReceiptStorage";
+import { useUserStore } from "st/store/user";
 import type {
+  BuySubscriptionPayload,
   CheckoutResponse,
   CurrentSubscriptionResponse,
   StartCheckoutBody,
@@ -33,15 +35,23 @@ import type {
 import { WALLET_PLACEHOLDER } from "./walletDisplay";
 
 const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
-  const { isOpen, setIsOpen } = useModalController({ ref });
+  const { isOpen, setIsOpen, payload } =
+    useModalController<BuySubscriptionPayload>({ ref });
   const { showToast } = useToast();
   const activationRef = useModalRef();
   const [billingMonths, setBillingMonths] = useState<PlanBillingPeriod>(1);
+  const activeWorkspaceId = useUserStore(
+    (s) => s.user?.activeWorkspace?.id ?? "",
+  );
+  const targetWorkspaceId = payload?.workspaceId;
+  const buyingForOtherWorkspace =
+    Boolean(targetWorkspaceId) &&
+    String(targetWorkspaceId) !== String(activeWorkspaceId);
 
   const { data: subscriptionData } = useApiQuery<CurrentSubscriptionResponse>({
     url: GetApi.currentSubscription.url,
     queryKey: GetApi.currentSubscription.key,
-    queryOptions: { enabled: isOpen },
+    queryOptions: { enabled: isOpen && !buyingForOtherWorkspace },
   });
 
   const selectedPeriod =
@@ -92,11 +102,18 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
   });
 
   const startCheckout = (planCode: Plan["code"]) => {
-    checkout({ planCode });
+    checkout({
+      planCode,
+      ...(targetWorkspaceId ? { workspaceId: targetWorkspaceId } : {}),
+    });
   };
 
   const handlePurchase = (plan: Plan) => {
-    if (!hasPaidSubscription || !subscription) {
+    if (
+      buyingForOtherWorkspace ||
+      !hasPaidSubscription ||
+      !subscription
+    ) {
       startCheckout(plan.code);
       return;
     }

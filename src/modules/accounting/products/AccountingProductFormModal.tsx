@@ -19,9 +19,11 @@ import { validators } from "st/constants/validators";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
+import { toPlainAccountingNumber } from "@/modules/accounting/accountingNumbers";
 import {
   PRODUCT_SERVICE_OPTIONS,
   PRODUCT_UNIT_OPTIONS,
+  toFiniteNumber,
   type AccountingProduct,
 } from "./products.types";
 
@@ -61,8 +63,7 @@ type Props = {
 const toOptionalNumber = (value: string) => {
   const trimmed = value.trim();
   if (!trimmed) return undefined;
-  const n = Number(trimmed);
-  return Number.isFinite(n) ? n : undefined;
+  return toFiniteNumber(trimmed) ?? undefined;
 };
 
 export default function AccountingProductFormModal({
@@ -133,14 +134,10 @@ export default function AccountingProductFormModal({
       isService: product.isService ? "true" : "false",
       unit: product.unit ?? null,
       purchaseUnit: product.purchaseUnit ?? "",
-      stockUnitsPerPurchaseUnit:
-        product.stockUnitsPerPurchaseUnit != null
-          ? String(product.stockUnitsPerPurchaseUnit)
-          : "",
-      defaultSalePrice:
-        product.defaultSalePrice != null
-          ? String(product.defaultSalePrice)
-          : "",
+      stockUnitsPerPurchaseUnit: toPlainAccountingNumber(
+        product.stockUnitsPerPurchaseUnit,
+      ),
+      defaultSalePrice: toPlainAccountingNumber(product.defaultSalePrice),
       isActive: product.isActive,
       hasInitialInventory: false,
     });

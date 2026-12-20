@@ -271,3 +271,31 @@ export const getProactiveUrgencyMeta = (urgent: boolean) =>
     ? { label: "فوری", color: "accent" as const }
     : { label: "معمولی", color: "success" as const };
 
+export type ProactiveRuleKind = "signal" | "error";
+export type ProactiveRulePriority = "normal" | "urgent";
+
+export type ProactiveRuleItem = {
+  kind: ProactiveRuleKind | string;
+  code: string;
+  title: string;
+  group: string;
+  groupTitle: string;
+  priority: ProactiveRulePriority | string;
+  priorityLabel: string;
+  enabled: boolean;
+};
+
+export type ProactiveRulesListResponse = {
+  data?: {
+    total: number;
+    page: number;
+    limit: number;
+    items: ProactiveRuleItem[];
+  };
+};
+
+export type ProactiveRulePatchBody = {
+  enabled: boolean;
+  priority: ProactiveRulePriority | string;
+};
+

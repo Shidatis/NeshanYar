@@ -89,7 +89,7 @@ type CreateProformaBody = {
   paymentTerm?: string;
   discountToman?: number;
   description?: string;
-  items?: CreateProformaItemBody[];
+  items: CreateProformaItemBody[];
 };
 
 const toman = (value: number) => `${formatNumber(value)} تومان`;
@@ -157,7 +157,7 @@ const toCreateBody = (
       ? { discountToman: parseTomanInput(values.discountToman) }
       : {}),
     ...(description ? { description } : {}),
-    ...(items.length ? { items } : {}),
+    items,
   };
 };
 
