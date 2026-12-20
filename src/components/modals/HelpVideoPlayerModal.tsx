@@ -37,7 +37,7 @@ const HelpVideoPlayerModal = ({ ref }: Props) => {
       isOpen={isOpen}
       onOpenChange={setIsOpen}
       modalName="HelpVideoPlayerModal"
-      modalClassName="w-[min(1000px,92vw)] max-w-[1000px] p-0! overflow-hidden bg-transparent shadow-none"
+      modalClassName="w-[min(1100px,92vw)] max-w-[1100px] max-h-[min(90dvh,100%)] p-0! overflow-hidden bg-transparent shadow-none"
       dialogClassName="gap-0!"
     >
       {tutorial ? (
