@@ -216,17 +216,16 @@ const WorkspacesPage = () => {
               icon: IconUsersGroupRounded,
               onAction: () => openUserManagement(toRef(workspace)),
             } satisfies ActionMenuItem,
-          ]
-        : []),
-      {
-        id: "settings",
-        label: "تنظیمات میزکار",
-        icon: IconSettings,
-        onAction: () =>
-          openWorkspaceForm({ mode: "edit", workspace: toRef(workspace) }),
-      },
-      ...(canManage
-        ? [
+            {
+              id: "settings",
+              label: "تنظیمات میزکار",
+              icon: IconSettings,
+              onAction: () =>
+                openWorkspaceForm({
+                  mode: "edit",
+                  workspace: toRef(workspace),
+                }),
+            } satisfies ActionMenuItem,
             {
               id: "invite",
               label: "دعوت کاربر",

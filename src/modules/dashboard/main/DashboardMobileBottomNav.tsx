@@ -22,8 +22,11 @@ import {
   Button as AriaButton,
 } from "react-aria-components";
 import type { Key } from "react-aria-components";
+import {
+  sidebarTone,
+  sidebarToneFromPath,
+} from "st/components/Navigation/sidebar/styles";
 import type { NavItemConfig } from "st/constants/Sidebar";
-import { sidebarTone, sidebarToneFromPath } from "st/components/Navigation/sidebar/styles";
 import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import type { SvgIcon } from "st/icons/icon.types";
