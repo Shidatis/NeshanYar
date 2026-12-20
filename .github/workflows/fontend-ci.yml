@@ -2,10 +2,10 @@ name: Frontend CI/CD
 
 on:
   pull_request:
-    branches: [develop]
+    branches: [develop, main]
     types: [opened, synchronize, reopened, ready_for_review]
   push:
-    branches: [develop]
+    branches: [develop, main]
 
 jobs:
   build-and-test:
@@ -28,6 +28,7 @@ jobs:
     needs: build-and-test
     if: >-
       github.event_name == 'pull_request' &&
+      github.base_ref == 'develop' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       !github.event.pull_request.draft
     runs-on: ubuntu-latest
@@ -57,10 +58,11 @@ jobs:
 
   # GITHUB_TOKEN merges do not trigger another push workflow.
   deploy:
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
     needs: [build-and-test, auto-merge]
     if: >-
       !cancelled() && needs.build-and-test.result == 'success' &&
-      ((github.event_name == 'push' && github.ref == 'refs/heads/develop') ||
+      ((github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')) ||
        (needs.auto-merge.result == 'success' && needs.auto-merge.outputs.sha != ''))
     runs-on: ubuntu-latest
     steps:
@@ -73,7 +75,8 @@ jobs:
           node-version: 24
       - name: Deploy to Liara
         env:
+          LIARA_APP: ${{ github.ref == 'refs/heads/main' && 'crm-front' || 'tabloyar-develop' }}
           LIARA_TOKEN: ${{ secrets.LIARA_API_TOKEN }}
         run: |
           npm i -g @liara/cli@9
-          liara deploy --app="crm-front" --api-token="$LIARA_TOKEN" --port=3000 --no-app-logs --debug
+          liara deploy --app="$LIARA_APP" --api-token="$LIARA_TOKEN" --port=3000 --no-app-logs --debug
