@@ -10,6 +10,7 @@ import {
   MobileCardConfig,
 } from "../types/Table.types";
 import MobileConfigCard from "./MobileConfigCard";
+import { resolveTableRowKey } from "../utils/tableUtils";
 import { MobileList } from "./MobileList";
 
 /** Tablet: sidebar open → mobile cards, collapsed → desktop table */
@@ -82,18 +83,22 @@ export function TableResponsiveOffline<
     return data.slice(start, start + pageSize);
   }, [data, hasPagination, pageNumber, pageSize, paginateLocally]);
 
-  const rowKey = props.rowKey ?? ("id" as keyof T);
+  const rowKey = props.rowKey ?? "id";
   const mobileSelectedKeys =
     props.selectedKeys ??
-    new Set(props.fullData?.map((row) => String(row[rowKey])) ?? []);
+    new Set(
+      props.fullData?.map((row) => resolveTableRowKey(row, rowKey)) ?? [],
+    );
 
   const handleMobileSelectionChange = (keys: Set<string>) => {
     props.onSelectionChange?.(keys);
 
     if (props.onFullDataChange) {
       const knownRows = new Map<string, T>();
-      props.fullData?.forEach((row) => knownRows.set(String(row[rowKey]), row));
-      data.forEach((row) => knownRows.set(String(row[rowKey]), row));
+      props.fullData?.forEach((row) =>
+        knownRows.set(resolveTableRowKey(row, rowKey), row),
+      );
+      data.forEach((row) => knownRows.set(resolveTableRowKey(row, rowKey), row));
 
       props.onFullDataChange(
         Array.from(keys)

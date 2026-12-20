@@ -18,8 +18,8 @@ import {
   IconWidget3,
 } from "icons";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Key } from "react-aria-components";
 import ActionMenu, { type ActionMenuItem } from "st/components/ActionMenu";
 import Badge from "st/components/Badge";
@@ -33,6 +33,7 @@ import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import {
   needsWorkspaceChoice,
   resolveWorkspaceReturnRedirect,
+  WORKSPACE_INVITATION_PARAM,
 } from "st/lib/auth-redirect";
 import { useUserStore } from "st/store/user";
 import { cn } from "st/utils/utils";
@@ -94,6 +95,10 @@ const getWorkspaceRoleDisplay = (workspace: {
 
 const WorkspacesPage = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const invitationId =
+    searchParams.get(WORKSPACE_INVITATION_PARAM)?.trim() ?? "";
+  const openedInvitationId = useRef<string | null>(null);
   const user = useUserStore((s) => s.user);
   const activeWorkspace = user?.activeWorkspace ?? null;
   const isSelectingOnEntry = needsWorkspaceChoice(user);
@@ -264,6 +269,12 @@ const WorkspacesPage = () => {
 
   const openCreateWorkspace = () => openWorkspaceForm({ mode: "create" });
   const openInviteUser = () => openWorkspaceUserForm({ mode: "add" });
+
+  useEffect(() => {
+    if (!invitationId || openedInvitationId.current === invitationId) return;
+    openedInvitationId.current = invitationId;
+    openMyInvitations();
+  }, [invitationId]);
 
   return (
     <>

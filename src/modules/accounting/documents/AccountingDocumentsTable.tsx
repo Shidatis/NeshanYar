@@ -56,13 +56,8 @@ type Props = {
 export default function AccountingDocumentsTable({ onView }: Props) {
   const columns: Column<AccountingDocument>[] = [
     {
-      field: "sourceNumber",
+      field: "number",
       title: "شماره سند",
-      render: ({ rowData }) => (
-        <span className="text-font-brand" title={rowData.sourceNumber}>
-          {rowData.sourceNumber || "—"}
-        </span>
-      ),
     },
     {
       field: "date",
@@ -100,9 +95,7 @@ export default function AccountingDocumentsTable({ onView }: Props) {
   const mobile: MobileCardConfig<AccountingDocument> = {
     badge: (row) => <TypeBadge sourceType={row.sourceType} fullWidth />,
     title: {
-      field: "sourceNumber",
-      render: ({ rowData }) =>
-        `شماره سند: ${rowData.sourceNumber?.trim() || "—"}`,
+      field: "number",
     },
     subtitle: {
       field: "date",

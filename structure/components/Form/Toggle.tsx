@@ -214,7 +214,7 @@ const Toggle = ({
         {withText && (
           <span
             className={cn(
-              "caption-sm absolute inset-x-0 inset-y-0 flex items-center whitespace-nowrap select-none transition-all ease-in-out duration-700",
+              "caption-sm absolute inset-x-0 inset-y-0 flex items-center whitespace-nowrap select-none transition-all ease-in-out duration-150",
               isSelected
                 ? "ps-12x justify-start"
                 : "pe-12x justify-end",

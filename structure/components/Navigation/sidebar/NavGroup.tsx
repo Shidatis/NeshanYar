@@ -51,7 +51,7 @@ const SidebarNavGroup = ({
       label={
         <>
           {item.icon && <item.icon width={20} height={20} className="shrink-0 motion-safe:group-hover/nav:-translate-x-[2px] motion-safe:group-hover/nav:transition-transform motion-safe:group-hover/nav:duration-150 cursor-pointer" aria-hidden />}
-          {!collapsed && <span className="truncate">{label}</span>}
+          {!collapsed && <span className="min-w-0 truncate">{label}</span>}
         </>
       }
       renderChild={(childKey, selected) => (

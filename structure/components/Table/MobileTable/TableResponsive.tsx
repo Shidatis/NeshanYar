@@ -11,6 +11,7 @@ import { Table } from "../Table";
 import { useListContainer } from "st/components/ListContainer";
 import { useSidebarStore } from "st/store/sidebar";
 import MobileConfigCard from "./MobileConfigCard";
+import { resolveTableRowKey } from "../utils/tableUtils";
 
 /** Tablet: sidebar open → mobile cards, collapsed → desktop table */
 const TABLET_BREAKPOINTS: Breakpoint[] = ["md"];
@@ -95,18 +96,24 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
 
   if (hasPagination && !totalItemsKey) throw Error("missing totalItemsKey");
 
-  const rowKey = props.rowKey ?? ("id" as keyof T);
+  const rowKey = props.rowKey ?? "id";
   const mobileSelectedKeys =
     props.selectedKeys ??
-    new Set(props.fullData?.map((row) => String(row[rowKey])) ?? []);
+    new Set(
+      props.fullData?.map((row) => resolveTableRowKey(row, rowKey)) ?? [],
+    );
 
   const handleMobileSelectionChange = (keys: Set<string>) => {
     props.onSelectionChange?.(keys);
 
     if (props.onFullDataChange) {
       const knownRows = new Map<string, T>();
-      props.fullData?.forEach((row) => knownRows.set(String(row[rowKey]), row));
-      extractedData.forEach((row) => knownRows.set(String(row[rowKey]), row));
+      props.fullData?.forEach((row) =>
+        knownRows.set(resolveTableRowKey(row, rowKey), row),
+      );
+      extractedData.forEach((row) =>
+        knownRows.set(resolveTableRowKey(row, rowKey), row),
+      );
 
       props.onFullDataChange(
         Array.from(keys)
