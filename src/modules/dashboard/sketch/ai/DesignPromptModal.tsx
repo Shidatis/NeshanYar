@@ -21,11 +21,16 @@ import {
   useModalRef,
   type ModalRefType,
 } from "st/hooks/ModalRef";
+import { useApiQuery } from "st/hooks/useApi";
 import { validators } from "st/constants/validators";
 import { cn } from "st/utils/utils";
 import type { SketchSession } from "../application/editor/SketchSession";
 import { fromDocumentUnit } from "../domain/documents";
 import DesignHistoryModal from "./DesignHistoryModal";
+import {
+  readAiDesignQuota,
+  type AiDesignQuotaResponse,
+} from "./aiDesign.types";
 import { IconHistory } from "icons";
 
 const STEPS = [
@@ -138,6 +143,12 @@ export default function DesignPromptModal({
     ref,
     onOpen: resetFromCanvas,
   });
+  const { data: quotaResponse } = useApiQuery<AiDesignQuotaResponse>({
+    url: GetApi.aiQuota.url,
+    queryKey: GetApi.aiQuota.key,
+    queryOptions: { enabled: isOpen },
+  });
+  const quota = readAiDesignQuota(quotaResponse);
 
   const widthValue = parseSize(width);
   const heightValue = parseSize(height);
@@ -187,6 +198,7 @@ export default function DesignPromptModal({
         setGeneratedSvg(svg);
         setStep(4);
         void queryClient.invalidateQueries({ queryKey: GetApi.aiDesigns.key });
+        void queryClient.invalidateQueries({ queryKey: GetApi.aiQuota.key });
       } else if (generatedSvg) {
         const { importSvgTextIntoSession } =
           await import("../commands/import-svg/importSvgIntoSession");
@@ -239,7 +251,11 @@ export default function DesignPromptModal({
         <div className="gap-16x flex flex-col">
           <ModalHeader
             title="دستیار هوش مصنوعی"
-            description="از مشخصات تابلو تا طرح قابل ویرایش"
+            description={
+              quota
+                ? `توکن‌های مصرف شده : ${quota.used} از ${quota.limit} توکن`
+                : "از مشخصات تابلو تا طرح قابل ویرایش"
+            }
             onOpenChange={changeOpen}
             action={
               <Button
