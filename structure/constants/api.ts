@@ -718,6 +718,10 @@ export const GetApi = {
     url: (id: string) => `/ai-designs/${id}`,
     key: (id: string) => [`/ai-designs/${id}`],
   },
+  aiQuota: {
+    url: "/ai-designs/quota",
+    key: ["/ai-designs/quota"],
+  },
   /********************admin********************/
   //users
   adminUsers: {
@@ -862,8 +866,7 @@ export const GetApi = {
     key: ["/admin/proactive-support/users"],
   },
   adminProactiveSupportUserSignals: {
-    url: (userId: string) =>
-      `/admin/proactive-support/users/${userId}/signals`,
+    url: (userId: string) => `/admin/proactive-support/users/${userId}/signals`,
     key: (userId: string, workspaceId: string) => [
       `/admin/proactive-support/users/${userId}/signals`,
       workspaceId,
