@@ -15,6 +15,7 @@ import { useModalRef } from "st/hooks/ModalRef";
 import AdminUserFilter from "./AdminUserFilter";
 import AdminUserKpis from "./AdminUserKpis";
 import AdminUserTable from "./AdminUserTable";
+import { useRouter } from "next/navigation";
 
 const SUBSCRIPTION_URL_FILTER_KEYS = [
   "search",
@@ -25,6 +26,7 @@ const SUBSCRIPTION_URL_FILTER_KEYS = [
 ] as const;
 
 const AdminUsers = () => {
+  const router = useRouter();
   const createUserRef = useModalRef();
   const exportUsersRef = useModalRef();
   const [tab, setTab] = useState<Key>("users");
@@ -65,6 +67,7 @@ const AdminUsers = () => {
               iconLeft={<IconChatLine color="" />}
               variant="outlined"
               className="w-full shrink-0 sm:w-auto"
+              onPress={() => router.push("/admin/sms-panel")}
             >
               ارسال پیامک گروهی
             </Button>

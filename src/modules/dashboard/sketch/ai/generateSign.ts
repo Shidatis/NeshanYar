@@ -13,8 +13,7 @@ export interface SignInput {
 }
 
 interface DesignResponse {
-  svg: string;
-  usage?: { estimatedCostUsd: number; totalTokens: number };
+  data: { svg: string };
 }
 
 export async function generateSign(
@@ -36,7 +35,7 @@ export async function generateSign(
     ...(input.logoDescription !== null && { logoDescription: input.logoDescription.trim() }),
   };
   signal.throwIfAborted();
-  const response = await api<Partial<DesignResponse> & { data?: DesignResponse }>(SendApi.createAiDesign, {
+  const response = await api<DesignResponse>(SendApi.createAiDesign, {
     method: "POST",
     body,
     signal,
@@ -45,15 +44,9 @@ export async function generateSign(
     throw error;
   });
   signal.throwIfAborted();
-  const result = response?.data ?? response;
+  const result = response?.data;
   if (typeof result?.svg !== "string" || !result.svg.trim())
     throw new Error("پاسخ سرویس طراحی فاقد SVG است.");
-  if (result.usage && Number.isFinite(result.usage.estimatedCostUsd)) {
-    console.info(
-      `[Design AI] Estimated USD $${result.usage.estimatedCostUsd.toFixed(8)}`,
-      result.usage,
-    );
-  }
   const svg = readDesignSvg(result.svg);
   const root = new DOMParser().parseFromString(
     svg,

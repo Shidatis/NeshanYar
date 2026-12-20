@@ -1,29 +1,3 @@
-import type { SketchSession } from "../application/editor/SketchSession";
-
-export type ReferenceMode = "none" | "selection" | "all";
-
-export async function designBrief(
-  session: SketchSession,
-  request: string,
-  mode: ReferenceMode,
-) {
-  if (mode === "none") return request.trim();
-  if (session.textEdit.getSnapshot())
-    throw new Error("ابتدا ویرایش متن را تمام کنید.");
-  const document = session.documentStore.getState().getDocument();
-  const ids =
-    mode === "selection" ? [...session.editorStore.getState().selectedIds] : [];
-  if (mode === "selection" && !ids.length)
-    throw new Error("ابتدا بخشی از طرح را انتخاب کنید.");
-  const { exportItems } = await import("../commands/export/designNextAdapter");
-  if (!exportItems(document, ids).length)
-    throw new Error("طرح قابل‌مشاهده‌ای برای ارسال وجود ندارد.");
-  const { exportDocumentToSvg } =
-    await import("../commands/export/exportDocumentToSvg");
-  const svg = await exportDocumentToSvg(document, ids);
-  return request.trim() + "\nاز این طرح مرجع در طراحی استفاده کن.\n" + svg;
-}
-
 const tags = new Set(
   "svg g title desc defs path rect circle ellipse polygon text tspan".split(
     " ",

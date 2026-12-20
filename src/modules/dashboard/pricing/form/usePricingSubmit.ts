@@ -1,3 +1,4 @@
+import { readPricingDiagnostic } from "./pricingDiagnostic";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -98,6 +99,7 @@ export const usePricingSubmit = ({
   });
 
   // جلوگیری از ارسال دوباره تا پایان هر دو مرحله یا خطا
+  const [diagnostic, setDiagnostic] = useState<ReturnType<typeof readPricingDiagnostic>>(null);
   const submittingRef = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -143,6 +145,7 @@ export const usePricingSubmit = ({
       return;
     }
 
+    setDiagnostic(null);
     submittingRef.current = true;
     setIsSubmitting(true);
 
@@ -189,6 +192,7 @@ export const usePricingSubmit = ({
         router.push(AllTab.performaInvoices.link);
       }
     } catch (error) {
+      setDiagnostic(readPricingDiagnostic(error));
       // خطاهای API را useApiMutation نمایش داده است؛ مقادیر فرم حفظ می‌شود
       if ((error as { kind?: string })?.kind === "missing-calculation-id") {
         showToast({
@@ -203,5 +207,5 @@ export const usePricingSubmit = ({
     }
   };
 
-  return { onSubmit, isPending, submitBlockReason };
+  return { onSubmit, isPending, submitBlockReason, diagnostic, dismissDiagnostic: () => setDiagnostic(null) };
 };
