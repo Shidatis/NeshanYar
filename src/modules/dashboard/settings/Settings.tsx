@@ -8,7 +8,6 @@ import Button from "st/components/Button";
 import RUnderlineTabs from "st/components/Tab/RUnderlineTabs";
 import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
-import AccountSecurity from "./account-security/AccountSecurity";
 import FormSettings from "./form-settings/FormSettings";
 import NotificationSettings from "./notifications/NotificationSettings";
 import AddCustomProductModal from "./product-pricing/AddCustomProductModal";
@@ -16,7 +15,6 @@ import ProductPricing from "./product-pricing/ProductPricing";
 
 const SETTINGS_TABS = [
   "notifications",
-  "account-security",
   "form-settings",
   "product-pricing",
 ] as const;
@@ -36,7 +34,6 @@ export default function Settings() {
   );
   const isPricingTab = tab === "product-pricing";
   const isNotificationsTab = tab === "notifications";
-  const isAccountSecurityTab = tab === "account-security";
   const isFormSettingsTab = tab === "form-settings";
 
   useEffect(() => {
@@ -103,11 +100,6 @@ export default function Settings() {
               id: "notifications",
               label: "اعلان‌ها",
               render: <NotificationSettings enabled={isNotificationsTab} />,
-            },
-            {
-              id: "account-security",
-              label: "امنیت حساب",
-              render: <AccountSecurity enabled={isAccountSecurityTab} />,
             },
             {
               id: "form-settings",
