@@ -1,0 +1,89 @@
+.mobile-nav-panel-overlay {
+  overflow: hidden;
+  background: transparent;
+}
+
+.mobile-nav-panel-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--overlay-backdrop, rgb(0 0 0 / 0.4));
+  opacity: 1;
+  pointer-events: none;
+}
+
+.mobile-nav-panel {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-nav-panel-overlay::before {
+    opacity: 0;
+  }
+
+  .mobile-nav-panel-overlay[data-entering]::before {
+    animation: mobile-nav-panel-backdrop-in 220ms ease-out forwards;
+  }
+
+  .mobile-nav-panel-overlay:not([data-entering]):not([data-exiting])::before {
+    opacity: 1;
+  }
+
+  .mobile-nav-panel-overlay[data-exiting]::before {
+    animation: mobile-nav-panel-backdrop-out 200ms ease-in both;
+  }
+
+  .mobile-nav-panel[data-entering],
+  .mobile-nav-panel[data-exiting] {
+    will-change: transform;
+  }
+
+  .mobile-nav-panel[data-entering] {
+    animation: mobile-nav-panel-in 360ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  .mobile-nav-panel[data-exiting] {
+    animation: mobile-nav-panel-out 260ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+}
+
+@keyframes mobile-nav-panel-backdrop-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mobile-nav-panel-backdrop-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes mobile-nav-panel-in {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes mobile-nav-panel-out {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(100%);
+  }
+}

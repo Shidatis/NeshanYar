@@ -1,6 +1,7 @@
 import AdminHeader from "@/modules/admin/main/AdminHeader";
 import AdminMobileToolbar from "@/modules/admin/main/AdminMobileToolbar";
 import AdminSidebar from "@/modules/admin/main/AdminSidebar";
+import DashboardMobileBottomNav from "@/modules/dashboard/main/DashboardMobileBottomNav";
 import { Metadata } from "next";
 import { PropsWithChildren, Suspense } from "react";
 import { DashboardMainArea } from "st/components/DashboardChildLayer";
@@ -22,6 +23,7 @@ const layout = ({ children }: PropsWithChildren) => {
             <Suspense fallback={null}>{children}</Suspense>
           </DashboardMainArea>
           <div id="dashboard-pinned-footer" className="px-16x shrink-0" />
+          <DashboardMobileBottomNav />
         </div>
       </div>
     </AuthGuard>

@@ -120,6 +120,11 @@ html:has(.sheet-overlay-left) body {
   outline: none;
 }
 
+/* DownSheet covers the mobile bottom nav (nav is z-110). */
+.sheet-overlay-down {
+  z-index: 120;
+}
+
 /* ---------- Left sheet ---------- */
 .sheet-left {
   position: fixed;
