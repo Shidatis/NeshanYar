@@ -31,10 +31,24 @@ const SignUpDisabled = () => (
   </div>
 );
 
+const buildRegisterOtpPayload = (values: Record<string, any>) => ({
+  fullName: values?.fullName,
+  phone: values?.phone,
+  companyName: values?.companyName,
+  provinceId: values?.province?.id,
+  cityId: values?.city?.id,
+  address: " ",
+  acceptedTerms: values?.acceptedTerms,
+  ...(values?.job ? { job: values.job } : {}),
+});
+
 const SignUpEnabled = () => {
   const methods = useForm<any>({
     defaultValues: {
-      acceptTerms: false,
+      province: null,
+      city: null,
+      job: null,
+      acceptedTerms: false,
     },
   });
   const { listen, cancel } = useWebOtp(methods.setValue);
@@ -60,12 +74,7 @@ const SignUpEnabled = () => {
   const handleResend = useCallback(() => {
     const values = methods.getValues();
     listen();
-    SendingOtp({
-      fullName: values?.fullName,
-      phone: values?.phone,
-      companyName: values?.companyName,
-      acceptTerms: values?.acceptTerms,
-    });
+    SendingOtp(buildRegisterOtpPayload(values));
   }, [listen, methods, SendingOtp]);
 
   const handleBack = useCallback(() => {
@@ -78,12 +87,7 @@ const SignUpEnabled = () => {
     (values: Record<string, unknown>) => {
       if (step === "step1") {
         listen();
-        SendingOtp({
-          fullName: values?.fullName,
-          phone: values?.phone,
-          companyName: values?.companyName,
-          acceptedTerms: values?.acceptedTerms,
-        });
+        SendingOtp(buildRegisterOtpPayload(values));
         return;
       }
       if (step === "otp") {

@@ -1,14 +1,26 @@
 "use client";
 
 import Link from "next/link";
+import { useFormContext, useWatch } from "react-hook-form";
 import Button from "st/components/Button";
 import Checkbox from "st/components/Form/Checkbox";
+import Combobox from "st/components/Form/Combobox/Combobox";
+import ComboboxById from "st/components/Form/Combobox/ComboboxById";
+import ComboboxData from "st/components/Form/ComboboxData";
 import RField from "st/components/Form/RField";
 import TextInput from "st/components/Form/TextInput";
 import OtpInput from "st/components/otp/OtpInput";
+import { GetApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { multiplyValidator } from "st/utils/utils";
 import type { ISignUpStep } from "./types";
+
+const SIGNUP_JOBS = [
+  { id: "تابلوساز", label: "تابلوساز" },
+  { id: "نصاب", label: "نصاب" },
+  { id: "چاپ و تبلیغات", label: "چاپ و تبلیغات" },
+  { id: "طراح", label: "طراح" },
+];
 
 const SignUpForm = ({
   step,
@@ -22,6 +34,8 @@ const SignUpForm = ({
   isPending?: boolean;
 }) => {
   const showOtp = step === "otp";
+  const { setValue } = useFormContext();
+  const provinceId = useWatch({ name: "province" })?.id;
 
   return (
     <>
@@ -63,6 +77,49 @@ const SignUpForm = ({
             // validate={validators.required}
           />
         </div>
+
+        <div className="gap-16x flex flex-col sm:flex-row">
+          <ComboboxData
+            url={GetApi.provinces.url}
+            queryKey={GetApi.provinces.key}
+            datakey="data"
+          >
+            <RField
+              name="province"
+              label="استان"
+              Component={Combobox}
+              className="flex-1"
+              canSearch
+              isDisabled={showOtp}
+              onChange={() => setValue("city", null)}
+              validate={validators.required}
+            />
+          </ComboboxData>
+          <ComboboxData
+            url={GetApi.cities.url}
+            queryKey={GetApi.cities.key}
+            datakey="data"
+            params={{ provinceId }}
+          >
+            <RField
+              name="city"
+              label="شهر"
+              Component={Combobox}
+              className="flex-1"
+              canSearch
+              isDisabled={showOtp || !provinceId}
+              validate={validators.required}
+            />
+          </ComboboxData>
+        </div>
+
+        <RField
+          name="job"
+          label="شغل"
+          Component={ComboboxById}
+          items={SIGNUP_JOBS}
+          isDisabled={showOtp}
+        />
 
         {showOtp ? (
           <RField
