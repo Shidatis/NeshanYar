@@ -20,6 +20,7 @@ const DashboardMainArea = ({ children }: PropsWithChildren) => {
   const pathname = usePathname();
   const isFullBleedChat =
     pathname === "/dashboard/chat" ||
+    pathname === "/dashboard/report-assistant" ||
     pathname.startsWith("/admin/conversations/");
 
   return (

@@ -36,6 +36,7 @@ import {
   IconLogout,
   IconPen,
   IconSettings,
+  IconStarsMinimalistic,
   IconTarget,
   IconUiSetting,
   IconUser,
@@ -79,6 +80,7 @@ const CRM_MENU_PREFIXES = [
   AllTab.tickets.link!,
   AllTab.chatroom.link!,
   AllTab.design.link!,
+  AllTab.reportAssistant.link!,
   AllTab.help.link!,
 ];
 
@@ -853,6 +855,11 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
               label="صفحه طراحی"
               icon={IconPen}
               onPress={() => go(AllTab.design.link!)}
+            />
+            <SheetRow
+              label={AllTab.reportAssistant.label}
+              icon={IconStarsMinimalistic}
+              onPress={() => go(AllTab.reportAssistant.link!)}
             />
           </>
         )}
