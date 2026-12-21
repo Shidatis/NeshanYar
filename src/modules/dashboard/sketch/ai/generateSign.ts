@@ -1,3 +1,4 @@
+import { requestLocalDesign } from "./localDesign";
 import { SendApi } from "st/constants/api";
 import { api } from "st/lib/api";
 import { inspectDesignGeometry } from "./designGeometry";
@@ -20,6 +21,7 @@ export async function generateSign(
   input: SignInput,
   signal: AbortSignal,
   onRepair?: (count: number) => void,
+  useLocalOpenAI = false,
 ) {
   const width = Number((input.widthCm * 10).toFixed(6));
   const height = Number((input.heightCm * 10).toFixed(6));
@@ -32,22 +34,30 @@ export async function generateSign(
     businessDescription: input.businessNote.trim(),
     primaryColor: input.primaryColor,
     generateLogo: input.logoDescription !== null,
-    ...(input.logoDescription !== null && { logoDescription: input.logoDescription.trim() }),
+    ...(input.logoDescription !== null && {
+      logoDescription: input.logoDescription.trim(),
+    }),
   };
   signal.throwIfAborted();
-  const response = await api<DesignResponse>(SendApi.createAiDesign, {
-    method: "POST",
-    body,
-    signal,
-  }).catch((error) => {
+  let raw: string;
+  if (useLocalOpenAI) {
+    raw = await requestLocalDesign(JSON.stringify(body), signal);
+  } else {
+    const response = await api<DesignResponse>(SendApi.createAiDesign, {
+      method: "POST",
+      body,
+      signal,
+    }).catch((error) => {
+      signal.throwIfAborted();
+      throw error;
+    });
     signal.throwIfAborted();
-    throw error;
-  });
-  signal.throwIfAborted();
-  const result = response?.data;
-  if (typeof result?.svg !== "string" || !result.svg.trim())
-    throw new Error("پاسخ سرویس طراحی فاقد SVG است.");
-  const svg = readDesignSvg(result.svg);
+    const result = response?.data;
+    if (typeof result?.svg !== "string" || !result.svg.trim())
+      throw new Error("پاسخ سرویس طراحی فاقد SVG است.");
+    raw = result.svg;
+  }
+  const svg = readDesignSvg(raw);
   const root = new DOMParser().parseFromString(
     svg,
     "image/svg+xml",
