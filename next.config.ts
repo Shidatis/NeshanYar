@@ -12,6 +12,15 @@ const nextConfig: NextConfig = {
   // Emulator uses 10.0.2.2 → host; LAN IP for physical devices / Next "Network" URL.
   allowedDevOrigins: ["10.0.2.2", "192.168.100.35", "192.168.100.25", "localhost"],
   output: "standalone",
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "(?:www\\.)?namta\\.ir" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
+  },
   experimental: {
     optimizePackageImports: [
       "react-aria-components",
