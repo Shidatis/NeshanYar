@@ -1,7 +1,10 @@
 "use client";
 
 import ModalHeader from "@/components/modals/ModalHeader";
-import { getRemainingPlanDays } from "@/modules/dashboard/subscription/SubscriptionBanner";
+import {
+  formatSubscriptionPlanTitle,
+  getRemainingPlanDays,
+} from "@/modules/dashboard/subscription/SubscriptionBanner";
 import PlanCard from "@/modules/public/home/pricing/PlanCard";
 import {
   getPlanPeriodPricing,
@@ -31,6 +34,7 @@ import type {
   CheckoutResponse,
   CurrentSubscriptionResponse,
   StartCheckoutBody,
+  SubscriptionActivation,
 } from "./wallet.types";
 import { WALLET_PLACEHOLDER } from "./walletDisplay";
 
@@ -60,7 +64,9 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
 
   const subscription = subscriptionData?.data;
   const hasPaidSubscription =
-    !!subscription && subscription.source !== "trial";
+    !!subscription &&
+    subscription.source !== "trial" &&
+    subscription.planCode !== "free";
 
   const {
     mutate: checkout,
@@ -101,9 +107,15 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
     },
   });
 
-  const startCheckout = (planCode: Plan["code"]) => {
+  const startCheckout = (
+    planCode: Plan["code"],
+    months: PlanBillingPeriod = billingMonths,
+    activation?: SubscriptionActivation,
+  ) => {
     checkout({
       planCode,
+      months,
+      ...(activation ? { activation } : {}),
       ...(targetWorkspaceId ? { workspaceId: targetWorkspaceId } : {}),
     });
   };
@@ -119,16 +131,17 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
     }
 
     const endsAt = subscription.endsAt;
-    const currentDaysLeft = endsAt ? (getRemainingPlanDays(endsAt) ?? 0) : 0;
-
     activationRef.current.open({
       planCode: plan.code,
       planTitle: plan.title,
-      price: getPlanPeriodPricing(plan, billingMonths).price,
       billingMonths,
+      listPriceToman: getPlanPeriodPricing(plan, billingMonths).price,
       durationDays: billingMonths * 30,
-      currentPlanTitle: subscription.planTitle || WALLET_PLACEHOLDER,
-      currentDaysLeft,
+      currentPlanCode: subscription.planCode,
+      currentPlanTitle:
+        formatSubscriptionPlanTitle(subscription) || WALLET_PLACEHOLDER,
+      currentDaysLeft: endsAt ? (getRemainingPlanDays(endsAt) ?? 0) : 0,
+      ...(targetWorkspaceId ? { workspaceId: targetWorkspaceId } : {}),
     } satisfies SubscriptionActivationPayload);
   };
 
@@ -189,7 +202,13 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
       <SubscriptionActivationModal
         ref={activationRef}
         isPending={isPending}
-        onContinue={(payload) => startCheckout(payload.planCode)}
+        onContinue={(activationPayload, activation) =>
+          startCheckout(
+            activationPayload.planCode,
+            activationPayload.billingMonths,
+            activation,
+          )
+        }
       />
     </>
   );

@@ -8,7 +8,7 @@ import { REVALIDATE_TIME } from "st/constants/constants";
 import { serverFetch } from "st/lib/server-fetch";
 
 type GetVideosParams = {
-  displayPage: MediaDisplayPageId;
+  displayPage?: MediaDisplayPageId;
   limit?: number;
 };
 
@@ -16,7 +16,7 @@ export const MediaService = {
   GetVideos: async ({
     displayPage,
     limit = 100,
-  }: GetVideosParams): Promise<HelpMediaListItem[]> => {
+  }: GetVideosParams = {}): Promise<HelpMediaListItem[]> => {
     const response = await serverFetch<HelpMediaListResponse>(
       GetApi.dashboardMedia.url,
       { cache: { revalidate: REVALIDATE_TIME } },

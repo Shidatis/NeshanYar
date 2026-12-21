@@ -5,34 +5,55 @@ import ModalHeader from "@/components/modals/ModalHeader";
 import type { PlanBillingPeriod, PlanCode } from "@/modules/public/home/pricing/plans";
 import { IconAltArrowDown, IconAltArrowLeft } from "icons";
 import { useState, type FormEvent } from "react";
+import LoadingSpinner from "st/components/LoadingSpinner";
 import { ResponsiveModal } from "st/components/Modal";
+import { GetApi } from "st/constants/api";
 import { useModalController, type ModalRefType } from "st/hooks/ModalRef";
-import { formatNumber } from "st/utils/parser";
+import { useApiQuery } from "st/hooks/useApi";
 import { cn } from "st/utils/utils";
-import { formatTomanAmount } from "./walletDisplay";
+import type {
+  CheckoutPreviewResponse,
+  SubscriptionActivation,
+} from "./wallet.types";
+import { formatTomanAmount, WALLET_PLACEHOLDER } from "./walletDisplay";
 
-/** Frontend mock until remaining-credit API/formula exists. */
-export const MOCK_REMAINING_CREDIT_TOMAN = 600_000;
+const PLAN_STRENGTH: Record<string, number> = {
+  free: 0,
+  basic: 1,
+  advanced: 2,
+  professional: 3,
+};
 
 export type SubscriptionActivationPayload = {
   planCode: PlanCode;
   planTitle: string;
-  price: number;
   billingMonths: PlanBillingPeriod;
+  listPriceToman: number;
   durationDays: number;
+  currentPlanCode: string;
   currentPlanTitle: string;
   currentDaysLeft: number;
+  workspaceId?: string;
 };
-
-type ActivationMode = "now" | "later";
 
 type SubscriptionActivationModalProps = {
   ref: ModalRefType;
   isPending?: boolean;
-  onContinue: (payload: SubscriptionActivationPayload) => void;
+  onContinue: (
+    payload: SubscriptionActivationPayload,
+    activation: SubscriptionActivation,
+  ) => void;
 };
 
-function formatDaysLabel(days: number) {
+function isPurchasedPlanWeaker(currentPlanCode: string, purchasedPlanCode: string) {
+  const current = PLAN_STRENGTH[currentPlanCode];
+  const purchased = PLAN_STRENGTH[purchasedPlanCode];
+  if (current == null || purchased == null) return false;
+  return purchased < current;
+}
+
+function formatDaysLabel(days: number | null | undefined) {
+  if (days == null || Number.isNaN(days)) return WALLET_PLACEHOLDER;
   return `${String(days)} روز`;
 }
 
@@ -102,31 +123,69 @@ const SubscriptionActivationModal = ({
   const { isOpen, setIsOpen, payload, close } =
     useModalController<SubscriptionActivationPayload>({
       ref,
-      onOpen: () => setMode("now"),
+      onOpen: (data) => {
+        const canActivateNow = data
+          ? !isPurchasedPlanWeaker(data.currentPlanCode, data.planCode)
+          : true;
+        setMode(canActivateNow ? "now" : "after_current");
+      },
     });
-  const [mode, setMode] = useState<ActivationMode>("now");
+  const [mode, setMode] = useState<SubscriptionActivation>("now");
 
-  const credit = MOCK_REMAINING_CREDIT_TOMAN;
-  const payableNow = payload
-    ? Math.max(0, payload.price - credit)
-    : 0;
-  const isNow = mode === "now";
-  const payable = payload
-    ? isNow
-      ? payableNow
-      : payload.price
-    : 0;
+  const canActivateNow = payload
+    ? !isPurchasedPlanWeaker(payload.currentPlanCode, payload.planCode)
+    : false;
+  const shouldFetchNowPreview = isOpen && !!payload && canActivateNow;
+
+  const previewQuery = useApiQuery<CheckoutPreviewResponse>({
+    url: GetApi.subscriptionCheckoutPreview.url,
+    queryKey: [
+      ...GetApi.subscriptionCheckoutPreview.key,
+      payload?.planCode,
+      payload?.billingMonths,
+      payload?.workspaceId,
+      "now",
+    ],
+    params: shouldFetchNowPreview
+      ? {
+          planCode: payload.planCode,
+          months: payload.billingMonths,
+          activation: "now",
+          ...(payload.workspaceId ? { workspaceId: payload.workspaceId } : {}),
+        }
+      : undefined,
+    queryOptions: { enabled: shouldFetchNowPreview },
+  });
+
+  const preview = canActivateNow ? previewQuery.data?.data : undefined;
+  const isNow = canActivateNow && mode === "now";
+  const previewNeeded = canActivateNow;
+  const previewReady = !previewNeeded || !!preview;
+  const previewLoading = previewNeeded && previewQuery.isLoading;
+
+  const currentPlanTitle =
+    preview?.current.planTitle || payload?.currentPlanTitle || WALLET_PLACEHOLDER;
+  const currentDaysLeft =
+    preview?.current.remainingDays ?? payload?.currentDaysLeft;
+  const selectedPlanTitle =
+    preview?.planTitle || payload?.planTitle || WALLET_PLACEHOLDER;
+  const durationDays = preview?.durationDays ?? payload?.durationDays;
+  const listPriceToman = preview?.listPriceToman ?? payload?.listPriceToman;
+  const afterPayableToman = listPriceToman;
+  const nowPayableToman = preview?.payableToman;
+  const payableToman = isNow ? nowPayableToman : afterPayableToman;
+
   const activationLabel = isNow
     ? "امروز"
-    : `${String(payload?.currentDaysLeft ?? 0)} روز دیگر`;
+    : `${formatDaysLabel(currentDaysLeft)} دیگر`;
   const warningText = isNow
-    ? `پس از پرداخت موفق، اشتراک فعلی جایگزین می‌شود و دوره ${String(payload?.durationDays ?? 0)} روزه جدید از امروز آغاز خواهد شد.`
+    ? `پس از پرداخت موفق، اشتراک فعلی جایگزین می‌شود و دوره ${formatDaysLabel(durationDays)} جدید از امروز آغاز خواهد شد.`
     : "پس از پرداخت موفق، اشتراک جدید پس از پایان اشتراک فعلی به‌صورت خودکار فعال می‌شود.";
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (!payload) return;
-    onContinue(payload);
+    if (!payload || !previewReady) return;
+    onContinue(payload, isNow ? "now" : "after_current");
   };
 
   return (
@@ -144,108 +203,120 @@ const SubscriptionActivationModal = ({
             onOpenChange={setIsOpen}
           />
 
-          <div className="bg-surface-default rounded-12r p-16x gap-12x flex flex-col md:flex-row md:items-center md:justify-between">
-            <div className="gap-4x order-3 flex flex-1 flex-col md:order-1">
-              <span className="body-base text-font-neutral">اشتراک فعلی</span>
-              <span className="heading-b6 text-font-brand">
-                {payload.currentPlanTitle}
-              </span>
-              <span className="body-base text-font-neutral">
-                مدت: {formatDaysLabel(payload.currentDaysLeft)}
-              </span>
-            </div>
-
-            <div className="text-font-brand order-2 flex items-center justify-center">
-              <IconAltArrowLeft
-                width={24}
-                height={24}
-                className="hidden md:block"
-              />
-              <IconAltArrowDown width={24} height={24} className="md:hidden" />
-            </div>
-
-            <div className="gap-4x order-1 flex flex-1 flex-col md:order-3 md:items-end md:text-end">
-              <span className="body-base text-font-neutral">اشتراک انتخابی</span>
-              <span className="heading-b6 text-font-brand">
-                {payload.planTitle}
-              </span>
-              <span className="body-base text-font-neutral">
-                مدت: {formatDaysLabel(payload.durationDays)}
-              </span>
-            </div>
-          </div>
-
-          <div className="gap-16x grid grid-cols-1 lg:grid-cols-[1.2fr_1fr]">
-            <div className="gap-12x flex flex-col">
-              <h3 className="heading-b6">نحوه فعال‌سازی</h3>
-              <div className="gap-12x flex flex-col">
-                <ActivationOptionCard
-                  selected={isNow}
-                  title="فعال‌سازی همین حالا"
-                  description={`از امکانات اشتراک ${payload.planTitle} از همین امروز استفاده کنید. ارزش باقی‌مانده اشتراک فعلی از مبلغ خرید کسر می‌شود.`}
-                  startLabel="امروز"
-                  priceLabel={formatTomanAmount(payableNow)}
-                  priceClassName="text-font-brand"
-                  onSelect={() => setMode("now")}
-                />
-                <ActivationOptionCard
-                  selected={!isNow}
-                  title="رزرو برای بعد از پایان اشتراک فعلی"
-                  description="تا پایان اشتراک فعلی از امکانات فعلی استفاده کنید؛ سپس اشتراک جدید به‌صورت خودکار فعال می‌شود."
-                  startLabel={`${String(payload.currentDaysLeft)} روز دیگر`}
-                  priceLabel={formatTomanAmount(payload.price)}
-                  onSelect={() => setMode("later")}
-                />
-              </div>
-            </div>
-
-            <div className="border-border-subtle rounded-12r p-16x gap-16x flex flex-col border">
-              <h3 className="heading-b6">خلاصه خرید</h3>
-
-              <div className="gap-12x flex flex-col">
-                <div className="body-base flex items-center justify-between gap-8x">
-                  <span className="text-font-neutral">قیمت اشتراک جدید</span>
-                  <span>{formatTomanAmount(payload.price)}</span>
-                </div>
-
-                {isNow ? (
-                  <div className="body-base flex items-center justify-between gap-8x">
-                    <span className="text-font-neutral">
-                      اعتبار مانده از اشتراک فعلی
-                    </span>
-                    <span className="text-font-brand">
-                      -{formatNumber(credit, "en")} تومان
-                    </span>
-                  </div>
-                ) : null}
-
-                <div className="body-base flex items-center justify-between gap-8x">
-                  <span className="text-font-neutral">زمان فعال‌سازی</span>
-                  <span>{activationLabel}</span>
-                </div>
-
-                <div className="body-base flex items-center justify-between gap-8x">
-                  <span className="text-font-neutral">مدت اشتراک جدید</span>
-                  <span>{formatDaysLabel(payload.durationDays)}</span>
-                </div>
-              </div>
-
-              <div className="border-border-subtle gap-12x flex flex-col border-t border-dashed pt-12x">
-                <div className="flex items-center justify-between gap-8x">
+          {previewLoading && !preview ? (
+            <LoadingSpinner fullPage={false} className="min-h-40 w-full" />
+          ) : previewQuery.isError && previewNeeded && !preview ? (
+            <p className="body-base text-font-error text-center">
+              پیش‌نمایش قیمت دریافت نشد. دوباره تلاش کنید.
+            </p>
+          ) : (
+            <>
+              <div className="bg-surface-default rounded-12r p-16x gap-12x flex flex-col md:flex-row md:items-center md:justify-between">
+                <div className="gap-4x order-3 flex flex-1 flex-col md:order-1">
+                  <span className="body-base text-font-neutral">اشتراک فعلی</span>
+                  <span className="heading-b6 text-font-brand">
+                    {currentPlanTitle}
+                  </span>
                   <span className="body-base text-font-neutral">
-                    مبلغ قابل پرداخت
-                  </span>
-                  <span className="heading-b5 text-font-brand">
-                    {formatTomanAmount(payable)}
+                    مدت: {formatDaysLabel(currentDaysLeft)}
                   </span>
                 </div>
 
-                <div className="bg-surface-accentSubtle text-font-accent rounded-8r p-12x body-base">
-                  {warningText}
+                <div className="text-font-brand order-2 flex items-center justify-center">
+                  <IconAltArrowLeft
+                    width={24}
+                    height={24}
+                    className="hidden md:block"
+                  />
+                  <IconAltArrowDown width={24} height={24} className="md:hidden" />
+                </div>
+
+                <div className="gap-4x order-1 flex flex-1 flex-col md:order-3 md:items-end md:text-end">
+                  <span className="body-base text-font-neutral">اشتراک انتخابی</span>
+                  <span className="heading-b6 text-font-brand">
+                    {selectedPlanTitle}
+                  </span>
+                  <span className="body-base text-font-neutral">
+                    مدت: {formatDaysLabel(durationDays)}
+                  </span>
                 </div>
               </div>
-            </div>
-          </div>
+
+              <div className="gap-16x grid grid-cols-1 lg:grid-cols-[1.2fr_1fr]">
+                <div className="gap-12x flex flex-col">
+                  <h3 className="heading-b6">نحوه فعال‌سازی</h3>
+                  <div className="gap-12x flex flex-col">
+                    {canActivateNow ? (
+                      <ActivationOptionCard
+                        selected={isNow}
+                        title="فعال‌سازی همین حالا"
+                        description={`از امکانات اشتراک ${selectedPlanTitle} از همین امروز استفاده کنید. ارزش باقی‌مانده اشتراک فعلی از مبلغ خرید کسر می‌شود.`}
+                        startLabel="امروز"
+                        priceLabel={formatTomanAmount(nowPayableToman)}
+                        priceClassName="text-font-brand"
+                        onSelect={() => setMode("now")}
+                      />
+                    ) : null}
+                    <ActivationOptionCard
+                      selected={!isNow}
+                      title="رزرو برای بعد از پایان اشتراک فعلی"
+                      description="تا پایان اشتراک فعلی از امکانات فعلی استفاده کنید؛ سپس اشتراک جدید به‌صورت خودکار فعال می‌شود."
+                      startLabel={`${formatDaysLabel(currentDaysLeft)} دیگر`}
+                      priceLabel={formatTomanAmount(afterPayableToman)}
+                      onSelect={() => setMode("after_current")}
+                    />
+                  </div>
+                </div>
+
+                <div className="border-border-subtle rounded-12r p-16x gap-16x flex flex-col border">
+                  <h3 className="heading-b6">خلاصه خرید</h3>
+
+                  <div className="gap-12x flex flex-col">
+                    <div className="body-base flex items-center justify-between gap-8x">
+                      <span className="text-font-neutral">قیمت اشتراک جدید</span>
+                      <span>{formatTomanAmount(listPriceToman)}</span>
+                    </div>
+
+                    {isNow ? (
+                      <div className="body-base flex items-center justify-between gap-8x">
+                        <span className="text-font-neutral">
+                          اعتبار مانده از اشتراک فعلی
+                        </span>
+                        <span className="text-font-brand">
+                          -{formatTomanAmount(preview?.remainingCreditToman)}
+                        </span>
+                      </div>
+                    ) : null}
+
+                    <div className="body-base flex items-center justify-between gap-8x">
+                      <span className="text-font-neutral">زمان فعال‌سازی</span>
+                      <span>{activationLabel}</span>
+                    </div>
+
+                    <div className="body-base flex items-center justify-between gap-8x">
+                      <span className="text-font-neutral">مدت اشتراک جدید</span>
+                      <span>{formatDaysLabel(durationDays)}</span>
+                    </div>
+                  </div>
+
+                  <div className="border-border-subtle gap-12x flex flex-col border-t border-dashed pt-12x">
+                    <div className="flex items-center justify-between gap-8x">
+                      <span className="body-base text-font-neutral">
+                        مبلغ قابل پرداخت
+                      </span>
+                      <span className="heading-b5 text-font-brand">
+                        {formatTomanAmount(payableToman)}
+                      </span>
+                    </div>
+
+                    <div className="bg-surface-accentSubtle text-font-accent rounded-8r p-12x body-base">
+                      {warningText}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
 
           <ModalFooter
             onOpenChange={(open) => {
@@ -253,6 +324,7 @@ const SubscriptionActivationModal = ({
             }}
             submitButtonText="ادامه و پرداخت"
             isPending={isPending}
+            isDisabled={!previewReady || previewLoading}
           />
         </form>
       ) : null}

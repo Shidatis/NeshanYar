@@ -1,6 +1,9 @@
 "use client";
 
-import { getRemainingPlanDays } from "@/modules/dashboard/subscription/SubscriptionBanner";
+import {
+  formatSubscriptionPlanTitle,
+  getRemainingPlanDays,
+} from "@/modules/dashboard/subscription/SubscriptionBanner";
 import BuySubscriptionModal from "@/modules/dashboard/wallet/BuySubscriptionModal";
 import { canAccessWallet } from "@/modules/dashboard/wallet/canAccessWallet";
 import ChargeWalletModal from "@/modules/dashboard/wallet/ChargeWalletModal";
@@ -9,6 +12,7 @@ import {
   IconAdd,
   IconArrowLeft,
   IconCrown,
+  IconInfoCircle,
   IconLogout2,
   IconSettings,
   IconTrashBin,
@@ -130,7 +134,7 @@ const WorkspacesPage = () => {
   });
 
   const activeSubscription = subscriptionData?.data;
-  const activePlanTitle = activeSubscription?.planTitle?.trim() || null;
+  const activePlanTitle = formatSubscriptionPlanTitle(activeSubscription);
   const activeDaysLeft = activeSubscription?.endsAt
     ? getRemainingPlanDays(activeSubscription.endsAt)
     : null;
@@ -333,6 +337,19 @@ const WorkspacesPage = () => {
             </Button>
           </div>
         </div>
+
+        {isSelectingOnEntry ? (
+          <div className="bg-surface-accentSubtle text-font-accent rounded-8r p-12x gap-8x flex items-start">
+            <IconInfoCircle
+              className="mt-2x shrink-0"
+              width={20}
+              height={20}
+            />
+            <p className="body-base">
+              برای استفاده از امکانات سایت ابتدا میزکار مورد نظر را انتخاب کنید
+            </p>
+          </div>
+        ) : null}
 
         {/* Active workspace summary card (only when an active workspace is selected) */}
         {activeWorkspace ? (

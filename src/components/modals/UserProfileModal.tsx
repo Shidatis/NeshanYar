@@ -15,7 +15,9 @@ import {
 import { useApiMutation } from "st/hooks/useApi";
 import { SendApi } from "st/constants/api";
 import AccountSecurity from "@/modules/dashboard/settings/account-security/AccountSecurity";
-import AccountProfileTab from "@/modules/dashboard/profile/AccountProfileTab";
+import AccountProfileTab, {
+  type ProfileFormValues,
+} from "@/modules/dashboard/profile/AccountProfileTab";
 
 const PROFILE_TABS = ["account", "account-security"] as const;
 
@@ -24,27 +26,46 @@ type ProfileTab = (typeof PROFILE_TABS)[number];
 const isProfileTab = (value: string): value is ProfileTab =>
   (PROFILE_TABS as readonly string[]).includes(value);
 
+const toFormValues = (
+  user: ReturnType<typeof useUserStore.getState>["user"],
+): ProfileFormValues => ({
+  fullName: user?.fullName ?? "",
+  phone: user?.phone ?? "",
+  mail: user?.email ?? "",
+  job: user?.job ?? "",
+  address: user?.address ?? "",
+  provinceId: user?.provinceId ?? null,
+  cityId: user?.cityId ?? null,
+});
+
 const UserProfileModal = ({ ref }: { ref: ModalRefType }) => {
-  const { isOpen, setIsOpen } = useModalController({ ref });
   const user = useUserStore((state) => state.user);
   const [tab, setTab] = useState<ProfileTab>("account");
 
-  const methods = useForm<{
-    fullName?: string;
-    phone?: string;
-    mail?: string;
-  }>({
-    defaultValues: {
-      fullName: user?.fullName,
-      phone: user?.phone,
-      mail: user?.email,
-    },
+  const methods = useForm<ProfileFormValues>({
+    defaultValues: toFormValues(user),
   });
 
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(user?.avatarUrl);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(
+    user?.avatarUrl ?? null,
+  );
+  const [documentUrl, setDocumentUrl] = useState<string | null>(
+    user?.documentUrl ?? null,
+  );
 
   const [loadedAvatarUrl, setLoadedAvatarUrl] = useState<string | null>(null);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+
+  const { isOpen, setIsOpen } = useModalController({
+    ref,
+    onOpen: () => {
+      const current = useUserStore.getState().user;
+      methods.reset(toFormValues(current));
+      setAvatarUrl(current?.avatarUrl ?? null);
+      setDocumentUrl(current?.documentUrl ?? null);
+    },
+  });
+
   const avatarSrc =
     avatarUrl && avatarUrl !== failedAvatarUrl ? avatarUrl : null;
   const isAvatarLoading = Boolean(avatarSrc) && loadedAvatarUrl !== avatarSrc;
@@ -59,16 +80,23 @@ const UserProfileModal = ({ ref }: { ref: ModalRefType }) => {
       },
     });
 
-  const handleSubmit = (values: {
-    fullName?: string;
-    phone?: string;
-    mail?: string;
-  }) => {
+  const handleSubmit = (values: ProfileFormValues) => {
     const payload = {
       fullName: values.fullName,
       phone: values.phone,
       email: values.mail,
-      avatarUrl,
+      avatarUrl: avatarUrl || undefined,
+      provinceId:
+        values.provinceId != null && values.provinceId !== ""
+          ? Number(values.provinceId)
+          : undefined,
+      cityId:
+        values.cityId != null && values.cityId !== ""
+          ? Number(values.cityId)
+          : undefined,
+      address: values.address?.trim() || undefined,
+      documentUrl: documentUrl || undefined,
+      job: values.job?.trim() || undefined,
     };
     updateUserProfile(payload);
   };
@@ -122,6 +150,9 @@ const UserProfileModal = ({ ref }: { ref: ModalRefType }) => {
                   avatarSrc && setFailedAvatarUrl(avatarSrc)
                 }
                 onAvatarSelect={(url) => setAvatarUrl(url)}
+                documentUrl={documentUrl}
+                onDocumentSelect={(url) => setDocumentUrl(url)}
+                onDocumentRemove={() => setDocumentUrl(null)}
               />
             ),
           },

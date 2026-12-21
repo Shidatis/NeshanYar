@@ -1,7 +1,10 @@
 "use client";
 
 import SmsCreditModal from "@/modules/dashboard/sms-panel/SmsCreditModal";
-import { getRemainingPlanDays } from "@/modules/dashboard/subscription/SubscriptionBanner";
+import {
+  formatSubscriptionPlanTitle,
+  getRemainingPlanDays,
+} from "@/modules/dashboard/subscription/SubscriptionBanner";
 import {
   IconAdd,
   IconAltArrowDown,
@@ -62,7 +65,7 @@ const WalletMenu = ({ className, triggerClassName }: WalletMenuProps) => {
     queryOptions: { enabled: canSeeWallet },
   });
 
-  const planTitle = subscriptionData?.data?.planTitle;
+  const planTitle = formatSubscriptionPlanTitle(subscriptionData?.data);
   const endsAt = subscriptionData?.data?.endsAt;
   const daysLeft = endsAt ? getRemainingPlanDays(endsAt) : null;
   const remainingLabel =
