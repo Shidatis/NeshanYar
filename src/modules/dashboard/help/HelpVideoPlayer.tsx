@@ -93,7 +93,19 @@ const PlaylistItem = ({
         : "bg-surface-default hover:bg-surface-brandSubtle/70",
     )}
   >
-    <div className="gap-8x flex min-w-0 flex-1 flex-col items-end justify-center text-end">
+    <div className="rounded-8r relative h-[60px] w-[52px] shrink-0 overflow-hidden">
+      <MediaThumb
+        src={item.imageSrc}
+        alt={item.imageAlt}
+        thumbnailSrc={item.thumbnailUrl}
+        mediaType="video"
+        sizes="52px"
+      />
+      <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+        <IconPlay className="text-font-inverse" width={16} height={16} />
+      </div>
+    </div>
+    <div className="gap-8x flex min-w-0 flex-1 flex-col items-start justify-center text-start">
       <p className="heading-b6 text-font-default line-clamp-2 w-full">
         {item.title}
       </p>
@@ -106,18 +118,6 @@ const PlaylistItem = ({
         ) : null}
         <span>{item.categoryLabel}</span>
       </p>
-    </div>
-    <div className="rounded-8r relative h-[60px] w-[52px] shrink-0 overflow-hidden">
-      <MediaThumb
-        src={item.imageSrc}
-        alt={item.imageAlt}
-        thumbnailSrc={item.thumbnailUrl}
-        mediaType="video"
-        sizes="52px"
-      />
-      <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-        <IconPlay className="text-font-inverse" width={16} height={16} />
-      </div>
     </div>
   </button>
 );
@@ -136,12 +136,18 @@ const PlaylistAside = ({
   return (
     <aside
       className={cn(
-        "bg-surface-defaultWhite rounded-16r px-8x pt-16x pb-8x order-2 flex w-full shrink-0 flex-col overflow-hidden transition-[width,gap] duration-300 ease-in-out lg:order-1 lg:self-stretch",
-        playlistOpen
-          ? "gap-16x lg:w-[300px]"
-          : "gap-0 lg:w-14 lg:items-center lg:px-4x",
+        "relative order-2 w-full shrink-0 lg:order-1 lg:self-stretch",
+        playlistOpen ? "lg:w-[300px]" : "lg:w-14",
       )}
     >
+      <div
+        className={cn(
+          "bg-surface-defaultWhite rounded-16r px-8x pt-16x pb-8x flex h-full w-full flex-col overflow-hidden transition-[width,gap] duration-300 ease-in-out lg:absolute lg:inset-0",
+          playlistOpen
+            ? "gap-16x"
+            : "gap-0 lg:items-center lg:px-4x",
+        )}
+      >
       <div
         className={cn(
           "gap-16x flex w-full items-center",
@@ -150,7 +156,7 @@ const PlaylistAside = ({
       >
         <p
           className={cn(
-            "heading-b6 text-font-default flex-1 text-end",
+            "heading-b6 text-font-default flex-1 text-start",
             !playlistOpen && "lg:hidden",
           )}
         >
@@ -193,7 +199,7 @@ const PlaylistAside = ({
         )}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="gap-8x no-scrollbar flex max-h-[320px] flex-col overflow-y-auto">
+          <div className="gap-8x flex max-h-[320px] flex-col overflow-y-auto">
             {playlist.map((item) => (
               <PlaylistItem
                 key={item.id}
@@ -208,7 +214,7 @@ const PlaylistAside = ({
 
       <div
         className={cn(
-          "gap-8x no-scrollbar hidden min-h-0 flex-1 flex-col overflow-y-auto lg:flex",
+          "gap-8x hidden min-h-0 flex-1 flex-col overflow-y-auto lg:flex",
           !playlistOpen && "pointer-events-none w-0 opacity-0",
         )}
       >
@@ -221,6 +227,7 @@ const PlaylistAside = ({
           />
         ))}
       </div>
+      </div>
     </aside>
   );
 };
@@ -232,12 +239,12 @@ const AparatEmbed = ({
   embedUrl: string;
   title: string;
 }) => (
-  <div className="rounded-16r relative order-1 min-h-[280px] flex-1 overflow-hidden bg-black lg:order-2 lg:min-h-[400px]">
+  <div className="rounded-16r relative order-1 aspect-video w-full min-w-0 flex-1 overflow-hidden bg-black lg:order-2 lg:self-start">
     <iframe
       key={embedUrl}
       src={embedUrl}
       title={title}
-      className="absolute inset-0 h-full w-full border-0"
+      className="absolute inset-0 block h-full w-full border-0"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
       allowFullScreen
     />
@@ -436,7 +443,7 @@ const NativeHelpPlayer = ({
     <div
       ref={playerRef}
       className={cn(
-        "rounded-16r relative order-1 flex min-h-[280px] flex-1 flex-col overflow-hidden lg:order-2 lg:min-h-[400px]",
+        "rounded-16r relative order-1 flex aspect-video w-full min-w-0 flex-1 flex-col overflow-hidden lg:order-2 lg:self-start",
         isPlaying && !controlsVisible && "cursor-none",
       )}
       onMouseMove={revealControls}

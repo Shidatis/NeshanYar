@@ -48,7 +48,7 @@ export default function AccountingDashboardPage() {
       <header className="gap-4x flex flex-col">
         <h1 className="heading-b5 gap-8x flex items-center">
           <IconHome className="text-font-neutral size-5" aria-hidden="true" />
-          داشبورد مدیریتی
+          پنل حسابداری
         </h1>
         <p className="body-base text-font-neutral">
           به سیستم حسابداری تابلویار خوش آمدید.
