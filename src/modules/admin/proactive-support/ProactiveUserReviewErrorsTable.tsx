@@ -59,6 +59,12 @@ const ProactiveUserReviewErrorsTable = ({ userId, workspaceId }: Props) => {
     },
     summary: [
       {
+        field: "lastMessage",
+        label: "آخرین پیام",
+        render: ({ value }) => (value ? String(value) : "—"),
+        cols: 2,
+      },
+      {
         field: "occurrenceCount",
         label: "تعداد رخداد",
         render: ({ value }) => `${String(value ?? 0)} رخداد`,
@@ -101,6 +107,11 @@ const ProactiveUserReviewErrorsTable = ({ userId, workspaceId }: Props) => {
       ),
     },
     {
+      field: "lastMessage",
+      title: "آخرین پیام",
+      hasTruncate: true,
+    },
+    {
       field: "occurrenceCount",
       title: "تعداد رخداد",
       render: ({ value }) => `${String(value ?? 0)} رخداد`,
@@ -139,7 +150,7 @@ const ProactiveUserReviewErrorsTable = ({ userId, workspaceId }: Props) => {
     },
   ];
 
-  return <TableResponsive columns={columns} mobile={mobileCard} />;
+  return <TableResponsive columns={columns} mobile={mobileCard} rowKey="id" />;
 };
 
 export default ProactiveUserReviewErrorsTable;

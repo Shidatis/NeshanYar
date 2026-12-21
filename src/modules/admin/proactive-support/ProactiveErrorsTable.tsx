@@ -37,6 +37,12 @@ const ProactiveErrorsTable = () => {
     },
     summary: [
       {
+        field: "lastMessage",
+        label: "آخرین پیام",
+        render: ({ value }) => (value ? String(value) : "—"),
+        cols: 2,
+      },
+      {
         field: "occurrenceCount",
         label: "تعداد رخداد",
         render: ({ value }) => `${String(value ?? 0)} رخداد`,
@@ -84,6 +90,11 @@ const ProactiveErrorsTable = () => {
       ),
     },
     {
+      field: "lastMessage",
+      title: "آخرین پیام",
+      hasTruncate: true,
+    },
+    {
       field: "occurrenceCount",
       title: "تعداد رخداد",
       render: ({ value }) => `${String(value ?? 0)} رخداد`,
@@ -127,7 +138,7 @@ const ProactiveErrorsTable = () => {
 
   return (
     <>
-      <TableResponsive columns={columns} mobile={mobileCard} />
+      <TableResponsive columns={columns} mobile={mobileCard} rowKey="id" />
       <ProactiveErrorDetailModal ref={detailRef} />
     </>
   );

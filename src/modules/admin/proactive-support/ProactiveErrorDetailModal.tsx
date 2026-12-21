@@ -106,6 +106,11 @@ const ProactiveErrorDetailModal = ({ ref }: { ref: ModalRefType }) => {
       ),
     },
     {
+      field: "lastMessage",
+      title: "آخرین پیام",
+      hasTruncate: true,
+    },
+    {
       field: "lastOccurredAt",
       title: "آخرین رخداد",
       hasDateFormatter: true,
@@ -114,6 +119,7 @@ const ProactiveErrorDetailModal = ({ ref }: { ref: ModalRefType }) => {
     {
       field: "ac",
       title: "عملیات",
+      width: 88,
       render: ({ rowData }) => (
         <Button
           color="ghost"
@@ -135,6 +141,12 @@ const ProactiveErrorDetailModal = ({ ref }: { ref: ModalRefType }) => {
         formatUserWorkspace(rowData.userName, rowData.workspaceName),
     },
     summary: [
+      {
+        field: "lastMessage",
+        label: "آخرین پیام",
+        render: ({ value }) => (value ? String(value) : "—"),
+        cols: 2,
+      },
       {
         field: "lastOccurredAt",
         label: "آخرین رخداد",
@@ -215,7 +227,7 @@ const ProactiveErrorDetailModal = ({ ref }: { ref: ModalRefType }) => {
                   data={detail.users}
                   columns={userColumns}
                   mobile={userMobile}
-                  rowKey="userId"
+                  rowKey={(row) => `${row.userId}:${row.workspaceId}`}
                   hasPagination={false}
                 />
               )}

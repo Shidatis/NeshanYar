@@ -162,7 +162,7 @@ const JournalDetailPrintFrame = ({
 }) => {
   const lines = document.lines ?? [];
   const balanced = isDocumentBalanced(document);
-  const titleNumber = document.number?.trim() || "—";
+  const titleNumber = document?.number || "—";
 
   return (
     <div data-journal-detail-print className="hidden print:block" dir="rtl">
@@ -180,10 +180,7 @@ const JournalDetailPrintFrame = ({
             label="تاریخ:"
             value={formatDateTime(document.recordedTime || document.date)}
           />
-          <MetaPair
-            label="شناسه عملیات:"
-            value={document.number?.trim() || "—"}
-          />
+          <MetaPair label="شناسه عملیات:" value={document?.number || "—"} />
           <MetaPair
             label="نسخه:"
             value={document.revision != null ? String(document.revision) : "—"}
@@ -274,7 +271,7 @@ export default function AccountingJournalDetailModal({ ref }: Props) {
   const document = unwrapDocument(data);
   const lines = document?.lines ?? [];
   const balanced = document ? isDocumentBalanced(document) : false;
-  const titleNumber = document?.number?.trim() || "—";
+  const titleNumber = document?.number || "—";
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -346,7 +343,7 @@ export default function AccountingJournalDetailModal({ ref }: Props) {
                   />
                   <MetaPair
                     label="شناسه عملیات:"
-                    value={document.number?.trim() || "—"}
+                    value={document?.number || "—"}
                   />
                   <MetaPair
                     label="نسخه:"
