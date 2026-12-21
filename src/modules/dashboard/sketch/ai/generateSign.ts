@@ -10,6 +10,7 @@ export interface SignInput {
   businessName: string;
   businessNote: string;
   primaryColor: string | null;
+  textColor?: string | null;
   logoDescription: string | null;
 }
 
@@ -33,6 +34,7 @@ export async function generateSign(
     businessName: input.businessName.trim(),
     businessDescription: input.businessNote.trim(),
     primaryColor: input.primaryColor,
+    ...(input.textColor && { textColor: input.textColor }),
     generateLogo: input.logoDescription !== null,
     ...(input.logoDescription !== null && {
       logoDescription: input.logoDescription.trim(),

@@ -1,3 +1,4 @@
+import { ExportDiagnosticContext } from "./ExportDiagnostics";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -770,4 +771,32 @@ describe("T-150 stable W / H / Rotation snapshot", () => {
     previewStore.set(null);
     expect(notified).toBe(1);
   });
+});
+
+it("centers export errors on the canvas without modifying the document", () => {
+  const session = createSketchSession({
+    id: "diagnostic", name: "test", schemaVersion: SKETCH_SCHEMA_VERSION,
+    page: { width: 800, height: 600 }, displayUnit: "mm", customFonts: [], items: [],
+  });
+  const before = session.documentStore.getState().getDocument();
+  session.updateCanvasSize({ width: 800, height: 600 });
+  const point = { x: 2540, y: 1270 };
+  const issues = [{ index: 1, d: "M0 0L5080 2540L0 2540L5080 0Z", point }];
+  session.focusExportPoint({ x: 96, y: 48 });
+  const viewport = session.viewportStore.getState();
+  expect(viewport.zoom * 96 + viewport.offsetX).toBeCloseTo(400);
+  expect(viewport.zoom * 48 + viewport.offsetY).toBeCloseTo(300);
+  const markup = renderToStaticMarkup(
+    <ExportDiagnosticContext.Provider value={{
+      report: { active: 0, issues }, focus: () => {}, dismiss: () => {},
+    }}>
+      <SketchCanvas document={before} viewport={viewport} />
+    </ExportDiagnosticContext.Provider>,
+  );
+  expect(markup).toContain("data-export-markers");
+  const marker = markup.match(/translate\(([-.0-9]+) ([-.0-9]+)\) scale\([^)]+\)"><circle r="12"/);
+  expect(Number(marker?.[1])).toBeCloseTo(96);
+  expect(Number(marker?.[2])).toBeCloseTo(48);
+  expect(session.documentStore.getState().getDocument()).toBe(before);
+  session.dispose();
 });

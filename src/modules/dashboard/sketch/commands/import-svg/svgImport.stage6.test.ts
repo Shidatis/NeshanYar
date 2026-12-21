@@ -1,3 +1,5 @@
+import { DOMParser as XmlParser } from "@xmldom/xmldom";
+import { resolveAssistantStrokes } from "./designNextSvgImport";
 import { describe, expect, it, vi } from "vitest";
 
 import { createSketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
@@ -162,6 +164,21 @@ describe("Stage 6: SVG Import (DesignNext adapter)", () => {
     expect(s.documentStore.getState().getDocument()).toEqual(opened);
   });
 
+  it("preserves assistant groups and each child stroke without selecting the group", async () => {
+    const s = session();
+    const groups = [{ id: "logo", name: "logo" }];
+    boxes.value = [18, 16].map((width, index) =>
+      box({ id: index + 1, groups, stroke: "#123456", strokeWidth: width }),
+    );
+    const ids = await importSvgTextIntoSession(s, "<svg/>", "ai.svg", "replace", undefined, "assistant");
+    const items = s.documentStore.getState().getDocument().items;
+    expect(s.editorStore.getState().selectedIds).toEqual([]);
+    expect(ids).toEqual(["logo"]);
+    expect(items.at(-1)).toMatchObject({ type: "group", id: "logo" });
+    const children = items.filter(item => item.parentId === "logo");
+    expect(children.map(item => getMultiAppearance([item]).strokeWidths)).toEqual([[18], [16]]);
+  });
+
   it("does not commit an assistant design cancelled during import", async () => {
     const s = session();
     const before = s.documentStore.getState().getDocument();
@@ -270,4 +287,19 @@ describe("SVG paint defaults", () => {
     applySvgPaintDefaults(root(attrs));
     expect(attrs).toEqual(before);
   });
+});
+
+it("prefers shape strokes and inherits missing properties from the closest group", () => {
+  const root = new XmlParser().parseFromString(
+    '<svg xmlns="http://www.w3.org/2000/svg"><g stroke="#111" stroke-width="18"><g stroke="#222">' +
+    '<path stroke="#333" stroke-width="16"/><circle stroke="none"/><rect stroke-width="0"/><ellipse/>' +
+    '</g></g></svg>', "image/svg+xml",
+  ).documentElement!;
+  resolveAssistantStrokes(root as unknown as Element);
+  const group = root.getElementsByTagName("g")[1];
+  expect(Array.from(group.childNodes).map(node => {
+    const el = node as unknown as Element;
+    return [el.getAttribute("stroke"), el.getAttribute("stroke-width")];
+  })).toEqual([["#333","16"],["none","18"],["#222","0"],["#222","18"]]);
+  expect(root.getElementsByTagName("g").length).toBe(2);
 });

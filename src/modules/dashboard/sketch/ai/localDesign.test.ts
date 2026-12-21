@@ -62,7 +62,7 @@ it.each([false, true])(
       );
     });
     const options = logo
-      ? { ...input, primaryColor: "#112233", logoDescription: "سبد میوه" }
+      ? { ...input, textColor: "#fff", primaryColor: "#48a1ce", logoDescription: "سبد میوه" }
       : input;
     expect(
       await generateSign(
@@ -85,13 +85,23 @@ it.each([false, true])(
       reasoning: { effort: "medium" },
       store: false,
     });
-    expect(payload.instructions).toContain(
+    for (const rule of [
+      "حروف برجسته چلنیوم و پلکسی",
+      "بدون درخواست صریح، زیرخط",
+      "فقط وقتی generateLogo برابر true",
+      "following CPL palette",
+      "primaryColor as the exact background fill",
+      "textColor as the exact fill of all lettering",
       "Never create self-intersecting shapes",
-    );
-    expect(payload.instructions.match(/fabricated channel letters/g)).toHaveLength(1);
-    expect(payload.instructions).toContain("No decorative lines, underlines");
-    expect(payload.instructions).toContain("only when generateLogo is true");
+      "Use editable single-line text elements",
+    ]) {
+      expect(payload.instructions.split(rule)).toHaveLength(2);
+    }
     expect(payload.instructions).not.toContain(input.businessName);
+    const colors = payload.instructions.match(/#[0-9A-F]{6}\b/g) ?? [];
+    expect(colors).toHaveLength(88);
+    expect(new Set(colors).size).toBe(colors.length);
+    expect(colors).toEqual(expect.arrayContaining(["#000000", "#FFFFFF", "#799AD0", "#7FA898"]));
     const brief = JSON.parse(payload.input);
     expect(brief).toEqual({
       widthMm: 3000,
@@ -100,7 +110,7 @@ it.each([false, true])(
       businessDescription: input.businessNote,
       primaryColor: options.primaryColor,
       generateLogo: logo,
-      ...(logo ? { logoDescription: "سبد میوه" } : {}),
+      ...(logo ? { textColor: "#fff", logoDescription: "سبد میوه" } : {}),
     });
   },
 );
