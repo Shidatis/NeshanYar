@@ -1,7 +1,7 @@
 import type { MediaListItem, MediaListResponse } from "@/modules/admin/media/media.types";
 import type { MediaCategoryId } from "@/modules/admin/media/media.static";
 
-export type HelpCategoryId = "all" | MediaCategoryId;
+export type HelpCategoryId = MediaCategoryId;
 
 export type HelpTutorial = {
   id: string;

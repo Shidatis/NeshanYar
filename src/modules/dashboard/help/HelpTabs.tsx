@@ -28,11 +28,16 @@ type HelpTabsProps = {
   initialItems?: HelpMediaListItem[];
 };
 
+const firstTabWithItems = (tutorials: HelpTutorial[]) =>
+  HELP_TABS.find((item) =>
+    tutorials.some((tutorial) => tutorial.categoryId === item.id),
+  )?.id ?? HELP_TABS[0].id;
+
 const HelpTabs = ({
   displayPage = "help",
   initialItems,
 }: HelpTabsProps) => {
-  const [tab, setTab] = useState<Key>("all");
+  const [selectedTab, setSelectedTab] = useState<Key | null>(null);
   const playerRef = useModalRef();
   const hasInitial = initialItems != null;
 
@@ -55,10 +60,12 @@ const HelpTabs = ({
     return source.map(toHelpTutorial);
   }, [hasInitial, initialItems, data]);
 
-  const tutorials = useMemo(() => {
-    if (tab === "all") return allTutorials;
-    return allTutorials.filter((item) => item.categoryId === String(tab));
-  }, [allTutorials, tab]);
+  const tab = selectedTab ?? firstTabWithItems(allTutorials);
+
+  const tutorials = useMemo(
+    () => allTutorials.filter((item) => item.categoryId === String(tab)),
+    [allTutorials, tab],
+  );
 
   const openTutorial = (tutorial: HelpTutorial) => {
     playerRef.current.open({
@@ -76,7 +83,7 @@ const HelpTabs = ({
         ariaLabel="دسته‌بندی آموزش‌ها"
         items={HELP_TABS}
         value={tab}
-        onSelectChange={setTab}
+        onSelectChange={setSelectedTab}
         indicator
         className="min-w-0"
         tabListClassName="bg-surface-default p-8x gap-8x! no-scrollbar w-full min-w-0 flex-row! flex-nowrap! overflow-x-auto rounded-12r!"
