@@ -19,6 +19,7 @@ import {
 } from "@/modules/dashboard/workspace/workspace.types";
 import {
   IconAdd,
+  IconAltArrowDown,
   IconAltArrowLeft,
   IconAltArrowUp,
   IconBillCheck,
@@ -28,6 +29,7 @@ import {
   IconChatLine,
   IconDocuments,
   IconGarage,
+  IconHandHeart,
   IconHome,
   IconInfoCircle,
   IconLetter,
@@ -37,6 +39,7 @@ import {
   IconTarget,
   IconUiSetting,
   IconUser,
+  IconUsersGroupRounded,
   IconUsersGroupTwoRounded,
 } from "icons";
 import Link from "next/link";
@@ -66,7 +69,7 @@ type BottomNavItem = {
   icon: ComponentType<SvgIcon>;
   href?: string;
   matchPrefixes?: string[];
-  kind: "link" | "sales" | "workspace" | "menu";
+  kind: "link" | "sales" | "workspace" | "menu" | "content" | "connect";
   showMenuCaret?: boolean;
 };
 
@@ -81,9 +84,89 @@ const CRM_MENU_PREFIXES = [
 
 const ACCOUNTING_MENU_PREFIXES = [
   AllTab.settings.link!,
+  AllTab.accountingParties.link!,
   AllTab.accountingInventory.link!,
   AllTab.accountingDocuments.link!,
-  AllTab.tickets.link!,
+  AllTab.help.link!,
+];
+
+const ADMIN_CONTENT_ITEMS = [
+  { id: "adminBlog", label: AllTab.adminBlog.label, href: AllTab.adminBlog.link! },
+  {
+    id: "adminBlogCategory",
+    label: AllTab.adminBlogCategory.label,
+    href: AllTab.adminBlogCategory.link!,
+  },
+  { id: "adminFaqs", label: AllTab.adminFaqs.label, href: AllTab.adminFaqs.link! },
+  {
+    id: "adminMedia",
+    label: AllTab.adminMedia.label,
+    href: AllTab.adminMedia.link!,
+  },
+];
+
+const ADMIN_CONNECT_ITEMS = [
+  {
+    id: "adminSmsPanel",
+    label: AllTab.adminSmsPanel.label,
+    href: AllTab.adminSmsPanel.link!,
+  },
+  {
+    id: "adminTickets",
+    label: AllTab.adminTickets.label,
+    href: AllTab.adminTickets.link!,
+  },
+  {
+    id: "adminContactUs",
+    label: AllTab.adminContactUs.label,
+    href: AllTab.adminContactUs.link!,
+  },
+  {
+    id: "adminSmsMessages",
+    label: AllTab.adminSmsMessages.label,
+    href: AllTab.adminSmsMessages.link!,
+  },
+];
+
+const ADMIN_PROACTIVE_ITEMS = [
+  {
+    id: "adminProactiveSupportDashboard",
+    label: AllTab.adminProactiveSupportDashboard.label,
+    href: AllTab.adminProactiveSupportDashboard.link!,
+  },
+  {
+    id: "adminProactiveSupportSignals",
+    label: AllTab.adminProactiveSupportSignals.label,
+    href: AllTab.adminProactiveSupportSignals.link!,
+  },
+  {
+    id: "adminProactiveSupportErrors",
+    label: AllTab.adminProactiveSupportErrors.label,
+    href: AllTab.adminProactiveSupportErrors.link!,
+  },
+  {
+    id: "adminProactiveSupportUsers",
+    label: AllTab.adminProactiveSupportUsers.label,
+    href: AllTab.adminProactiveSupportUsers.link!,
+  },
+  {
+    id: "adminProactiveSupportActivity",
+    label: AllTab.adminProactiveSupportActivity.label,
+    href: AllTab.adminProactiveSupportActivity.link!,
+  },
+  {
+    id: "adminProactiveSupportManage",
+    label: AllTab.adminProactiveSupportManage.label,
+    href: AllTab.adminProactiveSupportManage.link!,
+  },
+];
+
+const ADMIN_CONTENT_PREFIXES = ADMIN_CONTENT_ITEMS.map((item) => item.href);
+const ADMIN_CONNECT_PREFIXES = ADMIN_CONNECT_ITEMS.map((item) => item.href);
+const ADMIN_MENU_PREFIXES = [
+  AllTab.adminSettings.link!,
+  AllTab.settings.link!,
+  ...ADMIN_PROACTIVE_ITEMS.map((item) => item.href),
   AllTab.help.link!,
 ];
 
@@ -107,6 +190,7 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
       "/dashboard/pricing",
       "/dashboard/performa-invoices",
     ],
+    showMenuCaret: true,
   },
   {
     id: "customers",
@@ -175,6 +259,48 @@ const ACCOUNTING_BOTTOM_NAV_ITEMS: BottomNavItem[] = [
   },
 ];
 
+const ADMIN_BOTTOM_NAV_ITEMS: BottomNavItem[] = [
+  {
+    id: "adminHome",
+    label: "داشبورد",
+    icon: IconHome,
+    href: AllTab.adminDashboard.link,
+    kind: "link",
+    matchPrefixes: [AllTab.adminDashboard.link!],
+  },
+  {
+    id: "adminUsers",
+    label: "کاربران",
+    icon: IconUsersGroupRounded,
+    href: AllTab.adminUsers.link,
+    kind: "link",
+    matchPrefixes: [AllTab.adminUsers.link!],
+  },
+  {
+    id: "adminContent",
+    label: "محتوا",
+    icon: IconDocuments,
+    kind: "content",
+    matchPrefixes: ADMIN_CONTENT_PREFIXES,
+    showMenuCaret: true,
+  },
+  {
+    id: "adminConnect",
+    label: "ارتباطات",
+    icon: IconCallChatRounded,
+    kind: "connect",
+    matchPrefixes: ADMIN_CONNECT_PREFIXES,
+    showMenuCaret: true,
+  },
+  {
+    id: "menu",
+    label: "منو",
+    icon: IconMenuDots,
+    kind: "menu",
+    matchPrefixes: ADMIN_MENU_PREFIXES,
+  },
+];
+
 const SALES_MENU_ITEMS = [
   {
     id: "opportunities",
@@ -231,7 +357,11 @@ function IconWorkspaceChair(props: SvgIcon) {
 const isPrefixActive = (pathname: string, prefixes?: string[]) => {
   if (!prefixes?.length) return false;
   return prefixes.some((prefix) => {
-    if (prefix === "/dashboard" || prefix === "/accounting") {
+    if (
+      prefix === "/dashboard" ||
+      prefix === "/accounting" ||
+      prefix === "/admin"
+    ) {
       return pathname === prefix || pathname === `${prefix}/`;
     }
     return pathname === prefix || pathname.startsWith(`${prefix}/`);
@@ -338,13 +468,20 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
   const salesSheetRef = useModalRef();
   const workspaceSheetRef = useModalRef();
   const menuSheetRef = useModalRef();
+  const contentSheetRef = useModalRef();
+  const connectSheetRef = useModalRef();
   const [openSheet, setOpenSheet] = useState<
-    "sales" | "workspace" | "menu" | null
+    "sales" | "workspace" | "menu" | "content" | "connect" | null
   >(null);
-  const isAccounting = Boolean(items) || pathname.startsWith("/accounting");
-  const navItems = isAccounting
-    ? ACCOUNTING_BOTTOM_NAV_ITEMS
-    : BOTTOM_NAV_ITEMS;
+  const [proactiveOpen, setProactiveOpen] = useState(false);
+  const isAdmin = pathname.startsWith("/admin");
+  const isAccounting =
+    !isAdmin && (Boolean(items) || pathname.startsWith("/accounting"));
+  const navItems = isAdmin
+    ? ADMIN_BOTTOM_NAV_ITEMS
+    : isAccounting
+      ? ACCOUNTING_BOTTOM_NAV_ITEMS
+      : BOTTOM_NAV_ITEMS;
   const user = useUserStore((s) => s.user);
   const activeWorkspace = user?.activeWorkspace ?? null;
   const { workspaces } = useWorkspaces();
@@ -378,6 +515,8 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
     salesSheetRef.current.close();
     workspaceSheetRef.current.close();
     menuSheetRef.current.close();
+    contentSheetRef.current.close();
+    connectSheetRef.current.close();
   };
 
   const go = (href: string) => {
@@ -421,7 +560,16 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
                     if (item.kind === "workspace") {
                       workspaceSheetRef.current.open();
                     }
-                    if (item.kind === "menu") menuSheetRef.current.open();
+                    if (item.kind === "content") contentSheetRef.current.open();
+                    if (item.kind === "connect") connectSheetRef.current.open();
+                    if (item.kind === "menu") {
+                      if (isAdmin) {
+                        setProactiveOpen(
+                          pathname.startsWith("/admin/proactive-support"),
+                        );
+                      }
+                      menuSheetRef.current.open();
+                    }
                   }}
                 />
               </li>
@@ -459,15 +607,14 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
                 String(workspace.id) === String(activeWorkspace.id));
             return (
               <li key={workspace.id}>
-                <button
-                  type="button"
-                  onClick={() => openWorkspace(workspace)}
+                <div
                   className={cn(
-                    "rounded-12r px-12x py-12x gap-8x flex w-full items-center border text-start",
+                    "rounded-12r px-12x py-12x gap-8x flex w-full cursor-pointer items-center border text-start",
                     isActive
                       ? "border-border-brand bg-surface-brandSubtle"
                       : "border-border-subtle bg-surface-defaultWhite",
                   )}
+                  onClick={() => openWorkspace(workspace)}
                 >
                   <span className="gap-4x flex min-w-0 flex-1 flex-col">
                     <span className="gap-8x flex items-center">
@@ -492,13 +639,18 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
                       </span>
                     ) : null}
                   </span>
-                  <IconAltArrowLeft
-                    width={16}
-                    height={16}
-                    color=""
-                    className="text-font-neutral shrink-0"
-                  />
-                </button>
+                  <Button
+                    color="ghost"
+                    variant="outlined"
+                    size="sm"
+                    className="shrink-0"
+                    aria-label={workspace.name}
+                    onPress={() => openWorkspace(workspace)}
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <IconAltArrowLeft width={16} height={16} color="" />
+                  </Button>
+                </div>
               </li>
             );
           })}
@@ -541,6 +693,36 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
       </MobileBottomNavSheet>
 
       <MobileBottomNavSheet
+        ref={contentSheetRef}
+        title="محتوا"
+        onOpenChange={(open) => setOpenSheet(open ? "content" : null)}
+      >
+        {ADMIN_CONTENT_ITEMS.map((item) => (
+          <SheetRow
+            key={item.id}
+            label={item.label}
+            onPress={() => go(item.href)}
+            trailing={null}
+          />
+        ))}
+      </MobileBottomNavSheet>
+
+      <MobileBottomNavSheet
+        ref={connectSheetRef}
+        title="ارتباطات"
+        onOpenChange={(open) => setOpenSheet(open ? "connect" : null)}
+      >
+        {ADMIN_CONNECT_ITEMS.map((item) => (
+          <SheetRow
+            key={item.id}
+            label={item.label}
+            onPress={() => go(item.href)}
+            trailing={null}
+          />
+        ))}
+      </MobileBottomNavSheet>
+
+      <MobileBottomNavSheet
         ref={menuSheetRef}
         title="منو"
         onOpenChange={(open) => setOpenSheet(open ? "menu" : null)}
@@ -549,35 +731,102 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
         <SheetRow
           label="تنظیمات میزکار"
           icon={IconSettings}
-          onPress={() => go(AllTab.settings.link!)}
+          trailing={isAccounting || isAdmin ? null : undefined}
+          onPress={() =>
+            go(isAdmin ? AllTab.adminSettings.link! : AllTab.settings.link!)
+          }
         />
         <SheetRow
           label="تنظیمات ظاهری"
           icon={IconUiSetting}
+          trailing={isAccounting || isAdmin ? null : undefined}
           onPress={() => {
             menuSheetRef.current.close();
             appearanceRef.current.open();
           }}
         />
-        {isAccounting ? (
+        {isAdmin ? (
+          <>
+            <SheetDivider />
+            <SheetSectionTitle>مدیریت</SheetSectionTitle>
+            <button
+              type="button"
+              aria-expanded={proactiveOpen}
+              onClick={() => setProactiveOpen((open) => !open)}
+              className="body-base text-font-neutral px-4x py-12x gap-8x flex w-full items-center text-start outline-none"
+            >
+              <IconHandHeart
+                width={20}
+                height={20}
+                color=""
+                className="shrink-0"
+              />
+              <span className="min-w-0 flex-1">
+                {AllTab.adminProactiveSupport.label}
+              </span>
+              {proactiveOpen ? (
+                <IconAltArrowDown
+                  width={16}
+                  height={16}
+                  color=""
+                  className="text-font-neutral shrink-0"
+                />
+              ) : (
+                <IconAltArrowUp
+                  width={16}
+                  height={16}
+                  color=""
+                  className="text-font-neutral shrink-0"
+                />
+              )}
+            </button>
+            {proactiveOpen ? (
+              <div className="rounded-12r border-border-brand bg-surface-brandSubtle mb-8x overflow-hidden border">
+                {ADMIN_PROACTIVE_ITEMS.map((item) => {
+                  const active = isPrefixActive(pathname, [item.href]);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => go(item.href)}
+                      className={cn(
+                        "body-base px-12x py-12x relative flex w-full items-center text-start outline-none",
+                        active
+                          ? "bg-surface-brandMuted text-font-brand"
+                          : "text-font-neutral",
+                      )}
+                    >
+                      {active ? (
+                        <span className="bg-primary-500 absolute inset-y-8x start-0 w-[3px] rounded-full" />
+                      ) : null}
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+          </>
+        ) : isAccounting ? (
           <>
             <SheetDivider />
             <SheetSectionTitle>بخش‌های حسابداری</SheetSectionTitle>
             <SheetRow
+              label="اشخاص و طرف‌حساب‌ها"
+              icon={IconUsersGroupTwoRounded}
+              trailing={null}
+              onPress={() => go(AllTab.accountingParties.link!)}
+            />
+            <SheetRow
               label="انبار"
               icon={IconGarage}
+              trailing={null}
               onPress={() => go(AllTab.accountingInventory.link!)}
             />
             <SheetRow
               label="اسناد حسابداری"
               icon={IconDocuments}
+              trailing={null}
               onPress={() => go(AllTab.accountingDocuments.link!)}
-            />
-            <SheetDivider />
-            <SheetRow
-              label="پشتیبانی و بازخورد سامانه"
-              icon={IconCallChatRounded}
-              onPress={() => go(AllTab.tickets.link!)}
             />
           </>
         ) : (
@@ -611,6 +860,7 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
         <SheetRow
           label="راهنما"
           icon={IconInfoCircle}
+          trailing={isAccounting || isAdmin ? null : undefined}
           onPress={() => go(AllTab.help.link!)}
         />
         <SheetRow
