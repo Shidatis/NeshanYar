@@ -28,11 +28,8 @@ type HelpTabsProps = {
   initialItems?: HelpMediaListItem[];
 };
 
-const HelpTabs = ({
-  displayPage = "help",
-  initialItems,
-}: HelpTabsProps) => {
-  const [tab, setTab] = useState<Key>("all");
+const HelpTabs = ({ displayPage = "help", initialItems }: HelpTabsProps) => {
+  const [tab, setTab] = useState<Key>(HELP_TABS[0].id);
   const playerRef = useModalRef();
   const hasInitial = initialItems != null;
 

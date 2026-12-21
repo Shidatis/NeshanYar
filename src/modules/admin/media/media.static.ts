@@ -8,13 +8,13 @@ export const MEDIA_TYPE_OPTIONS = [
 
 /** Shared categories (dashboard help tabs + admin media). */
 export const MEDIA_CATEGORY_OPTIONS = [
+  { id: "design_page", label: "صفحه طراحی" },
   { id: "customers", label: "مشتریان" },
   { id: "sales_opportunities", label: "فرصت‌های فروش" },
   { id: "projects_orders", label: "پروژه‌ها و سفارش‌ها" },
   { id: "invoices_pricing", label: "فاکتورها و قیمت‌گذاری" },
   { id: "follow_up_today", label: "پیگیری و کارهای امروز" },
   { id: "workspace_settings", label: "میزکار و تنظیمات" },
-  { id: "design_page", label: "صفحه طراحی" },
 ] as const;
 
 export type MediaCategoryId = (typeof MEDIA_CATEGORY_OPTIONS)[number]["id"];
