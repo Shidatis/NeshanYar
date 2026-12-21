@@ -1,5 +1,4 @@
-import KpiCard from "@/components/KpiCard";
-import { IconHome } from "icons";
+import { IconClockCircle, IconHome } from "icons";
 import type { Metadata } from "next";
 import { AllTab } from "st/constants/tabular";
 
@@ -8,12 +7,11 @@ export const metadata: Metadata = {
 };
 
 const metrics = [
-  { label: "اسناد ثبتی", value: 30, description: "کل اسناد ثبت شده " },
-  { label: "ارزش موجودی فعلی انبار", value: 16, description: "میلیون تومان" },
-  { label: "کل بستانکاری", value: 320, description: "میلیون تومان" },
+  { label: "اسناد ثبتی", description: "کل اسناد ثبت شده " },
+  { label: "ارزش موجودی فعلی انبار", description: "میلیون تومان" },
+  { label: "کل بستانکاری", description: "میلیون تومان" },
   {
     label: "کالاها",
-    value: 1000,
     description: "همه کالاهای ثبت شده",
   },
 ];
@@ -25,22 +23,17 @@ const setupSteps = [
   { label: "دریافت و پرداخت", description: "بانک، صندوق، تنخواه و چک‌ها" },
 ];
 
-const monthlyTrend = [
-  76, 62, 57, 58, 53, 31, 47, 26, 32, 40, 28, 37, 51, 34, 41, 32, 26,
-];
-const trendPoints = monthlyTrend.map((y, index) => ({
-  x: (index / (monthlyTrend.length - 1)) * 100,
-  y,
-}));
-const trendOutline = trendPoints.map(({ x, y }) => `${x}% ${y}%`).join(", ");
-const trendStroke = [...trendPoints]
-  .reverse()
-  .map(({ x, y }) => `${x}% calc(${y}% + 1.5px)`)
-  .join(", ");
-const days = Array.from({ length: 31 }, (_, index) => index + 1);
-const formatNumber = new Intl.NumberFormat("fa-IR", { useGrouping: false });
 const panelClassName =
   "rounded-12r border border-border-subtle bg-surface-defaultWhite";
+
+function ComingSoonBadge() {
+  return (
+    <span className="bg-surface-brandSubtle text-font-brand caption-md gap-4x py-4x px-8x inline-flex w-fit items-center rounded-full">
+      <IconClockCircle className="size-4 shrink-0" aria-hidden="true" />
+      به‌زودی
+    </span>
+  );
+}
 
 export default function AccountingDashboardPage() {
   return (
@@ -56,16 +49,17 @@ export default function AccountingDashboardPage() {
       </header>
 
       <div className="gap-16x grid  sm:grid-cols-2 lg:grid-cols-4">
-        {metrics.map(({ label, value, description }) => (
-          <KpiCard
+        {metrics.map(({ label, description }) => (
+          <article
             key={label}
-            title={label}
-            value={value}
-            description={description}
-            descriptionClassName="text-font-neutral"
-            color="white"
-            variant="outlined"
-          />
+            className="rounded-12r border-border-subtle bg-surface-defaultWhite p-16x gap-8x hover:border-border-brand flex flex-col items-center border transition-colors"
+          >
+            <h2 className="heading-6 text-font-neutral w-full">{label}</h2>
+            <div className="flex w-full justify-center">
+              <ComingSoonBadge />
+            </div>
+            <p className="caption-md text-font-neutral w-full">{description}</p>
+          </article>
         ))}
       </div>
 
@@ -79,51 +73,15 @@ export default function AccountingDashboardPage() {
               روند ماهانه خرید و فروش خالص
             </p>
           </header>
-          <figure
-            dir="ltr"
-            role="img"
-            aria-label="نمودار نمونه روند درآمد در ۳۱ روز با روند کلی صعودی"
+          <div
+            className="bg-surface-brandSubtle rounded-12r gap-12x flex min-h-40 flex-col items-center justify-center sm:min-h-48"
+            role="status"
           >
-            <div className="border-border-subtle relative mx-1 h-40 border-b sm:h-48">
-              {[24, 41, 58, 75, 92].map((top) => (
-                <div
-                  key={top}
-                  className="border-border-subtle absolute inset-x-0 border-t border-dashed opacity-60"
-                  style={{ top: `${top}%` }}
-                />
-              ))}
-              <div
-                className="absolute inset-0 bg-linear-to-b from-teal-500/40 to-transparent"
-                style={{
-                  clipPath: `polygon(0% 100%, ${trendOutline}, 100% 100%)`,
-                }}
-              />
-              <div
-                className="absolute inset-0 bg-teal-600 dark:bg-teal-400"
-                style={{ clipPath: `polygon(${trendOutline}, ${trendStroke})` }}
-              />
-              {trendPoints.map(({ x, y }) => (
-                <span
-                  key={x}
-                  className="absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-600 dark:bg-teal-400"
-                  style={{ left: `${x}%`, top: `${y}%` }}
-                />
-              ))}
-            </div>
-            <div
-              aria-hidden="true"
-              className="pt-8x text-font-neutral caption-sm flex justify-between tabular-nums"
-            >
-              {days.map((day) => (
-                <span
-                  key={day}
-                  className={day % 5 === 1 ? "" : "hidden xl:inline"}
-                >
-                  {formatNumber.format(day)}
-                </span>
-              ))}
-            </div>
-          </figure>
+            <span className="bg-surface-defaultWhite text-font-brand flex size-12 items-center justify-center rounded-full">
+              <IconClockCircle className="size-6" aria-hidden="true" />
+            </span>
+            <p className="heading-b6 text-font-brand">به‌زودی</p>
+          </div>
         </section>
 
         <section
