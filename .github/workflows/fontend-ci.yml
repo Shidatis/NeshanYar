@@ -1,0 +1,82 @@
+name: Frontend CI/CD
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [develop, main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint --if-present
+      - run: npm test --if-present
+      - name: Build
+        env:
+          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+        run: npm run build
+
+  auto-merge:
+    needs: build-and-test
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.base_ref == 'develop' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      sha: ${{ steps.merge.outputs.sha }}
+    steps:
+      - name: Merge the tested revision into develop
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/pulls/$PR"
+          current=$(gh api "$endpoint")
+          jq -e --arg head "$HEAD_SHA" --arg base "$BASE_SHA" '
+            .state == "open" and .draft == false and .base.ref == "develop" and
+            .head.sha == $head and .base.sha == $base
+          ' <<< "$current" || { echo "PR changed. Update the branch and rerun CI."; exit 1; }
+          result=$(gh api --method PUT "$endpoint/merge" -f sha="$HEAD_SHA" -f merge_method=merge)
+          sha=$(jq -er 'select(.merged == true) | .sha' <<< "$result")
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  # GITHUB_TOKEN merges do not trigger another push workflow.
+  deploy:
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
+    needs: [build-and-test, auto-merge]
+    if: >-
+      !cancelled() && needs.build-and-test.result == 'success' &&
+      ((github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')) ||
+       (needs.auto-merge.result == 'success' && needs.auto-merge.outputs.sha != ''))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.auto-merge.outputs.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Deploy to Liara
+        env:
+          LIARA_APP: ${{ github.ref == 'refs/heads/main' && 'crm-front' || 'tabloyar-develop' }}
+          LIARA_TOKEN: ${{ secrets.LIARA_API_TOKEN }}
+        run: |
+          npm i -g @liara/cli@9
+          liara deploy --app="$LIARA_APP" --api-token="$LIARA_TOKEN" --port=3000 --no-app-logs --debug

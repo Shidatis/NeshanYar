@@ -1,0 +1,141 @@
+import Image from "next/image";
+import { IconArrowLeft, IconExpressionlessCircle } from "icons";
+import Button from "st/components/Button";
+import InfoCard from "@/components/InfoCard";
+import { IMAGE_HOVER_ZOOM } from "../cardSurface";
+import SectionTitle from "@/components/SectionTitle";
+
+const PROBLEM_IMAGES = {
+  first: "/images/public/home/problem/problem-section2.webp",
+  second: "/images/public/home/problem/problem-section1.webp",
+} as const;
+
+type ProblemCardData = {
+  number: string;
+  tag: string;
+  title: string;
+  description: string;
+};
+
+const CARDS: ProblemCardData[] = [
+  {
+    number: "۰۱",
+    tag: "پیگیری",
+    title: "مشتری‌ای که فراموش می‌شود",
+    description:
+      "تماس بعدی، پاسخ مشتری و زمان ارسال پیش‌فاکتور همیشه جلوی چشمت می‌ماند.",
+  },
+  {
+    number: "۰۲",
+    tag: "فروش",
+    title: "فرصت‌هایی که نیمه‌کاره می‌مانند",
+    description:
+      "می‌فهمی هر مشتری در چه مرحله‌ای است و قدم بعدی برای تبدیلش به سفارش چیست.",
+  },
+  {
+    number: "۰۳",
+    tag: "پروژه",
+    title: "سفارش‌هایی با وضعیت نامشخص",
+    description:
+      "از شروع تا تحویل، جزئیات و پیگیری هر پروژه در یک مسیر مشخص ثبت می‌شود.",
+  },
+  {
+    number: "۰۴",
+    tag: "اطلاعات",
+    title: "اطلاعاتی که بین پیام‌ها گم می‌شوند",
+    description:
+      "سوابق تماس، توافق‌ها و تغییرات را یک‌جا نگه دار؛ نه بین چند دفتر و چت.",
+  },
+];
+
+function ProblemCard({ number, tag, title, description }: ProblemCardData) {
+  return (
+    <InfoCard
+      eyebrow={
+        <>
+          {number} / {tag}
+        </>
+      }
+      title={title}
+      description={description}
+    />
+  );
+}
+
+function ProblemImage({ src }: { src: string }) {
+  return (
+    <div className="rounded-16r bg-surface-default group reveal-media relative min-h-[250px] shrink overflow-hidden">
+      <Image
+        src={src}
+        alt=""
+        fill
+        quality={90}
+        sizes="(min-width: 768px) 600px, (min-width: 652px) 92vw, 600px"
+        className={`object-cover ${IMAGE_HOVER_ZOOM}`}
+      />
+    </div>
+  );
+}
+
+const ProblemsSection = () => {
+  const [card1, card2, card3, card4] = CARDS;
+
+  return (
+    <section className="home-screen bg-surface-defaultWhite overflow-x-clip py-40x lg:py-64x flex flex-col justify-center bg-[linear-gradient(135deg,var(--color-surface-brandMuted),transparent_35%),linear-gradient(315deg,var(--color-surface-brandMuted),transparent_35%)] sm:max-lg:min-h-0">
+      <div className="home-section-x gap-40x lg:gap-24x xl:gap-40x flex flex-col lg:flex-row lg:items-start">
+        <div className="gap-24x flex flex-col md:max-lg:flex-row md:max-lg:items-start lg:w-[260px] lg:shrink-0 xl:w-[320px]">
+          <div className="gap-16x flex flex-col text-right md:max-lg:flex-1">
+            <span className="heading-b6 text-font-brand">آشناست، نه؟</span>
+            <SectionTitle
+              className="items-start"
+              titleClassName="text-font-default"
+              reveal
+            >
+                وقتی همه‌چیز توی ذهنت باشه، یک پیگیری کافیه تا فرصت فروش از دست
+                برود.
+              </SectionTitle>
+            <p className="body-base ">
+              شماره‌ها در دفتر، قیمت‌ها در پیام‌ها و وضعیت سفارش‌ها در ذهن
+              آدم‌هاست. تابلویار این پراکندگی را جمع می‌کند تا به‌جای دنبال‌کردن
+              اطلاعات، روی کار اصلی‌تان تمرکز کنی.
+            </p>
+          </div>
+
+          <div className="quote-box w-full md:max-lg:max-w-[340px]">
+            <div className="quote-lift rounded-12r from-primary-500 to-primary-900 px-16x py-32x gap-16x flex h-[250px] w-full flex-col justify-center bg-linear-to-br shadow-xl">
+              <IconExpressionlessCircle className="quote-wink text-white" />
+              <p className="heading-b5 text-white">
+                <span className="quote-part">«قرار نیست بیشتر کار کنی؛</span>{" "}
+                <span className="quote-part [--quote-delay:120ms]">
+                  قرار است کارها از دست در نروند.»
+                </span>
+              </p>
+              <Button
+                shape="rounded"
+                size="md"
+                className="self-end"
+                iconLeft={<IconArrowLeft width={20} height={20} />}
+              >
+                همه راه‌کارهای تابلویار
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          data-reveal="problems"
+          className="gap-16x lg:gap-12x xl:gap-16x grid flex-1 grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,160px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,210px)_minmax(0,1fr)]"
+        >
+          <ProblemCard {...card1} />
+          <ProblemImage src={PROBLEM_IMAGES.first} />
+          <ProblemCard {...card2} />
+          <ProblemCard {...card3} />
+          <ProblemImage src={PROBLEM_IMAGES.second} />
+          <ProblemCard {...card4} />
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default ProblemsSection;

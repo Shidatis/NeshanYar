@@ -8,11 +8,12 @@ import React, {
 import { Overlay, useOverlay, useOverlayPosition } from "react-aria";
 import { Item, useListState } from "react-stately";
 import { useListBox } from "react-aria";
-import { ComboOption } from "./Combobox";
+import { ComboEmptyAction, ComboOption } from "./Combobox";
 import Option from "./Option";
 import Spinner from "st/components/Spinner";
 import { cn } from "st/utils/utils";
 import { LoadMoreTrigger } from "st/components/Table";
+import { ColorSwatch } from "../ColorPicker/model1/ColorSwatch";
 
 export default function ListBoxPopup({
   state,
@@ -30,9 +31,15 @@ export default function ListBoxPopup({
   onScrollFetch,
   needFetchMore,
   portal,
+  emptyAction,
+  colorOnly,
+  onPreview,
+}: {
+  emptyAction?: ComboEmptyAction;
+  [key: string]: any;
 }) {
   const ref = useRef(null);
-  const inputRef = useRef(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const listState = useListState({
     items,
@@ -51,12 +58,19 @@ export default function ListBoxPopup({
     },
     children: (item: ComboOption) => (
       <Item key={String(item.id)} textValue={item.label}>
-        {item.label}
+        {colorOnly && typeof item.color === "string" ? (
+          <ColorSwatch
+            color={item.color}
+            className="h-32x rounded-8r w-full! border"
+          />
+        ) : (
+          item.label
+        )}
       </Item>
     ),
   });
   const manager = listState.selectionManager;
-  const listBoxRef = useRef(null);
+  const listBoxRef = useRef<HTMLUListElement | null>(null);
 
   const { listBoxProps } = useListBox(
     {
@@ -70,8 +84,15 @@ export default function ListBoxPopup({
     listBoxRef,
   );
 
+  const [width, setWidth] = useState();
+  const [forceUpdate, setForceUpdate] = useState(0);
+  const didRestoreSelectionRef = React.useRef(false);
+
   React.useEffect(() => {
-    if (!state.isOpen) return;
+    if (!state.isOpen) {
+      didRestoreSelectionRef.current = false;
+      return;
+    }
 
     const key =
       selectedKey != null && selectedKey !== "" ? String(selectedKey) : null;
@@ -81,10 +102,12 @@ export default function ListBoxPopup({
     } else {
       manager.setSelectedKeys(new Set());
     }
-  }, [state.isOpen, selectedKey, manager]);
 
-  const [width, setWidth] = useState();
-  const [forceUpdate, setForceUpdate] = useState(0);
+    // Restore focus/scroll only once per open so navigation/selection stay usable
+    if (didRestoreSelectionRef.current || !key) return;
+    didRestoreSelectionRef.current = true;
+    manager.setFocusedKey(key);
+  }, [state.isOpen, selectedKey, manager]);
 
   useLayoutEffect(() => {
     if (!triggerRef.current) return;
@@ -121,23 +144,52 @@ export default function ListBoxPopup({
     ref,
   );
 
-  const { overlayProps: positionProps } = useOverlayPosition({
+  const { overlayProps: positionProps, updatePosition } = useOverlayPosition({
     targetRef: triggerRef,
     overlayRef: ref,
     isOpen: state.isOpen,
     placement: "bottom start",
     offset: 15,
-    onClose: () => {},
+    // null disables react-aria's close-on-scroll; we reposition instead
+    onClose: null,
   });
 
   React.useEffect(() => {
     if (!state.isOpen) return;
-    const t = setTimeout(() => {
-      inputRef.current?.focus();
-    }, 0);
 
-    return () => clearTimeout(t);
-  }, [state.isOpen]);
+    const onScroll = (event: Event) => {
+      const target = event.target;
+      // Keep list internal scroll from triggering reposition
+      if (
+        target instanceof Node &&
+        ref.current &&
+        ref.current.contains(target)
+      ) {
+        return;
+      }
+      updatePosition();
+    };
+
+    window.addEventListener("scroll", onScroll, true);
+    return () => window.removeEventListener("scroll", onScroll, true);
+  }, [state.isOpen, updatePosition]);
+
+  React.useEffect(() => {
+    if (!state.isOpen) return;
+    let frame = 0;
+    const onScroll = (event: Event) => {
+      const target = event.target;
+      // اسکرول داخل خود لیست، پاپ‌آپ را جابه‌جا نکند
+      if (target instanceof Node && ref.current?.contains(target)) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => updatePosition());
+    };
+    window.addEventListener("scroll", onScroll, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll, true);
+    };
+  }, [state.isOpen, updatePosition]);
 
   const handleListKeyDown = (e) => {
     listBoxProps.onKeyDown?.(e);
@@ -150,14 +202,14 @@ export default function ListBoxPopup({
     if (isTypingKey) {
       e.preventDefault();
       inputRef.current?.focus();
-      setSearch((prev) => prev + e.key);
+      setSearch(search + e.key);
     }
     if (e.key === "Backspace") {
       e.preventDefault();
 
       inputRef.current?.focus();
 
-      setSearch((prev) => prev.slice(0, -1));
+      setSearch(search.slice(0, -1));
     }
   };
 
@@ -166,12 +218,92 @@ export default function ListBoxPopup({
     [listState.collection],
   );
 
+  const didScrollToSelectedRef = React.useRef(false);
+
+  useLayoutEffect(() => {
+    if (!state.isOpen) {
+      didScrollToSelectedRef.current = false;
+      return;
+    }
+    if (didScrollToSelectedRef.current) return;
+    if (selectedKey == null || selectedKey === "") return;
+    if (collections.length === 0) return;
+
+    const selectedEl = listBoxRef.current?.querySelector(
+      '[aria-selected="true"]',
+    );
+    if (!(selectedEl instanceof HTMLElement)) return;
+
+    selectedEl.scrollIntoView({ block: "nearest" });
+    didScrollToSelectedRef.current = true;
+  }, [state.isOpen, selectedKey, forceUpdate, collections]);
+
   const isReady = positionProps.style.position !== "fixed";
+
+  // Focus after open + position remount (`key={forceUpdate}`), or the caret
+  // stays on the trigger and the remount drops an earlier focus.
+  React.useEffect(() => {
+    if (!state.isOpen || !canSearch || !isReady) return;
+
+    const timer = window.setTimeout(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [state.isOpen, canSearch, isReady, forceUpdate]);
 
   const isFirstLoading = isEmpty && isLoading;
   const isFirstError = isEmpty && isError;
 
   const Container = portal ? Overlay : Fragment;
+
+  // Only a real keyboard navigation event can enable focused-option Preview.
+  // Opening the popup and restoring selectedKeys must never preview a font.
+  const keyboardPreviewEnabledRef = React.useRef(false);
+  const hoveredKeyRef = React.useRef<string | null>(null);
+  const previewRef = React.useRef(onPreview);
+  const itemsRef = React.useRef(items);
+
+  React.useEffect(() => {
+    previewRef.current = onPreview;
+    itemsRef.current = items;
+  }, [onPreview, items]);
+
+  React.useEffect(() => {
+    if (!state.isOpen) {
+      keyboardPreviewEnabledRef.current = false;
+      hoveredKeyRef.current = null;
+    }
+  }, [state.isOpen]);
+
+  React.useEffect(() => {
+    if (!state.isOpen || !keyboardPreviewEnabledRef.current) return;
+
+    const key = manager.focusedKey;
+    if (key == null) return;
+
+    const option = itemsRef.current.find(
+      (item) => String(item.id) === String(key),
+    );
+    if (option && !option.isDisabled) {
+      previewRef.current?.(option);
+    }
+  }, [manager.focusedKey, state.isOpen]);
+
+  const handleOptionHover = (option: ComboOption) => {
+    if (!state.isOpen || option.isDisabled) return;
+    keyboardPreviewEnabledRef.current = false;
+
+    const key = String(option.id);
+    if (hoveredKeyRef.current === key) return;
+    hoveredKeyRef.current = key;
+    onPreview?.(option);
+  };
+
+  const clearPreview = () => {
+    keyboardPreviewEnabledRef.current = false;
+    hoveredKeyRef.current = null;
+    onPreview?.(null);
+  };
 
   return (
     <Container>
@@ -180,10 +312,17 @@ export default function ListBoxPopup({
         {...overlayProps}
         {...positionProps}
         ref={ref}
+        {...(portal ? { "data-react-aria-top-layer": true } : null)}
         style={{ ...positionProps.style, minWidth: width }}
         onWheel={(e) => e.stopPropagation()}
+        onKeyDownCapture={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            keyboardPreviewEnabledRef.current = true;
+            hoveredKeyRef.current = null;
+          }
+        }}
         className={`
-        fancy-scrollbar rounded-8r bg-surface-default p-8x hover:border-border-subtle z-[9999] max-h-56! origin-top overflow-y-auto border
+        fancy-scrollbar scroll-stable rounded-8r bg-surface-defaultWhite p-8x hover:border-border-subtle z-[9999] max-h-56! origin-top overflow-y-auto border
     border-transparent shadow transition-opacity duration-150 ease-out hover:border
     ${state.isOpen && isReady ? "opacity-100" : " pointer-events-none opacity-0"}
           `}
@@ -195,7 +334,7 @@ export default function ListBoxPopup({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="جستجو..."
-              className="outline-none"
+              className="w-full outline-none"
               onKeyDown={(e) => {
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
@@ -228,10 +367,26 @@ export default function ListBoxPopup({
                 "overflow-x-hidden outline-none",
                 listBoxProps.className,
               )}
+              onMouseLeave={clearPreview}
             >
-              {collections.map((item) => (
-                <Option key={item.key} item={item} state={listState} />
-              ))}
+              {collections.map((item) => {
+                const option = items.find(
+                  (candidate) => String(candidate.id) === String(item.key),
+                );
+
+                return (
+                  <Option
+                    key={item.key}
+                    item={item}
+                    state={listState}
+                    onHover={() => {
+                      if (option && !option.isDisabled) {
+                        handleOptionHover(option);
+                      }
+                    }}
+                  />
+                );
+              })}
             </ul>
             {isLoading && (
               <div className="flex h-8 items-center justify-center">
@@ -239,7 +394,7 @@ export default function ListBoxPopup({
               </div>
             )}
             {isError && (
-              <div className="text-font-erroDark body-base flex h-8 items-center justify-center">
+              <div className="text-font-error body-base flex h-8 items-center justify-center">
                 خطایی رخ داده است
               </div>
             )}
@@ -260,9 +415,27 @@ export default function ListBoxPopup({
             خطایی رخ داده است
           </div>
         )}
-        {isEmpty && !isLoading && !isError && (
+        {isEmpty && !isLoading && !isError && !emptyAction && (
           <div className="text-font-neutral body-base flex h-20 items-center justify-center">
             داده‌ای یافت نشد
+          </div>
+        )}
+        {isEmpty && !isLoading && !isError && emptyAction && (
+          <div className="gap-16x p-8x flex flex-col">
+            <div className="gap-4x flex flex-col">
+              <span className="heading-6 text-font-default">
+                {typeof emptyAction.title === "function"
+                  ? emptyAction.title(search)
+                  : (emptyAction.title ?? "داده‌ای یافت نشد")}
+              </span>
+              {emptyAction.description && (
+                <p className="body-base text-font-neutral">
+                  {typeof emptyAction.description === "function"
+                    ? emptyAction.description(search)
+                    : emptyAction.description}
+                </p>
+              )}
+            </div>
           </div>
         )}
       </div>

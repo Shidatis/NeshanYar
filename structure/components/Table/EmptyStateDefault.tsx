@@ -6,7 +6,7 @@ import Inline from "./DataStates/Inline";
 import Card from "./DataStates/Card";
 
 const emptyStateDefaultVariants = tv({
-  base: " rounded-16r p-32x flex flex-col gap-24x",
+  base: " rounded-16r p-24x flex flex-col gap-24x",
   variants: {
     appearance: {
       flat: "",
@@ -25,11 +25,12 @@ interface IEmptyStateDefaultProps {
   appearance?: "flat" | "outline" | "shadow";
   backgroundColor?: "white" | "neutral";
   status?: "empty" | "error" | "success";
-  section?:string;
-  button1?:React.ReactNode;
-  button2?:React.ReactNode;
-  title?:string;
-  description?:string;
+  section?: string;
+  button1?: React.ReactNode;
+  button2?: React.ReactNode;
+  title?: string;
+  description?: string;
+  hasLogo?: boolean;
 }
 
 const EmptyStateDefault: React.FC<IEmptyStateDefaultProps> = ({
@@ -72,15 +73,30 @@ const EmptyStateDefault: React.FC<IEmptyStateDefaultProps> = ({
     <div
       className={cn(
         emptyStateDefaultVariants({ appearance, backgroundColor }),
+        "animate-in fade-in duration-300",
         className,
       )}
     >
       <h5 className="heading-b5 text-font-defaultBlack">
         {status === "empty" ? section : undefined}
       </h5>
-      {layout === "card" ?
-      (<Card title={title || stateTitle } description={description || stateDescription} type={status} Button1={button1} Button2={button2} />) :
-    (<Inline title={title || stateTitle} description={description || stateDescription} type={status} />)}
+      {layout === "card" ? (
+        <Card
+          title={title || stateTitle}
+          description={description || stateDescription}
+          type={status}
+          Button1={button1}
+          Button2={button2}
+        />
+      ) : (
+        <Inline
+          title={title || stateTitle}
+          description={description || stateDescription}
+          type={status}
+          Button1={button1}
+          Button2={button2}
+        />
+      )}
     </div>
   );
 };

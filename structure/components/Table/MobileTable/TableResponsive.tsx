@@ -1,10 +1,20 @@
 import React, { useMemo } from "react";
 import { MobileList } from "./MobileList";
 import { getNestedValue } from "st/utils/utils";
-import { Breakpoint, ITableProps } from "../types/Table.types";
+import {
+  Breakpoint,
+  ITableProps,
+  MobileCardConfig,
+} from "../types/Table.types";
 import { useBreakpoint } from "../hook/tableHook";
 import { Table } from "../Table";
 import { useListContainer } from "st/components/ListContainer";
+import { useSidebarStore } from "st/store/sidebar";
+import MobileConfigCard from "./MobileConfigCard";
+import { resolveTableRowKey } from "../utils/tableUtils";
+
+/** Tablet: sidebar open → mobile cards, collapsed → desktop table */
+const TABLET_BREAKPOINTS: Breakpoint[] = ["md"];
 
 interface ITableResponsiveProps<T, TActions = unknown> extends Omit<
   ITableProps<T>,
@@ -32,8 +42,12 @@ interface ITableResponsiveProps<T, TActions = unknown> extends Omit<
     } & TActions
   >;
 
+  /** Config-driven mobile card; used when MobileComponent is not provided */
+  mobile?: MobileCardConfig<T>;
+
   mobileActions?: TActions;
   mobileBreakpoints?: Breakpoint[];
+  showPagination?: boolean;
 }
 
 export function TableResponsive<T extends Record<string, any>, TActions = any>({
@@ -41,12 +55,18 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
   datakey = "data.items",
   totalItemsKey = "data.total",
   MobileComponent,
+  mobile,
   mobileActions,
   mobileBreakpoints = ["xs", "sm"],
+  showPagination = true,
   ...props
 }: ITableResponsiveProps<T, TActions>) {
   const breakpoint = useBreakpoint();
-  const isMobile = mobileBreakpoints.includes(breakpoint);
+  const sidebarCollapsed = useSidebarStore((s) => s.collapsed);
+
+  const isPhone = mobileBreakpoints.includes(breakpoint);
+  const isTablet = TABLET_BREAKPOINTS.includes(breakpoint);
+  const useMobileLayout = isPhone || (isTablet && !sidebarCollapsed);
 
   const {
     data,
@@ -59,6 +79,8 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
     sortBy,
     sortAscending,
     setSorting,
+    hasFilter,
+    refetch,
   } = useListContainer();
 
   const extractedData = useMemo(() => {
@@ -74,18 +96,24 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
 
   if (hasPagination && !totalItemsKey) throw Error("missing totalItemsKey");
 
-  const rowKey = props.rowKey ?? ("id" as keyof T);
+  const rowKey = props.rowKey ?? "id";
   const mobileSelectedKeys =
     props.selectedKeys ??
-    new Set(props.fullData?.map((row) => String(row[rowKey])) ?? []);
+    new Set(
+      props.fullData?.map((row) => resolveTableRowKey(row, rowKey)) ?? [],
+    );
 
   const handleMobileSelectionChange = (keys: Set<string>) => {
     props.onSelectionChange?.(keys);
 
     if (props.onFullDataChange) {
       const knownRows = new Map<string, T>();
-      props.fullData?.forEach((row) => knownRows.set(String(row[rowKey]), row));
-      extractedData.forEach((row) => knownRows.set(String(row[rowKey]), row));
+      props.fullData?.forEach((row) =>
+        knownRows.set(resolveTableRowKey(row, rowKey), row),
+      );
+      extractedData.forEach((row) =>
+        knownRows.set(resolveTableRowKey(row, rowKey), row),
+      );
 
       props.onFullDataChange(
         Array.from(keys)
@@ -95,25 +123,67 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
     }
   };
 
-  if (isMobile && MobileComponent) {
+  const ConfigMobileComponent = useMemo(() => {
+    if (!mobile) return null;
+
+    return function MobileCardFromConfig({
+      item,
+      index,
+      isSelected,
+      onSelectionChange,
+    }: {
+      item: T;
+      index: number;
+      itemActions?: TActions;
+      isSelected?: boolean;
+      onSelectionChange?: (isSelected: boolean) => void;
+    }) {
+      return (
+        <MobileConfigCard
+          item={item}
+          index={index}
+          config={mobile}
+          isSelected={isSelected}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+    };
+  }, [mobile]);
+
+  const ResolvedMobileComponent =
+    MobileComponent ?? ConfigMobileComponent ?? undefined;
+
+  if (useMobileLayout && ResolvedMobileComponent) {
     return (
       <MobileList
         title={title}
         data={extractedData}
-        Component={MobileComponent}
+        Component={ResolvedMobileComponent}
         itemActions={mobileActions}
         isLoading={isLoading}
         isError={isError}
         errorMessage={props.errorMessage}
+        onRefetch={props.onRefetch ?? refetch}
         totalItems={totalItems}
         pageNumber={pageNumber}
         setPageNumber={setPageNumber}
         pageSize={pageSize}
-        hasPagination={hasPagination}
+        hasPagination={showPagination && hasPagination}
+        paginationPlacement={props.paginationPlacement}
+        className={props.className}
         rowKey={rowKey}
         selectionMode={props.selectionMode}
         selectedKeys={mobileSelectedKeys}
         onSelectionChange={handleMobileSelectionChange}
+        emptyState={props.emptyState}
+        hasFilter={hasFilter}
+        filteredEmptyTitle={props.filteredEmptyTitle}
+        filteredEmptyDescription={props.filteredEmptyDescription}
+        renderEmptyState={
+          props.renderEmptyState
+            ? () => props.renderEmptyState!({} as any)
+            : undefined
+        }
       />
     );
   }
@@ -124,7 +194,7 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
       data={extractedData}
       isLoading={isLoading}
       isError={isError}
-      hasPagination={hasPagination}
+      hasPagination={showPagination && hasPagination}
       pageNumber={pageNumber}
       pageSize={pageSize}
       setPageNumber={setPageNumber}
@@ -132,7 +202,9 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
       sortBy={sortBy}
       sortAscending={sortAscending}
       setSorting={setSorting}
+      hasFilter={hasFilter}
       {...props}
+      onRefetch={props.onRefetch ?? refetch}
     />
   );
 }

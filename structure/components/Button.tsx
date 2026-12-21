@@ -4,9 +4,11 @@ import { Button as RACButton } from "react-aria-components";
 import { cn, noOp } from "st/utils/utils";
 import { IButtonProps } from "st/types/elementTypes";
 import { tv } from "tailwind-variants";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
+import type { PlanFeatureKey } from "@/modules/dashboard/subscription/planAccess";
 
 const buttonVariants = tv({
-  base: "text-white body-base border border-transparent leading-none px-12x inline-flex flex-row items-center justify-center cursor-pointer relative overflow-hidden transition-[box-shadow,opacity,transform] ease-in-out duration-300 hover:shadow-sm appearance-none [-webkit-tap-highlight-color:transparent] whitespace-nowrap ",
+  base: "text-white body-base border border-transparent leading-none px-12x inline-flex flex-row items-center justify-center cursor-pointer relative overflow-hidden transition-[color,background-color,border-color,box-shadow,opacity] ease-in-out duration-150 motion-reduce:transition-none hover:shadow-sm appearance-none [-webkit-tap-highlight-color:transparent] whitespace-nowrap focus-ring ",
   variants: {
     variant: {
       default: "border-transparent pressed:shadow-focus ",
@@ -36,8 +38,11 @@ const buttonVariants = tv({
     isDisabled: {
       true: "opacity-30 pointer-events-none cursor-not-allowed",
     },
+    planLocked: {
+      true: "opacity-30 cursor-not-allowed",
+    },
     isPending: {
-      true: "opacity-80 mouse-event-none cursor-wait",
+      true: "opacity-80 pointer-events-none cursor-wait",
     },
   },
   compoundVariants: [
@@ -49,7 +54,7 @@ const buttonVariants = tv({
       variant: "default",
       color: "primary",
       className:
-        "bg-primary-500 text-font-inverse hover:bg-primary-600 pressed:bg-primary-700 ",
+        "bg-primary-500 text-white hover:bg-primary-600 pressed:bg-primary-700 ",
     },
     {
       variant: "outlined",
@@ -63,7 +68,7 @@ const buttonVariants = tv({
       className:
         "bg-adminP-500 text-white hover:bg-adminP-400 pressed:bg-adminP-600",
     },
-    
+
     {
       variant: "default",
       color: "secondary",
@@ -82,7 +87,7 @@ const buttonVariants = tv({
       className:
         "bg-adminS-500 text-white hover:bg-adminS-400 pressed:bg-adminS-600",
     },
-    
+
     {
       variant: "default",
       color: "accent",
@@ -101,7 +106,7 @@ const buttonVariants = tv({
       className:
         "bg-adminA-500 text-white hover:bg-adminA-400 pressed:bg-adminA-600",
     },
-    
+
     {
       variant: "default",
       color: "ghost",
@@ -118,9 +123,9 @@ const buttonVariants = tv({
       variant: "admin",
       color: "ghost",
       className:
-        "bg-surface-subtle text-font-neutral border border-0 hover:bg-neutral-200 pressed:bg-surface-default0 pressed:text-white",
+        "bg-surface-subtle text-font-neutral border hover:bg-surface-muted pressed:bg-surface-default0 pressed:text-white",
     },
-    
+
     {
       variant: "default",
       color: "info",
@@ -139,12 +144,12 @@ const buttonVariants = tv({
       className:
         "bg-surface-infoSubtle text-font-info border border-border-infoSubtle hover:bg-surface-infoMuted hover:border-border-info pressed:bg-info-500 pressed:text-white",
     },
-    
+
     {
       variant: "default",
       color: "success",
       className:
-      "bg-success-500 text-font-inverse hover:bg-success-600 pressed:bg-success-700",
+        "bg-success-500 text-font-inverse hover:bg-success-600 pressed:bg-success-700",
     },
     {
       variant: "outlined",
@@ -158,12 +163,12 @@ const buttonVariants = tv({
       className:
         "bg-surface-successSubtle text-font-success border border-border-successSubtle hover:bg-surface-successMuted hover:border-border-success pressed:bg-success-500 pressed:text-white",
     },
-    
+
     {
       variant: "default",
       color: "warning",
       className:
-      "bg-warning-500 text-font-inverse hover:bg-warning-600 pressed:bg-warning-700",
+        "bg-warning-500 text-font-inverse hover:bg-warning-600 pressed:bg-warning-700",
     },
     {
       variant: "outlined",
@@ -177,7 +182,7 @@ const buttonVariants = tv({
       className:
         "bg-surface-warningSubtle text-font-warning border border-border-warningSubtle hover:bg-surface-warningMuted hover:border-border-warning pressed:bg-warning-500 pressed:text-white",
     },
-    
+
     {
       variant: "default",
       color: "error",
@@ -229,6 +234,8 @@ const Button = ({
   color = "primary",
   shape,
   isDisabled,
+  planLocked,
+  planFeature,
   id,
   onPress,
   className,
@@ -241,11 +248,25 @@ const Button = ({
   position = "center",
   ...rest
 }: IButtonProps & { position?: ButtonPosition }) => {
+  const notifyPlanLock = useNotifyPlanLock();
   const childIcon = getSingleElementChild(children);
   const iconContent = icon ?? iconRight ?? iconLeft ?? childIcon;
   const isIconOnlyButton =
     iconOnly ||
     Boolean(iconContent && !iconRight && !iconLeft && (!children || childIcon));
+  const blockedByPlan = Boolean(planLocked);
+  const pressDisabled = Boolean(isDisabled) && !blockedByPlan;
+  const handlePress = !isPending
+    ? (event: Parameters<NonNullable<IButtonProps["onPress"]>>[0]) => {
+        if (blockedByPlan) {
+          if (planFeature) notifyPlanLock?.(planFeature as PlanFeatureKey);
+          return;
+        }
+        onPress?.(event);
+      }
+    : noOp;
+  const resolvedType =
+    !isPending && !blockedByPlan ? (type ?? "button") : "button";
 
   if (isIconOnlyButton && iconContent) {
     return (
@@ -255,19 +276,21 @@ const Button = ({
             variant,
             color,
             shape,
-            isDisabled,
+            isDisabled: pressDisabled,
+            planLocked: blockedByPlan,
             isPending,
             size,
           }),
           " px-6x md:px-12x",
           className,
         )}
-        onPress={!isPending ? onPress : noOp}
-        isDisabled={isDisabled}
-        type={!isPending ? (type ?? "button") : "button"}
+        onPress={handlePress}
+        isDisabled={pressDisabled}
+        type={resolvedType}
         id={id}
         data-testid={dataTestId}
         ref={ref}
+        aria-disabled={blockedByPlan || undefined}
         {...rest}
       >
         {isPending && (
@@ -288,24 +311,26 @@ const Button = ({
   }
 
   return (
-    <RACButton
+      <RACButton
       className={cn(
         buttonVariants({
           variant,
           color,
           shape,
-          isDisabled,
+          isDisabled: pressDisabled,
+          planLocked: blockedByPlan,
           isPending,
           size,
         }),
         className,
       )}
-      onPress={!isPending ? onPress : noOp}
-      isDisabled={isDisabled}
-      type={!isPending ? (type ?? "button") : "button"}
+      onPress={handlePress}
+      isDisabled={pressDisabled}
+      type={resolvedType}
       id={id}
       data-testid={dataTestId}
       ref={ref}
+      aria-disabled={blockedByPlan || undefined}
       {...rest}
     >
       {isPending && (

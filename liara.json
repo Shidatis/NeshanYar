@@ -1,12 +1,12 @@
 {
-  "app": "app-name",
+  "app": "shidatis-product",
   "port": 3000,
   "build": {
     "location": "iran"
   },
   "next": {
     "modifyConfig": false,
-    "mirror": false
+    "mirror": true
   },
   "disks": []
 }

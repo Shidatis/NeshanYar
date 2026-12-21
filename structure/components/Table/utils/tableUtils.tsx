@@ -1,6 +1,32 @@
-import { Column } from "../types/Table.types";
+import type { CSSProperties } from "react";
+import { Column, ITableProps } from "../types/Table.types";
 import SelectionCheckbox from "../TableRelated/SelectionCheckbox";
 import { toJalali } from "st/utils/utils";
+
+const px = (value?: number) => (value == null ? undefined : `${value}px`);
+
+export function columnSizeStyle(col: {
+  width?: number;
+  minWidth?: number;
+  maxWidth?: number;
+}): CSSProperties | undefined {
+  if (col.width == null && col.minWidth == null && col.maxWidth == null) {
+    return undefined;
+  }
+
+  const width = px(col.width ?? col.maxWidth);
+  const minWidth = px(col.minWidth);
+  const maxWidth = px(col.maxWidth ?? col.width);
+
+  return {
+    width,
+    minWidth,
+    maxWidth,
+    ["--col-w" as string]: width,
+    ["--col-min" as string]: minWidth,
+    ["--col-max" as string]: maxWidth,
+  };
+}
 
 export function getValue(obj: any, path?: string) {
   if (!path) return undefined;
@@ -70,4 +96,11 @@ export function createSelectionColumn<T extends Record<string, any>>({
       ),
     render: () => <SelectionCheckbox slot="selection" label="انتخاب ردیف" />,
   };
+}
+
+export function resolveTableRowKey<T extends Record<string, any>>(
+  row: T,
+  rowKey: NonNullable<ITableProps<T>["rowKey"]>,
+) {
+  return typeof rowKey === "function" ? String(rowKey(row)) : String(row[rowKey]);
 }

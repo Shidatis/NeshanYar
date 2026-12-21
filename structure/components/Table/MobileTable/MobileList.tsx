@@ -1,9 +1,13 @@
 import React from "react";
-import Spinner from "../../Spinner";
 import { cn } from "st/utils/utils";
 import EmptyStateDefault from "../EmptyStateDefault";
+import TableErrorState from "../TableErrorState";
+import TableIllustratedEmpty from "../TableIllustratedEmpty";
+import { TableCardSkeleton } from "../TableSkeleton";
+import { useDeferredLoading } from "../hook/tableHook";
 import TablePagination from "../TableRelated/TablePagination";
-// import { IconIcInfoCircle } from "icons";
+import type { ITableProps, TableEmptyStateConfig } from "../types/Table.types";
+import { resolveTableRowKey } from "../utils/tableUtils";
 
 export type MobileComponentType<T = any, TActions = any> = {
   item: T;
@@ -23,15 +27,21 @@ interface IMobileListProps<
   isLoading?: boolean;
   isError?: boolean;
   errorMessage?: string;
+  onRefetch?: () => void;
   totalItems?: number;
   pageNumber?: number;
   setPageNumber?: (page: number) => void;
   pageSize?: number;
   hasPagination?: boolean;
+  paginationPlacement?: "pinned" | "inline";
   className?: string;
   renderEmptyState?: () => React.ReactNode;
+  emptyState?: TableEmptyStateConfig;
+  hasFilter?: boolean;
+  filteredEmptyTitle?: string;
+  filteredEmptyDescription?: string;
   itemActions?: TActions;
-  rowKey?: keyof T;
+  rowKey?: ITableProps<T>["rowKey"];
   selectionMode?: "none" | "single" | "multiple";
   selectedKeys?: Set<string>;
   onSelectionChange?: (keys: Set<string>) => void;
@@ -44,79 +54,110 @@ export function MobileList<T extends Record<string, any>>({
   isLoading,
   isError,
   errorMessage,
+  onRefetch,
   totalItems,
   pageNumber,
   setPageNumber,
   pageSize = 10,
   hasPagination = true,
+  paginationPlacement = "pinned",
   className,
   renderEmptyState,
+  emptyState,
+  hasFilter = false,
+  filteredEmptyTitle = "داده‌ای یافت نشد",
+  filteredEmptyDescription = "با فیلترهای فعلی نتیجه‌ای پیدا نشد.",
   itemActions,
-  rowKey = "id" as keyof T,
+  rowKey = "id",
   selectionMode = "none",
   selectedKeys,
   onSelectionChange,
 }: IMobileListProps<T>) {
-  // const showPagination =
-  //   totalItems && totalItems > pageSize && pageNumber && setPageNumber;
+  const awaitingFirstResult = !!isLoading && data.length === 0;
+  const showSkeleton = useDeferredLoading(awaitingFirstResult);
+  const showIllustratedEmpty =
+    !isLoading &&
+    !isError &&
+    data.length === 0 &&
+    !hasFilter &&
+    !!emptyState;
+
+  if (awaitingFirstResult && !showSkeleton) {
+    return <div className="min-h-48" aria-busy aria-label="در حال بارگذاری" />;
+  }
+
+  if (showIllustratedEmpty) {
+    return (
+      <div className="animate-in fade-in duration-300">
+        <TableIllustratedEmpty {...emptyState} className={className} />
+      </div>
+    );
+  }
 
   return (
     <div className={cn("gap-16x flex w-full flex-col", className)}>
-      {/* Loading */}
-      {isLoading && (
-        <div className="py-3x flex justify-center">
-          <Spinner size={100} />
-        </div>
-      )}
+      <div className="gap-16x flex flex-col">
+        {showSkeleton && <TableCardSkeleton />}
 
-      {/* Error */}
-      {isError && !isLoading && (
-        <div className="gap-2x py-8x body-base flex h-full w-full flex-col items-center justify-center text-red-500">
-          {/* <IconIcInfoCircle color="" width={36} height={36} /> */}
-          {errorMessage ?? "خطایی رخ داده است"}
-        </div>
-      )}
+        {isError && !isLoading && (
+          <TableErrorState message={errorMessage} onRefetch={onRefetch} />
+        )}
 
-      {/* Empty */}
-      {!isLoading && !isError && data.length === 0 && (
-        <>{renderEmptyState ? renderEmptyState() : <EmptyStateDefault />}</>
-      )}
+        {!isLoading && !isError && data.length === 0 && (
+          <>
+            {renderEmptyState ? (
+              renderEmptyState()
+            ) : hasFilter ? (
+              <EmptyStateDefault
+                layout="inline"
+                title={filteredEmptyTitle}
+                description={filteredEmptyDescription}
+              />
+            ) : (
+              <EmptyStateDefault />
+            )}
+          </>
+        )}
 
-      {/* Data */}
-      {!isLoading &&
-        !isError &&
-        !!(data.length > 0) &&
-        data.map((item, index) => {
-          const key = String(item[rowKey]);
-          const isSelected = selectedKeys?.has(key) ?? false;
+        {!isLoading &&
+          !isError &&
+          !!(data.length > 0) &&
+          data.map((item, index) => {
+            const key = resolveTableRowKey(item, rowKey);
+            const isSelected = selectedKeys?.has(key) ?? false;
 
-          return (
-            <Component
-              item={item}
-              index={index}
-              key={key}
-              itemActions={itemActions}
-              isSelected={isSelected}
-              onSelectionChange={
-                selectionMode === "none"
-                  ? undefined
-                  : (checked) => {
-                      const nextKeys =
-                        selectionMode === "single"
-                          ? new Set<string>()
-                          : new Set(selectedKeys);
+            return (
+              <div
+                key={key}
+                className="animate-in fade-in slide-in-from-bottom-1 duration-300"
+                style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
+              >
+                <Component
+                  item={item}
+                  index={index}
+                  itemActions={itemActions}
+                  isSelected={isSelected}
+                  onSelectionChange={
+                    selectionMode === "none"
+                      ? undefined
+                      : (checked) => {
+                          const nextKeys =
+                            selectionMode === "single"
+                              ? new Set<string>()
+                              : new Set(selectedKeys);
 
-                      if (checked) nextKeys.add(key);
-                      else nextKeys.delete(key);
+                          if (checked) nextKeys.add(key);
+                          else nextKeys.delete(key);
 
-                      onSelectionChange?.(nextKeys);
-                    }
-              }
-            />
-          );
-        })}
+                          onSelectionChange?.(nextKeys);
+                        }
+                  }
+                />
+              </div>
+            );
+          })}
+      </div>
 
-      {/* Pagination */}
       {pageNumber &&
         setPageNumber &&
         !isLoading &&
@@ -128,6 +169,7 @@ export function MobileList<T extends Record<string, any>>({
             currentPage={pageNumber!}
             itemsPerPage={pageSize}
             onPageChange={setPageNumber!}
+            placement={paginationPlacement}
           />
         )}
     </div>

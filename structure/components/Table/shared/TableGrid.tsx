@@ -8,7 +8,7 @@ import {
   TableBody,
   Row,
   Cell,
-  ResizableTableContainer,
+  type RowProps,
 } from "react-aria-components";
 import { cn } from "st/utils/utils";
 import {
@@ -23,6 +23,7 @@ import {
 import { ColumnGroup, ShellColumn } from "../EditableTable/types";
 import { resolveColumnGroup, buildGroupHeaderSpans } from "./columnGroupUtils";
 import { humanize } from "../utils/tableUtils";
+import "../table-columns.css";
 
 interface TableGridProps extends PropsWithChildren {
   className?: string;
@@ -37,13 +38,13 @@ export function TableGrid({
   groupHeader,
 }: TableGridProps) {
   return (
-    <div className={cn("custom-rac-table flex flex-col gap-0 overflow-y-auto", className)}>
+    <div className={cn("custom-rac-table flex min-w-0 flex-col gap-0 overflow-y-auto", className)}>
       {groupHeader}
-      <ResizableTableContainer className="h-full max-w-full overflow-x-auto">
+      <div className="h-full w-full min-w-0 max-w-full overflow-x-auto">
         <RacTable aria-label={ariaLabel} className={cn(tableStyle())} selectionMode="none">
           {children}
         </RacTable>
-      </ResizableTableContainer>
+      </div>
     </div>
   );
 }
@@ -68,7 +69,7 @@ function TableGridGroupHeaderRow<T>({
           key={`group-${index}`}
           style={{ flex: span.colSpan }}
           className={cn(
-            "body-base p-8x border-border-strong border-l text-right first:rounded-tr-8r last:rounded-tl-8r last:border-none",
+            "body-base p-8x border-border-strong border-e text-start first:rounded-ss-8r last:rounded-se-8r last:border-none",
             span.group?.headerClassName,
           )}
         >
@@ -108,7 +109,7 @@ export function TableGridHeader<T>({
           >
             <div
               className={cn(
-                "p-8x border-border-strong border-l",
+                "p-8x border-border-strong border-e",
                 index === columns.length - 1 ? "border-none" : "",
                 col.headerInnerClassName,
               )}
@@ -149,6 +150,7 @@ interface TableGridRowProps extends PropsWithChildren {
   id?: string;
   isOdd?: boolean;
   className?: string;
+  render?: RowProps<unknown>["render"];
 }
 
 export function TableGridRow({
@@ -156,10 +158,12 @@ export function TableGridRow({
   id,
   isOdd,
   className,
+  render,
 }: TableGridRowProps) {
   return (
     <Row
       id={id}
+      render={render}
       className={cn(
         tableRowStyle({ isOdd: !!isOdd, isExpanded: false }),
         className,
@@ -172,6 +176,7 @@ export function TableGridRow({
 
 interface TableGridCellProps<T> extends PropsWithChildren {
   column: ShellColumn<T>;
+  ignoreRowClick?: boolean;
   columnGroups?: ColumnGroup[];
   columnIndex?: number;
   totalColumns?: number;
@@ -181,6 +186,7 @@ interface TableGridCellProps<T> extends PropsWithChildren {
 export function TableGridCell<T>({
   children,
   column,
+  ignoreRowClick,
   columnGroups,
   columnIndex = 0,
   totalColumns = 1,
@@ -191,6 +197,7 @@ export function TableGridCell<T>({
 
   return (
     <Cell
+      data-row-click-ignore={ignoreRowClick || undefined}
       className={cn(
         tableBodyCellStyle(),
         tableBodyCellClassName,
@@ -213,7 +220,7 @@ export function TableGridCell<T>({
     >
       <div
         className={cn(
-          "border-border-strong group-hover:border-border-default p-8x! border-l transition-[border-color]",
+          "border-border-strong group-hover:border-border-default p-8x! border-e transition-[border-color]",
           columnIndex === totalColumns - 1 ? "border-none" : "",
           column.cellInnerClassName,
         )}

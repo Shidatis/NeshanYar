@@ -1,14 +1,14 @@
 "use client";
 
 import { tv, type VariantProps } from "tailwind-variants";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { cn } from "st/utils/utils";
-import { IconAltArrowDown } from "icons";
+import { IconAltArrowDown, IconAltArrowUp } from "icons";
 
 export const accordionVariants = tv({
   slots: {
     root: [
-      "group rounded-16r border border-border-subtle bg-white ",
+      "group rounded-16r border border-border-subtle bg-surface-defaultWhite ",
       "flex flex-col gap-4x overflow-hidden transition-all",
       "p-4x",
     ],
@@ -24,11 +24,11 @@ export const accordionVariants = tv({
 
     contentWrapper: ["grid transition-all duration-300 ease-in-out"],
 
-    content: [
-      "overflow-hidden ",
-      "text-font-neutral",
-      "flex flex-col gap-4x",
-    ],
+    content: ["overflow-hidden ", "text-font-neutral", "flex flex-col gap-4x"],
+
+    divider: "h-px w-full",
+
+    contentInner: "text-start",
   },
 
   variants: {
@@ -58,12 +58,16 @@ export const accordionVariants = tv({
         root: "",
         title: "",
         icon: "",
+        divider: "bg-border-subtle",
+        contentInner: "p-8x",
       },
 
       primary: {
-        root: "border-primary",
-        title: "text-primary",
-        icon: "text-primary",
+        root: "border-border-brandSubtle",
+        title: "text-font-brand",
+        icon: "text-font-brand",
+        divider: "bg-border-brandSubtle",
+        contentInner: "p-8x",
       },
     },
   },
@@ -72,7 +76,7 @@ export const accordionVariants = tv({
       isOpen: true,
       variant: "default",
       class: {
-        root: "border-border-strong",
+        root: "border-border-subtle",
         title: "text-font-default",
         icon: "text-font-default",
       },
@@ -84,6 +88,24 @@ export const accordionVariants = tv({
         root: "border-border-subtle hover:border-border-strong",
         title: "text-font-neutral group-hover:text-font-default",
         icon: "text-font-neutral group-hover:text-font-default",
+      },
+    },
+    {
+      isOpen: true,
+      variant: "primary",
+      class: {
+        root: "border-border-brandSubtle",
+        title: "text-font-brand",
+        icon: "text-font-brand",
+      },
+    },
+    {
+      isOpen: false,
+      variant: "primary",
+      class: {
+        root: "border-border-brandSubtle hover:border-border-brand",
+        title: "text-font-brand group-hover:text-font-brand",
+        icon: "text-font-brand group-hover:text-font-brand",
       },
     },
   ],
@@ -100,6 +122,7 @@ type Props = {
   children: React.ReactNode;
   defaultOpen?: boolean;
   className?: string;
+  isDisabled?: boolean;
 } & AccordionVariants;
 
 export default function FaqItem({
@@ -109,8 +132,10 @@ export default function FaqItem({
   size,
   variant,
   className,
+  isDisabled = false,
 }: Props) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
+  const contentId = useId();
 
   const styles = accordionVariants({
     size,
@@ -124,23 +149,42 @@ export default function FaqItem({
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         className={styles.trigger()}
+        disabled={isDisabled}
+        aria-expanded={isOpen}
+        aria-controls={contentId}
       >
         <span className={styles.title()}>{title}</span>
 
-        <IconAltArrowDown
-          className={cn(styles.icon(), isOpen ? "rotate-180" : "rotate-0")}
-        />
+        {!isOpen ? (
+          <IconAltArrowDown
+            width={24}
+            height={24}
+            aria-hidden
+            className="text-font-brand"
+          />
+        ) : (
+          <IconAltArrowUp
+            width={24}
+            height={24}
+            aria-hidden
+            className="text-font-brand"
+          />
+        )}
       </button>
 
       <div
+        id={contentId}
+        role="region"
+        aria-hidden={!isOpen}
+        inert={!isOpen}
         className={cn(
           styles.contentWrapper(),
           isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
         )}
       >
         <div className={styles.content()}>
-          <div className="bg-border-subtle h-px w-full" />
-          <div className="p-8x text-right">{children}</div>
+          <div className={styles.divider()} />
+          <div className={styles.contentInner()}>{children}</div>
         </div>
       </div>
     </div>

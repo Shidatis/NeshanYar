@@ -1,0 +1,110 @@
+import { prepareNestingPaths } from "./prepareNestingPaths";
+import { normalizePathPaint } from "./normalizePathPaint";
+import { normalizeExportedText } from "./normalizeExportedText";
+import { fromDocumentUnit, type SketchDocument } from "../../domain/documents";
+import { exportItems, toDesignNextBoxes } from "./designNextAdapter";
+import {
+  createDesignNextExporter,
+  loadDesignNextExport,
+} from "./designNextRuntime";
+
+export const UNCONVERTED_TEXT_EXPORT_MESSAGE =
+  "یک متن درون SVG به منحنی تبدیل نشد. متن توکار را در فایل مبدأ به منحنی تبدیل کنید.";
+
+/** Never silently emit text that depends on a font on another machine. */
+export class UnconvertedTextExportError extends Error {
+  readonly itemIds: readonly string[];
+  constructor(itemIds: readonly string[]) {
+    super(UNCONVERTED_TEXT_EXPORT_MESSAGE);
+    this.name = "UnconvertedTextExportError";
+    this.itemIds = itemIds;
+  }
+}
+
+const LIVE_TEXT = /<(?:[\w.-]+:)?text\b/i;
+export async function prepareDesignNextExport(
+  document: SketchDocument,
+  selectedIds: readonly string[] = [],
+) {
+  const items = exportItems(document, selectedIds);
+  const converted = new Map<string, SketchDocument["items"][number]>();
+  for (const item of items) {
+    let text = item.type === "text" ? item : null;
+    if (item.type === "svg" && !("vectorPaths" in item) && LIVE_TEXT.test(item.markup)) {
+      const { editableSvgText } = await import("../import-svg/editableSvgText");
+      text = await editableSvgText(item);
+    }
+    if (!text) continue;
+    const { designNextTextToVectorItem } = await import("../convert-to-curves/designNextTextToCurves");
+    converted.set(item.id, await designNextTextToVectorItem(text));
+  }
+  const selected = toDesignNextBoxes(converted.size ? {
+    ...document,
+    items: document.items.map(item => converted.get(item.id) ?? item),
+  } : document, selectedIds);
+  // Imported SVG objects keep their own <text> elements (DesignNext may emit
+  // them as live <text>): the same rule applies to them.
+  const textItems = selected.items.filter(
+    (item) =>
+      item.type === "text" ||
+      (item.type === "svg" &&
+        !("vectorPaths" in item) &&
+        LIVE_TEXT.test(item.markup)),
+  );
+  if (textItems.length) {
+    throw new UnconvertedTextExportError(textItems.map((item) => item.id));
+  }
+  const runtime = await loadDesignNextExport();
+  const exportBoxes = selected.boxes.map((box) => {
+    if (!box.nativeGeometrySource) return box;
+
+    return {
+      ...box,
+      strokePosition: "center" as const,
+    };
+  });
+  const exporter = createDesignNextExporter(
+    runtime,
+    exportBoxes,
+    {
+      ...document.page,
+      widthMm: fromDocumentUnit(document.page.width, "mm"),
+      heightMm: fromDocumentUnit(document.page.height, "mm"),
+    },
+    document.displayUnit,
+    selected.selectedIds,
+  );
+  const rawSvg = await exporter.buildExportSvg({
+    mode: selectedIds.length ? "selection" : "page",
+  });
+
+  const painted = normalizePathPaint(normalizeExportedText(rawSvg));
+  const svg = prepareNestingPaths(painted, runtime);
+  if (LIVE_TEXT.test(svg)) {
+    throw new UnconvertedTextExportError([]);
+  }
+
+  return {
+    svg,
+    scene: exporter.getLastExportScene(),
+    report: exporter.getLastExportReport(),
+    exporter,
+  };
+}
+
+export async function exportDocumentToSvg(
+  document: SketchDocument,
+  selectedIds: readonly string[] = [],
+): Promise<string> {
+  return (await prepareDesignNextExport(document, selectedIds)).svg;
+}
+
+export async function exportAndDownload(
+  document: SketchDocument,
+  selectedIds: readonly string[] = [],
+  filename = "Tabloyar-design",
+) {
+  const result = await prepareDesignNextExport(document, selectedIds);
+  result.exporter.downloadSvg(result.svg, filename);
+  return result.report;
+}

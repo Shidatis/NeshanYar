@@ -1,7 +1,6 @@
 import gulp from "gulp";
 import plumber from "gulp-plumber";
 import replace from "gulp-replace";
-import rename from "gulp-rename";
 import svgmin from "gulp-svgmin";
 import wrap from "gulp-wrap";
 import fs from "fs";
@@ -96,19 +95,22 @@ gulp.task("icons_components", function () {
     .pipe(replace(/<\/?svg(.*?)>/g, ""))
     .pipe(wrap({ src: jsx_template }))
     .pipe(
-      rename(function (pathObj) {
-        const finalName = toPascalCase(pathObj.basename);
-        const destPath = path.join(dest_folder + "/src", finalName + ".tsx");
+      new Transform({
+        objectMode: true,
+        transform(file, _enc, cb) {
+          const finalName = toPascalCase(path.basename(file.path, path.extname(file.path)));
+          const destPath = path.join(dest_folder, "src", finalName + ".tsx");
 
-        if (fs.existsSync(destPath)) {
-          pathObj.basename = ""; // skip file
-          return;
-        }
+          if (fs.existsSync(destPath)) {
+            cb();
+            return;
+          }
 
-        pathObj.basename = finalName;
-        pathObj.extname = ".tsx";
-        icons_component_list.push(finalName);
-        createdFiles.push(finalName); // اضافه کردن به آرایه فایل‌های ساخته شده
+          file.basename = finalName + ".tsx";
+          icons_component_list.push(finalName);
+          createdFiles.push(finalName);
+          cb(null, file);
+        },
       }),
     )
     .pipe(gulp.dest(dest_folder + "/src"))

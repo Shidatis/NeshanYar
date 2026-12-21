@@ -4,6 +4,7 @@ import { Group, Label, Text } from "react-aria-components";
 import { cn } from "st/utils/utils";
 import { IFieldFrameProps } from "st/types/elementTypes";
 import { tv } from "tailwind-variants";
+import { IconClose } from "icons";
 
 const InputStyle = tv({
   base: "w-full min-w-0 body-base border bg-surface-defaultWhite  hover:border-border-strong rounded-8r animate-in duration-300 transition-all flex justify-between items-center gap-2x p-8x ",
@@ -14,10 +15,9 @@ const InputStyle = tv({
       disabled:
         "border-border-subtle text-font-neutral pointer-events-none hover:border-white",
       error: "border-error-500 text-font-error hover:border-error-700",
-      success:
-        "border-success-500 text-font-success hover:border-success-700",
+      success: "border-success-500 text-font-success hover:border-success-700",
       withValue:
-        "border-border-strong focus-within:border-border-brandSubtle text-font-brand focus-within:text-font-brand  ",
+        "border-border-strong focus-within:border-border-brandSubtle text-font-brand focus-within:text-font-brand",
     },
     size: {
       sm: "h-11",
@@ -28,7 +28,7 @@ const InputStyle = tv({
   },
   defaultVariants: {
     state: "default",
-    size: "md",
+    size: "sm",
   },
 });
 
@@ -65,11 +65,12 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
       description,
       labelProps,
       hasStar,
-      starColor = "error",
+      starColor = "default",
       hasClear,
       clearValue,
       descriptionClassName,
       fieldFrameClassName,
+      labelClassName,
     },
     ref,
   ) => {
@@ -90,7 +91,10 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
       >
         {label && (
           <Label
-            className="field-frame-label heading-6 text-font-default w-fit select-none"
+            className={cn(
+              "field-frame-label heading-b6 text-font-default w-fit select-none",
+              labelClassName,
+            )}
             {...labelProps}
             onClick={onLabelClick}
           >
@@ -109,7 +113,9 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
                           ? "text-font-warning"
                           : starColor === "info"
                             ? "text-font-info"
-                            : "text-font-success",
+                            : starColor === "default"
+                              ? "text-font-default"
+                              : "text-font-success",
                 )}
               >
                 *
@@ -125,8 +131,8 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
         >
           {Right}
           {children}
-          <div className="gap-1x flex items-center">
-            {/* {hasClear && clearValue && state !== "disabled" && (
+          <div className="gap-1x flex shrink-0 items-center">
+            {hasClear && clearValue && state !== "disabled" && (
               <IconClose
                 className="text-error-400 cursor-pointer"
                 onClick={(e) => {
@@ -134,7 +140,7 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
                   clearValue();
                 }}
               />
-            )} */}
+            )}
             {Left}
           </div>
         </Wrapper>
@@ -145,7 +151,7 @@ const FieldFrame = React.forwardRef<HTMLDivElement, IFieldFrameProps>(
               // expose "description", which throws Invalid slot in production.
               <p
                 role="alert"
-                className="field-frame-error caption-sm text-font-error"
+                className="field-frame-error caption-sm text-font-error!"
               >
                 {errorMessage}
               </p>

@@ -81,10 +81,25 @@ export const JODIT_FA_I18N: Record<string, string> = Object.freeze({
   "Insert Special Character": "درج نماد خاص",
   Border: "مرز",
   "Vertical align": "تراز عمودی",
-  Normal: "عادی",
+  "Horizontal align": "تراز افقی",
+  Normal: "پیش‌فرض",
+  Align: "تراز تصویر",
+  Left: "چپ",
+  Center: "وسط",
+  Right: "راست",
   Top: "بالا",
   Middle: "وسط",
   Bottom: "پایین",
+  "Image properties": "ویژگی‌های تصویر",
+  Alternative: "متن جایگزین",
+  Caption: "زیرنویس",
+  Styles: "استایل",
+  Classes: "کلاس‌ها",
+  Margin: "حاشیه",
+  top: "بالا",
+  right: "راست",
+  bottom: "پایین",
+  left: "چپ",
   Split: "جداسازی",
   "Split vertical": "جداسازی عمودی",
   "Split horizontal": "جداسازی افقی",
@@ -111,16 +126,38 @@ export const JODIT_FA_I18N: Record<string, string> = Object.freeze({
   "Select all": "انتخاب همه",
   "Open in new tab": "باز کردن در صفحه جدید",
   "No follow": "بدون انتقال اعتبار سئو",
-  "Search for":"جستجو"
+  "Search for": "جستجو",
 });
 
 export const TOOLBAR_BUTTONS =
-  "bold,italic,underline,strikethrough,|,font,fontsize,brush,paragraph,|,align,|,ul,ol,outdent,indent,|,link,image,video,table,|,undo,redo,|,cut,copy,paste,find,selectall,|,source,print,fullsize,preview";
+  "bold,italic,underline,strikethrough,|,font,fontsize,brush,paragraph,|,align,|,ul,ol,outdent,indent,|,link,customImage,video,customTable,|,undo,redo,|,cut,copy,paste,find,selectall,|,source,print,fullsize,preview";
 
-export const PREVIEW_FONT_FAMILY =
-  "var(--fontfamily-iransans, iransans), sans-serif";
-export const PREVIEW_FONT_ASSETS_MARKER_ID = "rte-preview-font-assets";
-export const PREVIEW_FONT_STYLE_ID = "rte-preview-font-style";
+/** فونت‌های پروژه که در layout به‌صورت CSS variable لود می‌شوند */
+const RTE_PROJECT_FONTS = [
+  { cssVar: "--font-iransans", label: "ایران‌سنس" },
+  { cssVar: "--font-shabnam", label: "شبنم" },
+  { cssVar: "--font-kahroba-vf", label: "کهربا" },
+] as const;
+
+/**
+ * لیست فونت RTE با نام واقعی font-family (نه var()).
+ * جودیت برای اعمال/تشخیص فونت به نام computed نیاز دارد؛ var() معمولاً اعمال نمی‌شود.
+ */
+export function resolveRteFontList(): Record<string, string> {
+  const list: Record<string, string> = { "": "پیش‌فرض" };
+
+  if (typeof window !== "undefined") {
+    const root = getComputedStyle(document.documentElement);
+    for (const { cssVar, label } of RTE_PROJECT_FONTS) {
+      const family = root.getPropertyValue(cssVar).trim();
+      if (family) list[family] = label;
+    }
+  }
+
+  list["Tahoma, Geneva, sans-serif"] = "تاهوما";
+  list["Arial, Helvetica, sans-serif"] = "Arial";
+  return list;
+}
 
 export const DEFAULT_RTE_CONFIG = {
   readonly: false,
@@ -140,17 +177,25 @@ export const DEFAULT_RTE_CONFIG = {
   askBeforePasteHTML: false,
   askBeforePasteFromWord: false,
   defaultActionOnPaste: "insert_clear_html",
+  disablePlugins: ["add-new-line"],
+  // آپلود تصویر از FileUploadProvider انجام می‌شود؛ مسیر base64/blob جودیت خاموش است
   uploader: {
-    insertImageAsBase64URI: true,
+    insertImageAsBase64URI: false,
   },
+  imageProcessor: {
+    replaceDataURIToBlobIdInView: false,
+  },
+  enableDragAndDropFileToEditor: false,
   i18n: {
     fa: JODIT_FA_I18N,
   },
   style: {
     fontSize: "14px",
-    fontFamily: "Dana, sans-serif",
+    fontFamily: "var(--fontfamily-iransans)",
   },
   editorClassName: "jodit-wysiwyg-custom",
   iframe: false,
   enter: "p",
+  sourceEditor: "area",
+  beautifyHTML: false,
 } as unknown as Partial<ConfigType>;

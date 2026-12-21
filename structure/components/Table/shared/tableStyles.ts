@@ -1,17 +1,17 @@
 import { tv } from "tailwind-variants";
 
 export const tableStyle = tv({
-  base: "w-full border-separate border-spacing-0 text-center",
+  base: "w-full table-fixed border-separate border-spacing-0 text-start",
 });
 
 export const tableHeaderStyle = tv({
-  base: "py-8x [&_th]:py-8x [&_th:not(:last-child)]:border-l-0 [&_th:not(:first-child)]:border-r-0",
+  base: "[&_th]:py-0",
   variants: {
     variant: {
       primary:
-        "bg-surface-default text-font-neutral [&_th]:border-border-brand [&_th:first-child]:rounded-r-8r [&_th:last-child]:rounded-l-8r",
+        "bg-surface-brandSubtle text-font-default border-b border-border-subtle",
       secondary:
-        "bg-surface-subtle text-font-default [&_th]:border [&_th]:border-border-subtle [&_th:first-child]:rounded-tr-12r [&_th:last-child]:rounded-tl-12r",
+        "bg-surface-brandSubtle text-font-default border-b border-border-subtle",
     },
   },
   defaultVariants: {
@@ -20,11 +20,11 @@ export const tableHeaderStyle = tv({
 });
 
 export const tableHeaderDividerStyle = tv({
-  base: "p-8x border-l text-center",
+  base: "heading-6 px-8x py-16x text-start",
   variants: {
     variant: {
-      primary: "border-border-strong",
-      secondary: "border-border-subtle",
+      primary: "",
+      secondary: "",
     },
   },
   defaultVariants: {
@@ -33,21 +33,21 @@ export const tableHeaderDividerStyle = tv({
 });
 
 export const tableHeaderCellStyle = tv({
-  base: "body-base  ",
+  base: "heading-6 text-font-default",
   variants: {
     hasSort: {
-      true: " justify-between items-center",
+      true: "justify-between items-center",
       false: "",
     },
   },
 });
 
 export const tableBodyStyle = tv({
-  base: "before:content-[''] before:block",
+  base: "",
   variants: {
     variant: {
-      primary: "before:h-1",
-      secondary: "before:h-0",
+      primary: "",
+      secondary: "",
     },
   },
   defaultVariants: {
@@ -56,15 +56,15 @@ export const tableBodyStyle = tv({
 });
 
 export const tableRowStyle = tv({
-  base: "group duration-100 transition ease-in-out",
+  base: "table-data-row group duration-100 transition-colors ease-in-out outline-none data-[focus-visible]:bg-surface-brandSubtle",
   variants: {
     variant: {
-      primary: "hover:bg-surface-brandSubtle text-font-neutral",
-      secondary: "hover:bg-surface-strong text-font-default",
+      primary: "text-font-brand",
+      secondary: "text-font-brand",
     },
     isOdd: {
-      true: "",
-      false: "",
+      true: "bg-surface-default",
+      false: "bg-surface-defaultWhite",
     },
     isExpanded: {
       true: "[&_td]:border-b-0",
@@ -74,20 +74,11 @@ export const tableRowStyle = tv({
 });
 
 export const tableBodyCellStyle = tv({
-  base: [
-    "overflow-hidden body-base py-8x",
-    "border-border-subtle border-b last:border-l first:border-r",
-  ],
+  base: ["overflow-hidden body-base", "border-border-subtle border-b"],
   variants: {
     variant: {
-      primary: [
-        "[tr:first-child_&]:border-t",
-        "[tr:first-child_&]:first:rounded-tr-8r [tr:first-child_&]:last:rounded-tl-8r",
-        "[tr:last-child_&]:first:rounded-br-8r [tr:last-child_&]:last:rounded-bl-8r",
-      ],
-      secondary: [
-        "[tr:last-child_&]:first:rounded-br-12r [tr:last-child_&]:last:rounded-bl-12r",
-      ],
+      primary: "",
+      secondary: "",
     },
   },
   defaultVariants: {
@@ -98,17 +89,16 @@ export const tableBodyCellStyle = tv({
 export const tableDetailCellStyle = tv({
   base: [
     "overflow-hidden body-base bg-surface-subtle",
-    "border-border-subtle border-b first:border-r last:border-l",
-    "[tr:last-child_&]:first:rounded-br-8r [tr:last-child_&]:last:rounded-bl-8r",
+    "border-border-subtle border-b",
   ],
 });
 
 export const tableBodyDividerStyle = tv({
-  base: "p-8x! border-l transition-[border-color]",
+  base: "px-8x py-12x transition-colors",
   variants: {
     variant: {
-      primary: "border-border-strong group-hover:border-border-default",
-      secondary: "border-border-strong",
+      primary: "",
+      secondary: "",
     },
   },
   defaultVariants: {
@@ -117,16 +107,19 @@ export const tableBodyDividerStyle = tv({
 });
 
 export const tableBodyCellWrapper = tv({
-  base: " text-center transition-colors ",
+  base: "text-start transition-colors",
   variants: {
     variant: {
-      primary: "text-font-neutral group-hover:text-font-default",
-      secondary: "text-font-default",
+      primary: "text-font-brand",
+      secondary: "text-font-brand",
     },
     hasFullSize: {
       true: "",
       false: "flex items-center justify-start",
     },
+  },
+  defaultVariants: {
+    variant: "primary",
   },
 });
 

@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
-import { FocusRing } from "react-aria";
+// import { FocusRing } from "react-aria";
 import {
   Slider as AriaSlider,
   type SliderProps as AriaSliderProps,
@@ -44,7 +44,7 @@ const fillStyles = tv({
 
 const thumbStyles = tv({
   // extend: FocusRing,
-  base: "w-16x h-16x group-orientation-horizontal:mt-4 group-orientation-vertical:ml-2.5 cursor-pointer rounded-full bg-primary-500 shadow-[0_0_0_8px_rgba(134,171,71,0.35)]",
+  base: "w-16x h-16x group-orientation-horizontal:mt-4 group-orientation-vertical:ml-2.5 cursor-pointer rounded-full bg-primary-500 shadow-[0_0_0_8px_rgba(12,158,158,0.28)] outline-none",
   variants: {
     isDragging: {
       true: "forced-colors:bg-[ButtonBorder]",
@@ -158,6 +158,7 @@ export function AmountSlider<T extends number | number[]>({
       value={localValue}
       onChange={(newValue) => {
         setLocalValue(newValue as T);
+        onChangeEnd?.(newValue as T);
       }}
       onChangeEnd={(newValue) => {
         setLocalValue(newValue as T);
@@ -167,14 +168,16 @@ export function AmountSlider<T extends number | number[]>({
       maxValue={maxValue}
       className={cn("gap-12x flex flex-col px-4", props.className)}
     >
-      <Label className={cn("body-base text-font-default", labelClassName)}>
-        {label}
-      </Label>
+      {label ? (
+        <Label className={cn("body-base text-font-default", labelClassName)}>
+          {label}
+        </Label>
+      ) : null}
 
       {showMinMax && hasMinMax && (
         <div className="body-base text-font-default flex w-full justify-between">
-          <span>پایان: {formatNumber(maxValue) + " " + unit}</span>
-          <span>شروع از: {formatNumber(minValue) + " " + unit}</span>
+          <span>پایان: {formatNumber(maxValue, "en") + " " + unit}</span>
+          <span>شروع از: {formatNumber(minValue, "en") + " " + unit}</span>
         </div>
       )}
 
@@ -243,8 +246,8 @@ export function AmountSlider<T extends number | number[]>({
                     left: `${centerPercent * 100}%`,
                   }}
                 >
-                  از {formatNumber(Number(state.values[0]))} تا{" "}
-                  {formatNumber(Number(state.values[1]))} {unit}
+                  از {formatNumber(Number(state.values[0]), "en")} تا{" "}
+                  {formatNumber(Number(state.values[1]), "en")} {unit}
                 </div>
               );
             }
@@ -270,7 +273,7 @@ export function AmountSlider<T extends number | number[]>({
                         left: `${percent * 100}%`,
                       }}
                     >
-                      {formatNumber(Number(val))} {unit}
+                      {formatNumber(Number(val), "en")} {unit}
                     </div>
                   );
                 })}
@@ -301,7 +304,7 @@ export function AmountSlider<T extends number | number[]>({
                       left: `${percent * 100}%`,
                     }}
                   >
-                    {formatNumber(Number(val))} {unit}
+                    {formatNumber(Number(val), "en")} {unit}
                   </div>
                 );
               })}

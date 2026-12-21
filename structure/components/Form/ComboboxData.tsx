@@ -17,13 +17,12 @@ interface IComboboxDataProps {
     hasPagination?: boolean;
   }>;
   fetchFirst?: boolean;
-  params?: Record<string, string | number>;
+  params?: Record<string, string | number | boolean>;
   queryKey: readonly unknown[];
   datakey?: string;
   id?: string;
   label?: string;
   afterFetch?: (data: any) => void;
-  // scope?: ApiScope;
   hasPagination?: boolean;
   searchKey?: string;
   totalItemsKey?: string;
@@ -45,30 +44,29 @@ const ComboboxData: React.FC<IComboboxDataProps> = ({
   // scope = "public",
   hasPagination = false,
   searchKey = "search",
-  totalItemsKey = "data.pagination.total",
+  totalItemsKey = "data.total",
 }) => {
   const [enabled, setEnabled] = useState(fetchFirst);
   const [search, setSearch] = useState("");
 
-const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
 
-useEffect(() => {
-  // Allow dependent comboboxes (e.g. city after province is set)
-  // to start fetching when `fetchFirst` becomes true after mount.
-  if (fetchFirst) {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setEnabled(true);
-  }
-}, [fetchFirst]);
+  useEffect(() => {
+    // Allow dependent comboboxes (e.g. city after province is set)
+    // to start fetching when `fetchFirst` becomes true after mount.
+    if (fetchFirst) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setEnabled(true);
+    }
+  }, [fetchFirst]);
 
-useEffect(() => {
-  const timer = setTimeout(() => {
-    setDebouncedSearch(search);
-  }, 500);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 500);
 
-  return () => clearTimeout(timer);
-}, [search]);
-
+    return () => clearTimeout(timer);
+  }, [search]);
 
   // Serializable params for the query key. A params *function* alone is not
   // hashed by React Query, so dependent filters would never refetch.
@@ -77,7 +75,7 @@ useEffect(() => {
       ...params,
       ...(hasPagination
         ? {
-            pageSize: PAGE_SIZE,
+            limit: PAGE_SIZE,
             [searchKey]: debouncedSearch,
           }
         : {}),
@@ -86,8 +84,7 @@ useEffect(() => {
   );
 
   const paramsReady =
-    !params ||
-    Object.values(params).every((v) => v != null && v !== "");
+    !params || Object.values(params).every((v) => v != null && v !== "");
 
   const {
     data,
@@ -131,10 +128,9 @@ useEffect(() => {
     hasToast: false,
   });
 
-
   const items = useMemo(() => {
     if (!data?.pages) return [];
-    
+
     return data.pages.flatMap((page: any) => {
       const pageData = datakey ? getNestedValue(page, datakey) : page;
 

@@ -1,0 +1,106 @@
+/* Complementary interlocking slant — rounded outer corners (radius-8r) */
+.buttons {
+  display: flex;
+  width: 100%;
+  gap: 6px;
+  --h: 2.25rem;
+  --r: var(--radius-8r);
+  --slant: calc(0.577 * var(--h));
+  direction: ltr;
+  box-sizing: border-box;
+}
+
+.buttons button {
+  /* جزئیات اقدام — secondary، گوشه چپ گرد */
+  --_bg: var(--color-secondary-500);
+  --_fg: #fff;
+  flex: calc(1 + var(--_s, 0));
+  min-width: 0;
+  height: var(--h);
+  cursor: pointer;
+  color: var(--_fg);
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 calc(0.3 * var(--h)) 0 0.75rem;
+  margin: 0 calc(-0.288 * var(--h)) 0 0;
+  box-sizing: border-box;
+  background: var(--_bg);
+  border-radius: var(--r) 0 0 var(--r);
+  clip-path: polygon(
+    0 var(--r),
+    calc(var(--r) * 0.292) calc(var(--r) * 0.292),
+    var(--r) 0,
+    100% 0,
+    calc(100% - var(--slant)) 100%,
+    var(--r) 100%,
+    calc(var(--r) * 0.292) calc(100% - var(--r) * 0.292),
+    0 calc(100% - var(--r))
+  );
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+  transition:
+    flex 0.35s ease,
+    filter 0.2s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.buttons button + button {
+  /* راست — رنگ primary پر (جای قبلی)، گوشه راست گرد */
+  --_bg: var(--color-primary-500);
+  --_fg: #fff;
+  flex: calc(1.15 + var(--_s, 0));
+  padding: 0 0.75rem 0 calc(0.3 * var(--h));
+  margin: 0 0 0 calc(-0.288 * var(--h));
+  border-radius: 0 var(--r) var(--r) 0;
+  clip-path: polygon(
+    var(--slant) 0,
+    calc(100% - var(--r)) 0,
+    calc(100% - var(--r) * 0.292) calc(var(--r) * 0.292),
+    100% var(--r),
+    100% calc(100% - var(--r)),
+    calc(100% - var(--r) * 0.292) calc(100% - var(--r) * 0.292),
+    calc(100% - var(--r)) 100%,
+    0 100%
+  );
+  box-shadow: 0 4px 14px rgb(12 158 158 / 0.28);
+}
+
+.buttons button:focus-visible {
+  outline: 2px solid var(--color-primary-700);
+  outline-offset: 3px;
+}
+
+.buttons button:hover {
+  --_s: 0.55;
+  filter: brightness(1.03);
+}
+
+.buttons button:active {
+  filter: brightness(0.96);
+  box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0.06);
+}
+
+.buttons button span {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buttons button {
+    transition:
+      filter 0.2s ease,
+      box-shadow 0.2s ease,
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .buttons button:hover {
+    --_s: 0;
+  }
+}

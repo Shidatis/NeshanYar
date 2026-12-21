@@ -4,6 +4,9 @@ interface IResendCodeProps {
   handleResend: VoidFunction;
 }
 
+const toPersianDigits = (value: string) =>
+  value.replace(/\d/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)] ?? digit);
+
 const ResendCode: React.FC<IResendCodeProps> = ({ handleResend }) => {
   const initialSeconds = 120;
 
@@ -28,11 +31,9 @@ const ResendCode: React.FC<IResendCodeProps> = ({ handleResend }) => {
   }, [active]);
 
   const formatted = useMemo(() => {
-    const m = Math.floor(remaining / 60)
-      .toString()
-      .padStart(2, "0");
+    const m = Math.floor(remaining / 60);
     const s = (remaining % 60).toString().padStart(2, "0");
-    return `${m}:${s}`;
+    return toPersianDigits(`${m}:${s}`);
   }, [remaining]);
 
   const handleResendInner = () => {
@@ -44,25 +45,30 @@ const ResendCode: React.FC<IResendCodeProps> = ({ handleResend }) => {
 
   return (
     <div
-      className="body-base "
+      className="body-base gap-8x flex w-full items-start justify-end justify-between"
       role="group"
-      aria-label="Resend timer"
+      aria-label="ارسال مجدد کد"
     >
-      {active && (
-        <div className="w-full justify-between flex">
-          <span className="text-font-default">ارسال مجدد</span>
-          <span className="text-font-accent" aria-live="polite">
-            {formatted}{" "} ثانیه
+      {active ? (
+        <>
+          <span className="text-font-neutral flex-1 text-start">
+            ارسال مجدد کد یکبار مصرف
           </span>
-        </div>
-      )}
-      {!active && (
+          <span
+            className="body-Mbase text-font-default shrink-0"
+            aria-live="polite"
+          >
+            {formatted} دقیقه
+          </span>
+        </>
+      ) : (
         <button
+          type="button"
           onClick={handleResendInner}
-          className="text-font-adminADark cursor-pointer w-full text-right"
-          title={"ارسال مجدد کد"}
+          className="body-base text-font-brand w-full cursor-pointer text-start underline-offset-4 hover:underline"
+          title="ارسال مجدد کد یکبار مصرف"
         >
-          ارسال مجدد
+          ارسال مجدد کد یکبار مصرف
         </button>
       )}
     </div>

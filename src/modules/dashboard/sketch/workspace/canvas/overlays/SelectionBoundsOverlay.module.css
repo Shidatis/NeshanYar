@@ -1,0 +1,13 @@
+.touchResizeTarget {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .touchResizeTarget {
+    display: initial;
+  }
+
+  .rotationTarget {
+    r: 22px;
+  }
+}

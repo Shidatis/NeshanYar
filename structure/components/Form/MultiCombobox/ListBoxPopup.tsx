@@ -12,6 +12,7 @@ import Option from "./Option";
 import { ComboOption } from "./MultiCombobox";
 import Spinner from "st/components/Spinner";
 import { cn } from "st/utils/utils";
+import { LoadMoreTrigger } from "st/components/Table";
 
 export default function ListBoxPopup({
   state,
@@ -26,9 +27,13 @@ export default function ListBoxPopup({
   canSearch,
   selectedKey,
   portal,
+  hasPagination,
+  onScrollFetch,
+  needFetchMore,
+  renderItem,
 }) {
   const ref = useRef(null);
-  const inputRef = useRef(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const listState = useListState({
     items,
@@ -36,7 +41,7 @@ export default function ListBoxPopup({
     selectedKeys: selectedKey ?? new Set(),
     children: (item: ComboOption) => (
       <Item key={String(item.id)} textValue={item.label}>
-        {item.label}
+        {renderItem ? renderItem(item) : item.label}
       </Item>
     ),
   });
@@ -100,23 +105,34 @@ export default function ListBoxPopup({
     ref,
   );
 
-  const { overlayProps: positionProps } = useOverlayPosition({
+  const { overlayProps: positionProps, updatePosition } = useOverlayPosition({
     targetRef: triggerRef,
     overlayRef: ref,
     isOpen: state.isOpen,
     placement: "bottom start",
     offset: 15,
-    onClose: () => {},
+    // null disables react-aria's close-on-scroll; we reposition instead
+    onClose: null,
   });
 
   React.useEffect(() => {
     if (!state.isOpen) return;
-    const t = setTimeout(() => {
-      inputRef.current?.focus();
-    }, 0);
 
-    return () => clearTimeout(t);
-  }, [state.isOpen]);
+    const onScroll = (event: Event) => {
+      const target = event.target;
+      if (
+        target instanceof Node &&
+        ref.current &&
+        ref.current.contains(target)
+      ) {
+        return;
+      }
+      updatePosition();
+    };
+
+    window.addEventListener("scroll", onScroll, true);
+    return () => window.removeEventListener("scroll", onScroll, true);
+  }, [state.isOpen, updatePosition]);
 
   const collections = useMemo(
     () => Array.from(listState.collection),
@@ -151,6 +167,17 @@ export default function ListBoxPopup({
   };
 
   const isReady = positionProps.style.position !== "fixed";
+
+
+  React.useEffect(() => {
+    if (!state.isOpen || !canSearch || !isReady) return;
+
+    const timer = window.setTimeout(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [state.isOpen, canSearch, isReady, forceUpdate]);
+
   const isFirstLoading = isEmpty && isLoading;
   const isFirstError = isEmpty && isError;
   const Container = portal ? Overlay : Fragment;
@@ -162,10 +189,11 @@ export default function ListBoxPopup({
         {...overlayProps}
         {...positionProps}
         ref={ref}
+        {...(portal ? { "data-react-aria-top-layer": true } : null)}
         style={{ ...positionProps.style, minWidth: width }}
         onWheel={(e) => e.stopPropagation()}
         className={`
-        fancy-scrollbar rounded-8r bg-surface-default p-8x hover:border-border-subtle z-[9999] max-h-56! origin-top overflow-y-auto border
+        fancy-scrollbar scroll-stable rounded-8r bg-surface-default p-8x hover:border-border-subtle z-[9999] max-h-56! origin-top overflow-y-auto border
     border-transparent shadow transition-opacity duration-150 ease-out hover:border
     ${state.isOpen && isReady ? "opacity-100" : " pointer-events-none opacity-0"}
           `}
@@ -226,9 +254,14 @@ export default function ListBoxPopup({
               </div>
             )}
             {isError && (
-              <div className="text-font-erroDark body-base flex h-8 items-center justify-center">
+              <div className="text-font-error body-base flex h-8 items-center justify-center">
                 خطایی رخ داده است
               </div>
+            )}
+            {hasPagination && needFetchMore && (
+              <LoadMoreTrigger
+                onVisible={() => !isLoading && !isError && onScrollFetch()}
+              />
             )}
           </>
         )}

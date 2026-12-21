@@ -1,0 +1,98 @@
+@reference "../../../../../app/globals.css";
+
+.toolbar {
+  @apply border-border-subtle bg-surface-defaultWhite text-font-default rounded-8r gap-4x p-4x;
+  position: fixed;
+  z-index: 20;
+  display: flex;
+  width: max-content;
+  align-items: center;
+  overflow-x: auto;
+  border-width: 1px;
+  box-shadow: 0 2px 8px #0002;
+  transform: translateY(-100%);
+}
+.toolbar > * {
+  flex-shrink: 0;
+}
+.colorPopover {
+  @apply bg-surface-defaultWhite border-border-subtle text-font-default rounded-8r;
+  width: 224px;
+  max-width: calc(100vw - 16px);
+  max-height: min(440px, var(--available-height));
+  overflow-y: auto;
+  padding: 8px;
+  border-width: 1px;
+  z-index: 60;
+  box-shadow: 0 4px 16px #0002;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  justify-items: center;
+  gap: 4px;
+}
+.colorTrigger > * {
+  width: 16px !important;
+  height: 16px !important;
+}
+.quick {
+  position: fixed;
+  z-index: 19;
+  transform: translate(-50%, -50%);
+}
+.preview {
+  max-height: 14rem;
+  overflow: auto;
+}
+.preview :global(table) {
+  width: 100%;
+}
+.preview :global(:is(td, th)) {
+  min-width: 1rem;
+  height: 1.5rem;
+}
+.themeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .themeGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.themeCard {
+  @apply border-border-subtle bg-surface-defaultWhite text-font-default rounded-8r gap-4x p-8x;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-width: 1px;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.themeCard:hover {
+  border-color: var(--color-border-brand);
+}
+.themeCardSelected {
+  border-color: var(--color-border-brand);
+  box-shadow: 0 0 0 1px var(--color-border-brand);
+  background: var(--color-surface-brandSubtle);
+}
+.themePreview {
+  pointer-events: none;
+  overflow: hidden;
+}
+.themePreview :global(table) {
+  width: 100%;
+  font-size: 8px;
+  line-height: 1.2;
+}
+.themePreview :global(:is(td, th)) {
+  min-width: 0;
+  height: 0.85rem;
+  padding: 0.15rem !important;
+}

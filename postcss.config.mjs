@@ -2,7 +2,7 @@ const config = {
   plugins: {
     "@tailwindcss/postcss": {},
   },
-  tailwindFunctions: ["tv"],
+  // tailwindFunctions: ["tv"],
 };
 
 export default config;

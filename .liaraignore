@@ -1,3 +1,32 @@
-package-lock.json
+# When .liaraignore exists, Liara ignores .gitignore — keep common excludes here too.
+node_modules
+.next
+out
+build
+coverage
+.vercel
+.cursor
+.env
+.env.*
+*.pem
+*.zip
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
+package-lock.json
 /app/lab
+/app/(lab)
+
+# Capacitor / Android — not needed for Next.js deploy on Liara
+android
+resources
+www
+tmp
+*.apk
+*.aab
+*.keystore
+*.jks

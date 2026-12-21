@@ -15,7 +15,7 @@ import { tv } from "tailwind-variants";
 
 const buttonStyles = tv({
   // extend: FocusRing,
-  base: "border-0 bg-transparent flex gap-2 items-center cursor-default rounded-xs font-sans text-sm text-neutral-800 dark:text-neutral-200 [-webkit-tap-highlight-color:transparent]",
+  base: "border-0 bg-transparent flex gap-2 items-center cursor-default rounded-xs font-sans text-sm text-font-default [-webkit-tap-highlight-color:transparent]",
 });
 
 export type ColorPickerProps = Omit<AriaColorPickerProps, "children">;
@@ -28,7 +28,7 @@ export function ColorPicker({ ...props }: ColorPickerProps) {
           <ColorSwatch />
         </Button>
         <Popover placement="bottom start" offset={15}>
-          <Dialog className="border-border-strong p-16x rounded-12r flex flex-col gap-2 border bg-white! shadow-md">
+          <Dialog className="border-border-strong p-16x rounded-12r flex flex-col gap-2 border bg-surface-defaultWhite! shadow-md">
             <ColorArea
               colorSpace="hsb"
               xChannel="saturation"

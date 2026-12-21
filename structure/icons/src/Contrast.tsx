@@ -1,0 +1,10 @@
+import BaseIcon from "../base-icon";
+import type { SvgIcon } from '../icon.types';
+
+export default function SvgIcon(props:SvgIcon) {
+  return (
+    <BaseIcon viewBox="0 0 24 24" {...props}>
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/>
+    </BaseIcon>
+  );
+}

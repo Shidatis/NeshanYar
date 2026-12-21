@@ -1,0 +1,305 @@
+/* Registered, so they ease toward the picked date: positions of the rulers and the reels. */
+@property --dpos {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --dt {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --mpos {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --ypos {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --y1 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --y2 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --y3 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --wdpos {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --hpos {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --ht {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --mipos {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --mit {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.ruler-dp-popover,
+.ruler-dp-popover button {
+  font-family: var(--fontfamily-iransans);
+}
+
+.ruler-dp-card {
+  --rdp-shade: color-mix(
+    in srgb,
+    var(--color-surface-default) 85%,
+    transparent
+  );
+  display: grid;
+  gap: 6px;
+  inline-size: min(400px, calc(100vw - 32px));
+  padding-block: 20px 12px;
+  color: var(--color-font-default);
+  /* Turned on after the first frame, so opening the picker does not spin from zero. */
+  transition-duration: 0s;
+  transition-timing-function: cubic-bezier(0.2, 0.9, 0.25, 1);
+  transition-property:
+    --dpos, --dt, --mpos, --ypos, --y1, --y2, --y3, --wdpos, --hpos, --ht,
+    --mipos, --mit;
+}
+.ruler-dp-card[data-ready] {
+  transition-duration: 650ms;
+}
+.ruler-dp-card[data-ready][data-dragging] {
+  transition-duration: 250ms;
+}
+
+/* ----- Reels: a strip of symbols rolled so the value sits in the window ----- */
+
+.ruler-dp-reel {
+  --cell: 1.2em;
+  display: block;
+  block-size: var(--cell);
+  overflow: hidden;
+  mask: linear-gradient(transparent, black 22% 78%, transparent);
+}
+.ruler-dp-strip {
+  display: grid;
+  justify-items: start;
+  translate: 0 calc(var(--d) * -1 * var(--cell));
+  /* Blurred only while turning: by the distance to the nearest symbol, 0 on it, 1 half way. */
+  filter: blur(
+    calc(2 * max(var(--d) - round(var(--d)), round(var(--d)) - var(--d)) * 3px)
+  );
+  i {
+    block-size: var(--cell);
+    line-height: var(--cell);
+    font-style: normal;
+    white-space: nowrap;
+  }
+}
+/* Digits read left to right inside the right-to-left row. */
+.ruler-dp-number {
+  display: flex;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+  .ruler-dp-strip {
+    justify-items: center;
+  }
+}
+
+.ruler-dp-meta {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 24px 4px;
+  color: var(--color-font-neutral);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.ruler-dp-date {
+  display: flex;
+  align-items: center;
+  gap: 0.22em;
+  padding: 0 24px 12px;
+  font-size: clamp(36px, 10vw, 46px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* The tens of the day fold away below 10. */
+.ruler-dp-dt {
+  --d: var(--dt);
+  inline-size: calc(0.6em * clamp(0, var(--dt), 1));
+  .ruler-dp-strip {
+    justify-items: end;
+    justify-content: end;
+  }
+}
+.ruler-dp-du {
+  --d: mod(var(--dpos), 10);
+}
+.ruler-dp-mo {
+  --d: calc(var(--mpos) - 1);
+}
+.ruler-dp-wd {
+  --d: var(--wdpos);
+}
+.ruler-dp-y1 {
+  --d: mod(var(--y1), 10);
+}
+.ruler-dp-y2 {
+  --d: mod(var(--y2), 10);
+}
+.ruler-dp-y3 {
+  --d: mod(var(--y3), 10);
+}
+.ruler-dp-y4 {
+  --d: mod(var(--ypos), 10);
+}
+
+/* ----- Time: hh:mm on reels, then an hour and a minute ruler ----- */
+
+.ruler-dp-time {
+  display: grid;
+  gap: 6px;
+  margin-block-start: 8px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+.ruler-dp-clock {
+  justify-self: center;
+  align-items: center;
+  padding-block-end: 8px;
+  font-size: clamp(30px, 8vw, 38px);
+  font-weight: 500;
+  line-height: 1;
+  .ruler-dp-colon {
+    padding-inline: 0.08em;
+    color: var(--color-font-neutral);
+  }
+}
+.ruler-dp-ht {
+  --d: var(--ht);
+}
+.ruler-dp-hu {
+  --d: mod(var(--hpos), 10);
+}
+.ruler-dp-mt {
+  --d: var(--mit);
+}
+.ruler-dp-mu {
+  --d: mod(var(--mipos), 10);
+}
+
+/* ----- Rulers: one label per step under a tick, sliding so the value sits under the needle.
+   Values run right to left, so a drag to the right moves to later values. ----- */
+
+.ruler-dp-ruler {
+  position: relative;
+  direction: ltr;
+  block-size: 60px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y; /* a sideways drag turns the ruler; up and down still scroll */
+  user-select: none;
+  -webkit-user-select: none;
+  mask: linear-gradient(90deg, transparent, black 28% 72%, transparent);
+  /* Keyboard focus: a light band and a ring round the needle (an outline would be cut by the side fade). */
+  &:has(input:focus-visible) {
+    background: var(--color-surface-subtle);
+    &::after {
+      box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--color-primary-500) 40%, transparent);
+    }
+  }
+}
+.ruler-dp-card[data-dragging] .ruler-dp-ruler {
+  cursor: grabbing;
+}
+.ruler-dp-ruler::after {
+  content: "";
+  position: absolute;
+  inset: 4px auto auto calc(50% - 1.5px);
+  z-index: 2;
+  inline-size: 3px;
+  block-size: 24px;
+  border-radius: 2px;
+  background: var(--color-primary-500);
+}
+.ruler-dp-ruler input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.ruler-dp-track {
+  position: absolute;
+  inset-block: 0;
+  right: calc(50% - var(--gap) / 2);
+  display: flex;
+  flex-direction: row-reverse;
+  translate: calc(var(--index) * var(--gap));
+  span {
+    flex: none;
+    inline-size: var(--gap);
+    padding-block-start: 32px;
+    text-align: center;
+    color: var(--color-font-neutral);
+    font-size: 14px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    background:
+      linear-gradient(var(--color-font-default), var(--color-font-default)) 50%
+        6px / 2px 18px no-repeat,
+      linear-gradient(var(--color-border-strong), var(--color-border-strong)) 0
+        6px / 1.5px 10px no-repeat;
+  }
+}
+/* Values past the limit (days past the month's end), shaded with the card's colour. */
+.ruler-dp-ruler[data-limited]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--rdp-shade)
+      calc(50% - (var(--limit) - 0.5 - var(--index)) * var(--gap)),
+    transparent 0
+  );
+}
+
+.ruler-dp-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 16px 0;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ruler-dp-card[data-ready] {
+    transition-duration: 0s;
+  }
+}

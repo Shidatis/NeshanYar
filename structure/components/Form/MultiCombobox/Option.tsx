@@ -8,7 +8,7 @@ function Option({ item, state, onSelect }) {
   const isSelected = state.selectionManager.isSelected(item.key);
   const isItemDisabled = state.disabledKeys.has(item.key);
 
-  const { optionProps, isFocused, isDisabled } = useOption(
+  const { optionProps, isFocusVisible, isDisabled } = useOption(
     { key: item.key },
     state,
     ref,
@@ -23,16 +23,16 @@ function Option({ item, state, onSelect }) {
       dir="rtl"
       onClick={() => !disabled && onSelect(item.value)}
       onKeyDown={(e) =>
-        e.key === "Enter" ? (!disabled && onSelect(item.value)) : noOp
+        e.key === "Enter" ? !disabled && onSelect(item.value) : noOp
       }
       className={cn(
-        "p-8x body-base border-border-subtle flex h-11 cursor-pointer items-center justify-start gap-8x border-b transition-all ease-in-out last:border-b-0",
-        "border-b-border-light hover:bg-primary-500 hover:rounded-8r hover:text-font-defaultWhite",
+        "p-8x body-base border-border-subtle gap-8x flex h-11 cursor-pointer items-center justify-start border-b last:border-b-0",
+        "border-b-border-light hover:bg-primary-500 hover:rounded-8r hover:text-white",
         isSelected &&
-          "bg-surface-brandSubtle text-font-brand rounded-8r hover:text-white border-b-0",
-        isFocused &&
+          "bg-surface-brandSubtle text-font-brand rounded-8r border-b-transparent hover:text-white",
+        isFocusVisible &&
           !isSelected &&
-          "bg-primary-500 rounded-8r text-font-defaultWhite border-b-0",
+          "bg-primary-500 rounded-8r text-font-defaultWhite border-b-transparent",
         disabled && "pointer-events-none opacity-50",
       )}
     >
@@ -41,12 +41,10 @@ function Option({ item, state, onSelect }) {
           "rounded-4r flex size-[16px] shrink-0 items-center justify-center border",
           isSelected
             ? "border-border-brand bg-primary-500"
-            : "border-border-subtle bg-white",
+            : "border-border-subtle bg-surface-defaultWhite",
         )}
       >
-        {isSelected && (
-          <span className="size-[6px] rounded-sm bg-white" />
-        )}
+        {isSelected && <span className="size-[6px] rounded-sm bg-white" />}
       </span>
       {item.rendered}
     </li>

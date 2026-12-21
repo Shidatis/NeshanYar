@@ -131,6 +131,11 @@ const NumberInput: React.FC<INumberFieldProps> = ({
 
     setInternal(clean);
 
+    if (clean === "") {
+      if (value !== "" && value != null) onChange(null);
+      return;
+    }
+
     if (!isValidNumber(clean)) return;
 
     if (clean !== value) {

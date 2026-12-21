@@ -1,0 +1,96 @@
+/**
+ * Capacitor / Android edge-to-edge — global safe area (no transform).
+ *
+ * - Flow UI: body padding
+ * - Fixed sheets/modals: panels are `position:fixed` to the viewport (not the
+ *   overlay), so they need their own insets — overlay-only rules are not enough
+ * - Toast region: top offset includes status-bar inset
+ * - Never put `transform` on body (breaks Floating UI Popover/Menu)
+ *
+ * Class `tabloyar-cap-safe` from MainActivity + CapacitorRouteGuard.
+ * Keep MainActivity SAFE_AREA_BOOT_JS in sync with this file.
+ */
+html.tabloyar-cap-safe {
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+}
+
+html.tabloyar-cap-safe body {
+  box-sizing: border-box !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) !important;
+  padding-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px)) !important;
+  padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) !important;
+  padding-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px)) !important;
+}
+
+html.tabloyar-cap-safe #__next {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+}
+
+html.tabloyar-cap-safe .h-dvh,
+html.tabloyar-cap-safe .h-screen {
+  height: 100% !important;
+  max-height: 100% !important;
+}
+
+html.tabloyar-cap-safe .min-h-dvh,
+html.tabloyar-cap-safe .min-h-screen {
+  min-height: 100% !important;
+}
+
+/* Overlay backdrops */
+html.tabloyar-cap-safe .sheet-overlay,
+html.tabloyar-cap-safe .sheet-overlay-down,
+html.tabloyar-cap-safe .sheet-overlay-left,
+html.tabloyar-cap-safe .modal-overlay {
+  inset: unset !important;
+  top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) !important;
+  right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px)) !important;
+  bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) !important;
+  left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px)) !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+/* Sheet panels are fixed to the viewport themselves */
+html.tabloyar-cap-safe .sheet-left,
+html.tabloyar-cap-safe .sheet {
+  top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) !important;
+  bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+html.tabloyar-cap-safe .sheet-left {
+  left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px)) !important;
+}
+
+html.tabloyar-cap-safe .sheet {
+  right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px)) !important;
+}
+
+html.tabloyar-cap-safe .sheet-down {
+  bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) !important;
+  left: calc(16px + var(--safe-area-inset-left, env(safe-area-inset-left, 0px))) !important;
+  right: calc(16px + var(--safe-area-inset-right, env(safe-area-inset-right, 0px))) !important;
+  max-height: calc(
+    95% - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) -
+      var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
+  ) !important;
+}
+
+/* Global toast region (react-aria): fixed top-4 ignores body padding */
+html.tabloyar-cap-safe .toast-region,
+html.tabloyar-cap-safe .fixed.top-4.z-200 {
+  top: calc(
+    1rem + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
+  ) !important;
+}

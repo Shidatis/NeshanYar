@@ -17,7 +17,7 @@ const trackStyles = tv({
       vertical: 'w-6 h-50'
     },
     isDisabled: {
-      true: 'bg-neutral-300 dark:bg-neutral-800 forced-colors:bg-[GrayText]'
+      true: 'bg-surface-strong forced-colors:bg-[GrayText]'
     }
   }
 });
@@ -26,7 +26,9 @@ interface ColorSliderProps extends AriaColorSliderProps {
   label?: string;
 }
 
-export function ColorSlider({label, ...props}: ColorSliderProps) {
+export function ColorSlider({
+  // label,
+   ...props}: ColorSliderProps) {
   return (
     <AriaColorSlider
       {...props}
@@ -34,7 +36,7 @@ export function ColorSlider({label, ...props}: ColorSliderProps) {
         props.className,
         'font-sans orientation-horizontal:grid orientation-vertical:flex grid-cols-[1fr_auto] flex-col items-center gap-2 orientation-horizontal:w-56'
       )}>
-      <SliderOutput className="text-sm text-neutral-500 dark:text-neutral-400 font-medium orientation-vertical:hidden" />
+      <SliderOutput className="text-sm text-font-neutral font-medium orientation-vertical:hidden" />
       <SliderTrack
         className={trackStyles}
         style={({defaultStyle, isDisabled}) => ({

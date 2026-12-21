@@ -12,19 +12,113 @@
   height: 100%;
 }
 
+/* Colors come from the theme tokens so brand + dark theme apply automatically */
+.custom-calendar {
+  --dp-text: var(--color-font-default);
+  --dp-muted: var(--color-font-neutral);
+  --dp-brand: var(--color-primary-500);
+  --dp-brand-text: var(--color-font-brand);
+  --dp-on-brand: var(--color-font-inverse);
+  --dp-hover-bg: var(--color-surface-brandSubtle);
+  --dp-range-mid: var(--color-surface-brandSubtle);
+  --dp-surface: var(--color-surface-default);
+  --dp-border: var(--color-border-subtle);
+}
+
+/* rmdp forces direction:ltr on the wrapper and adds .rmdp-border when shadow is off */
+.custom-calendar.rmdp-wrapper,
+.custom-calendar.rmdp-border {
+  direction: rtl;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--dp-text);
+  font-family: var(--fontfamily-iransans);
+}
+
+.custom-calendar .rmdp-calendar,
+.custom-calendar .rmdp-day-picker {
+  padding: 0;
+}
+
+.custom-calendar .rmdp-header {
+  margin: 0;
+  padding: 2px 2px 10px;
+  height: auto;
+  font-size: inherit;
+}
+
+.custom-calendar .rmdp-header > div {
+  gap: 6px;
+  align-items: center;
+  min-height: 36px;
+}
+
+.custom-calendar .rmdp-header-values {
+  margin: 0;
+  margin-inline-end: auto;
+  padding-inline: 6px;
+  color: var(--dp-text);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.custom-calendar .rmdp-header-values span {
+  padding: 0 2px;
+  border-radius: 6px;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+@media (hover: hover) {
+  .custom-calendar .rmdp-header-values span:hover {
+    background-color: var(--dp-hover-bg);
+    color: var(--dp-brand-text);
+  }
+}
+
 .custom-calendar .rmdp-day,
 .custom-calendar .rmdp-week-day {
   width: 40px !important;
   height: 40px !important;
-  color: #1e1e1e !important;
+  color: var(--dp-text) !important;
+}
+
+.custom-calendar .rmdp-week-day {
+  color: var(--dp-muted) !important;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: default;
+  opacity: 0.85;
+}
+
+.custom-calendar .rmdp-week:nth-child(2) {
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--dp-border);
 }
 
 .custom-calendar .rmdp-day .sd {
-  width: 36px;
-  height: 36px;
-  background-color: #f5f5f5;
-  color: #1e1e1e;
-  border-radius: 5px;
+  width: 34px;
+  height: 34px;
+  background-color: transparent;
+  color: inherit;
+  border-radius: 10px;
+  font-weight: 500;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    box-shadow 120ms ease,
+    transform 120ms ease;
+}
+
+/* Other-month and disabled days are faded */
+.custom-calendar .rmdp-day.rmdp-disabled,
+.custom-calendar .rmdp-day.rmdp-deactive {
+  color: var(--dp-muted) !important;
+  opacity: 0.45;
 }
 
 @media (max-width: 640px) {
@@ -35,44 +129,58 @@
   }
 
   .custom-calendar .rmdp-day .sd {
-    width: 31px;
-    height: 31px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
   }
 }
 
-.custom-calendar .rmdp-day.rmdp-today .sd {
-  border: 1px solid #284c3e;
-}
-
 .custom-calendar .rmdp-day.rmdp-today span {
-  background-color: #f5f5f5 !important;
-  color: #284c3e !important;
-}
-
-.custom-calendar .rmdp-week > *:last-child .sd {
-  background-color: #f1f6f4 !important;
-  color: #284c3e !important;
+  background-color: transparent !important;
+  color: var(--dp-brand-text) !important;
+  box-shadow: inset 0 0 0 1.5px var(--dp-brand);
+  font-weight: 600;
 }
 
 .custom-calendar .rmdp-day.rmdp-range,
-.custom-calendar .rmdp-day.rmdp-in-range {
+.custom-calendar .rmdp-day.rmdp-in-range,
+.custom-calendar .rmdp-day.rmdp-range-hover {
   background: transparent !important;
   box-shadow: none !important;
   border: none !important;
 }
 
-.custom-calendar .rmdp-day.rmdp-range .sd,
-.custom-calendar .rmdp-day.rmdp-in-range .sd,
-.custom-calendar .rmdp-day.rmdp-selected .sd {
-  background-color: #8b008b !important;
-  color: #f5f5f5 !important;
+/* Mid-range days stay soft; endpoints stay solid brand */
+.custom-calendar .rmdp-day.rmdp-range:not(.start):not(.end) .sd,
+.custom-calendar .rmdp-day.rmdp-in-range:not(.start):not(.end) .sd,
+.custom-calendar .rmdp-day.rmdp-range-hover:not(.start):not(.end) .sd {
+  background-color: var(--dp-range-mid) !important;
+  color: var(--dp-brand-text) !important;
+  box-shadow: none !important;
   border: none !important;
+  border-radius: 8px;
 }
 
-.custom-calendar .rmdp-day.rmdp-range.rmdp-today .sd,
-.custom-calendar .rmdp-day.rmdp-in-range.rmdp-today .sd,
-.custom-calendar .rmdp-day.rmdp-selected.rmdp-today .sd {
+.custom-calendar .rmdp-day.rmdp-range.start .sd,
+.custom-calendar .rmdp-day.rmdp-range.end .sd,
+.custom-calendar .rmdp-day.rmdp-selected .sd,
+.custom-calendar .rmdp-day.rmdp-range-hover.start .sd,
+.custom-calendar .rmdp-day.rmdp-range-hover.end .sd {
+  background-color: var(--dp-brand) !important;
+  color: var(--dp-on-brand) !important;
+  box-shadow: none !important;
   border: none !important;
+  font-weight: 600;
+}
+
+.custom-calendar .rmdp-day.rmdp-today.rmdp-selected span,
+.custom-calendar .rmdp-day.rmdp-today.rmdp-range.start span,
+.custom-calendar .rmdp-day.rmdp-today.rmdp-range.end span {
+  box-shadow: none !important;
+}
+
+.custom-calendar .rmdp-day.rmdp-selected.rmdp-deactive {
+  opacity: 1;
 }
 
 @media (hover: hover) {
@@ -82,19 +190,51 @@
       .rmdp-day-hidden,
       .rmdp-range,
       .rmdp-in-range,
+      .rmdp-range-hover,
       .rmdp-selected
     )
     span:hover {
-    background-color: #b966b9 !important;
-    color: #f1f6f4 !important;
+    background-color: var(--dp-hover-bg) !important;
+    color: var(--dp-brand-text) !important;
   }
 }
 
-.custom-calendar .rmdp-arrow {
-  border: solid #212135 !important;
-  border-width: 0 2px 2px 0 !important;
+.custom-calendar .rmdp-day:focus-visible .sd {
+  outline: 2px solid var(--dp-brand);
+  outline-offset: 1px;
+}
+
+/* Month / year pickers opened from the header */
+.custom-calendar .rmdp-month-picker,
+.custom-calendar .rmdp-year-picker {
+  background-color: var(--dp-surface);
+}
+
+.custom-calendar .rmdp-month-picker .rmdp-day .sd,
+.custom-calendar .rmdp-year-picker .rmdp-day .sd {
+  border-radius: 10px;
+  width: auto;
+  min-width: 3.25rem;
+  height: 2.25rem;
+  padding-inline: 0.5rem;
 }
 
 .custom-calendar .rmdp-top-class {
   flex-direction: column;
+}
+
+.custom-datepicker-container {
+  position: relative;
+}
+
+.custom-datepicker-popover {
+  overflow: visible;
+}
+
+.custom-datepicker-popover,
+.custom-datepicker-popover button,
+.custom-datepicker-popover .rmdp-day span,
+.custom-datepicker-popover .rmdp-week-day,
+.custom-datepicker-popover .rmdp-header-values {
+  font-family: var(--fontfamily-iransans);
 }

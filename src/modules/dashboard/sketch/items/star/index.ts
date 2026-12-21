@@ -1,0 +1,1 @@
+export { starDefinition } from "./definition";

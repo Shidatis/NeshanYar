@@ -39,6 +39,8 @@ interface IButtonProps extends Omit<AriaButtonProps, "children" | "className"> {
   ref?: React.RefObject<HTMLButtonElement>;
   isPending?: boolean;
   isDisabled?: boolean;
+  planLocked?: boolean;
+  planFeature?: string;
   onPress?: (e: PressEvent) => void;
   dataTestId?: string;
   children?: React.ReactNode;
@@ -46,6 +48,7 @@ interface IButtonProps extends Omit<AriaButtonProps, "children" | "className"> {
   type?: "button" | "submit" | "reset";
   shape?: ButtonShape;
   size?: ButtonSizes;
+  title?: string;
 }
 interface IButtonLProps extends Omit<
   AriaButtonProps,
@@ -119,7 +122,8 @@ type KpiCardColor =
   | "info"
   | "success"
   | "warning"
-  | "error";
+  | "error"
+  | "white";
 interface IKpiCardProps {
   className?: string;
   color?: KpiCardColor;
@@ -130,6 +134,10 @@ interface IKpiCardProps {
   cssVars?: CardCssVars;
   onPress?: (e: PressEvent) => void;
   iconLocation?: "title" | "value";
+  variant?: "default" | "outlined" | "shadow";
+  description?: string;
+  descriptionClassName?: string;
+  valueClassName?: string;
 }
 
 type StatusColor =
@@ -152,7 +160,8 @@ interface IStatusProps {
   icon?: React.ReactNode;
   caption?: string;
 }
-type TabVariants = "filled" | "underlined" | "outlined";
+type TabVariants =
+  "filled" | "underlined" | "outlined" | "segmented" | "underlineBar";
 type TabSizes = "sm" | "lg";
 type TabShape = "rounded" | "default";
 
@@ -180,6 +189,7 @@ interface IPillProps extends Omit<TabProps, "children" | "className"> {
 
 type OtpCellProps = {
   index: number;
+  length: number;
   value: string;
   disabled: boolean;
   inputRef: (el: HTMLInputElement | null) => void;
@@ -199,6 +209,8 @@ type OtpInputProps = {
   disabled?: boolean;
   name?: string; // برای فرم‌ها
   innerClassName?: string;
+  /** Frame with dashed top border + brand gradient (auth OTP step) */
+  framed?: boolean;
   handleResend: VoidFunction;
 };
 
@@ -219,11 +231,7 @@ type TagProps = PropsWithChildren<{
 }>;
 
 type FieldStateType =
-  | "default"
-  | "disabled"
-  | "error"
-  | "success"
-  | "withValue";
+  "default" | "disabled" | "error" | "success" | "withValue";
 
 type DefaultFieldProps = {
   // FieldFrame
@@ -241,11 +249,13 @@ type DefaultFieldProps = {
   errorMessage?: string;
   //
   isDisabled?: boolean;
+  isReadOnly?: boolean;
   placeholder?: string;
   className?: string;
   hasSub?: boolean;
   hasStar?: boolean;
-  starColor?: "primary" | "accent" | "error" | "warning" | "info" | "success";
+  starColor?:
+    "primary" | "accent" | "error" | "warning" | "info" | "success" | "default";
   hasClear?: boolean;
   clearValue?: VoidFunction;
 };
@@ -257,6 +267,7 @@ type IFieldFrameProps = DefaultFieldProps &
     onLabelClick?: (e: any) => void;
     labelProps?: LabelProps;
     clearValue?: VoidFunction;
+    labelClassName?: string;
   };
 
 type RFieldType = DefaultFieldProps & {

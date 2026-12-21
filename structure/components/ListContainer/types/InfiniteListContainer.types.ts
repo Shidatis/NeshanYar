@@ -1,4 +1,5 @@
 import { PropsWithChildren } from "react";
+import { QueryParams } from "st/lib/api";
 
 export interface IInfiniteListState {
   pageSize: number;
@@ -22,6 +23,7 @@ export interface IInfiniteListContextValue extends IInfiniteListState {
   setFilters: (filters: Record<string, any>, type?: "add") => void;
   setSorting: (sortAscending: boolean, sortBy?: string | "reset") => void;
   resetFilters: VoidFunction;
+  hasFilter: boolean;
 }
 
 export interface IInfiniteListContainerProps extends PropsWithChildren {
@@ -29,7 +31,12 @@ export interface IInfiniteListContainerProps extends PropsWithChildren {
   queryKey: readonly [string];
   defaultPageSize?: number;
   params?: Record<string, string | number | boolean>;
+  defaultFilters?: QueryParams;
   needParamsForFetch?: string[];
   defaultSortBy?: string;
-  hasNextPageKey?:string
+  /** Path to the items array on each page response. Defaults to `data.items`. */
+  datakey?: string;
+  hasNextPageKey?: string;
+  urlFilterPrefix?: string;
+  urlFilterKeys?: readonly string[];
 }

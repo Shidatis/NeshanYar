@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "st/utils/utils";
 import {
   Dialog,
@@ -7,16 +9,19 @@ import {
 } from "react-aria-components";
 import type { IModalProps } from "st/types/elementTypes";
 import { tv } from "tailwind-variants";
+import "./Modal.css";
 
 const overlayStyles = tv({
-  base: "fixed inset-0 z-100 flex items-center justify-center bg-black/40",
+  base: "modal-overlay fixed inset-0 z-100 flex items-center justify-center",
 });
 
 const modalStyles = tv({
-  base: "bg-surface-defaultWhite rounded-xl md:rounded-2xl shadow-sm outline-none w-full max-w-[90vw] max-h-[90vh] overflow-y-auto overflow-x-hidden",
+  base: "modal-panel bg-surface-defaultWhite p-32x rounded-xl md:rounded-2xl shadow-sm outline-none w-full max-w-[90vw] max-h-[90vh] overflow-y-auto overflow-x-hidden scroll-stable",
 });
 
-const dialogStyles = tv({ base: "w-full h-fit max-h-full  outline-none" });
+const dialogStyles = tv({
+  base: "w-full h-fit max-h-full flex flex-col gap-24x outline-none",
+});
 
 const Modal: React.FC<IModalProps> = ({
   dialogClassName,

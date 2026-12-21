@@ -1,5 +1,5 @@
 import React, { InputHTMLAttributes } from "react";
-import { Input, TextField } from "react-aria-components";
+import { Input, TextArea, TextField } from "react-aria-components";
 import FieldFrame from "./FieldFrame";
 import { DefaultFieldProps } from "st/types/elementTypes";
 import { p2e } from "st/utils/parser";
@@ -16,11 +16,13 @@ export interface ITextInputProps
   hasSeparator?: boolean;
   hasDecimal?: boolean;
   decimalLength?: number;
-  starColor?: "primary" | "accent" | "error" | "warning" | "info" | "success";
+  starColor?:
+    "primary" | "accent" | "error" | "warning" | "info" | "success" | "default";
+  /** وقتی ست شود، به‌جای input تک‌خطی از textarea چندخطی استفاده می‌شود */
+  rows?: number;
 }
 
-const normalizeNumericInput = (value: string) =>
-  p2e(value).replace(/٫/g, ".");
+const normalizeNumericInput = (value: string) => p2e(value).replace(/٫/g, ".");
 
 export const formatNumberForDisplay = (val?: string | number) => {
   if (val === undefined || val === null || val === "") return "";
@@ -90,6 +92,7 @@ export const cleanCoordinateInput = (
 
 const TextInput: React.FC<ITextInputProps> = ({
   isDisabled,
+  isReadOnly,
   placeholder,
   label,
   Right,
@@ -98,6 +101,7 @@ const TextInput: React.FC<ITextInputProps> = ({
   size,
   groupOnClick,
   description,
+  descriptionClassName,
   errorMessage,
   value,
   onChange,
@@ -111,6 +115,7 @@ const TextInput: React.FC<ITextInputProps> = ({
   hasDecimal,
   decimalLength = 3,
   groupClassName,
+  rows,
   ...rest
 }) => {
   const {
@@ -121,6 +126,7 @@ const TextInput: React.FC<ITextInputProps> = ({
     ...inputProps
   } = rest;
 
+  const isMultiline = rows != null && rows > 0;
   const isNumberInput = Boolean(number) || type === "number";
 
   const handleChange = (val: string) => {
@@ -177,6 +183,7 @@ const TextInput: React.FC<ITextInputProps> = ({
   return (
     <TextField
       isDisabled={isDisabled}
+      isReadOnly={isReadOnly}
       value={fieldValue}
       onChange={handleChange}
       className={cn("gap-4x flex w-full flex-col", className)}
@@ -187,47 +194,77 @@ const TextInput: React.FC<ITextInputProps> = ({
         Right={Right}
         Left={Left}
         state={state}
-        size={size}
+        size={isMultiline ? (size ?? "auto") : size}
         groupOnClick={groupOnClick}
         description={description}
+        descriptionClassName={descriptionClassName}
         errorMessage={errorMessage}
         hasSub={hasSub}
         groupOnMouseDownCapture={(e: any) => {
           e.stopPropagation();
-          if (e.target.tagName !== "INPUT") {
-            e.preventDefault();
-            const input = e.currentTarget.querySelector("input");
-            input?.focus();
+          if (
+            e.target.tagName === "INPUT" ||
+            e.target.tagName === "TEXTAREA" ||
+            e.target.closest(
+              "button, [role='button'], [aria-roledescription='upload']",
+            )
+          ) {
+            return;
           }
+          e.preventDefault();
+          const field = e.currentTarget.querySelector(
+            isMultiline ? "textarea" : "input",
+          );
+          field?.focus();
         }}
         hasStar={hasStar}
         starColor={starColor}
         groupClassName={groupClassName}
       >
-        <Input
-          placeholder={placeholder}
-          className="react-aria-Input h-full min-w-0 w-full"
-          {...inputProps}
-          type={isNumberInput ? "text" : (type ?? "text")}
-          {...(isNumberInput
-            ? {
-                inputMode:
-                  hasDecimal || isCoordinate ? "decimal" : "numeric",
-              }
-            : {})}
-          onMouseDownCapture={(e) => {
-            stopPropagation(e);
-            onMouseDownCaptureProp?.(e);
-          }}
-          onClick={(e) => {
-            stopPropagation(e);
-            onClickProp?.(e);
-          }}
-          onFocus={(e) => {
-            stopPropagation(e);
-            onFocusProp?.(e);
-          }}
-        />
+        {isMultiline ? (
+          <TextArea
+            rows={rows}
+            placeholder={placeholder}
+            className="react-aria-Input leading-inherit min-h-0 w-full resize-none bg-transparent outline-none"
+            {...(inputProps as any)}
+            onMouseDownCapture={(e) => {
+              stopPropagation(e);
+              onMouseDownCaptureProp?.(e as any);
+            }}
+            onClick={(e) => {
+              stopPropagation(e);
+              onClickProp?.(e as any);
+            }}
+            onFocus={(e) => {
+              stopPropagation(e);
+              onFocusProp?.(e as any);
+            }}
+          />
+        ) : (
+          <Input
+            placeholder={placeholder}
+            className="react-aria-Input h-full w-full min-w-0"
+            {...inputProps}
+            type={isNumberInput ? "text" : (type ?? "text")}
+            {...(isNumberInput
+              ? {
+                  inputMode: hasDecimal || isCoordinate ? "decimal" : "numeric",
+                }
+              : {})}
+            onMouseDownCapture={(e) => {
+              stopPropagation(e);
+              onMouseDownCaptureProp?.(e);
+            }}
+            onClick={(e) => {
+              stopPropagation(e);
+              onClickProp?.(e);
+            }}
+            onFocus={(e) => {
+              stopPropagation(e);
+              onFocusProp?.(e);
+            }}
+          />
+        )}
       </FieldFrame>
     </TextField>
   );

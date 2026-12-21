@@ -1,0 +1,170 @@
+"use client";
+
+import { useAccountingWrite } from "@/modules/dashboard/subscription/useAccountingWrite";
+
+import ModalFooter from "@/components/modals/ModalFooter";
+import ModalHeader from "@/components/modals/ModalHeader";
+import { useForm } from "react-hook-form";
+import RField from "st/components/Form/RField";
+import RForm from "st/components/Form/RForm";
+import TextAreaInput from "st/components/Form/TextAreaInput";
+import TextInput from "st/components/Form/TextInput";
+import { ResponsiveModal } from "st/components/Modal";
+import { GetApi, SendApi } from "st/constants/api";
+import { validators } from "st/constants/validators";
+import { ModalRefType, useModalController } from "st/hooks/ModalRef";
+import { useApiMutation } from "st/hooks/useApi";
+import { formatNumber } from "st/utils/parser";
+import type { AccountingInventoryItem } from "./inventory.types";
+
+type FormValues = {
+  quantity: string;
+  reason: string;
+  description: string;
+};
+
+const EMPTY_VALUES: FormValues = {
+  quantity: "",
+  reason: "",
+  description: "",
+};
+
+const toNumber = (value: string) => {
+  const n = Number(value.replace(/,/g, "").trim());
+  return Number.isFinite(n) ? n : null;
+};
+
+const formatQuantity = (value?: number | null) =>
+  value == null ? "—" : formatNumber(value, "en");
+
+export default function AccountingInventoryConsumeModal({
+  ref,
+}: {
+  ref: ModalRefType;
+}) {
+  const canWrite = useAccountingWrite();
+  const methods = useForm<FormValues>({ defaultValues: EMPTY_VALUES });
+  const { isOpen, close, payload: product } =
+    useModalController<AccountingInventoryItem>({
+      ref,
+      onOpen: () => methods.reset(EMPTY_VALUES),
+      onClose: () => methods.reset(EMPTY_VALUES),
+    });
+
+  const productId = product?.id ?? "";
+
+  const { mutate, isPending } = useApiMutation({
+    url: SendApi.consumeAccountingInventory(productId),
+    method: "POST",
+    successMessage: "مصرف با موفقیت ثبت شد",
+    invalidateQueries: [
+      GetApi.accountingInventory.key,
+      GetApi.accountingInventoryMovements.key(productId),
+    ],
+    onSuccess: () => close(),
+  });
+
+  const handleOpenChange = (open: boolean) => {
+    if (!open) close();
+  };
+
+  const validateQuantity = (value: string) => {
+    const required = validators.required(value);
+    if (required) return required;
+    const quantity = toNumber(value);
+    const stock = product?.quantity;
+    if (
+      quantity == null ||
+      quantity <= 0 ||
+      (stock != null && quantity > stock)
+    ) {
+      return "مقدار مصرف باید بیشتر از صفر و حداکثر به اندازه موجودی باشد";
+    }
+  };
+
+  const handleSubmit = (values: FormValues) => {
+    if (!product) return;
+    const quantity = toNumber(values.quantity);
+    if (quantity == null) return;
+    mutate(
+      {
+        quantity,
+        reason: values.reason.trim(),
+        description: values.description.trim(),
+      },
+      SendApi.consumeAccountingInventory(product.id),
+    );
+  };
+
+  const stockLabel = [
+    formatQuantity(product?.quantity),
+    product?.unit?.trim(),
+  ]
+    .filter((part) => part && part !== "—")
+    .join(" ");
+
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onOpenChange={handleOpenChange}
+      modalClassName="max-w-[600px]"
+      modalName="accounting-inventory-consume"
+    >
+      <RForm
+        methods={methods}
+        onSubmit={handleSubmit}
+        className="gap-24x flex flex-col"
+      >
+        <ModalHeader
+          title="ثبت مصرف متریال"
+          description="مصرف متریال این محصول را وارد کنید"
+          onOpenChange={handleOpenChange}
+        />
+
+        <div className="bg-surface-brandSubtle rounded-8r gap-12x p-12x grid grid-cols-1 sm:grid-cols-2">
+          <p className="body-base">
+            <span className="text-font-neutral">نام محصول: </span>
+            <span className="text-font-brand">{product?.name || "—"}</span>
+          </p>
+          <p className="body-base">
+            <span className="text-font-neutral">موجودی فعلی: </span>
+            <span className="text-font-brand">{stockLabel || "—"}</span>
+          </p>
+        </div>
+
+        <div className="gap-16x flex flex-col">
+          <RField
+            name="quantity"
+            label="مقدار مصرف"
+            placeholder="مقدار مصرف را وارد کنید"
+            Component={TextInput}
+            number
+            hasDecimal
+            hasSeparator={false}
+            validate={validateQuantity}
+          />
+          <RField
+            name="reason"
+            label="علت"
+            placeholder="علت ثبت را وارد کنید"
+            Component={TextInput}
+          />
+          <RField
+            name="description"
+            label="توضیحات"
+            placeholder="توضیحات را وارد کنید"
+            Component={TextAreaInput}
+          />
+        </div>
+
+        <ModalFooter
+          onOpenChange={handleOpenChange}
+          cancelButtonText="لغو و بازگشت"
+          submitButtonText="ثبت مصرف"
+          isPending={isPending}
+          planLocked={!canWrite} planFeature="accounting"
+          />
+      </RForm>
+    </ResponsiveModal>
+  );
+}

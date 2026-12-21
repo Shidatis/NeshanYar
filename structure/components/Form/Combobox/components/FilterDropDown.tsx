@@ -1,5 +1,11 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ListBox, ListBoxItem, Popover, Key, Selection } from "react-aria-components";
+import {
+  ListBox,
+  ListBoxItem,
+  Popover,
+  Key,
+  Selection,
+} from "react-aria-components";
 import { useOverlayTriggerState } from "react-stately";
 import { cn } from "st/utils/utils";
 import { ComboOption } from "../Combobox";
@@ -23,8 +29,10 @@ interface IFilterDropDownProps {
   // value?: ComboOption[] | Key[] | null;
 }
 
-interface IFilterDropDownMultiProps
-  extends Omit<IFilterDropDownProps, "multiple" | "onChange" | "value"> {
+interface IFilterDropDownMultiProps extends Omit<
+  IFilterDropDownProps,
+  "multiple" | "onChange" | "value"
+> {
   multiple: true;
   onChange: (value: ComboOption[]) => void;
   value?: ComboOption[] | Key[] | null;
@@ -52,7 +60,7 @@ const resolveMultiValue = (
     .map((v) =>
       typeof v === "object" && v !== null && "id" in v
         ? (v as ComboOption)
-        : items.find((i) => String(i.id) === String(v)) ?? null,
+        : (items.find((i) => String(i.id) === String(v)) ?? null),
     )
     .filter((v): v is ComboOption => v != null);
 };
@@ -69,20 +77,35 @@ const FilterDropDown: React.FC<Props> = ({
 }) => {
   // single-select state
   const [value, setValue] = useState<ComboOption | null>(() =>
-    multiple ? null : resolveValue(controlledValue as ComboOption | Key | null, items),
+    multiple
+      ? null
+      : resolveValue(controlledValue as ComboOption | Key | null, items),
   );
 
   // multi-select state
   const [values, setValues] = useState<ComboOption[]>(() =>
-    multiple ? resolveMultiValue(controlledValue as ComboOption[] | Key[] | null, items) : [],
+    multiple
+      ? resolveMultiValue(
+          controlledValue as ComboOption[] | Key[] | null,
+          items,
+        )
+      : [],
   );
 
   useEffect(() => {
     if (controlledValue === undefined) return;
     if (multiple) {
-      setValues(resolveMultiValue(controlledValue as ComboOption[] | Key[] | null, items));
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setValues(
+        resolveMultiValue(
+          controlledValue as ComboOption[] | Key[] | null,
+          items,
+        ),
+      );
     } else {
-      setValue(resolveValue(controlledValue as ComboOption | Key | null, items));
+      setValue(
+        resolveValue(controlledValue as ComboOption | Key | null, items),
+      );
     }
   }, [controlledValue, items, multiple]);
 
@@ -167,10 +190,10 @@ const FilterDropDown: React.FC<Props> = ({
         onClick={() => state.toggle()}
         className={cn(
           "gap-8x p-4x rounded-8r flex h-11 w-full cursor-pointer items-center select-none",
-          "body-base  border-primary-100 border transition-all duration-200",
+          "body-base  border-surface-brandMuted border transition-all duration-200",
           "whitespace-nowrap",
           isActive ? "text-font-brand" : "text-font-default",
-          state.isOpen && !fromTableHeader ? "bg-white" : "bg-white",
+          "bg-surface-defaultWhite",
           fromTableHeader
             ? state.isOpen
               ? "bg-primary-soft"
@@ -180,7 +203,7 @@ const FilterDropDown: React.FC<Props> = ({
           className,
         )}
       >
-        <span className="flex items-center gap-2x text-font-neutral">
+        <span className="gap-2x text-font-neutral flex items-center">
           {label}
           {iconLeft}
         </span>
@@ -197,7 +220,7 @@ const FilterDropDown: React.FC<Props> = ({
           )}
           <IconAltArrowDown
             className={cn(
-              "animate-in text-font-neutral cursor-pointer duration-300 ease-in-out",
+              "animate-in text-font-neutral shrink-0 cursor-pointer duration-300 ease-in-out",
               state.isOpen ? "rotate-180" : "",
             )}
           />
@@ -212,7 +235,7 @@ const FilterDropDown: React.FC<Props> = ({
         offset={8}
         style={{ width: triggerWidth }}
         className={cn(
-          "rounded-8r bg-surface-default text-font-neutral overflow-hidden text-right shadow-sm outline-none",
+          "rounded-8r bg-surface-default text-font-neutral overflow-hidden text-start shadow-sm outline-none",
           "entering:animate-in entering:fade-in entering:slide-in-from-top-2",
           "exiting:animate-out exiting:fade-out exiting:slide-out-to-top-2",
         )}
@@ -239,10 +262,11 @@ const FilterDropDown: React.FC<Props> = ({
               dir="rtl"
               className={({ isSelected }) =>
                 cn(
-                  "p-8x body-base border-border-subtle flex h-11 cursor-pointer items-center justify-start border-b transition-all ease-in-out last:border-b-0 ",
+                  "p-8x body-base border-border-subtle flex h-11 cursor-pointer items-center justify-start border-b last:border-b-0 ",
                   "border-b-border-light hover:bg-primary-500 hover:rounded-8r hover:text-white",
+                  "data-[focus-visible]:bg-primary-500 data-[focus-visible]:rounded-8r data-[focus-visible]:text-white",
                   isSelected
-                    ? "bg-surface-brandSubtle text-font-brand rounded-8r border-b-0"
+                    ? "bg-surface-brandSubtle text-font-brand rounded-8r border-b-transparent"
                     : "",
                 )
               }

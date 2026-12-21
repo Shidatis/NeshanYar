@@ -36,6 +36,7 @@ const TableAdapter = <T extends Record<string, any>>({
     sortBy,
     sortAscending,
     setSorting,
+    refetch,
   } = useListContainer();
 
   const extractedData = datakey
@@ -62,6 +63,7 @@ const TableAdapter = <T extends Record<string, any>>({
       sortAscending={sortAscending}
       setSorting={setSorting}
       {...props}
+      onRefetch={props.onRefetch ?? refetch}
     />
   );
 };

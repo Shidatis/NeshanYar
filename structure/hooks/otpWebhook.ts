@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { normalizeDigits } from "st/utils/parser";
 
 declare global {
@@ -10,64 +10,36 @@ declare global {
   interface CredentialRequestOptions {
     otp?: {
       transport: string[];
-      signal?: AbortSignal;
     };
   }
 }
 
-type UseWebOtpOptions = {
-  disabled?: boolean;
-  length: number;
-  setOtp: (code: string) => void;
-  onComplete?: (code: string) => void;
-};
+export function useWebOtp(setValue: (name: "otpCode", code: string) => void) {
+  const pending = useRef<AbortController | null>(null);
+  const cancel = useCallback(() => {
+    pending.current?.abort();
+    pending.current = null;
+  }, []);
 
-/**
- * WebOTP API – خواندن مستقیم OTP از پیامک
- * فقط در اندروید Chrome و مرورگرهای سازگار کار می‌کند
- */
-export function useWebOtp({
-  disabled = false,
-  length,
-  setOtp,
-  onComplete,
-}: UseWebOtpOptions) {
-  const activeRef = useRef(false);
+  useEffect(() => cancel, [cancel]);
 
-  useEffect(() => {
-    if (disabled || activeRef.current) return;
-
-    if (
-      typeof document !== "undefined" &&
-      document.visibilityState !== "visible"
-    ) {
-      return;
-    }
-
-    if (!("OTPCredential" in window) && !("credentials" in navigator)) return;
-
-    const ac = new AbortController();
-
+  const listen = useCallback(() => {
+    cancel();
+    if (!("OTPCredential" in window) || !navigator.credentials) return;
+    const controller = new AbortController();
+    pending.current = controller;
     navigator.credentials
-      .get({
-        otp: { transport: ["sms"], signal: ac.signal },
-      } as CredentialRequestOptions)
-      .then((cred: Credential | OTPCredential | null) => {
-        if (!cred || !("code" in cred)) return;
-
-        const code = normalizeDigits(cred.code).slice(0, length);
-        if (!code) return;
-
-        setOtp(code);
-        if (code.length === length) onComplete?.(code);
-
-        activeRef.current = true;
-        ac.abort();
+      .get({ otp: { transport: ["sms"] }, signal: controller.signal })
+      .then((credential) => {
+        if (controller.signal.aborted || !credential || !("code" in credential)) return;
+        if (typeof credential.code !== "string") return;
+        const code = normalizeDigits(credential.code);
+        if (code.length === 5) setValue("otpCode", code);
       })
       .catch(() => {
-        // AbortError یا عدم پشتیبانی مرورگر – سکوت
+        // Manual entry stays available after cancellation or timeout.
       });
+  }, [cancel, setValue]);
 
-    return () => ac.abort();
-  }, [disabled, length, setOtp, onComplete]);
+  return { listen, cancel };
 }

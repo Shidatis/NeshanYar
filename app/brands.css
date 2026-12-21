@@ -1,0 +1,360 @@
+/* CRM palette. Default Shidatis colors stay in globals.css */
+
+html[data-brand="crm"] {
+  --color-primary-50: #F9F7FF;
+  --color-primary-100: #E8DFFF;
+  --color-primary-200: #D1BEFF;
+  --color-primary-300: #B99EFF;
+  --color-primary-400: #A27DFF;
+  --color-primary-500: #8B5DFF;
+  --color-primary-600: #6F4ACC;
+  --color-primary-700: #533899;
+  --color-primary-800: #382566;
+  --color-primary-900: #1C1333;
+
+  --color-secondary-50: #F7F5FA;
+  --color-secondary-100: #DDD8EB;
+  --color-secondary-200: #BBB0D7;
+  --color-secondary-300: #9A89C4;
+  --color-secondary-400: #7861B0;
+  --color-secondary-500: #563A9C;
+  --color-secondary-600: #452E7D;
+  --color-secondary-700: #34235E;
+  --color-secondary-800: #22173E;
+  --color-secondary-900: #110C1F;
+
+  --color-accent-50: #FFF8F7;
+  --color-accent-100: #FFE4DE;
+  --color-accent-200: #FFCABD;
+  --color-accent-300: #FFAF9B;
+  --color-accent-400: #FF957A;
+  --color-accent-500: #FF7A59;
+  --color-accent-600: #CC6247;
+  --color-accent-700: #994935;
+  --color-accent-800: #663124;
+  --color-accent-900: #331812;
+}
+
+/* Ocean — deep blue / slate / cyan */
+html[data-brand="ocean"] {
+  --color-primary-50: #F0F7FC;
+  --color-primary-100: #D0E5F4;
+  --color-primary-200: #A1CBE9;
+  --color-primary-300: #72B1DE;
+  --color-primary-400: #4397D3;
+  --color-primary-500: #147DC8;
+  --color-primary-600: #1064A0;
+  --color-primary-700: #0C4B78;
+  --color-primary-800: #083250;
+  --color-primary-900: #041928;
+
+  --color-secondary-50: #F5F6F8;
+  --color-secondary-100: #D8DBE1;
+  --color-secondary-200: #B1B7C3;
+  --color-secondary-300: #8A93A5;
+  --color-secondary-400: #636F87;
+  --color-secondary-500: #3C4B69;
+  --color-secondary-600: #303C54;
+  --color-secondary-700: #242D3F;
+  --color-secondary-800: #181E2A;
+  --color-secondary-900: #0C0F15;
+
+  --color-accent-50: #F0FCFD;
+  --color-accent-100: #CFF4F7;
+  --color-accent-200: #9FE9EF;
+  --color-accent-300: #6FDEE7;
+  --color-accent-400: #3FD3DF;
+  --color-accent-500: #0FC8D7;
+  --color-accent-600: #0CA0AC;
+  --color-accent-700: #097881;
+  --color-accent-800: #065056;
+  --color-accent-900: #03282B;
+}
+
+/* Forest — green / earth brown / amber */
+html[data-brand="forest"] {
+  --color-primary-50: #F2F9F4;
+  --color-primary-100: #D3EBDA;
+  --color-primary-200: #A7D7B5;
+  --color-primary-300: #7BC390;
+  --color-primary-400: #4FAF6B;
+  --color-primary-500: #239B46;
+  --color-primary-600: #1C7C38;
+  --color-primary-700: #155D2A;
+  --color-primary-800: #0E3E1C;
+  --color-primary-900: #071F0E;
+
+  --color-secondary-50: #F8F5F2;
+  --color-secondary-100: #E8DDD4;
+  --color-secondary-200: #D1BBA9;
+  --color-secondary-300: #BA997E;
+  --color-secondary-400: #A37753;
+  --color-secondary-500: #8C5528;
+  --color-secondary-600: #704420;
+  --color-secondary-700: #543318;
+  --color-secondary-800: #382210;
+  --color-secondary-900: #1C1108;
+
+  --color-accent-50: #FFFBF0;
+  --color-accent-100: #FCECC7;
+  --color-accent-200: #F9D98F;
+  --color-accent-300: #F5C657;
+  --color-accent-400: #F2B31F;
+  --color-accent-500: #D4920A;
+  --color-accent-600: #AA7508;
+  --color-accent-700: #7F5806;
+  --color-accent-800: #553A04;
+  --color-accent-900: #2A1D02;
+}
+
+/* Sunset — coral / warm gray / deep rose */
+html[data-brand="autumn"] {
+  --color-primary-50: #FFF6F2;
+  --color-primary-100: #FFE0D4;
+  --color-primary-200: #FFC1A9;
+  --color-primary-300: #FFA27E;
+  --color-primary-400: #FF8353;
+  --color-primary-500: #F06428;
+  --color-primary-600: #C05020;
+  --color-primary-700: #903C18;
+  --color-primary-800: #602810;
+  --color-primary-900: #301408;
+
+  --color-secondary-50: #F8F7F6;
+  --color-secondary-100: #E6E3E0;
+  --color-secondary-200: #CDC7C1;
+  --color-secondary-300: #B4ABA2;
+  --color-secondary-400: #9B8F83;
+  --color-secondary-500: #827364;
+  --color-secondary-600: #685C50;
+  --color-secondary-700: #4E453C;
+  --color-secondary-800: #342E28;
+  --color-secondary-900: #1A1714;
+
+  --color-accent-50: #FDF2F5;
+  --color-accent-100: #F6D4DE;
+  --color-accent-200: #EDA9BD;
+  --color-accent-300: #E47E9C;
+  --color-accent-400: #DB537B;
+  --color-accent-500: #D2285A;
+  --color-accent-600: #A82048;
+  --color-accent-700: #7E1836;
+  --color-accent-800: #541024;
+  --color-accent-900: #2A0812;
+}
+
+/* Indigo — indigo-violet / cool gray / mint teal */
+html[data-brand="indigo"] {
+  --color-primary-50: #F4F3FD;
+  --color-primary-100: #DBD8F8;
+  --color-primary-200: #B7B1F1;
+  --color-primary-300: #938AEA;
+  --color-primary-400: #6F63E3;
+  --color-primary-500: #4B3CDC;
+  --color-primary-600: #3C30B0;
+  --color-primary-700: #2D2484;
+  --color-primary-800: #1E1858;
+  --color-primary-900: #0F0C2C;
+
+  --color-secondary-50: #F5F6F7;
+  --color-secondary-100: #D9DCE0;
+  --color-secondary-200: #B3B9C1;
+  --color-secondary-300: #8D96A2;
+  --color-secondary-400: #677383;
+  --color-secondary-500: #415064;
+  --color-secondary-600: #344050;
+  --color-secondary-700: #27303C;
+  --color-secondary-800: #1A2028;
+  --color-secondary-900: #0D1014;
+
+  --color-accent-50: #F0FBF9;
+  --color-accent-100: #CFF3ED;
+  --color-accent-200: #9FE7DB;
+  --color-accent-300: #6FDBC9;
+  --color-accent-400: #3FCFB7;
+  --color-accent-500: #0FC3A5;
+  --color-accent-600: #0C9C84;
+  --color-accent-700: #097563;
+  --color-accent-800: #064E42;
+  --color-accent-900: #032721;
+}
+
+/* Emerald — deep emerald / pine / gold */
+html[data-brand="emerald"] {
+  --color-primary-50: #F0F7F5;
+  --color-primary-100: #CDE4DD;
+  --color-primary-200: #9BC9BC;
+  --color-primary-300: #68AE9A;
+  --color-primary-400: #369379;
+  --color-primary-500: #047857;
+  --color-primary-600: #036046;
+  --color-primary-700: #024834;
+  --color-primary-800: #023023;
+  --color-primary-900: #011811;
+
+  --color-secondary-50: #F2F3F3;
+  --color-secondary-100: #D2D8D7;
+  --color-secondary-200: #A5B0AE;
+  --color-secondary-300: #798986;
+  --color-secondary-400: #4C615D;
+  --color-secondary-500: #1F3A35;
+  --color-secondary-600: #192E2A;
+  --color-secondary-700: #132320;
+  --color-secondary-800: #0C1715;
+  --color-secondary-900: #060C0B;
+
+  --color-accent-50: #FCF9F4;
+  --color-accent-100: #F6ECDB;
+  --color-accent-200: #EEDAB7;
+  --color-accent-300: #E5C794;
+  --color-accent-400: #DDB570;
+  --color-accent-500: #D4A24C;
+  --color-accent-600: #AA823D;
+  --color-accent-700: #7F612E;
+  --color-accent-800: #55411E;
+  --color-accent-900: #2A200F;
+}
+
+/* Sand — warm sand-gold / brown / teal */
+html[data-brand="sand"] {
+  --color-primary-50: #FBF8EF;
+  --color-primary-100: #F3EBCC;
+  --color-primary-200: #E7D799;
+  --color-primary-300: #DBC366;
+  --color-primary-400: #CFAF42;
+  --color-primary-500: #C4A035;
+  --color-primary-600: #9D802A;
+  --color-primary-700: #766020;
+  --color-primary-800: #4E4015;
+  --color-primary-900: #27200B;
+
+  --color-secondary-50: #F7F4F1;
+  --color-secondary-100: #E6DCD3;
+  --color-secondary-200: #CDB9A7;
+  --color-secondary-300: #B4967B;
+  --color-secondary-400: #9B734F;
+  --color-secondary-500: #825023;
+  --color-secondary-600: #68401C;
+  --color-secondary-700: #4E3015;
+  --color-secondary-800: #34200E;
+  --color-secondary-900: #1A1007;
+
+  --color-accent-50: #F0FDFA;
+  --color-accent-100: #CCFBF1;
+  --color-accent-200: #99F6E4;
+  --color-accent-300: #5EEAD4;
+  --color-accent-400: #2DD4BF;
+  --color-accent-500: #14B8A6;
+  --color-accent-600: #0D9488;
+  --color-accent-700: #0F766E;
+  --color-accent-800: #115E59;
+  --color-accent-900: #134E4A;
+}
+
+/* Navy — royal navy / slate / amber */
+html[data-brand="navy"] {
+  --color-primary-50: #F2F4FA;
+  --color-primary-100: #D2D9EF;
+  --color-primary-200: #A5B3DF;
+  --color-primary-300: #788CCF;
+  --color-primary-400: #4B66BF;
+  --color-primary-500: #1E40AF;
+  --color-primary-600: #18338C;
+  --color-primary-700: #122669;
+  --color-primary-800: #0C1A46;
+  --color-primary-900: #060D23;
+
+  --color-secondary-50: #F4F5F6;
+  --color-secondary-100: #DADDE1;
+  --color-secondary-200: #B5BBC3;
+  --color-secondary-300: #9199A5;
+  --color-secondary-400: #6C7787;
+  --color-secondary-500: #475569;
+  --color-secondary-600: #394454;
+  --color-secondary-700: #2B333F;
+  --color-secondary-800: #1C222A;
+  --color-secondary-900: #0E1115;
+
+  --color-accent-50: #FEF9F0;
+  --color-accent-100: #FDECCE;
+  --color-accent-200: #FBD89D;
+  --color-accent-300: #F9C56D;
+  --color-accent-400: #F7B13C;
+  --color-accent-500: #F59E0B;
+  --color-accent-600: #C47E09;
+  --color-accent-700: #935F07;
+  --color-accent-800: #623F04;
+  --color-accent-900: #312002;
+}
+
+/* Graphite — slate / cool gray / blue */
+html[data-brand="graphite"] {
+  --color-primary-50: #F3F4F5;
+  --color-primary-100: #D6D9DD;
+  --color-primary-200: #ADB3BB;
+  --color-primary-300: #858D99;
+  --color-primary-400: #5C6777;
+  --color-primary-500: #334155;
+  --color-primary-600: #293444;
+  --color-primary-700: #1F2733;
+  --color-primary-800: #141A22;
+  --color-primary-900: #0A0D11;
+
+  --color-secondary-50: #F6F7F8;
+  --color-secondary-100: #E0E3E8;
+  --color-secondary-200: #C1C7D1;
+  --color-secondary-300: #A2ACB9;
+  --color-secondary-400: #8390A2;
+  --color-secondary-500: #64748B;
+  --color-secondary-600: #505D6F;
+  --color-secondary-700: #3C4653;
+  --color-secondary-800: #282E38;
+  --color-secondary-900: #14171C;
+
+  --color-accent-50: #F3F8FE;
+  --color-accent-100: #D8E6FD;
+  --color-accent-200: #B1CDFB;
+  --color-accent-300: #89B4FA;
+  --color-accent-400: #629BF8;
+  --color-accent-500: #3B82F6;
+  --color-accent-600: #2F68C5;
+  --color-accent-700: #234E94;
+  --color-accent-800: #183462;
+  --color-accent-900: #0C1A31;
+}
+
+/* Rose — dusty rose / plum gray / ochre */
+html[data-brand="rose"] {
+  --color-primary-50: #FBF6F8;
+  --color-primary-100: #EFDCE2;
+  --color-primary-200: #DFB9C4;
+  --color-primary-300: #D096A7;
+  --color-primary-400: #C07389;
+  --color-primary-500: #B0506C;
+  --color-primary-600: #8D4056;
+  --color-primary-700: #6A3041;
+  --color-primary-800: #46202B;
+  --color-primary-900: #231016;
+
+  --color-secondary-50: #F6F5F6;
+  --color-secondary-100: #DBD8DA;
+  --color-secondary-200: #B7B1B4;
+  --color-secondary-300: #92898F;
+  --color-secondary-400: #6E6269;
+  --color-secondary-500: #4A3B44;
+  --color-secondary-600: #3B2F36;
+  --color-secondary-700: #2C2329;
+  --color-secondary-800: #1E181B;
+  --color-secondary-900: #0F0C0E;
+
+  --color-accent-50: #FCF9F5;
+  --color-accent-100: #F2E8D8;
+  --color-accent-200: #E6D0B2;
+  --color-accent-300: #D9B98B;
+  --color-accent-400: #CDA165;
+  --color-accent-500: #C08A3E;
+  --color-accent-600: #9A6E32;
+  --color-accent-700: #735325;
+  --color-accent-800: #4D3719;
+  --color-accent-900: #261C0C;
+}

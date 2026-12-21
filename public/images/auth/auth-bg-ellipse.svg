@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1075" height="1075" viewBox="0 0 1075 1075" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Ellipse 1">
+<mask id="path-1-inside-1_0_40" fill="white">
+<path d="M1075 537.5C1075 834.353 834.353 1075 537.5 1075C240.647 1075 0 834.353 0 537.5C0 240.647 240.647 0 537.5 0C834.353 0 1075 240.647 1075 537.5ZM107.5 537.5C107.5 774.982 300.018 967.5 537.5 967.5C774.982 967.5 967.5 774.982 967.5 537.5C967.5 300.018 774.982 107.5 537.5 107.5C300.018 107.5 107.5 300.018 107.5 537.5Z"/>
+</mask>
+<path d="M1075 537.5C1075 834.353 834.353 1075 537.5 1075C240.647 1075 0 834.353 0 537.5C0 240.647 240.647 0 537.5 0C834.353 0 1075 240.647 1075 537.5ZM107.5 537.5C107.5 774.982 300.018 967.5 537.5 967.5C774.982 967.5 967.5 774.982 967.5 537.5C967.5 300.018 774.982 107.5 537.5 107.5C300.018 107.5 107.5 300.018 107.5 537.5Z" fill="url(#paint0_linear_0_40)" fill-opacity="0.4" stroke="white" stroke-width="2" mask="url(#path-1-inside-1_0_40)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_40" x1="537.5" y1="0" x2="537.5" y2="1075" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F3FAFA"/>
+<stop offset="1" stop-color="#CEECEC"/>
+</linearGradient>
+</defs>
+</svg>

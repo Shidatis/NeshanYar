@@ -1,0 +1,825 @@
+.sketchRoot {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* The editor owns scrolling inside its panels, not on the document. Portaled
+   popups can otherwise enlarge the mobile visual viewport even when closed. */
+:global(html):has(.sketchRoot),
+:global(body):has(.sketchRoot) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+:global(body):has(.sketchRoot) {
+  /* Keep fixed overlays in the same viewport as the full-screen editor. */
+  contain: layout paint;
+  height: 100dvh;
+}
+
+.mobileStatus {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 16px;
+    padding: 12px 16px;
+    background: var(--color-surface-subtle);
+  }
+  .brand {
+    grid-column: 1;
+    gap: 8px;
+  }
+  .brand h6 {
+    max-width: 90px;
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 400;
+  }
+  .document {
+    grid-column: 2;
+    min-width: 0;
+    justify-content: flex-start;
+  }
+  .document > p:first-child,
+  .document > input {
+    min-width: 0;
+    max-width: 230px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border: 0;
+    border-radius: 8px;
+  }
+  .document > p:last-child {
+    white-space: nowrap;
+    color: var(--color-font-default);
+    font-size: 14px;
+  }
+  .headerActions {
+    grid-column: 3;
+  }
+  .dashboard {
+    background: var(--color-surface-default);
+    padding-inline: 14px;
+  }
+  .desktopStatus {
+    display: none;
+  }
+  .mobileStatus {
+    display: inline;
+  }
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    padding: 16px;
+    border: 0;
+  }
+  .tools {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 8px;
+    width: auto;
+  }
+  .toolButton {
+    width: 48px;
+    min-width: 0;
+    flex-shrink: 0;
+    padding-inline: 0;
+    background: var(--color-surface-default);
+  }
+  .toolButton[aria-pressed="true"] {
+    background: #0c9e9e;
+    color: white;
+  }
+  .toolButton > div > div {
+    justify-content: center;
+    gap: 0;
+  }
+  .toolLabel {
+    display: none;
+  }
+  .toolButton[data-tool-id="text"] {
+    width: auto;
+    min-width: auto;
+    padding-inline: 12px;
+  }
+  .toolButton[data-tool-id="text"] > div > div {
+    gap: 8px;
+  }
+  .toolButton[data-tool-id="text"] .toolLabel {
+    display: inline;
+  }
+  .history {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .history button {
+    background: var(--color-surface-default);
+  }
+  .selectionProperties {
+    grid-column: 1 / -1;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 639px) {
+  .header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 26px;
+  }
+  .brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .headerActions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .document {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .document > p:first-child,
+  .document > input {
+    max-width: calc(100% - 115px);
+  }
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .tools {
+    grid-column: 1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .toolButton {
+    width: 100%;
+  }
+  .toolButton > div > div {
+    gap: 8px;
+    flex-direction: row-reverse;
+  }
+  .toolButton[data-tool-id="ellipse"] > div > div,
+  .toolButton[data-tool-id="text"] > div > div {
+    flex-direction: row;
+  }
+  .toolLabel {
+    display: inline;
+  }
+  .toolButton[data-tool-id="triangle"] {
+    order: 1;
+  }
+  .toolButton[data-tool-id="pentagon"] {
+    order: 2;
+  }
+  .toolButton[data-tool-id="circle"] {
+    order: 3;
+  }
+  .toolButton[data-tool-id="ellipse"] {
+    order: 4;
+  }
+  .toolButton[data-tool-id="text"] {
+    order: 5;
+  }
+  .toolButton[data-tool-id="rectangle"] {
+    order: 6;
+  }
+  .toolButton[data-tool-id="star"] {
+    order: 7;
+    grid-column: 1 / -1;
+  }
+  .history {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .history > div {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .history button {
+    width: 100%;
+  }
+
+  /* Keep the compact horizontal tools strip; don't expand into a 2-col grid. */
+  .toolsStrip .drawTools {
+    display: flex;
+    grid-column: auto;
+    grid-row: auto;
+    width: auto;
+  }
+  .toolsStrip .toolButton {
+    width: auto;
+  }
+  .toolsStrip .toolButton[data-tool-id="star"] {
+    grid-column: auto;
+  }
+  .toolsStrip .history {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .toolsStrip .history > div {
+    display: flex;
+    width: auto;
+  }
+  .toolsStrip .history button {
+    width: auto;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.toolsPanel {
+  display: contents;
+}
+
+.toolsStrip {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  direction: rtl;
+}
+
+.toolsStrip > * {
+  flex-shrink: 0;
+}
+
+@media (min-width: 80rem) {
+  .toolbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 8px;
+  }
+  .toolbar .drawTools {
+    gap: 4px;
+  }
+  .toolbar .drawTools button[data-tool-id]:not([data-tool-id="text"]),
+  .toolbar .history button {
+    width: 40px;
+    min-width: 40px;
+    padding-inline: 4px;
+  }
+  .toolbar .drawTools button[data-tool-id="text"] {
+    width: auto;
+    min-width: 40px;
+    padding-inline: 10px;
+    gap: 0;
+  }
+  .canvasTools [data-interaction-label] {
+    display: none;
+  }
+  .canvasTools [role="tab"] {
+    padding-inline: 8px;
+  }
+  .canvasTools [role="tablist"] {
+    gap: 4px;
+  }
+  .canvasTools [role="tablist"][aria-label="canvas-interaction-tools"],
+  .canvasTools [data-paper-controls] {
+    padding: 4px;
+  }
+  .canvasTools [role="tablist"][aria-label="page-orientation"] {
+    padding: 0;
+  }
+  .canvasTools > div {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+}
+
+/* Desktop: keep tool groups intact and scroll when space runs out. */
+@media (min-width: 80rem) {
+  .drawTools {
+    flex: 0 0 auto;
+  }
+
+  .canvasTools {
+    flex: 1 0 auto;
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .toolbarEnd {
+    display: contents;
+  }
+
+  .history {
+    order: 1;
+    margin-inline-start: auto;
+  }
+
+  .selectionProperties {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+}
+
+@media (width < 80rem) {
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 12px;
+    overflow: hidden;
+    max-width: 100%;
+  }
+
+  /* One horizontal row; scroll stays inside this strip, not the page. */
+  .toolsStrip {
+    --sketch-tool-h: 2.75rem;
+    display: flex;
+    flex-wrap: nowrap;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-items: stretch;
+    gap: 8px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: var(--sketch-tool-h);
+    min-height: var(--sketch-tool-h);
+    max-height: var(--sketch-tool-h);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    direction: rtl;
+  }
+
+  .toolsStrip > * {
+    flex: 0 0 auto;
+    align-self: stretch;
+    height: 100%;
+    min-width: 0;
+    direction: rtl;
+  }
+
+  .toolbarEnd {
+    display: contents;
+  }
+
+  .toolsStrip .arrangeAction {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: stretch;
+    align-self: stretch;
+    height: 100%;
+    min-width: max-content;
+  }
+
+  .toolsStrip .arrangeAction :global(button) {
+    width: auto;
+    min-width: 4.75rem;
+    padding-inline: 12px !important;
+    flex-shrink: 0;
+  }
+
+  .toolsStrip .drawTools,
+  .toolsStrip .history,
+  .toolsStrip .mobileSelectionActions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    flex: 0 0 auto;
+    width: auto;
+    height: 100%;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  /* Mobile: canvas toolbar lives on the canvas, not in the tools strip. */
+  .toolsStrip .canvasTools {
+    display: none;
+  }
+
+  .toolsStrip .drawTools {
+    direction: rtl;
+  }
+
+  .toolsStrip :global(button),
+  .toolsStrip :global([role="tab"]:not([aria-hidden="true"])),
+  .toolsStrip :global(.h-11),
+  .toolsStrip :global([role="tablist"]) {
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: 100%;
+    box-sizing: border-box;
+    white-space: nowrap;
+  }
+
+  .toolsStrip :global(button svg),
+  .toolsStrip :global([role="tab"] svg) {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .toolsStrip :global([role="tab"]:not([aria-hidden="true"])) {
+    padding-block: 0;
+  }
+
+  .toolsStrip .shapeFamily {
+    height: 100%;
+    align-items: stretch;
+    flex: 0 0 auto;
+  }
+
+  .toolsStrip .shapeFamily :global(button) {
+    height: 100% !important;
+    min-height: 100% !important;
+  }
+
+  .toolsStrip .toolButton[data-tool-id] {
+    order: 0;
+    width: auto;
+    min-width: var(--sketch-tool-h);
+    padding-inline: 8px;
+    direction: rtl;
+  }
+
+  .toolsStrip .familyArrow {
+    width: 28px;
+    min-width: 28px;
+  }
+
+  .toolsStrip .history {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .toolsStrip .history button {
+    width: auto;
+  }
+
+  .toolsStrip .mobileSelectionActions {
+    display: flex;
+  }
+
+  .selectionProperties {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    max-width: none;
+    min-width: 0;
+    overflow: visible;
+  }
+}
+
+.arrangeAction {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  min-width: max-content;
+}
+
+@media (max-width: 639px) {
+  .toolsStrip .selectionProperties {
+    display: none;
+  }
+  .header .document {
+    display: none;
+  }
+}
+
+.mobileSelectionActions {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .headerActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .clearAction {
+    order: 1;
+  }
+}
+
+.headerToggle {
+  display: none;
+}
+
+.headerPanel {
+  display: contents;
+}
+
+@media (min-width: 1024px) {
+  .header {
+    display: flex;
+    gap: 12px;
+  }
+  .header .document {
+    justify-content: flex-start;
+    flex-shrink: 0;
+    max-width: 240px;
+    min-width: 0;
+  }
+  .header .document > p,
+  .header .document > input {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .header .brand {
+    min-width: 0;
+  }
+  .header .headerActions {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 8px;
+  }
+  .header .headerActions button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1023px) {
+  .headerToggle {
+    display: inline-flex;
+  }
+
+  .headerPanel[data-open="false"] {
+    display: none;
+  }
+
+  .header:has(.headerPanel[data-open="false"]) {
+    gap: 8px;
+    padding-block: 4px;
+  }
+
+  .header:has(.headerPanel[data-open="false"]) .brand h6 {
+    max-width: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .brand {
+    grid-column: 1 / -1;
+  }
+  .headerActions {
+    grid-row: 2;
+  }
+  .document {
+    grid-column: 1;
+    grid-row: 2;
+    flex-wrap: wrap;
+  }
+  .document > p:first-child,
+  .document > input {
+    max-width: 100%;
+  }
+}
+
+.mobileFileActions {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .mobileFileActions {
+    display: flex;
+    gap: 8px;
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}
+
+/* Mobile / tablet: keep canvas quick-actions compact; toolbar fills its row. */
+@media (max-width: 1023px) {
+  .sketchRoot :global([aria-label="عملیات سریع بوم"] button),
+  .sketchRoot :global([aria-label="عملیات سریع بوم"] summary) {
+    height: calc(var(--spacing, 4px) * 7);
+    min-height: calc(var(--spacing, 4px) * 7);
+  }
+
+  .toolbar button svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .headerActions {
+    grid-column: 3;
+    grid-row: 1;
+    gap: 4px;
+  }
+
+  .headerExport,
+  .clearAction,
+  .dashboard {
+    height: calc(var(--spacing, 4px) * 7);
+  }
+
+  .headerExport {
+    order: 0;
+  }
+  .clearAction {
+    order: 1;
+  }
+  .dashboard {
+    order: 2;
+  }
+
+  .header:has(.headerPanel[data-open="false"]) .dashboard {
+    display: none;
+  }
+
+  .toolsPanel {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 639px) {
+  .header {
+    row-gap: 8px;
+  }
+  .brand {
+    grid-column: 1;
+    min-width: 0;
+  }
+  .headerActions {
+    grid-column: 2;
+  }
+  .document {
+    grid-column: 1 / -1;
+  }
+  .header:has(.headerPanel[data-open="false"]) .brand h6 {
+    max-width: 90px;
+  }
+}
+
+.toolButton[data-tool-id="text"] .toolLabel {
+  display: inline;
+}
+
+.shapeFamily {
+  display: inline-flex;
+  flex: none;
+  align-items: stretch;
+  gap: 1px;
+}
+.shapeFamily .familyMain {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.shapeFamily .familyArrow {
+  width: 24px;
+  min-width: 24px;
+  padding-inline: 2px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.headerActions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  min-width: 0;
+  overflow-x: auto;
+}
+@media (max-width: 1023px) {
+  .headerActions {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .headerActions > button {
+    order: 0;
+    height: calc(var(--spacing, 4px) * 8);
+  }
+}
+
+.secondaryHeaderActions {
+  display: contents;
+}
+@media (min-width: 1024px) {
+  .headerActions .headerExport {
+    order: 1;
+  }
+  .headerActions .dashboard {
+    order: 2;
+  }
+}
+@media (max-width: 1023px) {
+  .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .brand {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .headerActions {
+    display: contents;
+  }
+  .headerActions .headerExport {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: 100%;
+    padding-inline: 8px;
+  }
+  .headerExport svg {
+    width: 18px;
+    height: 18px;
+  }
+  .headerActions .assistantAction {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-width: 0;
+    width: 100%;
+    padding-inline: 4px;
+  }
+  .document {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .secondaryHeaderActions[data-open="false"] {
+    display: none;
+  }
+  .secondaryHeaderActions[data-open="true"] {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 4;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding-block-start: 8px;
+  }
+  .secondaryHeaderActions > button {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    padding-inline: 8px;
+    order: 0;
+  }
+  .headerActions .dashboard {
+    grid-column: 1 / -1;
+    grid-row: 5;
+  }
+}
+
+@media (max-width: 639px) {
+  .header:has(.headerPanel[data-open="false"]) .headerActions .dashboard {
+    display: inline-flex;
+  }
+
+  .header .headerActions .dashboard {
+    display: inline-flex;
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    padding-inline: 8px;
+  }
+
+  .headerActions .assistantAction {
+    grid-column: 1;
+  }
+
+  .secondaryHeaderActions .clearAction {
+    grid-column: 1 / -1;
+  }
+}

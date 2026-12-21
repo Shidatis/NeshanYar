@@ -1,4 +1,4 @@
-import type { AuthStatus } from "st/store/user";
+import type { AuthStatus, User } from "st/store/user";
 
 export type RequestAuthOptions = {
   skipAuth?: boolean;
@@ -18,10 +18,10 @@ export type UnauthorizedContext = {
 
 export type BootstrapSessionContext = {
   meUrl: string;
-  setUser: (user: unknown) => void;
+  setUser: (user: User) => void;
   clearUser: () => void;
   setAuthStatus: (status: AuthStatus) => void;
-  fetchMe: (url: string) => Promise<{ data: unknown }>;
+  fetchMe: (url: string) => Promise<{ data: User }>;
 };
 
 export type AuthStrategy = {

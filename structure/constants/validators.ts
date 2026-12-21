@@ -1,5 +1,11 @@
+type RequiredMarked<T> = T & { isRequiredValidator: true };
+
+const markRequired = <T extends (...args: never[]) => unknown>(
+  fn: T,
+): RequiredMarked<T> => Object.assign(fn, { isRequiredValidator: true as const });
+
 export const validators = {
-  required: (value: any) => {
+  required: markRequired((value: any) => {
     const hasValue =
       value !== undefined &&
       value !== null &&
@@ -8,21 +14,21 @@ export const validators = {
       (!Array.isArray(value) || value.length > 0);
 
     if (!hasValue) return "این فیلد نمیتواند خالی باشد";
-  },
-  required2: (fieldName: string, isCustomMessage?: boolean) => (value: any) => {
-    const hasValue =
-      value !== undefined &&
-      value !== null &&
-      value !== "" &&
-      value !== false &&
-      (!Array.isArray(value) || value.length > 0);
-
-    if (!hasValue) {
-      if (isCustomMessage) return fieldName;
-      return `${fieldName} نمی‌تواند خالی باشد`;
-    }
-    return undefined;
-  },
+  }),
+  required2: (fieldName: string, isCustomMessage?: boolean) =>
+    markRequired((value: any) => {
+      const hasValue =
+        value !== undefined &&
+        value !== null &&
+        value !== "" &&
+        value !== false &&
+        (!Array.isArray(value) || value.length > 0);
+      if (!hasValue) {
+        if (isCustomMessage) return fieldName;
+        return `${fieldName} نمی‌تواند خالی باشد`;
+      }
+      return undefined;
+    }),
 
   email: (v: any) => {
     if (!v) return;
@@ -51,7 +57,10 @@ export const validators = {
     if (!password) return;
     if (password.length < 6) return "حداقل کارکتر رمز باید 6 رقم باشه";
   },
-  confirmPassword: (confirmPasswordValue: string, values: { password?: string }) => {
+  confirmPassword: (
+    confirmPasswordValue: string,
+    values: { password?: string },
+  ) => {
     if (!confirmPasswordValue) return;
     if (confirmPasswordValue !== values.password) return "رمز ها یکسان نیستند";
   },
@@ -163,8 +172,10 @@ export const validators = {
   },
   slug: (v?: string) => {
     if (!v) return;
-    const cleanSlug = v.replace(/[\s\-]/g, "");
-    if (!/^[a-z0-9\-]+$/.test(cleanSlug.toLowerCase())) return "لینک باید فقط حروف لاتین و اعداد و خط تیره باشد";
+    const slug = String(v).trim();
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug)) {
+      return "نامک باید فقط شامل حروف لاتین، اعداد و خط تیره باشد و با حرف یا عدد شروع و پایان یابد";
+    }
     return;
   },
   maxWords: (maxWords: number) => {
@@ -175,8 +186,53 @@ export const validators = {
   },
   url: (v?: string) => {
     if (!v) return;
-    const urlRegex = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
+    const urlRegex =
+      /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
     if (!urlRegex.test(v)) return "آدرس اینترنتی نامعتبر است";
     return;
+  },
+  dividesInstallmentCount: (
+    step: unknown,
+    values?: { installmentCount?: unknown; numberOfInstallments?: unknown },
+  ) => {
+    if (step == null || step === "") return;
+    const interval = Number(step);
+    const countRaw = values?.installmentCount ?? values?.numberOfInstallments;
+    const count = Number(
+      countRaw && typeof countRaw === "object" && "id" in countRaw
+        ? (countRaw as { id: string | number }).id
+        : countRaw,
+    );
+    if (!interval || !count) return;
+    if (count % interval !== 0) {
+      return "فاصله اقساط باید مقسوم‌علیه تعداد اقساط باشد";
+    }
+  },
+  amountInRange: (min: number, max: number) => {
+    return (value: unknown) => {
+      if (value == null || value === "") return;
+
+      const amount = Number(value);
+      if (Number.isNaN(amount)) return "مبلغ نامعتبر است";
+
+      if (amount < min) {
+        return `مبلغ وام باید بین ${min.toLocaleString("en-US")} تومان و ${max.toLocaleString("en-US")} تومان باشد`;
+      }
+      if (amount > max) {
+        return `مبلغ وام باید بین ${min.toLocaleString("en-US")} تومان و ${max.toLocaleString("en-US")} تومان باشد`;
+      }
+    };
+  },
+  installmentIntervalInRange: (min?: number, max?: number) => {
+    return (value: unknown) => {
+      if (value == null || value === "" || min == null || max == null) return;
+
+      const interval = Number(value);
+      if (Number.isNaN(interval)) return "فاصله اقساط نامعتبر است";
+
+      if (interval < min || interval > max) {
+        return `فاصله اقساط باید بین ${min} تا ${max} ماه باشد`;
+      }
+    };
   },
 };

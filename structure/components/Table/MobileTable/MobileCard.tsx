@@ -14,7 +14,7 @@ const MobileCard: React.FC<IMobileCardProps> = ({
   return (
     <div
       className={cn(
-        "rounded-8 gap-2x p-2x bg-bgLight flex flex-col border border-white",
+        "rounded-8 gap-2x p-2x bg-bgLight flex flex-col border border-surface-defaultWhite",
         className,
       )}
       onClick={onCardClick}

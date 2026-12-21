@@ -7,6 +7,30 @@ import {
 } from "react-hook-form";
 import { useToast } from "st/hooks/useToast";
 
+const FOCUSABLE =
+  'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const focusFirstError = (form: HTMLFormElement | null) => {
+  if (!form) return;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      const error = form.querySelector<HTMLElement>(".field-frame-error");
+      if (!error) return;
+      const frame = error.closest<HTMLElement>(".field-frame") ?? error;
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      frame.scrollIntoView({
+        block: "center",
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+      frame
+        .querySelector<HTMLElement>(FOCUSABLE)
+        ?.focus({ preventScroll: true });
+    }),
+  );
+};
+
 interface RFormProps<TFieldValues extends FieldValues = FieldValues> {
   methods: UseFormReturn<TFieldValues>;
   children: React.ReactNode;
@@ -39,7 +63,13 @@ const RForm = <TFieldValues extends FieldValues = FieldValues>({
   return (
     <FormProvider {...methods}>
       <form
-        onSubmit={methods.handleSubmit(onSubmit, handleError)}
+        onSubmit={(e) => {
+          const form = e.currentTarget;
+          return methods.handleSubmit(onSubmit, (errors) => {
+            focusFirstError(form);
+            handleError(errors);
+          })(e);
+        }}
         className={className}
       >
         {children}

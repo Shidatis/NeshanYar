@@ -26,6 +26,14 @@ interface IMultiProps extends DefaultFieldProps {
   isLoading?: boolean;
   isError?: boolean;
   portal?: boolean;
+  onOpen?: () => void;
+  /** Server-side search/paging (ComboboxData): items arrive filtered, more load on scroll */
+  hasPagination?: boolean;
+  onSearch?: (search: string) => void;
+  onScrollFetch?: VoidFunction;
+  needFetchMore?: boolean;
+  /** Custom option content in the list (default: the label); search and the field text use `label` */
+  renderItem?: (item: ComboOption) => React.ReactNode;
 }
 
 export default function MultiCombobox({
@@ -48,13 +56,27 @@ export default function MultiCombobox({
   hasClear = true,
   hasStar,
   portal,
+  onOpen,
+  hasPagination,
+  onSearch,
+  onScrollFetch,
+  needFetchMore,
+  renderItem,
 }: IMultiProps) {
   const [search, setSearch] = React.useState("");
   const triggerRef = useRef<HTMLDivElement>(null);
 
+  // The popup also passes updater functions (type-to-search)
+  const handleChangeSearch = (next: React.SetStateAction<string>) => {
+    const value = typeof next === "function" ? next(search) : next;
+    if (hasPagination) onSearch?.(value);
+    setSearch(value);
+  };
+
   const ComboState = useOverlayTriggerState({
     onOpenChange: (isOpen) => {
-      if (!isOpen) setTimeout(() => setSearch(""), 150);
+      if (!isOpen) setTimeout(() => handleChangeSearch(""), 150);
+      if (isOpen) onOpen?.();
     },
   });
 
@@ -64,9 +86,9 @@ export default function MultiCombobox({
     triggerRef,
   );
 
-  const filtered = items.filter((i) =>
-    i.label.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filtered = hasPagination
+    ? items
+    : items.filter((i) => i.label.toLowerCase().includes(search.toLowerCase()));
 
   const selectedKeys = new Set(value?.map((v) => String(v.id)));
   const disabled = state === "disabled" || isDisabled;
@@ -106,6 +128,9 @@ export default function MultiCombobox({
         state={state}
         size={size}
         groupOnClick={() => !disabled && ComboState.toggle()}
+        groupOnMouseDownCapture={(event) => {
+          if (canSearch) event.preventDefault();
+        }}
         description={description}
         errorMessage={errorMessage}
         ref={triggerRef}
@@ -130,13 +155,17 @@ export default function MultiCombobox({
         items={filtered}
         onSelect={toggleItem}
         search={search}
-        setSearch={setSearch}
+        setSearch={handleChangeSearch}
         isLoading={isLoading}
         isError={isError}
         isEmpty={filtered.length === 0}
         canSearch={canSearch}
         selectedKey={selectedKeys}
         portal={portal}
+        hasPagination={hasPagination}
+        onScrollFetch={onScrollFetch}
+        needFetchMore={needFetchMore}
+        renderItem={renderItem}
       />
     </div>
   );

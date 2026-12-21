@@ -1,0 +1,163 @@
+"use client";
+
+import { useFormContext, useWatch } from "react-hook-form";
+
+import type {
+  PricingFormValues,
+  PricingConfigData,
+  PunchOption,
+} from "@/modules/dashboard/pricing/form/PricingForm.types";
+
+import { getMaterialCategoryRule } from "@/modules/dashboard/pricing/form/modules/material/MaterialRules";
+import {
+  formatSummaryValue,
+  SummaryRow,
+} from "@/modules/dashboard/pricing/form/components/SummaryRow";
+import WoodSummary from "@/modules/dashboard/pricing/form/modules/wood/WoodSummary";
+
+type Props = {
+  config: PricingConfigData | null;
+};
+
+type LayerValues = PricingFormValues["modules"]["material"]["layer1"];
+
+const getPunchLabel = (
+  punchId: string | null,
+  punches: PunchOption[],
+): string | null => {
+  if (!punchId) return null;
+
+  const punch = punches.find((item) => String(item.id) === String(punchId));
+
+  return punch ? `${punch.materialName} - ${punch.punchModel}` : null;
+};
+
+const isLayerSelected = (values?: LayerValues) =>
+  !!values &&
+  (!!values.material?.materialName ||
+    !!values.material?.brandName ||
+    !!values.material?.materialColor ||
+    !!values.material?.materialThickness ||
+    (values.enablePunch && !!values.punchId));
+
+const LayerSummary = ({
+  title,
+  values,
+  punches,
+  canPunch,
+  showThickness,
+}: {
+  title: string;
+  values: LayerValues;
+  punches: PunchOption[];
+  canPunch: boolean;
+  showThickness: boolean;
+}) => {
+  if (!isLayerSelected(values)) return null;
+
+  const material = values.material;
+
+  const punchLabel = values.enablePunch
+    ? getPunchLabel(values.punchId, punches)
+    : null;
+
+  return (
+    <div className="gap-12x flex flex-col">
+      <h6 className="heading-b6 text-font-default">مشخصات {title}</h6>
+
+      <SummaryRow label="جنس" value={material.materialName} />
+
+      <SummaryRow label="برند" value={material.brandName} />
+
+      <SummaryRow label="رنگ" value={material.materialColor} />
+
+      {showThickness && (
+        <SummaryRow
+          label="ضخامت"
+          value={formatSummaryValue(material.materialThickness, "میلی‌متر")}
+        />
+      )}
+
+      {canPunch && <SummaryRow label="پانچ" value={punchLabel} />}
+    </div>
+  );
+};
+
+const MaterialSummary = ({ config }: Props) => {
+  const { control } = useFormContext<PricingFormValues>();
+
+  const boardType = useWatch({
+    control,
+    name: "boardType",
+  });
+
+  const layerMode = useWatch({
+    control,
+    name: "layerMode",
+  });
+
+  const material = useWatch({
+    control,
+    name: "modules.material",
+  });
+
+  const woodThickness = useWatch({
+    control,
+    name: "modules.wood.thickness",
+  });
+
+  const category = boardType?.id;
+  const rule = getMaterialCategoryRule(category);
+  const effectiveLayerMode = rule?.fixedLayerMode ?? layerMode;
+
+  if (!material || !category) return null;
+
+  const canMaterialPunch = rule?.canMaterialPunch !== false;
+
+  const layer1Punches = config?.layer1?.punches ?? [];
+
+  const layer2Punches = config?.layer2?.punches ?? [];
+
+  const layer1Selected = isLayerSelected(material.layer1);
+  const layer2Selected =
+    effectiveLayerMode === "Double" && isLayerSelected(material.layer2);
+  const showWood =
+    rule?.showWoodThickness === true &&
+    effectiveLayerMode === "Double" &&
+    woodThickness != null &&
+    woodThickness !== "";
+
+  if (!layer1Selected && !layer2Selected && !showWood) {
+    return null;
+  }
+  return (
+    <div className="gap-16x border-border-subtle pt-16x flex flex-col border-t">
+      <LayerSummary
+        title="لایه اول"
+        values={material.layer1}
+        punches={layer1Punches}
+        canPunch={canMaterialPunch}
+        showThickness={rule?.showLayer1Thickness === true}
+      />
+
+      {layer1Selected && layer2Selected && (
+        <div className="border-border-subtle border-t border-dashed" />
+      )}
+
+      {effectiveLayerMode === "Double" && (
+        <>
+          <LayerSummary
+            title="لایه دوم"
+            values={material.layer2}
+            punches={layer2Punches}
+            canPunch={canMaterialPunch}
+            showThickness={rule?.showLayer2Thickness === true}
+          />
+          {showWood && <WoodSummary />}
+        </>
+      )}
+    </div>
+  );
+};
+
+export default MaterialSummary;

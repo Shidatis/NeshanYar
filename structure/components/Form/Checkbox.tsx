@@ -1,17 +1,18 @@
 import React from "react";
-import { Checkbox as CheckboxAria } from "react-aria-components";
+import { CheckboxField, CheckboxButton } from "react-aria-components";
 import FieldFrame from "./FieldFrame";
 import { cn } from "st/utils/utils";
 import { DefaultFieldProps } from "st/types/elementTypes";
 import { tv } from "tailwind-variants";
 
 export const checkBoxStyle = tv({
-  base: "checkbox border rounded-8r animate-in duration-150 shrink-0",
+  base: "checkbox border rounded-6r animate-in transition-colors duration-150 shrink-0",
   variants: {
     state: {
       default:
-        "border-border-subtle hover:border-border-strong! cursor-pointer hover:text-font-brand!",
-      disabled: "opacity-50 cursor-no-drop pointer-events-none hover:border-border-subtle!",
+        "border-border-subtle hover:border-border-strong! cursor-pointer hover:text-font-brand! bg-surface-defaultWhite",
+      disabled:
+        "opacity-50 cursor-no-drop pointer-events-none hover:border-border-subtle!",
       withValue: "border-border-brand! cursor-pointer",
     },
     size: {
@@ -65,7 +66,7 @@ interface ICheckbox extends DefaultFieldProps {
   admin?: boolean;
   showError?: boolean;
   labelClassName?: string;
-  description?:string;
+  description?: string;
 }
 
 const Checkbox: React.FC<ICheckbox> = ({
@@ -86,76 +87,81 @@ const Checkbox: React.FC<ICheckbox> = ({
   labelClassName,
 }) => {
   const isEffectivelyDisabled = !!(isDisabled || state === "disabled");
+  const isSelected = !!value;
+  const realSize = size === "lg" ? "lg" : "md";
 
   let realState: "default" | "withValue" | "disabled";
 
   if (isEffectivelyDisabled) {
     realState = "disabled";
+  } else if (state === "withValue" || isSelected) {
+    realState = "withValue";
   } else {
-    switch (state) {
-      case "withValue":
-        realState = "withValue";
-        break;
-      default:
-        realState = "default";
-    }
+    realState = "default";
   }
 
-  const realSize = size === "lg" ? "lg" : "md";
-
   return (
-    <CheckboxAria
+    <CheckboxField
       className={cn("checkbox-aria w-fit", className)}
+      isSelected={isSelected}
+      onChange={onChange}
       isDisabled={isEffectivelyDisabled}
-      
     >
       <FieldFrame
         groupOnClick={groupOnClick}
-        groupClassName={cn("border-none! p-0! h-auto! bg-transparent!", labelClassName)}
+        groupClassName={cn(
+          "border-none! p-0! h-auto! bg-transparent!",
+          labelClassName,
+        )}
         description={description}
         state={isEffectivelyDisabled ? "disabled" : state}
         errorMessage={showError && errorMessage}
         hasSub={hasSub}
-        // className={!isDisabled && "checkbox-aria--notDisabled"}
       >
         <div>
           {hasTopSpace && <div className="body-base mb-4x">&nbsp;</div>}
-          <div className="flex h-full items-center gap-8x">
-            <div
-              className={checkBoxStyle({
-                state: realState,
-                size: realSize,
-                value,
-                admin,
-              })}
-              onClick={() => !isEffectivelyDisabled && onChange(!value)}
-            />
-            <div className="flex flex-col gap-2x">
-            <span
-              onClick={() => !isEffectivelyDisabled && onChange(!value)}
-              className={cn(
-                "animate-in checkbox-label duration-300 hover:text-font-brand!",
-                !isEffectivelyDisabled && "cursor-pointer",
-              )}
-              data-hasvalue={value}
-            >
-              {label}
-            </span>
-            <span
-              onClick={() => !isEffectivelyDisabled && onChange(!value)}
-              className={cn(
-                "animate-in text-font-neutral duration-300 hover:text-font-brand!",
-                !isEffectivelyDisabled && "cursor-pointer",
-              )}
-              data-hasvalue={value}
-            >
-              {description}
-            </span>
-            </div>
-          </div>
+          <CheckboxButton className="gap-8x relative flex h-full items-start outline-none">
+            {({ isSelected: selected, isFocusVisible }) => (
+              <>
+                <div
+                  className={cn(
+                    checkBoxStyle({
+                      state: realState,
+                      size: realSize,
+                      value: selected,
+                      admin,
+                    }),
+                    isFocusVisible && "shadow-focus",
+                  )}
+                />
+                <div className="gap-2x flex flex-col">
+                  <span
+                    className={cn(
+                      "animate-in checkbox-label hover:text-font-brand! text-font-default duration-300",
+                      !isEffectivelyDisabled && "cursor-pointer",
+                    )}
+                    data-hasvalue={selected}
+                  >
+                    {label}
+                  </span>
+                  {description ? (
+                    <span
+                      className={cn(
+                        "animate-in text-font-neutral hover:text-font-brand! duration-300",
+                        !isEffectivelyDisabled && "cursor-pointer",
+                      )}
+                      data-hasvalue={selected}
+                    >
+                      {description}
+                    </span>
+                  ) : null}
+                </div>
+              </>
+            )}
+          </CheckboxButton>
         </div>
       </FieldFrame>
-    </CheckboxAria>
+    </CheckboxField>
   );
 };
 

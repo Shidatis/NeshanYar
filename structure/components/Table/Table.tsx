@@ -5,22 +5,25 @@ import {
   TableBody,
   Row,
   Cell,
-  ResizableTableContainer,
   Selection,
 } from "react-aria-components";
 import {
+  columnSizeStyle,
   createSelectionColumn,
   getValue,
   humanize,
   SELECTION_FIELD,
   valueConvertor,
 } from "./utils/tableUtils";
-import { useBreakpoint } from "./hook/tableHook";
+import { useBreakpoint, useDeferredLoading } from "./hook/tableHook";
+import { renderRowAction } from "./shared/renderRowAction";
 import { Column, ITableProps, Breakpoint } from "./types/Table.types";
 import { cn } from "st/utils/utils";
 import EmptyStateDefault from "./EmptyStateDefault";
+import TableErrorState from "./TableErrorState";
+import TableIllustratedEmpty from "./TableIllustratedEmpty";
+import { TableSkeleton } from "./TableSkeleton";
 import { useMemo, useState } from "react";
-import Spinner from "../Spinner";
 import TablePagination from "./TableRelated/TablePagination";
 import TruncateWithTooltip from "st/components/TruncateWithTooltip";
 import {
@@ -37,6 +40,8 @@ import {
   getTruncateWrapperClassName,
   getTruncateInnerWrapperClassName,
 } from "./shared/tableStyles";
+import { resolveTableRowKey } from "./utils/tableUtils";
+import "./table-columns.css";
 // import { IconIcInfoCircle, IconIcSortFromTopToBottom } from "icons";
 
 const DETAIL_ROW_SUFFIX = "-detail";
@@ -77,8 +82,13 @@ export function Table<T extends Record<string, any>>({
   rowKey = "id",
   renderEmptyState,
   hasEmptyLogo = true,
+  emptyState,
+  hasFilter = false,
+  filteredEmptyTitle = "داده‌ای یافت نشد",
+  filteredEmptyDescription = "با فیلترهای فعلی نتیجه‌ای پیدا نشد.",
   className,
   onRowClick,
+  canClickRow,
   api,
   hasDetailRow,
   selectionMode = "none",
@@ -88,10 +98,12 @@ export function Table<T extends Record<string, any>>({
   isLoading,
   isError,
   errorMessage,
+  onRefetch,
   totalItems,
   pageNumber,
   setPageNumber,
   hasPagination,
+  paginationPlacement = "pinned",
   pageSize = 10,
   sortBy,
   sortAscending = false,
@@ -137,7 +149,7 @@ export function Table<T extends Record<string, any>>({
     };
 
     return data.flatMap((row, ix) => {
-      const key = String(row[rowKey]);
+      const key = resolveTableRowKey(row, rowKey);
       const items: FlatRow[] = [{ id: key, type: "data", data: row, ix }];
 
       if (useDetailRow && expandedKey === key) {
@@ -154,13 +166,15 @@ export function Table<T extends Record<string, any>>({
 
   const dataTable = isError || isLoading ? [] : flattenedRows;
 
-  const isRowClickable =
-    useDetailRow ||
-    (!!onRowClick &&
-      (onRowClickOnBreakpoint?.includes(breakpoint) ||
-        !onRowClickOnBreakpoint));
+  const isRowClickEnabled =
+    onRowClickOnBreakpoint?.includes(breakpoint) ?? true;
 
   const OtherMode = data.length === 0 || isLoading || isError;
+
+  const showIllustratedEmpty =
+    !isLoading && !isError && data.length === 0 && !hasFilter && !!emptyState;
+  const awaitingFirstResult = !!isLoading && data.length === 0;
+  const showSkeleton = useDeferredLoading(awaitingFirstResult);
 
   const rowHeaderField = visibleColumns.find(
     (col) => col.field !== SELECTION_FIELD,
@@ -173,7 +187,7 @@ export function Table<T extends Record<string, any>>({
   );
 
   const handleSelectionChange = (keys: Selection) => {
-    const selectableKeys = data.map((row) => String(row[rowKey]));
+    const selectableKeys = data.map((row) => resolveTableRowKey(row, rowKey));
 
     const nextKeys =
       keys === "all"
@@ -188,8 +202,10 @@ export function Table<T extends Record<string, any>>({
 
     if (onFullDataChange) {
       const knownRows = new Map<string, T>();
-      fullData?.forEach((row) => knownRows.set(String(row[rowKey]), row));
-      data.forEach((row) => knownRows.set(String(row[rowKey]), row));
+      fullData?.forEach((row) =>
+        knownRows.set(resolveTableRowKey(row, rowKey), row),
+      );
+      data.forEach((row) => knownRows.set(resolveTableRowKey(row, rowKey), row));
 
       onFullDataChange(
         Array.from(nextKeys)
@@ -199,10 +215,26 @@ export function Table<T extends Record<string, any>>({
     }
   };
 
+  if (awaitingFirstResult && !showSkeleton) {
+    return <div className="min-h-48" aria-busy aria-label="در حال بارگذاری" />;
+  }
+
+  if (showIllustratedEmpty) {
+    return (
+      <div className="animate-in fade-in duration-300">
+        <TableIllustratedEmpty {...emptyState} />
+      </div>
+    );
+  }
+
   return (
-    <>
-      <div className={cn("custom-rac-table overflow-y-auto", className)}>
-        <ResizableTableContainer className="h-full max-w-full overflow-x-auto">
+    <div className={cn("flex min-w-0 flex-col", className)}>
+      <div
+        className={cn(
+          "custom-rac-table border-border-subtle rounded-12r w-full min-w-0 overflow-hidden border",
+        )}
+      >
+        <div className="w-full max-w-full min-w-0 overflow-x-auto">
           <RacTable
             aria-label="Data table"
             className={cn(tableStyle())}
@@ -230,13 +262,14 @@ export function Table<T extends Record<string, any>>({
                   width={col.width}
                   maxWidth={col.maxWidth}
                   minWidth={col.minWidth}
+                  style={columnSizeStyle(col)}
+                  data-col-sized={
+                    col.width != null ||
+                    col.minWidth != null ||
+                    col.maxWidth != null
+                  }
                 >
-                  <div
-                    className={cn(
-                      tableHeaderDividerStyle({ variant }),
-                      index === visibleColumns.length - 1 && "border-none",
-                    )}
-                  >
+                  <div className={tableHeaderDividerStyle({ variant })}>
                     {col.renderCol ? (
                       col.renderCol
                     ) : col.hasSort ? (
@@ -278,32 +311,48 @@ export function Table<T extends Record<string, any>>({
             </TableHeader>
             <TableBody
               items={dataTable}
+              dependencies={[
+                columns,
+                expandedKey,
+                onRowClick,
+                canClickRow,
+                isRowClickEnabled,
+                useDetailRow,
+                variant,
+                tableBodyCellClassName,
+                selectionMode,
+                breakpoint,
+              ]}
               className={cn(
                 tableBodyStyle({ variant }),
-                OtherMode && variant === "primary" ? "h-auto before:h-2" : "",
-                OtherMode && variant === "secondary" ? "h-auto" : "",
+                OtherMode ? "h-auto" : "",
                 tableBodyClassName,
               )}
               renderEmptyState={(props) => {
                 if (isLoading) {
-                  return (
-                    <div className="py-8x flex h-full w-full items-center justify-center">
-                      <Spinner size={100} />
-                    </div>
-                  );
+                  if (!showSkeleton && data.length === 0) return null;
+                  return <TableSkeleton columns={visibleColumns.length} />;
                 }
 
                 if (isError) {
                   return (
-                    <div className="gap-2x py-8x body-base flex h-full w-full flex-col items-center justify-center text-red-500">
-                      {/* <IconIcInfoCircle color="" width={36} height={36} /> */}
-                      {errorMessage ?? "خطایی رخ داده است"}
-                    </div>
+                    <TableErrorState
+                      message={errorMessage}
+                      onRefetch={onRefetch}
+                    />
                   );
                 }
 
                 return renderEmptyState ? (
                   renderEmptyState(props)
+                ) : hasFilter ? (
+                  <EmptyStateDefault
+                    layout="inline"
+                    title={filteredEmptyTitle}
+                    description={filteredEmptyDescription}
+                    hasLogo={hasEmptyLogo}
+                    {...props}
+                  />
                 ) : (
                   <EmptyStateDefault hasLogo={hasEmptyLogo} {...props} />
                 );
@@ -312,8 +361,16 @@ export function Table<T extends Record<string, any>>({
               {(item) => {
                 const rowData = item.data;
                 const isActionRow = item.type === "action";
-                const rowId = String(rowData[rowKey]);
+                const rowId = resolveTableRowKey(rowData, rowKey);
                 const isExpanded = !isActionRow && expandedKey === rowId;
+                const rowAction =
+                  !isActionRow &&
+                  isRowClickEnabled &&
+                  onRowClick &&
+                  (canClickRow?.(rowData) ?? true)
+                    ? () => onRowClick(rowData)
+                    : undefined;
+                const canExpand = !isActionRow && useDetailRow;
 
                 return (
                   <Row
@@ -325,25 +382,17 @@ export function Table<T extends Record<string, any>>({
                         variant,
                       }),
                       isActionRow ? "action-row" : "",
-                      isRowClickable && !isActionRow ? "cursor-pointer" : "",
+                      (rowAction || canExpand) && "cursor-pointer",
                     )}
-                    onAction={() => {
-                      if (isActionRow) return;
-
-                      if (useDetailRow) {
-                        setExpandedKey((prev) =>
-                          prev === rowId ? null : rowId,
-                        );
-                      }
-
-                      if (
-                        onRowClick &&
-                        (onRowClickOnBreakpoint?.includes(breakpoint) ||
-                          !onRowClickOnBreakpoint)
-                      ) {
-                        onRowClick(item.data);
-                      }
-                    }}
+                    onAction={
+                      canExpand
+                        ? () =>
+                            setExpandedKey((prev) =>
+                              prev === rowId ? null : rowId,
+                            )
+                        : undefined
+                    }
+                    render={rowAction ? renderRowAction(rowAction) : undefined}
                   >
                     {isActionRow && useDetailRow ? (
                       <Cell
@@ -357,6 +406,7 @@ export function Table<T extends Record<string, any>>({
                           <div
                             className={tableBodyCellWrapper({
                               hasFullSize: true,
+                              variant,
                             })}
                           >
                             {ActionClmn?.render?.({
@@ -376,6 +426,7 @@ export function Table<T extends Record<string, any>>({
                         const bodyCellContentClassName = cn(
                           tableBodyCellWrapper({
                             hasFullSize: hasFullSize || !!col.className,
+                            variant,
                           }),
                           col.className,
                         );
@@ -383,6 +434,12 @@ export function Table<T extends Record<string, any>>({
                         return (
                           <Cell
                             key={col.field + index}
+                            style={columnSizeStyle(col)}
+                            data-col-sized={
+                              col.width != null ||
+                              col.minWidth != null ||
+                              col.maxWidth != null
+                            }
                             className={cn(
                               tableBodyCellStyle({ variant }),
                               tableBodyCellClassName,
@@ -393,8 +450,6 @@ export function Table<T extends Record<string, any>>({
                             <div
                               className={cn(
                                 tableBodyDividerStyle({ variant }),
-                                index === visibleColumns.length - 1 &&
-                                  "border-none",
                                 col.hasTruncate && "min-w-0 overflow-hidden",
                               )}
                             >
@@ -456,7 +511,7 @@ export function Table<T extends Record<string, any>>({
               }}
             </TableBody>
           </RacTable>
-        </ResizableTableContainer>
+        </div>
       </div>
       {pageNumber &&
         setPageNumber &&
@@ -465,12 +520,13 @@ export function Table<T extends Record<string, any>>({
         hasPagination && (
           <TablePagination
             title={title}
-            totalItems={totalItems}
+            totalItems={totalItems ?? 0}
             onPageChange={setPageNumber}
             currentPage={pageNumber}
             itemsPerPage={pageSize}
+            placement={paginationPlacement}
           />
         )}
-    </>
+    </div>
   );
 }

@@ -10,7 +10,7 @@ import { IconEye } from "icons";
 const ImageDisplay = ({
   hrefs = [],
   handleDelete,
-  label,
+  // label,
   className,
   onReplace,
   acceptedFileTypes = ["image/png", "image/jpeg", "image/webp"],
@@ -125,7 +125,7 @@ const ImageDisplay = ({
                 className={cn(
                   "absolute z-20 flex ",
                   isMultiple
-                    ? "gap-4x p-4x inset-y-0 right-0 flex-col justify-end sm:flex-row sm:items-end sm:justify-between"
+                    ? "gap-4x p-4x inset-y-0 start-0 flex-col justify-end sm:flex-row sm:items-end sm:justify-between"
                     : "gap-8x p-8x inset-x-0 bottom-2 flex-row items-center justify-between",
                 )}
               >

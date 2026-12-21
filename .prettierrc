@@ -1,4 +1,6 @@
 {
+  "singleQuote": false,
+  "printWidth": 80,
   "plugins": ["prettier-plugin-tailwindcss"],
   "tailwindFunctions": ["tw"],
   "tailwindPreserveWhitespace": true

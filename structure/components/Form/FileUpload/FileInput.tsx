@@ -7,14 +7,24 @@ import Spinner from "st/components/Spinner";
 import { useToast } from "st/hooks/useToast";
 import { DefaultFieldProps } from "st/types/elementTypes";
 import { cn } from "st/utils/utils";
-import FileUploadProvider, { RestType, SlugType } from "./FileUploadProvider";
+import FileUploadProvider, {
+  RestType,
+  SelectedFileInfo,
+  SlugType,
+  type UploadedFileAttachment,
+} from "./FileUploadProvider";
 import ImageDisplay from "./ImageDisplay";
 
+export type { UploadedFileAttachment };
+
 interface FileInputProps extends DefaultFieldProps {
-  value?: string | string[] | null;
+  value?: string | string[] | UploadedFileAttachment | null;
   buttonText?: string;
   multiple?: boolean;
-  onChange: (data?: string | string[] | null) => void;
+  onChange: (
+    data?: string | string[] | UploadedFileAttachment | null,
+  ) => void;
+  fullData?: boolean;
   restType: RestType;
   acceptedFileTypes?: string[];
   slug?: SlugType;
@@ -29,6 +39,20 @@ interface FileInputProps extends DefaultFieldProps {
   customTrigger?: React.ReactNode;
   dividerAxis?: "vertical" | "horizontal";
 }
+
+const toAttachment = (
+  url: string,
+  fileData: SelectedFileInfo,
+): UploadedFileAttachment => ({
+  key: fileData.key ?? "",
+  url,
+  originalName: fileData.originalName ?? fileData.name,
+  mimeType: fileData.mimeType ?? fileData.type,
+  size:
+    typeof fileData.size === "number"
+      ? fileData.size
+      : Number(fileData.size) || 0,
+});
 
 const FileInput: React.FC<FileInputProps> = ({
   buttonText = "بارگذاری فایل",
@@ -64,10 +88,18 @@ const FileInput: React.FC<FileInputProps> = ({
   customDisplayImage,
   customTrigger,
   dividerAxis = "horizontal",
+  fullData = false,
 }) => {
   const { showToast } = useToast();
 
-  const currentList = Array.isArray(value) ? value : value ? [value] : [];
+  const attachmentValue =
+    value && typeof value === "object" && !Array.isArray(value) ? value : null;
+  const stringValue = typeof value === "string" ? value : null;
+  const currentList = Array.isArray(value)
+    ? value
+    : stringValue
+      ? [stringValue]
+      : [];
   const isAtMaxCount =
     multiple && maxCount != null && currentList.length >= maxCount;
 
@@ -78,9 +110,24 @@ const FileInput: React.FC<FileInputProps> = ({
           .join(" - ")
       : "";
 
-  const handleSelect = (data?: string | null) => {
+  const displayName =
+    attachmentValue?.originalName ||
+    (stringValue
+      ? decodeURIComponent(stringValue.split("?")[0].split("/").pop() ?? "")
+      : undefined);
+
+  const handleSelect = (
+    data?: string | null,
+    fileData?: SelectedFileInfo | null,
+  ) => {
     if (data == null) {
       onChange(undefined);
+      return;
+    }
+
+    if (fullData) {
+      if (!fileData) return;
+      onChange(toAttachment(data, fileData));
       return;
     }
 
@@ -162,7 +209,7 @@ const FileInput: React.FC<FileInputProps> = ({
           acceptedFileTypes={acceptedFileTypes}
           isDropZoneDisabled={isAtMaxCount}
         >
-          {({ isUploading }) => (
+          {({ isUploading,selectedFile }) => (
             <>
               {customTrigger ? (
                 <div className="relative w-fit">
@@ -188,7 +235,10 @@ const FileInput: React.FC<FileInputProps> = ({
                         dividerAxis === "vertical" ? "border-b-0" : "",
                       )}
                     >
-                      {placeholder ?? "انتخاب فایل"}
+                      {selectedFile?.name ||
+                        displayName ||
+                        placeholder ||
+                        "انتخاب فایل"}
                     </span>
                   </Pressable>
                   <Pressable
@@ -196,9 +246,9 @@ const FileInput: React.FC<FileInputProps> = ({
                   >
                     <span
                       className={cn(
-                        "border-border-strong pr-8x text-font-neutral hover:text-font-default hover:border-border-default flex shrink-0 items-center justify-center border-r text-center",
+                        "border-border-strong ps-8x text-font-neutral hover:text-font-default hover:border-border-default flex shrink-0 transition-colors items-center justify-center border-s text-center",
                         buttonTextClassName,
-                        dividerAxis === "vertical" ? "pr-8x border-r" : "",
+                        dividerAxis === "vertical" ? "ps-8x border-s" : "",
                         isUploading || isAtMaxCount
                           ? "cursor-not-allowed opacity-50"
                           : "cursor-pointer",

@@ -1,0 +1,68 @@
+import { IconArrowLeft } from "icons";
+import React from "react";
+import Button from "st/components/Button";
+import TemplateCard from "./TemplateCard";
+import SectionTitle from "@/components/SectionTitle";
+
+const items = [
+  {
+    title: "مشتریان و سوابق تعاملات",
+    description:
+      "اطلاعات تماس، یادداشت‌ها، تاریخچه ارتباطات و فرصت‌های مرتبط با هر مشتری را یک‌جا مشاهده کن.",
+    imageurl: "/images/public/home/sale-roadmap/profile-info.webp",
+  },
+  {
+    title: "فرصت‌های فروش و پیگیری‌ها",
+    description:
+      "مراحل فروش، وضعیت مذاکره و اقدام بعدی هر فرصت را بررسی کن و هیچ مشتری را بدون برنامه رها نکن.",
+    imageurl: "/images/public/home/sale-roadmap/sales-opp.webp",
+  },
+  {
+    title: "پروژه‌ها و پیش‌فاکتورها",
+    description:
+      "پروژه‌های تبدیل‌شده از فرصت‌های فروش و پیش‌فاکتورهای مرتبط را در مسیر کاری خود دنبال کن.",
+    imageurl: "/images/public/home/sale-roadmap/project-performa.webp",
+  },
+];
+
+const SellRoadmap = () => {
+  return (
+    <section className="home-screen bg-surface-default py-40x lg:py-64x">
+      <div className="home-section-x gap-40x flex flex-col">
+        <p className="heading-b6 text-font-brand">همه‌چیز سر جای خودش</p>
+        <div className="gap-16x flex w-full flex-col md:flex-row md:items-end">
+          <div className="gap-24x flex grow flex-col">
+            <SectionTitle reveal>
+                تمام مسیر فروش و اجرای سفارش، یک‌جا
+              </SectionTitle>
+            <p className="body-base max-w-md">
+              تابلویار کمک می‌کند ارتباط بین مشتری، فرصت فروش و پروژه را حفظ کنی
+              و برای هر مرحله، دید روشن‌تری داشته باشی.
+            </p>
+          </div>
+          <Button
+            color="ghost"
+            iconLeft={<IconArrowLeft />}
+            variant="outlined"
+            className="w-full md:w-auto"
+            shape="rounded"
+          >
+            مشاهده همه امکانات
+          </Button>
+        </div>
+        <div data-reveal="roadmap" className="gap-16x flex flex-col md:flex-row">
+          {items.map((item, index) => (
+            <TemplateCard
+              key={index}
+              imageurl={item.imageurl}
+              title={item.title}
+              description={item.description}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default SellRoadmap;

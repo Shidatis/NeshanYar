@@ -2,35 +2,66 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-
 import { api } from "st/lib/api";
-
 import {
   IInfiniteListContainerProps,
   IInfiniteListContextValue,
 } from "./types/InfiniteListContainer.types";
-
 import { InfiniteListContext } from "./context/InfiniteListContext";
 import { getNestedValue } from "st/utils/utils";
+import { useUrlFilters } from "./utils/useUrlFilters";
+import { cleanFilters, filtersChanged } from "./utils/urlFilters";
+
+const getPageItems = (page: unknown, datakey?: string) => {
+  if (datakey) {
+    const keyed = getNestedValue(page, datakey);
+    return Array.isArray(keyed) ? keyed : [];
+  }
+
+  if (!page || typeof page !== "object") return [];
+
+  const record = page as Record<string, unknown>;
+  if (Array.isArray(record.items)) return record.items;
+  if (
+    record.data &&
+    typeof record.data === "object" &&
+    Array.isArray((record.data as Record<string, unknown>).items)
+  ) {
+    return (record.data as { items: unknown[] }).items;
+  }
+  if (Array.isArray(record.data)) return record.data;
+  if (Array.isArray(record.result)) return record.result;
+  return [];
+};
 
 const InfiniteListContainer = ({
   url,
   queryKey,
   defaultPageSize = 8,
   params: initParams,
+  defaultFilters = {},
   needParamsForFetch,
   defaultSortBy,
-  // scope = "public",
+  datakey = "data.items",
   hasNextPageKey = "data.pagination.hasNextPage",
   children,
+  urlFilterPrefix,
+  urlFilterKeys,
 }: IInfiniteListContainerProps) => {
   const [pageSize, setPageSize] = useState(defaultPageSize);
-
-  const [filters, setFilters] = useState<Record<string, string | number>>({});
-
   const [sortBy, setSortBy] = useState<string | undefined>(defaultSortBy);
-
   const [sortAscending, setSortAscending] = useState(false);
+
+  const { filters, setFilters, resetFilters } = useUrlFilters({
+    prefix: urlFilterPrefix,
+    keys: urlFilterKeys,
+    defaultFilters,
+  });
+
+  const hasFilter = useMemo(
+    () => filtersChanged(cleanFilters(filters), cleanFilters(defaultFilters)),
+    [filters, defaultFilters],
+  );
 
   const params = useMemo(
     () => ({
@@ -38,14 +69,13 @@ const InfiniteListContainer = ({
       ...filters,
       sortBy,
       sortOrder: sortAscending ? "ASC" : "DESC",
-      PageSize: pageSize,
+      limit: pageSize,
     }),
     [initParams, filters, sortBy, sortAscending, pageSize],
   );
 
   const canFetch = useMemo(() => {
     if (!needParamsForFetch?.length) return true;
-
     return needParamsForFetch.every(
       (key) =>
         params[key] !== undefined && params[key] !== null && params[key] !== "",
@@ -54,22 +84,13 @@ const InfiniteListContainer = ({
 
   const query = useInfiniteQuery({
     queryKey: [...queryKey, params],
-
     enabled: canFetch,
-
     initialPageParam: 1,
-
-    queryFn: async ({ pageParam }) => {
-      return api<any>(url, {
+    queryFn: async ({ pageParam }) =>
+      api<any>(url, {
         method: "GET",
-        // scope,
-        params: {
-          ...params,
-          page: pageParam,
-        },
-      });
-    },
-
+        params: { ...params, page: pageParam },
+      }),
     getNextPageParam: (lastPage, allPages) => {
       const hasNext = hasNextPageKey
         ? getNestedValue(lastPage, hasNextPageKey)
@@ -79,41 +100,22 @@ const InfiniteListContainer = ({
         return hasNext ? allPages.length + 1 : undefined;
       }
 
-      const items = lastPage?.items ?? lastPage?.data ?? lastPage?.result ?? [];
-
+      const items = getPageItems(lastPage, datakey);
       return items.length < pageSize ? undefined : allPages.length + 1;
     },
   });
 
-  const data = useMemo(() => {
-    return (
-      query.data?.pages.flatMap((page) => {
-        return page?.items ?? page?.data ?? page?.result ?? [];
-      }) ?? []
-    );
-  }, [query.data]);
+  const data = useMemo(
+    () =>
+      query.data?.pages.flatMap((page) => getPageItems(page, datakey)) ?? [],
+    [datakey, query.data],
+  );
 
   const setSorting = (ascending: boolean, newSortBy?: string | "reset") => {
     if (newSortBy) {
       setSortBy(newSortBy === "reset" ? undefined : newSortBy);
     }
-
     setSortAscending(ascending);
-  };
-
-  const handleSetFilters = (
-    newFilters: Record<string, string | number>,
-    type?: "add",
-  ) => {
-    if (type === "add") {
-      setFilters((prev) => ({
-        ...prev,
-        ...newFilters,
-      }));
-      return;
-    }
-
-    setFilters(newFilters);
   };
 
   const value: IInfiniteListContextValue = {
@@ -138,11 +140,10 @@ const InfiniteListContainer = ({
     },
     isFetched: query.isFetched,
     setPageSize,
-    setFilters: handleSetFilters,
+    setFilters,
     setSorting,
-    resetFilters: () => {
-      setFilters({});
-    },
+    resetFilters,
+    hasFilter,
   };
 
   return (

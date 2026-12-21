@@ -40,7 +40,7 @@ const ActionButton: React.FC<IActionButtonProps> = ({
         className={cn(
           "rounded-8  flex h-fit w-fit cursor-pointer items-center justify-center select-none",
           "body-base text-font-default animate-in  bg-bgLight-cards transition-all duration-150 md:bg-transparent",
-          state.isOpen ? "bg-neutral-200" : "hover:bg-neutral-200 ",
+          state.isOpen ? "bg-surface-muted" : "hover:bg-surface-muted ",
           className,
         )}
       >
@@ -65,7 +65,7 @@ const ActionButton: React.FC<IActionButtonProps> = ({
             const key = [...keys][0];
             handleSelect(key);
           }}
-          className="rounded-4  max-h-56 overflow-y-auto border border-white"
+          className="rounded-4  max-h-56 overflow-y-auto border border-surface-defaultWhite"
         >
           {items.map((item, ix) => (
             <ListBoxItem
@@ -75,8 +75,8 @@ const ActionButton: React.FC<IActionButtonProps> = ({
               className={() =>
                 cn(
                   "body-base flex h-11 cursor-pointer items-center justify-center border border-transparent transition-all ease-in-out",
-                  `${item.className ? `${item.className}` : "hover:bg-primary-100 hover:text-font-default text-font-neutral"}`,
-                  ix !== 0 && "border-t border-white",
+                  `${item.className ? `${item.className}` : "hover:bg-surface-brandMuted hover:text-font-default text-font-neutral"}`,
+                  ix !== 0 && "border-t border-surface-defaultWhite",
                 )
               }
             >

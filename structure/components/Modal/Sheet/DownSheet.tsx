@@ -1,3 +1,4 @@
+import { useRef, type ReactNode } from "react";
 import {
   Dialog,
   Modal,
@@ -8,6 +9,7 @@ import type { ModalOverlayProps } from "react-aria-components";
 import "./Sheet.css";
 import { cn } from "st/utils/utils";
 import { tv } from "tailwind-variants";
+import { useDragToDismiss } from "./useDragToDismiss";
 
 interface SheetProps extends ModalOverlayProps {
   dialogClassName?: string;
@@ -19,9 +21,42 @@ const overlayStyles = tv({
   base: "sheet-overlay-down fixed inset-0 z-100 flex items-end justify-center",
 });
 const modalStyles = tv({
-  base: "sheet-down p-24x pb-32x  w-full max-w-[90vw] max-h-[90vh] overflow-y-auto overflow-x-hidden",
+  base: "sheet-down p-16x pb-32x max-h-[95vh] overflow-y-auto overflow-x-hidden overscroll-contain",
 });
 const dialogStyles = tv({ base: "flex flex-col gap-24x w-full h-full " });
+
+type SheetModalProps = {
+  onDismiss: () => void;
+  isDismissable: boolean;
+  modalClassName?: string;
+  dialogClassName?: string;
+  modalName?: string;
+  children: ReactNode;
+};
+
+function SheetModal({
+  onDismiss,
+  isDismissable,
+  modalClassName,
+  dialogClassName,
+  modalName,
+  children,
+}: SheetModalProps) {
+  const modalRef = useRef<HTMLDivElement>(null);
+  useDragToDismiss(modalRef, onDismiss, isDismissable);
+
+  return (
+    <Modal ref={modalRef} className={cn(modalStyles(), modalClassName)}>
+      <Dialog
+        className={cn(dialogStyles(), dialogClassName)}
+        aria-label={modalName}
+      >
+        <div className="h-2x rounded-8 w-37.5 self-center bg-surface-strong" />
+        {children}
+      </Dialog>
+    </Modal>
+  );
+}
 
 export function DownSheet({
   dialogClassName,
@@ -37,16 +72,16 @@ export function DownSheet({
       className={cn(overlayStyles(), overlayClassName)}
       isDismissable={isDismissable}
     >
-      {composeRenderProps(props.children, (children) => (
-        <Modal className={cn(modalStyles(), modalClassName)}>
-          <Dialog
-            className={cn(dialogStyles(), dialogClassName)}
-            aria-label={modalName}
-          >
-            <div className="h-2x rounded-8 w-37.5 self-center bg-neutral-300" />
-            {children}
-          </Dialog>
-        </Modal>
+      {composeRenderProps(props.children, (children, { state }) => (
+        <SheetModal
+          onDismiss={state.close}
+          isDismissable={isDismissable}
+          modalClassName={modalClassName}
+          dialogClassName={dialogClassName}
+          modalName={modalName}
+        >
+          {children}
+        </SheetModal>
       ))}
     </ModalOverlay>
   );

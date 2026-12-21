@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import EmptyStateDefault from "st/components/Table/EmptyStateDefault";
+import TableErrorState from "st/components/Table/TableErrorState";
 import TablePagination from "st/components/Table/TableRelated/TablePagination";
 import Spinner from "st/components/Spinner";
 import { cn, getNestedValue } from "st/utils/utils";
@@ -54,6 +55,13 @@ export function ListContent<T>({
 
   return (
     <div className={cn("gap-24x flex w-full flex-col", className)}>
+      <p className="sr-only" role="status" aria-live="polite">
+        {isLoading || isError
+          ? ""
+          : items.length > 0
+            ? `${(totalItems || items.length).toLocaleString("fa-IR")} مورد نمایش داده شد.`
+            : "موردی برای نمایش وجود ندارد."}
+      </p>
       {isLoading && (
         <div className="py-48x flex min-h-48 items-center justify-center">
           <Spinner size={64} />
@@ -61,13 +69,7 @@ export function ListContent<T>({
       )}
 
       {isError && !isLoading && (
-        <button
-          type="button"
-          className="body-base text-font-error py-48x flex min-h-48 w-full cursor-pointer items-center justify-center text-center"
-          onClick={refetch}
-        >
-          {errorMessage}
-        </button>
+        <TableErrorState message={errorMessage} onRefetch={refetch} />
       )}
 
       {!isLoading &&
@@ -83,6 +85,7 @@ export function ListContent<T>({
           currentPage={pageNumber}
           itemsPerPage={pageSize}
           onPageChange={setPageNumber}
+          placement="inline"
         />
       )}
     </div>

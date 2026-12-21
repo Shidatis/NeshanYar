@@ -1,5 +1,16 @@
 @reference "../../../../app/globals.css";
 
+/*
+ * جودیت فونت UI را از --jd-font-default می‌گیرد (پیش‌فرض: Segoe UI / system).
+ * پاپ‌آپ‌ها روی body هستند؛ فقط ست کردن font-family روی والد کافی نیست.
+ */
+:global(.jodit-container),
+:global(.jodit-popup),
+:global(.jodit-dialog),
+:global(.jodit-ui-tooltip) {
+  --jd-font-default: var(--fontfamily-iransans);
+}
+
 /* فونت کنترل‌های dropdown (font/size/paragraph) داخل toolbar */
 :global(.jodit-container .jodit-ui-select__input),
 :global(.jodit-container .jodit-ui-select__dropdown),
@@ -7,41 +18,44 @@
 :global(.jodit-container [data-ref="fontsize"] .jodit-toolbar-button__text),
 :global(.jodit-container [data-ref="paragraph"] .jodit-toolbar-button__text),
 :global(.jodit-container .jodit-toolbar-button),
-:global(.jodit-container .jodit-toolbar-button__text) {
-  font-family: var(--fontfamily-iransans, iransans), sans-serif !important;
+:global(.jodit-container .jodit-toolbar-button__text),
+:global(.jodit-popup .jodit-toolbar-button),
+:global(.jodit-popup .jodit-toolbar-button__text),
+:global(.jodit-popup .jodit-ui-button-icon-text__text) {
+  font-family: var(--fontfamily-iransans) !important;
 }
 
-/* فونت آیتم‌های لیست بازشونده (مثل: پاراگراف، عنوان 1 و ...) */
-:global(.jodit-container .jodit-ui-list__item),
-:global(.jodit-container .jodit-ui-list__option),
-:global(.jodit-container .jodit-ui-list-item),
-:global(.jodit-popup .jodit-ui-list__item),
-:global(.jodit-popup .jodit-ui-list__option),
-:global(.jodit-popup .jodit-ui-list-item),
-:global(.jodit-popup [role="option"]) {
-  font-family: var(--fontfamily-iransans, iransans), sans-serif !important;
+/* فونت UI لیست‌ها — آیتم‌های پیش‌نمایش فونت ([data-style]) مستثنی‌اند */
+:global(.jodit-container .jodit-ui-list__item:not(:has([data-style]))),
+:global(.jodit-container .jodit-ui-list__option:not(:has([data-style]))),
+:global(.jodit-container .jodit-ui-list-item:not(:has([data-style]))),
+:global(.jodit-popup .jodit-ui-list__item:not(:has([data-style]))),
+:global(.jodit-popup .jodit-ui-list__option:not(:has([data-style]))),
+:global(.jodit-popup .jodit-ui-list-item:not(:has([data-style]))),
+:global(.jodit-popup [role="option"]:not(:has([data-style]))) {
+  font-family: var(--fontfamily-iransans) !important;
   font-size: 14px !important;
   font-weight: 400 !important;
   line-height: 1.8 !important;
 }
 
-/* ریشه popup را هم ست می‌کنیم تا آیتم‌ها inherit کنند */
+:global(.jodit-popup [role="option"]:has([data-style])),
+:global(.jodit-popup .jodit-ui-list__item:has([data-style])),
+:global(.jodit-popup .jodit-ui-list__option:has([data-style])),
+:global(.jodit-popup .jodit-ui-list-item:has([data-style])) {
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.8 !important;
+}
+
 :global(.jodit-popup),
 :global(.jodit-popup .jodit-ui-list),
 :global(.jodit-popup .jodit-ui-list__box) {
-  font-family: var(--fontfamily-iransans, iransans), sans-serif !important;
-}
-
-/* بعضی آیتم‌ها font را روی span داخلی/inline style می‌گیرند */
-:global(.jodit-popup [role="option"] *),
-:global(.jodit-popup .jodit-ui-list__item *),
-:global(.jodit-popup .jodit-ui-list-item *),
-:global(.jodit-popup [style*="font-family"]) {
-  font-family: var(--fontfamily-iransans, iransans), sans-serif !important;
+  font-family: var(--fontfamily-iransans) !important;
 }
 
 :global(.jodit-ui-tooltip) {
-  font-family: iransans, sans-serif !important;
+  font-family: var(--fontfamily-iransans) !important;
   font-size: 12px !important;
 }
 
@@ -84,9 +98,17 @@
 }
 
 :global(.jodit-editor-container-wrapper) {
+  background-color: var(--color-surface-defaultWhite, #fff);
+  overflow: hidden;
   transition:
     box-shadow 0.2s,
     border-color 0.2s;
+}
+
+:global(.jodit-editor-container-wrapper .jodit-container) {
+  border: none !important;
+  border-radius: inherit;
+  background-color: transparent !important;
 }
 
 :global(.jodit-editor-container-wrapper):focus-within {

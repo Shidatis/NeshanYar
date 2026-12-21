@@ -15,6 +15,7 @@ import {
     overlayClassName?: string;
     modalName?: string;
     title?: string;
+    dialogId?: string;
   }
   const overlayStyles = tv({
     base: "sheet-overlay-left fixed inset-0 z-100",
@@ -30,6 +31,7 @@ import {
     modalClassName,
     overlayClassName,
     modalName,
+    dialogId,
     ...props
   }: SheetProps) {
     return (
@@ -41,9 +43,9 @@ import {
         {composeRenderProps(props.children, (children) => (
           <Modal className={cn(modalStyles(), modalClassName)}>
             <Dialog
+              id={dialogId}
               className={cn(dialogStyles(), dialogClassName)}
               aria-label={modalName}
-
             >
               {children}
             </Dialog>

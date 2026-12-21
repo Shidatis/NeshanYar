@@ -4,16 +4,10 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { evaluateAccess } from "st/access";
 import { ACCESS_CONFIG } from "st/constants/access";
-import { useUserStore } from "st/store/user";
-import LoadingSpinner from "st/components/LoadingSpinner";
+import { ADMIN_USER_ROLES, useUserStore } from "st/store/user";
+import TruckLoader from "st/components/TruckLoader";
 
-export const ADMIN_ROLES = [
-  "ADMIN",
-  "SUPER_ADMIN",
-  "MANAGER",
-] as readonly string[];
-
-
+export const ADMIN_ROLES = ADMIN_USER_ROLES;
 
 interface AuthGuardProps {
   children: React.ReactNode;
@@ -25,27 +19,26 @@ export default function AuthGuard({ children }: AuthGuardProps) {
   const isUnauthenticated = authStatus === "unauthenticated" || !user;
 
   const isAdminRoute = pathname?.startsWith("/admin");
-  const isUserRole = user?.role === "USER";
   const canAccessAdmin = evaluateAccess(ACCESS_CONFIG.resolveSubject(user), {
-    roles: { any: ADMIN_ROLES },
+    roles: { any: [...ADMIN_ROLES] },
   });
 
   useEffect(() => {
     if (authStatus === "checking") return;
 
     if (isUnauthenticated) {
-      const loginUrl = `/login?redirect=${encodeURIComponent(pathname)}`;
-      window.location.href = loginUrl;
+      const search = window.location.search;
+      window.location.href = `/login?redirect=${encodeURIComponent(`${pathname}${search}`)}`;
       return;
     }
 
-    if (isAdminRoute && isUserRole) {
+    if (isAdminRoute && !canAccessAdmin) {
       window.location.href = "/dashboard";
     }
-  }, [authStatus, pathname, isAdminRoute, isUserRole, isUnauthenticated]);
+  }, [authStatus, pathname, isAdminRoute, canAccessAdmin, isUnauthenticated]);
 
   if (authStatus === "checking") {
-    return <LoadingSpinner />;
+    return <TruckLoader fullPage />;
   }
 
   if (isUnauthenticated) {
