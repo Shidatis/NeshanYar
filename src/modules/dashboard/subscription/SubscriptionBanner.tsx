@@ -6,7 +6,10 @@ import { ToastCard } from "st/components/Toast";
 import { GetApi } from "st/constants/api";
 import { AllTab } from "st/constants/tabular";
 import { useApiQuery } from "st/hooks/useApi";
-import type { CurrentSubscriptionResponse } from "./subscription.types";
+import type {
+  CurrentSubscription,
+  CurrentSubscriptionResponse,
+} from "./subscription.types";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -15,6 +18,18 @@ export const getRemainingPlanDays = (endsAt: string, now = Date.now()) => {
   const endMs = new Date(endsAt).getTime();
   if (!Number.isFinite(endMs)) return null;
   return Math.max(0, Math.ceil((endMs - now) / MS_PER_DAY));
+};
+
+export const formatSubscriptionPlanTitle = (
+  subscription?: Pick<CurrentSubscription, "planTitle" | "planCode" | "source"> | null,
+): string | null => {
+  if (!subscription) return null;
+  const baseTitle = subscription.planTitle?.trim() || subscription.planCode?.trim();
+  if (!baseTitle) return null;
+  if (subscription.source === "trial" && !baseTitle.includes("آزمایشی")) {
+    return `${baseTitle} آزمایشی`;
+  }
+  return baseTitle;
 };
 
 const SubscriptionBanner = () => {
@@ -31,11 +46,9 @@ const SubscriptionBanner = () => {
   const endsAt = subscription?.endsAt;
   const daysLeft = endsAt && !dismissed ? getRemainingPlanDays(endsAt) : null;
 
-  if (daysLeft === null || daysLeft >= 2 || !subscription) return null;
+  if (daysLeft === null || daysLeft > 3 || !subscription) return null;
 
-  const planTitle = subscription.planTitle?.trim() || subscription.planCode;
-  const isTrial = subscription.source === "trial";
-  const planLabel = isTrial ? `رایگان «${planTitle}»` : `«${planTitle}»`;
+  const planTitle = formatSubscriptionPlanTitle(subscription) ?? subscription.planCode;
 
   return (
     <div className="px-16x py-12x flex w-full shrink-0 justify-center  ">
@@ -43,7 +56,7 @@ const SubscriptionBanner = () => {
         className="w-full "
         content={{
           title: "تمدید اشتراک",
-          description: `از پلن ${planLabel} ${String(daysLeft)} روز باقی مانده است.`,
+          description: `از پلن «${planTitle}» ${String(daysLeft)} روز باقی مانده است. جهت استفاده از امکانات سایت، اشتراک تهیه کنید.`,
           variant: "warning",
           mode: "withClose",
           action: {

@@ -15,7 +15,7 @@ import { validators } from "st/constants/validators";
 import { multiplyValidator } from "st/utils/utils";
 import type { ISignUpStep } from "./types";
 
-const SIGNUP_JOBS = [
+export const SIGNUP_JOBS = [
   { id: "تابلوساز", label: "تابلوساز" },
   { id: "نصاب", label: "نصاب" },
   { id: "چاپ و تبلیغات", label: "چاپ و تبلیغات" },

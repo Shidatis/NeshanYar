@@ -58,6 +58,11 @@ export interface User {
   progress: UserProgress;
   avatarUrl?: string;
   email?: string;
+  provinceId?: number | null;
+  cityId?: number | null;
+  address?: string | null;
+  documentUrl?: string | null;
+  job?: string | null;
   recentActivities?: RecentActivity[];
   unreadConversationCount?: number;
 }
@@ -71,6 +76,13 @@ export interface AuthUserDto {
   needsWorkspaceSelection: boolean;
   progress?: Partial<UserProgress> | null;
   role: UserRole;
+  avatarUrl?: string;
+  email?: string;
+  provinceId?: number | null;
+  cityId?: number | null;
+  address?: string | null;
+  documentUrl?: string | null;
+  job?: string | null;
   recentActivities?: RecentActivity[];
   unreadConversationCount?: number;
 }

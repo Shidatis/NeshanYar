@@ -589,6 +589,10 @@ export const GetApi = {
     url: "/subscription/current",
     key: ["/subscription/current"],
   },
+  subscriptionCheckoutPreview: {
+    url: "/subscription/checkout/preview",
+    key: ["/subscription/checkout/preview"],
+  },
   financialTransactions: {
     url: "/financial-transactions",
     key: ["/financial-transactions"],

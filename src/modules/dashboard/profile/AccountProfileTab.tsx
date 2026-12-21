@@ -2,29 +2,41 @@
 
 import { IconMapPoint, IconUpload, IconUser } from "icons";
 import Image from "next/image";
-import type { UseFormReturn } from "react-hook-form";
+import { Pressable } from "react-aria-components";
+import { useWatch, type UseFormReturn } from "react-hook-form";
 import Button from "st/components/Button";
+import ComboboxById from "st/components/Form/Combobox/ComboboxById";
+import ComboboxData from "st/components/Form/ComboboxData";
 import FileUploadProvider from "st/components/Form/FileUpload/FileUploadProvider";
 import RField from "st/components/Form/RField";
-import TextInput from "st/components/Form/TextInput";
 import RForm from "st/components/Form/RForm";
+import TextInput from "st/components/Form/TextInput";
+import Spinner from "st/components/Spinner";
 import { GetApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useApiQuery } from "st/hooks/useApi";
-import { multiplyValidator } from "st/utils/utils";
 import { useUserStore } from "st/store/user";
+import { multiplyValidator } from "st/utils/utils";
 import ModalFooter from "@/components/modals/ModalFooter";
-import { getRemainingPlanDays } from "@/modules/dashboard/subscription/SubscriptionBanner";
+import { SIGNUP_JOBS } from "@/modules/auth/signUp/SignUpForm";
+import {
+  formatSubscriptionPlanTitle,
+  getRemainingPlanDays,
+} from "@/modules/dashboard/subscription/SubscriptionBanner";
 import type { CurrentSubscriptionResponse } from "@/modules/dashboard/subscription/subscription.types";
 import { getRoleLabel } from "@/modules/dashboard/workspace/workspace.types";
 import "./accountProfileTab.css";
 
 const FALLBACK_AVATAR = "/images/Avatar.png";
 
-type ProfileFormValues = {
+export type ProfileFormValues = {
   fullName?: string;
   phone?: string;
   mail?: string;
+  job?: string;
+  address?: string;
+  provinceId?: number | string | null;
+  cityId?: number | string | null;
 };
 
 type Props = {
@@ -38,26 +50,10 @@ type Props = {
   onAvatarLoad: () => void;
   onAvatarError: () => void;
   onAvatarSelect: (url: string) => void;
+  documentUrl: string | null;
+  onDocumentSelect: (url: string) => void;
+  onDocumentRemove: () => void;
 };
-
-const DisabledField = ({
-  id,
-  label,
-  placeholder,
-}: {
-  id: string;
-  label: string;
-  placeholder: string;
-}) => (
-  <TextInput
-    id={id}
-    label={label}
-    placeholder={placeholder}
-    value=""
-    onChange={() => undefined}
-    isDisabled
-  />
-);
 
 const AccountProfileTab = ({
   methods,
@@ -70,17 +66,24 @@ const AccountProfileTab = ({
   onAvatarLoad,
   onAvatarError,
   onAvatarSelect,
+  documentUrl,
+  onDocumentSelect,
+  onDocumentRemove,
 }: Props) => {
   const user = useUserStore((state) => state.user);
   const role = user?.activeWorkspace?.role
     ? getRoleLabel(user.activeWorkspace.role)
     : null;
-  const emailMissing = !user?.email?.trim();
+
+  const [watchedEmail, watchedJob, provinceId] = useWatch({
+    control: methods.control,
+    name: ["mail", "job", "provinceId"],
+  });
 
   const pendingItems = [
-    { id: "jobTitle", label: "عنوان شغلی", pending: true },
-    { id: "email", label: "ایمیل", pending: emailMissing },
-    { id: "license", label: "مدرک شغلی", pending: true },
+    { id: "job", label: "عنوان شغلی", pending: !watchedJob?.trim() },
+    { id: "mail", label: "ایمیل", pending: !watchedEmail?.trim() },
+    { id: "license", label: "مدرک شغلی", pending: !documentUrl },
   ];
   const pendingCount = pendingItems.filter((item) => item.pending).length;
   const completedCount = pendingItems.length - pendingCount;
@@ -95,7 +98,7 @@ const AccountProfileTab = ({
     hasToast: false,
   });
   const subscription = subscriptionData?.data;
-  const planTitle = subscription?.planTitle?.trim() || "—";
+  const planTitle = formatSubscriptionPlanTitle(subscription) || "—";
   const daysLeft = subscription?.endsAt
     ? getRemainingPlanDays(subscription.endsAt)
     : null;
@@ -137,8 +140,10 @@ const AccountProfileTab = ({
                 </div>
                 <div className="gap-4x flex min-w-0 flex-col">
                   <p className="heading-6 truncate">{user?.fullName || "—"}</p>
-                  {role ? (
-                    <p className="body-base text-font-neutral truncate">{role}</p>
+                  {watchedJob?.trim() || role ? (
+                    <p className="body-base text-font-neutral truncate">
+                      {watchedJob?.trim() || role}
+                    </p>
                   ) : null}
                 </div>
               </div>
@@ -189,10 +194,12 @@ const AccountProfileTab = ({
                 validate={validators.email}
                 placeholder="ایمیل خود را وارد کنید"
               />
-              <DisabledField
-                id="jobTitle"
+              <RField
+                name="job"
                 label="عنوان شغلی"
-                placeholder="مدیر کارگاه"
+                Component={ComboboxById}
+                items={SIGNUP_JOBS}
+                portal
               />
             </div>
           </section>
@@ -206,14 +213,42 @@ const AccountProfileTab = ({
               />
               <h6 className="heading-b6">نشانی محل کار</h6>
             </div>
-            <DisabledField
-              id="address"
+            <RField
+              name="address"
               label="آدرس"
+              Component={TextInput}
               placeholder="آدرس محل کار"
             />
             <div className="gap-16x grid grid-cols-1 sm:grid-cols-2">
-              <DisabledField id="province" label="استان" placeholder="استان" />
-              <DisabledField id="city" label="شهر" placeholder="شهر" />
+              <ComboboxData
+                url={GetApi.provinces.url}
+                queryKey={GetApi.provinces.key}
+                datakey="data"
+              >
+                <RField
+                  name="provinceId"
+                  label="استان"
+                  Component={ComboboxById}
+                  canSearch
+                  portal
+                  onChange={() => methods.setValue("cityId", null)}
+                />
+              </ComboboxData>
+              <ComboboxData
+                url={GetApi.cities.url}
+                queryKey={GetApi.cities.key}
+                datakey="data"
+                params={{ provinceId }}
+              >
+                <RField
+                  name="cityId"
+                  label="شهر"
+                  Component={ComboboxById}
+                  canSearch
+                  portal
+                  isDisabled={!provinceId}
+                />
+              </ComboboxData>
             </div>
           </section>
         </div>
@@ -256,11 +291,7 @@ const AccountProfileTab = ({
                     <button
                       type="button"
                       className="body-base text-font-brand"
-                      onClick={() =>
-                        focusField(
-                          item.id === "email" ? "mail" : item.id,
-                        )
-                      }
+                      onClick={() => focusField(item.id)}
                     >
                       تکمیل کنید
                     </button>
@@ -288,20 +319,71 @@ const AccountProfileTab = ({
               value={0}
               aria-label="قیمت‌گیری بدون مدرک"
             />
-            <div
-              id="license"
-              className="border-border-brandSubtle bg-surface-brandSubtle rounded-8r gap-8x p-16x flex min-h-[120px] w-full flex-col items-center justify-center border border-dashed text-center opacity-50"
-              aria-disabled="true"
+            <FileUploadProvider
+              restType="profile"
+              slug="/upload/file"
+              useDropZone
+              acceptedFileTypes={["image/png", "image/jpeg", "application/pdf"]}
+              onSelect={onDocumentSelect}
             >
-              <IconUpload className="text-font-brand" width={24} height={24} />
-              <p className="body-base text-font-brand">بارگذاری مدرک شغلی</p>
-              <p className="caption-md text-font-neutral">
-                فایل مورد نظر را بکشید یا آپلود کنید
-              </p>
-              <p className="caption-md text-font-neutral">
-                PNG یا JPG تا ۵ مگابایت
-              </p>
-            </div>
+              {({ isUploading }) => (
+                <Pressable isDisabled={isUploading}>
+                  <div
+                    id="license"
+                    tabIndex={0}
+                    className="border-border-brandSubtle bg-surface-brandSubtle rounded-8r gap-8x p-16x flex min-h-[120px] w-full cursor-pointer flex-col items-center justify-center border border-dashed text-center outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                  >
+                    {isUploading ? (
+                      <>
+                        <Spinner className="h-6 w-6" />
+                        <span className="body-base text-font-brand">
+                          در حال بارگذاری فایل…
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <IconUpload
+                          className="text-font-brand"
+                          width={24}
+                          height={24}
+                        />
+                        <p className="body-base text-font-brand">
+                          {documentUrl
+                            ? "تغییر مدرک شغلی"
+                            : "بارگذاری مدرک شغلی"}
+                        </p>
+                        <p className="caption-md text-font-neutral">
+                          فایل مورد نظر را بکشید یا آپلود کنید
+                        </p>
+                        <p className="caption-md text-font-neutral">
+                          PDF، JPG یا PNG تا 5 مگابایت
+                        </p>
+                      </>
+                    )}
+                  </div>
+                </Pressable>
+              )}
+            </FileUploadProvider>
+            {documentUrl ? (
+              <div className="gap-8x flex items-center justify-between">
+                <a
+                  href={documentUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="body-base text-font-brand truncate underline"
+                >
+                  مشاهده مدرک بارگذاری‌شده
+                </a>
+                <Button
+                  type="button"
+                  color="ghost"
+                  size="sm"
+                  onPress={onDocumentRemove}
+                >
+                  حذف
+                </Button>
+              </div>
+            ) : null}
           </section>
         </div>
       </div>
