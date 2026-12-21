@@ -82,10 +82,12 @@ function SizePreview({
   width,
   height,
   color,
+  textColor,
 }: {
   width: number | null;
   height: number | null;
   color: string | null;
+  textColor: string | null;
 }) {
   const ratio = width && height ? width / height : 1;
   const max = 160;
@@ -102,12 +104,9 @@ function SizePreview({
         style={{
           width: boxWidth,
           height: boxHeight,
-          ...(color
-            ? {
-                backgroundColor: color,
-                color: previewTextColor(color),
-              }
-            : {}),
+          backgroundColor:
+            color ?? (textColor ? previewTextColor(textColor) : undefined),
+          color: textColor ?? (color ? previewTextColor(color) : undefined),
         }}
       >
         {width && height ? (
@@ -139,6 +138,8 @@ export default function DesignPromptModal({
     ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
   const [chooseColor, setChooseColor] = useState(false);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [chooseTextColor, setChooseTextColor] = useState(false);
+  const [textColor, setTextColor] = useState<string | null>(null);
   const [designLogo, setDesignLogo] = useState(false);
   const [logoNote, setLogoNote] = useState("");
   const [generatedSvg, setGeneratedSvg] = useState<string | null>(null);
@@ -168,6 +169,8 @@ export default function DesignPromptModal({
     setBusinessNote("");
     setChooseColor(false);
     setSelectedColor(null);
+    setChooseTextColor(false);
+    setTextColor(null);
     setDesignLogo(false);
     setLogoNote("");
     setGeneratedSvg(null);
@@ -191,7 +194,8 @@ export default function DesignPromptModal({
     step === 1
       ? widthValue !== null &&
         heightValue !== null &&
-        (!chooseColor || !validators.required(selectedColor))
+        (!chooseColor || !validators.required(selectedColor)) &&
+        (!chooseTextColor || !validators.required(textColor))
       : step === 2
         ? !validators.required(businessName.trim()) &&
           !validators.required(businessNote.trim())
@@ -220,6 +224,7 @@ export default function DesignPromptModal({
             heightCm: heightValue,
             businessName,
             businessNote,
+            textColor: chooseTextColor ? textColor : null,
             primaryColor: chooseColor ? selectedColor : null,
             logoDescription: designLogo ? logoNote : null,
           },
@@ -250,6 +255,7 @@ export default function DesignPromptModal({
           "طرح دستیار.svg",
           "replace",
           controller.signal,
+          "assistant",
         );
         if (!controller.signal.aborted) setIsOpen(false);
       }
@@ -316,12 +322,42 @@ export default function DesignPromptModal({
           <Stepper currentStep={step} steps={STEPS} />
 
           <div inert={pending} aria-busy={pending}>
-            {localAvailable && step === 1 && (
-              <Checkbox
-                label="تست با OpenAI با کلید محلی"
-                value={useLocalOpenAI}
-                onChange={setUseLocalOpenAI}
-              />
+            {process.env.NODE_ENV === "development" && step < 4 && (
+              <div className="mb-16x gap-8x flex flex-col">
+                <div
+                  role="group"
+                  aria-label="انتخاب API طراحی"
+                  className="gap-8x grid grid-cols-2"
+                >
+                  <Button
+                    type="button"
+                    size="md"
+                    color="primary"
+                    variant={useLocalOpenAI ? "outlined" : undefined}
+                    aria-pressed={!useLocalOpenAI}
+                    isDisabled={pending}
+                    onPress={() => setUseLocalOpenAI(false)}
+                  >
+                    بک‌اند نشان‌یار
+                  </Button>
+                  <Button
+                    type="button"
+                    size="md"
+                    color="primary"
+                    variant={useLocalOpenAI ? undefined : "outlined"}
+                    aria-pressed={useLocalOpenAI}
+                    isDisabled={pending || !localAvailable}
+                    onPress={() => setUseLocalOpenAI(true)}
+                  >
+                    OpenAI محلی
+                  </Button>
+                </div>
+                {!localAvailable && (
+                  <p className="caption-sm text-font-neutral">
+                    برای استفاده از کلید محلی، صفحه را روی localhost باز کنید.
+                  </p>
+                )}
+              </div>
             )}
             <StepBody
               step={step}
@@ -333,6 +369,10 @@ export default function DesignPromptModal({
               businessNote={businessNote}
               chooseColor={chooseColor}
               selectedColor={selectedColor}
+              chooseTextColor={chooseTextColor}
+              textColor={textColor}
+              onChooseTextColor={setChooseTextColor}
+              onTextColor={setTextColor}
               designLogo={designLogo}
               logoNote={logoNote}
               generatedSvg={generatedSvg}
@@ -417,6 +457,10 @@ function StepBody({
   businessNote,
   chooseColor,
   selectedColor,
+  chooseTextColor,
+  textColor,
+  onChooseTextColor,
+  onTextColor,
   designLogo,
   logoNote,
   generatedSvg,
@@ -439,6 +483,10 @@ function StepBody({
   businessNote: string;
   chooseColor: boolean;
   selectedColor: string | null;
+  chooseTextColor: boolean;
+  textColor: string | null;
+  onChooseTextColor: (value: boolean) => void;
+  onTextColor: (value: string | null) => void;
   designLogo: boolean;
   logoNote: string;
   generatedSvg: string | null;
@@ -492,61 +540,24 @@ function StepBody({
           width={widthValue}
           height={heightValue}
           color={chooseColor ? selectedColor : null}
+          textColor={chooseTextColor ? textColor : null}
         />
-        <div
-          className={cn(
-            "rounded-12r gap-12x p-16x flex flex-col",
-            chooseColor
-              ? "border-border-brand bg-surface-brandSubtle border"
-              : "bg-surface-subtle",
-          )}
-        >
-          <Checkbox
-            label="رنگ زمینه تابلو را خودم انتخاب می‌کنم"
-            value={chooseColor}
-            onChange={(value) => {
-              onChooseColor(value);
-              if (!value) onSelectedColor(null);
-            }}
-          />
-          {chooseColor && (
-            <>
-              <div className="gap-8x flex flex-wrap">
-                {COLORS.map((color) => {
-                  const selected = selectedColor === color;
-                  return (
-                    <button
-                      key={color}
-                      type="button"
-                      aria-label={`انتخاب رنگ ${color}`}
-                      aria-pressed={selected}
-                      onClick={() => onSelectedColor(color)}
-                      className={cn(
-                        "rounded-8r focus-visible:shadow-focus overflow-hidden outline-none",
-                        selected && "ring-primary-500 ring-2",
-                      )}
-                    >
-                      <ColorSwatch
-                        color={color}
-                        className="rounded-8r size-8 border-0"
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-              {selectedColor && (
-                <p className="body-base text-font-neutral">
-                  رنگ انتخاب شده: {selectedColor}
-                </p>
-              )}
-              {showErrors && !selectedColor && (
-                <p role="alert" className="caption-sm text-font-error">
-                  {validators.required(selectedColor)}
-                </p>
-              )}
-            </>
-          )}
-        </div>
+        <ColorOption
+          label="زمینه تابلو"
+          chooseColor={chooseColor}
+          selectedColor={selectedColor}
+          onChooseColor={onChooseColor}
+          onSelectedColor={onSelectedColor}
+          showErrors={showErrors}
+        />
+        <ColorOption
+          label="متن تابلو"
+          chooseColor={chooseTextColor}
+          selectedColor={textColor}
+          onChooseColor={onChooseTextColor}
+          onSelectedColor={onTextColor}
+          showErrors={showErrors}
+        />
       </div>
     );
   }
@@ -656,9 +667,81 @@ function StepBody({
         </p>
       )}
       <p className="bg-surface-brandSubtle text-font-brand body-base rounded-8r p-12x">
-        با انتقال به بوم، طرح جایگزین بوم فعلی می‌شود. برای برگشت از ↶ استفاده
-        کنید.
+        با انتقال به بوم، طرح جایگزین بوم فعلی می‌شود.
       </p>
+    </div>
+  );
+}
+
+function ColorOption({
+  label,
+  chooseColor,
+  selectedColor,
+  onChooseColor,
+  onSelectedColor,
+  showErrors,
+}: {
+  label: string;
+  chooseColor: boolean;
+  selectedColor: string | null;
+  onChooseColor: (value: boolean) => void;
+  onSelectedColor: (value: string | null) => void;
+  showErrors: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "rounded-12r gap-12x p-16x flex flex-col",
+        chooseColor
+          ? "border-border-brand bg-surface-brandSubtle border"
+          : "bg-surface-subtle",
+      )}
+    >
+      <Checkbox
+        label={`رنگ ${label} را خودم انتخاب می‌کنم`}
+        value={chooseColor}
+        onChange={(value) => {
+          onChooseColor(value);
+          if (!value) onSelectedColor(null);
+        }}
+      />
+      {chooseColor && (
+        <>
+          <div className="gap-8x flex flex-wrap">
+            {COLORS.map((color) => {
+              const selected = selectedColor === color;
+              return (
+                <button
+                  key={color}
+                  type="button"
+                  aria-label={`انتخاب رنگ ${label} ${color}`}
+                  aria-pressed={selected}
+                  onClick={() => onSelectedColor(color)}
+                  className={cn(
+                    "rounded-8r focus-visible:shadow-focus overflow-hidden outline-none",
+                    selected && "ring-primary-500 ring-2",
+                  )}
+                >
+                  <ColorSwatch
+                    color={color}
+                    className="rounded-8r size-8 border-0"
+                  />
+                </button>
+              );
+            })}
+          </div>
+          {selectedColor && (
+            <p className="body-base text-font-neutral">
+              رنگ {label}: {selectedColor}
+            </p>
+          )}
+          {showErrors && !selectedColor && (
+            <p role="alert" className="caption-sm text-font-error">
+              {validators.required(selectedColor)}
+            </p>
+          )}
+        </>
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { IconMapPoint, IconUpload, IconUser } from "icons";
 import Image from "next/image";
 import { Pressable } from "react-aria-components";
 import { useWatch, type UseFormReturn } from "react-hook-form";
+import { useEffect, useRef } from "react";
 import Button from "st/components/Button";
 import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import ComboboxData from "st/components/Form/ComboboxData";
@@ -15,8 +16,8 @@ import Spinner from "st/components/Spinner";
 import { GetApi } from "st/constants/api";
 import { validators } from "st/constants/validators";
 import { useApiQuery } from "st/hooks/useApi";
+import { cn, multiplyValidator } from "st/utils/utils";
 import { useUserStore } from "st/store/user";
-import { multiplyValidator } from "st/utils/utils";
 import ModalFooter from "@/components/modals/ModalFooter";
 import { SIGNUP_JOBS } from "@/modules/auth/signUp/SignUpForm";
 import {
@@ -53,6 +54,7 @@ type Props = {
   documentUrl: string | null;
   onDocumentSelect: (url: string) => void;
   onDocumentRemove: () => void;
+  highlightLicense?: boolean;
 };
 
 const AccountProfileTab = ({
@@ -69,7 +71,9 @@ const AccountProfileTab = ({
   documentUrl,
   onDocumentSelect,
   onDocumentRemove,
+  highlightLicense = false,
 }: Props) => {
+  const licenseSectionRef = useRef<HTMLElement>(null);
   const user = useUserStore((state) => state.user);
   const role = user?.activeWorkspace?.role
     ? getRoleLabel(user.activeWorkspace.role)
@@ -109,6 +113,14 @@ const AccountProfileTab = ({
     );
     named?.focus();
   };
+
+  useEffect(() => {
+    if (!highlightLicense || !enabled) return;
+    licenseSectionRef.current?.scrollIntoView({
+      block: "nearest",
+      behavior: "smooth",
+    });
+  }, [enabled, highlightLicense]);
 
   return (
     <RForm
@@ -296,14 +308,22 @@ const AccountProfileTab = ({
                       تکمیل کنید
                     </button>
                   ) : (
-                    <span className="body-base text-font-success">تکمیل شده</span>
+                    <span className="body-base text-font-success">
+                      تکمیل شده
+                    </span>
                   )}
                 </li>
               ))}
             </ul>
           </section>
 
-          <section className="border-border-subtle rounded-12r p-16x gap-16x flex flex-col border">
+          <section
+            ref={licenseSectionRef}
+            className={cn(
+              "rounded-12r p-16x gap-16x flex flex-col border",
+              highlightLicense ? "border-border-error" : "border-border-subtle",
+            )}
+          >
             <h6 className="heading-b6">مدرک شغلی</h6>
             <p className="body-base text-font-neutral">
               3 بار بدون مدرک قیمت بگیرید. از بار چهارم، بارگذاری مدرک شغلی لازم
@@ -331,7 +351,7 @@ const AccountProfileTab = ({
                   <div
                     id="license"
                     tabIndex={0}
-                    className="border-border-brandSubtle bg-surface-brandSubtle rounded-8r gap-8x p-16x flex min-h-[120px] w-full cursor-pointer flex-col items-center justify-center border border-dashed text-center outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                    className="border-border-brandSubtle bg-surface-brandSubtle rounded-8r gap-8x p-16x focus-visible:ring-primary-500 flex min-h-[120px] w-full cursor-pointer flex-col items-center justify-center border border-dashed text-center outline-none focus-visible:ring-2"
                   >
                     {isUploading ? (
                       <>
@@ -400,7 +420,9 @@ const AccountProfileTab = ({
           <p className="heading-6">{planTitle}</p>
         </div>
         <div className="gap-8x flex items-center justify-between">
-          <p className="body-base text-font-neutral">زمان باقی مانده تا پایان</p>
+          <p className="body-base text-font-neutral">
+            زمان باقی مانده تا پایان
+          </p>
           <p className="heading-6 text-font-accent">
             {daysLeft == null ? "—" : `${daysLeft} روز`}
           </p>

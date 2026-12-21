@@ -7,6 +7,7 @@ import SketchPageSetup from "./components/SketchPageSetup";
 import SketchHeader from "./SketchHeader";
 import SketchToolbar from "@/modules/dashboard/sketch/SketchToolbar";
 import sketchChrome from "./SketchResponsiveControls.module.css";
+import { ExportDiagnosticContext, useExportDiagnostics } from "./workspace/canvas/ExportDiagnostics";
 import SketchWorkspace, {
   type SketchWorkspaceHandle,
 } from "@/modules/dashboard/sketch/workspace/SketchWorkspace";
@@ -155,6 +156,7 @@ const SketchEditor = ({
 
   const [previewStore] = useState(createTransformPreviewStore);
   const [multiSelect, setMultiSelect] = useState(false);
+  const { diagnostic, exportSvg } = useExportDiagnostics(session);
   const workspaceRef = useRef<SketchWorkspaceHandle>(null);
   const exportInProgressRef = useRef(false);
   const liveRef = useRef(true);
@@ -285,9 +287,9 @@ const SketchEditor = ({
         throw new Error("ابتدا ویرایش متن را به پایان برسانید و آن را به منحنی تبدیل کنید.");
       }
       const document = session.documentStore.getState().getDocument();
-      const { exportDocumentToSvg } = await import("./commands/export/exportDocumentToSvg");
       const { downloadSvg } = await import("./commands/export/downloadSvg");
-      const svg = await exportDocumentToSvg(document);
+      const svg = await exportSvg(document);
+      if (!svg) return;
       if (!liveRef.current || !isCurrent(boot.opportunityId)) return;
       const filename = (document.name.trim() || "Tabloyar-design").replace(/[<>:"/\\|?*\x00-\x1f]/g, "-");
       downloadSvg(svg, filename + ".svg");
@@ -320,10 +322,9 @@ const SketchEditor = ({
       // Capture the document before waiting for lazy imports.
       const document = session.documentStore.getState().getDocument();
 
-      const { exportDocumentToSvg } =
-        await import("./commands/export/exportDocumentToSvg");
       if (!liveRef.current || !isCurrent(boot.opportunityId)) return;
-      const svg = await exportDocumentToSvg(document);
+      const svg = await exportSvg(document);
+      if (!svg) return;
       if (!liveRef.current || !isCurrent(boot.opportunityId)) return;
       const body = new FormData();
       body.append("file", new File([svg], "Tabloyar-design.svg", { type: "image/svg+xml" }));
@@ -455,10 +456,13 @@ const SketchEditor = ({
         </div>
         {/* محیط اصلی طراحی */}
         <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-          <SketchWorkspace operationStatus={saveStatus.state === "error" ? `خطا در ذخیره: ${saveStatus.message ?? ""}` : (lastOperation ?? "آماده طراحی")} onPageSetup={() => { if (readOnly) { notifyPlanLock?.("design"); return; } pageSetupRef.current.open(); }} multiSelect={multiSelect && activeToolId === "select"} ref={workspaceRef} session={session} onMeasurementCountChange={setMeasurementCount} readOnly={readOnly} />
+          <ExportDiagnosticContext.Provider value={diagnostic}>
+            <SketchWorkspace operationStatus={saveStatus.state === "error" ? `خطا در ذخیره: ${saveStatus.message ?? ""}` : (lastOperation ?? "آماده طراحی")} onPageSetup={() => { if (readOnly) { notifyPlanLock?.("design"); return; } pageSetupRef.current.open(); }} multiSelect={multiSelect && activeToolId === "select"} ref={workspaceRef} session={session} onMeasurementCountChange={setMeasurementCount} readOnly={readOnly} />
+          </ExportDiagnosticContext.Provider>
         </div>
       </div>
       {boot.opportunityId && <CompleteOpportunityDesignModal
+        exportSvg={exportSvg}
         ref={completeDesignRef}
         session={session}
         opportunityId={boot.opportunityId}

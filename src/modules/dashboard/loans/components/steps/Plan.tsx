@@ -161,7 +161,9 @@ const Plan = ({
             <Button
               type="button"
               isPending={isSavingPlan}
-              planLocked={!canWriteLoans} planFeature="loans" isDisabled={canWriteLoans && (isSavingPlan)}
+              planLocked={!canWriteLoans}
+              planFeature="loans"
+              isDisabled={canWriteLoans && isSavingPlan}
               onPress={() => void handleNext()}
             >
               مرحله بعد
@@ -178,23 +180,6 @@ const Plan = ({
           </div>
         }
       >
-        <FaqItem
-          title="شرایط طرح"
-          variant="primary"
-          className=" rounded-8r!"
-          isDisabled={!hasPlan}
-        >
-          <div className="gap-4x flex flex-col">
-            {parsePlanConditions(selectedPlan?.conditions ?? "").map(
-              (condition, index) => (
-                <div className="gap-4x flex items-center" key={index}>
-                  <span className="text-font-default">✔</span>
-                  <p className="body-base text-font-neutral">{condition}</p>
-                </div>
-              ),
-            )}
-          </div>
-        </FaqItem>
         <div className="gap-16x flex flex-col">
           <ComboboxData
             url={GetApi.loanPlans.url}
@@ -202,18 +187,24 @@ const Plan = ({
             fetchFirst
             datakey="data"
             transformData={(data) =>
-              data.map((item) => ({
-                ...item,
-                id: item.id,
-                label: item.name,
-              }))
+              data
+                .filter(
+                  (item) =>
+                    !String(item.name ?? "").includes("به زودی") &&
+                    !String(item.name ?? "").includes("بزودی"),
+                )
+                .map((item) => ({
+                  ...item,
+                  id: item.id,
+                  label: item.name,
+                }))
             }
           >
             <RField
               Component={ComboboxById}
               name="planId"
               label="طرح اقساطی"
-              placeholder="یک طراح را انتخاب کنید"
+              placeholder="یک طرح را انتخاب کنید"
               validate={multiplyValidator([validators.required])}
               onChange={() => {
                 const step = getValues("installmentIntervalMonths");
@@ -227,6 +218,46 @@ const Plan = ({
               }}
             />
           </ComboboxData>
+          <div className="gap-16x grid grid-cols-2">
+            {selectedPlan?.conditions && (
+              <FaqItem
+                title="شرایط طرح"
+                variant="primary"
+                className=" rounded-8r! h-fit"
+                isDisabled={!hasPlan}
+              >
+                <div className="gap-4x flex flex-col">
+                  {parsePlanConditions(selectedPlan?.conditions ?? "").map(
+                    (condition, index) => (
+                      <div className="gap-4x flex items-center" key={index}>
+                        <span className="text-font-default">✔</span>
+                        <p className="body-base text-font-neutral">
+                          {condition}
+                        </p>
+                      </div>
+                    ),
+                  )}
+                </div>
+              </FaqItem>
+            )}
+            {selectedPlan?.documents && (
+              <FaqItem
+                title="مدارک مورد نیاز"
+                variant="primary"
+                className=" rounded-8r! h-fit"
+                isDisabled={!hasPlan}
+              >
+                <div className="gap-4x flex flex-col">
+                  {selectedPlan?.documents?.map((document, index) => (
+                    <div className="gap-4x flex items-center" key={index}>
+                      <span className="text-font-default">✔</span>
+                      <p className="body-base text-font-neutral">{document}</p>
+                    </div>
+                  ))}
+                </div>
+              </FaqItem>
+            )}
+          </div>
           <RField
             name="requestedAmountToman"
             label="مبلغ درخواستی"
@@ -300,7 +331,9 @@ const Plan = ({
           variant="outlined"
           className="w-full"
           isPending={isQuoting}
-          planLocked={!canWriteLoans} planFeature="loans" isDisabled={canWriteLoans && (!hasPlan || isQuoting)}
+          planLocked={!canWriteLoans}
+          planFeature="loans"
+          isDisabled={canWriteLoans && (!hasPlan || isQuoting)}
           onPress={() => void handleQuote()}
         >
           محاسبه اقساط

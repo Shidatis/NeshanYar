@@ -21,6 +21,7 @@ export class UnconvertedTextExportError extends Error {
   }
 }
 
+const CHECK_EXPORT_SELF_INTERSECTIONS = false;
 const LIVE_TEXT = /<(?:[\w.-]+:)?text\b/i;
 export async function prepareDesignNextExport(
   document: SketchDocument,
@@ -79,7 +80,9 @@ export async function prepareDesignNextExport(
   });
 
   const painted = normalizePathPaint(normalizeExportedText(rawSvg));
-  const svg = prepareNestingPaths(painted, runtime);
+  const svg = CHECK_EXPORT_SELF_INTERSECTIONS
+    ? prepareNestingPaths(painted, runtime)
+    : painted;
   if (LIVE_TEXT.test(svg)) {
     throw new UnconvertedTextExportError([]);
   }

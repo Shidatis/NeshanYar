@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { GetApi, SendApi } from "st/constants/api";
-import { useApiMutation } from "st/hooks/useApi";
+import { isAbortError, useApiMutation } from "st/hooks/useApi";
 import { useToast } from "st/hooks/useToast";
 import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
@@ -57,12 +57,14 @@ export const usePricingSubmit = ({
   itemId,
   currentConfig,
   salesOpportunityId,
+  onDocumentLimit,
 }: {
   source?: PricingSource;
   proformaId?: string | null;
   itemId?: string | null;
   currentConfig: PricingConfigData | null;
   salesOpportunityId?: string | null;
+  onDocumentLimit?: () => void;
 }) => {
   const router = useRouter();
   const { showToast } = useToast();
@@ -88,6 +90,7 @@ export const usePricingSubmit = ({
     successVariant: "info",
     method: "POST",
     invalidateQueries: [GetApi.proformas.key, GetApi.proforma.key(proformaId)],
+    hasErrorToast: false,
   });
 
   // ویرایش آیتم موجود پیش‌فاکتور: PATCH /proformas/{id}/items/{itemId}
@@ -153,11 +156,23 @@ export const usePricingSubmit = ({
       const result = await runPricingSubmit({
         mode,
         payload,
-        calculate: (body) =>
-          calculateMutation.mutateAsync({
-            url: SendApi.calculatePrice,
-            body,
-          }),
+        calculate: async (body) => {
+          try {
+            return await calculateMutation.mutateAsync({
+              url: SendApi.calculatePrice,
+              body,
+            });
+          } catch (error) {
+            if ((error as { status?: number })?.status === 403) {
+              throw Object.assign(error as Error, {
+                kind: "document-limit",
+              });
+            }
+            throw Object.assign(error as Error, {
+              kind: "calculate-error",
+            });
+          }
+        },
         updateItem: (targetProformaId, targetItemId, body) =>
           updateItemMutation.mutateAsync({
             url: SendApi.updateProformasPriceCalculation(
@@ -192,14 +207,29 @@ export const usePricingSubmit = ({
         router.push(AllTab.performaInvoices.link);
       }
     } catch (error) {
-      setDiagnostic(readPricingDiagnostic(error));
-      // خطاهای API را useApiMutation نمایش داده است؛ مقادیر فرم حفظ می‌شود
-      if ((error as { kind?: string })?.kind === "missing-calculation-id") {
-        showToast({
-          type: "error",
-          content: (error as Error).message,
-          duration: 3000,
-        });
+      if ((error as { kind?: string })?.kind === "document-limit") {
+        onDocumentLimit?.();
+      } else {
+        setDiagnostic(readPricingDiagnostic(error));
+        const kind = (error as { kind?: string })?.kind;
+        // خطای محاسبه toast پیش‌فرض ندارد؛ PATCH آیتم هنوز toast خودش را دارد
+        if (kind === "calculate-error" && !isAbortError(error)) {
+          const message = (error as Error)?.message;
+          if (message) {
+            showToast({
+              type: "error",
+              content: message,
+              duration: 3000,
+            });
+          }
+        }
+        if (kind === "missing-calculation-id") {
+          showToast({
+            type: "error",
+            content: (error as Error).message,
+            duration: 3000,
+          });
+        }
       }
 
       submittingRef.current = false;

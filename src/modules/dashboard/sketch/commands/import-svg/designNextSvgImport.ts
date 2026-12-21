@@ -78,10 +78,32 @@ export function applySvgPaintDefaults(svg: SVGSVGElement) {
   }
 }
 
+// Assistant SVG has no CSS. Resolve each property before MiniSVG extraction.
+export function resolveAssistantStrokes(root: Element) {
+  const keys = ["stroke", "stroke-width", "stroke-linecap", "stroke-linejoin",
+    "stroke-miterlimit", "stroke-opacity", "stroke-dasharray"];
+  for (const shape of Array.from(root.getElementsByTagName("*"))) {
+    if (!/^(path|circle|rect|ellipse|polygon|text)$/.test(shape.localName)) continue;
+    for (const key of keys) {
+      const own = shape.getAttribute(key)?.trim();
+      if (own && own !== "inherit") continue;
+      for (let parent = shape.parentNode; parent?.nodeType === 1; parent = parent.parentNode) {
+        const value = (parent as Element).getAttribute(key)?.trim();
+        if (value && value !== "inherit") {
+          shape.setAttribute(key, value);
+          break;
+        }
+        if (parent === root) break;
+      }
+    }
+  }
+}
+
 export async function importSvgWithDesignNext(
   text: string,
   fileName: string,
   readPage = false,
+  source: "file" | "assistant" = "file",
 ): Promise<DesignNextImportResult> {
   await loadImportModules();
   const runtime = (await loadDesignNextExport()) as unknown as Record<
@@ -186,7 +208,10 @@ export async function importSvgWithDesignNext(
   });
   const ancestry: SourceGroup[][] = [];
   const imp: Api = g.DesignImport.create({
-    applySvgPaintDefaults,
+    applySvgPaintDefaults(svg: SVGSVGElement) {
+      if (source === "assistant") resolveAssistantStrokes(svg);
+      applySvgPaintDefaults(svg);
+    },
     state,
     ...ui,
     addSvgItem: objects.addSvgItem,

@@ -14,6 +14,7 @@ export async function importSvgTextIntoSession(
   fileName: string,
   mode: "append" | "replace" = "append",
   signal?: AbortSignal,
+  source: "file" | "assistant" = "file",
 ): Promise<string[]> {
   if (session.textEdit.getSnapshot()) {
     throw new Error("ابتدا ویرایش متن را به پایان برسانید.");
@@ -21,7 +22,9 @@ export async function importSvgTextIntoSession(
   const initialDocument = session.documentStore.getState().getDocument();
   const { importSvgWithDesignNext, designNextBoxToSketchItem } =
     await import("./designNextSvgImport");
-  const { boxes, page } = await importSvgWithDesignNext(text, fileName, mode === "replace");
+  const { boxes, page } = await importSvgWithDesignNext(
+    text, fileName, mode === "replace", source,
+  );
   const { editableSvgText } = await import("./editableSvgText");
   const leaves = await Promise.all(boxes.map(async (box) => {
     const item = designNextBoxToSketchItem(box, createSketchId());
@@ -55,9 +58,9 @@ export async function importSvgTextIntoSession(
   if (store.getDocument() === before) throw new Error("هیچ شیئی ساخته نشد.");
 
   const ids = items.filter(item => !item.parentId).map(item => item.id);
-  session.editorStore.getState().selectItems(ids, "replace", {
-    styleOwner: "first",
-  });
+  const editor = session.editorStore.getState();
+  if (source === "assistant") editor.clearSelection();
+  else editor.selectItems(ids, "replace", { styleOwner: "first" });
   if (mode === "replace" && page) session.fitToPage();
   else session.fitToItems(leaves.map(item => item.id));
   return ids;

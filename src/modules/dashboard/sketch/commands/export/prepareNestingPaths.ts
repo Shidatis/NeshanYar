@@ -1,5 +1,14 @@
 import { normalizePathPaint } from "./normalizePathPaint";
 
+type Location = { x: number; y: number };
+export type ExportIssue = { index: number; d: string; point: Location };
+
+export class NestingPathError extends Error {
+  constructor(readonly issues: ExportIssue[], index: number) {
+    super(`مسیر شماره ${index} برای نستینگ قابل تأیید نیست. خودتقاطع یا اتصال شاخه‌ها را بررسی کنید.`);
+  }
+}
+
 type Point = { x: number; y: number; getDistance(p: Point): number };
 type Path = {
   closed: boolean;
@@ -7,7 +16,8 @@ type Path = {
   firstSegment: { point: Point };
   lastSegment: { point: Point };
   segments: { point: Point }[];
-  clone(): Path;
+  clone(options?: { insert: boolean }): Path;
+  resolveCrossings(): Path | { children: Path[]; remove(): void };
   flatten(tolerance: number): void;
   getNearestPoint(p: Point): Point | null;
   getIntersections(other?: Path): unknown[];
@@ -20,7 +30,8 @@ export type NestingRuntime = {
     Project: new (size: number[]) => Project;
     CompoundPath: new (data: string) => {
       children: Path[];
-      getIntersections(): unknown[];
+      area: number;
+      getIntersections(): { point: Point }[];
       remove(): void;
     };
   };
@@ -41,11 +52,11 @@ export type NestingRuntime = {
 
 // Closing a wave can hit a shared Bezier endpoint that Paper ignores.
 // Check the finite closing segment against a flattened copy as well.
-function crossesClosure(path: Path) {
+function closureHit(path: Path): Location | undefined {
   const a = path.firstSegment.point,
     b = path.lastSegment.point;
   const length = a.getDistance(b);
-  if (length < 1e-7) return false;
+  if (length < 1e-7) return;
   const dx = (b.x - a.x) / length,
     dy = (b.y - a.y) / length;
   const copy = path.clone();
@@ -59,24 +70,56 @@ function crossesClosure(path: Path) {
       const side = x * dy - y * dx,
         along = x * dx + y * dy;
       if (Math.abs(side) < 1e-7 && along > 1e-7 && along < length - 1e-7)
-        return true;
+        return point;
       if (side * lastSide < 0) {
         const hit =
           lastAlong + ((along - lastAlong) * lastSide) / (lastSide - side);
-        if (hit > 1e-7 && hit < length - 1e-7) return true;
+        if (hit > 1e-7 && hit < length - 1e-7)
+          return { x: a.x + hit * dx, y: a.y + hit * dy };
       }
       lastSide = side;
       lastAlong = along;
     }
-    return false;
   } finally {
     copy.remove();
   }
 }
 
+// Export coordinates are 1000 units per centimetre. Keep small slivers visible.
+function areaCm2(area: number) {
+  return Number((Math.abs(area) / 1_000_000).toPrecision(9));
+}
+
+function logSplitAreas(paths: Path[]) {
+  const areas: number[] = [];
+  for (const path of paths) {
+    const copy = path.clone({ insert: false });
+    let resolved: ReturnType<Path["resolveCrossings"]> | undefined;
+    try {
+      copy.closed = true;
+      if (!copy.getIntersections().length) continue;
+      resolved = copy.resolveCrossings();
+      const parts = "children" in resolved ? resolved.children : [resolved];
+      for (const part of parts) {
+        if (part.closed && Number.isFinite(part.area) && part.area !== 0)
+          areas.push(areaCm2(part.area));
+      }
+    } catch {
+      // An optional measurement must never prevent an export or its warning.
+    } finally {
+      if (resolved && resolved !== copy) resolved.remove();
+      copy.remove();
+    }
+  }
+  if (areas.length) console.table(areas.map((area, i) => ({
+    "قطعه": i + 1,
+    "مساحت (cm²)": area,
+  })));
+}
+
 function touches(a: Path, b: Path) {
-  if (a.closed) return false;
-  return [a.firstSegment.point, a.lastSegment.point].some((point) => {
+  if (a.closed) return;
+  return [a.firstSegment.point, a.lastSegment.point].find((point) => {
     const near = b.getNearestPoint(point);
     return near && point.getDistance(near) < 1e-6;
   });
@@ -93,6 +136,7 @@ export function prepareNestingPaths(svg: string, runtime: NestingRuntime) {
   const paper = runtime.paper,
     previous = paper.project;
   const project = new paper.Project([8, 8]);
+  const issues: ExportIssue[] = [];
   let index = 0,
     changed = false;
   try {
@@ -102,10 +146,12 @@ export function prepareNestingPaths(svg: string, runtime: NestingRuntime) {
         new RegExp("\\s" + name + "=([\"'])(.*?)\\1").exec(tag)?.[2];
       const d = attr("d");
       if (!d) return tag;
-      const fail = () =>
-        new Error(
-          `مسیر شماره ${index} برای نستینگ قابل تأیید نیست. خودتقاطع یا اتصال شاخه‌ها را بررسی کنید.`,
-        );
+      const points: Location[] = [];
+      const fail = () => {
+        if (!points.length) throw new NestingPathError([], index);
+        for (const { x, y } of points) issues.push({ index, d, point: { x, y } });
+        return tag;
+      };
       const names = attr("class")?.split(/\s+/) ?? [];
       const paint = names.map((n) => rules.get(n)).join(";");
       const noFill = /(?:^|;)fill:none(?:;|$)/.test(paint);
@@ -113,18 +159,24 @@ export function prepareNestingPaths(svg: string, runtime: NestingRuntime) {
       try {
         const paths = shape.children;
         if (!paths.length || paths.some((c) => !c.segments.length))
-          throw fail();
+          return fail();
         if (!noFill) for (const c of paths) c.closed = true;
-        const invalid =
-          shape.getIntersections().length > 0 ||
-          paths.some(
-            (c, i) =>
-              !c.closed &&
-              (crossesClosure(c) ||
-                paths.some((other, j) => i !== j && touches(c, other))),
-          );
-        if (!invalid) return tag;
-        if (!noFill || paths.every((c) => c.closed)) throw fail();
+        for (const hit of shape.getIntersections()) points.push(hit.point);
+        if (!points.length) {
+          for (const c of paths) {
+            if (c.closed) continue;
+            const closure = closureHit(c);
+            if (closure) points.push(closure);
+            for (const other of paths) {
+              if (other === c) continue;
+              const touch = touches(c, other);
+              if (touch) points.push(touch);
+            }
+          }
+        }
+        if (!points.length) return tag;
+        logSplitAreas(paths);
+        if (!noFill || paths.every((c) => c.closed)) return fail();
       } finally {
         shape.remove();
       }
@@ -137,7 +189,7 @@ export function prepareNestingPaths(svg: string, runtime: NestingRuntime) {
         !(width > 0) ||
         /stroke-dash|url\(/.test(tag + paint)
       )
-        throw fail();
+        return fail();
       const outline = runtime.DesignVector.outlinePathFromStroke(
         d,
         width,
@@ -148,7 +200,7 @@ export function prepareNestingPaths(svg: string, runtime: NestingRuntime) {
           miterLimit: Number(attr("stroke-miterlimit") ?? 4),
         },
       );
-      if (!outline?.d) throw fail();
+      if (!outline?.d) return fail();
       const check = new paper.CompoundPath(outline.d);
       try {
         if (
@@ -156,7 +208,8 @@ export function prepareNestingPaths(svg: string, runtime: NestingRuntime) {
           check.children.some((c) => !c.closed || !Math.abs(c.area)) ||
           check.getIntersections().length
         )
-          throw fail();
+          return fail();
+        console.info("مساحت حاشیهٔ اصلاح‌شده (cm²)", areaCm2(check.area));
       } finally {
         check.remove();
       }
@@ -177,6 +230,7 @@ export function prepareNestingPaths(svg: string, runtime: NestingRuntime) {
             `<path fill="${color}" fill-rule="nonzero"${style ? ' style="' + style + '"' : ""} d="${outline.d}"`,
         );
     });
+    if (issues.length) throw new NestingPathError(issues, issues[0].index);
     return changed ? normalizePathPaint(result) : result;
   } finally {
     project.remove();

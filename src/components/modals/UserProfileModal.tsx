@@ -38,6 +38,10 @@ const toFormValues = (
   cityId: user?.cityId ?? null,
 });
 
+export type UserProfileModalPayload = {
+  highlightLicense?: boolean;
+};
+
 const UserProfileModal = ({ ref }: { ref: ModalRefType }) => {
   const user = useUserStore((state) => state.user);
   const [tab, setTab] = useState<ProfileTab>("account");
@@ -56,15 +60,16 @@ const UserProfileModal = ({ ref }: { ref: ModalRefType }) => {
   const [loadedAvatarUrl, setLoadedAvatarUrl] = useState<string | null>(null);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
-  const { isOpen, setIsOpen } = useModalController({
-    ref,
-    onOpen: () => {
-      const current = useUserStore.getState().user;
-      methods.reset(toFormValues(current));
-      setAvatarUrl(current?.avatarUrl ?? null);
-      setDocumentUrl(current?.documentUrl ?? null);
-    },
-  });
+  const { isOpen, setIsOpen, payload } =
+    useModalController<UserProfileModalPayload>({
+      ref,
+      onOpen: () => {
+        const current = useUserStore.getState().user;
+        methods.reset(toFormValues(current));
+        setAvatarUrl(current?.avatarUrl ?? null);
+        setDocumentUrl(current?.documentUrl ?? null);
+      },
+    });
 
   const avatarSrc =
     avatarUrl && avatarUrl !== failedAvatarUrl ? avatarUrl : null;
@@ -81,7 +86,7 @@ const UserProfileModal = ({ ref }: { ref: ModalRefType }) => {
     });
 
   const handleSubmit = (values: ProfileFormValues) => {
-    const payload = {
+    const body = {
       fullName: values.fullName,
       phone: values.phone,
       email: values.mail,
@@ -98,7 +103,7 @@ const UserProfileModal = ({ ref }: { ref: ModalRefType }) => {
       documentUrl: documentUrl || undefined,
       job: values.job?.trim() || undefined,
     };
-    updateUserProfile(payload);
+    updateUserProfile(body);
   };
 
   const handleOpenChange = (open: boolean) => {
@@ -153,6 +158,7 @@ const UserProfileModal = ({ ref }: { ref: ModalRefType }) => {
                 documentUrl={documentUrl}
                 onDocumentSelect={(url) => setDocumentUrl(url)}
                 onDocumentRemove={() => setDocumentUrl(null)}
+                highlightLicense={Boolean(payload?.highlightLicense)}
               />
             ),
           },

@@ -17,8 +17,9 @@ import type { SketchDocument } from "../domain/documents";
 import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
-export default function CompleteOpportunityDesignModal({ ref, session, opportunityId, isCurrent, onComplete }: {
+export default function CompleteOpportunityDesignModal({ ref, exportSvg, session, opportunityId, isCurrent, onComplete }: {
   ref: ModalRefType;
+  exportSvg: (doc: SketchDocument) => Promise<string | null>;
   session: SketchSession;
   opportunityId: string;
   isCurrent: () => boolean;
@@ -59,8 +60,8 @@ export default function CompleteOpportunityDesignModal({ ref, session, opportuni
       if (session.textEdit.getSnapshot()) throw new Error("ابتدا ویرایش متن را تمام کنید و متن را به منحنی تبدیل کنید.");
       const document = session.documentStore.getState().getDocument();
       if (uploaded.current?.document !== document) {
-        const { exportDocumentToSvg } = await import("../commands/export/exportDocumentToSvg");
-        const svg = await exportDocumentToSvg(document);
+        const svg = await exportSvg(document);
+        if (!svg) { close(); return; }
         if (!isCurrent()) return;
         const body = new FormData();
         body.append("file", new File([svg], "Tabloyar-design.svg", { type: "image/svg+xml" }));

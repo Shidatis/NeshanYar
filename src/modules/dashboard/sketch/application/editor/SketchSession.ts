@@ -92,6 +92,16 @@ export function createSketchSession(initialDocument: SketchDocument, restoredVie
    */
   const fitToPage = (): boolean =>
     lastCanvasSize ? fitPageToCanvas(lastCanvasSize) : false;
+  const focusExportPoint = ({ x, y }: { x: number; y: number }) => {
+    if (!lastCanvasSize || !Number.isFinite(x) || !Number.isFinite(y)) return;
+    const zoom = Math.min(MAX_ZOOM, Math.max(4, viewportStore.getState().zoom));
+    viewportStore.setViewport({
+      zoom,
+      offsetX: lastCanvasSize.width / 2 - x * zoom,
+      offsetY: lastCanvasSize.height / 2 - y * zoom,
+    });
+  };
+
   const fitToItems = (ids: readonly string[]): boolean => {
     if (!lastCanvasSize || !ids.length) return false;
 
@@ -266,6 +276,7 @@ export function createSketchSession(initialDocument: SketchDocument, restoredVie
         .applyChange({ page: { width, height } }, "جهت صفحه تغییر کرد");
     },
     centerPage,
+    focusExportPoint,
     fitToPage,
     updateCanvasSize,
     documentStore,
