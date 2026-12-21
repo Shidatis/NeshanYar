@@ -36,7 +36,7 @@ import { IconHistory } from "icons";
 const STEPS = [
   { id: "size", label: "ابعاد تابلو", description: "" },
   { id: "business", label: "کسب‌وکار", description: "" },
-  { id: "look", label: "رنگ‌ولوگو", description: "" },
+  { id: "look", label: "لوگو", description: "" },
   { id: "preview", label: "پیش‌نمایش", description: "" },
 ];
 
@@ -62,12 +62,30 @@ function parseSize(value: string) {
   return Number.isFinite(size) && size > 0 ? size : null;
 }
 
+function previewTextColor(color: string) {
+  const hex = color.replace("#", "");
+  const full =
+    hex.length === 3
+      ? hex
+          .split("")
+          .map((part) => `${part}${part}`)
+          .join("")
+      : hex;
+  const channel = (start: number) =>
+    Number.parseInt(full.slice(start, start + 2), 16) / 255;
+  const luminance =
+    0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
+  return luminance > 0.179 ? "#151714" : "#fff";
+}
+
 function SizePreview({
   width,
   height,
+  color,
 }: {
   width: number | null;
   height: number | null;
+  color: string | null;
 }) {
   const ratio = width && height ? width / height : 1;
   const max = 160;
@@ -77,8 +95,20 @@ function SizePreview({
   return (
     <div className="bg-surface-subtle rounded-12r flex min-h-[180px] items-center justify-center">
       <div
-        className="bg-surface-accentMuted text-font-accent body-base rounded-8r px-8x flex items-center justify-center text-center"
-        style={{ width: boxWidth, height: boxHeight }}
+        className={cn(
+          "body-base rounded-8r px-8x flex items-center justify-center text-center",
+          !color && "bg-surface-accentMuted text-font-accent",
+        )}
+        style={{
+          width: boxWidth,
+          height: boxHeight,
+          ...(color
+            ? {
+                backgroundColor: color,
+                color: previewTextColor(color),
+              }
+            : {}),
+        }}
       >
         {width && height ? (
           <span dir="ltr">
@@ -102,6 +132,11 @@ export default function DesignPromptModal({
   const [height, setHeight] = useState("");
   const [businessName, setBusinessName] = useState("");
   const [businessNote, setBusinessNote] = useState("");
+  const [useLocalOpenAI, setUseLocalOpenAI] = useState(false);
+  const localAvailable =
+    process.env.NODE_ENV === "development" &&
+    typeof window !== "undefined" &&
+    ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
   const [chooseColor, setChooseColor] = useState(false);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [designLogo, setDesignLogo] = useState(false);
@@ -146,7 +181,7 @@ export default function DesignPromptModal({
   const { data: quotaResponse } = useApiQuery<AiDesignQuotaResponse>({
     url: GetApi.aiQuota.url,
     queryKey: GetApi.aiQuota.key,
-    queryOptions: { enabled: isOpen },
+    queryOptions: { enabled: isOpen && !useLocalOpenAI },
   });
   const quota = readAiDesignQuota(quotaResponse);
 
@@ -154,13 +189,14 @@ export default function DesignPromptModal({
   const heightValue = parseSize(height);
   const stepIsValid =
     step === 1
-      ? widthValue !== null && heightValue !== null
+      ? widthValue !== null &&
+        heightValue !== null &&
+        (!chooseColor || !validators.required(selectedColor))
       : step === 2
         ? !validators.required(businessName.trim()) &&
           !validators.required(businessNote.trim())
         : step === 3
-          ? (!chooseColor || !validators.required(selectedColor)) &&
-            (!designLogo || !validators.required(logoNote.trim()))
+          ? !designLogo || !validators.required(logoNote.trim())
           : true;
 
   const changeOpen = (open: boolean) => {
@@ -193,12 +229,17 @@ export default function DesignPromptModal({
               type: "info",
               content: `خودتقاطع ${count} شکل اصلاح شد. قبل از انتقال، پیش‌نمایش را بررسی کنید.`,
             }),
+          useLocalOpenAI,
         );
         controller.signal.throwIfAborted();
         setGeneratedSvg(svg);
         setStep(4);
-        void queryClient.invalidateQueries({ queryKey: GetApi.aiDesigns.key });
-        void queryClient.invalidateQueries({ queryKey: GetApi.aiQuota.key });
+        if (!useLocalOpenAI) {
+          void queryClient.invalidateQueries({
+            queryKey: GetApi.aiDesigns.key,
+          });
+          void queryClient.invalidateQueries({ queryKey: GetApi.aiQuota.key });
+        }
       } else if (generatedSvg) {
         const { importSvgTextIntoSession } =
           await import("../commands/import-svg/importSvgIntoSession");
@@ -252,9 +293,11 @@ export default function DesignPromptModal({
           <ModalHeader
             title="دستیار هوش مصنوعی"
             description={
-              quota
-                ? `توکن‌های مصرف شده : ${quota.used} از ${quota.limit} توکن`
-                : "از مشخصات تابلو تا طرح قابل ویرایش"
+              useLocalOpenAI
+                ? "تولید با کلید محلی، بدون ثبت در تاریخچه و سهمیه نشان‌یار"
+                : quota
+                  ? `توکن‌های مصرف شده : ${quota.used} از ${quota.limit} توکن`
+                  : "از مشخصات تابلو تا طرح قابل ویرایش"
             }
             onOpenChange={changeOpen}
             action={
@@ -273,6 +316,13 @@ export default function DesignPromptModal({
           <Stepper currentStep={step} steps={STEPS} />
 
           <div inert={pending} aria-busy={pending}>
+            {localAvailable && step === 1 && (
+              <Checkbox
+                label="تست با OpenAI با کلید محلی"
+                value={useLocalOpenAI}
+                onChange={setUseLocalOpenAI}
+              />
+            )}
             <StepBody
               step={step}
               width={width}
@@ -438,7 +488,65 @@ function StepBody({
             }
           />
         </div>
-        <SizePreview width={widthValue} height={heightValue} />
+        <SizePreview
+          width={widthValue}
+          height={heightValue}
+          color={chooseColor ? selectedColor : null}
+        />
+        <div
+          className={cn(
+            "rounded-12r gap-12x p-16x flex flex-col",
+            chooseColor
+              ? "border-border-brand bg-surface-brandSubtle border"
+              : "bg-surface-subtle",
+          )}
+        >
+          <Checkbox
+            label="رنگ زمینه تابلو را خودم انتخاب می‌کنم"
+            value={chooseColor}
+            onChange={(value) => {
+              onChooseColor(value);
+              if (!value) onSelectedColor(null);
+            }}
+          />
+          {chooseColor && (
+            <>
+              <div className="gap-8x flex flex-wrap">
+                {COLORS.map((color) => {
+                  const selected = selectedColor === color;
+                  return (
+                    <button
+                      key={color}
+                      type="button"
+                      aria-label={`انتخاب رنگ ${color}`}
+                      aria-pressed={selected}
+                      onClick={() => onSelectedColor(color)}
+                      className={cn(
+                        "rounded-8r focus-visible:shadow-focus overflow-hidden outline-none",
+                        selected && "ring-primary-500 ring-2",
+                      )}
+                    >
+                      <ColorSwatch
+                        color={color}
+                        className="rounded-8r size-8 border-0"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              {selectedColor && (
+                <p className="body-base text-font-neutral">
+                  رنگ انتخاب شده: {selectedColor}
+                </p>
+              )}
+              {showErrors && !selectedColor && (
+                <p role="alert" className="caption-sm text-font-error">
+                  {validators.required(selectedColor)}
+                </p>
+              )}
+            </>
+          )}
+        </div>
       </div>
     );
   }
@@ -483,66 +591,10 @@ function StepBody({
     return (
       <div className="gap-12x flex flex-col">
         <div className="gap-4x flex flex-col">
-          <h6 className="heading-b6">برای رنگ و لوگو ترجیحی دارید؟</h6>
+          <h6 className="heading-b6">برای لوگو ترجیحی دارید؟</h6>
           <p className="body-base text-font-neutral">
-            هر دو انتخاب اختیاری‌اند. در حالت پیش‌فرض، رنگ به‌صورت خودکار انتخاب
-            می‌شود و طرح بدون لوگو است.
+            این انتخاب اختیاری است. در حالت پیش‌فرض، طرح بدون لوگو است.
           </p>
-        </div>
-
-        <div
-          className={cn(
-            "rounded-12r gap-12x p-16x flex flex-col",
-            chooseColor
-              ? "border-border-brand bg-surface-brandSubtle border"
-              : "bg-surface-subtle",
-          )}
-        >
-          <Checkbox
-            label="رنگ اصلی تابلو را خودم انتخاب می‌کنم"
-            value={chooseColor}
-            onChange={(value) => {
-              onChooseColor(value);
-              if (!value) onSelectedColor(null);
-            }}
-          />
-          {chooseColor && (
-            <>
-              <div className="gap-8x flex flex-wrap">
-                {COLORS.map((color) => {
-                  const selected = selectedColor === color;
-                  return (
-                    <button
-                      key={color}
-                      type="button"
-                      aria-label={`انتخاب رنگ ${color}`}
-                      aria-pressed={selected}
-                      onClick={() => onSelectedColor(color)}
-                      className={cn(
-                        "rounded-8r focus-visible:shadow-focus overflow-hidden outline-none",
-                        selected && "ring-primary-500 ring-2",
-                      )}
-                    >
-                      <ColorSwatch
-                        color={color}
-                        className="rounded-8r size-8 border-0"
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-              {selectedColor && (
-                <p className="body-base text-font-neutral">
-                  رنگ انتخاب شده: {selectedColor}
-                </p>
-              )}
-              {showErrors && !selectedColor && (
-                <p role="alert" className="caption-sm text-font-error">
-                  {validators.required(selectedColor)}
-                </p>
-              )}
-            </>
-          )}
         </div>
 
         <div
