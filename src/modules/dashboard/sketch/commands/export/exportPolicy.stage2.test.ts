@@ -18,6 +18,8 @@ import {
   type SketchDocument,
   type SketchItem,
 } from "../../domain/documents";
+import { createSketchSession } from "../../application/editor/SketchSession";
+import { exportSnapshot } from "./exportSnapshot";
 import { prepareDesignNextExport } from "./exportDocumentToSvg";
 
 const convert = vi.hoisted(() => vi.fn(async (item: SketchItem) => ({
@@ -95,6 +97,18 @@ describe("Stage 2 export policy: unconverted text never reaches the SVG", () => 
       ], expect.anything(), "mm", [],
     );
     expect(empty.stroke).toBeNull();
+  });
+
+  it.each([null, "t"])("outlines the active draft without committing it (base %s)", async baseId => {
+    const session = createSketchSession(doc(baseId ? [text("t")] : []));
+    const original = session.documentStore.getState().getDocument();
+    const draft = text("t", "متن تازه");
+    if (draft.type !== "text") throw new Error("Expected text");
+    session.textEdit.begin(draft, baseId);
+    await prepareDesignNextExport(exportSnapshot(session));
+    expect(convert).toHaveBeenCalledWith(expect.objectContaining({ text: draft.text }));
+    expect(session.textEdit.getSnapshot()?.draft.text).toBe(draft.text);
+    expect(session.documentStore.getState().getDocument()).toBe(original);
   });
 
   it("outlines text on the export copy only", async () => {

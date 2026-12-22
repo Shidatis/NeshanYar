@@ -15,6 +15,8 @@ import {
   IconUsersGroupTwoRounded,
   IconWalletMoney,
   IconChatLine,
+  IconRefresh,
+  IconPulse,
 } from "icons";
 import type { ComponentType } from "react";
 import type { TabKey } from "st/constants/tabular";
@@ -65,6 +67,14 @@ export const adminNavConfig: NavItemConfig[] = [
   {
     key: "adminLoans",
     icon: IconWalletMoney,
+  },
+  {
+    key: "adminConsumption",
+    icon: IconRefresh,
+  },
+  {
+    key: "adminUserConsumption",
+    icon: IconPulse,
   },
   {
     key: "adminDocuments",

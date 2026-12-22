@@ -230,6 +230,14 @@ export const AllTab = {
     label: "مدارک تابلوسازان",
     link: "/admin/documents",
   },
+  adminConsumption: {
+    label: "مدیریت مصرف",
+    link: "/admin/consumption",
+  },
+  adminUserConsumption: {
+    label: "پایش مصرف کاربران",
+    link: "/admin/user-consumption",
+  },
   adminSettings: {
     label: "تنظیمات",
     link: "/admin/settings",
