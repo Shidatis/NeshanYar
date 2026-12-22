@@ -2849,7 +2849,7 @@
     const EXPORT_RING_POSITIONS = { outside: 1, inside: 1 };
 
     function exportStrokePosition(box) {
-      if (!box || !box.strokeOverride) {
+      if (!box || (!box.strokeOverride && !box.alignImportedStroke)) {
         return null;
       }
 
@@ -4028,6 +4028,15 @@
               paint.strokeWidthCanvasPx *= useK;
             }
           }
+          // Only final exports opt in. Keep compound paths intact and use a
+          // centered stroke for unfilled or near-white shapes without an outline.
+          const fallbackStroke = box.contrastStrokeWidth > 0 &&
+            paint.stroke === "none" && editor.needsContrastStroke(paint.fill) &&
+            !el.closest("[data-tp-frame='1'],defs,clipPath,mask,pattern,marker");
+          if (fallbackStroke) {
+            paint.stroke = "#000000";
+            paint.strokeWidthCanvasPx = box.contrastStrokeWidth;
+          }
           const rule = effectiveFillRule(el) || "nonzero";
           // e1: clip-path (self or ancestors) -> geometric intersection; mask -> reported.
           const clip = exportClipFor(el, svg, box, vb);
@@ -4080,7 +4089,7 @@
             return;
           }
           if (
-            positionMode &&
+            positionMode && !fallbackStroke &&
             paint.stroke !== "none" &&
             paint.strokeWidthCanvasPx > 0 &&
             closed

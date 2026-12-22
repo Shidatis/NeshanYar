@@ -183,6 +183,10 @@ export interface VectorPath {
 }
 
 export interface ImportedSvgItem extends ItemBase {
+  /** Tied to the original id so duplicate shapes remain exportable. */
+  assistantBackgroundId?: string;
+  /** Absent preserves the source SVG's centered strokes. */
+  importedStrokePosition?: "inside" | "outside";
   type: "svg";
 
   markup: string;

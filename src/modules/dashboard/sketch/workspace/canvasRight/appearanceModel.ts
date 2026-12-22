@@ -255,6 +255,23 @@ export async function applyImportedSvgAppearance(
 
     if (!appearance) return "unsupported";
 
+    if (change.target === "stroke-position") {
+      if (appearance.stroke && item.importedStrokePosition !== change.value) {
+        const aligned = (stroke: typeof appearance.stroke) =>
+          stroke && { ...stroke, position: change.value };
+        updates.push({
+          ...item,
+          importedStrokePosition: change.value,
+          importedAppearance: {
+            ...appearance,
+            stroke: aligned(appearance.stroke),
+            parts: appearance.parts?.map(part => ({ ...part, stroke: aligned(part.stroke) })),
+          },
+        });
+      }
+      continue;
+    }
+
     if (change.target === "fill") {
       updates.push(
         await paintImportedSvgAppearance(

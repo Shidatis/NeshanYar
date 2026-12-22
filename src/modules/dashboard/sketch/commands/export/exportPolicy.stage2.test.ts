@@ -1,3 +1,4 @@
+import { DOMParser, XMLSerializer } from "@xmldom/xmldom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const runtime = vi.hoisted(() => ({
@@ -62,6 +63,39 @@ const doc = (items: SketchItem[]): SketchDocument => ({
 
 describe("Stage 2 export policy: unconverted text never reaches the SVG", () => {
   beforeEach(() => vi.clearAllMocks());
+
+  it("omits only the original assistant background from page and selection exports", async ({ onTestFinished }) => {
+    vi.stubGlobal("DOMParser", DOMParser);
+    vi.stubGlobal("XMLSerializer", XMLSerializer);
+    onTestFinished(() => { vi.unstubAllGlobals(); });
+    const bg: SketchItem = {
+      id: "bg", assistantBackgroundId: "bg", type: "svg", visible: true,
+      transform: IDENTITY_MATRIX, markup: "<svg><rect width='100' height='100'/></svg>",
+      viewBox: { x: 0, y: 0, width: 100, height: 100 },
+    };
+    const source = doc([bg, { ...bg, id: "copy" }, rect]);
+    for (const ids of [[], ["bg", "copy", "r"]]) {
+      await prepareDesignNextExport(source, ids);
+      expect(runtime.createDesignNextExporter).toHaveBeenLastCalledWith(
+        expect.anything(), [expect.objectContaining({ id: "copy" }), expect.objectContaining({ id: "r" })],
+        expect.anything(), "mm", expect.anything(),
+      );
+    }
+    expect(source.items[0]).toBe(bg);
+    await expect(prepareDesignNextExport(source, ["bg"])).rejects.toThrow("زمینه");
+  });
+
+  it("adds a 0.2 mm outline to a colorless rectangle on the export copy only", async () => {
+    const empty = { ...rect, fill: null };
+    await prepareDesignNextExport(doc([empty, { ...rect, id: "painted" }]));
+    expect(runtime.createDesignNextExporter).toHaveBeenLastCalledWith(
+      expect.anything(), [
+        expect.objectContaining({ stroke: "#000000", strokeWidth: expect.closeTo(0.2 * 96 / 25.4, 8) }),
+        expect.objectContaining({ stroke: "none", strokeWidth: 0 }),
+      ], expect.anything(), "mm", [],
+    );
+    expect(empty.stroke).toBeNull();
+  });
 
   it("outlines text on the export copy only", async () => {
     const source = doc([rect, text("t")]);

@@ -82,7 +82,8 @@ export function getMultiAppearance(items: readonly SketchItem[]) {
     strokeMode: getSharedValue(strokes.map((stroke) => stroke.mode)),
 
     strokePosition: items.some(
-      (item) => item.type === "svg" && !isAppearanceEditable(item),
+      (item) => item.type === "svg" && !isAppearanceEditable(item) &&
+        item.importedAppearance?.stroke && !item.importedStrokePosition,
     )
       ? undefined
       : getSharedValue(strokes.map((stroke) => stroke.position)),

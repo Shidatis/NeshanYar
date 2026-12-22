@@ -252,6 +252,8 @@ export const SendApi = {
     `/public/conversations/${token}/messages/${messageId}/like`,
   /** POST — body: `{ fullName, phone, subject, body }` */
   contactUs: "/contact-us",
+  /** POST — public visitor survey. Required: `fullName`, `phone`. */
+  createVisitor: "/visitors",
 } as const;
 
 type GetApiItem<TKey extends string = string> = {
@@ -785,6 +787,10 @@ export const GetApi = {
   adminSmsMessages: {
     url: "/admin/sms-messages",
     key: ["/admin/sms-messages"] as const,
+  },
+  adminSmsMessageOptions: {
+    url: "/admin/sms-messages/options",
+    key: ["/admin/sms-messages/options"] as const,
   },
   adminSmsMessageDetail: {
     url: (id: string) => `/admin/sms-messages/${id}`,

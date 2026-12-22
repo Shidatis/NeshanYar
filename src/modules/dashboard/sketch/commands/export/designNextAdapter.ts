@@ -230,7 +230,9 @@ export function toDesignNextBoxes(
       strokeOverride: "stroke" in item,
       stroke: stroke?.color ?? "none",
       strokeWidth: stroke?.width ?? 0,
-      strokePosition: stroke?.position ?? "outside",
+      strokePosition: item.type === "svg" && !("stroke" in item)
+        ? item.importedStrokePosition ?? "center"
+        : stroke?.position ?? "outside",
       strokeLineJoin: stroke?.join ?? "miter",
       strokeLineCap: "butt",
       strokeMiterLimit: stroke?.miterLimit ?? 4,
