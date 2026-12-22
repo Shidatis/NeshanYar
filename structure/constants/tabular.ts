@@ -226,6 +226,10 @@ export const AllTab = {
     label: "مدیریت وام‌ها",
     link: "/admin/loan-management",
   },
+  adminDocuments: {
+    label: "مدارک تابلوسازان",
+    link: "/admin/documents",
+  },
   adminSettings: {
     label: "تنظیمات",
     link: "/admin/settings",
