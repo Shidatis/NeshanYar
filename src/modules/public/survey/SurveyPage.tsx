@@ -101,8 +101,8 @@ const SurveyPage = () => {
   };
 
   return (
-    <main className="relative min-h-svh overflow-hidden bg-white px-24x py-32x sm:px-40x sm:py-48x">
-      <div
+    <main className="px-24x py-32x sm:px-40x sm:py-48x relative min-h-svh overflow-hidden bg-white">
+      {/* <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 flex items-center justify-center"
       >
@@ -114,13 +114,18 @@ const SurveyPage = () => {
           className="h-auto w-[min(86vw,560px)] opacity-[0.08] grayscale"
           priority
         />
-      </div>
+      </div> */}
 
       <div className="relative z-10 mx-auto flex w-full max-w-[720px] flex-col">
-        <header className="mb-32x flex flex-col items-center text-center sm:mb-40x">
-          <h1 id="survey-title" className="heading-b1 text-font-default">
-            تابلویار
-          </h1>
+        <header className="mb-32x sm:mb-40x flex flex-col items-center text-center">
+          <Image
+            src="/images/Logotype.svg"
+            alt=""
+            width={120}
+            height={90}
+            className="h-auto"
+            priority
+          />
           <p className="heading-5 text-font-default mt-8x">
             فرم مشخصات بازدید کنندگان
           </p>
@@ -130,7 +135,7 @@ const SurveyPage = () => {
           methods={methods}
           onSubmit={handleSubmit}
           showToastError
-          className="gap-16x flex flex-col"
+          className="gap-16x gird-cols-1 grid md:grid-cols-2"
         >
           <RField
             name="fullName"
