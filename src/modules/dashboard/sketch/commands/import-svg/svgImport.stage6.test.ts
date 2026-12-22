@@ -14,6 +14,7 @@ import {
 } from "./designNextSvgImport";
 import { importSvgTextIntoSession } from "./importSvgIntoSession";
 import { getMultiAppearance } from "../../workspace/canvasRight/multiAppearanceModel";
+import { applyImportedSvgAppearance } from "../../workspace/canvasRight/appearanceModel";
 import { formatStrokeWidth } from "../../domain/documents/strokeWidthUnits";
 
 it("keeps the two diamond widths and joins independent of the three unstroked paths", () => {
@@ -177,6 +178,24 @@ describe("Stage 6: SVG Import (DesignNext adapter)", () => {
     expect(items.at(-1)).toMatchObject({ type: "group", id: "logo" });
     const children = items.filter(item => item.parentId === "logo");
     expect(children.map(item => getMultiAppearance([item]).strokeWidths)).toEqual([[18], [16]]);
+  });
+
+  it("aligns imported strokes independently and restores their source position on undo", async () => {
+    const s = session();
+    boxes.value = [box({ stroke: "#123456", strokeWidth: 3 })];
+    const ids = await importSvgTextIntoSession(s, "<svg/>", "ai.svg", "replace", undefined, "assistant");
+    const store = s.documentStore.getState();
+    const read = () => getMultiAppearance(store.getDocument().items);
+    expect(read().strokePosition).toBeUndefined();
+    for (const value of ["outside", "inside"] as const) {
+      await applyImportedSvgAppearance(s, ids, { target: "stroke-position", value });
+      expect(read().strokePosition).toBe(value);
+      expect(read().strokeWidths).toEqual([3]);
+    }
+    store.undo();
+    expect(read().strokePosition).toBe("outside");
+    store.undo();
+    expect(read().strokePosition).toBeUndefined();
   });
 
   it("does not commit an assistant design cancelled during import", async () => {

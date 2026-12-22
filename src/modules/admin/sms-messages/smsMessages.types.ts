@@ -54,6 +54,18 @@ export type AdminSmsMessageDetailResponse = {
   data: AdminSmsMessageDetail;
 };
 
+export type AdminSmsMessageOption = {
+  key: string;
+  label: string;
+};
+
+export type AdminSmsMessageOptionsResponse = {
+  data: {
+    statuses: AdminSmsMessageOption[];
+    sorts: AdminSmsMessageOption[];
+  };
+};
+
 export const ADMIN_SMS_REVIEW_STATUS_OPTIONS: ComboOption[] = [
   { id: "pending", label: "در انتظار تایید" },
   { id: "approved", label: "تایید شده" },

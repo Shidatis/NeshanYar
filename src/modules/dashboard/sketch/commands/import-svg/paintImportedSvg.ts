@@ -9,6 +9,9 @@ export async function paintImportedSvgAppearance(
   appearance: Appearance,
   target: AppearanceTarget["target"],
 ): Promise<ImportedSvgItem> {
+  if (target === "stroke-color" && (!appearance.stroke || !item.importedAppearance?.stroke)) {
+    item = { ...item, importedStrokePosition: appearance.stroke?.position };
+  }
   const parts = item.importedAppearance?.parts;
   if (parts?.length) {
     const root = new DOMParser().parseFromString(item.markup, "image/svg+xml").documentElement;

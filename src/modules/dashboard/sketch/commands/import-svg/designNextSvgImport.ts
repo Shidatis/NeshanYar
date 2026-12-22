@@ -2,6 +2,7 @@ import { toDocumentUnit } from "../../domain/documents";
 import type { ImportedSvgItem, Matrix2D, SvgPaintPart } from "../../domain/documents";
 import { readPaintParts, summarizePaint } from "./svgPaintParts";
 import { splitSvgGroups, type SourceGroup } from "./svgGroups";
+import { isPageRectangle } from "./assistantBackground";
 import {
   createDesignNextExporter,
   loadDesignNextExport,
@@ -14,6 +15,7 @@ import {
  * are adapted to Sketch items (markup and viewBox kept verbatim).
  */
 export interface DesignNextImportedBox {
+  assistantBackground?: boolean;
   sourceIndex?: number;
   groups?: SourceGroup[];
   id: number;
@@ -207,6 +209,7 @@ export async function importSvgWithDesignNext(
     strokeImportFromDetected: paint.strokeImportFromDetected,
   });
   const ancestry: SourceGroup[][] = [];
+  let startsWithBackground = false;
   const imp: Api = g.DesignImport.create({
     applySvgPaintDefaults(svg: SVGSVGElement) {
       if (source === "assistant") resolveAssistantStrokes(svg);
@@ -220,8 +223,12 @@ export async function importSvgWithDesignNext(
     buildTpRestoredObjectSpecs: objects.buildTpRestoredObjectSpecs,
     contentFramesOutsideDeclaredPage: objects.contentFramesOutsideDeclaredPage,
     withMountedSvg: objects.withMountedSvg,
-    detectSvgLogicalObjects: (svg: SVGSVGElement, raw: string) =>
-      splitSvgGroups(scope.detectSvgLogicalObjects(svg, raw), ancestry),
+    detectSvgLogicalObjects: (svg: SVGSVGElement, raw: string) => {
+      const leaves = splitSvgGroups(scope.detectSvgLogicalObjects(svg, raw), ancestry);
+      startsWithBackground = source === "assistant" && leaves.length > 0 &&
+        isPageRectangle(leaves[0], mount.readDeclaredViewBox(svg));
+      return leaves;
+    },
     scopeSvgIdsAndClasses: scope.scopeSvgIdsAndClasses,
     stripDnIdx: scope.stripDnIdx,
     inferUnitsPerCm: mount.inferUnitsPerCm,
@@ -254,6 +261,13 @@ export async function importSvgWithDesignNext(
   }
   const boxes = state.boxes.slice();
   for (const box of boxes) {
+    if (startsWithBackground && box.sourceIndex === 0) {
+      const paint = box.paintParts?.[0];
+      const fill = paint ? paint.fill : box.fill;
+      if (fill && fill !== "none" && !(paint ? paint.stroke : Number(box.strokeWidth) > 0)) {
+        box.assistantBackground = true;
+      }
+    }
     if (box.sourceIndex != null) box.groups = ancestry[box.sourceIndex];
   }
   return { boxes, status, page };
@@ -310,6 +324,7 @@ export function designNextBoxToSketchItem(
     type: "svg",
 
     convertedFromText: !!box.convertedFromText,
+    ...(box.assistantBackground ? { assistantBackgroundId: id } : {}),
 
     importedAppearance: box.paintParts?.length ? summarizePaint(box.paintParts.map(part => ({
       ...part,
