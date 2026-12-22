@@ -234,6 +234,10 @@ export const AllTab = {
     label: "مدیریت مصرف",
     link: "/admin/consumption",
   },
+  adminUserConsumption: {
+    label: "پایش مصرف کاربران",
+    link: "/admin/user-consumption",
+  },
   adminSettings: {
     label: "تنظیمات",
     link: "/admin/settings",
