@@ -2,6 +2,7 @@ import { toDocumentUnit } from "../../domain/documents";
 import type { ImportedSvgItem, Matrix2D, SvgPaintPart } from "../../domain/documents";
 import { readPaintParts, summarizePaint } from "./svgPaintParts";
 import { splitSvgGroups, type SourceGroup } from "./svgGroups";
+import { isPageRectangle } from "./assistantBackground";
 import {
   createDesignNextExporter,
   loadDesignNextExport,
@@ -14,6 +15,7 @@ import {
  * are adapted to Sketch items (markup and viewBox kept verbatim).
  */
 export interface DesignNextImportedBox {
+  assistantBackground?: boolean;
   sourceIndex?: number;
   groups?: SourceGroup[];
   id: number;
@@ -78,10 +80,32 @@ export function applySvgPaintDefaults(svg: SVGSVGElement) {
   }
 }
 
+// Assistant SVG has no CSS. Resolve each property before MiniSVG extraction.
+export function resolveAssistantStrokes(root: Element) {
+  const keys = ["stroke", "stroke-width", "stroke-linecap", "stroke-linejoin",
+    "stroke-miterlimit", "stroke-opacity", "stroke-dasharray"];
+  for (const shape of Array.from(root.getElementsByTagName("*"))) {
+    if (!/^(path|circle|rect|ellipse|polygon|text)$/.test(shape.localName)) continue;
+    for (const key of keys) {
+      const own = shape.getAttribute(key)?.trim();
+      if (own && own !== "inherit") continue;
+      for (let parent = shape.parentNode; parent?.nodeType === 1; parent = parent.parentNode) {
+        const value = (parent as Element).getAttribute(key)?.trim();
+        if (value && value !== "inherit") {
+          shape.setAttribute(key, value);
+          break;
+        }
+        if (parent === root) break;
+      }
+    }
+  }
+}
+
 export async function importSvgWithDesignNext(
   text: string,
   fileName: string,
   readPage = false,
+  source: "file" | "assistant" = "file",
 ): Promise<DesignNextImportResult> {
   await loadImportModules();
   const runtime = (await loadDesignNextExport()) as unknown as Record<
@@ -185,8 +209,12 @@ export async function importSvgWithDesignNext(
     strokeImportFromDetected: paint.strokeImportFromDetected,
   });
   const ancestry: SourceGroup[][] = [];
+  let startsWithBackground = false;
   const imp: Api = g.DesignImport.create({
-    applySvgPaintDefaults,
+    applySvgPaintDefaults(svg: SVGSVGElement) {
+      if (source === "assistant") resolveAssistantStrokes(svg);
+      applySvgPaintDefaults(svg);
+    },
     state,
     ...ui,
     addSvgItem: objects.addSvgItem,
@@ -195,8 +223,12 @@ export async function importSvgWithDesignNext(
     buildTpRestoredObjectSpecs: objects.buildTpRestoredObjectSpecs,
     contentFramesOutsideDeclaredPage: objects.contentFramesOutsideDeclaredPage,
     withMountedSvg: objects.withMountedSvg,
-    detectSvgLogicalObjects: (svg: SVGSVGElement, raw: string) =>
-      splitSvgGroups(scope.detectSvgLogicalObjects(svg, raw), ancestry),
+    detectSvgLogicalObjects: (svg: SVGSVGElement, raw: string) => {
+      const leaves = splitSvgGroups(scope.detectSvgLogicalObjects(svg, raw), ancestry);
+      startsWithBackground = source === "assistant" && leaves.length > 0 &&
+        isPageRectangle(leaves[0], mount.readDeclaredViewBox(svg));
+      return leaves;
+    },
     scopeSvgIdsAndClasses: scope.scopeSvgIdsAndClasses,
     stripDnIdx: scope.stripDnIdx,
     inferUnitsPerCm: mount.inferUnitsPerCm,
@@ -229,6 +261,13 @@ export async function importSvgWithDesignNext(
   }
   const boxes = state.boxes.slice();
   for (const box of boxes) {
+    if (startsWithBackground && box.sourceIndex === 0) {
+      const paint = box.paintParts?.[0];
+      const fill = paint ? paint.fill : box.fill;
+      if (fill && fill !== "none" && !(paint ? paint.stroke : Number(box.strokeWidth) > 0)) {
+        box.assistantBackground = true;
+      }
+    }
     if (box.sourceIndex != null) box.groups = ancestry[box.sourceIndex];
   }
   return { boxes, status, page };
@@ -285,6 +324,7 @@ export function designNextBoxToSketchItem(
     type: "svg",
 
     convertedFromText: !!box.convertedFromText,
+    ...(box.assistantBackground ? { assistantBackgroundId: id } : {}),
 
     importedAppearance: box.paintParts?.length ? summarizePaint(box.paintParts.map(part => ({
       ...part,

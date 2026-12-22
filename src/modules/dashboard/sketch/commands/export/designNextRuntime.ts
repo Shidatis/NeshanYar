@@ -2,6 +2,11 @@ import type { NestingRuntime } from "./prepareNestingPaths";
 import { loadScript } from "../../domain/text/curves/vectorRuntime";
 import { exportGradient } from "./exportGradient";
 
+// The exporter resolves solid colors to hex. Leave gradients and other paint servers intact.
+export function needsContrastStroke(fill: string) {
+  return fill === "none" || /^#(?:fff|(?:f[0-9a-f]){3})$/i.test(fill);
+}
+
 export type DesignNextBox = {
   id: string;
   kind: "svg";
@@ -151,6 +156,7 @@ export function createDesignNextExporter(
   const selected = new Set(selectedIds);
 
   return runtime.DesignExport.create({
+    needsContrastStroke,
     exportGradient,
     A4_MM_H: 297,
     A4_MM_W: 210,

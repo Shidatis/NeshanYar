@@ -1,10 +1,14 @@
 "use client";
 import PricingDiagnosticModal from "./PricingDiagnosticModal";
+import PricingDocumentLimitModal from "./PricingDocumentLimitModal";
+import UserProfileModal from "@/components/modals/UserProfileModal";
+import { useRef } from "react";
 import { useForm } from "react-hook-form";
 
 import LoadingSpinner from "st/components/LoadingSpinner";
 import RForm from "st/components/Form/RForm";
 import MaterialCategoryReset from "@/modules/dashboard/pricing/form/modules/material/MaterialCategoryReset";
+import { useModalRef } from "st/hooks/ModalRef";
 
 import MainInfo from "./components/MainInfo";
 import BuildDetails from "./components/BuildDetails";
@@ -64,6 +68,9 @@ const PricingForm = ({
 }) => {
   const { canOperate } = usePlanAccess();
   const canWritePricing = canOperate("pricing");
+  const documentLimitRef = useModalRef();
+  const profileRef = useModalRef();
+  const openProfileAfterLimitRef = useRef(false);
   const methods = useForm<PricingFormValues>({
     defaultValues: { ...getPricingInitialValues(), fileAddress: initialFileAddress ?? null },
   });
@@ -91,6 +98,7 @@ const PricingForm = ({
     salesOpportunityId,
     itemId,
     currentConfig,
+    onDocumentLimit: () => documentLimitRef.current.open(),
   });
 
   if (view.kind === "error") {
@@ -145,6 +153,19 @@ const PricingForm = ({
       {diagnostic && (
         <PricingDiagnosticModal {...diagnostic} onClose={dismissDiagnostic} />
       )}
+      <PricingDocumentLimitModal
+        ref={documentLimitRef}
+        onSubmitDocuments={() => {
+          openProfileAfterLimitRef.current = true;
+          documentLimitRef.current.close();
+        }}
+        onClosed={() => {
+          if (!openProfileAfterLimitRef.current) return;
+          openProfileAfterLimitRef.current = false;
+          profileRef.current.open({ highlightLicense: true });
+        }}
+      />
+      <UserProfileModal ref={profileRef} />
     </RForm>
   );
 };

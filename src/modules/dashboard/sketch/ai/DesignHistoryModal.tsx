@@ -69,6 +69,7 @@ export default function DesignHistoryModal({
         "طرح دستیار.svg",
         "replace",
         controller.signal,
+        "assistant",
       );
       if (!controller.signal.aborted) onUsed();
     } catch (error) {

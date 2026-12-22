@@ -1,3 +1,4 @@
+import { ExportMarkers, ExportWarning } from "../ExportDiagnostics";
 import SketchFontCoverageNotice from "./SketchFontCoverageNotice";
 import { Button as MenuAnchor } from "react-aria-components";
 import ActionMenu, { type ActionMenuItem } from "st/components/ActionMenu";
@@ -2078,6 +2079,7 @@ const SketchCanvas = ({
               y2={guide.axis === "y" ? guide.value : guide.to}
               stroke="#D946EF" strokeWidth={1} strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />)}
           </g>
+          <ExportMarkers zoom={viewport.zoom} />
           {marqueeBounds && (
             <rect
               data-marquee-selection
@@ -2138,6 +2140,7 @@ const SketchCanvas = ({
           )}
           {cutting && cut && <line pointerEvents="none" x1={cut.a.x} y1={cut.a.y} x2={cut.b.x} y2={cut.b.y} stroke="#dc2626" strokeWidth={2} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />}
         </svg>
+        <ExportWarning />
         {coverageItem?.type === "text" && <SketchFontCoverageNotice item={coverageItem} />}
         {arrangeMenu && arrangeItems && (
           <ActionMenu

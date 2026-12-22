@@ -185,7 +185,7 @@ export default function CategoryInterestTable({ onEdit }: Props) {
     },
     {
       field: "percentAdjustment",
-      title: "افزایش/کاهش قیمت پیش فرض ( درصدی )",
+      title: "افزایش قیمت پیش فرض ( درصدی )",
       minWidth: 140,
       render: ({ rowData }) => percentInput(rowData),
     },
@@ -244,7 +244,7 @@ export default function CategoryInterestTable({ onEdit }: Props) {
         render: ({ rowData }) => (
           <div className="gap-8x flex flex-col">
             <span className="body-base text-font-default">
-              افزایش/کاهش قیمت پیش فرض
+              افزایش قیمت پیش فرض
             </span>
             {percentInput(rowData)}
           </div>

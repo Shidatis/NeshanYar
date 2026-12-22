@@ -58,6 +58,13 @@ export interface User {
   progress: UserProgress;
   avatarUrl?: string;
   email?: string;
+  provinceId?: number | null;
+  cityId?: number | null;
+  provinceName?: string | null;
+  cityName?: string | null;
+  address?: string | null;
+  documentUrl?: string | null;
+  job?: string | null;
   recentActivities?: RecentActivity[];
   unreadConversationCount?: number;
 }
@@ -71,6 +78,15 @@ export interface AuthUserDto {
   needsWorkspaceSelection: boolean;
   progress?: Partial<UserProgress> | null;
   role: UserRole;
+  avatarUrl?: string;
+  email?: string;
+  provinceId?: number | null;
+  cityId?: number | null;
+  provinceName?: string | null;
+  cityName?: string | null;
+  address?: string | null;
+  documentUrl?: string | null;
+  job?: string | null;
   recentActivities?: RecentActivity[];
   unreadConversationCount?: number;
 }
@@ -220,6 +236,13 @@ function toUser(dto: AuthUserDto): User {
     fullName: dto.fullName,
     phone: dto.phone,
     companyName: dto.companyName || activeWorkspace?.name || "",
+    provinceId: dto.provinceId ?? null,
+    cityId: dto.cityId ?? null,
+    provinceName: dto.provinceName ?? null,
+    cityName: dto.cityName ?? null,
+    address: dto.address ?? null,
+    documentUrl: dto.documentUrl ?? null,
+    job: dto.job ?? null,
     activeWorkspace,
     needsWorkspaceSelection: dto.needsWorkspaceSelection ?? false,
     progress: {

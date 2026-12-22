@@ -1,3 +1,5 @@
+import { legacyAssistantBackground } from "../import-svg/assistantBackground";
+import { MIN_STROKE_WIDTH_PX } from "../../domain/documents/strokeWidthUnits";
 import { prepareNestingPaths } from "./prepareNestingPaths";
 import { normalizePathPaint } from "./normalizePathPaint";
 import { normalizeExportedText } from "./normalizeExportedText";
@@ -21,14 +23,39 @@ export class UnconvertedTextExportError extends Error {
   }
 }
 
+const CHECK_EXPORT_SELF_INTERSECTIONS = false;
 const LIVE_TEXT = /<(?:[\w.-]+:)?text\b/i;
 export async function prepareDesignNextExport(
   document: SketchDocument,
   selectedIds: readonly string[] = [],
 ) {
+  const legacyId = legacyAssistantBackground(document);
+  const foreground = document.items.filter(item =>
+    item.type !== "svg" || (item.assistantBackgroundId !== item.id && item.id !== legacyId),
+  );
+  const excludedBackground = foreground.length !== document.items.length;
+  if (excludedBackground) {
+    document = { ...document, items: foreground };
+  }
   const items = exportItems(document, selectedIds);
+  if (!items.length && excludedBackground) {
+    throw new Error("به‌جز زمینهٔ طرح دستیار، شکلی برای خروجی وجود ندارد.");
+  }
   const converted = new Map<string, SketchDocument["items"][number]>();
+  const outlinedRects = new Set<string>();
   for (const item of items) {
+    // The SVG reader strips invisible rects as layout frames before paint resolution.
+    if (item.type === "rectangle" && (!item.fill || item.fill === "none") && !item.stroke) {
+      outlinedRects.add(item.id);
+      converted.set(item.id, {
+        ...item,
+        stroke: {
+          color: "#000000", width: MIN_STROKE_WIDTH_PX, mode: "normal",
+          position: "outside", join: "miter", miterLimit: 4,
+        },
+      });
+      continue;
+    }
     let text = item.type === "text" ? item : null;
     if (item.type === "svg" && !("vectorPaths" in item) && LIVE_TEXT.test(item.markup)) {
       const { editableSvgText } = await import("../import-svg/editableSvgText");
@@ -55,14 +82,12 @@ export async function prepareDesignNextExport(
     throw new UnconvertedTextExportError(textItems.map((item) => item.id));
   }
   const runtime = await loadDesignNextExport();
-  const exportBoxes = selected.boxes.map((box) => {
-    if (!box.nativeGeometrySource) return box;
-
-    return {
-      ...box,
-      strokePosition: "center" as const,
-    };
-  });
+  const exportBoxes = selected.boxes.map((box) => ({
+    ...box,
+    contrastStrokeWidth: MIN_STROKE_WIDTH_PX,
+    alignImportedStroke: !box.strokeOverride && box.strokePosition !== "center",
+    strokePosition: outlinedRects.has(box.id) ? "center" as const : box.strokePosition,
+  }));
   const exporter = createDesignNextExporter(
     runtime,
     exportBoxes,
@@ -79,7 +104,9 @@ export async function prepareDesignNextExport(
   });
 
   const painted = normalizePathPaint(normalizeExportedText(rawSvg));
-  const svg = prepareNestingPaths(painted, runtime);
+  const svg = CHECK_EXPORT_SELF_INTERSECTIONS
+    ? prepareNestingPaths(painted, runtime)
+    : painted;
   if (LIVE_TEXT.test(svg)) {
     throw new UnconvertedTextExportError([]);
   }

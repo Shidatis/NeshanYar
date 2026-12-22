@@ -132,6 +132,10 @@ export const AllTab = {
     label: "صفحه طراحی",
     link: "/dashboard/design",
   },
+  reportAssistant: {
+    label: "دستیار گزارش",
+    link: "/dashboard/report-assistant",
+  },
   loans: {
     label: "وام",
     link: "/dashboard/loans",
@@ -221,6 +225,10 @@ export const AllTab = {
   adminLoans: {
     label: "مدیریت وام‌ها",
     link: "/admin/loan-management",
+  },
+  adminDocuments: {
+    label: "مدارک تابلوسازان",
+    link: "/admin/documents",
   },
   adminSettings: {
     label: "تنظیمات",

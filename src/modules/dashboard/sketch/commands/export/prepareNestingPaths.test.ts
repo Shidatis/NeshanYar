@@ -1,10 +1,24 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { loadGeometry } from "../loadTestGeometry";
 import { normalizePathPaint } from "./normalizePathPaint";
 import { prepareNestingPaths } from "./prepareNestingPaths";
 
 const { paper, vector, geometry } = loadGeometry();
 const runtime = { paper, DesignVector: vector, DesignGeometry: geometry };
+it("reports both lobe areas without printing path data", () => {
+  const table = vi.spyOn(console, "table").mockImplementation(() => {});
+  try {
+    expect(() => prepareNestingPaths(
+      '<svg><path d="M0 0L1000 1000L0 1000L1000 0Z"/></svg>', runtime,
+    )).toThrow();
+    expect(table).toHaveBeenCalledWith([
+      { "قطعه": 1, "مساحت (cm²)": 0.25 },
+      { "قطعه": 2, "مساحت (cm²)": 0.25 },
+    ]);
+  } finally {
+    table.mockRestore();
+  }
+});
 const path = (d: string) =>
   normalizePathPaint(
     `<svg><path fill="none" stroke="#087C7C" stroke-width="1300" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.9;stroke-opacity:0.7" d="${d}"/></svg>`,
@@ -50,4 +64,14 @@ it("stops export for an unresolved crossing and restores the active project", ()
     ),
   ).toThrow("مسیر شماره 1");
   expect(paper.project).toBe(original);
+});
+
+it("reports each crossing in exported page coordinates", () => {
+  const svg = '<svg><path d="M0 0L100 100L0 100L100 0Z"/><path d="M200 0L300 100L200 100L300 0Z"/></svg>';
+  expect(() => prepareNestingPaths(svg, runtime)).toThrow(expect.objectContaining({
+    issues: [
+      expect.objectContaining({ index: 1, point: { x: 50, y: 50 } }),
+      expect.objectContaining({ index: 2, point: { x: 250, y: 50 } }),
+    ],
+  }));
 });

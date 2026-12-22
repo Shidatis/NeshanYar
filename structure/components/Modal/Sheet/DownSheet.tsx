@@ -18,7 +18,7 @@ interface SheetProps extends ModalOverlayProps {
   modalName?: string;
 }
 const overlayStyles = tv({
-  base: "sheet-overlay-down fixed inset-0 z-100 flex items-end justify-center",
+  base: "sheet-overlay-down fixed inset-0 z-[120] flex items-end justify-center",
 });
 const modalStyles = tv({
   base: "sheet-down p-16x pb-32x max-h-[95vh] overflow-y-auto overflow-x-hidden overscroll-contain",

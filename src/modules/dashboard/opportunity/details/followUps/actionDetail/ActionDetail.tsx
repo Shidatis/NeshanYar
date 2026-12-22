@@ -43,6 +43,7 @@ import {
 import type { SortOption } from "st/components/Table/TableRelated/SortToggle";
 import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
+import { useToast } from "st/hooks/useToast";
 import { useSmartBack } from "st/hooks/useSmartBack";
 import { formatNumber } from "st/utils/parser";
 import { cn, toJalali } from "st/utils/utils";
@@ -240,6 +241,7 @@ const ActionDetail = () => {
   const { detail: opportunity } = useSalesOpportunityDetail(id);
   const { canOperate } = usePlanAccess();
   const canWriteCrm = canOperate("crm");
+  const { showToast } = useToast();
 
   const [historyItem, setHistoryItem] = useState<ActionHistoryRow | null>(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -318,6 +320,14 @@ const ActionDetail = () => {
 
   const canChangeStatus = (row: ActionHistoryRow) => row.id === latestId;
 
+  const notifyChangeStatusComingSoon = () =>
+    showToast({
+      type: "info",
+      content: "این امکان به‌زودی فعال می‌شود.",
+      hasClose: true,
+      duration: 2000,
+    });
+
   const historyColumns: Column<ActionHistoryRow>[] = [
     {
       field: "result",
@@ -379,7 +389,7 @@ const ActionDetail = () => {
           aria-label="تغییر وضعیت"
           planLocked={!canWriteCrm} planFeature="crm" isDisabled={canWriteCrm && (!canChangeStatus(rowData))}
           iconLeft={<IconRefresh width={18} height={18} />}
-          onPress={openFollowUp}
+          onPress={notifyChangeStatusComingSoon}
         />
       ),
     },
@@ -424,7 +434,7 @@ const ActionDetail = () => {
           color="ghost"
           iconLeft={<IconRefresh />}
           planLocked={!canWriteCrm} planFeature="crm" isDisabled={canWriteCrm && (!canChangeStatus(rowData))}
-          onPress={openFollowUp}
+          onPress={notifyChangeStatusComingSoon}
         >
           تغییر وضعیت
         </Button>

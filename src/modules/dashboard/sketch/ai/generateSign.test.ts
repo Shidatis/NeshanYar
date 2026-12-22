@@ -28,7 +28,7 @@ it.each([true, false])("posts the brief to createAiDesign with logo=%s", async (
   vi.stubGlobal("fetch", request);
   const signal = new AbortController().signal;
   const logoDescription = "لوگوی اختصاصی با ترکیب سبد خرید و برگ";
-  expect(await generateSign(logo ? { ...input, primaryColor: "#087C7C", logoDescription } : input, signal)).toBe(svg);
+  expect(await generateSign(logo ? { ...input, primaryColor: "#087C7C", textColor: "#fff", logoDescription } : input, signal)).toBe(svg);
   expect(request).toHaveBeenCalledTimes(1);
   const [url, init] = request.mock.calls[0];
   expect(url.endsWith("/ai-designs")).toBe(true);
@@ -37,7 +37,7 @@ it.each([true, false])("posts the brief to createAiDesign with logo=%s", async (
   expect(JSON.parse(String(init.body))).toEqual({
     widthMm: 3000, heightMm: 1000, businessName: "هایپر آرین",
     businessDescription: "فروشگاه مواد غذایی و میوه", generateLogo: logo,
-    ...(logo ? { primaryColor: "#087C7C", logoDescription } : {}),
+    ...(logo ? { primaryColor: "#087C7C", textColor: "#fff", logoDescription } : {}),
   });
 });
 
