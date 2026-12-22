@@ -18,6 +18,8 @@ import AccountSecurity from "@/modules/dashboard/settings/account-security/Accou
 import AccountProfileTab, {
   type ProfileFormValues,
 } from "@/modules/dashboard/profile/AccountProfileTab";
+import { SIGNUP_JOBS } from "@/modules/auth/signUp/SignUpForm";
+import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 
 const PROFILE_TABS = ["account", "account-security"] as const;
 
@@ -26,16 +28,27 @@ type ProfileTab = (typeof PROFILE_TABS)[number];
 const isProfileTab = (value: string): value is ProfileTab =>
   (PROFILE_TABS as readonly string[]).includes(value);
 
+const toCombo = (
+  id: string | number | null | undefined,
+  label: string | null | undefined,
+): ComboOption | null =>
+  id != null && id !== "" && label ? { id, label } : null;
+
 const toFormValues = (
   user: ReturnType<typeof useUserStore.getState>["user"],
 ): ProfileFormValues => ({
   fullName: user?.fullName ?? "",
   phone: user?.phone ?? "",
   mail: user?.email ?? "",
-  job: user?.job ?? "",
+  job: user?.job
+    ? (SIGNUP_JOBS.find((item) => item.id === user.job) ?? {
+        id: user.job,
+        label: user.job,
+      })
+    : null,
   address: user?.address ?? "",
-  provinceId: user?.provinceId ?? null,
-  cityId: user?.cityId ?? null,
+  province: toCombo(user?.provinceId, user?.provinceName),
+  city: toCombo(user?.cityId, user?.cityName),
 });
 
 export type UserProfileModalPayload = {
@@ -92,16 +105,16 @@ const UserProfileModal = ({ ref }: { ref: ModalRefType }) => {
       email: values.mail,
       avatarUrl: avatarUrl || undefined,
       provinceId:
-        values.provinceId != null && values.provinceId !== ""
-          ? Number(values.provinceId)
+        values.province?.id != null && values.province.id !== ""
+          ? Number(values.province.id)
           : undefined,
       cityId:
-        values.cityId != null && values.cityId !== ""
-          ? Number(values.cityId)
+        values.city?.id != null && values.city.id !== ""
+          ? Number(values.city.id)
           : undefined,
       address: values.address?.trim() || undefined,
       documentUrl: documentUrl || undefined,
-      job: values.job?.trim() || undefined,
+      job: values.job?.id != null ? String(values.job.id) : undefined,
     };
     updateUserProfile(body);
   };

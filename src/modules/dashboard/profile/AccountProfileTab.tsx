@@ -6,7 +6,7 @@ import { Pressable } from "react-aria-components";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { useEffect, useRef } from "react";
 import Button from "st/components/Button";
-import ComboboxById from "st/components/Form/Combobox/ComboboxById";
+import Combobox, { type ComboOption } from "st/components/Form/Combobox/Combobox";
 import ComboboxData from "st/components/Form/ComboboxData";
 import FileUploadProvider from "st/components/Form/FileUpload/FileUploadProvider";
 import RField from "st/components/Form/RField";
@@ -34,10 +34,10 @@ export type ProfileFormValues = {
   fullName?: string;
   phone?: string;
   mail?: string;
-  job?: string;
+  job?: ComboOption | null;
   address?: string;
-  provinceId?: number | string | null;
-  cityId?: number | string | null;
+  province?: ComboOption | null;
+  city?: ComboOption | null;
 };
 
 type Props = {
@@ -79,13 +79,14 @@ const AccountProfileTab = ({
     ? getRoleLabel(user.activeWorkspace.role)
     : null;
 
-  const [watchedEmail, watchedJob, provinceId] = useWatch({
+  const [watchedEmail, watchedJob, province] = useWatch({
     control: methods.control,
-    name: ["mail", "job", "provinceId"],
+    name: ["mail", "job", "province"],
   });
+  const provinceId = province?.id;
 
   const pendingItems = [
-    { id: "job", label: "عنوان شغلی", pending: !watchedJob?.trim() },
+    { id: "job", label: "عنوان شغلی", pending: !watchedJob?.id },
     { id: "mail", label: "ایمیل", pending: !watchedEmail?.trim() },
     { id: "license", label: "مدرک شغلی", pending: !documentUrl },
   ];
@@ -152,9 +153,9 @@ const AccountProfileTab = ({
                 </div>
                 <div className="gap-4x flex min-w-0 flex-col">
                   <p className="heading-6 truncate">{user?.fullName || "—"}</p>
-                  {watchedJob?.trim() || role ? (
+                  {watchedJob?.label || role ? (
                     <p className="body-base text-font-neutral truncate">
-                      {watchedJob?.trim() || role}
+                      {watchedJob?.label || role}
                     </p>
                   ) : null}
                 </div>
@@ -209,7 +210,7 @@ const AccountProfileTab = ({
               <RField
                 name="job"
                 label="عنوان شغلی"
-                Component={ComboboxById}
+                Component={Combobox}
                 items={SIGNUP_JOBS}
                 portal
               />
@@ -238,12 +239,12 @@ const AccountProfileTab = ({
                 datakey="data"
               >
                 <RField
-                  name="provinceId"
+                  name="province"
                   label="استان"
-                  Component={ComboboxById}
+                  Component={Combobox}
                   canSearch
                   portal
-                  onChange={() => methods.setValue("cityId", null)}
+                  onChange={() => methods.setValue("city", null)}
                 />
               </ComboboxData>
               <ComboboxData
@@ -253,9 +254,9 @@ const AccountProfileTab = ({
                 params={{ provinceId }}
               >
                 <RField
-                  name="cityId"
+                  name="city"
                   label="شهر"
-                  Component={ComboboxById}
+                  Component={Combobox}
                   canSearch
                   portal
                   isDisabled={!provinceId}
