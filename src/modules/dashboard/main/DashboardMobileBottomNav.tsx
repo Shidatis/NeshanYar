@@ -35,6 +35,7 @@ import {
   IconLetter,
   IconLogout,
   IconPen,
+  IconRefresh,
   IconSettings,
   IconTarget,
   IconUiSetting,
@@ -167,6 +168,7 @@ const ADMIN_MENU_PREFIXES = [
   AllTab.adminSettings.link!,
   AllTab.settings.link!,
   AllTab.adminDocuments.link!,
+  AllTab.adminConsumption.link!,
   ...ADMIN_PROACTIVE_ITEMS.map((item) => item.href),
   AllTab.help.link!,
 ];
@@ -811,6 +813,12 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
               icon={IconDocuments}
               trailing={null}
               onPress={() => go(AllTab.adminDocuments.link!)}
+            />
+            <SheetRow
+              label={AllTab.adminConsumption.label}
+              icon={IconRefresh}
+              trailing={null}
+              onPress={() => go(AllTab.adminConsumption.link!)}
             />
           </>
         ) : isAccounting ? (

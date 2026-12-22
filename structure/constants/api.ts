@@ -726,6 +726,10 @@ export const GetApi = {
     url: "/ai-designs/quota",
     key: ["/ai-designs/quota"],
   },
+  adminAiDesigns: {
+    url: "/admin/ai-designs",
+    key: ["/admin/ai-designs"],
+  },
   /********************admin********************/
   //users
   adminUsers: {
