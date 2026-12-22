@@ -12,6 +12,7 @@ import { SendApi } from "st/constants/api";
 import ModalHeader from "@/components/modals/ModalHeader";
 import ModalFooter from "@/components/modals/ModalFooter";
 import { useDesignSalesOp } from "../../opportunity/useSalesOpportunities";
+import { exportSnapshot } from "../commands/export/exportSnapshot";
 import type { SketchSession } from "../application/editor/SketchSession";
 import type { SketchDocument } from "../domain/documents";
 import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
@@ -57,8 +58,7 @@ export default function CompleteOpportunityDesignModal({ ref, exportSvg, session
     setPending(true);
     setError("");
     try {
-      if (session.textEdit.getSnapshot()) throw new Error("ابتدا ویرایش متن را تمام کنید و متن را به منحنی تبدیل کنید.");
-      const document = session.documentStore.getState().getDocument();
+      const document = exportSnapshot(session);
       if (uploaded.current?.document !== document) {
         const svg = await exportSvg(document);
         if (!svg) { close(); return; }
