@@ -39,7 +39,7 @@ function editableFill(root: Element, value: string): { fill: string; textGradien
 }
 
 // Only promote a standalone, single-run SVG text. Keep complex artwork intact.
-export async function editableSvgText(item: ImportedSvgItem): Promise<TextItem | null> {
+export async function editableSvgText(item: ImportedSvgItem, assistant = /^طرح دستیار(?: \d+)?$/.test(item.name ?? "")): Promise<TextItem | null> {
   if (!/<text\b/.test(item.markup) || typeof DOMParser === "undefined") return null;
   const root = new DOMParser().parseFromString(item.markup, "image/svg+xml").documentElement;
   if (root.querySelector("style") || root.hasAttribute("style")) return null;
@@ -71,6 +71,14 @@ export async function editableSvgText(item: ImportedSvgItem): Promise<TextItem |
     el = singleChild(parent);
   }
   if (!(el instanceof SVGTextElement)) return null;
+  const span = el.children[0];
+  if (assistant && el.children.length === 1 && span.localName === "tspan" &&
+      !span.childElementCount && span.textContent?.trim() === el.textContent?.trim()) {
+    for (const attr of Array.from(span.attributes)) {
+      if (attr.name !== "xmlns") el.setAttribute(attr.name, attr.value);
+    }
+    el.textContent = span.textContent;
+  }
   if (el.childElementCount && Array.from(el.children).some(child =>
     child.localName !== "tspan" || child.childElementCount || child.getAttributeNames().some(a => a !== "xmlns")
   )) return null;
@@ -80,8 +88,15 @@ export async function editableSvgText(item: ImportedSvgItem): Promise<TextItem |
     if (!styles.includes(prop)) return null;
     el.setAttribute(prop, el.style.getPropertyValue(prop));
   }
-  const fitWidth = el.hasAttribute("textLength") && el.getAttribute("lengthAdjust") === "spacingAndGlyphs";
+  const fitWidth = el.hasAttribute("textLength") && (assistant || el.getAttribute("lengthAdjust") === "spacingAndGlyphs");
   const supported = ["xml:lang", "id", "xmlns", "x", "y", "transform", "aria-label", "style", ...styles];
+  if (assistant) {
+    supported.push("unicode-bidi", "dominant-baseline", "dx", "dy", "font-weight",
+      "font-style", "stroke-linecap", "lengthAdjust", "xml:space");
+    for (const key of ["opacity", "fill-opacity", "stroke-opacity"]) {
+      if (Number(el.getAttribute(key)) === 1) supported.push(key);
+    }
+  }
   if (fitWidth) supported.push("textLength", "lengthAdjust");
   if (el.getAttribute("unicode-bidi") === "embed") supported.push("unicode-bidi");
   if (/^(400|700|normal|bold)$/.test(el.getAttribute("font-weight") ?? "")) supported.push("font-weight");
@@ -95,8 +110,8 @@ export async function editableSvgText(item: ImportedSvgItem): Promise<TextItem |
     .find(name => SKETCH_FONTS.some(font => font.id === name)) ?? TEXT_DEFAULT_FONT_FAMILY;
   if (!text || /[\r\n]/.test(text)) return null;
   const number = (name: string) => Number(el.getAttribute(name)?.replace(/px$/, "") ?? 0);
-  const x = number("x"), y = number("y");
-  const fontSize = number("font-size"), letterSpacing = number("letter-spacing");
+  const x = number("x") + number("dx"), y = number("y") + number("dy");
+  const fontSize = number("font-size"), letterSpacing = el.getAttribute("letter-spacing") === "normal" ? 0 : number("letter-spacing");
   if (![x, y, fontSize, letterSpacing].every(Number.isFinite) || fontSize <= 0) return null;
   const fill = el.getAttribute("fill") ?? root.getAttribute("fill") ?? "black";
   const paint = fill === "none" ? { fill: null } : editableFill(root, fill);
@@ -112,7 +127,25 @@ export async function editableSvgText(item: ImportedSvgItem): Promise<TextItem |
   // Measure with the same font as the curve exporter, including natural-width RTL text.
   const { whenDesignNextTextFontReady } = await import("../convert-to-curves/designNextTextLayout");
   const ready = await whenDesignNextTextFontReady(fontFamily);
-  if (!ready && fitWidth) return null;
+  if (!ready && fitWidth && !assistant) return null;
+  let baselineShift = 0;
+  if (el.hasAttribute("dominant-baseline")) {
+    const host = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const probe = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    probe.textContent = text;
+    probe.setAttribute("font-size", String(fontSize));
+    probe.setAttribute("font-family", fontFamily);
+    host.style.cssText = "position:fixed;visibility:hidden;pointer-events:none";
+    host.appendChild(probe);
+    document.body.appendChild(host);
+    try {
+      const top = probe.getBBox().y;
+      probe.setAttribute("dominant-baseline", el.getAttribute("dominant-baseline")!);
+      baselineShift = probe.getBBox().y - top;
+    } finally {
+      host.remove();
+    }
+  }
   const layout = layoutText({ text, fontFamily, fontSize, letterSpacing });
   const sx = fitWidth ? number("textLength") / layout.width : 1;
   if (!Number.isFinite(sx) || sx <= 0) return null;
@@ -125,7 +158,7 @@ export async function editableSvgText(item: ImportedSvgItem): Promise<TextItem |
     type: "text", mode: "artistic", text, fontFamily, fontSize, letterSpacing,
     ...paint, stroke: part?.stroke ?? null,
     transform: multiplyMatrices(placement, multiplyMatrices(
-      translationMatrix(x + sx * (offset - layout.anchorX), y - layout.entries[0].baseline),
+      translationMatrix(x + sx * (offset - layout.anchorX), y + baselineShift - layout.entries[0].baseline),
       scaleMatrix(sx, 1),
     )),
   };

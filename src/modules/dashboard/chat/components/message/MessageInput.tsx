@@ -167,7 +167,6 @@ const MessageInput = ({
     );
   }
 
-  console.log(replyTo?.replyTo);
   const replyPreview =
     replyTo?.replyTo?.bodyPreview.trim() ||
     attachmentsPreviewLabel(replyTo?.attachments ?? []);
@@ -275,45 +274,49 @@ const MessageInput = ({
             )}
           </FileUploadProvider>
 
-          <PlanLockCapture locked={writeLocked} feature="chat" className="w-full">
-          <TextInput
-            value={text}
-            onChange={(value) => setText(value ?? "")}
-            onKeyDown={handleKeyDown}
-            rows={1}
-            placeholder="متن پیام را وارد کنید"
+          <PlanLockCapture
+            locked={writeLocked}
+            feature="chat"
             className="w-full"
-            groupClassName="items-end"
-            isDisabled={writeLocked || isPending}
-            Left={
-              showMic ? (
-                <Button
-                  iconOnly
-                  color="primary"
-                  size="sm"
-                  aria-label="ضبط ویس"
-                  onPress={() => void recorder.start()}
-                  planLocked={writeLocked}
-                  planFeature="chat"
-                  isDisabled={!writeLocked && isPending}
-                  icon={<IconMicrophone width={20} height={20} color="" />}
-                />
-              ) : (
-                <Button
-                  iconOnly
-                  color="primary"
-                  size="sm"
-                  aria-label="ارسال پیام"
-                  onPress={submit}
-                  isPending={isPending}
-                  planLocked={writeLocked}
-                  planFeature="chat"
-                  isDisabled={!writeLocked && !canSubmit}
-                  icon={<IconPlain width={20} height={20} />}
-                />
-              )
-            }
-          />
+          >
+            <TextInput
+              value={text}
+              onChange={(value) => setText(value ?? "")}
+              onKeyDown={handleKeyDown}
+              rows={1}
+              placeholder="متن پیام را وارد کنید"
+              className="w-full"
+              groupClassName="items-end"
+              isDisabled={writeLocked || isPending}
+              Left={
+                showMic ? (
+                  <Button
+                    iconOnly
+                    color="primary"
+                    size="sm"
+                    aria-label="ضبط ویس"
+                    onPress={() => void recorder.start()}
+                    planLocked={writeLocked}
+                    planFeature="chat"
+                    isDisabled={!writeLocked && isPending}
+                    icon={<IconMicrophone width={20} height={20} color="" />}
+                  />
+                ) : (
+                  <Button
+                    iconOnly
+                    color="primary"
+                    size="sm"
+                    aria-label="ارسال پیام"
+                    onPress={submit}
+                    isPending={isPending}
+                    planLocked={writeLocked}
+                    planFeature="chat"
+                    isDisabled={!writeLocked && !canSubmit}
+                    icon={<IconPlain width={20} height={20} />}
+                  />
+                )
+              }
+            />
           </PlanLockCapture>
         </div>
       )}

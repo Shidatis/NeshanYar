@@ -28,7 +28,7 @@ export async function importSvgTextIntoSession(
   const { editableSvgText } = await import("./editableSvgText");
   const leaves = await Promise.all(boxes.map(async (box) => {
     const item = designNextBoxToSketchItem(box, createSketchId());
-    return (await editableSvgText(item)) ?? item;
+    return (await editableSvgText(item, source === "assistant")) ?? item;
   }));
   signal?.throwIfAborted();
   const items = assembleSvgItems(leaves, boxes);

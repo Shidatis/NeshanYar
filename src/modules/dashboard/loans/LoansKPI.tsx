@@ -14,7 +14,7 @@ const LoansKPI = () => {
   const { data } = useListContainer();
   // const summary = data ? (isSummary(data) ? data : data.data) : undefined;
   const summary = data?.data?.summary ?? {};
-  console.log(summary);
+
   return (
     <div className="gap-16x p-16x grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
       <KpiCard

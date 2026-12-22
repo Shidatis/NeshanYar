@@ -763,7 +763,6 @@ const SketchCanvas = ({
   };
 
   const [isMoving, setIsMoving] = useState(false);
-  const [isHoveringShape, setIsHoveringShape] = useState(false);
 
   const [isRotating, setIsRotating] = useState(false);
   const [screenScale, setScreenScale] = useState(viewport.zoom);
@@ -1587,7 +1586,6 @@ const SketchCanvas = ({
       onTextDraftCommit?.();
     }
     onActiveToolChange?.("ruler");
-    setIsHoveringShape(false);
   };
   return (
     <div className="flex h-full w-full flex-col items-center justify-center overflow-hidden">
@@ -1682,11 +1680,7 @@ const SketchCanvas = ({
                         : isRotating
                           ? "grabbing"
                           : (getResizeCursor(activeResizeHandle) ??
-                            (isMoving
-                              ? "grabbing"
-                              : isHoveringShape
-                                ? "grab"
-                                : "default")),
+                            (isMoving ? "grabbing" : "default")),
           }}
           onPointerMove={(event) => {
             if (cut?.id === event.pointerId) {
@@ -1783,16 +1777,8 @@ const SketchCanvas = ({
 
             const owner = getOwnerFor(ownership, pointerId);
 
-            if (!owner) {
-              // Idle pointer-up (or another pointer owns the gesture):
-              // no gesture callbacks, no capture release; keep hover path.
-              if (point && ownership.getActive() === null && !marqueeBounds) {
-                setIsHoveringShape(
-                  hitTestDocument(document, point, viewport.zoom) !== null,
-                );
-              }
-              return;
-            }
+            // Ctrl+click selects without starting a drag. Keep the tool cursor.
+            if (!owner) return;
 
             const modifiers = {
               shiftKey: event.shiftKey,
@@ -1868,7 +1854,6 @@ const SketchCanvas = ({
               activeMovePointerRef.current === null &&
               activeResizePointerRef.current === null
             ) {
-              setIsHoveringShape(false);
               setMeasurePointer(null);
             }
           }}

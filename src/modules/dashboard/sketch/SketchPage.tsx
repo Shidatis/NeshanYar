@@ -18,6 +18,7 @@ import {
 import { useState } from "react";
 import { createSketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 
+import { exportSnapshot } from "./commands/export/exportSnapshot";
 import { useSyncExternalStore } from "react";
 import { useApiMutation } from "st/hooks/useApi";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -283,10 +284,7 @@ const SketchEditor = ({
     downloadInProgress.current = true;
     setIsDownloading(true);
     try {
-      if (session.textEdit.getSnapshot()) {
-        throw new Error("ابتدا ویرایش متن را به پایان برسانید و آن را به منحنی تبدیل کنید.");
-      }
-      const document = session.documentStore.getState().getDocument();
+      const document = exportSnapshot(session);
       const { downloadSvg } = await import("./commands/export/downloadSvg");
       const svg = await exportSvg(document);
       if (!svg) return;
@@ -313,14 +311,8 @@ const SketchEditor = ({
     setIsCompleting(true);
 
     try {
-      if (session.textEdit.getSnapshot()) {
-        throw new Error(
-          "ابتدا ویرایش متن را به پایان برسانید و آن را به منحنی تبدیل کنید.",
-        );
-      }
-
       // Capture the document before waiting for lazy imports.
-      const document = session.documentStore.getState().getDocument();
+      const document = exportSnapshot(session);
 
       if (!liveRef.current || !isCurrent(boot.opportunityId)) return;
       const svg = await exportSvg(document);
@@ -351,6 +343,11 @@ const SketchEditor = ({
       if (liveRef.current) setIsCompleting(false);
     }
   };
+  const hasDraftText = useSyncExternalStore(
+    session.textEdit.subscribe,
+    () => Boolean(session.textEdit.getSnapshot()?.draft.text.trim()),
+    () => false,
+  );
   const canExport = useSyncExternalStore(
     session.documentStore.subscribe,
     () =>
@@ -405,7 +402,7 @@ const SketchEditor = ({
             }}
             readOnly={readOnly}
             opportunityTitle={boot.opportunityId ? opportunity?.title : null}
-            canExport={canExport}
+            canExport={canExport || hasDraftText}
             isCompleting={isCompleting}
           />
         </div>
