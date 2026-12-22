@@ -36,7 +36,6 @@ import {
   IconLogout,
   IconPen,
   IconSettings,
-  IconStarsMinimalistic,
   IconTarget,
   IconUiSetting,
   IconUser,
@@ -80,7 +79,6 @@ const CRM_MENU_PREFIXES = [
   AllTab.tickets.link!,
   AllTab.chatroom.link!,
   AllTab.design.link!,
-  AllTab.reportAssistant.link!,
   AllTab.help.link!,
 ];
 
@@ -168,6 +166,7 @@ const ADMIN_CONNECT_PREFIXES = ADMIN_CONNECT_ITEMS.map((item) => item.href);
 const ADMIN_MENU_PREFIXES = [
   AllTab.adminSettings.link!,
   AllTab.settings.link!,
+  AllTab.adminDocuments.link!,
   ...ADMIN_PROACTIVE_ITEMS.map((item) => item.href),
   AllTab.help.link!,
 ];
@@ -807,6 +806,12 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
                 })}
               </div>
             ) : null}
+            <SheetRow
+              label={AllTab.adminDocuments.label}
+              icon={IconDocuments}
+              trailing={null}
+              onPress={() => go(AllTab.adminDocuments.link!)}
+            />
           </>
         ) : isAccounting ? (
           <>
@@ -855,11 +860,6 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
               label="صفحه طراحی"
               icon={IconPen}
               onPress={() => go(AllTab.design.link!)}
-            />
-            <SheetRow
-              label={AllTab.reportAssistant.label}
-              icon={IconStarsMinimalistic}
-              onPress={() => go(AllTab.reportAssistant.link!)}
             />
           </>
         )}

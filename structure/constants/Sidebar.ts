@@ -10,7 +10,6 @@ import {
   IconPen,
   IconInfoCircle,
   IconLetter,
-  IconStarsMinimalistic,
   IconTarget,
   IconUsersGroupRounded,
   IconUsersGroupTwoRounded,
@@ -67,6 +66,10 @@ export const adminNavConfig: NavItemConfig[] = [
     key: "adminLoans",
     icon: IconWalletMoney,
   },
+  {
+    key: "adminDocuments",
+    icon: IconDocuments,
+  },
 ];
 
 export const UserNavConfig: NavItemConfig[] = [
@@ -102,10 +105,6 @@ export const UserNavConfig: NavItemConfig[] = [
   {
     key: "design",
     icon: IconPen,
-  },
-  {
-    key: "reportAssistant",
-    icon: IconStarsMinimalistic,
   },
   {
     key: "help",
