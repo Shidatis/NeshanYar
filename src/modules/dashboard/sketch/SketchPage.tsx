@@ -19,6 +19,7 @@ import { useState } from "react";
 import { createSketchSession } from "@/modules/dashboard/sketch/application/editor/SketchSession";
 
 import { exportSnapshot } from "./commands/export/exportSnapshot";
+import { pricingDocument } from "./commands/export/pricingDocument";
 import { useSyncExternalStore } from "react";
 import { useApiMutation } from "st/hooks/useApi";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -312,7 +313,7 @@ const SketchEditor = ({
 
     try {
       // Capture the document before waiting for lazy imports.
-      const document = exportSnapshot(session);
+      const document = pricingDocument(exportSnapshot(session));
 
       if (!liveRef.current || !isCurrent(boot.opportunityId)) return;
       const svg = await exportSvg(document);

@@ -8,7 +8,7 @@ import type {
 } from "@/modules/dashboard/sketch/domain/documents";
 
 import { boundsFromPoints } from "@/modules/dashboard/sketch/domain/transform/bounds";
-import { previewStrokeOpacity, usesPixelStroke } from "./canvasStroke";
+import { usesPixelStroke } from "./canvasStroke";
 import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 
 import {
@@ -81,7 +81,7 @@ export default function SketchAlignedShape({
   const transform = `matrix(${a} ${b} ${c} ${mD} ${e} ${f})`;
 
   const safeZoom = Math.max(zoom, MIN_ZOOM);
-  const pixelStroke = usesPixelStroke(stroke, safeZoom);
+  const pixelStroke = usesPixelStroke(stroke);
   const isInside = stroke.position === "inside";
 
   // Normal Stroke: DesignNext model (C-4-F stretch fix). The width lives in
@@ -150,7 +150,6 @@ export default function SketchAlignedShape({
         d={d}
         fill="none"
         stroke={stroke.color}
-        strokeOpacity={previewStrokeOpacity(stroke, safeZoom)}
         strokeWidth={paintedStrokeWidth}
         strokeLinejoin={stroke.join}
         strokeMiterlimit={stroke.miterLimit}

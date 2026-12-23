@@ -6,7 +6,7 @@ import TextGradientDef from "./TextGradientDef";
 import type { EditableVectorItem } from "@/modules/dashboard/sketch/domain/documents";
 
 import { resolveSvgLocalBounds } from "@/modules/dashboard/sketch/domain/transform/svgBounds";
-import { previewStrokeOpacity, usesPixelStroke } from "./canvasStroke";
+import { usesPixelStroke } from "./canvasStroke";
 import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 
 type Props = {
@@ -36,7 +36,7 @@ export default function SketchVectorGraphic({ item, zoom = 1 }: Props) {
 
   const safeZoom = Number.isFinite(zoom) && zoom > 0 ? zoom : 1;
 
-  const pixelStroke = usesPixelStroke(stroke, safeZoom);
+  const pixelStroke = usesPixelStroke(stroke);
 
   const isInside = stroke?.position === "inside";
 
@@ -131,7 +131,6 @@ export default function SketchVectorGraphic({ item, zoom = 1 }: Props) {
             d={path.d}
             fill="none"
             stroke={stroke.color}
-            strokeOpacity={previewStrokeOpacity(stroke, safeZoom)}
             strokeWidth={paintedStrokeWidth}
             strokeLinejoin={stroke.join}
             strokeMiterlimit={stroke.miterLimit}

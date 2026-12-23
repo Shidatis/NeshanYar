@@ -2,9 +2,8 @@ import type { NestingRuntime } from "./prepareNestingPaths";
 import { loadScript } from "../../domain/text/curves/vectorRuntime";
 import { exportGradient } from "./exportGradient";
 
-// The exporter resolves solid colors to hex. Leave gradients and other paint servers intact.
 export function needsContrastStroke(fill: string) {
-  return fill === "none" || /^#(?:fff|(?:f[0-9a-f]){3})$/i.test(fill);
+  return fill === "none";
 }
 
 export type DesignNextBox = {

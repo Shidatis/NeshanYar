@@ -13,6 +13,7 @@ import ModalHeader from "@/components/modals/ModalHeader";
 import ModalFooter from "@/components/modals/ModalFooter";
 import { useDesignSalesOp } from "../../opportunity/useSalesOpportunities";
 import { exportSnapshot } from "../commands/export/exportSnapshot";
+import { pricingDocument } from "../commands/export/pricingDocument";
 import type { SketchSession } from "../application/editor/SketchSession";
 import type { SketchDocument } from "../domain/documents";
 import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
@@ -33,7 +34,7 @@ export default function CompleteOpportunityDesignModal({ ref, exportSvg, session
   const busy = useRef(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const uploaded = useRef<{ document: SketchDocument; url: string } | null>(null);
+  const uploaded = useRef<{ document: SketchDocument; url: string; pricingUrl?: string } | null>(null);
   const { isOpen, close } = useModalController({
     ref,
     onOpen: () => {
@@ -45,6 +46,15 @@ export default function CompleteOpportunityDesignModal({ ref, exportSvg, session
   const upload = useApiMutation<{ data?: { url?: string } }, FormData>({
     url: "/upload/file", method: "POST", hasSuccessToast: false, hasErrorToast: false,
   });
+  const uploadSvg = async (svg: string, filename: string) => {
+    const body = new FormData();
+    body.append("file", new File([svg], filename, { type: "image/svg+xml" }));
+    body.append("folder", "product");
+    const result = await upload.mutateAsync({ url: "/upload/file", body });
+    const url = result.data?.url?.trim();
+    if (!url) throw new Error("آدرس فایل آپلودشده دریافت نشد.");
+    return url;
+  };
   const saveDesign = useDesignSalesOp(opportunityId);
   const setOpen = (open: boolean) => { if (!open && !busy.current) close(); };
   const submit = async ({ title }: { title: string }) => {
@@ -60,17 +70,18 @@ export default function CompleteOpportunityDesignModal({ ref, exportSvg, session
     try {
       const document = exportSnapshot(session);
       if (uploaded.current?.document !== document) {
+        const pricing = pricingDocument(document);
         const svg = await exportSvg(document);
         if (!svg) { close(); return; }
         if (!isCurrent()) return;
-        const body = new FormData();
-        body.append("file", new File([svg], "Tabloyar-design.svg", { type: "image/svg+xml" }));
-        body.append("folder", "product");
-        const result = await upload.mutateAsync({ url: "/upload/file", body });
+        const pricingSvg = pricing === document ? svg : await exportSvg(pricing);
+        if (!pricingSvg) { close(); return; }
         if (!isCurrent()) return;
-        const url = result.data?.url?.trim();
-        if (!url) throw new Error("آدرس فایل آپلودشده دریافت نشد.");
-        uploaded.current = { document, url };
+        const url = await uploadSvg(svg, "Tabloyar-design.svg");
+        if (!isCurrent()) return;
+        const pricingUrl = pricingSvg === svg ? undefined : await uploadSvg(pricingSvg, "Tabloyar-pricing.svg");
+        if (!isCurrent()) return;
+        uploaded.current = { document, url, pricingUrl };
       }
       const parts = new Intl.DateTimeFormat("en-US", {
         timeZone: "Asia/Tehran", calendar: "gregory", year: "numeric", month: "2-digit", day: "2-digit",
@@ -86,8 +97,9 @@ export default function CompleteOpportunityDesignModal({ ref, exportSvg, session
       if (typeof data?.svgUrl !== "string" || !data.svgUrl.trim()) {
         throw new Error("طرح ثبت شد، اما svgUrl در پاسخ ثبت طرح دریافت نشد.");
       }
+      const pricingUrl = uploaded.current.pricingUrl ?? data.svgUrl.trim();
       close();
-      onComplete(data.svgUrl.trim());
+      onComplete(pricingUrl);
     } catch (failure) {
       if (isCurrent()) setError(failure instanceof Error ? failure.message : "ثبت طرح انجام نشد.");
     } finally {

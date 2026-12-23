@@ -31,8 +31,8 @@ export type LoanQuotePayload = {
 };
 
 export type LoanQuote = {
-  loanAmountToman: number;
-  numberOfInstallments: number;
+  loanAmountToman?: number | null;
+  numberOfInstallments?: number | null;
   prepaymentToman: number;
   installmentAmountToman: number;
   totalPaymentToman: number;
@@ -46,8 +46,7 @@ export const unwrapLoanQuote = (response: LoanQuoteResponse): LoanQuote => {
     typeof response === "object" &&
     "data" in response &&
     response.data &&
-    typeof response.data === "object" &&
-    "loanAmountToman" in response.data
+    typeof response.data === "object"
   ) {
     return response.data;
   }
