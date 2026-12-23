@@ -24,3 +24,13 @@ export function countSmsParts(message: string): number {
   if (length <= SMS_SINGLE_PART_LIMIT) return 1;
   return Math.ceil(length / SMS_MULTI_PART_SIZE);
 }
+
+/** Parts per recipient when the API total divides evenly; otherwise null. */
+export function partsPerRecipient(
+  totalParts?: number | null,
+  recipientCount?: number | null,
+) {
+  if (totalParts == null || !recipientCount) return null;
+  if (totalParts % recipientCount !== 0) return null;
+  return totalParts / recipientCount;
+}

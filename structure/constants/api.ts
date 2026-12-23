@@ -213,6 +213,10 @@ export const SendApi = {
   adminContactUsUnread: (id: string) => `/admin/contact-us/${id}/unread`,
   adminSmsMessageApprove: (id: string) => `/admin/sms-messages/${id}/approve`,
   adminSmsMessageReject: (id: string) => `/admin/sms-messages/${id}/reject`,
+  adminSmsPanelCampaigns: "/admin/sms-panel/campaigns",
+  adminSmsPanelCampaignPreview: "/admin/sms-panel/campaigns/preview",
+  /** DELETE — cancel a scheduled admin SMS campaign */
+  adminSmsPanelCampaign: (id: string) => `/admin/sms-panel/campaigns/${id}`,
   /** POST — no body */
   adminProactiveSupportErrorDismiss: (id: string) =>
     `/admin/proactive-support/errors/${id}/dismiss`,
@@ -812,6 +816,22 @@ export const GetApi = {
   adminSmsMessageDetail: {
     url: (id: string) => `/admin/sms-messages/${id}`,
     key: (id: string) => ["/admin/sms-messages", id] as const,
+  },
+  adminSmsPanelOptions: {
+    url: "/admin/sms-panel/options",
+    key: ["/admin/sms-panel/options"] as const,
+  },
+  adminSmsPanelSummary: {
+    url: "/admin/sms-panel/summary",
+    key: ["/admin/sms-panel/summary"] as const,
+  },
+  adminSmsPanelCampaigns: {
+    url: "/admin/sms-panel/campaigns",
+    key: ["/admin/sms-panel/campaigns"] as const,
+  },
+  adminSmsPanelCampaign: {
+    url: (id: string) => `/admin/sms-panel/campaigns/${id}`,
+    key: (id: string) => ["/admin/sms-panel/campaigns", id] as const,
   },
   adminBlogs: {
     url: "/admin/blog/articles",

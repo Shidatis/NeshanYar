@@ -18,16 +18,19 @@ export default function SmsCreditCard({
       <p className="body-base font-bold">
         از این بخش می‌توانید نسبت به خرید بسته‌های پیامکی اقدام کنید.
       </p>
-      <div className="gap-8x flex items-end justify-between">
-        <div className="gap-2x flex flex-col">
+      <div className="gap-8x flex flex-wrap items-end justify-between">
+        <div className="gap-2x flex min-w-0 flex-col">
           <span className="caption-md text-font-neutral">اعتبار فعلی</span>
-          <span className="body-base text-font-brand">— پیامک</span>
+          <span className="body-base text-font-brand whitespace-nowrap">
+            — پیامک
+          </span>
         </div>
         <Button
           onPress={onBuy}
           isDisabled={isDisabled}
           planLocked={planLocked}
           planFeature={planFeature}
+          className="shrink-0"
         >
           خرید اعتبار
         </Button>

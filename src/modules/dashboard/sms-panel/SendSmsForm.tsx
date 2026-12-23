@@ -26,16 +26,18 @@ import SmsSendingModal from "./SmsSendingModal";
 import { MOCK_SMS_TEMPLATES } from "./smsTemplates.mock";
 import {
   MANUAL_GROUP,
+  formatCost,
   toApiMessage,
   toDisplayToken,
   type CreateSmsCampaignBody,
   type SmsAudienceBody,
+  type SmsAudiencePreviewBody,
   type SmsToken,
 } from "./smsCampaign.types";
 import { useSmsAudiencePreview, useSmsOptions } from "./useSmsPanel";
 import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
-import { countSmsParts } from "./smsParts";
+import { partsPerRecipient } from "./smsParts";
 
 const NEW_MESSAGE_TEMPLATE: ComboOption = {
   id: "new",
@@ -162,7 +164,6 @@ const SendSmsForm = () => {
     customerStatus,
     schedule,
     scheduledAt,
-    template,
     message,
   ] = useWatch({
     control,
@@ -172,20 +173,28 @@ const SendSmsForm = () => {
       "customerStatus",
       "schedule",
       "scheduledAt",
-      "template",
       "message",
     ],
   });
   const isScheduled = isScheduledOption(schedule);
   const isManual = isManualGroup(customerGroup);
-  const isCustomTemplate = isCustomMessage(template);
-  const customMessageParts =
-    isCustomTemplate && message ? countSmsParts(message) : 0;
   const audience = toAudienceBody({ customerGroup, customerStatus, customers });
-  const preview = useSmsAudiencePreview(audience);
+  const previewBody: SmsAudiencePreviewBody | undefined = audience
+    ? {
+        ...audience,
+        ...(message?.trim()
+          ? { body: toApiMessage(message.trim(), tokens) }
+          : {}),
+      }
+    : undefined;
+  const preview = useSmsAudiencePreview(previewBody);
   // Manual group with nobody picked: no request, count 0
   const recipientCount = audience ? preview?.recipientCount : 0;
   const skippedWithoutPhone = preview?.skippedWithoutPhone ?? 0;
+  const perRecipientParts = partsPerRecipient(
+    preview?.totalParts,
+    preview?.recipientCount,
+  );
 
   const { mutate: createCampaign, isPending: isSending } = useApiMutation<
     unknown,
@@ -279,6 +288,18 @@ const SendSmsForm = () => {
           ? `${formatNumber(recipientCount)} مشتری`
           : undefined,
     },
+    {
+      label: "تعداد بخش",
+      value:
+        preview?.totalParts == null
+          ? undefined
+          : formatNumber(preview.totalParts, "en"),
+    },
+    {
+      label: "هزینه",
+      value:
+        preview?.costToman == null ? undefined : formatCost(preview.costToman),
+    },
   ];
 
   return (
@@ -318,12 +339,6 @@ const SendSmsForm = () => {
               rows={6}
               placeholder="متن پیام را بنویسید"
               validate={validators.required}
-              hasSub={customMessageParts > 0}
-              description={
-                customMessageParts > 0
-                  ? `این متن ${formatNumber(customMessageParts, "en")} پیامک می‌شود`
-                  : undefined
-              }
             />
           </div>
           <div className="gap-12x md:gap-8x flex flex-wrap">
@@ -420,12 +435,18 @@ const SendSmsForm = () => {
           <div className="bg-surface-brandSubtle rounded-8r p-12x gap-12x flex flex-col">
             <dl className="gap-12x flex flex-col">
               {summary.map(({ label, value }) => (
-                <div
-                  key={label}
-                  className="gap-4x sm:gap-16x flex flex-col sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <dt className="body-base text-font-default">{label}</dt>
-                  <dd className="body-base text-font-brand">{value ?? "—"}</dd>
+                <div key={label} className="gap-4x flex flex-col">
+                  <div className="gap-4x sm:gap-16x flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                    <dt className="body-base text-font-default">{label}</dt>
+                    <dd className="body-base text-font-brand">{value ?? "—"}</dd>
+                  </div>
+                  {label === "تعداد بخش" ? (
+                    <p className="caption-md text-font-neutral">
+                      {perRecipientParts == null
+                        ? "جمع بخش پیامک همه گیرنده‌هاست."
+                        : `به ازای هر نفر ${formatNumber(perRecipientParts, "en")} بخش. این عدد جمع همه گیرنده‌هاست.`}
+                    </p>
+                  ) : null}
                 </div>
               ))}
             </dl>

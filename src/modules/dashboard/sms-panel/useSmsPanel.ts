@@ -4,7 +4,7 @@ import { GetApi, SendApi } from "st/constants/api";
 import { useApiQuery } from "st/hooks/useApi";
 import { api, type JSONValue } from "st/lib/api";
 import type {
-  SmsAudienceBody,
+  SmsAudiencePreviewBody,
   SmsAudiencePreviewResponse,
   SmsOption,
   SmsOptionsResponse,
@@ -41,7 +41,7 @@ export function useSmsSummary() {
  * Recipient count of an audience before sending (POST, but read like a query).
  * Pass `undefined` to skip, e.g. a manual group with nobody picked yet.
  */
-export function useSmsAudiencePreview(audience?: SmsAudienceBody) {
+export function useSmsAudiencePreview(audience?: SmsAudiencePreviewBody) {
   const { data } = useQuery({
     queryKey: [SendApi.smsCampaignPreview, audience],
     queryFn: () =>
