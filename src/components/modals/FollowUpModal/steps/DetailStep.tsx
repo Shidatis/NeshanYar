@@ -109,7 +109,7 @@ const DetailStep = ({ dueAt, phone, proforma, owner, onSubmit }: Props) => {
           </Button>
         )}
         <Button onPress={onSubmit} planLocked={!canWriteCrm} planFeature="crm">
-          ثبت نتیجه
+        ثبت پیگیری
         </Button>
       </div>
     </div>

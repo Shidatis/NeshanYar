@@ -1,6 +1,7 @@
 "use client";
 
 import SmsCreditModal from "@/modules/dashboard/sms-panel/SmsCreditModal";
+import type { SmsSummaryResponse } from "@/modules/dashboard/sms-panel/smsCampaign.types";
 import {
   formatSubscriptionPlanTitle,
   getRemainingPlanDays,
@@ -28,6 +29,7 @@ import { AllTab } from "st/constants/tabular";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useApiQuery } from "st/hooks/useApi";
 import { useUserStore } from "st/store/user";
+import { formatNumber } from "st/utils/parser";
 import { cn } from "st/utils/utils";
 import BuySubscriptionModal from "./BuySubscriptionModal";
 import { canAccessWallet } from "./canAccessWallet";
@@ -64,6 +66,12 @@ const WalletMenu = ({ className, triggerClassName }: WalletMenuProps) => {
     queryKey: GetApi.wallet.key,
     queryOptions: { enabled: canSeeWallet },
   });
+  const { data: smsSummaryData } = useApiQuery<SmsSummaryResponse>({
+    url: GetApi.smsSummary.url,
+    queryKey: GetApi.smsSummary.key,
+    queryOptions: { enabled: canSeeWallet },
+  });
+  const smsSummary = smsSummaryData?.data;
 
   const planTitle = formatSubscriptionPlanTitle(subscriptionData?.data);
   const endsAt = subscriptionData?.data?.endsAt;
@@ -71,6 +79,10 @@ const WalletMenu = ({ className, triggerClassName }: WalletMenuProps) => {
   const remainingLabel =
     daysLeft == null ? WALLET_PLACEHOLDER : `${String(daysLeft)} روز`;
   const balanceLabel = formatTomanAmount(getWalletBalanceToman(walletData));
+  const smsCreditLabel =
+    smsSummary?.smsCreditParts == null
+      ? WALLET_PLACEHOLDER
+      : formatNumber(smsSummary.smsCreditParts, "en");
 
   const openChargeModal = () => {
     setIsPanelOpen(false);
@@ -183,7 +195,7 @@ const WalletMenu = ({ className, triggerClassName }: WalletMenuProps) => {
                   <span className="body-base text-font-neutral">
                     تعداد پیامک باقی‌مانده
                   </span>
-                  <span className="body-base">{WALLET_PLACEHOLDER}</span>
+                  <span className="body-base">{smsCreditLabel}</span>
                 </div>
               </div>
 

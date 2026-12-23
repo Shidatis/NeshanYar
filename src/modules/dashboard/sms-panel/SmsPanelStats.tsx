@@ -46,7 +46,9 @@ const SmsPanelStats = () => {
         />
         <SmsCreditCard
           onBuy={() => creditRef.current.open()}
-          planLocked={!canWriteSms} planFeature="sms"
+          smsCreditParts={summary?.smsCreditParts}
+          planLocked={!canWriteSms}
+          planFeature="sms"
         />
       </div>
       <SmsCreditModal ref={creditRef} />
