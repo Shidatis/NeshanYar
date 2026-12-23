@@ -3,6 +3,7 @@ export type PlanFeatureValue = true | string;
 export type PlanFeature = {
   label: string;
   value: PlanFeatureValue;
+  comingSoon?: boolean;
 };
 
 export type PlanCode = "basic" | "advanced" | "professional";
@@ -89,6 +90,13 @@ const FEATURE_LABELS = [
   "مدل هوش مصنوعی (AI-Model)",
 ] as const;
 
+const COMING_SOON_FEATURE_LABELS = new Set<string>([
+  "تولید و نصب",
+  "هوش تجاری (BI)",
+  "عامل هوش مصنوعی (AI-Agent)",
+  "مدل هوش مصنوعی (AI-Model)",
+]);
+
 function features(
   values: readonly [
     PlanFeatureValue,
@@ -107,6 +115,7 @@ function features(
   return FEATURE_LABELS.map((label, index) => ({
     label,
     value: values[index],
+    comingSoon: COMING_SOON_FEATURE_LABELS.has(label),
   }));
 }
 

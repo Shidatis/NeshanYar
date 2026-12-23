@@ -2,7 +2,9 @@
 
 import Button from "st/components/Button";
 import { Column, MobileCardConfig, TableResponsive } from "st/components/Table";
+import { useModalRef } from "st/hooks/ModalRef";
 import { formatRelativeTime } from "@/modules/admin/proactive-support/formatRelativeTime";
+import AdminAiDesignDetailModal from "./AdminAiDesignDetailModal";
 import AdminConsumptionUsageBar from "./AdminConsumptionUsageBar";
 import {
   EMPTY_VALUE,
@@ -18,6 +20,13 @@ const lastRequestLabel = (value?: string | null) =>
   value ? formatRelativeTime(value) : EMPTY_VALUE;
 
 const AdminConsumptionTable = () => {
+  const detailRef = useModalRef();
+
+  const openDetail = (row: AdminAiDesignListItem) => {
+    if (!row.id) return;
+    detailRef.current.open(row.id);
+  };
+
   const mobileCard: MobileCardConfig<AdminAiDesignListItem> = {
     badge: () => (
       <span className="body-base text-font-neutral w-full text-center">
@@ -62,7 +71,7 @@ const AdminConsumptionTable = () => {
         color="ghost"
         variant="outlined"
         className="w-full"
-        onPress={() => undefined}
+        onPress={() => openDetail(rowData)}
         aria-label={`جزئیات ${textOrDash(rowData.createdBy?.fullName)}`}
       >
         جزئیات
@@ -116,11 +125,15 @@ const AdminConsumptionTable = () => {
   ];
 
   return (
-    <TableResponsive
-      columns={columns}
-      mobile={mobileCard}
-      emptyState={{ title: "موردی یافت نشد" }}
-    />
+    <>
+      <TableResponsive
+        columns={columns}
+        mobile={mobileCard}
+        emptyState={{ title: "موردی یافت نشد" }}
+        onRowClick={openDetail}
+      />
+      <AdminAiDesignDetailModal ref={detailRef} />
+    </>
   );
 };
 

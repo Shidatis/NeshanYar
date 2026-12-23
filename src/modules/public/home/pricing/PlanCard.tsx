@@ -96,12 +96,17 @@ const PlanCard = ({
             key={feature.label}
             className="body-base gap-8x flex items-center justify-between"
           >
-            <span className="text-font-default gap-8x flex items-start">
+            <span className="text-font-default gap-8x flex min-w-0 items-start">
               <span
                 aria-hidden
                 className="bg-font-default mt-[0.6em] size-1.5 shrink-0 rounded-full"
               />
-              {feature.label}
+              <span className="gap-4x flex min-w-0 flex-wrap items-center">
+                {feature.label}
+                {feature.comingSoon ? (
+                  <span className="text-font-accent shrink-0">(به‌زودی)</span>
+                ) : null}
+              </span>
             </span>
             <FeatureValue value={feature.value} />
           </li>

@@ -48,7 +48,12 @@ const VERIFY_BY_KIND: Record<
   },
   sms: {
     url: SendApi.walletSmsCreditVerify,
-    invalidateKeys: [GetApi.wallet.key],
+    invalidateKeys: [
+      GetApi.wallet.key,
+      GetApi.smsSummary.key,
+      GetApi.smsCreditTariff.key,
+      GetApi.financialTransactions.key,
+    ],
     copy: {
       successDescription: "اعتبار پنل پیامکی با موفقیت افزایش یافت.",
       failDescription:

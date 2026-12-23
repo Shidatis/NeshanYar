@@ -31,6 +31,41 @@ export type AdminAiDesignListResponse = {
   };
 };
 
+export type AdminAiDesignUsage = {
+  model: string;
+  effort: string;
+  inputTokens: number;
+  cachedTokens: number;
+  cacheWriteTokens: number;
+  cacheWrite12hTokens: number;
+  outputTokens: number;
+  reasoningTokens: number;
+  totalTokens: number;
+  estimatedCostUsd: number;
+  status: string;
+};
+
+export type AdminAiDesignDetail = {
+  id: string;
+  svg: string;
+  widthMm: number;
+  heightMm: number;
+  businessName: string;
+  businessDescription: string;
+  primaryColor: string | null;
+  textColor: string | null;
+  generateLogo: boolean;
+  logoDescription: string | null;
+  createdAt: string;
+  createdBy: { id: string; fullName: string };
+  usage: AdminAiDesignUsage;
+  workspace: { id: string; name: string };
+};
+
+export type AdminAiDesignDetailResponse = {
+  data: AdminAiDesignDetail;
+};
+
 export type AdminConsumptionItem = {
   id: string;
   userName: string;

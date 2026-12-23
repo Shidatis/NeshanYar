@@ -155,6 +155,7 @@ export const SendApi = {
   proforma: (id: string) => `/proformas/${id}`,
   smsCampaigns: "/sms-marketing/campaigns",
   smsCampaignPreview: "/sms-marketing/campaigns/preview",
+  smsCredit: "/sms-marketing/credit",
   /** DELETE: cancel a scheduled campaign */
   smsCampaign: (id: string) => `/sms-marketing/campaigns/${id}`,
   subscriptionCheckout: "/subscription/checkout",
@@ -212,6 +213,10 @@ export const SendApi = {
   adminContactUsUnread: (id: string) => `/admin/contact-us/${id}/unread`,
   adminSmsMessageApprove: (id: string) => `/admin/sms-messages/${id}/approve`,
   adminSmsMessageReject: (id: string) => `/admin/sms-messages/${id}/reject`,
+  adminSmsPanelCampaigns: "/admin/sms-panel/campaigns",
+  adminSmsPanelCampaignPreview: "/admin/sms-panel/campaigns/preview",
+  /** DELETE — cancel a scheduled admin SMS campaign */
+  adminSmsPanelCampaign: (id: string) => `/admin/sms-panel/campaigns/${id}`,
   /** POST — no body */
   adminProactiveSupportErrorDismiss: (id: string) =>
     `/admin/proactive-support/errors/${id}/dismiss`,
@@ -583,6 +588,14 @@ export const GetApi = {
     url: "/sms-marketing/summary",
     key: ["/sms-marketing/summary"],
   },
+  smsCreditTariff: {
+    url: "/sms-marketing/credit/tariff",
+    key: ["/sms-marketing/credit/tariff"],
+  },
+  smsCreditQuote: {
+    url: "/sms-marketing/credit/quote",
+    key: ["/sms-marketing/credit/quote"],
+  },
   smsCampaigns: {
     url: "/sms-marketing/campaigns",
     key: ["/sms-marketing/campaigns"],
@@ -732,6 +745,10 @@ export const GetApi = {
     url: "/admin/ai-designs",
     key: ["/admin/ai-designs"],
   },
+  adminAiDesignDetail: {
+    url: (id: string) => `/admin/ai-designs/${id}`,
+    key: (id: string) => ["/admin/ai-designs", id] as const,
+  },
   /********************admin********************/
   //users
   adminUsers: {
@@ -799,6 +816,22 @@ export const GetApi = {
   adminSmsMessageDetail: {
     url: (id: string) => `/admin/sms-messages/${id}`,
     key: (id: string) => ["/admin/sms-messages", id] as const,
+  },
+  adminSmsPanelOptions: {
+    url: "/admin/sms-panel/options",
+    key: ["/admin/sms-panel/options"] as const,
+  },
+  adminSmsPanelSummary: {
+    url: "/admin/sms-panel/summary",
+    key: ["/admin/sms-panel/summary"] as const,
+  },
+  adminSmsPanelCampaigns: {
+    url: "/admin/sms-panel/campaigns",
+    key: ["/admin/sms-panel/campaigns"] as const,
+  },
+  adminSmsPanelCampaign: {
+    url: (id: string) => `/admin/sms-panel/campaigns/${id}`,
+    key: (id: string) => ["/admin/sms-panel/campaigns", id] as const,
   },
   adminBlogs: {
     url: "/admin/blog/articles",
