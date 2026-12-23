@@ -4029,7 +4029,7 @@
             }
           }
           // Only final exports opt in. Keep compound paths intact and use a
-          // centered stroke for unfilled or near-white shapes without an outline.
+          // centered stroke for unfilled shapes without an outline.
           const fallbackStroke = box.contrastStrokeWidth > 0 &&
             paint.stroke === "none" && editor.needsContrastStroke(paint.fill) &&
             !el.closest("[data-tp-frame='1'],defs,clipPath,mask,pattern,marker");

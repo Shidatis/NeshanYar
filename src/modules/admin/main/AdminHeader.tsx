@@ -7,7 +7,6 @@ const AdminHeader = () => (
     navItems={adminNavConfig}
     showSearch={false}
     showWorkspace={false}
-    showNotifications={false}
   />
 );
 

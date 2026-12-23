@@ -1,4 +1,3 @@
-import { legacyAssistantBackground } from "../import-svg/assistantBackground";
 import { MIN_STROKE_WIDTH_PX } from "../../domain/documents/strokeWidthUnits";
 import { prepareNestingPaths } from "./prepareNestingPaths";
 import { normalizePathPaint } from "./normalizePathPaint";
@@ -29,18 +28,7 @@ export async function prepareDesignNextExport(
   document: SketchDocument,
   selectedIds: readonly string[] = [],
 ) {
-  const legacyId = legacyAssistantBackground(document);
-  const foreground = document.items.filter(item =>
-    item.type !== "svg" || (item.assistantBackgroundId !== item.id && item.id !== legacyId),
-  );
-  const excludedBackground = foreground.length !== document.items.length;
-  if (excludedBackground) {
-    document = { ...document, items: foreground };
-  }
   const items = exportItems(document, selectedIds);
-  if (!items.length && excludedBackground) {
-    throw new Error("به‌جز زمینهٔ طرح دستیار، شکلی برای خروجی وجود ندارد.");
-  }
   const converted = new Map<string, SketchDocument["items"][number]>();
   const outlinedRects = new Set<string>();
   for (const item of items) {
