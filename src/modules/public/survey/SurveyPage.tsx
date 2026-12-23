@@ -132,7 +132,7 @@ const SurveyPage = () => {
   };
 
   return (
-    <main className="px-24x py-32x sm:px-40x sm:py-48x bg-surface-default relative min-h-svh overflow-hidden">
+    <main className="px-24x pt-48x pb-32x sm:px-40x sm:pt-64x sm:pb-48x bg-surface-default relative min-h-svh overflow-hidden">
       <div className="relative z-10 mx-auto flex w-full max-w-[960px] flex-col">
         <header className="mb-32x sm:mb-40x flex flex-col items-center text-center">
           <div className="gap-16x flex flex-row flex-wrap items-center justify-center">
