@@ -17,9 +17,9 @@ import {
   MobileComponentType,
   TableResponsiveOffline,
 } from "st/components/Table";
-import { GetApi, SendApi } from "st/constants/api";
+import { GetApi } from "st/constants/api";
 import { AllTab } from "st/constants/tabular";
-import { useApiMutation, useApiQuery } from "st/hooks/useApi";
+import { useApiQuery } from "st/hooks/useApi";
 import { formatNumber } from "st/utils/parser";
 import { cn } from "st/utils/utils";
 import {
@@ -35,6 +35,8 @@ import {
   withReturnTo,
 } from "@/modules/dashboard/returnTo";
 import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useModalRef } from "st/hooks/ModalRef";
+import SendProformaConfirmModal from "./SendProformaConfirmModal";
 
 const formHref =
   typeof AllTab.performaInvoicesForm.link === "string"
@@ -151,6 +153,7 @@ const PerformaInvoiceDetail = () => {
   const backHref = returnTo ?? AllTab.performaInvoices.link;
   const { canOperate } = usePlanAccess();
   const canWriteCrm = canOperate("crm");
+  const sendConfirmRef = useModalRef();
 
   const [pricingResult, setPricingResult] = useState<PricingResultView | null>(
     null,
@@ -172,15 +175,13 @@ const PerformaInvoiceDetail = () => {
   });
   const detail = unwrapProformaDetail(data);
 
-  const { mutate: sendProforma, isPending: isSending } = useApiMutation({
-    url: id ? SendApi.sendProforma(id) : "",
-    invalidateQueries: [GetApi.proformas.key],
-    successMessage: "پیش‌فاکتور برای مشتری ارسال شد",
-  });
-
   const handleSend = () => {
-    if (!id || isSending) return;
-    sendProforma(undefined);
+    if (!detail) return;
+    sendConfirmRef.current.open({
+      id: detail.id,
+      customerName: detail.customer?.fullName ?? "",
+      customerPhone: detail.customer?.primaryPhone ?? "",
+    });
   };
 
   if (isLoading && !detail) {
@@ -302,7 +303,6 @@ const PerformaInvoiceDetail = () => {
           className="w-full"
           iconLeft={<IconPlain />}
           onPress={handleSend}
-          isPending={isSending}
           planLocked={!canWriteCrm} planFeature="crm"
         >
           ارسال پیش‌فاکتور برای مشتری
@@ -315,6 +315,11 @@ const PerformaInvoiceDetail = () => {
           label={invoice.statusLabel}
         />
         <p className="body-base text-font-neutral">{invoice.sendHint}</p>
+        <p className="body-base text-font-neutral">
+          با ارسال، لینک مشاهده پیش‌فاکتور با پیامک به شماره مشتری فرستاده
+          می‌شود. مشتری می‌تواند از همان لینک پیش‌فاکتور را ببیند و در صورت
+          تأیید، آن را تأیید کند. ارسال دوباره، پیامک را تکرار می‌کند.
+        </p>
       </div>
     </InfoCard>
   );
@@ -562,6 +567,7 @@ const PerformaInvoiceDetail = () => {
         onClose={() => setPricingOpen(false)}
         result={pricingResult}
       />
+      <SendProformaConfirmModal ref={sendConfirmRef} />
     </div>
   );
 };

@@ -1,4 +1,3 @@
-/** GET /sms-marketing/credit/tariff */
 export type SmsTariffTier = {
   amountFromToman: number;
   amountToToman: number | null;

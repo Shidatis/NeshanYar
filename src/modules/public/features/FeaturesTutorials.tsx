@@ -9,8 +9,9 @@ export const FeaturesTutorialsSkeleton = () => (
 );
 
 const FeaturesTutorialsData = async () => {
-  const items = await MediaService.GetVideos({ displayPage: "features" });
-  return <HelpTabs displayPage="features" initialItems={items} />;
+  // TODO: بعداً ویدیوهای صفحه امکانات را از displayPage: "features" بگیر؛ فعلاً موقتاً از صفحه راهنما داشبورد.
+  const items = await MediaService.GetVideos({ displayPage: "help" });
+  return <HelpTabs displayPage="help" initialItems={items} />;
 };
 
 const FeaturesTutorials = () => {
