@@ -2,26 +2,26 @@
 
 import KpiCard from "@/components/KpiCard";
 import { useListContainer } from "st/components/ListContainer";
-import type { AdminDocumentsListResponse } from "./documents.types";
+import type { AdminUserDocumentsListResponse } from "./documents.types";
 
 const EMPTY_SUMMARY = {
-  totalCount: 0,
-  pendingCount: 0,
-  approvedCount: 0,
-  rejectedCount: 0,
+  total: 0,
+  pending: 0,
+  approved: 0,
+  rejected: 0,
 };
 
 const AdminDocumentsKpis = () => {
   const { data } = useListContainer();
   const summary =
-    (data as AdminDocumentsListResponse | undefined)?.data?.summary ??
+    (data as AdminUserDocumentsListResponse | undefined)?.data?.summary ??
     EMPTY_SUMMARY;
 
   return (
     <div className="gap-16x grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
       <KpiCard
         title="همه مدارک"
-        value={summary.totalCount}
+        value={summary.total}
         description="مدارک ارسال شده"
         descriptionClassName="text-font-neutral"
         color="white"
@@ -29,7 +29,7 @@ const AdminDocumentsKpis = () => {
       />
       <KpiCard
         title="در انتظار بررسی"
-        value={summary.pendingCount}
+        value={summary.pending}
         description="مدارک در انتظار بررسی"
         descriptionClassName="text-font-neutral"
         color="white"
@@ -37,7 +37,7 @@ const AdminDocumentsKpis = () => {
       />
       <KpiCard
         title="تایید شده"
-        value={summary.approvedCount}
+        value={summary.approved}
         description="همه مدارک تایید شده"
         descriptionClassName="text-font-neutral"
         color="white"
@@ -45,7 +45,7 @@ const AdminDocumentsKpis = () => {
       />
       <KpiCard
         title="رد شده"
-        value={summary.rejectedCount}
+        value={summary.rejected}
         description="مدارک رد شده توسط ادمین"
         descriptionClassName="text-font-neutral"
         color="white"

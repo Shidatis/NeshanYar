@@ -18,7 +18,7 @@ const SmsPanelStats = () => {
 
   return (
     <>
-      <div className="gap-16x grid grid-cols-1 md:grid-cols-4">
+      <div className="gap-16x grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
           title="اعتبار قابل استفاده"
           value={summary?.creditToman}
@@ -46,7 +46,9 @@ const SmsPanelStats = () => {
         />
         <SmsCreditCard
           onBuy={() => creditRef.current.open()}
-          planLocked={!canWriteSms} planFeature="sms"
+          smsCreditParts={summary?.smsCreditParts}
+          planLocked={!canWriteSms}
+          planFeature="sms"
         />
       </div>
       <SmsCreditModal ref={creditRef} />

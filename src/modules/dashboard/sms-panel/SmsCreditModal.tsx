@@ -1,40 +1,40 @@
 "use client";
 
 import ModalHeader from "@/components/modals/ModalHeader";
-import { useMemo, useState } from "react";
+import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { savePaymentReceiptDraft } from "@/modules/dashboard/wallet/paymentReceiptStorage";
+import { keepPreviousData } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import Badge from "st/components/Badge";
 import Button from "st/components/Button";
 import { AmountSlider } from "st/components/Form/AmountSlider";
 import TextInput from "st/components/Form/TextInput";
 import { ResponsiveModal } from "st/components/Modal";
+import { GetApi, SendApi } from "st/constants/api";
 import { ModalRefType, useModalController } from "st/hooks/ModalRef";
+import { useApiMutation, useApiQuery } from "st/hooks/useApi";
 import { useToast } from "st/hooks/useToast";
 import { formatNumber } from "st/utils/parser";
 import { cn } from "st/utils/utils";
-import {
-  calcSmsCreditQuote,
-  SMS_CREDIT_DEFAULT_TOMAN,
-  SMS_CREDIT_MIN_TOMAN,
-  SMS_CREDIT_SLIDER_MAX_TOMAN,
-  SMS_CREDIT_TIERS,
-  SMS_QUICK_AMOUNTS,
-  type SmsCreditTier,
-} from "./smsCredit.mock";
+import type {
+  SmsCreditCheckoutResponse,
+  SmsCreditQuoteResponse,
+  SmsCreditTariffResponse,
+  SmsTariffTier,
+  StartSmsCreditBody,
+} from "./smsCredit.types";
+
+const SMS_CREDIT_DEFAULT_TOMAN = 1_000_000;
+const SMS_CREDIT_SLIDER_STEP = 50_000;
+const QUOTE_DEBOUNCE_MS = 500;
 
 const fmt = (n: number) => formatNumber(n, "en");
 
-function formatAmountRange(tier: SmsCreditTier) {
-  if (tier.maxAmount == null) {
-    return `${fmt(tier.minAmount)} به بالا`;
+function formatAmountRange(tier: SmsTariffTier) {
+  if (tier.amountToToman == null) {
+    return `${fmt(tier.amountFromToman)} به بالا`;
   }
-  return `${fmt(tier.minAmount)} تا ${fmt(tier.maxAmount)}`;
-}
-
-function formatSmsRange(tier: SmsCreditTier) {
-  if (tier.maxSms == null) {
-    return `${fmt(tier.minSms)} به بالا`;
-  }
-  return `${fmt(tier.minSms)} تا ${fmt(tier.maxSms)}`;
+  return `${fmt(tier.amountFromToman)} تا ${fmt(tier.amountToToman)}`;
 }
 
 function parseAmount(value: string): number | null {
@@ -44,27 +44,94 @@ function parseAmount(value: string): number | null {
   return n;
 }
 
+function findTierByAmount(tiers: SmsTariffTier[], amount: number) {
+  return tiers.find((tier) => {
+    if (amount < tier.amountFromToman) return false;
+    if (tier.amountToToman == null) return true;
+    return amount <= tier.amountToToman;
+  });
+}
+
 export default function SmsCreditModal({ ref }: { ref: ModalRefType }) {
   const { showToast } = useToast();
+  const { canOperate } = usePlanAccess();
+  const canWriteSms = canOperate("sms");
   const [amountInput, setAmountInput] = useState(String(SMS_CREDIT_DEFAULT_TOMAN));
   const [amountError, setAmountError] = useState<string | undefined>();
+  const [quotedAmount, setQuotedAmount] = useState<number | null>(
+    SMS_CREDIT_DEFAULT_TOMAN,
+  );
 
   const { isOpen, setIsOpen } = useModalController({
     ref,
     onOpen: () => {
       setAmountInput(String(SMS_CREDIT_DEFAULT_TOMAN));
       setAmountError(undefined);
+      setQuotedAmount(SMS_CREDIT_DEFAULT_TOMAN);
     },
   });
 
+  const { data: tariffResponse } = useApiQuery<SmsCreditTariffResponse>({
+    url: GetApi.smsCreditTariff.url,
+    queryKey: GetApi.smsCreditTariff.key,
+    queryOptions: { enabled: isOpen },
+  });
+  const tariff = tariffResponse?.data;
+  const minAmount = tariff?.minAmountToman;
+  const suggestedAmounts = tariff?.suggestedAmountsToman ?? [];
+  const tiers = tariff?.tiers ?? [];
+
   const amountValue = parseAmount(amountInput);
-  const quote = useMemo(
-    () => calcSmsCreditQuote(amountValue ?? 0),
-    [amountValue],
+
+  useEffect(() => {
+    if (
+      !isOpen ||
+      amountValue == null ||
+      minAmount == null ||
+      amountValue < minAmount
+    ) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setQuotedAmount(null);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setQuotedAmount(amountValue);
+    }, QUOTE_DEBOUNCE_MS);
+
+    return () => clearTimeout(timer);
+  }, [amountValue, isOpen, minAmount]);
+
+  const canQuote =
+    isOpen &&
+    quotedAmount != null &&
+    minAmount != null &&
+    quotedAmount >= minAmount;
+
+  const { data: quoteResponse } = useApiQuery<SmsCreditQuoteResponse>({
+    url: GetApi.smsCreditQuote.url,
+    queryKey: [...GetApi.smsCreditQuote.key, quotedAmount],
+    params: canQuote ? { amountToman: quotedAmount } : undefined,
+    queryOptions: {
+      enabled: canQuote,
+      placeholderData: keepPreviousData,
+    },
+  });
+  const quote = canQuote ? quoteResponse?.data : undefined;
+
+  const selectedTier =
+    amountValue != null ? findTierByAmount(tiers, amountValue) : undefined;
+
+  const lastSuggestedAmount = suggestedAmounts.at(-1);
+  const sliderMin = minAmount ?? 0;
+  const sliderMax = Math.max(
+    lastSuggestedAmount ?? sliderMin,
+    amountValue ?? sliderMin,
+    sliderMin + SMS_CREDIT_SLIDER_STEP,
   );
   const sliderValue = Math.min(
-    Math.max(amountValue ?? SMS_CREDIT_MIN_TOMAN, SMS_CREDIT_MIN_TOMAN),
-    SMS_CREDIT_SLIDER_MAX_TOMAN,
+    Math.max(amountValue ?? sliderMin, sliderMin),
+    sliderMax,
   );
 
   const setAmountFromControl = (value: number) => {
@@ -72,20 +139,61 @@ export default function SmsCreditModal({ ref }: { ref: ModalRefType }) {
     setAmountError(undefined);
   };
 
+  const { mutate: startCredit, isPending } = useApiMutation<
+    SmsCreditCheckoutResponse,
+    StartSmsCreditBody
+  >({
+    url: SendApi.smsCredit,
+    hasSuccessToast: false,
+    invalidateQueries: [
+      GetApi.smsCreditTariff.key,
+      GetApi.smsCreditQuote.key,
+      GetApi.smsSummary.key,
+      GetApi.wallet.key,
+      GetApi.financialTransactions.key,
+    ],
+    onSuccess: (res) => {
+      if (res.data.paid || !res.data.paymentUrl) {
+        setIsOpen(false);
+        showToast({
+          type: "success",
+          content: "اعتبار پنل پیامکی با موفقیت افزایش یافت.",
+          hasClose: true,
+          hasCopy: false,
+          duration: 2000,
+        });
+        return;
+      }
+
+      if (res.data.authority) {
+        savePaymentReceiptDraft({
+          kind: "sms",
+          amountToman:
+            res.data.gatewayAmountToman > 0
+              ? res.data.gatewayAmountToman
+              : res.data.amountToman,
+          authority: res.data.authority,
+        });
+      }
+      window.location.assign(res.data.paymentUrl);
+    },
+  });
+
   const handlePay = () => {
     const amount = parseAmount(amountInput);
-    if (amount == null || amount < SMS_CREDIT_MIN_TOMAN) {
-      setAmountError(
-        `حداقل مبلغ شارژ ${fmt(SMS_CREDIT_MIN_TOMAN)} تومان است`,
-      );
+    if (minAmount == null) return;
+    if (amount == null || amount < minAmount) {
+      setAmountError(`حداقل مبلغ شارژ ${fmt(minAmount)} تومان است`);
       return;
     }
     setAmountError(undefined);
-    showToast({
-      type: "info",
-      content: "پرداخت اعتبار پیامکی به‌زودی فعال می‌شود.",
-    });
+    startCredit({ amountToman: amount });
   };
+
+  const creditLabel =
+    tariff?.smsCreditParts == null
+      ? "— پیامک"
+      : `${fmt(tariff.smsCreditParts)} پیامک`;
 
   return (
     <ResponsiveModal
@@ -102,14 +210,15 @@ export default function SmsCreditModal({ ref }: { ref: ModalRefType }) {
 
       <div className="gap-16x grid grid-cols-1 lg:grid-cols-2">
         <SmsCreditTiersTable
-          selectedTierId={quote.tier.id}
-          onSelectTier={(tier) => setAmountFromControl(tier.minAmount)}
+          tiers={tiers}
+          selectedAmountFrom={selectedTier?.amountFromToman}
+          onSelectTier={(tier) => setAmountFromControl(tier.amountFromToman)}
         />
 
         <div className="gap-16x flex flex-col">
           <p className="body-base">
             <span className="text-font-neutral">اعتبار فعلی: </span>
-            <span className="font-bold text-font-brand">— پیامک</span>
+            <span className="font-bold text-font-brand">{creditLabel}</span>
           </p>
 
           <TextInput
@@ -129,7 +238,7 @@ export default function SmsCreditModal({ ref }: { ref: ModalRefType }) {
           />
 
           <div className="gap-8x flex flex-wrap">
-            {SMS_QUICK_AMOUNTS.map((quick) => {
+            {suggestedAmounts.map((quick) => {
               const selected = amountValue === quick;
               return (
                 <Button
@@ -145,43 +254,53 @@ export default function SmsCreditModal({ ref }: { ref: ModalRefType }) {
             })}
           </div>
 
-          <AmountSlider
-            aria-label="مبلغ شارژ"
-            minValue={SMS_CREDIT_MIN_TOMAN}
-            maxValue={SMS_CREDIT_SLIDER_MAX_TOMAN}
-            step={50_000}
-            value={sliderValue}
-            onChange={(value) => {
-              const next = Array.isArray(value) ? value[0] : value;
-              setAmountFromControl(next);
-            }}
-            showMinMax
-            unit="تومان"
-            className="px-0"
-          />
+          {minAmount != null ? (
+            <AmountSlider
+              aria-label="مبلغ شارژ"
+              minValue={sliderMin}
+              maxValue={sliderMax}
+              step={SMS_CREDIT_SLIDER_STEP}
+              value={sliderValue}
+              onChange={(value) => {
+                const next = Array.isArray(value) ? value[0] : value;
+                setAmountFromControl(next);
+              }}
+              showMinMax
+              unit="تومان"
+              className="px-0"
+            />
+          ) : null}
 
           <div className="bg-surface-brandSubtle rounded-12r p-16x gap-10x flex flex-col">
             <div className="gap-4x flex items-baseline justify-between">
               <span className="body-base">تعداد پیامک دریافتی</span>
               <span className="heading-b5 text-font-brand">
-                {fmt(quote.smsCount)} پیامک
+                {quote ? `${fmt(quote.parts)} پیامک` : "—"}
               </span>
             </div>
             <div className="gap-4x body-base flex justify-between">
               <span className="text-font-neutral">هزینه هر پیامک</span>
-              <span>{fmt(quote.costPerSms)} تومان</span>
+              <span>
+                {quote ? `${fmt(quote.unitPriceToman)} تومان` : "—"}
+              </span>
             </div>
             <div className="gap-4x body-base flex justify-between">
               <span className="text-font-neutral">تخفیف نسبت به تعرفه پایه</span>
-              <span>{fmt(quote.discountPercent)}%</span>
+              <span>{quote ? `${fmt(quote.discountPercent)}%` : "—"}</span>
             </div>
             <div className="gap-4x body-base flex justify-between">
               <span className="text-font-neutral">صرفه‌جویی تقریبی</span>
-              <span>{fmt(quote.savingsToman)} تومان</span>
+              <span>{quote ? `${fmt(quote.savingsToman)} تومان` : "—"}</span>
             </div>
           </div>
 
-          <Button className="w-full" onPress={handlePay}>
+          <Button
+            className="w-full"
+            onPress={handlePay}
+            isPending={isPending}
+            planLocked={!canWriteSms}
+            planFeature="sms"
+          >
             ادامه و پرداخت
           </Button>
         </div>
@@ -197,11 +316,13 @@ export default function SmsCreditModal({ ref }: { ref: ModalRefType }) {
 }
 
 function SmsCreditTiersTable({
-  selectedTierId,
+  tiers,
+  selectedAmountFrom,
   onSelectTier,
 }: {
-  selectedTierId: string;
-  onSelectTier: (tier: SmsCreditTier) => void;
+  tiers: SmsTariffTier[];
+  selectedAmountFrom?: number;
+  onSelectTier: (tier: SmsTariffTier) => void;
 }) {
   return (
     <div className="border-border-subtle overflow-hidden rounded-12r border">
@@ -218,11 +339,11 @@ function SmsCreditTiersTable({
             </tr>
           </thead>
           <tbody>
-            {SMS_CREDIT_TIERS.map((tier) => {
-              const selected = tier.id === selectedTierId;
+            {tiers.map((tier) => {
+              const selected = tier.amountFromToman === selectedAmountFrom;
               return (
                 <tr
-                  key={tier.id}
+                  key={tier.amountFromToman}
                   className={cn(
                     "border-border-subtle cursor-pointer border-t transition-colors",
                     selected
@@ -246,9 +367,9 @@ function SmsCreditTiersTable({
                       {formatAmountRange(tier)}
                     </span>
                   </td>
-                  <td className="p-12x body-base">{formatSmsRange(tier)}</td>
+                  <td className="p-12x body-base">{tier.partsLabel}</td>
                   <td className="p-12x body-base hidden sm:table-cell">
-                    {fmt(tier.costPerSms)} تومان
+                    {fmt(tier.unitPriceToman)} تومان
                   </td>
                   <td className="p-12x body-base hidden sm:table-cell">
                     {fmt(tier.discountPercent)}%

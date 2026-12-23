@@ -32,6 +32,9 @@ export type SmsSummaryResponse = {
     sentThisMonth: number;
     costThisMonthToman: number | null;
     creditToman: number | null;
+    subscriptionSmsParts: number;
+    purchasedSmsParts: number;
+    smsCreditParts: number;
   };
 };
 
@@ -44,12 +47,21 @@ export type SmsAudienceBody = {
   customerIds?: string[];
 };
 
+/** POST /sms-marketing/campaigns/preview — body optional; parts/cost need text */
+export type SmsAudiencePreviewBody = SmsAudienceBody & {
+  body?: string;
+};
+
 /** POST /sms-marketing/campaigns/preview */
 export type SmsAudiencePreviewResponse = {
   data: {
     recipientCount: number;
     /** Customers without a valid mobile number */
     skippedWithoutPhone: number;
+    /** Sum of parts across recipients; null when body is absent */
+    totalParts: number | null;
+    /** Approximate send cost in toman; null when body is absent */
+    costToman: number | null;
   };
 };
 

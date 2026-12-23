@@ -6,15 +6,16 @@ import Button from "st/components/Button";
 import { Column, MobileCardConfig, TableResponsive } from "st/components/Table";
 import {
   getAdminDocumentStatusColor,
-  type AdminDocumentItem,
+  getAdminDocumentStatusLabel,
+  type AdminUserDocumentListItem,
 } from "./documents.types";
 
 type Props = {
-  onSelect: (row: AdminDocumentItem) => void;
+  onSelect: (row: AdminUserDocumentListItem) => void;
 };
 
 const AdminDocumentsTable = ({ onSelect }: Props) => {
-  const rowActions = (row: AdminDocumentItem) => [
+  const rowActions = (row: AdminUserDocumentListItem) => [
     {
       id: "details",
       label: "جزئیات مدرک",
@@ -22,17 +23,17 @@ const AdminDocumentsTable = ({ onSelect }: Props) => {
     },
   ];
 
-  const mobileCard: MobileCardConfig<AdminDocumentItem> = {
+  const mobileCard: MobileCardConfig<AdminUserDocumentListItem> = {
     badge: (row) => (
       <Badge
         color={getAdminDocumentStatusColor(row.status)}
         variant="outlined"
         className="w-full"
       >
-        {row.statusLabel}
+        {getAdminDocumentStatusLabel(row.status)}
       </Badge>
     ),
-    title: { field: "userName" },
+    title: { field: "fullName" },
     subtitle: {
       field: "workspaceName",
       label: "میزکار",
@@ -60,13 +61,13 @@ const AdminDocumentsTable = ({ onSelect }: Props) => {
     ),
   };
 
-  const columns: Column<AdminDocumentItem>[] = [
+  const columns: Column<AdminUserDocumentListItem>[] = [
     {
-      field: "userName",
+      field: "fullName",
       title: "کاربر / میزکار",
       render: ({ rowData }) => (
         <div className="gap-4x flex flex-col">
-          <span className="text-font-brand body-base">{rowData.userName}</span>
+          <span className="text-font-brand body-base">{rowData.fullName}</span>
           <span className="caption-md text-font-neutral">
             {rowData.workspaceName}
           </span>
@@ -93,7 +94,7 @@ const AdminDocumentsTable = ({ onSelect }: Props) => {
           color={getAdminDocumentStatusColor(rowData.status)}
           variant="outlined"
         >
-          {rowData.statusLabel}
+          {getAdminDocumentStatusLabel(rowData.status)}
         </Badge>
       ),
     },
@@ -103,7 +104,7 @@ const AdminDocumentsTable = ({ onSelect }: Props) => {
       render: ({ rowData }) => (
         <TableMenuAction
           items={rowActions(rowData)}
-          ariaLabel={`عملیات مدرک ${rowData.userName}`}
+          ariaLabel={`عملیات مدرک ${rowData.fullName}`}
         />
       ),
     },
@@ -113,6 +114,7 @@ const AdminDocumentsTable = ({ onSelect }: Props) => {
     <TableResponsive
       columns={columns}
       mobile={mobileCard}
+      rowKey="userId"
       onRowClick={onSelect}
       emptyState={{ title: "مدرکی یافت نشد" }}
     />

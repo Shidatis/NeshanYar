@@ -4,24 +4,32 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { evaluateAccess } from "st/access";
 import { ACCESS_CONFIG } from "st/constants/access";
-import { ADMIN_USER_ROLES, useUserStore } from "st/store/user";
+import {
+  ADMIN_USER_ROLES,
+  useUserStore,
+  type UserRole,
+} from "st/store/user";
 import TruckLoader from "st/components/TruckLoader";
 
 export const ADMIN_ROLES = ADMIN_USER_ROLES;
 
 interface AuthGuardProps {
   children: React.ReactNode;
+  roles?: readonly UserRole[];
 }
 
-export default function AuthGuard({ children }: AuthGuardProps) {
+export default function AuthGuard({ children, roles }: AuthGuardProps) {
   const pathname = usePathname();
   const { user, authStatus } = useUserStore();
   const isUnauthenticated = authStatus === "unauthenticated" || !user;
 
   const isAdminRoute = pathname?.startsWith("/admin");
-  const canAccessAdmin = evaluateAccess(ACCESS_CONFIG.resolveSubject(user), {
-    roles: { any: [...ADMIN_ROLES] },
-  });
+  const requiredRoles = roles ?? (isAdminRoute ? ADMIN_ROLES : undefined);
+  const canAccessRequiredRoles = requiredRoles
+    ? evaluateAccess(ACCESS_CONFIG.resolveSubject(user), {
+        roles: { any: [...requiredRoles] },
+      })
+    : true;
 
   useEffect(() => {
     if (authStatus === "checking") return;
@@ -32,10 +40,16 @@ export default function AuthGuard({ children }: AuthGuardProps) {
       return;
     }
 
-    if (isAdminRoute && !canAccessAdmin) {
+    if (requiredRoles && !canAccessRequiredRoles) {
       window.location.href = "/dashboard";
     }
-  }, [authStatus, pathname, isAdminRoute, canAccessAdmin, isUnauthenticated]);
+  }, [
+    authStatus,
+    pathname,
+    requiredRoles,
+    canAccessRequiredRoles,
+    isUnauthenticated,
+  ]);
 
   if (authStatus === "checking") {
     return <TruckLoader fullPage />;
@@ -45,7 +59,7 @@ export default function AuthGuard({ children }: AuthGuardProps) {
     return null;
   }
 
-  if (isAdminRoute && !canAccessAdmin) {
+  if (requiredRoles && !canAccessRequiredRoles) {
     return null;
   }
 
