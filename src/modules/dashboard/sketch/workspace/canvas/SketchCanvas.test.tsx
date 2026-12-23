@@ -218,7 +218,7 @@ describe("SketchCanvas SVG Renderer", () => {
       items: [rectangle],
     };
 
-    it("previews the default numeric stroke at one screen pixel", () => {
+    it("preserves the default numeric stroke below one screen pixel", () => {
       const markup = renderToStaticMarkup(
         <SketchCanvas document={documentWithRectangle} />,
       );
@@ -226,9 +226,8 @@ describe("SketchCanvas SVG Renderer", () => {
       expect(rectangle.stroke?.mode).toBe("normal");
 
 
-      expect(outsideStroke(markup)).toContain('stroke-width="2"');
-
-      expect(outsideStroke(markup)).toContain('vector-effect="non-scaling-stroke"');
+      const width = outsideStroke(markup).match(/stroke-width="([^"]+)"/)?.[1];
+      expect(Number(width) / 2).toBeCloseTo((0.2 * 96) / 25.4, 8);
 
       // The document's stored width must not change.
       expect(rectangle.stroke?.width).toBeCloseTo((0.2 * 96) / 25.4);
@@ -244,12 +243,13 @@ describe("SketchCanvas SVG Renderer", () => {
       expect(markup).toContain('stroke-miterlimit="4"');
     });
 
-    it("renders non-scaling stroke", () => {
+    it("scales numeric strokes without synthetic opacity", () => {
       const markup = renderToStaticMarkup(
         <SketchCanvas document={documentWithRectangle} />,
       );
 
-      expect(outsideStroke(markup)).toContain('vector-effect="non-scaling-stroke"');
+      expect(outsideStroke(markup)).not.toContain("non-scaling-stroke");
+      expect(outsideStroke(markup)).not.toContain("stroke-opacity");
     });
 
     it("preserves legacy shapes without stroke", () => {

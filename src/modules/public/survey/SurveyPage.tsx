@@ -143,12 +143,18 @@ const SurveyPage = () => {
             Component={TextInput}
             autoComplete="name"
             validate={validators.required}
+            className="md:col-span-2"
           />
           <RField
             name="companyName"
             label="نام شرکت"
             Component={TextInput}
             autoComplete="organization"
+          />
+          <RField
+            name="activityField"
+            label="زمینه فعالیت"
+            Component={TextInput}
           />
           <ComboboxData
             url={GetApi.provinces.url}
@@ -182,6 +188,7 @@ const SurveyPage = () => {
             label="آدرس"
             Component={TextInput}
             autoComplete="street-address"
+            className="md:col-span-2"
           />
           <RField
             name="phone"
@@ -191,11 +198,6 @@ const SurveyPage = () => {
             hasSeparator={false}
             autoComplete="tel"
             validate={validators.required}
-          />
-          <RField
-            name="activityField"
-            label="زمینه فعالیت"
-            Component={TextInput}
           />
           <RField
             name="instagram"
@@ -229,7 +231,11 @@ const SurveyPage = () => {
             label="توضیحات"
             Component={TextAreaInput}
           />
-          <Button className="w-full" type="submit" isPending={isPending}>
+          <Button
+            className="w-full md:col-span-2 md:w-auto md:justify-self-end"
+            type="submit"
+            isPending={isPending}
+          >
             ثبت اطلاعات
           </Button>
         </RForm>
