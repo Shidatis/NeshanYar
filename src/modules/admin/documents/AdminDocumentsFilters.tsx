@@ -9,7 +9,7 @@ import {
 } from "./documents.types";
 
 const PLAN_FILTER = createListFilter(
-  "planCode",
+  "plan",
   "طرح اشتراک‌ها: همه موارد",
   ADMIN_DOCUMENT_PLAN_OPTIONS,
 );
@@ -24,7 +24,6 @@ const AdminDocumentsFilters = () => (
   <ListFiltersToolbar
     searchPlaceholder="جستجو براساس نام کاربر یا نام میزکار"
     filters={[PLAN_FILTER, STATUS_FILTER]}
-    sortFilterKey="sort"
   />
 );
 

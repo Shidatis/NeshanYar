@@ -1,45 +1,50 @@
-import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 import type { IBadgeColor } from "st/components/Badge";
+import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 
 export type AdminDocumentStatus = "pending" | "approved" | "rejected";
 
-export type AdminDocumentPlanCode =
-  | "free"
-  | "basic"
-  | "advanced"
-  | "professional";
-
-export type AdminDocumentItem = {
-  id: string;
-  userName: string;
+export type AdminUserDocumentListItem = {
+  userId: string;
+  fullName: string;
+  workspaceId: string | null;
   workspaceName: string;
-  phone: string;
-  planCode: AdminDocumentPlanCode;
+  planCode: string | null;
   planTitle: string;
+  isTrial: boolean;
   submittedAt: string;
   status: AdminDocumentStatus;
-  statusLabel: string;
-  calculationCount: number;
+};
+
+export type AdminUserDocumentFile = {
+  url: string;
   fileName: string;
-  fileSizeLabel: string;
-  fileUrl: string | null;
 };
 
-export type AdminDocumentsSummary = {
-  totalCount: number;
-  pendingCount: number;
-  approvedCount: number;
-  rejectedCount: number;
+export type AdminUserDocumentDetail = AdminUserDocumentListItem & {
+  phone: string;
+  priceCalculationCount: number;
+  document: AdminUserDocumentFile;
 };
 
-export type AdminDocumentsListResponse = {
+export type AdminUserDocumentSummary = {
+  total: number;
+  pending: number;
+  approved: number;
+  rejected: number;
+};
+
+export type AdminUserDocumentsListResponse = {
   data: {
     total: number;
     page: number;
     limit: number;
-    items: AdminDocumentItem[];
-    summary: AdminDocumentsSummary;
+    items: AdminUserDocumentListItem[];
+    summary: AdminUserDocumentSummary;
   };
+};
+
+export type AdminUserDocumentDetailResponse = {
+  data: AdminUserDocumentDetail;
 };
 
 export const ADMIN_DOCUMENT_STATUS_LABEL: Record<AdminDocumentStatus, string> = {
@@ -64,7 +69,8 @@ export const ADMIN_DOCUMENT_STATUS_OPTIONS: ComboOption[] = [
 ];
 
 export const ADMIN_DOCUMENT_PLAN_OPTIONS: ComboOption[] = [
-  { id: "free", label: "۱۵ روز رایگان" },
+  { id: "trial", label: "۱۵ روز رایگان" },
+  { id: "free", label: "رایگان" },
   { id: "basic", label: "عادی" },
   { id: "advanced", label: "پیشرفته" },
   { id: "professional", label: "حرفه‌ای" },
@@ -74,3 +80,6 @@ export const getAdminDocumentStatusColor = (
   status: AdminDocumentStatus | string,
 ): IBadgeColor =>
   ADMIN_DOCUMENT_STATUS_COLOR[status as AdminDocumentStatus] ?? "neutral";
+
+export const getAdminDocumentStatusLabel = (status: AdminDocumentStatus | string) =>
+  ADMIN_DOCUMENT_STATUS_LABEL[status as AdminDocumentStatus] ?? status;

@@ -213,6 +213,12 @@ export const SendApi = {
   adminContactUsUnread: (id: string) => `/admin/contact-us/${id}/unread`,
   adminSmsMessageApprove: (id: string) => `/admin/sms-messages/${id}/approve`,
   adminSmsMessageReject: (id: string) => `/admin/sms-messages/${id}/reject`,
+  /** POST — no body */
+  adminUserDocumentApprove: (userId: string) =>
+    `/admin/user-documents/${userId}/approve`,
+  /** POST — no body */
+  adminUserDocumentReject: (userId: string) =>
+    `/admin/user-documents/${userId}/reject`,
   adminSmsPanelCampaigns: "/admin/sms-panel/campaigns",
   adminSmsPanelCampaignPreview: "/admin/sms-panel/campaigns/preview",
   /** DELETE — cancel a scheduled admin SMS campaign */
@@ -832,6 +838,14 @@ export const GetApi = {
   adminSmsPanelCampaign: {
     url: (id: string) => `/admin/sms-panel/campaigns/${id}`,
     key: (id: string) => ["/admin/sms-panel/campaigns", id] as const,
+  },
+  adminUserDocuments: {
+    url: "/admin/user-documents",
+    key: ["/admin/user-documents"] as const,
+  },
+  adminUserDocumentDetail: {
+    url: (userId: string) => `/admin/user-documents/${userId}`,
+    key: (userId: string) => ["/admin/user-documents", userId] as const,
   },
   adminBlogs: {
     url: "/admin/blog/articles",

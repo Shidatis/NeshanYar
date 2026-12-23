@@ -43,6 +43,7 @@ import {
   IconUser,
   IconUsersGroupRounded,
   IconUsersGroupTwoRounded,
+  IconWidget3,
 } from "icons";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -672,6 +673,11 @@ const DashboardMobileBottomNav = ({ items }: { items?: NavItemConfig[] }) => {
         >
           افزودن میزکار
         </Button>
+        <SheetRow
+          label={AllTab.workspaces.label}
+          icon={IconWidget3}
+          onPress={() => go(AllTab.workspaces.link!)}
+        />
         <SheetDivider />
         <SheetSectionTitle>حساب کاربری</SheetSectionTitle>
         <SheetRow

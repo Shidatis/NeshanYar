@@ -32,6 +32,9 @@ export type SmsSummaryResponse = {
     sentThisMonth: number;
     costThisMonthToman: number | null;
     creditToman: number | null;
+    subscriptionSmsParts: number;
+    purchasedSmsParts: number;
+    smsCreditParts: number;
   };
 };
 
