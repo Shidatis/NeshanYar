@@ -13,7 +13,7 @@ import {
   type TextItem,
 } from "@/modules/dashboard/sketch/domain/text/textMetrics";
 import { buildFillRuns } from "@/modules/dashboard/sketch/domain/text/charFills";
-import { previewStrokeOpacity, usesPixelStroke } from "./canvasStroke";
+import { usesPixelStroke } from "./canvasStroke";
 import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 import SketchVectorGraphic from "./SketchVectorGraphic";
 import {
@@ -105,7 +105,7 @@ const SketchTextGraphic = ({
 
   const minimumScale = Math.sqrt(Math.max(0, (sumSquares - discriminant) / 2));
 
-  const pixelStroke = usesPixelStroke(stroke, safeZoom);
+  const pixelStroke = usesPixelStroke(stroke);
 
   const documentWidth = stroke ? (pixelStroke ? 1 / safeZoom : stroke.width) : 0;
 
@@ -148,7 +148,6 @@ const SketchTextGraphic = ({
         layer === "stroke" && stroke
           ? {
               stroke: stroke.color,
-              strokeOpacity: previewStrokeOpacity(stroke, safeZoom),
               strokeWidth: paintedStrokeWidth,
               strokeLinejoin: stroke.join,
               strokeMiterlimit: stroke.miterLimit,

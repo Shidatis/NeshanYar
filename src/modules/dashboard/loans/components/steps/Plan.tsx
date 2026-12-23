@@ -98,9 +98,16 @@ const Plan = ({
     method: "POST",
     hasSuccessToast: false,
     onSuccess: (response, variables) => {
+      const data = unwrapLoanQuote(response);
       setQuoteResult({
         key: getQuoteKey(variables),
-        data: unwrapLoanQuote(response),
+        data: {
+          ...data,
+          loanAmountToman: data.loanAmountToman ?? variables.amountToman,
+          numberOfInstallments:
+            data.numberOfInstallments ??
+            variables.installmentCount / variables.installmentIntervalMonths,
+        },
       });
     },
   });

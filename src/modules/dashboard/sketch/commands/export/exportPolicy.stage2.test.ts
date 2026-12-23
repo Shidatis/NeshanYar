@@ -20,6 +20,7 @@ import {
 } from "../../domain/documents";
 import { createSketchSession } from "../../application/editor/SketchSession";
 import { exportSnapshot } from "./exportSnapshot";
+import { pricingDocument } from "./pricingDocument";
 import { prepareDesignNextExport } from "./exportDocumentToSvg";
 
 const convert = vi.hoisted(() => vi.fn(async (item: SketchItem) => ({
@@ -66,7 +67,7 @@ const doc = (items: SketchItem[]): SketchDocument => ({
 describe("Stage 2 export policy: unconverted text never reaches the SVG", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("omits only the original assistant background from page and selection exports", async ({ onTestFinished }) => {
+  it("omits only the original assistant background and only for pricing", async ({ onTestFinished }) => {
     vi.stubGlobal("DOMParser", DOMParser);
     vi.stubGlobal("XMLSerializer", XMLSerializer);
     onTestFinished(() => { vi.unstubAllGlobals(); });
@@ -79,12 +80,19 @@ describe("Stage 2 export policy: unconverted text never reaches the SVG", () => 
     for (const ids of [[], ["bg", "copy", "r"]]) {
       await prepareDesignNextExport(source, ids);
       expect(runtime.createDesignNextExporter).toHaveBeenLastCalledWith(
+        expect.anything(), expect.arrayContaining([expect.objectContaining({ id: "bg" })]),
+        expect.anything(), "mm", expect.anything(),
+      );
+      await prepareDesignNextExport(pricingDocument(source), ids);
+      expect(runtime.createDesignNextExporter).toHaveBeenLastCalledWith(
         expect.anything(), [expect.objectContaining({ id: "copy" }), expect.objectContaining({ id: "r" })],
         expect.anything(), "mm", expect.anything(),
       );
     }
     expect(source.items[0]).toBe(bg);
-    await expect(prepareDesignNextExport(source, ["bg"])).rejects.toThrow("زمینه");
+    expect(() => pricingDocument(doc([bg]))).toThrow("زمینه");
+    const plain = doc([rect]);
+    expect(pricingDocument(plain)).toBe(plain);
   });
 
   it("adds a 0.2 mm outline to a colorless rectangle on the export copy only", async () => {

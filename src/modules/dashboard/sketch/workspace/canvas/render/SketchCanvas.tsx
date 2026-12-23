@@ -105,7 +105,7 @@ import { shouldDeleteCanvasSelection } from "@/modules/dashboard/sketch/workspac
 import SketchAlignedShape from "@/modules/dashboard/sketch/workspace/canvas/render/SketchAlignedShape";
 import { createItemVisibilityResolver } from "@/modules/dashboard/sketch/domain/groups/groupTree";
 import { resolveClipboardShortcut } from "@/modules/dashboard/sketch/workspace/canvas/controllers/clipboardShortcuts";
-import { previewStrokeOpacity, usesPixelStroke } from "./canvasStroke";
+import { usesPixelStroke } from "./canvasStroke";
 import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 import SketchImportedSvgGraphic from "@/modules/dashboard/sketch/workspace/canvas/render/SketchImportedSvgGraphic";
 import MeasureOverlay, {
@@ -275,7 +275,7 @@ type ShapeItem = Extract<
   }
 >;
 
-function getShapeStrokeProps(item: Pick<ShapeItem, "stroke" | "transform">, zoom: number) {
+function getShapeStrokeProps(item: Pick<ShapeItem, "stroke" | "transform">) {
   const stroke = item.stroke;
 
   if (!stroke) {
@@ -284,14 +284,13 @@ function getShapeStrokeProps(item: Pick<ShapeItem, "stroke" | "transform">, zoom
     };
   }
 
-  const pixelStroke = usesPixelStroke(stroke, zoom);
+  const pixelStroke = usesPixelStroke(stroke);
 
   return {
     stroke: stroke.color,
 
     // Hairline: always 1 CSS pixel on screen.
     // Normal: DesignNext model, width in LOCAL units scaled by the transform.
-    strokeOpacity: previewStrokeOpacity(stroke, zoom),
     strokeWidth: pixelStroke
       ? 1
       : localStrokeWidth(stroke.width, item.transform),
@@ -415,7 +414,7 @@ function renderItemGeometry(item: SketchItem, zoom: number) {
           height={item.size.height}
           transform={transform}
           fill={item.fill ?? "none"}
-          {...getShapeStrokeProps(item, zoom)}
+          {...getShapeStrokeProps(item)}
         />
       );
 
@@ -429,7 +428,7 @@ function renderItemGeometry(item: SketchItem, zoom: number) {
           ry={item.size.height / 2}
           transform={transform}
           fill={item.fill ?? "none"}
-          {...getShapeStrokeProps(item, zoom)}
+          {...getShapeStrokeProps(item)}
         />
       );
 
@@ -440,7 +439,7 @@ function renderItemGeometry(item: SketchItem, zoom: number) {
           d={verticesToClosedPath(getPolygonVertices(item))}
           transform={transform}
           fill={item.fill ?? "none"}
-          {...getShapeStrokeProps(item, zoom)}
+          {...getShapeStrokeProps(item)}
         />
       );
 
@@ -451,7 +450,7 @@ function renderItemGeometry(item: SketchItem, zoom: number) {
           d={verticesToClosedPath(getStarVertices(item))}
           transform={transform}
           fill={item.fill ?? "none"}
-          {...getShapeStrokeProps(item, zoom)}
+          {...getShapeStrokeProps(item)}
         />
       );
 
