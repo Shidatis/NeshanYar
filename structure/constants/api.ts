@@ -155,6 +155,7 @@ export const SendApi = {
   proforma: (id: string) => `/proformas/${id}`,
   smsCampaigns: "/sms-marketing/campaigns",
   smsCampaignPreview: "/sms-marketing/campaigns/preview",
+  smsCredit: "/sms-marketing/credit",
   /** DELETE: cancel a scheduled campaign */
   smsCampaign: (id: string) => `/sms-marketing/campaigns/${id}`,
   subscriptionCheckout: "/subscription/checkout",
@@ -582,6 +583,14 @@ export const GetApi = {
   smsSummary: {
     url: "/sms-marketing/summary",
     key: ["/sms-marketing/summary"],
+  },
+  smsCreditTariff: {
+    url: "/sms-marketing/credit/tariff",
+    key: ["/sms-marketing/credit/tariff"],
+  },
+  smsCreditQuote: {
+    url: "/sms-marketing/credit/quote",
+    key: ["/sms-marketing/credit/quote"],
   },
   smsCampaigns: {
     url: "/sms-marketing/campaigns",

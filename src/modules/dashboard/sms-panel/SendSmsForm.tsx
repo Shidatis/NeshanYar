@@ -35,6 +35,7 @@ import {
 import { useSmsAudiencePreview, useSmsOptions } from "./useSmsPanel";
 import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
+import { countSmsParts } from "./smsParts";
 
 const NEW_MESSAGE_TEMPLATE: ComboOption = {
   id: "new",
@@ -155,19 +156,31 @@ const SendSmsForm = () => {
   const methods = useForm<SendSmsFormValues>({ defaultValues: DEFAULT_VALUES });
   const { control, getValues, setValue } = methods;
 
-  const [customerGroup, customers, customerStatus, schedule, scheduledAt] =
-    useWatch({
-      control,
-      name: [
-        "customerGroup",
-        "customers",
-        "customerStatus",
-        "schedule",
-        "scheduledAt",
-      ],
-    });
+  const [
+    customerGroup,
+    customers,
+    customerStatus,
+    schedule,
+    scheduledAt,
+    template,
+    message,
+  ] = useWatch({
+    control,
+    name: [
+      "customerGroup",
+      "customers",
+      "customerStatus",
+      "schedule",
+      "scheduledAt",
+      "template",
+      "message",
+    ],
+  });
   const isScheduled = isScheduledOption(schedule);
   const isManual = isManualGroup(customerGroup);
+  const isCustomTemplate = isCustomMessage(template);
+  const customMessageParts =
+    isCustomTemplate && message ? countSmsParts(message) : 0;
   const audience = toAudienceBody({ customerGroup, customerStatus, customers });
   const preview = useSmsAudiencePreview(audience);
   // Manual group with nobody picked: no request, count 0
@@ -305,6 +318,12 @@ const SendSmsForm = () => {
               rows={6}
               placeholder="متن پیام را بنویسید"
               validate={validators.required}
+              hasSub={customMessageParts > 0}
+              description={
+                customMessageParts > 0
+                  ? `این متن ${formatNumber(customMessageParts, "en")} پیامک می‌شود`
+                  : undefined
+              }
             />
           </div>
           <div className="gap-12x md:gap-8x flex flex-wrap">
