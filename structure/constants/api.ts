@@ -741,6 +741,10 @@ export const GetApi = {
     url: "/admin/ai-designs",
     key: ["/admin/ai-designs"],
   },
+  adminAiDesignDetail: {
+    url: (id: string) => `/admin/ai-designs/${id}`,
+    key: (id: string) => ["/admin/ai-designs", id] as const,
+  },
   /********************admin********************/
   //users
   adminUsers: {
