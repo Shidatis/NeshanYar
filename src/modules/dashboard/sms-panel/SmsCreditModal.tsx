@@ -90,6 +90,7 @@ export default function SmsCreditModal({ ref }: { ref: ModalRefType }) {
       minAmount == null ||
       amountValue < minAmount
     ) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setQuotedAmount(null);
       return;
     }
