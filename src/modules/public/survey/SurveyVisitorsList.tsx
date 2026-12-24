@@ -2,14 +2,21 @@
 
 import PhoneLink from "@/components/PhoneLink";
 import TableMenuAction from "@/components/TableMenuAction";
+import { IconDownload } from "icons";
 import Button from "st/components/Button";
 import { Column, MobileCardConfig, TableResponsive } from "st/components/Table";
+import { GetApi } from "st/constants/api";
+import { useDownloadFile } from "st/hooks/useDownloadFile";
 import { useModalRef } from "st/hooks/ModalRef";
 import SurveyVisitorDetailModal from "./SurveyVisitorDetailModal";
 import { displayVisitorValue, type SurveyVisitorItem } from "./visitors.types";
 
 const SurveyVisitorsList = () => {
   const detailRef = useModalRef();
+  const { download, isDownloading } = useDownloadFile(
+    GetApi.adminVisitorsExport.url,
+    "بازدیدکنندگان",
+  );
 
   const openDetail = (row: SurveyVisitorItem) => {
     detailRef.current.open(row);
@@ -58,11 +65,23 @@ const SurveyVisitorsList = () => {
         render: ({ rowData }) => displayVisitorValue(rowData.activityField),
       },
       {
+        field: "referral",
+        label: "ارجاع",
+        cols: 2,
+        render: ({ rowData }) => displayVisitorValue(rowData.referral),
+      },
+      {
+        field: "createdBy",
+        label: "ثبت‌کننده",
+        cols: 2,
+        render: ({ rowData }) =>
+          displayVisitorValue(rowData.createdBy?.fullName),
+      },
+      {
         field: "createdAt",
         label: "زمان ثبت",
         cols: 2,
         hasDateFormatter: true,
-        hasTime: true,
       },
     ],
     footer: ({ rowData }) => (
@@ -111,10 +130,21 @@ const SurveyVisitorsList = () => {
       render: ({ rowData }) => displayVisitorValue(rowData.activityField),
     },
     {
+      field: "referral",
+      title: "ارجاع",
+      hasTruncate: true,
+      render: ({ rowData }) => displayVisitorValue(rowData.referral),
+    },
+    {
+      field: "createdBy",
+      title: "ثبت‌کننده",
+      hasTruncate: true,
+      render: ({ rowData }) => displayVisitorValue(rowData.createdBy?.fullName),
+    },
+    {
       field: "createdAt",
       title: "زمان ثبت",
       hasDateFormatter: true,
-      hasTime: true,
     },
     {
       field: "ac",
@@ -130,6 +160,17 @@ const SurveyVisitorsList = () => {
 
   return (
     <>
+      <div className="mb-16x flex justify-end">
+        <Button
+          iconLeft={<IconDownload />}
+          color="primary"
+          className="w-full sm:w-auto"
+          onPress={download}
+          isPending={isDownloading}
+        >
+          دانلود لیست
+        </Button>
+      </div>
       <TableResponsive
         columns={columns}
         mobile={mobileCard}

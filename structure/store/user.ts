@@ -32,7 +32,7 @@ export interface UserProgress {
 
 export type UserProgressKey = keyof UserProgress;
 
-export type UserRole = "user" | "admin" | "salesperson";
+export type UserRole = "user" | "admin" | "seller";
 
 export const ADMIN_USER_ROLES = [
   "admin",
@@ -40,7 +40,7 @@ export const ADMIN_USER_ROLES = [
 
 export const SURVEY_USER_ROLES = [
   "admin",
-  "salesperson",
+  "seller",
 ] as const satisfies readonly UserRole[];
 
 const EMPTY_PROGRESS: UserProgress = {
