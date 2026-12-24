@@ -17,6 +17,7 @@ const DETAIL_FIELDS: {
   { key: "city", label: "شهرستان" },
   { key: "address", label: "آدرس" },
   { key: "activityField", label: "زمینه فعالیت" },
+  { key: "referral", label: "ارجاع" },
   { key: "instagram", label: "اینستاگرام" },
   { key: "whatsapp", label: "شماره واتساپ" },
   { key: "email", label: "ایمیل" },
@@ -84,6 +85,22 @@ const SurveyVisitorDetailModal = ({ ref }: { ref: ModalRefType }) => {
                 </p>
               </div>
             ))}
+            <div className="gap-4x flex flex-col">
+              <p className="body-xs text-font-neutral">ثبت‌کننده</p>
+              <p className="body-base text-font-default whitespace-pre-wrap">
+                {displayVisitorValue(payload.createdBy?.fullName)}
+              </p>
+            </div>
+            <div className="gap-4x flex flex-col">
+              <p className="body-xs text-font-neutral">تلفن ثبت‌کننده</p>
+              <p className="body-base text-font-default whitespace-pre-wrap">
+                {payload.createdBy?.phone ? (
+                  <PhoneLink phone={payload.createdBy.phone} />
+                ) : (
+                  "—"
+                )}
+              </p>
+            </div>
           </div>
 
           <ModalFooter

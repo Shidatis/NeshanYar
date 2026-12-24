@@ -326,20 +326,6 @@ const AccountProfileTab = ({
             )}
           >
             <h6 className="heading-b6">مدرک شغلی</h6>
-            <p className="body-base text-font-neutral">
-              3 بار بدون مدرک قیمت بگیرید. از بار چهارم، بارگذاری مدرک شغلی لازم
-              است.
-            </p>
-            <div className="gap-8x flex items-center justify-between">
-              <p className="body-base">قیمت‌گیری بدون مدرک</p>
-              <p className="body-base text-font-neutral">—</p>
-            </div>
-            <progress
-              className="profile-license-progress"
-              max={3}
-              value={0}
-              aria-label="قیمت‌گیری بدون مدرک"
-            />
             <FileUploadProvider
               restType="profile"
               slug="/upload/file"
