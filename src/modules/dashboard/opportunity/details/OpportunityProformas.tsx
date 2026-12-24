@@ -8,6 +8,7 @@ import AddFollowUpModal, {
 import { getFollowUpType } from "@/components/modals/AddFollowUpModal/followUp.constants";
 import { useCreateSalesOpAction } from "@/modules/dashboard/opportunity/useSalesOpportunities";
 import type { ProformaListItem } from "@/modules/dashboard/performaInvoices/proforma.types";
+import SendProformaConfirmModal from "@/modules/dashboard/performaInvoices/details/SendProformaConfirmModal";
 import { IconAdd } from "icons";
 import { useRouter } from "next/navigation";
 import Button from "st/components/Button";
@@ -25,7 +26,7 @@ import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 
 type ProformaOpportunity = Pick<
   SalesOpDetail,
-  "id" | "title" | "customerId" | "customerName"
+  "id" | "title" | "customerId" | "customerName" | "customerPhone"
 >;
 
 type Props = {
@@ -58,6 +59,7 @@ const OpportunityProformas = ({ opportunity }: Props) => {
   const { canOperate } = usePlanAccess();
   const canWriteCrm = canOperate("crm");
   const deleteRef = useModalRef();
+  const sendConfirmRef = useModalRef();
 
   const followUpRef = useModalRef();
   const { mutate: createAction, isPending: isCreatingAction } =
@@ -81,15 +83,14 @@ const OpportunityProformas = ({ opportunity }: Props) => {
     if (body) createAction(body);
   };
 
-  const {
-    mutate: sendProforma,
-    isPending: isSending,
-    variables: sendingVars,
-  } = useApiMutation({
-    url: SendApi.sendProforma(""),
-    invalidateQueries: [GetApi.proformas.key],
-    successMessage: "پیش‌فاکتور برای مشتری ارسال شد",
-  });
+  const handleSend = (item: ProformaListItem) => {
+    sendConfirmRef.current.open({
+      id: item.id,
+      customerName: item.customer?.fullName ?? opportunity.customerName ?? "",
+      customerPhone:
+        item.customer?.primaryPhone ?? opportunity.customerPhone ?? "",
+    });
+  };
 
   const {
     mutate: deleteProforma,
@@ -178,21 +179,7 @@ const OpportunityProformas = ({ opportunity }: Props) => {
                   onFollowUp={
                     canWriteCrm ? () => openFollowUp(item) : undefined
                   }
-                  onSend={
-                    canWriteCrm
-                      ? () => {
-                          if (!isSending)
-                            sendProforma(
-                              undefined,
-                              SendApi.sendProforma(item.id),
-                            );
-                        }
-                      : undefined
-                  }
-                  isSending={
-                    isSending &&
-                    sendingVars?.url === SendApi.sendProforma(item.id)
-                  }
+                  onSend={canWriteCrm ? () => handleSend(item) : undefined}
                   onDelete={canWriteCrm ? () => handleDelete(item) : undefined}
                   isDeleting={
                     isDeleting &&
@@ -227,6 +214,7 @@ const OpportunityProformas = ({ opportunity }: Props) => {
           isSubmiting={isDeleting}
           handleSubmit={handleConfirmDelete}
         />
+        <SendProformaConfirmModal ref={sendConfirmRef} />
       </div>
     </ListContainer>
   );
