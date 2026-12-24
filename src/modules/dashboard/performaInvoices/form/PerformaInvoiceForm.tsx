@@ -3,9 +3,13 @@ import dynamic from "next/dynamic";
 import CustomDatePicker from "st/components/Form/DatePicker/CustomDatePicker";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  unwrapSalesOpDetail,
   unwrapSalesOpList,
+  type SalesOpDetailResponse,
   type SalesOpListResponse,
 } from "@/modules/dashboard/opportunity/opportunity.types";
+import { useDesignSalesOp } from "@/modules/dashboard/opportunity/useSalesOpportunities";
+import { getFileAddressDisplay } from "@/modules/dashboard/pricing/form/components/fileAddressDisplay";
 import { IconAdd, IconUserPlus } from "icons";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -22,6 +26,7 @@ import TextAreaInput from "st/components/Form/TextAreaInput";
 import TextInput from "st/components/Form/TextInput";
 import { GetApi, SendApi } from "st/constants/api";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
+import { useToast } from "st/hooks/useToast";
 import {
   unwrapProformaDetail,
   type ProformaDetail,
@@ -47,6 +52,8 @@ import {
   readReturnTo,
 } from "@/modules/dashboard/returnTo";
 import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
+import { api } from "st/lib/api";
 
 const AddCustomerModal = dynamic(
   () => import("@/components/modals/AddCustomerModal"),
@@ -236,6 +243,19 @@ const textKey = (value?: string) => String(value ?? "").trim();
 const optionKey = (value?: { id?: unknown } | null) => String(value?.id ?? "");
 const dateKey = (value?: string) => String(value ?? "").slice(0, 10);
 
+const fileAddressOf = (item: PerformaInvoiceItem) => {
+  const input = item.calculationInput;
+  if (!input || typeof input !== "object" || Array.isArray(input)) return "";
+  const value = (input as { fileAddress?: unknown }).fileAddress;
+  return typeof value === "string" ? value.trim() : "";
+};
+
+const designTitleOf = (item: PerformaInvoiceItem, fileAddress: string) => {
+  const itemTitle = item.product?.label?.trim();
+  if (itemTitle) return itemTitle;
+  return getFileAddressDisplay(fileAddress)?.fileName?.trim() || "طرح";
+};
+
 const FirstOptionCombobox = (props: React.ComponentProps<typeof Combobox>) => {
   const { items, value, onChange } = props;
   const pickedRef = useRef(false);
@@ -274,6 +294,10 @@ const PerformaInvoiceForm = () => {
   const searchParams = useSearchParams();
   const { canOperate } = usePlanAccess();
   const canWriteCrm = canOperate("crm");
+  const canWriteDesign = canOperate("design");
+  const notifyPlanLock = useNotifyPlanLock();
+  const attachDesignsRef = useRef(false);
+  const { showToast } = useToast();
   const methods = useForm<PerformaInvoiceFormValues>({
     defaultValues: prefillFromUrl(searchParams),
   });
@@ -359,6 +383,73 @@ const PerformaInvoiceForm = () => {
     ],
     successMessage: "پیش‌فاکتور با موفقیت ویرایش شد",
   });
+
+  const { mutateAsync: addOpportunityDesign } = useDesignSalesOp();
+
+  const attachDesignsToOpportunity = async (opportunityId: string) => {
+    if (!isEdit || !opportunityId || attachDesignsRef.current) return;
+
+    const designs = (methods.getValues("items") ?? []).flatMap((item) => {
+      const fileAddress = fileAddressOf(item);
+      if (!fileAddress) return [];
+      return [{ fileAddress, title: designTitleOf(item, fileAddress) }];
+    });
+    const uniqueDesigns = designs.filter(
+      (design, index) =>
+        designs.findIndex((item) => item.fileAddress === design.fileAddress) ===
+        index,
+    );
+    if (!uniqueDesigns.length) return;
+
+    if (!canWriteDesign) {
+      notifyPlanLock?.("design");
+      return;
+    }
+
+    attachDesignsRef.current = true;
+    try {
+      let detailResponse: SalesOpDetailResponse;
+      try {
+        detailResponse = await api<SalesOpDetailResponse>(
+          GetApi.salesOpDetail.url(opportunityId),
+        );
+      } catch (error) {
+        showToast({
+          type: "error",
+          content:
+            error instanceof Error
+              ? error.message
+              : "خطا در دریافت طرح‌های فرصت فروش",
+          hasCopy: false,
+          duration: 2000,
+        });
+        return;
+      }
+
+      const existingUrls = new Set(
+        (unwrapSalesOpDetail(detailResponse)?.designs ?? [])
+          .map((design) => design.svgUrl?.trim())
+          .filter((url): url is string => Boolean(url)),
+      );
+
+      for (const design of uniqueDesigns) {
+        if (existingUrls.has(design.fileAddress)) continue;
+        await addOpportunityDesign({
+          url: SendApi.designSalesOp(opportunityId),
+          body: {
+            title: design.title,
+            designDate: getTodayYmd(),
+            svgUrl: design.fileAddress,
+          },
+        });
+        existingUrls.add(design.fileAddress);
+      }
+    } catch {
+      /* toast from useApiMutation */
+    } finally {
+      attachDesignsRef.current = false;
+    }
+  };
 
   const isPending = createMutation.isPending || editMutation.isPending;
 
@@ -547,6 +638,13 @@ const PerformaInvoiceForm = () => {
               tooltip: "افزودن فرصت فروش",
               onAction: () => addSaleOpRef.current.open(),
             }}
+            onChange={(value) => {
+              const opportunityId =
+                value && typeof value === "object" && "id" in value
+                  ? String(value.id)
+                  : "";
+              if (opportunityId) void attachDesignsToOpportunity(opportunityId);
+            }}
             size="sm"
           />
         </ComboboxData>
@@ -689,12 +787,15 @@ const PerformaInvoiceForm = () => {
         ref={addSaleOpRef}
         customerId={customerId}
         customerName={customer?.label}
-        onCreated={(opportunity) =>
+        onCreated={(opportunity) => {
           methods.setValue("saleOp", opportunity, {
             shouldDirty: true,
             shouldValidate: true,
-          })
-        }
+          });
+          const opportunityId =
+            opportunity?.id != null ? String(opportunity.id) : "";
+          if (opportunityId) void attachDesignsToOpportunity(opportunityId);
+        }}
       />
     </>
   );

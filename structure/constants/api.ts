@@ -815,6 +815,10 @@ export const GetApi = {
     url: "/admin/visitors",
     key: ["/admin/visitors"] as const,
   },
+  adminVisitorsExport: {
+    url: "/admin/visitors/export",
+    key: ["/admin/visitors/export"] as const,
+  },
   adminSmsMessages: {
     url: "/admin/sms-messages",
     key: ["/admin/sms-messages"] as const,

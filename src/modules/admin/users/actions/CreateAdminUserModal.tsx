@@ -3,6 +3,7 @@
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { useForm } from "react-hook-form";
+import ComboboxById from "st/components/Form/Combobox/ComboboxById";
 import RField from "st/components/Form/RField";
 import RForm from "st/components/Form/RForm";
 import TextInput from "st/components/Form/TextInput";
@@ -13,16 +14,25 @@ import { ModalRefType, useModalController } from "st/hooks/ModalRef";
 import { useApiMutation } from "st/hooks/useApi";
 import { multiplyValidator } from "st/utils/utils";
 
+const ROLE_OPTIONS = [
+  { id: "user", label: "کاربر" },
+  { id: "seller", label: "فروشنده" },
+] as const;
+
+type AdminCreateUserRole = (typeof ROLE_OPTIONS)[number]["id"];
+
 type FormValues = {
   fullName: string;
   phone: string;
   companyName: string;
+  role: AdminCreateUserRole;
 };
 
 const DEFAULT_VALUES: FormValues = {
   fullName: "",
   phone: "",
   companyName: "",
+  role: "user",
 };
 
 type Props = {
@@ -57,6 +67,7 @@ const CreateAdminUserModal = ({ ref }: Props) => {
       fullName: values.fullName.trim(),
       phone: values.phone.trim(),
       companyName: values.companyName.trim(),
+      role: values.role,
     });
   };
 
@@ -107,6 +118,16 @@ const CreateAdminUserModal = ({ ref }: Props) => {
             label="نام تابلوسازی"
             Component={TextInput}
             placeholder="مثال: تابلوسازی الماس"
+            validate={validators.required}
+          />
+
+          <RField
+            name="role"
+            label="نقش"
+            Component={ComboboxById}
+            items={[...ROLE_OPTIONS]}
+            hasClear={false}
+            portal
             validate={validators.required}
           />
         </div>
