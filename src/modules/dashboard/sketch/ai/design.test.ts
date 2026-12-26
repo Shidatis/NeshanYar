@@ -1,9 +1,20 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { DOMParser } from "@xmldom/xmldom";
+import { DOMParser, XMLSerializer } from "@xmldom/xmldom";
 import { readDesignSvg } from "./design";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+it("drops ARIA metadata without bypassing SVG validation", () => {
+  vi.stubGlobal("DOMParser", DOMParser);
+  vi.stubGlobal("XMLSerializer", XMLSerializer);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc"><title id="title">تابلو</title><desc id="desc">خودرو</desc><g aria-hidden="true"><text aria-label="نام">نمایشگاه حاج عباس</text></g></svg>';
+  const result = readDesignSvg(svg);
+  expect(result).not.toContain("aria-");
+  expect(result).toContain("<text>نمایشگاه حاج عباس</text>");
+  expect(() => readDesignSvg(svg.replace("<g ", '<g onclick="x" '))).toThrow("onclick");
+  expect(() => readDesignSvg(svg.replace("http://www.w3.org/2000/svg", "urn:other"))).toThrow();
 });
 
 it("rejects active content and external references", () => {
@@ -41,7 +52,7 @@ it("accepts Persian text sizing only on text and rejects malformed values", () =
   ).toThrow();
 });
 
-it("accepts flat paths and polygons and rejects lines and gradient paints anywhere", () => {
+it("accepts supported lines, metadata and polygons and rejects gradient paints", () => {
   vi.stubGlobal("DOMParser", DOMParser);
   const wrap = (extra: string) =>
     '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L10 10" stroke="#006B54" fill="none"/><g>' +
@@ -49,9 +60,11 @@ it("accepts flat paths and polygons and rejects lines and gradient paints anywhe
     "</g></svg>";
   const flat = wrap('<polygon points="0,0 1,1 0,1" fill="#abc"/>');
   expect(readDesignSvg(flat)).toBe(flat);
+  const lines = wrap('<line x2="1"/><polyline points="0,0 1,1"/>');
+  expect(readDesignSvg('<?xml version="1.0"?><!-- artwork -->' + lines)).toBe(lines);
+  expect(() => readDesignSvg(wrap("<foreignObject/>"))).toThrow("foreignObject");
+  expect(() => readDesignSvg(wrap('<line onclick="x"/>'))).toThrow("onclick");
   for (const extra of [
-    '<line x2="1"/>',
-    '<polyline points="0,0 1,1"/>',
     '<defs><linearGradient id="g"/></defs>',
     '<defs><radialGradient id="g"/></defs>',
     '<text fill="url(#g)">آرین</text>',

@@ -1,5 +1,6 @@
 "use client";
 
+import DesignPreview from "./DesignPreview";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { useEffect, useRef, useState } from "react";
 import Badge from "st/components/Badge";
@@ -18,9 +19,6 @@ import { readDesignSvg } from "./design";
 const formatDate = (value: string) => p2e(String(toJalali(value)));
 
 const mmToCm = (value: number) => Number((value / 10).toFixed(6));
-
-const svgSrc = (svg: string) =>
-  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
 export default function DesignHistoryModal({
   ref,
@@ -188,10 +186,10 @@ function HistoryBody({
               )}
             >
               <div className="bg-surface-subtle rounded-8r flex aspect-[2/1] items-center justify-center overflow-hidden">
-                <img
+                <DesignPreview
                   alt=""
-                  src={svgSrc(item.svg)}
-                  className="max-h-full w-full object-contain"
+                  svg={item.svg}
+                  className="h-full w-full"
                 />
               </div>
               <p className="caption-sm text-font-neutral">
@@ -210,10 +208,10 @@ function HistoryBody({
           </Badge>
         </div>
         <div className="bg-surface-subtle rounded-12r p-16x flex min-h-[180px] items-center justify-center overflow-hidden">
-          <img
+          <DesignPreview
             alt={`پیش‌نمایش طرح ${selected.businessName}`}
-            src={svgSrc(selected.svg)}
-            className="max-h-[220px] w-full object-contain"
+            svg={selected.svg}
+            className="h-[220px] w-full"
           />
         </div>
         <p className="body-base text-font-neutral">

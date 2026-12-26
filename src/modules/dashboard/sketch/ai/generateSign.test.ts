@@ -41,7 +41,7 @@ it.each([true, false])("posts the brief to createAiDesign with logo=%s", async (
   });
 });
 
-it("rejects a mismatched page, unsupported SVG, server errors and cancelled results", async () => {
+it("accepts mismatched dimensions while still rejecting unsupported SVG, server errors and cancelled results", async () => {
   vi.stubGlobal("DOMParser", DOMParser);
   const controller = new AbortController();
   vi.stubGlobal(
@@ -50,12 +50,12 @@ it("rejects a mismatched page, unsupported SVG, server errors and cancelled resu
       .fn()
       .mockResolvedValueOnce(Response.json({ data: { svg: svg.replace("3000mm", "300mm") } }))
       .mockResolvedValueOnce(
-        Response.json({ data: { svg: svg.replace("</svg>", "<line/></svg>") } }),
+        Response.json({ data: { svg: svg.replace("</svg>", "<script/></svg>") } }),
       )
       .mockResolvedValueOnce(new Response("خطای تولید", { status: 502 }))
       .mockResolvedValueOnce(Response.json({ data: { svg } })),
   );
-  await expect(generateSign(input, controller.signal)).rejects.toThrow("ابعاد");
+  await expect(generateSign(input, controller.signal)).resolves.toBe(svg.replace("3000mm", "300mm"));
   await expect(generateSign(input, controller.signal)).rejects.toThrow("SVG");
   await expect(generateSign(input, controller.signal)).rejects.toThrow(
     "خطای تولید",
@@ -75,6 +75,15 @@ it("preserves cancellation while the API request is in flight", async () => {
   await expect(generateSign(input, controller.signal)).rejects.toMatchObject({
     name: "AbortError",
   });
+});
+
+it("passes self-intersecting artwork through unchanged while geometry checks are off", async () => {
+  vi.stubGlobal("DOMParser", DOMParser);
+  const raw = svg.replace("</svg>", '<path d="M0 0L100 100L0 100L100 0Z"/></svg>');
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ data: { svg: raw } })));
+  const repair = vi.fn();
+  await expect(generateSign(input, new AbortController().signal, repair)).resolves.toBe(raw);
+  expect(repair).not.toHaveBeenCalled();
 });
 
 it("rejects an empty nested SVG", async () => {

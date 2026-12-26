@@ -1,10 +1,10 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import Image from "next/image";
+import DesignPreview from "./DesignPreview";
 import { useEffect, useRef, useState } from "react";
 import { useToast } from "st/hooks/useToast";
-import { generateSign } from "./generateSign";
+import { designUpdate, generateSign, type DesignTurn } from "./generateSign";
 import { ColorSwatch } from "react-aria-components";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { COLORS } from "@/constants/constants";
@@ -143,6 +143,8 @@ export default function DesignPromptModal({
   const [designLogo, setDesignLogo] = useState(false);
   const [logoNote, setLogoNote] = useState("");
   const [generatedSvg, setGeneratedSvg] = useState<string | null>(null);
+  const [previous, setPrevious] = useState<DesignTurn | null>(null);
+  const [revision, setRevision] = useState("");
   const [showErrors, setShowErrors] = useState(false);
 
   const { showToast } = useToast();
@@ -174,6 +176,8 @@ export default function DesignPromptModal({
     setDesignLogo(false);
     setLogoNote("");
     setGeneratedSvg(null);
+    setPrevious(null);
+    setRevision("");
     setShowErrors(false);
   };
 
@@ -203,6 +207,14 @@ export default function DesignPromptModal({
           ? !designLogo || !validators.required(logoNote.trim())
           : true;
 
+  const changeProvider = (local: boolean) => {
+    if (local === useLocalOpenAI) return;
+    setUseLocalOpenAI(local);
+    setPrevious(null);
+    setRevision("");
+    setGeneratedSvg(null);
+  };
+
   const changeOpen = (open: boolean) => {
     if (!open) {
       cancel();
@@ -218,8 +230,8 @@ export default function DesignPromptModal({
     setPending(true);
     try {
       if (action === "generate") {
-        const svg = await generateSign(
-          {
+        let next: DesignTurn | null = null;
+        const input = {
             widthCm: widthValue,
             heightCm: heightValue,
             businessName,
@@ -227,7 +239,13 @@ export default function DesignPromptModal({
             textColor: chooseTextColor ? textColor : null,
             primaryColor: chooseColor ? selectedColor : null,
             logoDescription: designLogo ? logoNote : null,
-          },
+        };
+        if (previous && !designUpdate(input, previous, revision)) {
+          setStep(4);
+          return;
+        }
+        const svg = await generateSign(
+          input,
           controller.signal,
           (count) =>
             showToast({
@@ -235,8 +253,11 @@ export default function DesignPromptModal({
               content: `خودتقاطع ${count} شکل اصلاح شد. قبل از انتقال، پیش‌نمایش را بررسی کنید.`,
             }),
           useLocalOpenAI,
+          { previous, revision, accept: turn => { next = turn; } },
         );
         controller.signal.throwIfAborted();
+        setPrevious(next);
+        setRevision("");
         setGeneratedSvg(svg);
         setStep(4);
         if (!useLocalOpenAI) {
@@ -336,7 +357,7 @@ export default function DesignPromptModal({
                     variant={useLocalOpenAI ? "outlined" : undefined}
                     aria-pressed={!useLocalOpenAI}
                     isDisabled={pending}
-                    onPress={() => setUseLocalOpenAI(false)}
+                    onPress={() => changeProvider(false)}
                   >
                     بک‌اند نشان‌یار
                   </Button>
@@ -347,7 +368,7 @@ export default function DesignPromptModal({
                     variant={useLocalOpenAI ? undefined : "outlined"}
                     aria-pressed={useLocalOpenAI}
                     isDisabled={pending || !localAvailable}
-                    onPress={() => setUseLocalOpenAI(true)}
+                    onPress={() => changeProvider(true)}
                   >
                     OpenAI محلی
                   </Button>
@@ -386,13 +407,22 @@ export default function DesignPromptModal({
               onDesignLogo={setDesignLogo}
               onLogoNote={setLogoNote}
             />
+            {step === 4 && previous && (
+              <TextAreaInput
+                label="تغییرات طرح قبلی"
+                placeholder="مثلاً لوگو رو کوچک‌تر کن و رنگ نوشته رو سفید کن"
+                rows={2}
+                value={revision}
+                onChange={value => setRevision(value ?? "")}
+              />
+            )}
           </div>
           <div className="border-border-subtle pt-12x gap-12x flex flex-col border-t border-dashed sm:flex-row sm:items-center sm:justify-between">
             <p className="body-base text-font-neutral">مرحله {step} از 4</p>
             {pending ? (
               <div className="gap-8x flex items-center">
                 <span role="status" className="body-base animate-pulse">
-                  {step === 4 ? "در حال انتقال…" : "در حال طراحی…"}
+                  در حال پردازش…
                 </span>
                 <Button variant="outlined" onPress={cancel}>
                   لغو
@@ -412,17 +442,22 @@ export default function DesignPromptModal({
                   </Button>
                 )}
                 <Button className="w-full sm:w-fit" onPress={goNext}>
-                  {step === 3 ? "تولید طرح" : "ادامه"}
+                  {step === 3 ? (previous ? "ادامه به پیش‌نمایش" : "تولید طرح") : "ادامه"}
                 </Button>
               </div>
             ) : (
               <div className="gap-8x flex w-full flex-col sm:w-auto sm:flex-row">
+                {previous && (
+                  <Button variant="outlined" isDisabled={!revision.trim()} onPress={() => void run("generate")}>
+                    اعمال تغییرات
+                  </Button>
+                )}
                 <Button
                   variant="outlined"
                   className="order-2 w-full sm:order-1 sm:w-fit"
                   onPress={() => setStep(3)}
                 >
-                  طراحی دوباره
+                  {previous ? "ویرایش مشخصات" : "طراحی دوباره"}
                 </Button>
                 <Button
                   className="order-1 w-full sm:order-2 sm:w-fit"
@@ -651,13 +686,10 @@ function StepBody({
       <h6 className="heading-b6">پیش‌نمایش طرح تولید شده</h6>
       <div className="bg-surface-subtle rounded-12r p-16x relative flex h-[220px] w-full items-center justify-center overflow-hidden">
         {generatedSvg ? (
-          <Image
+          <DesignPreview
             alt="پیش‌نمایش طرح تولید شده"
-            src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(generatedSvg)}`}
-            fill
-            unoptimized
-            sizes="(max-width: 640px) 92vw, 640px"
-            className="p-16x object-contain"
+            svg={generatedSvg}
+            className="h-full w-full"
           />
         ) : null}
       </div>

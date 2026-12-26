@@ -27,9 +27,11 @@ import Button from "st/components/Button";
 import Modal from "st/components/Modal/Modal";
 import {
   loadSketchBoot,
-  SKETCH_STORAGE_KEY,
+  sketchStorageKey,
   type SketchBoot,
 } from "./application/persistence/activeSketchDesign";
+import { createLocalSketchStorage, getBrowserKeyValueStore } from "./application/persistence/sketchDocumentStorage";
+import { useUserStore } from "st/store/user";
 import {
   createSketchAutosave,
   type SketchSaveStatus,
@@ -39,22 +41,28 @@ import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
 import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 
 const SketchPage = () => {
+  const userId = useUserStore(state => state.user?.id);
+  const workspaceId = useUserStore(state => state.user?.activeWorkspace?.id);
+  const storageKey = userId ? sketchStorageKey(userId, workspaceId) : null;
   const searchParams = useSearchParams();
   const opportunityId =
     searchParams.get("source") === "opportunity"
       ? searchParams.get("id")?.trim() || null
       : null;
-  const currentContext = useRef(opportunityId);
+  const currentContext = useRef({ opportunityId, storageKey });
   useLayoutEffect(() => {
-    currentContext.current = opportunityId;
-  }, [opportunityId]);
+    currentContext.current = { opportunityId, storageKey };
+  }, [opportunityId, storageKey]);
   const isCurrent = useCallback(
-    (id: string | null) => currentContext.current === id,
-    [],
+    (id: string | null) => currentContext.current.opportunityId === id &&
+      currentContext.current.storageKey === storageKey,
+    [storageKey],
   );
+  if (!storageKey) return null;
   return (
     <SketchContextLoader
-      key={JSON.stringify(opportunityId)}
+      key={JSON.stringify([storageKey, opportunityId])}
+      storageKey={storageKey}
       opportunityId={opportunityId}
       isCurrent={isCurrent}
     />
@@ -62,9 +70,11 @@ const SketchPage = () => {
 };
 
 const SketchContextLoader = ({
+  storageKey,
   opportunityId,
   isCurrent,
 }: {
+  storageKey: string;
   opportunityId: string | null;
   isCurrent: (id: string | null) => boolean;
 }) => {
@@ -74,26 +84,28 @@ const SketchContextLoader = ({
     queueMicrotask(() => {
       // StrictMode cleanup must cancel loading before it writes a new design.
       if (!active) return;
-      setBoot(loadSketchBoot(opportunityId));
+      setBoot(loadSketchBoot(opportunityId, createLocalSketchStorage(getBrowserKeyValueStore(), storageKey)));
     });
     return () => {
       active = false;
     };
-  }, [opportunityId]);
+  }, [opportunityId, storageKey]);
   if (!boot)
     return (
       <div className="body-base text-font-neutral flex h-full w-full items-center justify-center">
         در حال بارگذاری طرح…
       </div>
     );
-  return <SketchEditor boot={boot} isCurrent={isCurrent} />;
+  return <SketchEditor boot={boot} storageKey={storageKey} isCurrent={isCurrent} />;
 };
 
 const SketchEditor = ({
   boot,
+  storageKey,
   isCurrent,
 }: {
   boot: SketchBoot;
+  storageKey: string;
   isCurrent: (id: string | null) => boolean;
 }) => {
   const { detail: opportunity } = useSalesOpportunityDetail(
@@ -130,7 +142,7 @@ const SketchEditor = ({
       if (autosave.hasPendingChanges()) autosave.saveNow();
     };
     const onStorage = (event: StorageEvent) => {
-      if (event.key === SKETCH_STORAGE_KEY) autosave.notifyExternalWrite();
+      if (event.key === storageKey) autosave.notifyExternalWrite();
     };
     window.addEventListener("pagehide", flush);
     window.addEventListener("storage", onStorage);
@@ -141,7 +153,7 @@ const SketchEditor = ({
       unsubscribe();
       autosave.dispose();
     };
-  }, [session, boot, isCurrent, readOnly]);
+  }, [session, boot, isCurrent, readOnly, storageKey]);
   useEffect(() => {
     if (readOnly) return;
     const controller = new AbortController();
