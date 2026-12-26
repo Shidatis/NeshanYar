@@ -38,7 +38,6 @@ import {
       <ModalOverlay
         {...props}
         UNSTABLE_deferUntilEntered
-        data-react-aria-top-layer={true}
         className={cn(overlayStyles(), overlayClassName)}
         isDismissable={isDismissable}
       >

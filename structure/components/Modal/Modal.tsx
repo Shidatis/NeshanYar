@@ -35,7 +35,6 @@ const Modal: React.FC<IModalProps> = ({
     <ModalOverlay
       {...props}
       UNSTABLE_deferUntilEntered
-      data-react-aria-top-layer={true}
       className={cn(overlayStyles(), overlayClassName)}
       isDismissable={isDismissable}
     >
