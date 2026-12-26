@@ -362,6 +362,11 @@ const Plan = ({
               postfix="تومان"
             />
             <InstallmentCalculationResult
+              title="مبلغ واریزی برای تابلوساز"
+              value={quote.walletCharge}
+              postfix="تومان"
+            />
+            <InstallmentCalculationResult
               title="تعداد اقساط/چک"
               value={quote.numberOfInstallments}
               postfix="عدد"
@@ -396,14 +401,14 @@ function InstallmentCalculationResult({
   postfix,
 }: {
   title: string;
-  value: number;
+  value: number | null | undefined;
   postfix: string;
 }) {
   return (
     <div className="flex flex-row items-center justify-between">
       <p className="body-base text-font-neutral">{title}</p>
       <p className="body-base text-font-default gap-4x flex flex-row items-center">
-        <span>{formatNumber(value)}</span> {postfix}
+        <span>{value == null ? "-" : formatNumber(value)}</span> {postfix}
       </p>
     </div>
   );

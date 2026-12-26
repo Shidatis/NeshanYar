@@ -218,7 +218,7 @@ describe("SketchCanvas SVG Renderer", () => {
       items: [rectangle],
     };
 
-    it("preserves the default numeric stroke below one screen pixel", () => {
+    it("displays the default numeric stroke at a minimum of one screen pixel", () => {
       const markup = renderToStaticMarkup(
         <SketchCanvas document={documentWithRectangle} />,
       );
@@ -227,10 +227,27 @@ describe("SketchCanvas SVG Renderer", () => {
 
 
       const width = outsideStroke(markup).match(/stroke-width="([^"]+)"/)?.[1];
-      expect(Number(width) / 2).toBeCloseTo((0.2 * 96) / 25.4, 8);
+      expect(Number(width) / 2).toBe(1);
 
       // The document's stored width must not change.
       expect(rectangle.stroke?.width).toBeCloseTo((0.2 * 96) / 25.4);
+    });
+
+    it("distinguishes 0.02 cm from 0.07 cm when both project below one pixel", () => {
+      if (!rectangle.stroke) throw new Error("Expected default stroke");
+      const stroke = rectangle.stroke;
+      const widths = [0.02, 0.07].map(cm => {
+        const item = { ...rectangle, stroke: { ...stroke, width: cm * 96 / 2.54 } };
+        const markup = renderToStaticMarkup(
+          <SketchCanvas
+            viewport={{ zoom: 0.1, offsetX: 0, offsetY: 0 }}
+            document={{ ...documentWithRectangle, items: [item] }}
+          />,
+        );
+        return Number(outsideStroke(markup).match(/stroke-width="([^"]+)"/)?.[1]) / 2;
+      });
+      expect(widths[0]).toBeCloseTo(1);
+      expect(widths[1]).toBeCloseTo(1.9);
     });
 
     it("renders stroke join settings", () => {
@@ -245,7 +262,7 @@ describe("SketchCanvas SVG Renderer", () => {
 
     it("scales numeric strokes without synthetic opacity", () => {
       const markup = renderToStaticMarkup(
-        <SketchCanvas document={documentWithRectangle} />,
+        <SketchCanvas document={documentWithRectangle} viewport={{ zoom: 2, offsetX: 0, offsetY: 0 }} />,
       );
 
       expect(outsideStroke(markup)).not.toContain("non-scaling-stroke");
@@ -357,6 +374,16 @@ describe("SketchCanvas SVG Renderer", () => {
       // The outside mask hides the inner half of the doubled stroke.
       expect(shape).toContain('stroke-width="0.576"');
       expect(shape).not.toContain('vector-effect="non-scaling-stroke"');
+
+      const zoomedOut = outsideStroke(renderToStaticMarkup(
+        <SketchCanvas
+          viewport={{ zoom: 0.25, offsetX: 0, offsetY: 0 }}
+          document={{ ...documentWithRectangle, items: [normal] }}
+        />,
+      ));
+      expect(zoomedOut).toContain('stroke-width="2"');
+      expect(zoomedOut).toContain('vector-effect="non-scaling-stroke"');
+      expect(normal.stroke.width).toBe(0.288);
     });
   });
 });

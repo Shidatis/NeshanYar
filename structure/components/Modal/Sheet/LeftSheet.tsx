@@ -37,6 +37,7 @@ import {
     return (
       <ModalOverlay
         {...props}
+        UNSTABLE_deferUntilEntered
         className={cn(overlayStyles(), overlayClassName)}
         isDismissable={isDismissable}
       >

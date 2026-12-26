@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadSketchBoot } from "./activeSketchDesign";
+import { loadSketchBoot, sketchStorageKey } from "./activeSketchDesign";
 import {
   createLocalSketchStorage,
   parseStoredSketchRecord,
@@ -23,6 +23,19 @@ function memory() {
   };
 }
 describe("active design lifecycle", () => {
+  it("isolates drafts by account and workspace and leaves unowned data untouched", () => {
+    const local = memory();
+    const open = (user: string, workspace: string) => loadSketchBoot(null,
+      createLocalSketchStorage(local, sketchStorageKey(user, workspace)));
+    const legacy = loadSketchBoot(null, createLocalSketchStorage(local));
+    const first = open("a", "one");
+    expect(first.initiallySaved).toBe(true);
+    expect(first.needsPageSetup).toBe(true);
+    expect(open("b", "one").needsPageSetup).toBe(true);
+    expect(open("a", "two").needsPageSetup).toBe(true);
+    expect(open("a", "one").baseline).toEqual(first.baseline);
+    expect(loadSketchBoot(null, createLocalSketchStorage(local)).baseline).toEqual(legacy.baseline);
+  });
   it.each([
     [null, null, false],
     [null, "A", true],

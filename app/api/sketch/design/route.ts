@@ -1,5 +1,8 @@
 import { designCostHeaders } from "@/modules/dashboard/sketch/ai/designCost";
-import { DESIGN_INSTRUCTIONS } from "@/modules/dashboard/sketch/ai/buildDesignPrompt";
+import {
+  buildDesignInput,
+  buildDesignInstructions,
+} from "@/modules/dashboard/sketch/ai/buildDesignPrompt";
 
 export async function POST(request: Request) {
   const host = request.headers.get("host");
@@ -25,7 +28,36 @@ export async function POST(request: Request) {
       "درخواست خالی یا بیش از حد طولانی است. بخش کوچک‌تری را انتخاب کنید.",
       { status: 400 },
     );
-
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(brief);
+  } catch {
+    return new Response("ورودی طراحی معتبر نیست.", { status: 400 });
+  }
+  let turn;
+  if (parsed && typeof parsed === "object" && "previousResponseId" in parsed) {
+    const { previousResponseId, update } = parsed as Record<string, unknown>;
+    if (
+      typeof previousResponseId !== "string" ||
+      !/^resp_[A-Za-z0-9_-]{1,256}$/.test(previousResponseId) ||
+      typeof update !== "string" ||
+      !update.trim()
+    ) {
+      return new Response("اطلاعات ادامهٔ طراحی معتبر نیست.", { status: 400 });
+    }
+    turn = { previous_response_id: previousResponseId, input: update.trim() };
+  } else {
+    const input = buildDesignInput(parsed);
+    const instructions = buildDesignInstructions(parsed);
+    if (!input || !instructions)
+      return new Response("ورودی طراحی معتبر نیست.", { status: 400 });
+    turn = {
+      input: [
+        { role: "developer", content: instructions },
+        { role: "user", content: input },
+      ],
+    };
+  }
   try {
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
@@ -37,9 +69,8 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         model: "gpt-6.1-terra",
         reasoning: { effort: "medium" },
-        store: false,
-        instructions: DESIGN_INSTRUCTIONS,
-        input: brief,
+        store: true,
+        ...turn,
         max_output_tokens: 8000,
       }),
     });
@@ -67,6 +98,7 @@ export async function POST(request: Request) {
               headers: {
                 "Content-Type": "text/plain; charset=utf-8",
                 ...costHeaders,
+                "X-Design-Response-Id": result.id ?? "",
                 "Cache-Control": "no-store",
               },
             });

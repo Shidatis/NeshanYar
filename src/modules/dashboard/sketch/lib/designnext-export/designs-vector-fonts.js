@@ -19,6 +19,7 @@
 
         const FONT_URLS = {
             Vazir: "/lib/vazir-font/dist/Vazir-Regular.ttf",
+            "Vazir Bold": "/lib/vazir-font/dist/Vazir-Bold.ttf",
             Vazirmatn: "/lib/vazirmatn/fonts/ttf/Vazirmatn-Regular.ttf",
             Samim: "/lib/samim-font/Samim.ttf",
             Sahel: "/lib/sahel-font/Sahel.ttf",

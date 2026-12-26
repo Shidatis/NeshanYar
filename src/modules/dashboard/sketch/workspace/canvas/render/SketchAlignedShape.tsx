@@ -8,7 +8,7 @@ import type {
 } from "@/modules/dashboard/sketch/domain/documents";
 
 import { boundsFromPoints } from "@/modules/dashboard/sketch/domain/transform/bounds";
-import { usesPixelStroke } from "./canvasStroke";
+import { screenStrokeOverride } from "./canvasStroke";
 import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 
 import {
@@ -81,7 +81,7 @@ export default function SketchAlignedShape({
   const transform = `matrix(${a} ${b} ${c} ${mD} ${e} ${f})`;
 
   const safeZoom = Math.max(zoom, MIN_ZOOM);
-  const pixelStroke = usesPixelStroke(stroke);
+  const pixelStroke = screenStrokeOverride(stroke, safeZoom);
   const isInside = stroke.position === "inside";
 
   // Normal Stroke: DesignNext model (C-4-F stretch fix). The width lives in
@@ -89,10 +89,10 @@ export default function SketchAlignedShape({
   // exactly like the DesignNext canvas and SVG export (anisotropic after a
   // non-uniform stretch). Hairline: fixed width in CSS pixels.
   const localWidth = localStrokeWidth(stroke.width, item.transform);
-  const documentWidth = pixelStroke ? 1 / safeZoom : stroke.width;
+  const documentWidth = pixelStroke ? pixelStroke / safeZoom : stroke.width;
 
   // Outside / inside: a centred stroke of twice the width, masked / clipped.
-  const paintedStrokeWidth = pixelStroke ? 2 : localWidth * 2;
+  const paintedStrokeWidth = pixelStroke ? 2 * pixelStroke : localWidth * 2;
 
   // Smallest singular value of the object transform.
   const sumSquares = a * a + b * b + c * c + mD * mD;

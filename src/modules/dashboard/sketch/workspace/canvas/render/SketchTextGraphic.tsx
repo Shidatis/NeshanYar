@@ -13,7 +13,7 @@ import {
   type TextItem,
 } from "@/modules/dashboard/sketch/domain/text/textMetrics";
 import { buildFillRuns } from "@/modules/dashboard/sketch/domain/text/charFills";
-import { usesPixelStroke } from "./canvasStroke";
+import { screenStrokeOverride } from "./canvasStroke";
 import { localStrokeWidth } from "@/modules/dashboard/sketch/domain/transform/strokeScale";
 import SketchVectorGraphic from "./SketchVectorGraphic";
 import {
@@ -105,9 +105,9 @@ const SketchTextGraphic = ({
 
   const minimumScale = Math.sqrt(Math.max(0, (sumSquares - discriminant) / 2));
 
-  const pixelStroke = usesPixelStroke(stroke);
+  const pixelStroke = screenStrokeOverride(stroke, safeZoom);
 
-  const documentWidth = stroke ? (pixelStroke ? 1 / safeZoom : stroke.width) : 0;
+  const documentWidth = stroke ? (pixelStroke ? pixelStroke / safeZoom : stroke.width) : 0;
 
   // Normal: DesignNext model (C-4-F stretch fix), width in LOCAL units
   // (width / hypot(a, b)) scaled by the text transform, identical to the
@@ -116,7 +116,7 @@ const SketchTextGraphic = ({
     ? localStrokeWidth(stroke.width, item.transform)
     : 0;
 
-  const paintedStrokeWidth = stroke ? (pixelStroke ? 2 : localWidth * 2) : 0;
+  const paintedStrokeWidth = stroke ? (pixelStroke ? 2 * pixelStroke : localWidth * 2) : 0;
 
   const localReach = pixelStroke
     ? documentWidth / Math.max(minimumScale, 1e-6)

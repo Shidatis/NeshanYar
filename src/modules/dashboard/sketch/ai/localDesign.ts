@@ -31,5 +31,5 @@ export async function requestLocalDesign(body: string, signal: AbortSignal) {
         : message || "تولید طرح ناموفق بود.",
     );
   }
-  return text;
+  return { text, responseId: response.headers.get("X-Design-Response-Id") };
 }

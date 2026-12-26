@@ -1,7 +1,7 @@
 import type { ImportedSvgItem, TextItem, TextGradient } from "../../domain/documents";
-import { layoutText, TEXT_DEFAULT_FONT_FAMILY } from "../../domain/text/textMetrics";
+import { layoutText, resolveTextFontFamilyCss } from "../../domain/text/textMetrics";
 import { multiplyMatrices, scaleMatrix, translationMatrix } from "../../domain/transform/matrix";
-import { SKETCH_FONTS } from "../../constants/SketchFonts";
+import { svgFontFamily } from "./svgFontFamily";
 
 function editableFill(root: Element, value: string): { fill: string; textGradient?: TextGradient } | null {
   const ref = /^url\(['"]?#([^'"]+)['"]?\)$/.exec(value);
@@ -104,10 +104,7 @@ export async function editableSvgText(item: ImportedSvgItem, assistant = /^طر�
 
   const text = el.textContent?.trim();
   // Resolve the first installed face even when the SVG uses natural text width.
-  const fontFamily = el.getAttribute("font-family")?.split(",")
-    .map(name => name.trim().replace(/^['"]|['"]$/g, ""))
-    .map(name => name === "IranNastaliq" ? "IranNastaliq 3.04" : name)
-    .find(name => SKETCH_FONTS.some(font => font.id === name)) ?? TEXT_DEFAULT_FONT_FAMILY;
+  const fontFamily = svgFontFamily(el.getAttribute("font-family"), el.getAttribute("font-weight"));
   if (!text || /[\r\n]/.test(text)) return null;
   const number = (name: string) => Number(el.getAttribute(name)?.replace(/px$/, "") ?? 0);
   const x = number("x") + number("dx"), y = number("y") + number("dy");
@@ -134,7 +131,7 @@ export async function editableSvgText(item: ImportedSvgItem, assistant = /^طر�
     const probe = document.createElementNS("http://www.w3.org/2000/svg", "text");
     probe.textContent = text;
     probe.setAttribute("font-size", String(fontSize));
-    probe.setAttribute("font-family", fontFamily);
+    probe.setAttribute("font-family", resolveTextFontFamilyCss(fontFamily));
     host.style.cssText = "position:fixed;visibility:hidden;pointer-events:none";
     host.appendChild(probe);
     document.body.appendChild(host);

@@ -1,4 +1,6 @@
 "use client";
+import { filterReportAssistantNav } from "@/modules/dashboard/subscription/filterReportAssistantNav";
+import { useReportAssistantAccess } from "@/modules/dashboard/subscription/useReportAssistantAccess";
 import { IconSettings } from "icons";
 import { usePathname } from "next/navigation";
 import { Sidebar, SidebarNavItem } from "st/components/Navigation";
@@ -30,7 +32,8 @@ const DashboardFooter = (collapsed: boolean, selectedKey: TabKey) => {
 
 const DashboardSidebar = ({ items }: { items?: NavItemConfig[] }) => {
   const pathname = usePathname();
-  const navItems = items ?? UserNavConfig;
+  const { canAccess } = useReportAssistantAccess();
+  const navItems = filterReportAssistantNav(items ?? UserNavConfig, canAccess);
   const selectedKey = getSelectedNavKey(
     pathname,
     [...navItems, SETTINGS_NAV],

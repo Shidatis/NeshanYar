@@ -2,6 +2,7 @@ import type {
   ImportedSvgItem,
   SketchDocumentChange,
 } from "../../domain/documents";
+import { isItemEffectivelyVisible } from "../../domain/groups/groupTree";
 
 import type {
   OperationContext,
@@ -24,7 +25,11 @@ export function getBreakApartTarget(
     (candidate) => candidate.id === context.selectedIds[0],
   );
 
-  if (!item || item.type !== "svg" || !item.visible || item.parentId) {
+  if (
+    !item ||
+    item.type !== "svg" ||
+    !isItemEffectivelyVisible(context.document.items, item.id)
+  ) {
     return null;
   }
 
