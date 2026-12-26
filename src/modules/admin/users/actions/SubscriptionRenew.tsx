@@ -98,37 +98,35 @@ const SubscriptionRenew = ({ ref }: Props) => {
   // eslint-disable-next-line react-hooks/incompatible-library
   const selectedWorkspaceId = methods.watch("workspaceId");
 
-  const { mutate: renewSubscription } = useApiMutation({
-    url: SendApi.adminUserSubscriptionRenew(
-      payload?.id,
-      selectedWorkspaceId,
-    ),
-    method: "POST",
-    invalidateQueries: [
-      GetApi.adminUsers.key,
-      ...(payload?.id
-        ? [
-            GetApi.adminUserDetail.key(payload.id),
-            GetApi.adminUserWorkspaces.key(payload.id),
-            ...(selectedWorkspaceId
-              ? [
-                  GetApi.adminUserWorkspaceDetail.key(
-                    payload.id,
-                    selectedWorkspaceId,
-                  ),
-                  GetApi.adminUserWorkspaceTransactions.key(
-                    payload.id,
-                    selectedWorkspaceId,
-                  ),
-                ]
-              : []),
-          ]
-        : []),
-    ],
-    onSuccess: () => {
-      close();
-    },
-  });
+  const { mutate: renewSubscription, isPending: isRenewingSub } =
+    useApiMutation({
+      url: SendApi.adminUserSubscriptionRenew(payload?.id, selectedWorkspaceId),
+      method: "POST",
+      invalidateQueries: [
+        GetApi.adminUsers.key,
+        ...(payload?.id
+          ? [
+              GetApi.adminUserDetail.key(payload.id),
+              GetApi.adminUserWorkspaces.key(payload.id),
+              ...(selectedWorkspaceId
+                ? [
+                    GetApi.adminUserWorkspaceDetail.key(
+                      payload.id,
+                      selectedWorkspaceId,
+                    ),
+                    GetApi.adminUserWorkspaceTransactions.key(
+                      payload.id,
+                      selectedWorkspaceId,
+                    ),
+                  ]
+                : []),
+            ]
+          : []),
+      ],
+      onSuccess: () => {
+        close();
+      },
+    });
 
   const handleSubmit = (values: FormValues) => {
     const formPayload = {
@@ -211,6 +209,7 @@ const SubscriptionRenew = ({ ref }: Props) => {
           onOpenChange={handleOpenChange}
           cancelButtonText="لغو و بازگشت"
           submitButtonText="تمدید اشتراک"
+          isPending={isRenewingSub}
         />
       </RForm>
     </ResponsiveModal>
