@@ -24,7 +24,6 @@ export function Sheet({
     <ModalOverlay
       {...props}
       UNSTABLE_deferUntilEntered
-      data-react-aria-top-layer={true}
       className="sheet-overlay"
     >
       {composeRenderProps(props.children, (children) => (
