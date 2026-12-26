@@ -5,17 +5,11 @@ import {
   formatSubscriptionPlanTitle,
   getRemainingPlanDays,
 } from "@/modules/dashboard/subscription/SubscriptionBanner";
-import PlanCard from "@/modules/public/home/pricing/PlanCard";
-import {
-  getPlanPeriodPricing,
-  PLAN_BILLING_PERIODS,
-  PLANS,
-  type Plan,
-  type PlanBillingPeriod,
-} from "@/modules/public/home/pricing/plans";
-import { useState } from "react";
+import type { DisplayPlan } from "@/modules/public/home/pricing/mapSubscriptionPlans";
+import PlanOfferGrid from "@/modules/public/home/pricing/PlanOfferGrid";
+import { getPlanPeriodPricing } from "@/modules/public/home/pricing/plans";
+import { useSubscriptionPlans } from "@/modules/public/home/pricing/useSubscriptionPlans";
 import { ResponsiveModal } from "st/components/Modal";
-import RSegmentedTabs from "st/components/Tab/RSegmentedTabs";
 import { GetApi, SendApi } from "st/constants/api";
 import {
   useModalController,
@@ -43,7 +37,6 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
     useModalController<BuySubscriptionPayload>({ ref });
   const { showToast } = useToast();
   const activationRef = useModalRef();
-  const [billingMonths, setBillingMonths] = useState<PlanBillingPeriod>(1);
   const activeWorkspaceId = useUserStore(
     (s) => s.user?.activeWorkspace?.id ?? "",
   );
@@ -57,10 +50,7 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
     queryKey: GetApi.currentSubscription.key,
     queryOptions: { enabled: isOpen && !buyingForOtherWorkspace },
   });
-
-  const selectedPeriod =
-    PLAN_BILLING_PERIODS.find((period) => period.months === billingMonths) ??
-    PLAN_BILLING_PERIODS[0];
+  const { durations } = useSubscriptionPlans(isOpen);
 
   const subscription = subscriptionData?.data;
   const hasPaidSubscription =
@@ -108,8 +98,8 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
   });
 
   const startCheckout = (
-    planCode: Plan["code"],
-    months: PlanBillingPeriod = billingMonths,
+    planCode: string,
+    months: number,
     activation?: SubscriptionActivation,
   ) => {
     checkout({
@@ -120,23 +110,27 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
     });
   };
 
-  const handlePurchase = (plan: Plan) => {
+  const handlePurchase = (plan: DisplayPlan, billingMonths: number) => {
     if (
       buyingForOtherWorkspace ||
       !hasPaidSubscription ||
       !subscription
     ) {
-      startCheckout(plan.code);
+      startCheckout(plan.code, billingMonths);
       return;
     }
 
+    const duration = durations.find((item) => item.months === billingMonths);
     const endsAt = subscription.endsAt;
     activationRef.current.open({
       planCode: plan.code,
       planTitle: plan.title,
       billingMonths,
-      listPriceToman: getPlanPeriodPricing(plan, billingMonths).price,
-      durationDays: billingMonths * 30,
+      listPriceToman: getPlanPeriodPricing(
+        plan.price,
+        duration ?? { months: billingMonths, discountPercent: 0 },
+      ).price,
+      durationDays: duration?.days ?? billingMonths * 30,
       currentPlanCode: subscription.planCode,
       currentPlanTitle:
         formatSubscriptionPlanTitle(subscription) || WALLET_PLACEHOLDER,
@@ -149,10 +143,7 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
     <>
       <ResponsiveModal
         isOpen={isOpen}
-        onOpenChange={(open) => {
-          setIsOpen(open);
-          if (!open) setBillingMonths(1);
-        }}
+        onOpenChange={setIsOpen}
         desktopModalClassName="w-full max-w-[1100px]"
         modalName="buy-subscription"
       >
@@ -162,41 +153,14 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
           onOpenChange={setIsOpen}
         />
 
-        <div className="gap-16x flex flex-col">
-          <RSegmentedTabs
-            ariaLabel="مدت اشتراک"
-            value={String(billingMonths)}
-            onSelectChange={(key) =>
-              setBillingMonths(Number(key) as PlanBillingPeriod)
-            }
-            items={PLAN_BILLING_PERIODS.map((period) => ({
-              id: String(period.months),
-              label: period.label,
-            }))}
-          />
-
-          <div className="gap-16x grid grid-cols-1 md:grid-cols-3">
-            {PLANS.map((plan) => {
-              const pricing = getPlanPeriodPricing(plan, billingMonths);
-              return (
-                <PlanCard
-                  key={plan.code}
-                  title={plan.title}
-                  description={plan.description}
-                  price={pricing.price}
-                  originalPrice={pricing.originalPrice}
-                  discountPercent={pricing.discountPercent}
-                  periodLabel={selectedPeriod.periodLabel}
-                  features={plan.features}
-                  isPending={
-                    isPending && variables?.body.planCode === plan.code
-                  }
-                  onPurchase={() => handlePurchase(plan)}
-                />
-              );
-            })}
-          </div>
-        </div>
+        <PlanOfferGrid
+          key={isOpen ? "open" : "closed"}
+          enabled={isOpen}
+          cardsClassName="gap-16x grid grid-cols-1 md:grid-cols-3"
+          isPurchasePending={isPending}
+          pendingPlanCode={variables?.body.planCode}
+          onPurchase={handlePurchase}
+        />
       </ResponsiveModal>
 
       <SubscriptionActivationModal

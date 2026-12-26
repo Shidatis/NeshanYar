@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  canAccessReportAssistant,
   canOperatePlanFeature,
   getPlanLockReason,
   isSubscriptionExpired,
@@ -155,5 +156,31 @@ describe("planAccess", () => {
         now,
       }),
     ).toBe(true);
+  });
+});
+
+describe("canAccessReportAssistant", () => {
+  const now = Date.parse("2026-06-01T00:00:00.000Z");
+
+  it("allows an active paid professional subscription", () => {
+    expect(canAccessReportAssistant(paid("professional"), now)).toBe(true);
+  });
+
+  it("denies trial, other plans, expired, and missing subscription", () => {
+    expect(
+      canAccessReportAssistant(
+        { ...paid("professional"), source: "trial" },
+        now,
+      ),
+    ).toBe(false);
+    expect(canAccessReportAssistant(paid("advanced"), now)).toBe(false);
+    expect(canAccessReportAssistant(paid("basic"), now)).toBe(false);
+    expect(
+      canAccessReportAssistant(
+        paid("professional", "2026-05-01T00:00:00.000Z"),
+        now,
+      ),
+    ).toBe(false);
+    expect(canAccessReportAssistant(null, now)).toBe(false);
   });
 });

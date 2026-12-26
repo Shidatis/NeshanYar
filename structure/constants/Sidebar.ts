@@ -17,6 +17,7 @@ import {
   IconChatLine,
   IconRefresh,
   IconPulse,
+  IconStarsMinimalistic,
 } from "icons";
 import type { ComponentType } from "react";
 import type { TabKey } from "st/constants/tabular";
@@ -115,6 +116,10 @@ export const UserNavConfig: NavItemConfig[] = [
   {
     key: "design",
     icon: IconPen,
+  },
+  {
+    key: "reportAssistant",
+    icon: IconStarsMinimalistic,
   },
   {
     key: "help",

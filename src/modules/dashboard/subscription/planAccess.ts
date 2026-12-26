@@ -86,6 +86,18 @@ export const canOperatePlanFeature = ({
 }): boolean =>
   getPlanLockReason({ subscription, isReady, feature, now }) == null;
 
+/** Paid professional only; trial and other plans cannot open report assistant. */
+export const canAccessReportAssistant = (
+  subscription?: CurrentSubscription | null,
+  now = Date.now(),
+) => {
+  if (!subscription) return false;
+  if (subscription.planCode !== "professional") return false;
+  if (subscription.source === "trial") return false;
+  if (isSubscriptionExpired(subscription.endsAt, now)) return false;
+  return true;
+};
+
 export const planLockToastMessage = (reason: PlanLockReason) => {
   if (reason === "feature") return PLAN_LOCK_FEATURE_MESSAGE;
   if (reason === "account") return PLAN_LOCK_ACCOUNT_MESSAGE;

@@ -2,7 +2,7 @@
 
 import ModalFooter from "@/components/modals/ModalFooter";
 import ModalHeader from "@/components/modals/ModalHeader";
-import type { PlanBillingPeriod, PlanCode } from "@/modules/public/home/pricing/plans";
+import type { PlanBillingPeriod } from "@/modules/public/home/pricing/plans";
 import { IconAltArrowDown, IconAltArrowLeft } from "icons";
 import { useState, type FormEvent } from "react";
 import LoadingSpinner from "st/components/LoadingSpinner";
@@ -25,7 +25,7 @@ const PLAN_STRENGTH: Record<string, number> = {
 };
 
 export type SubscriptionActivationPayload = {
-  planCode: PlanCode;
+  planCode: string;
   planTitle: string;
   billingMonths: PlanBillingPeriod;
   listPriceToman: number;

@@ -39,7 +39,9 @@ import { useUserStore } from "st/store/user";
 import { filterNavByAccess, getNavLink } from "st/utils/navigation";
 import { formatNumber } from "st/utils/parser";
 import { cn } from "st/utils/utils";
+import { filterReportAssistantNav } from "@/modules/dashboard/subscription/filterReportAssistantNav";
 import { usePlanAccess } from "@/modules/dashboard/subscription/usePlanAccess";
+import { useReportAssistantAccess } from "@/modules/dashboard/subscription/useReportAssistantAccess";
 import { useNotifyPlanLock } from "@/modules/dashboard/subscription/planLockNotice";
 import {
   matchesSearch,
@@ -228,12 +230,13 @@ const countOf = (section: PaletteSection) =>
 
 function useNavEntries() {
   const user = useUserStore((state) => state.user);
+  const { canAccess } = useReportAssistantAccess();
 
   return useMemo(() => {
     const keys = new Set<TabKey>();
     const pages: PaletteItem[] = [];
 
-    const navItems = UserNavConfig;
+    const navItems = filterReportAssistantNav(UserNavConfig, canAccess);
     filterNavByAccess(navItems, AllTab, user).forEach((item) => {
       [item.key, ...(item.children ?? [])].forEach((key) => {
         keys.add(key);
@@ -250,7 +253,7 @@ function useNavEntries() {
     });
 
     return { keys, pages };
-  }, [user]);
+  }, [canAccess, user]);
 }
 
 const PaletteContent = ({ onClose }: { onClose: () => void }) => {
@@ -309,6 +312,7 @@ const PaletteContent = ({ onClose }: { onClose: () => void }) => {
   const inScope = (target: PaletteScope) => scope === "all" || scope === target;
 
   const { keys, pages } = useNavEntries();
+  const { canAccess: canAccessReportAssistant } = useReportAssistantAccess();
   const canSeeCustomers = keys.has("customers");
   const canSeeOpportunities = keys.has("Opportunity");
   const wantsCustomers = canSeeCustomers && inScope("customers");
@@ -449,11 +453,17 @@ const PaletteContent = ({ onClose }: { onClose: () => void }) => {
       push({
         id: "recent",
         title: "اخیر",
-        items: recentItems.map((item) => ({
-          ...item,
-          id: `${RECENT_ID_PREFIX}${item.id}`,
-          icon: IconClockCircle,
-        })),
+        items: recentItems
+          .filter(
+            (item) =>
+              canAccessReportAssistant ||
+              !item.href.startsWith("/dashboard/report-assistant"),
+          )
+          .map((item) => ({
+            ...item,
+            id: `${RECENT_ID_PREFIX}${item.id}`,
+            icon: IconClockCircle,
+          })),
       });
       push(followUpsSection());
       push({ id: "actions", title: "دسترسی سریع", items: actions });
