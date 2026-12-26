@@ -8,33 +8,14 @@ export type PlanFeature = {
 
 export type PlanCode = "basic" | "advanced" | "professional";
 
-export type PlanBillingPeriod = 1 | 3 | 6 | 12;
+export type PlanBillingPeriod = number;
 
 export type Plan = {
   code: PlanCode;
   title: string;
   description: string;
-  /** Final price in toman */
-  price: number;
-  /** Strikethrough list price when discounted */
-  originalPrice?: number;
-  /** e.g. 10 → «10% تخفیف» */
-  discountPercent?: number;
   features: PlanFeature[];
 };
-
-export const PLAN_BILLING_PERIODS: {
-  months: PlanBillingPeriod;
-  label: string;
-  periodLabel: string;
-  /** Extra discount for longer billing, applied on the plan's already-discounted monthly price */
-  discountPercent: number;
-}[] = [
-  { months: 1, label: "1 ماه", periodLabel: "ماهانه", discountPercent: 0 },
-  { months: 3, label: "3 ماه", periodLabel: "3 ماهه", discountPercent: 5 },
-  { months: 6, label: "6 ماه", periodLabel: "6 ماهه", discountPercent: 10 },
-  { months: 12, label: "1 سال", periodLabel: "سالانه", discountPercent: 20 },
-];
 
 export type PlanPeriodPricing = {
   price: number;
@@ -42,37 +23,34 @@ export type PlanPeriodPricing = {
   discountPercent?: number;
 };
 
-/** Monthly discounted price × period discount × month count. */
-export function getPlanPeriodPricing(
-  plan: Plan,
-  months: PlanBillingPeriod,
-): PlanPeriodPricing {
-  const period =
-    PLAN_BILLING_PERIODS.find((item) => item.months === months) ??
-    PLAN_BILLING_PERIODS[0];
+export function getDurationTabLabel(months: number) {
+  return months === 12 ? "1 سال" : `${months} ماه`;
+}
 
-  if (period.months === 1) {
-    return {
-      price: plan.price,
-      originalPrice: plan.originalPrice,
-      discountPercent: plan.discountPercent,
-    };
+export function getDurationPeriodLabel(months: number) {
+  if (months === 1) return "ماهانه";
+  if (months === 12) return "سالانه";
+  return `${months} ماهه`;
+}
+
+/** Monthly API price × duration discount × month count. */
+export function getPlanPeriodPricing(
+  monthlyPrice: number,
+  duration: { months: number; discountPercent: number },
+): PlanPeriodPricing {
+  if (duration.months === 1 || duration.discountPercent <= 0) {
+    return { price: monthlyPrice * duration.months };
   }
 
-  const monthlyOriginal = plan.originalPrice ?? plan.price;
-  const originalPrice = monthlyOriginal * period.months;
+  const originalPrice = monthlyPrice * duration.months;
   const price = Math.round(
-    plan.price * (1 - period.discountPercent / 100) * period.months,
+    monthlyPrice * (1 - duration.discountPercent / 100) * duration.months,
   );
-  const discountPercent =
-    originalPrice > price
-      ? Math.round((1 - price / originalPrice) * 100)
-      : undefined;
 
   return {
     price,
-    originalPrice: discountPercent != null ? originalPrice : undefined,
-    discountPercent,
+    originalPrice,
+    discountPercent: duration.discountPercent,
   };
 }
 
@@ -125,9 +103,6 @@ export const PLANS: Plan[] = [
     code: "basic",
     title: "عادی",
     description: "برای شروع و مدیریت روزمره",
-    price: 1_900_000,
-    originalPrice: 2_400_000,
-    discountPercent: 20,
     features: features([
       true,
       "50 درخواست",
@@ -146,9 +121,6 @@ export const PLANS: Plan[] = [
     code: "advanced",
     title: "پیشرفته",
     description: "برای مدیریت یکپارچه و توسعه کسب‌وکار",
-    price: 4_900_000,
-    originalPrice: 6_100_000,
-    discountPercent: 20,
     features: features([
       true,
       "100 درخواست",
@@ -167,9 +139,6 @@ export const PLANS: Plan[] = [
     code: "professional",
     title: "حرفه‌ای",
     description: "برای کسب‌وکارهای بزرگ و نیازهای گسترده",
-    price: 9_900_000,
-    originalPrice: 12_400_000,
-    discountPercent: 20,
     features: features([
       true,
       "500 درخواست",

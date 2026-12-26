@@ -1,7 +1,4 @@
-import type {
-  PlanBillingPeriod,
-  PlanCode,
-} from "@/modules/public/home/pricing/plans";
+import type { PlanBillingPeriod } from "@/modules/public/home/pricing/plans";
 
 export type SubscriptionActivation = "now" | "after_current";
 
@@ -21,7 +18,7 @@ export type CurrentSubscriptionResponse = {
 };
 
 export type StartCheckoutBody = {
-  planCode: PlanCode | "free";
+  planCode: string;
   months?: PlanBillingPeriod;
   activation?: SubscriptionActivation;
   workspaceId?: string;

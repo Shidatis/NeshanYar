@@ -1,5 +1,7 @@
 "use client";
 
+import { filterReportAssistantNav } from "@/modules/dashboard/subscription/filterReportAssistantNav";
+import { useReportAssistantAccess } from "@/modules/dashboard/subscription/useReportAssistantAccess";
 import { IconClose } from "icons";
 import Image from "next/image";
 import Link from "next/link";
@@ -33,7 +35,9 @@ const MobileNavDrawer = ({
   items = userMobileNavItems,
 }: MobileNavDrawerProps) => {
   const pathname = usePathname();
-  const selectedKey = getSelectedNavKey(pathname, items);
+  const { canAccess } = useReportAssistantAccess();
+  const navItems = filterReportAssistantNav(items, canAccess);
+  const selectedKey = getSelectedNavKey(pathname, navItems);
   const tone = sidebarToneFromPath(pathname);
 
   return (
@@ -83,7 +87,7 @@ const MobileNavDrawer = ({
             className="min-h-0 flex-1 overflow-y-auto"
           >
             <ul className="gap-12x flex flex-col">
-              {items.map((item) => (
+              {navItems.map((item) => (
                 <li key={item.key}>
                   {item.children?.length ? (
                     <SidebarNavGroup

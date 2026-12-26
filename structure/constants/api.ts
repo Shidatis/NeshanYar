@@ -639,6 +639,10 @@ export const GetApi = {
     url: "/subscription/current",
     key: ["/subscription/current"],
   },
+  subscriptionPlans: {
+    url: "/subscription/plans",
+    key: ["/subscription/plans"],
+  },
   actions: {
     url: "/actions",
     key: ["/actions"],
