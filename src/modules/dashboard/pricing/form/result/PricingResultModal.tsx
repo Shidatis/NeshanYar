@@ -70,13 +70,16 @@ const metalsBreakdownLabel = (
   }
 };
 
-const formatCost = (value: number) => (value !== 0 ? formatNumber(value) : "-");
+const formatMoney = (value: number) =>
+  `${formatNumber(Math.round(value))} تومان`;
+
+const formatCost = (value: number) => (value !== 0 ? formatMoney(value) : "-");
 
 const DetailRow = ({ label, value }: { label: string; value: ReactNode }) => (
   <div className="gap-16x border-border-subtle py-8x flex items-start justify-between border-b last:border-b-0 last:pb-0">
     <span className="heading-6 text-font-neutral">{label}</span>
 
-    <span className="body-base text-font-default text-left break-all">
+    <span className="body-base text-font-brand text-left break-all">
       {value}
     </span>
   </div>
@@ -135,7 +138,7 @@ const PricingResultModal = ({ isOpen, onClose, result }: Props) => {
           <div className="gap-2x flex flex-col">
             <h6 className="heading-6 text-font-default">مبلغ کل محاسبه شده</h6>
             <p className="body-Bbase text-font-brand">
-              {formatNumber(result.grandTotal)}
+              {formatMoney(result.grandTotal)}
             </p>
           </div>
           <Button
