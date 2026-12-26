@@ -59,6 +59,7 @@ const ConfirmationModal = forwardRef<
         onOpenChange={(open) => { if (!open) close(); }}
         modalName={title ?? confirmButtonText}
         modalClassName={modalClassName ?? "w-[580px] max-w-[90vw]"}
+        overlayClassName="z-[140]"
         dialogClassName="items-center text-center"
       >
         <span className="bg-surface-defaultWhite border-border-error text-font-error rounded-10r p-8x flex items-center justify-center border">

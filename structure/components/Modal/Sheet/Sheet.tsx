@@ -21,7 +21,12 @@ export function Sheet({
   ...props
 }: SheetProps) {
   return (
-    <ModalOverlay {...props} className="sheet-overlay">
+    <ModalOverlay
+      {...props}
+      UNSTABLE_deferUntilEntered
+      data-react-aria-top-layer={true}
+      className="sheet-overlay"
+    >
       {composeRenderProps(props.children, (children) => (
         <Modal className={cn("sheet", sheetClassName)}>
           <Dialog

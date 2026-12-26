@@ -61,6 +61,7 @@ it.each([false, true])(
         }),
       );
     });
+    const accept = vi.fn();
     const options = logo
       ? { ...input, textColor: "#fff", primaryColor: "#48a1ce", logoDescription: "سبد میوه" }
       : input;
@@ -70,9 +71,23 @@ it.each([false, true])(
         new AbortController().signal,
         undefined,
         true,
+        { previous: null, revision: "", accept },
       ),
     ).toBe(svg);
     expect(provider).toHaveBeenCalledTimes(1);
+    expect(accept).toHaveBeenCalledOnce();
+    await generateSign(options, new AbortController().signal, undefined, true, {
+      previous: accept.mock.calls[0][0], revision: "لوگو کوچک‌تر شود", accept,
+    });
+    const followup = JSON.parse(provider.mock.calls[1][1].body);
+    expect(followup.previous_response_id).toBe("resp_test");
+    expect(followup.input).toBe("لوگو کوچک‌تر شود");
+    expect(followup).not.toHaveProperty("instructions");
+    await generateSign({ ...options, widthCm: 350 }, new AbortController().signal, undefined, true, {
+      previous: accept.mock.calls[1][0], revision: "", accept,
+    });
+    const resized = JSON.parse(provider.mock.calls[2][1].body);
+    expect(JSON.parse(resized.input)).toEqual({ widthMm: 3500 });
     expect(log).toHaveBeenCalledWith(
       logo
         ? "[Design AI] Estimated USD $0.01686000"
@@ -81,36 +96,24 @@ it.each([false, true])(
     );
     const payload = JSON.parse(provider.mock.calls[0][1].body);
     expect(payload).toMatchObject({
-      model: "gpt-6.1-terra",
+      model: "gpt-6.2-sol",
       reasoning: { effort: "medium" },
-      store: false,
+      store: true,
     });
-    for (const rule of [
-      "حروف برجسته چلنیوم و پلکسی",
-      "بدون درخواست صریح، زیرخط",
-      "فقط وقتی generateLogo برابر true",
-      "following CPL palette",
-      "primaryColor as the exact background fill",
-      "textColor as the exact fill of all lettering",
-      "Never create self-intersecting shapes",
-      "Use editable single-line text elements",
-    ]) {
-      expect(payload.instructions.split(rule)).toHaveLength(2);
-    }
-    expect(payload.instructions).not.toContain(input.businessName);
-    const colors = payload.instructions.match(/#[0-9A-F]{6}\b/g) ?? [];
-    expect(colors).toHaveLength(88);
-    expect(new Set(colors).size).toBe(colors.length);
-    expect(colors).toEqual(expect.arrayContaining(["#000000", "#FFFFFF", "#799AD0", "#7FA898"]));
-    const brief = JSON.parse(payload.input);
-    expect(brief).toEqual({
-      widthMm: 3000,
-      heightMm: 1000,
+    expect(payload.input[0].content).toContain("2D vector storefront sign");
+    expect(payload.input[0].content).toContain("custom vector paths");
+    expect(JSON.stringify(payload.input)).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    expect(payload.input[0].content).toContain("Do not underline any text.");
+    expect(payload.input[0].content).not.toContain(input.businessName);
+    expect(JSON.parse(payload.input[1].content)).toEqual({
       businessName: input.businessName,
       businessDescription: input.businessNote,
-      primaryColor: options.primaryColor,
+      widthMm: 3000,
+      heightMm: 1000,
+      primaryColor: options.primaryColor || null,
+      textColor: logo ? "#fff" : null,
       generateLogo: logo,
-      ...(logo ? { textColor: "#fff", logoDescription: "سبد میوه" } : {}),
+      logoDescription: logo ? "سبد میوه" : null,
     });
   },
 );

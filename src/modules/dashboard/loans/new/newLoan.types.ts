@@ -36,6 +36,7 @@ export type LoanQuote = {
   prepaymentToman: number;
   installmentAmountToman: number;
   totalPaymentToman: number;
+  walletCharge?: number | null;
 };
 
 export type LoanQuoteResponse = LoanQuote | { data: LoanQuote };

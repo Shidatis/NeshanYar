@@ -4,12 +4,14 @@ import {
   type SketchDocument,
 } from "../../domain/documents";
 import {
-  createLocalSketchStorage,
-  getBrowserKeyValueStore,
   SKETCH_STORAGE_FORMAT,
   type SketchDocumentStorage,
 } from "./sketchDocumentStorage";
 export const SKETCH_STORAGE_KEY = "neshanyar.sketch.document";
+
+export function sketchStorageKey(userId: string, workspaceId?: string | null) {
+  return SKETCH_STORAGE_KEY + "." + JSON.stringify([userId, workspaceId ?? null]);
+}
 
 const createDefaultDocument = (): SketchDocument => ({
   id: "sketch-document-1",
@@ -40,10 +42,7 @@ export interface SketchBoot {
 /** Client-only (after mount): reads the locally saved document. */
 export function loadSketchBoot(
   opportunityId: string | null,
-  storage: SketchDocumentStorage = createLocalSketchStorage(
-    getBrowserKeyValueStore(),
-    SKETCH_STORAGE_KEY,
-  ),
+  storage: SketchDocumentStorage,
 ): SketchBoot {
   const writerId = `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const result = storage.load();

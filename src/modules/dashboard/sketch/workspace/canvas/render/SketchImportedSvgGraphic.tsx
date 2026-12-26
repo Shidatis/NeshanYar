@@ -1,6 +1,7 @@
 import { useId, useMemo } from "react";
 import type { ImportedSvgItem } from "../../../domain/documents";
 import { paintElements } from "../../../commands/import-svg/svgPaintParts";
+import { screenStrokeOverride } from "./canvasStroke";
 
 // Work on the preview DOM only. Keep the source markup intact for export and undo.
 function alignPreview(
@@ -8,7 +9,7 @@ function alignPreview(
   position: ImportedSvgItem["importedStrokePosition"],
   appearance: ImportedSvgItem["importedAppearance"],
 ) {
-  if (!appearance?.stroke) return 0;
+  if (!appearance?.stroke && !appearance?.parts?.length) return 0;
   const nodes = paintElements(svg);
   const ns = "http://www.w3.org/2000/svg";
   const defs = svg.ownerDocument.createElementNS(ns, "defs");
@@ -19,8 +20,10 @@ function alignPreview(
   for (const { index, stroke, scale: localScale } of parts) {
     const node = nodes[index];
     if (!node || !stroke || !(localScale > 0)) continue;
-    const width = stroke.mode === "hairline" ? 1 / zoom : stroke.width;
-    if (stroke.mode === "hairline") {
+    const pixel = screenStrokeOverride(stroke, zoom);
+    const width = pixel ? pixel / zoom : stroke.width;
+    if (pixel) {
+      padding = Math.max(padding, width / scale);
       node.style.setProperty("stroke-width", String(width / localScale), "important");
     }
     if (!position || node.localName === "line" || node.localName === "polyline" ||
@@ -73,13 +76,13 @@ export default function SketchImportedSvgGraphic({ item, zoom }: Props) {
 
   const { a, b, c, d, e, f } = item.transform;
   const { importedAppearance, importedStrokePosition, viewBox, markup: source } = item;
-  const hairline = importedAppearance?.stroke?.mode === "hairline" ||
-    importedAppearance?.parts?.some(part => part.stroke?.mode === "hairline");
-  const previewZoom = hairline && zoom > 0 ? zoom : 1;
+  const pixelStroke = screenStrokeOverride(importedAppearance?.stroke, zoom) ||
+    importedAppearance?.parts?.some(part => screenStrokeOverride(part.stroke, zoom));
+  const previewZoom = pixelStroke && zoom > 0 ? zoom : 1;
   const scale = Math.hypot(a, b) || 1;
   const { markup, padding } = useMemo(() => {
     const original = { markup: source, padding: 0 };
-    if ((!importedStrokePosition && !hairline) || typeof DOMParser === "undefined") return original;
+    if ((!importedStrokePosition && !pixelStroke) || typeof DOMParser === "undefined") return original;
     const svg = new DOMParser().parseFromString(source, "image/svg+xml").documentElement;
     if (svg.localName !== "svg") return original;
     const scope = "dn-" + id.replace(/[^a-zA-Z0-9_-]/g, "");
@@ -89,7 +92,7 @@ export default function SketchImportedSvgGraphic({ item, zoom }: Props) {
       svg.setAttribute("viewBox", [x - padding, y - padding, width + padding * 2, height + padding * 2].join(" "));
     }
     return { padding, markup: new XMLSerializer().serializeToString(svg) };
-  }, [source, importedStrokePosition, importedAppearance, viewBox, scale, previewZoom, hairline, id]);
+  }, [source, importedStrokePosition, importedAppearance, viewBox, scale, previewZoom, pixelStroke, id]);
 
   return (
     <g transform={`matrix(${a} ${b} ${c} ${d} ${e} ${f})`}>

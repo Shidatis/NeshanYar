@@ -31,7 +31,7 @@ interface SelectionBoundsOverlayProps {
 }
 
 const HANDLE_SIZE = 8;
-const SELECTION_COLOR = "#0C9E9E";
+const SELECTION_COLOR = "#808080";
 const ROTATION_HANDLE_ANGLES: Partial<Record<ResizeHandle, number>> = {
   "top-left": 0,
   "top-right": 90,
@@ -140,10 +140,11 @@ export default function SelectionBoundsOverlay({
               height={handleSize}
               fill="#ffffff"
               stroke={SELECTION_COLOR}
-              strokeWidth={1}
+              strokeWidth={1.5}
               vectorEffect="non-scaling-stroke"
               pointerEvents="all"
               style={{
+                mixBlendMode: "difference",
                 cursor: panMode ? "inherit" : getResizeCursor(handle.id),
               }}
               onPointerDown={(event) => {
@@ -187,8 +188,9 @@ export default function SelectionBoundsOverlay({
                     L -11 -15
                   "
                   fill="none"
-                  stroke="#1F2937"
-                  strokeWidth={2.4}
+                  stroke="#fff"
+                  style={{ mixBlendMode: "difference" }}
+                  strokeWidth={2.8}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   vectorEffect="non-scaling-stroke"

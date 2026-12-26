@@ -4,6 +4,8 @@ import { DOMParser, XMLSerializer } from "@xmldom/xmldom";
 import { afterEach, expect, it, vi } from "vitest";
 import { generateSign } from "./generateSign";
 
+vi.mock("./designChecks", () => ({ CHECK_AI_DESIGN_DIMENSIONS_AND_GEOMETRY: true }));
+
 vi.mock("st/lib/auth", () => ({
   getAuthStrategy: () => ({ getRequestAuth: () => ({ headers: {} }) }),
 }));
