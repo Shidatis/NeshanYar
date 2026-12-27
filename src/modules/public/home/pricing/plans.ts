@@ -8,7 +8,7 @@ export type PlanFeature = {
 
 export type PlanCode = "basic" | "advanced" | "professional";
 
-export type PlanBillingPeriod = 1 | 3 | 6 | 12;
+export type PlanBillingPeriod = number;
 
 export const PLAN_BILLING_PERIODS: {
   months: PlanBillingPeriod;
