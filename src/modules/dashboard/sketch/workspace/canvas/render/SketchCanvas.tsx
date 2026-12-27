@@ -29,6 +29,7 @@ import {
   type Ref,
   type ReactNode,
 } from "react";
+import { designShortcut, nudgeMm, type DesignCommand } from "../../designShortcuts";
 import { shortcutCode } from "../../shortcutCode";
 import { knifeEnd } from "../../../commands/knife";
 import type { Point } from "@/modules/dashboard/sketch/domain/documents";
@@ -131,6 +132,9 @@ interface SketchCanvasProps {
   onDeleteSelection?: () => boolean;
   onSelectAll?: () => boolean;
   onAlignSelection?: (mode: Alignment, pointer?: Point) => boolean;
+  onCommand?: (command: DesignCommand) => boolean;
+  onNudge?: (delta: Point) => boolean;
+  onConvertOutline?: () => void;
   onGroupSelection?: (ungroup: boolean, all?: boolean) => boolean;
   onCopySelection?: () => boolean;
   onPasteSelection?: (target: Point) => boolean;
@@ -508,6 +512,9 @@ const SketchCanvas = ({
 
   onAlignSelection,
 
+  onCommand,
+  onNudge,
+  onConvertOutline,
   onGroupSelection,
   onCopySelection,
   onPasteSelection,
@@ -1142,6 +1149,9 @@ const SketchCanvas = ({
 
     onAlignSelection,
 
+    onCommand,
+    onNudge,
+    onConvertOutline,
     onGroupSelection,
     onCopySelection,
     onPasteSelection,
@@ -1157,6 +1167,9 @@ const SketchCanvas = ({
 
       onAlignSelection,
 
+      onCommand,
+      onNudge,
+      onConvertOutline,
       onGroupSelection,
       onCopySelection,
       onPasteSelection,
@@ -1268,15 +1281,36 @@ const SketchCanvas = ({
       }
 
       const code = shortcutCode(event);
-      if ((code === "KeyG" || code === "KeyU") &&
-          (event.ctrlKey || event.metaKey) && !event.altKey && (!event.shiftKey || code === "KeyU") &&
+      if (sketchOwnsClipboardKeys && !event.defaultPrevented && !event.isComposing &&
+          ownership.getActive() === null && !isInteractiveKeyTarget(active) &&
+          !isInteractiveKeyTarget(event.target) && !isEditableKeyTarget(active) &&
+          !isEditableKeyTarget(event.target) &&
+          !window.document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"], dialog[open]')) {
+        const delta = nudgeMm(event);
+        const action = designShortcut(event);
+        if (delta || action) {
+          const handlers = latestKeyToolRef.current;
+          const handled = delta ? handlers.onNudge?.(delta) :
+            action && (event.repeat || handlers.onCommand?.(action));
+          if (handled) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+          return;
+        }
+      }
+      const outline = code === "KeyQ" && event.shiftKey;
+      const group = code === "KeyU" || (code === "KeyG" && !event.shiftKey);
+      if ((outline || group) &&
+          (event.ctrlKey || event.metaKey) && !event.altKey &&
           !event.isComposing && !event.repeat && !event.defaultPrevented &&
           sketchOwnsClipboardKeys && ownership.getActive() === null &&
           !isInteractiveKeyTarget(event.target) && !isInteractiveKeyTarget(active) &&
           !(event.target instanceof Element && event.target.closest('[role="dialog"], [role="alertdialog"], dialog'))) {
         event.preventDefault();
         event.stopPropagation();
-        latestKeyToolRef.current.onGroupSelection?.(code === "KeyU", event.shiftKey);
+        if (outline) latestKeyToolRef.current.onConvertOutline?.();
+        else latestKeyToolRef.current.onGroupSelection?.(code === "KeyU", event.shiftKey);
         return;
       }
       const alignment = alignmentCommands.find(command => code === "Key" + command.key);

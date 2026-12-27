@@ -24,6 +24,24 @@ const toItems = (values: string[]) =>
     label: value,
   }));
 
+const getDefaultFirstColor = (
+  colors: string[],
+  defaultColor?: string | null,
+) => nextPricingDefaultOrFirst(null, colors, defaultColor);
+
+const getDefaultSecondColor = (
+  colors: string[],
+  defaultColor?: string | null,
+) => {
+  const firstDefault = getDefaultFirstColor(colors, defaultColor);
+  if (!firstDefault || !colors.length) return null;
+
+  const index = colors.findIndex((color) => color === firstDefault);
+  if (index < 0) return colors[0] ?? null;
+
+  return colors[(index + 1) % colors.length] ?? null;
+};
+
 const SmdLightFields = ({ side, category, disabled = false }: Props) => {
   const { control, getValues, setValue, clearErrors } =
     useFormContext<PricingFormValues>();
@@ -50,10 +68,23 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
     name: `${fieldName}.qualityName`,
   });
 
+  const firstColor = useWatch({
+    control,
+    name: `${fieldName}.firstColor`,
+  });
+
+  const secondColor = useWatch({
+    control,
+    name: `${fieldName}.secondColor`,
+  });
+
   const isEnabled = enabled === true && !disabled;
 
   const isSingle = qualityName === "تکرنگ";
   const isCombined = qualityName === "ترکیبی";
+
+  // ترکیبی همان گزینه‌های تکرنگ را می‌گیرد؛ کیفیت انتخاب‌شده در فرم می‌ماند
+  const optionsQualityName = isCombined ? "تکرنگ" : qualityName;
 
   // گزینه‌های اولیه برای فهرست کیفیت؛ وابسته به انتخاب کیفیت نیست
   const baseOptionsQuery = useSmdOptions({}, isEnabled);
@@ -62,7 +93,7 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
   // دریافت گزینه‌های وابسته به کیفیت
   const costOptionsQuery = useSmdOptions(
     {
-      qualityName,
+      qualityName: optionsQualityName,
     },
     isEnabled && !!qualityName,
   );
@@ -75,15 +106,12 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
   const qualityNames =
     filteredOptions?.qualityNames ?? baseOptions?.qualityNames ?? [];
 
-  const qualityColors = qualityName ? (filteredOptions?.colors ?? []) : [];
-  const firstColors = useMemo(
-    () => (brandName && qualityName ? qualityColors : []),
-    [brandName, qualityName, qualityColors],
+  const qualityColors = useMemo(
+    () => (qualityName ? (filteredOptions?.colors ?? []) : []),
+    [qualityName, filteredOptions?.colors],
   );
-  const secondColors = useMemo(
-    () => (brandName2 && qualityName ? qualityColors : []),
-    [brandName2, qualityName, qualityColors],
-  );
+  const firstColors = qualityColors;
+  const secondColors = qualityColors;
 
   // تا رسیدن گزینه‌ها، رنگ ذخیره‌شده/انتخاب‌شده کیفیت حفظ شود
   const requiresColor = !optionsReady || filteredOptions.requiresColor === true;
@@ -142,19 +170,31 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
     previousBrand.current = currentBrand;
 
     const firstColorPath = `${fieldName}.firstColor` as const;
-    const nextFirstColor =
-      currentBrand && qualityName
-        ? nextPricingDefaultOrFirst(
-            null,
-            qualityColors,
-            filteredOptions?.defaultColor,
-          )
-        : null;
+    if (!currentBrand || !qualityName) {
+      setValue(firstColorPath, null, {
+        shouldDirty: true,
+        shouldValidate: false,
+      });
+      clearErrors([firstColorPath]);
+      return;
+    }
 
-    setValue(firstColorPath, nextFirstColor, {
-      shouldDirty: true,
-      shouldValidate: false,
-    });
+    if (!qualityColors.length) {
+      setValue(firstColorPath, null, {
+        shouldDirty: true,
+        shouldValidate: false,
+      });
+      return;
+    }
+
+    setValue(
+      firstColorPath,
+      getDefaultFirstColor(qualityColors, filteredOptions?.defaultColor),
+      {
+        shouldDirty: true,
+        shouldValidate: false,
+      },
+    );
 
     clearErrors([firstColorPath]);
   }, [
@@ -182,19 +222,31 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
     previousBrand2.current = currentBrand2;
 
     const secondColorPath = `${fieldName}.secondColor` as const;
-    const nextSecondColor =
-      currentBrand2 && qualityName
-        ? nextPricingDefaultOrFirst(
-            null,
-            qualityColors,
-            filteredOptions?.defaultColor,
-          )
-        : null;
+    if (!currentBrand2 || !qualityName) {
+      setValue(secondColorPath, null, {
+        shouldDirty: true,
+        shouldValidate: false,
+      });
+      clearErrors([secondColorPath]);
+      return;
+    }
 
-    setValue(secondColorPath, nextSecondColor, {
-      shouldDirty: true,
-      shouldValidate: false,
-    });
+    if (!qualityColors.length) {
+      setValue(secondColorPath, null, {
+        shouldDirty: true,
+        shouldValidate: false,
+      });
+      return;
+    }
+
+    setValue(
+      secondColorPath,
+      getDefaultSecondColor(qualityColors, filteredOptions?.defaultColor),
+      {
+        shouldDirty: true,
+        shouldValidate: false,
+      },
+    );
 
     clearErrors([secondColorPath]);
   }, [
@@ -271,58 +323,6 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
     clearErrors,
   ]);
 
-  // رنگ پیش‌فرض API وقتی فیلد خالی است
-  useEffect(() => {
-    if (!isEnabled || !showFirstColor || !firstColors.length) return;
-
-    const firstColorPath = `${fieldName}.firstColor` as const;
-    const next = nextPricingDefaultOrFirst(
-      getValues(firstColorPath),
-      firstColors,
-      filteredOptions?.defaultColor,
-    );
-    if (!next) return;
-
-    setValue(firstColorPath, next, {
-      shouldDirty: false,
-      shouldValidate: false,
-    });
-  }, [
-    isEnabled,
-    showFirstColor,
-    firstColors,
-    filteredOptions?.defaultColor,
-    fieldName,
-    getValues,
-    setValue,
-  ]);
-
-  // در ترکیبی، همان پیش‌فرض رنگ اول برای رنگ دوم
-  useEffect(() => {
-    if (!isEnabled || !showSecondColor || !secondColors.length) return;
-
-    const secondColorPath = `${fieldName}.secondColor` as const;
-    const next = nextPricingDefaultOrFirst(
-      getValues(secondColorPath),
-      secondColors,
-      filteredOptions?.defaultColor,
-    );
-    if (!next) return;
-
-    setValue(secondColorPath, next, {
-      shouldDirty: false,
-      shouldValidate: false,
-    });
-  }, [
-    isEnabled,
-    showSecondColor,
-    secondColors,
-    filteredOptions?.defaultColor,
-    fieldName,
-    getValues,
-    setValue,
-  ]);
-
   // برند پیش‌فرض بعد از انتخاب کیفیت (وقتی فیلد خالی است)
   useEffect(() => {
     if (!isEnabled || !qualityName || !brandNames.length) return;
@@ -371,6 +371,55 @@ const SmdLightFields = ({ side, category, disabled = false }: Props) => {
     qualityName,
     brandNames,
     filteredOptions?.defaultBrandName,
+    fieldName,
+    getValues,
+    setValue,
+  ]);
+
+  // بعد از برند، رنگ پیش‌فرض خالی را پر کن
+  useEffect(() => {
+    if (!isEnabled || !qualityColors.length) return;
+
+    if (showFirstColor && getValues(`${fieldName}.brandName`)) {
+      const firstColorPath = `${fieldName}.firstColor` as const;
+      const nextFirstColor = nextPricingDefaultOrFirst(
+        getValues(firstColorPath),
+        qualityColors,
+        filteredOptions?.defaultColor,
+      );
+      if (nextFirstColor) {
+        setValue(firstColorPath, nextFirstColor, {
+          shouldDirty: false,
+          shouldValidate: false,
+        });
+      }
+    }
+
+    if (showSecondColor && getValues(`${fieldName}.brandName2`)) {
+      const secondColorPath = `${fieldName}.secondColor` as const;
+      if (!getValues(secondColorPath)) {
+        const nextSecondColor = getDefaultSecondColor(
+          qualityColors,
+          filteredOptions?.defaultColor,
+        );
+        if (nextSecondColor) {
+          setValue(secondColorPath, nextSecondColor, {
+            shouldDirty: false,
+            shouldValidate: false,
+          });
+        }
+      }
+    }
+  }, [
+    isEnabled,
+    showFirstColor,
+    showSecondColor,
+    brandName,
+    brandName2,
+    firstColor,
+    secondColor,
+    qualityColors,
+    filteredOptions?.defaultColor,
     fieldName,
     getValues,
     setValue,

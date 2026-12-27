@@ -1,4 +1,13 @@
 "use client";
+import type { HeaderCommand } from "../SketchHeader";
+import type { DesignCommand } from "./designShortcuts";
+import { moveSelectionOperation } from "../operations/move-selection/definition";
+import { toDocumentUnit } from "../domain/documents/primitives";
+import { createItemVisibilityResolver, getOutermostGroupId } from "../domain/groups/groupTree";
+import { ResponsiveModal } from "st/components/Modal";
+import ModalHeader from "@/components/modals/ModalHeader";
+import SketchAppearanceSettings from "./canvasRight/settings/SketchAppearanceSettings";
+import { convertSelectedTextToCurves, breakApartSelectedItems, weldSelectedItems, convertSelectedOutline } from "./canvasRight/settings/selectionActions";
 import type { Point } from "../domain/documents";
 import { createSketchId } from "@/modules/dashboard/sketch/utils/createSketchId";
 
@@ -84,6 +93,7 @@ export interface SketchWorkspaceHandle {
 }
 
 interface SketchWorkspaceProps {
+  onHeaderCommand?: (command: HeaderCommand) => void;
   operationStatus?: string;
   onPageSetup?: () => void;
   multiSelect?: boolean;
@@ -95,6 +105,7 @@ interface SketchWorkspaceProps {
 }
 
 const SketchWorkspace = ({
+  onHeaderCommand,
   operationStatus,
   onPageSetup,
   multiSelect,
@@ -253,6 +264,20 @@ const SketchWorkspace = ({
     return removed;
   };
 
+  const selectionActionBusy = useRef(false);
+  const handleConvertOutline = async () => {
+    if (readOnly) return notifyPlanLock?.("design");
+    if (selectionActionBusy.current || canvasRef.current?.isGestureActive()) return;
+    selectionActionBusy.current = true;
+    try {
+      await convertSelectedOutline(session);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "تبدیل حاشیه ناموفق بود.");
+    } finally {
+      selectionActionBusy.current = false;
+    }
+  };
+
   const handleGroupSelection = (ungroup: boolean, all = false, layerId?: string): boolean => {
     if (readOnly) {
       notifyPlanLock?.("design");
@@ -300,7 +325,7 @@ const SketchWorkspace = ({
     return true;
   };
 
-  const handleArrangeSelection = (mode: ArrangeMode): boolean => {
+  const handleArrangeSelection = (mode: ArrangeMode, page = false): boolean => {
     if (readOnly) {
       notifyPlanLock?.("design");
       return false;
@@ -308,10 +333,12 @@ const SketchWorkspace = ({
     if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive())
       return false;
     const store = session.documentStore.getState();
+    const items = store.getDocument().items;
+    const ids = session.editorStore.getState().selectedIds;
     const change = arrangeSelectionOperation.buildChange(
       {
         document: store.getDocument(),
-        selectedIds: session.editorStore.getState().selectedIds,
+        selectedIds: page ? [...new Set(ids.map(id => getOutermostGroupId(items, id)))] : ids,
       },
       mode,
     );
@@ -340,6 +367,67 @@ const SketchWorkspace = ({
       return;
     }
     pickAndImportSvg(session, "replace");
+  };
+  const [appearanceDialog, setAppearanceDialog] = useState<"fill" | "stroke" | null>(null);
+  const closeAppearance = (open: boolean) => { if (!open) setAppearanceDialog(null); };
+  const nudge = (delta: Point) => {
+    if (readOnly || session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive()) return false;
+    const store = session.documentStore.getState();
+    const change = moveSelectionOperation.buildChange({
+      document: store.getDocument(), selectedIds: session.editorStore.getState().selectedIds,
+    }, { dx: toDocumentUnit(delta.x, "mm"), dy: toDocumentUnit(delta.y, "mm") });
+    if (!change) return false;
+    store.applyChange(change, "جابه‌جایی با صفحه‌کلید");
+    return true;
+  };
+
+  const handleCommand = (command: DesignCommand): boolean => {
+    if (session.textEdit.getSnapshot() || canvasRef.current?.isGestureActive()) return false;
+    switch (command) {
+      case "next":
+      case "previous": {
+        const items = session.documentStore.getState().getDocument().items;
+        const visible = createItemVisibilityResolver(items);
+        const roots = items.filter(item => !item.parentId && visible(item.id));
+        if (!roots.length) return false;
+        const editor = session.editorStore.getState();
+        const current = getOutermostGroupId(items, editor.selectedIds[0] ?? "");
+        const i = roots.findIndex(item => item.id === current);
+        const next = command === "next" ? i + 1 : (i < 0 ? 0 : i) - 1;
+        handleActiveToolChange("select");
+        editor.selectItems([roots[(next + roots.length) % roots.length].id], "replace");
+        return true;
+      }
+      case "rectangle": case "circle": case "ellipse": case "text": case "pentagon":
+      case "knife": case "select": case "ruler":
+        handleActiveToolChange(command);
+        return true;
+      case "help": case "assistant": case "download":
+        onHeaderCommand?.(command);
+        return true;
+      case "open": handleOpenSvg(); return true;
+      case "import": handleImportSvg(); return true;
+      case "front": case "back": case "forward": case "backward":
+        return handleArrangeSelection(command);
+      case "pageFront": case "pageBack":
+        return handleArrangeSelection(command === "pageFront" ? "front" : "back", true);
+    }
+    if (!session.editorStore.getState().selectedIds.length) return false;
+    if (readOnly) {
+      notifyPlanLock?.("design");
+      return true;
+    }
+    if (command === "fill" || command === "stroke") {
+      setAppearanceDialog(command);
+      return true;
+    }
+    if (selectionActionBusy.current) return true;
+    const actions = { curves: convertSelectedTextToCurves, apart: breakApartSelectedItems, weld: weldSelectedItems };
+    selectionActionBusy.current = true;
+    void actions[command](session)
+      .catch(error => window.alert(error instanceof Error ? error.message : "عملیات ناموفق بود."))
+      .finally(() => { selectionActionBusy.current = false; });
+    return true;
   };
   const svgDropBusyRef = useRef(false);
   const handleCanvasDragOver = (event: DragEvent<HTMLDivElement>) => {
@@ -399,6 +487,20 @@ const SketchWorkspace = ({
       data-layout-mode={layoutMode}
       className="flex h-full min-h-0 min-w-0 flex-1 overflow-hidden"
     >
+      {appearanceDialog && !readOnly && (
+        <ResponsiveModal isOpen onOpenChange={closeAppearance}
+          modalName={appearanceDialog === "fill" ? "رنگ داخل" : "تنظیمات حاشیه"}
+          desktopModalClassName="w-full max-w-[440px]">
+          <ModalHeader title={appearanceDialog === "fill" ? "رنگ داخل" : "تنظیمات حاشیه"} onOpenChange={closeAppearance} />
+          {appearanceDialog === "fill" ? (
+            <SketchColorPalette session={session} colors={COLORS} grid />
+          ) : (
+            <SketchAppearanceSettings session={session} displayUnit={document.displayUnit}
+              items={document.items.filter(item => selectedIds.includes(item.id))}
+              onActionComplete={() => closeAppearance(false)} />
+          )}
+        </ResponsiveModal>
+      )}
       {/* پنل تنظیمات - سمت راست */}
       {isPanelInLayout("palette", layoutMode) && (
         <PlanLockCapture locked={readOnly} feature="design">
@@ -507,6 +609,9 @@ const SketchWorkspace = ({
               )}
             </>
           }
+          onCommand={handleCommand}
+          onNudge={nudge}
+          onConvertOutline={handleConvertOutline}
           onGroupSelection={handleGroupSelection}
           onDuplicateSelection={handleDuplicateSelection}
           onSelectAll={() => {

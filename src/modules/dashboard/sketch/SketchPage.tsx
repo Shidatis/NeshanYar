@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { useModalRef } from "st/hooks/ModalRef";
 import CompleteOpportunityDesignModal from "./components/CompleteOpportunityDesignModal";
 import SketchPageSetup from "./components/SketchPageSetup";
-import SketchHeader from "./SketchHeader";
+import SketchHeader, { type HeaderCommand } from "./SketchHeader";
 import SketchToolbar from "@/modules/dashboard/sketch/SketchToolbar";
 import sketchChrome from "./SketchResponsiveControls.module.css";
 import { ExportDiagnosticContext, useExportDiagnostics } from "./workspace/canvas/ExportDiagnostics";
@@ -171,6 +171,7 @@ const SketchEditor = ({
   const [previewStore] = useState(createTransformPreviewStore);
   const [multiSelect, setMultiSelect] = useState(false);
   const { diagnostic, exportSvg } = useExportDiagnostics(session);
+  const headerCommand = useRef<((command: HeaderCommand) => void) | null>(null);
   const workspaceRef = useRef<SketchWorkspaceHandle>(null);
   const exportInProgressRef = useRef(false);
   const liveRef = useRef(true);
@@ -379,6 +380,7 @@ const SketchEditor = ({
       >
         <div className="min-w-0 max-w-full shrink-0 overflow-hidden">
           <SketchHeader
+            commandRef={headerCommand}
             session={session}
             onDownload={() => void handleDownload()}
             isDownloading={isDownloading}
@@ -467,7 +469,7 @@ const SketchEditor = ({
         {/* محیط اصلی طراحی */}
         <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
           <ExportDiagnosticContext.Provider value={diagnostic}>
-            <SketchWorkspace operationStatus={saveStatus.state === "error" ? `خطا در ذخیره: ${saveStatus.message ?? ""}` : (lastOperation ?? "آماده طراحی")} onPageSetup={() => { if (readOnly) { notifyPlanLock?.("design"); return; } pageSetupRef.current.open(); }} multiSelect={multiSelect && activeToolId === "select"} ref={workspaceRef} session={session} onMeasurementCountChange={setMeasurementCount} readOnly={readOnly} />
+            <SketchWorkspace onHeaderCommand={command => headerCommand.current?.(command)} operationStatus={saveStatus.state === "error" ? `خطا در ذخیره: ${saveStatus.message ?? ""}` : (lastOperation ?? "آماده طراحی")} onPageSetup={() => { if (readOnly) { notifyPlanLock?.("design"); return; } pageSetupRef.current.open(); }} multiSelect={multiSelect && activeToolId === "select"} ref={workspaceRef} session={session} onMeasurementCountChange={setMeasurementCount} readOnly={readOnly} />
           </ExportDiagnosticContext.Provider>
         </div>
       </div>

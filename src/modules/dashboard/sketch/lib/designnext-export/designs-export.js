@@ -417,12 +417,6 @@
 
     // e6: element matrices from the transform-attribute chain when exact (no getCTM layout).
     const EXPORT_MATRIX_OPTS = Object.freeze({ preferChain: true });
-    // Intermediate (root user unit) geometry is never rounded to output precision.
-    const EXPORT_INTERMEDIATE_OPTS = Object.freeze({
-      numeric: true,
-      decimals: 12,
-    });
-
     /**
      * e6 Single Matrix Export: element user-space path data -> Corel document units in ONE
      * numeric pass, M_final = M_box x M_element (M_box = exportBoxMatrix: viewBox /
@@ -2845,172 +2839,6 @@
       );
     }
 
-    /** Positions exported as real ring geometry (stroke-engine steps 4-5). */
-    const EXPORT_RING_POSITIONS = { outside: 1, inside: 1 };
-
-    function exportStrokePosition(box) {
-      if (!box || (!box.strokeOverride && !box.alignImportedStroke)) {
-        return null;
-      }
-
-      if (box.strokePosition === "center") {
-        return null;
-      }
-
-      const position = box.strokePosition === "inside" ? "inside" : "outside";
-
-      return EXPORT_RING_POSITIONS[position] ? position : null;
-    }
-
-    /**
-     * Ring = DesignVector.outlinePathForPosition in the element's own user space (the screen
-     * paints stroke-width there too), then element matrix -> root -> document. Returns a
-     * fill-only path line in the stroke colour, or "" (caller falls back).
-     */
-    function buildPositionRingOp(
-      el,
-      svg,
-      box,
-      vb,
-      paint,
-      rule,
-      position,
-      rootD,
-      styles,
-    ) {
-      const worldRing = positionRingWorldD(
-        el,
-        svg,
-        box,
-        vb,
-        paint,
-        rule,
-        position,
-        rootD,
-      );
-      if (!worldRing) {
-        return { markup: "", rec: null };
-      }
-      // e7b: ring record = final filled geometry + the original stroke as metadata.
-      const strokeSource = {
-        color: sceneHex(paint.stroke),
-        strokeWidthPx: paint.strokeWidthCanvasPx,
-        strokeWidth: sceneDocStrokeWidth(paint.strokeWidthCanvasPx),
-        position: position,
-      };
-      return sceneAs(
-        {
-          role: "ring",
-          part: "ring",
-          ringPosition: position,
-          strokeSource: strokeSource,
-        },
-        function () {
-          return buildPathOp(
-            worldRing,
-            paint.stroke,
-            "none",
-            0,
-            styles,
-            "nonzero",
-          );
-        },
-      );
-    }
-
-    function buildPositionRingMarkup(
-      el,
-      svg,
-      box,
-      vb,
-      paint,
-      rule,
-      position,
-      rootD,
-      styles,
-    ) {
-      return buildPositionRingOp(
-        el,
-        svg,
-        box,
-        vb,
-        paint,
-        rule,
-        position,
-        rootD,
-        styles,
-      ).markup;
-    }
-
-    /** Ring geometry of buildPositionRingMarkup in document units ("" on failure). */
-    function positionRingWorldD(
-      el,
-      svg,
-      box,
-      vb,
-      paint,
-      rule,
-      position,
-      rootSrc,
-    ) {
-      if (
-        !window.DesignVector ||
-        typeof DesignVector.outlinePathForPosition !== "function"
-      ) {
-        return "";
-      }
-      const k = exportUserStrokeToPx(1, box, vb);
-      const widthUu =
-        k > 1e-9 ? paint.strokeWidthCanvasPx / k : paint.strokeWidthCanvasPx;
-      let userD = "";
-      let matrix = null;
-      try {
-        if (el && typeof DesignGeometry.elementUserPathData === "function") {
-          userD =
-            DesignGeometry.elementUserPathData(el, { numeric: true }) || "";
-          const em = DesignGeometry.getElementMatrixRelativeToRoot(
-            el,
-            svg,
-            EXPORT_MATRIX_OPTS,
-          );
-          matrix = em ? exportPlainMatrix(em) : null;
-        }
-      } catch (e) {
-        userD = "";
-        matrix = null;
-      }
-      if (!userD || !matrix) {
-        // rootSrc: root-user-unit path data, or a function producing it on demand.
-        userD = typeof rootSrc === "function" ? rootSrc() : rootSrc;
-        matrix = null;
-      }
-      const join =
-        box.strokeLineJoin === "round" || box.strokeLineJoin === "bevel"
-          ? box.strokeLineJoin
-          : "miter";
-      const cap =
-        box.strokeLineCap === "round" || box.strokeLineCap === "square"
-          ? box.strokeLineCap
-          : "butt";
-      const ml = Number(box.strokeMiterLimit);
-      const ring = DesignVector.outlinePathForPosition(
-        userD,
-        widthUu,
-        rule,
-        {
-          lineJoin: join,
-          lineCap: cap,
-          miterLimit: Number.isFinite(ml) && ml >= 1 ? ml : 4,
-        },
-        position,
-      );
-      if (!ring || !ring.d) {
-        return "";
-      }
-      // e6: ring (element user units) -> document in one pass: M_box x M_element.
-      return exportBakeUserD(ring.d, matrix, box, vb) || "";
-    }
-
     // ---- e1 clip-path / mask (export only; definitions are never exported by themselves) ----
     const EXPORT_CLIP_SHAPES = {
       path: 1,
@@ -3198,11 +3026,6 @@
           }
         });
       }
-    }
-
-    /** Legacy contract (unchanged): result d, "" = empty / no input / paper missing, null = failed. */
-    function exportIntersectD(d, rule, clipD) {
-      return exportIntersectResult(d, rule, clipD).d;
     }
 
     /** "<tag #id>" label used by the export report. */
@@ -3471,89 +3294,18 @@
       }
     }
 
-    /**
-     * Emit a clipped shape: fill = shape ∩ clip (shape's own fill-rule kept), stroke = stroke
-     * outline (centre band, or outside/inside ring) ∩ clip as a filled path in the stroke colour,
-     * same convention as the position rings. Order matches the unclipped emission.
-     */
-    function pushClippedShape(
-      ctx,
-      worldD,
-      rule,
-      paint,
-      clipD,
-      ringWorldFn,
-      strokeStyle,
-    ) {
-      if (!clipD) {
-        return; // fully clipped: nothing visible on screen either
-      }
-      const hasStroke =
-        paint.stroke &&
-        paint.stroke !== "none" &&
-        paint.strokeWidthCanvasPx > 0;
-      let strokeD = "";
-      if (hasStroke) {
-        let band = "";
-        if (ctx.positionMode && ringWorldFn) {
-          band = ringWorldFn() || "";
-        }
-        if (
-          !band &&
-          window.DesignVector &&
-          typeof DesignVector.outlinePathFromStroke === "function"
-        ) {
-          const w =
-            (ctx.positionMode === "outside" ? 2 : 1) *
-            paint.strokeWidthCanvasPx *
-            pxToCorelScale();
-          const o = DesignVector.outlinePathFromStroke(
-            worldD,
-            w,
-            rule,
-            strokeStyle,
-          );
-          band = o && o.d ? o.d : "";
-        }
-        if (band) {
-          const sr = exportIntersectResult(band, "nonzero", clipD);
-          strokeD = sr.d || "";
-          if (sr.status === "failed" || sr.status === "paper-missing") {
-            reportClipBoolean(
-              "stroke-clip-failed",
-              ctx.box,
-              ctx.el,
-              { position: ctx.positionMode || "center" },
-              sr,
-              "exported without stroke",
-            );
-          }
-        }
-        if (!band) {
-          // e7c3s3: no stroke geometry (ring and outline both failed) -> never drop silently.
-          const el = ctx.el;
-          const what = el
-            ? "<" +
-              exportLocalName(el) +
-              (el.getAttribute("id") ? " #" + el.getAttribute("id") : "") +
-              ">"
-            : "<?>";
-          const position = ctx.positionMode || "center";
-          console.warn(
-            "export: clipped stroke not reproduced (stroke outline failed): " +
-              what +
-              " position=" +
-              position,
-          );
-          lastExportReport.push({
-            box: ctx.box ? ctx.box.id : null,
-            kind: "stroke-dropped",
-            element: what,
-            position: position,
-            reason: "clipped stroke outline failed",
-            result: "exported without stroke",
-          });
-        }
+    // A native clip keeps the original stroke on its path, even at clip edges.
+    function pushClippedShape(ctx, worldD, rule, paint, clipD) {
+      if (!clipD) return;
+      if (paint.stroke && paint.stroke !== "none" && paint.strokeWidthCanvasPx > 0) {
+        const op = buildPathOp(worldD, paint.fill, paint.stroke, paint.strokeWidthCanvasPx, ctx.styles, rule);
+        if (!op.markup) return;
+        const id = "sketch-clip-" + ctx.styles.clipIndex++;
+        if (op.rec) op.rec.geometry.strokeClip = { id, d: clipD };
+        op.markup = '  <clipPath id="' + id + '"><path d="' + escapeXml(clipD) + '"/></clipPath>\n' +
+          op.markup.replace("<path", '<path clip-path="url(#' + id + ')"');
+        scenePush(ctx.lines, op);
+        return;
       }
       let fillD = "";
       if (paint.fill && paint.fill !== "none") {
@@ -3570,46 +3322,7 @@
           );
         }
       }
-      const fillLine = fillD
-        ? sceneAs({ role: "clipped", part: "fill" }, function () {
-            return buildPathOp(fillD, paint.fill, "none", 0, ctx.styles, rule);
-          })
-        : null;
-      const strokeLine = strokeD
-        ? sceneAs(
-            {
-              role: "clipped",
-              part: "stroke-band",
-              positionMode: ctx.positionMode || null,
-              strokeSource: {
-                color: sceneHex(paint.stroke),
-                strokeWidthPx: paint.strokeWidthCanvasPx,
-                strokeWidth: sceneDocStrokeWidth(paint.strokeWidthCanvasPx),
-                position: ctx.positionMode || "center",
-              },
-            },
-            function () {
-              return buildPathOp(
-                strokeD,
-                paint.stroke,
-                "none",
-                0,
-                ctx.styles,
-                "nonzero",
-              );
-            },
-          )
-        : null;
-      if (ctx.positionMode) {
-        scenePush(
-          ctx.positionMode === "inside" ? ctx.ringsAfter : ctx.ringsBefore,
-          strokeLine,
-        );
-        scenePush(ctx.lines, fillLine);
-        return;
-      }
-      scenePush(ctx.lines, fillLine);
-      scenePush(ctx.lines, strokeLine);
+      if (fillD) scenePush(ctx.lines, buildPathOp(fillD, paint.fill, "none", 0, ctx.styles, rule));
     }
 
     function exportStrokeStyle(el, box) {
@@ -3663,7 +3376,6 @@
       styles,
       prep,
       lines,
-      rings,
     ) {
       const res = prep && prep.texts ? prep.texts.get(textEl) : null;
       const label = String(textEl.textContent || "")
@@ -3677,37 +3389,9 @@
         );
         const m = tm ? exportPlainMatrix(tm) : null;
         let n = 0;
-        // e7c3s1: `paths` = every Path op this <text> emitted, over all element-local arrays
-        // (main + before + after), so clipped-run stroke bands and rings are counted too.
-        const opArrays = [lines];
-        if (rings) {
-          [rings.before, rings.after].forEach(function (a) {
-            if (a && opArrays.indexOf(a) < 0) {
-              opArrays.push(a);
-            }
-          });
-        }
-        const opCount = function () {
-          return opArrays.reduce(function (sum, a) {
-            return sum + a.length;
-          }, 0);
-        };
-        // e7c3s2: every glyph run gets its own before/main/after; after the run they are flushed
-        // into this <text>'s main array (before -> main -> after), so runs paint as units:
-        // outside R0.ring R0.fill R1.ring R1.fill, inside R0.fill R0.ring R1.fill R1.ring.
-        const emitRun = function (run, runIndex, runBefore, runMain, runAfter) {
+        const emitRun = function (run, runIndex, runMain) {
           // e6: glyph outlines -> document in one pass (M_box x M_text).
           const worldD = exportBakeUserD(run.d, m, box, vb);
-          // Root-user-unit outlines, only computed when a position ring needs them.
-          const rootD = function () {
-            return m
-              ? DesignGeometry.applySvgMatrixToPathData(
-                  run.d,
-                  m,
-                  EXPORT_INTERMEDIATE_OPTS,
-                )
-              : run.d;
-          };
           if (!worldD) {
             return;
           }
@@ -3738,78 +3422,15 @@
             });
           }
           if (clip.clipD !== null) {
-            pushClippedShape(
-              {
-                lines: runMain,
-                ringsBefore: runBefore,
-                ringsAfter: runAfter,
-                positionMode: rings && rings.positionMode,
-                styles: styles,
-                box: box,
-                el: run.leaf,
-              },
-              worldD,
-              "nonzero",
-              paint,
-              clip.clipD,
-              function () {
-                return positionRingWorldD(
-                  null,
-                  svg,
-                  box,
-                  vb,
-                  paint,
-                  "nonzero",
-                  rings.positionMode,
-                  rootD,
-                );
-              },
-              exportStrokeStyle(run.leaf, box),
-            );
+            pushClippedShape({ lines: runMain, styles, box, el: run.leaf }, worldD, "nonzero", paint, clip.clipD);
             return;
-          }
-          if (
-            rings &&
-            rings.positionMode &&
-            paint.stroke !== "none" &&
-            paint.strokeWidthCanvasPx > 0
-          ) {
-            // Outside/inside (box stroke): ring of the glyph outlines like other shapes.
-            const ring = buildPositionRingOp(
-              null,
-              svg,
-              box,
-              vb,
-              paint,
-              "nonzero",
-              rings.positionMode,
-              rootD,
-              styles,
-            );
-            if (ring.markup) {
-              scenePush(
-                rings.positionMode === "inside" ? runAfter : runBefore,
-                ring,
-              );
-              scenePush(
-                runMain,
-                buildPathOp(worldD, paint.fill, "none", 0, styles, "nonzero"),
-              );
-              return;
-            }
           }
           pushCenterStrokeLines(runMain, worldD, paint, styles, "nonzero");
         };
         res.runs.forEach(function (run, runIndex) {
-          const before = opCount();
-          const runBefore = [];
-          const runMain = [];
-          const runAfter = [];
-          emitRun(run, runIndex, runBefore, runMain, runAfter);
-          sceneFlushOps(lines, runBefore);
-          sceneFlushOps(lines, runMain);
-          sceneFlushOps(lines, runAfter);
-          n += opCount() - before;
+          const before = lines.length;
+          emitRun(run, runIndex, lines);
+          n += lines.length - before;
         });
         lastExportTextReport.push({
           box: box.id,
@@ -3912,10 +3533,9 @@
         height: box.height,
       };
       const maps = buildExportClassPaintMaps(svg);
-      // e7c2s3: one box-wide output list; each element's ops are appended as a unit
-      // (before -> main -> after), so paint order is A.ring A.fill B.ring B.fill.
+      // Each element keeps its own fill and stroke in document order.
       const output = [];
-      const positionMode = exportStrokePosition(box);
+
       try {
         // e1: <use> -> real cloned shapes (export-only mount); defs/symbol/clipPath/... content
         // is not painted by itself, so it is not exported by itself either.
@@ -3936,12 +3556,7 @@
           : shapes;
         const sceneOuter = sceneSrc;
         const sceneUseIds = new Map(); // e7c1: <use> instance (expanded g[data-dn-use]) -> index
-        // e7c2 step 1: every element gets its own local op arrays (before = ring/fallback that
-        // paints under the fill, main = fill / fill+stroke / centred stroke, after = inside ring).
-        // Step 2 (e7c2s2): pushClippedShape/pushImportedTextMarkup write only into these locals.
-        // Step 3 (e7c2s3): each element is flushed as a unit into `output` (before, main, after),
-        // so an element's ring/fill/inside ring never interleave with another element's ops.
-        const emitElement = function (el, elIndex, before, main, after) {
+        const emitElement = function (el, elIndex, main) {
           if (el.closest && el.closest("[data-outside-stroke]")) {
             return;
           }
@@ -3956,7 +3571,7 @@
               tag: exportLocalName(el),
               index: elIndex,
               elementId: el.getAttribute("id") || null,
-              positionMode: positionMode,
+              positionMode: null,
               // e7c1: every op of this drawable (fill, stroke, ring, ring fallback, clip
               // parts, glyph runs of a <text>) belongs to one paint group.
               paintGroupId: "b" + box.id + ":e" + elIndex,
@@ -3967,13 +3582,7 @@
             };
           }
           if (exportLocalName(el) === "text") {
-            // e7c2 step 2: glyph runs, their rings/fallbacks and the live-text fallback go to
-            // this element's local arrays (run order unchanged).
-            pushImportedTextMarkup(el, svg, box, vb, maps, styles, prep, main, {
-              positionMode: positionMode,
-              before: before,
-              after: after,
-            });
+            pushImportedTextMarkup(el, svg, box, vb, maps, styles, prep, main);
             return;
           }
           // e6 Single Matrix Export: element geometry in its own user space (numeric, no
@@ -3994,17 +3603,6 @@
           if (!worldD) {
             return;
           }
-          // Root-user-unit data, only computed when a position ring falls back to it.
-          const localD = function () {
-            return elPlain
-              ? DesignGeometry.applySvgMatrixToPathData(
-                  userD,
-                  elPlain,
-                  EXPORT_INTERMEDIATE_OPTS,
-                )
-              : userD;
-          };
-          const closed = /[zZ]/.test(String(userD));
           const paint = resolveExportShapePaint(el, box, maps);
           if (editor.exportGradient) {
             for (const key of ["fill", "stroke"]) {
@@ -4057,70 +3655,7 @@
               : null;
           }
           if (clip.clipD !== null) {
-            // e7c2 step 2: clipped fill + stroke band go to this element's local arrays.
-            pushClippedShape(
-              {
-                lines: main,
-                ringsBefore: before,
-                ringsAfter: after,
-                positionMode: positionMode && closed ? positionMode : null,
-                styles: styles,
-                box: box,
-                el: el,
-              },
-              worldD,
-              rule,
-              paint,
-              clip.clipD,
-              function () {
-                return positionRingWorldD(
-                  el,
-                  svg,
-                  box,
-                  vb,
-                  paint,
-                  rule,
-                  positionMode,
-                  localD,
-                );
-              },
-              exportStrokeStyle(el, box),
-            );
-            return;
-          }
-          if (
-            positionMode && !fallbackStroke &&
-            paint.stroke !== "none" &&
-            paint.strokeWidthCanvasPx > 0 &&
-            closed
-          ) {
-            // Outside/inside stroke: real ring geometry (filled with the stroke colour);
-            // The shape is fill-only; failed ring geometry must abort export.
-            const ring = buildPositionRingOp(
-              el,
-              svg,
-              box,
-              vb,
-              paint,
-              rule,
-              positionMode,
-              localD,
-              styles,
-            );
-            const target = positionMode === "inside" ? after : before;
-            if (ring.markup) {
-              scenePush(target, ring);
-            } else {
-              const name = box.name || box.id || "شکل";
-              const width = Number(Number(paint.strokeWidthCanvasPx).toPrecision(5));
-              throw new Error(
-                `ساخت حاشیهٔ «${name}» با ضخامت ${width} پیکسل ناموفق بود. خروجی متوقف شد تا حاشیهٔ نادرست ایجاد نشود.`,
-              );
-            }
-            scenePush(
-              main,
-              buildPathOp(worldD, paint.fill, "none", 0, styles, rule),
-            );
+            pushClippedShape({ lines: main, styles, box, el }, worldD, rule, paint, clip.clipD);
             return;
           }
           scenePush(
@@ -4136,13 +3671,9 @@
           );
         };
         ordered.forEach(function (el, elIndex) {
-          const before = [];
           const main = [];
-          const after = [];
-          emitElement(el, elIndex, before, main, after);
-          sceneFlushOps(output, before);
+          emitElement(el, elIndex, main);
           sceneFlushOps(output, main);
-          sceneFlushOps(output, after);
         });
         sceneSrc = sceneOuter;
       } finally {
@@ -4367,6 +3898,7 @@
       const pagePx = getExportPageFrame(); // identical page frame for PAGE and SELECTION
       // e7b: same registry, plus the class allocation log the scene model carries.
       const styles = sceneWrapStyles(getCorelStyleRegistry());
+      styles.clipIndex = 0;
 
       lastExportTextReport = [];
       lastExportReport = [];

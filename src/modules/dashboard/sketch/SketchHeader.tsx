@@ -17,9 +17,12 @@ import {
 } from "icons";
 import { useRouter } from "next/navigation";
 import Button from "st/components/Button";
-import { useId, useState } from "react";
+import { useId, useState, useImperativeHandle, type Ref } from "react";
+
+export type HeaderCommand = "assistant" | "help" | "download";
 
 const SketchHeader = ({
+  commandRef,
   session,
   canClearPage,
   onClearPage,
@@ -34,6 +37,7 @@ const SketchHeader = ({
   isCompleting = false,
   readOnly = false,
 }: {
+  commandRef?: Ref<(action: HeaderCommand) => void>;
   session: SketchSession;
   canClearPage: boolean;
   onClearPage: () => void;
@@ -52,6 +56,12 @@ const SketchHeader = ({
   const [headerOpen, setHeaderOpen] = useState(false);
   const headerPanelId = useId();
   const promptRef = useModalRef();
+  const [helpOpen, setHelpOpen] = useState(false);
+  useImperativeHandle(commandRef, () => (action: HeaderCommand) => {
+    if (action === "assistant") promptRef.current.open();
+    if (action === "help") setHelpOpen(true);
+    if (action === "download" && canExport && !isDownloading && !isCompleting) onDownload();
+  });
   return (
     <div
       className={`${styles.header} bg-surface-subtle items-center justify-between`}
@@ -61,7 +71,7 @@ const SketchHeader = ({
       >
         <IconRulerCrossPen width={24} height={24} color="" />
         <h6 className="heading-5">استودیو طراحی تابلویار</h6>
-        <CanvasHelp />
+        <CanvasHelp isOpen={helpOpen} onOpenChange={setHelpOpen} />
         <DesignPromptModal session={session} ref={promptRef} />
         <Button
           className={`${styles.headerToggle} shadow-sm`}
@@ -106,7 +116,7 @@ const SketchHeader = ({
           onPress={() => promptRef.current.open()}
           iconLeft={<IconStarsMinimalistic width={20} height={20} />}
         >
-          دستیار هوش مصنوعی
+          دستیار هوش مصنوعی(آزمایشی)
         </Button>
         <div
           id={`${headerPanelId}-actions`}
