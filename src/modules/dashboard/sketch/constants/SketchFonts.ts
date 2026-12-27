@@ -1,6 +1,10 @@
 // Auto-generated. Do not edit manually.
 export const SKETCH_FONTS = [
   {
+    "id": "Anton",
+    "label": "Anton"
+  },
+  {
     "id": "B Arabic Style",
     "label": "B Arabic Style"
   },
@@ -233,8 +237,16 @@ export const SKETCH_FONTS = [
     "label": "B Ziba"
   },
   {
+    "id": "Bebas Neue",
+    "label": "Bebas Neue"
+  },
+  {
     "id": "Dima Esfahan",
     "label": "Dima Esfahan"
+  },
+  {
+    "id": "DM Serif Display",
+    "label": "DM Serif Display"
   },
   {
     "id": "IR Luxury",
@@ -247,6 +259,10 @@ export const SKETCH_FONTS = [
   {
     "id": "Kalameh",
     "label": "Kalameh"
+  },
+  {
+    "id": "Lobster",
+    "label": "Lobster"
   },
   {
     "id": "Mj __ Tikeh",
@@ -1257,8 +1273,16 @@ export const SKETCH_FONTS = [
     "label": "Morabba"
   },
   {
+    "id": "Pacifico",
+    "label": "Pacifico"
+  },
+  {
     "id": "Pinar",
     "label": "Pinar"
+  },
+  {
+    "id": "Poppins",
+    "label": "Poppins"
   },
   {
     "id": "Rokh Normal",

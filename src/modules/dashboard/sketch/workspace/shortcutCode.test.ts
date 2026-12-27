@@ -62,6 +62,7 @@ it.each([
   "H",
   "L",
   "P",
+  "Q",
   "R",
   "T",
   "U",
@@ -73,4 +74,8 @@ it.each([
   for (const key of ["あ", "ض", "ש", "Ж", "Ω", "Dead"]) {
     expect(shortcutCode({ key, code })).toBe(code);
   }
+});
+
+it("resolves Persian Q without a physical key code", () => {
+  expect(shortcutCode({ key: "ض" })).toBe("KeyQ");
 });

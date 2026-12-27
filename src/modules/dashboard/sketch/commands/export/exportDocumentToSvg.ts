@@ -30,11 +30,9 @@ export async function prepareDesignNextExport(
 ) {
   const items = exportItems(document, selectedIds);
   const converted = new Map<string, SketchDocument["items"][number]>();
-  const outlinedRects = new Set<string>();
   for (const item of items) {
     // The SVG reader strips invisible rects as layout frames before paint resolution.
     if (item.type === "rectangle" && (!item.fill || item.fill === "none") && !item.stroke) {
-      outlinedRects.add(item.id);
       converted.set(item.id, {
         ...item,
         stroke: {
@@ -73,8 +71,8 @@ export async function prepareDesignNextExport(
   const exportBoxes = selected.boxes.map((box) => ({
     ...box,
     contrastStrokeWidth: MIN_STROKE_WIDTH_PX,
-    alignImportedStroke: !box.strokeOverride && box.strokePosition !== "center",
-    strokePosition: outlinedRects.has(box.id) ? "center" as const : box.strokePosition,
+    // SVG strokes are centered. Only manual outline conversion creates geometry.
+    strokePosition: "center" as const,
   }));
   const exporter = createDesignNextExporter(
     runtime,

@@ -77,8 +77,11 @@
       : "";
     const fillNoneAttr =
       o.paint && o.paint.fill === "none" ? ' fill="none"' : "";
+    const clip = o.geometry.strokeClip;
+    const prefix = clip ? '  <clipPath id="' + escapeXml(clip.id) + '"><path d="' + escapeXml(clip.d) + '"/></clipPath>\n' : "";
     return (
-      "  <path" +
+      prefix + "  <path" +
+      (clip ? ' clip-path="url(#' + escapeXml(clip.id) + ')"': "") +
       classAttr +
       fillNoneAttr +
       strokeAttrs +
