@@ -5,7 +5,6 @@ import {
   formatSubscriptionPlanTitle,
   getRemainingPlanDays,
 } from "@/modules/dashboard/subscription/SubscriptionBanner";
-import type { DisplayPlan } from "@/modules/public/home/pricing/mapSubscriptionPlans";
 import PlanOfferGrid from "@/modules/public/home/pricing/PlanOfferGrid";
 import { getPlanPeriodPricing } from "@/modules/public/home/pricing/plans";
 import { useSubscriptionPlans } from "@/modules/public/home/pricing/useSubscriptionPlans";
@@ -110,7 +109,10 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
     });
   };
 
-  const handlePurchase = (plan: DisplayPlan, billingMonths: number) => {
+  const handlePurchase = (
+    plan: { code: string; title: string; price: number },
+    billingMonths: number,
+  ) => {
     if (
       buyingForOtherWorkspace ||
       !hasPaidSubscription ||
@@ -155,6 +157,7 @@ const BuySubscriptionModal = ({ ref }: { ref: ModalRefType }) => {
 
         <PlanOfferGrid
           key={isOpen ? "open" : "closed"}
+          source="api"
           enabled={isOpen}
           cardsClassName="gap-16x grid grid-cols-1 md:grid-cols-3"
           isPurchasePending={isPending}

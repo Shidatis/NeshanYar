@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mapPurchasablePlans } from "./mapSubscriptionPlans";
-import { getPlanPeriodPricing } from "./plans";
+import { getPlanDisplayPricing, getPlanPeriodPricing, PLANS } from "./plans";
 import type { SubscriptionPlanItem } from "./subscriptionPlans.types";
 
 const item = (
@@ -58,5 +58,29 @@ describe("getPlanPeriodPricing", () => {
       originalPrice: 14_700_000,
       discountPercent: 5,
     });
+  });
+});
+
+describe("getPlanDisplayPricing", () => {
+  const basic = PLANS.find((plan) => plan.code === "basic")!;
+
+  it("shows the static monthly list price and 50% discount", () => {
+    expect(getPlanDisplayPricing(basic, { months: 1, discountPercent: 0 })).toEqual(
+      {
+        price: 4_900_000,
+        originalPrice: 9_800_000,
+        discountPercent: 50,
+      },
+    );
+  });
+
+  it("keeps the static list price when a longer duration is discounted", () => {
+    expect(getPlanDisplayPricing(basic, { months: 3, discountPercent: 5 })).toEqual(
+      {
+        price: 13_965_000,
+        originalPrice: 29_400_000,
+        discountPercent: 53,
+      },
+    );
   });
 });
