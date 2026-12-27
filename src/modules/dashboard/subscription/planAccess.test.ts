@@ -86,6 +86,14 @@ describe("planAccess", () => {
     ).toBe(false);
     expect(
       canOperatePlanFeature({
+        subscription: paid("basic"),
+        isReady: true,
+        feature: "sms",
+        now,
+      }),
+    ).toBe(true);
+    expect(
+      canOperatePlanFeature({
         subscription: paid("advanced"),
         isReady: true,
         feature: "chat",

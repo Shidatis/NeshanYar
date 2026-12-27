@@ -26,6 +26,7 @@ const noopSubscribe = () => () => {};
 type Props = {
   session: SketchSession;
   colors: string[];
+  grid?: boolean;
 };
 
 export const PALETTE_UNSUPPORTED_MESSAGE =
@@ -71,7 +72,7 @@ const sameKey = (a: string | null | undefined, b: string | null) =>
  * Left click: fill. Right click: stroke color only.
  * The first "no color" button removes fill (left) / stroke (right).
  */
-function SketchColorPalette({ session, colors }: Props) {
+function SketchColorPalette({ session, colors, grid }: Props) {
   const document = useSyncExternalStore(
     session.documentStore.subscribe,
     () => session.documentStore.getState().getDocument(),
@@ -157,7 +158,7 @@ function SketchColorPalette({ session, colors }: Props) {
     <div className="relative flex h-full shrink-0">
       <div
         aria-label="پالت رنگ داخلی"
-        className="flex h-full w-10 shrink-0 scrollbar-none flex-col gap-0 overflow-y-auto"
+        className={grid ? "flex max-h-80 flex-wrap gap-1 overflow-y-auto" : "flex h-full w-10 shrink-0 scrollbar-none flex-col gap-0 overflow-y-auto"}
       >
         {swatches.map((color, index) => {
           const isFill = sharedFill !== "mixed" && sameKey(sharedFill, color);

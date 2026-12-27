@@ -8,6 +8,7 @@ import { designUpdate, generateSign, type DesignTurn } from "./generateSign";
 import { ColorSwatch } from "react-aria-components";
 import ModalHeader from "@/components/modals/ModalHeader";
 import { COLORS } from "@/constants/constants";
+import Badge from "st/components/Badge";
 import Button from "st/components/Button";
 import Checkbox from "st/components/Form/Checkbox";
 import NumberInput from "st/components/Form/NumberInput";
@@ -324,7 +325,14 @@ export default function DesignPromptModal({
       >
         <div className="gap-16x flex flex-col">
           <ModalHeader
-            title="دستیار هوش مصنوعی"
+            title={
+              <>
+                دستیار هوش مصنوعی
+                <Badge color="warning" variant="filled" size="sm">
+                  آزمایشی
+                </Badge>
+              </>
+            }
             description={
               useLocalOpenAI
                 ? "تولید با کلید محلی، بدون ثبت در تاریخچه و سهمیه نشان‌یار"
@@ -345,6 +353,10 @@ export default function DesignPromptModal({
               </Button>
             }
           />
+
+          <p className="bg-surface-brandSubtle text-font-brand body-base rounded-8r p-12x">
+            این نسخه اولیه و آزمایشی است و در نسخه‌های بعدی به‌روزرسانی می‌شود.
+          </p>
 
           <Stepper currentStep={step} steps={STEPS} />
 

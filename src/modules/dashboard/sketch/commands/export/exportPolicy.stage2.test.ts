@@ -95,6 +95,20 @@ describe("Stage 2 export policy: unconverted text never reaches the SVG", () => 
     expect(pricingDocument(plain)).toBe(plain);
   });
 
+  it.each(["inside", "outside"] as const)("keeps %s outlines as strokes for page, selection and pricing", async position => {
+    const stroke = { position, width: 3, color: "#123456", mode: "normal" as const, join: "round" as const, miterLimit: 4 };
+    const source = doc([{ ...rect, stroke }]);
+    for (const [design, ids] of [[source, []], [source, ["r"]], [pricingDocument(source), []]] as const) {
+      await prepareDesignNextExport(design, ids);
+      expect(runtime.createDesignNextExporter).toHaveBeenLastCalledWith(
+        expect.anything(), [expect.objectContaining({
+          strokePosition: "center", stroke: stroke.color, strokeWidth: 3, strokeLineJoin: "round",
+        })], expect.anything(), "mm", expect.anything(),
+      );
+    }
+    expect(stroke.position).toBe(position);
+  });
+
   it("adds a 0.2 mm outline to a colorless rectangle on the export copy only", async () => {
     const empty = { ...rect, fill: null };
     await prepareDesignNextExport(doc([empty, { ...rect, id: "painted" }]));

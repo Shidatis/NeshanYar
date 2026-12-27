@@ -132,6 +132,10 @@ export const AllTab = {
     label: "صفحه طراحی",
     link: "/dashboard/design",
   },
+  personalAssistant: {
+    label: "دستیار شخصی",
+    link: "/dashboard/assistant",
+  },
   reportAssistant: {
     label: "دستیار گزارش",
     link: "/dashboard/report-assistant",

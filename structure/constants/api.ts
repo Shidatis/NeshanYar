@@ -181,6 +181,11 @@ export const SendApi = {
   conversationAction: (id: string, type: "end" | "revoke-link") =>
     `/conversations/${id}/${type}`,
   sendMessage: (id: string) => `/conversations/${id}/messages`,
+  createAssistantChat: "/assistant/chats",
+  updateAssistantChat: (id: string) => `/assistant/chats/${id}`,
+  deleteAssistantChat: (id: string) => `/assistant/chats/${id}`,
+  sendAssistantMessage: (id: string) => `/assistant/chats/${id}/messages`,
+  transcribeAssistant: "/assistant/transcribe",
   readConversation: (id: string) => `/conversations/${id}/read`,
   addOrRemoveLike: (token: string, messageId: string) =>
     `/conversations/${token}/messages/${messageId}/like`,
@@ -737,6 +742,26 @@ export const GetApi = {
   loanDetail: {
     url: (id: string) => `/loans/${id}`,
     key: (id: string) => [`/loans/${id}`],
+  },
+  assistantOptions: {
+    url: "/assistant/options",
+    key: ["/assistant/options"],
+  },
+  assistantQuota: {
+    url: "/assistant/quota",
+    key: ["/assistant/quota"],
+  },
+  assistantMemory: {
+    url: "/assistant/memory",
+    key: ["/assistant/memory"],
+  },
+  assistantChats: {
+    url: "/assistant/chats",
+    key: ["/assistant/chats"],
+  },
+  assistantChat: {
+    url: (id: string) => `/assistant/chats/${id}`,
+    key: (id: string) => [`/assistant/chats/${id}`],
   },
   //ai designs
   aiDesigns: {
