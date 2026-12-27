@@ -4,24 +4,32 @@ import { useState } from "react";
 import LoadingSpinner from "st/components/LoadingSpinner";
 import RSegmentedTabs from "st/components/Tab/RSegmentedTabs";
 import PlanCard from "./PlanCard";
+import type { DisplayPlan } from "./mapSubscriptionPlans";
 import {
   getDurationPeriodLabel,
   getDurationTabLabel,
+  getPlanDisplayPricing,
   getPlanPeriodPricing,
+  PLAN_BILLING_PERIODS,
+  PLANS,
+  type Plan,
 } from "./plans";
-import type { DisplayPlan } from "./mapSubscriptionPlans";
 import { useSubscriptionPlans } from "./useSubscriptionPlans";
 
+type OfferPlan = Pick<Plan, "code" | "title" | "price"> | DisplayPlan;
+
 type PlanOfferGridProps = {
+  source?: "static" | "api";
   enabled?: boolean;
   cardsClassName: string;
   tabListClassName?: string;
-  onPurchase?: (plan: DisplayPlan, months: number) => void;
+  onPurchase?: (plan: OfferPlan, months: number) => void;
   pendingPlanCode?: string;
   isPurchasePending?: boolean;
 };
 
 const PlanOfferGrid = ({
+  source = "static",
   enabled = true,
   cardsClassName,
   tabListClassName,
@@ -29,16 +37,24 @@ const PlanOfferGrid = ({
   pendingPlanCode,
   isPurchasePending,
 }: PlanOfferGridProps) => {
-  const { plans, durations, isLoading } = useSubscriptionPlans(enabled);
+  const useApi = source === "api";
+  const api = useSubscriptionPlans(useApi && enabled);
   const [billingMonths, setBillingMonths] = useState<number | null>(null);
 
+  const durations = useApi ? api.durations : PLAN_BILLING_PERIODS;
   const selectedDuration =
     durations.find((duration) => duration.months === billingMonths) ??
     durations[0];
 
-  if (isLoading || !selectedDuration) {
+  if (useApi && (api.isLoading || !selectedDuration)) {
     return <LoadingSpinner fullPage={false} />;
   }
+
+  if (!selectedDuration) {
+    return null;
+  }
+
+  const plans: Array<Plan | DisplayPlan> = useApi ? api.plans : PLANS;
 
   return (
     <div className="gap-16x flex w-full flex-col">
@@ -54,7 +70,9 @@ const PlanOfferGrid = ({
       />
       <div className={cardsClassName}>
         {plans.map((plan) => {
-          const pricing = getPlanPeriodPricing(plan.price, selectedDuration);
+          const pricing = useApi
+            ? getPlanPeriodPricing(plan.price, selectedDuration)
+            : getPlanDisplayPricing(plan as Plan, selectedDuration);
           return (
             <PlanCard
               key={plan.code}
