@@ -117,9 +117,10 @@ export const UserNavConfig: NavItemConfig[] = [
     key: "design",
     icon: IconPen,
   },
-  ...(process.env.NODE_ENV === "development"
-    ? [{ key: "personalAssistant" as const, icon: IconStarsMinimalistic }]
-    : []),
+  {
+    key: "personalAssistant",
+    icon: IconStarsMinimalistic,
+  },
   {
     key: "reportAssistant",
     icon: IconStarsMinimalistic,

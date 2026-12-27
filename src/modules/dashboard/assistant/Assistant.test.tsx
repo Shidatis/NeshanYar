@@ -1,10 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { describe, it, expect, vi } from "vitest";
 import Composer from "./Composer";
 import ChatSidebar from "./ChatSidebar";
 import Bubble from "./Bubble";
 import AssistantQuota from "./AssistantQuota";
+import { readReply, storageKey } from "./chat";
 
 it("displays the personal assistant quota as reported by the server", () => {
   const html = renderToStaticMarkup(
@@ -17,17 +19,19 @@ it("displays the personal assistant quota as reported by the server", () => {
 function TestComposer({ busy = false }: { busy?: boolean }) {
   const methods = useForm({ defaultValues: { draft: "پیام آزمایشی" } });
   return (
-    <Composer
-      methods={methods}
-      busy={busy}
-      locked={false}
-      files={[]}
-      setFiles={vi.fn()}
-      stop={vi.fn()}
-      send={vi.fn()}
-      allowed={() => true}
-      error={vi.fn()}
-    />
+    <QueryClientProvider client={new QueryClient()}>
+      <Composer
+        methods={methods}
+        busy={busy}
+        locked={false}
+        files={[]}
+        setFiles={vi.fn()}
+        stop={vi.fn()}
+        send={vi.fn()}
+        allowed={() => true}
+        error={vi.fn()}
+      />
+    </QueryClientProvider>
   );
 }
 describe("assistant controls", () => {
@@ -94,5 +98,38 @@ describe("assistant controls", () => {
     );
     for (const value of ["کپی کد", "کپی", "تولید مجدد"])
       expect(html).toContain('aria-label="' + value + '"');
+  });
+});
+
+it("isolates assistant storage by account and workspace", () => {
+  expect(
+    new Set([
+      storageKey("a", "b"),
+      storageKey("b", "b"),
+      storageKey("a", "c"),
+    ]).size,
+  ).toBe(3);
+});
+
+it("reads text and images from streamed events", async () => {
+  const events = [
+    { type: "response.output_text.delta", delta: "سلام" },
+    {
+      type: "response.output_item.done",
+      item: { type: "image_generation_call", result: "AA==" },
+    },
+    { type: "response.completed" },
+  ];
+  const update = vi.fn();
+  await readReply(
+    new Response(
+      events.map((e) => "data: " + JSON.stringify(e) + "\n\n").join(""),
+    ),
+    update,
+    "gpt-5.6-luna",
+  );
+  expect(update.mock.lastCall?.[0]).toMatchObject({
+    text: "سلام",
+    files: [{ url: "data:image/png;base64,AA==" }],
   });
 });
