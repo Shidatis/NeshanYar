@@ -232,13 +232,13 @@ export default function DesignPromptModal({
       if (action === "generate") {
         let next: DesignTurn | null = null;
         const input = {
-            widthCm: widthValue,
-            heightCm: heightValue,
-            businessName,
-            businessNote,
-            textColor: chooseTextColor ? textColor : null,
-            primaryColor: chooseColor ? selectedColor : null,
-            logoDescription: designLogo ? logoNote : null,
+          widthCm: widthValue,
+          heightCm: heightValue,
+          businessName,
+          businessNote,
+          textColor: chooseTextColor ? textColor : null,
+          primaryColor: chooseColor ? selectedColor : null,
+          logoDescription: designLogo ? logoNote : null,
         };
         if (previous && !designUpdate(input, previous, revision)) {
           setStep(4);
@@ -253,7 +253,13 @@ export default function DesignPromptModal({
               content: `خودتقاطع ${count} شکل اصلاح شد. قبل از انتقال، پیش‌نمایش را بررسی کنید.`,
             }),
           useLocalOpenAI,
-          { previous, revision, accept: turn => { next = turn; } },
+          {
+            previous,
+            revision,
+            accept: (turn) => {
+              next = turn;
+            },
+          },
         );
         controller.signal.throwIfAborted();
         setPrevious(next);
@@ -410,10 +416,10 @@ export default function DesignPromptModal({
             {step === 4 && previous && (
               <TextAreaInput
                 label="تغییرات طرح قبلی"
-                placeholder="مثلاً لوگو رو کوچک‌تر کن و رنگ نوشته رو سفید کن"
+                placeholder="لوگو رو کوچک‌تر کن، نوشته رو کشیده‌تر کن و رنگ زمینه رو تیره‌تر کن."
                 rows={2}
                 value={revision}
-                onChange={value => setRevision(value ?? "")}
+                onChange={(value) => setRevision(value ?? "")}
               />
             )}
           </div>
@@ -442,13 +448,21 @@ export default function DesignPromptModal({
                   </Button>
                 )}
                 <Button className="w-full sm:w-fit" onPress={goNext}>
-                  {step === 3 ? (previous ? "ادامه به پیش‌نمایش" : "تولید طرح") : "ادامه"}
+                  {step === 3
+                    ? previous
+                      ? "ادامه به پیش‌نمایش"
+                      : "تولید طرح"
+                    : "ادامه"}
                 </Button>
               </div>
             ) : (
               <div className="gap-8x flex w-full flex-col sm:w-auto sm:flex-row">
                 {previous && (
-                  <Button variant="outlined" isDisabled={!revision.trim()} onPress={() => void run("generate")}>
+                  <Button
+                    variant="outlined"
+                    isDisabled={!revision.trim()}
+                    onPress={() => void run("generate")}
+                  >
                     اعمال تغییرات
                   </Button>
                 )}
@@ -603,7 +617,7 @@ function StepBody({
         <h6 className="heading-b6">چه نامی روی تابلو نوشته شود؟</h6>
         <TextInput
           label="نام کسب‌وکار"
-          placeholder="مثال: تابلو یار"
+          placeholder="مثال: کافه ریشه"
           value={businessName}
           onChange={(value) => onBusinessName(value ?? "")}
           hasStar
@@ -614,7 +628,7 @@ function StepBody({
         <div className="gap-4x flex flex-col">
           <TextAreaInput
             label="توضیح کوتاه در مورد کسب‌وکار"
-            placeholder="یک توضیح کوتاه در مورد کسب‌وکار خود بنویسید"
+            placeholder="کافه‌ای با فضای گرم و سنتی، طراحی مینیمال با تایپوگرافی نستعلیق و تأکید روی نام کافه."
             rows={4}
             value={businessNote}
             onChange={(value) =>
@@ -660,7 +674,7 @@ function StepBody({
             <div className="gap-4x flex flex-col">
               <TextAreaInput
                 label="توضیح لوگوی دلخواه"
-                placeholder="یک توضیح برای لوگو مورد نظر خود بنویسید"
+                placeholder="ترکیب خلاقانه دانه قهوه و بوته چای، با فرم ساده و مدرن در سمت چپ نوشته."
                 rows={4}
                 value={logoNote}
                 onChange={(value) =>
