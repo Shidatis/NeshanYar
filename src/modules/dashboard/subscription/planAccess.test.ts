@@ -100,6 +100,30 @@ describe("planAccess", () => {
         now,
       }),
     ).toBe(true);
+    expect(
+      canOperatePlanFeature({
+        subscription: paid("basic"),
+        isReady: true,
+        feature: "aiModel",
+        now,
+      }),
+    ).toBe(false);
+    expect(
+      canOperatePlanFeature({
+        subscription: paid("advanced"),
+        isReady: true,
+        feature: "aiModel",
+        now,
+      }),
+    ).toBe(true);
+    expect(
+      canOperatePlanFeature({
+        subscription: paid("professional"),
+        isReady: true,
+        feature: "aiModel",
+        now,
+      }),
+    ).toBe(true);
   });
 
   it("reports lock reasons for toast without treating unloaded as no-access", () => {
