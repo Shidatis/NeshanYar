@@ -112,6 +112,12 @@ const AdminUserTable = () => {
     },
     summary: [
       {
+        field: "createdAt",
+        label: "تاریخ ثبت‌نام",
+        hasDateFormatter: true,
+        hasTime: true,
+      },
+      {
         field: "subscriptionStartsAt",
         label: "تاریخ شروع اشتراک",
         render: ({ rowData }) => (
@@ -180,6 +186,12 @@ const AdminUserTable = () => {
     {
       field: "phone",
       title: "شماره تماس",
+    },
+    {
+      field: "createdAt",
+      title: "تاریخ ثبت‌نام",
+      hasDateFormatter: true,
+      hasTime: true,
     },
     {
       field: "workspaceCount",
