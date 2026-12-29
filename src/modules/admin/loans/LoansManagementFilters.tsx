@@ -42,7 +42,7 @@ const isLoanSortBy = (value: unknown): value is LoanSortBy =>
 
 type AdminLoanPlan = {
   id: string;
-  title: string;
+  name: string;
 };
 
 const LoanManagementFilters = () => {
@@ -56,10 +56,16 @@ const LoanManagementFilters = () => {
     const plans = plansResponse?.data ?? [];
     return createListFilter("planId", "طرح: همه طرح‌ها", [
       { id: "all", label: "همه طرح‌ها" },
-      ...plans.map((plan) => ({
-        id: plan.id,
-        label: plan.title,
-      })),
+      ...plans
+        .filter(
+          (item) =>
+            !String(item.name ?? "").includes("به زودی") &&
+            !String(item.name ?? "").includes("بزودی"),
+        )
+        .map((plan) => ({
+          id: plan.id,
+          label: plan.name,
+        })),
     ]);
   }, [plansResponse]);
 
