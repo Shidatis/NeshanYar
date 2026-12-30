@@ -16,6 +16,7 @@ const page = () => {
       urlFilterPrefix="f_"
       urlFilterKeys={["search", "sort", "status", "section"]}
       defaultFilters={{ sort: "newest" }}
+      defaultPageSize={10}
     >
       <ProactiveLogs />
     </InfiniteListContainer>
