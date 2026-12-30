@@ -116,7 +116,6 @@ const FEATURE_LABELS = [
 const COMING_SOON_FEATURE_LABELS = new Set<string>([
   "تولید و نصب",
   "هوش تجاری (BI)",
-  "مدل هوش مصنوعی (AI-Model)",
 ]);
 
 function features(
