@@ -40,8 +40,8 @@ const planLabel = (row: AdminSubscriptionRow) => {
   return "—";
 };
 
-const isExpiredSubscription = (row: AdminSubscriptionRow) =>
-  row.bucket === "expired";
+const canGrantSubscription = (row: AdminSubscriptionRow) =>
+  row.bucket === "expired" || row.bucket === "due_soon";
 
 const AdminSubscriptionTable = () => {
   const router = useRouter();
@@ -59,10 +59,11 @@ const AdminSubscriptionTable = () => {
   };
 
   const openGrant = (row: AdminSubscriptionRow) => {
-    if (!isExpiredSubscription(row)) return;
+    if (!canGrantSubscription(row)) return;
     grantSubscriptionRef.current.open({
       workspaceId: row.workspaceId,
       workspaceName: row.workspaceName,
+      bucket: row.bucket,
     });
   };
 
@@ -136,7 +137,7 @@ const AdminSubscriptionTable = () => {
       field: "grant",
       title: "اعطای اشتراک",
       render: ({ rowData }) =>
-        isExpiredSubscription(rowData) ? (
+        canGrantSubscription(rowData) ? (
           <Button
             variant="outlined"
             size="sm"
@@ -205,7 +206,7 @@ const AdminSubscriptionTable = () => {
         type: "custom",
         render: ({ rowData }) => (
           <div className="gap-8x flex flex-col">
-            {isExpiredSubscription(rowData) && (
+            {canGrantSubscription(rowData) && (
               <Button
                 variant="outlined"
                 className="w-full"

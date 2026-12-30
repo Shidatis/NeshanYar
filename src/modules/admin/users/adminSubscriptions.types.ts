@@ -75,4 +75,5 @@ export type AdminGrantSubscriptionBody = {
 export type GrantSubscriptionPayload = {
   workspaceId?: string;
   workspaceName?: string;
+  bucket?: AdminSubscriptionBucket;
 };

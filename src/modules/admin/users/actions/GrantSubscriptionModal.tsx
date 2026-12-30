@@ -60,7 +60,7 @@ type Props = {
 const GrantSubscriptionModal = ({ ref }: Props) => {
   const methods = useForm<FormValues>({ defaultValues: DEFAULT_VALUES });
 
-  const { isOpen, close } =
+  const { isOpen, close, payload } =
     useModalController<GrantSubscriptionPayload>({
       ref,
       onOpen: (nextPayload) => {
@@ -155,7 +155,7 @@ const GrantSubscriptionModal = ({ ref }: Props) => {
       >
         <ModalHeader
           title="اعطای اشتراک"
-          description="میزکار با اشتراک منقضی را انتخاب کنید و اشتراک را برای آن ثبت کنید."
+          description="میزکار با اشتراک منقضی یا سررسید را انتخاب کنید و اشتراک را برای آن ثبت کنید."
           onOpenChange={handleOpenChange}
         />
 
@@ -167,7 +167,10 @@ const GrantSubscriptionModal = ({ ref }: Props) => {
             totalItemsKey="data.total"
             hasPagination
             fetchFirst={isOpen}
-            params={{ planScope: "all", bucket: "expired" }}
+            params={{
+              planScope: "all",
+              bucket: payload?.bucket ?? "expired",
+            }}
             transformData={(items: AdminSubscriptionWorkspaceOption[]) =>
               (items ?? []).map((workspace) => ({
                 id: workspace.id,
