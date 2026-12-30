@@ -58,3 +58,21 @@ export type AdminSubscriptionsOptionsData = {
   plans?: AdminSubscriptionPlanOption[];
   dueSoonDays?: number;
 };
+
+export type AdminSubscriptionWorkspaceOption = {
+  id: string;
+  name: string;
+  ownerFullName?: string;
+};
+
+export type AdminGrantSubscriptionBody = {
+  workspaceId: string;
+  planCode?: string;
+  months?: number;
+  day?: number;
+};
+
+export type GrantSubscriptionPayload = {
+  workspaceId?: string;
+  workspaceName?: string;
+};
