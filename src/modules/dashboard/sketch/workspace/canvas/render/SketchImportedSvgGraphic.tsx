@@ -1,3 +1,4 @@
+import { inlineSvgText } from "./inlineSvgText";
 import { useId, useMemo } from "react";
 import type { ImportedSvgItem } from "../../../domain/documents";
 import { paintElements } from "../../../commands/import-svg/svgPaintParts";
@@ -94,15 +95,16 @@ export default function SketchImportedSvgGraphic({ item, zoom }: Props) {
     return { padding, markup: new XMLSerializer().serializeToString(svg) };
   }, [source, importedStrokePosition, importedAppearance, viewBox, scale, previewZoom, pixelStroke, id]);
 
+  const lettering = useMemo(() => inlineSvgText(markup), [markup]);
   return (
     <g transform={`matrix(${a} ${b} ${c} ${d} ${e} ${f})`}>
-      <image
+      {lettering ?? <image
         x={item.viewBox.x - padding}
         y={item.viewBox.y - padding}
         width={item.viewBox.width + 2 * padding}
         height={item.viewBox.height + 2 * padding}
         href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`}
-      />
+      />}
     </g>
   );
 }

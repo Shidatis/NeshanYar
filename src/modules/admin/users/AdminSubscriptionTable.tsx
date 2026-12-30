@@ -5,6 +5,7 @@ import type {
   AdminSubscriptionBucket,
   AdminSubscriptionRow,
 } from "@/modules/admin/users/adminSubscriptions.types";
+import GrantSubscriptionModal from "@/modules/admin/users/actions/GrantSubscriptionModal";
 import SubscriptionRenew from "@/modules/admin/users/actions/SubscriptionRenew";
 import type { ActionMenuItem } from "st/components/ActionMenu";
 import Badge from "st/components/Badge";
@@ -39,9 +40,13 @@ const planLabel = (row: AdminSubscriptionRow) => {
   return "—";
 };
 
+const isExpiredSubscription = (row: AdminSubscriptionRow) =>
+  row.bucket === "expired";
+
 const AdminSubscriptionTable = () => {
   const router = useRouter();
   const renewSubscriptionRef = useModalRef();
+  const grantSubscriptionRef = useModalRef();
 
   const openDetails = (row: AdminSubscriptionRow) => {
     if (!row.ownerUserId) return;
@@ -51,6 +56,14 @@ const AdminSubscriptionTable = () => {
   const openRenew = (row: AdminSubscriptionRow) => {
     if (!row.ownerUserId) return;
     renewSubscriptionRef.current.open({ id: row.ownerUserId });
+  };
+
+  const openGrant = (row: AdminSubscriptionRow) => {
+    if (!isExpiredSubscription(row)) return;
+    grantSubscriptionRef.current.open({
+      workspaceId: row.workspaceId,
+      workspaceName: row.workspaceName,
+    });
   };
 
   const rowActions = (row: AdminSubscriptionRow): ActionMenuItem[] => [
@@ -120,6 +133,22 @@ const AdminSubscriptionTable = () => {
       },
     },
     {
+      field: "grant",
+      title: "اعطای اشتراک",
+      render: ({ rowData }) =>
+        isExpiredSubscription(rowData) ? (
+          <Button
+            variant="outlined"
+            size="sm"
+            onPress={() => openGrant(rowData)}
+          >
+            اعطای اشتراک
+          </Button>
+        ) : (
+          "—"
+        ),
+    },
+    {
       field: "ac",
       title: "عملیات",
       width: 100,
@@ -176,6 +205,15 @@ const AdminSubscriptionTable = () => {
         type: "custom",
         render: ({ rowData }) => (
           <div className="gap-8x flex flex-col">
+            {isExpiredSubscription(rowData) && (
+              <Button
+                variant="outlined"
+                className="w-full"
+                onPress={() => openGrant(rowData)}
+              >
+                اعطای اشتراک
+              </Button>
+            )}
             {rowActions(rowData).map((action) => (
               <Button
                 key={action.id}
@@ -204,6 +242,7 @@ const AdminSubscriptionTable = () => {
         }}
       />
       <SubscriptionRenew ref={renewSubscriptionRef} />
+      <GrantSubscriptionModal ref={grantSubscriptionRef} />
     </>
   );
 };
