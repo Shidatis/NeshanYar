@@ -1,6 +1,6 @@
 import ProactiveLogs from "@/modules/admin/proactive-support/ProactiveLogs";
 import type { Metadata } from "next";
-import { ListContainer } from "st/components/ListContainer";
+import { InfiniteListContainer } from "st/components/ListContainer";
 import { GetApi } from "st/constants/api";
 import { AllTab } from "st/constants/tabular";
 
@@ -10,15 +10,16 @@ export const metadata: Metadata = {
 
 const page = () => {
   return (
-    <ListContainer
+    <InfiniteListContainer
       url={GetApi.adminProactiveSupportLogs.url}
       queryKey={GetApi.adminProactiveSupportLogs.key}
       urlFilterPrefix="f_"
       urlFilterKeys={["search", "sort", "status", "section"]}
       defaultFilters={{ sort: "newest" }}
+      defaultPageSize={10}
     >
       <ProactiveLogs />
-    </ListContainer>
+    </InfiniteListContainer>
   );
 };
 

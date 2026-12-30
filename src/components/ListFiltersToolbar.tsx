@@ -2,7 +2,7 @@
 
 import type { ComboOption } from "st/components/Form/Combobox/Combobox";
 import FilterDropDown from "st/components/Form/Combobox/components/FilterDropDown";
-import { useListContainer } from "st/components/ListContainer";
+import { useListFilters } from "st/components/ListContainer";
 import { SearchBar, SortToggle } from "st/components/Table";
 import type { SortOption } from "st/components/Table/TableRelated/SortToggle";
 
@@ -44,7 +44,7 @@ type Props = {
 };
 
 /**
- * Search + dropdown filters + sort bound to `ListContainer`.
+ * Search + dropdown filters + sort bound to `ListContainer` or `InfiniteListContainer`.
  *
  * The toolbar measures its own width, so a variable filter count does not
  * depend on the viewport (the sidebar already consumed part of it):
@@ -64,7 +64,7 @@ const ListFiltersToolbar = ({
   onSortChange,
   isDisabled = false,
 }: Props) => {
-  const { filters, setFilters } = useListContainer();
+  const { filters, setFilters } = useListFilters();
   const sort: SortOption =
     sortProp ??
     (sortFilterKey === "sort"

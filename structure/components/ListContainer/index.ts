@@ -9,6 +9,7 @@ export {
   InfiniteListContext,
   useInfiniteList,
 } from "./context/InfiniteListContext";
+export { useListFilters } from "./hooks/useListFilters";
 export type {
   IListContainerProps,
   IListContextValue,

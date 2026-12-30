@@ -105,14 +105,11 @@ const EdgeSummary = ({ config }: Props) => {
 
         <SummaryRow
           label="سایز لبه"
-          value={formatSummaryValue(edgeSize, "میلی‌متر")}
+          value={formatSummaryValue(edgeSize, "سانتی‌متر")}
         />
 
         {showImplementationModel && (
-          <SummaryRow
-            label="مدل اجرای لبه"
-            value={edge.implementationModel}
-          />
+          <SummaryRow label="مدل اجرای لبه" value={edge.implementationModel} />
         )}
 
         {/* پانچ لبه */}

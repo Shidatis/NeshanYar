@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { api } from "st/lib/api";
 import {
   IInfiniteListContainerProps,
@@ -43,6 +43,7 @@ const InfiniteListContainer = ({
   needParamsForFetch,
   defaultSortBy,
   datakey = "data.items",
+  totalItemsKey = "data.total",
   hasNextPageKey = "data.pagination.hasNextPage",
   children,
   urlFilterPrefix,
@@ -100,6 +101,18 @@ const InfiniteListContainer = ({
         return hasNext ? allPages.length + 1 : undefined;
       }
 
+      const loaded = allPages.reduce(
+        (sum, page) => sum + getPageItems(page, datakey).length,
+        0,
+      );
+      const total = totalItemsKey
+        ? getNestedValue(lastPage, totalItemsKey)
+        : undefined;
+
+      if (typeof total === "number") {
+        return loaded < total ? allPages.length + 1 : undefined;
+      }
+
       const items = getPageItems(lastPage, datakey);
       return items.length < pageSize ? undefined : allPages.length + 1;
     },
@@ -118,6 +131,18 @@ const InfiniteListContainer = ({
     setSortAscending(ascending);
   };
 
+  const {
+    fetchNextPage: queryFetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = query;
+
+  const fetchNextPage = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      queryFetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, queryFetchNextPage]);
+
   const value: IInfiniteListContextValue = {
     pageSize,
     filters,
@@ -125,11 +150,7 @@ const InfiniteListContainer = ({
     sortAscending,
     data,
     hasNextPage: query.hasNextPage ?? false,
-    fetchNextPage: () => {
-      if (query.hasNextPage && !query.isFetchingNextPage) {
-        query.fetchNextPage();
-      }
-    },
+    fetchNextPage,
     isLoading: query.isLoading,
     isFetchingNextPage: query.isFetchingNextPage,
     isError: query.isError,
