@@ -36,6 +36,7 @@ export interface IInfiniteListContainerProps extends PropsWithChildren {
   defaultSortBy?: string;
   /** Path to the items array on each page response. Defaults to `data.items`. */
   datakey?: string;
+  totalItemsKey?: string;
   hasNextPageKey?: string;
   urlFilterPrefix?: string;
   urlFilterKeys?: readonly string[];

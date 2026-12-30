@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useContext, useMemo } from "react";
 import { MobileList } from "./MobileList";
 import { getNestedValue } from "st/utils/utils";
 import {
@@ -8,10 +8,15 @@ import {
 } from "../types/Table.types";
 import { useBreakpoint } from "../hook/tableHook";
 import { Table } from "../Table";
-import { useListContainer } from "st/components/ListContainer";
+import {
+  InfiniteListContext,
+  ListContainerContext,
+} from "st/components/ListContainer";
 import { useSidebarStore } from "st/store/sidebar";
 import MobileConfigCard from "./MobileConfigCard";
 import { resolveTableRowKey } from "../utils/tableUtils";
+import { LoadMoreTrigger } from "../TableRelated/LoadMoreTrigger";
+import LoadingSpinner from "st/components/LoadingSpinner";
 
 /** Tablet: sidebar open → mobile cards, collapsed → desktop table */
 const TABLET_BREAKPOINTS: Breakpoint[] = ["md"];
@@ -68,31 +73,45 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
   const isTablet = TABLET_BREAKPOINTS.includes(breakpoint);
   const useMobileLayout = isPhone || (isTablet && !sidebarCollapsed);
 
-  const {
-    data,
-    isLoading,
-    isError,
-    pageNumber,
-    setPageNumber,
-    pageSize,
-    hasPagination,
-    sortBy,
-    sortAscending,
-    setSorting,
-    hasFilter,
-    refetch,
-  } = useListContainer();
+  const list = useContext(ListContainerContext);
+  const infinite = useContext(InfiniteListContext);
+
+  if (!list && !infinite) {
+    throw new Error(
+      "TableResponsive must be used within ListContainer or InfiniteListContainer",
+    );
+  }
+
+  const isInfinite = !!infinite;
+  const data = infinite?.data ?? list?.data;
+  const isLoading = infinite?.isLoading ?? list?.isLoading ?? false;
+  const isError = infinite?.isError ?? list?.isError ?? false;
+  const pageNumber = list?.pageNumber;
+  const setPageNumber = list?.setPageNumber;
+  const pageSize = infinite?.pageSize ?? list?.pageSize ?? 8;
+  const hasPagination = isInfinite ? false : (list?.hasPagination ?? false);
+  const sortBy = infinite?.sortBy ?? list?.sortBy;
+  const sortAscending = infinite?.sortAscending ?? list?.sortAscending ?? false;
+  const setSorting = infinite?.setSorting ?? list?.setSorting;
+  const hasFilter = infinite?.hasFilter ?? list?.hasFilter ?? false;
+  const refetch = infinite?.refetch ?? list?.refetch;
+  const hasNextPage = infinite?.hasNextPage ?? false;
+  const isFetchingNextPage = infinite?.isFetchingNextPage ?? false;
+  const fetchNextPage = infinite?.fetchNextPage;
 
   const extractedData = useMemo(() => {
+    if (isInfinite) {
+      return Array.isArray(data) ? data : [];
+    }
+
     const raw = datakey
       ? getNestedValue(data, datakey)
       : data?.items || data || [];
     return Array.isArray(raw) ? raw : [];
-  }, [data, datakey]);
+  }, [data, datakey, isInfinite]);
 
-  const totalItems: number | null = totalItemsKey
-    ? getNestedValue(data, totalItemsKey)
-    : null;
+  const totalItems: number | null =
+    !isInfinite && totalItemsKey ? getNestedValue(data, totalItemsKey) : null;
 
   if (hasPagination && !totalItemsKey) throw Error("missing totalItemsKey");
 
@@ -153,58 +172,79 @@ export function TableResponsive<T extends Record<string, any>, TActions = any>({
   const ResolvedMobileComponent =
     MobileComponent ?? ConfigMobileComponent ?? undefined;
 
+  const infiniteFooter =
+    isInfinite && !isLoading && !isError && extractedData.length > 0 ? (
+      <>
+        {hasNextPage && fetchNextPage ? (
+          <LoadMoreTrigger
+            key={extractedData.length}
+            onVisible={fetchNextPage}
+          />
+        ) : null}
+        {isFetchingNextPage ? (
+          <LoadingSpinner fullPage={false} className="py-12x" />
+        ) : null}
+      </>
+    ) : null;
+
   if (useMobileLayout && ResolvedMobileComponent) {
     return (
-      <MobileList
-        title={title}
-        data={extractedData}
-        Component={ResolvedMobileComponent}
-        itemActions={mobileActions}
-        isLoading={isLoading}
-        isError={isError}
-        errorMessage={props.errorMessage}
-        onRefetch={props.onRefetch ?? refetch}
-        totalItems={totalItems}
-        pageNumber={pageNumber}
-        setPageNumber={setPageNumber}
-        pageSize={pageSize}
-        hasPagination={showPagination && hasPagination}
-        paginationPlacement={props.paginationPlacement}
-        className={props.className}
-        rowKey={rowKey}
-        selectionMode={props.selectionMode}
-        selectedKeys={mobileSelectedKeys}
-        onSelectionChange={handleMobileSelectionChange}
-        emptyState={props.emptyState}
-        hasFilter={hasFilter}
-        filteredEmptyTitle={props.filteredEmptyTitle}
-        filteredEmptyDescription={props.filteredEmptyDescription}
-        renderEmptyState={
-          props.renderEmptyState
-            ? () => props.renderEmptyState!({} as any)
-            : undefined
-        }
-      />
+      <>
+        <MobileList
+          title={title}
+          data={extractedData}
+          Component={ResolvedMobileComponent}
+          itemActions={mobileActions}
+          isLoading={isLoading}
+          isError={isError}
+          errorMessage={props.errorMessage}
+          onRefetch={props.onRefetch ?? refetch}
+          totalItems={totalItems}
+          pageNumber={pageNumber}
+          setPageNumber={setPageNumber}
+          pageSize={pageSize}
+          hasPagination={showPagination && hasPagination}
+          paginationPlacement={props.paginationPlacement}
+          className={props.className}
+          rowKey={rowKey}
+          selectionMode={props.selectionMode}
+          selectedKeys={mobileSelectedKeys}
+          onSelectionChange={handleMobileSelectionChange}
+          emptyState={props.emptyState}
+          hasFilter={hasFilter}
+          filteredEmptyTitle={props.filteredEmptyTitle}
+          filteredEmptyDescription={props.filteredEmptyDescription}
+          renderEmptyState={
+            props.renderEmptyState
+              ? () => props.renderEmptyState!({} as any)
+              : undefined
+          }
+        />
+        {infiniteFooter}
+      </>
     );
   }
 
   return (
-    <Table
-      title={title}
-      data={extractedData}
-      isLoading={isLoading}
-      isError={isError}
-      hasPagination={showPagination && hasPagination}
-      pageNumber={pageNumber}
-      pageSize={pageSize}
-      setPageNumber={setPageNumber}
-      totalItems={totalItems}
-      sortBy={sortBy}
-      sortAscending={sortAscending}
-      setSorting={setSorting}
-      hasFilter={hasFilter}
-      {...props}
-      onRefetch={props.onRefetch ?? refetch}
-    />
+    <>
+      <Table
+        title={title}
+        data={extractedData}
+        isLoading={isLoading}
+        isError={isError}
+        hasPagination={showPagination && hasPagination}
+        pageNumber={pageNumber}
+        pageSize={pageSize}
+        setPageNumber={setPageNumber}
+        totalItems={totalItems}
+        sortBy={sortBy}
+        sortAscending={sortAscending}
+        setSorting={setSorting}
+        hasFilter={hasFilter}
+        {...props}
+        onRefetch={props.onRefetch ?? refetch}
+      />
+      {infiniteFooter}
+    </>
   );
 }
