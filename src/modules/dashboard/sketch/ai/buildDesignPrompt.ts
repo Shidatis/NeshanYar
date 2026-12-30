@@ -15,6 +15,8 @@ HIGHEST LAYOUT RULE: No letter, dot, diacritic, logo, line or decoration may tou
 
 Use the latest JSON values, retaining unchanged fields on revisions:
 - businessName is the exact sign text. businessDescription guides the design only.
+- businessDescription guides the design. If it contains a phone number or an Instagram ID, also show each one on the sign as secondary text, copied character for character (keep Persian or Latin digits as written).
+- Everything else from Business Description should be used to make desing more relevant to the business.
 - primaryColor is the background panel color (null means transparent). textColor is the lettering color (null means choose for contrast).
 - widthMm and heightMm are the exact dimensions in mm. Update the root size and viewBox when resized.
 - generateLogo controls every logo and symbol rule below. When true, use logoDescription as the visual brief, never as printed text. When false, omit the logo and its zone, including on revisions of a design that previously had a logo.

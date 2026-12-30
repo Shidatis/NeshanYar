@@ -5,6 +5,7 @@ import type {
   AdminSubscriptionBucket,
   AdminSubscriptionRow,
 } from "@/modules/admin/users/adminSubscriptions.types";
+import GrantSubscriptionModal from "@/modules/admin/users/actions/GrantSubscriptionModal";
 import SubscriptionRenew from "@/modules/admin/users/actions/SubscriptionRenew";
 import type { ActionMenuItem } from "st/components/ActionMenu";
 import Badge from "st/components/Badge";
@@ -39,9 +40,13 @@ const planLabel = (row: AdminSubscriptionRow) => {
   return "—";
 };
 
+const canGrantSubscription = (row: AdminSubscriptionRow) =>
+  row.bucket === "expired" || row.bucket === "due_soon";
+
 const AdminSubscriptionTable = () => {
   const router = useRouter();
   const renewSubscriptionRef = useModalRef();
+  const grantSubscriptionRef = useModalRef();
 
   const openDetails = (row: AdminSubscriptionRow) => {
     if (!row.ownerUserId) return;
@@ -51,6 +56,15 @@ const AdminSubscriptionTable = () => {
   const openRenew = (row: AdminSubscriptionRow) => {
     if (!row.ownerUserId) return;
     renewSubscriptionRef.current.open({ id: row.ownerUserId });
+  };
+
+  const openGrant = (row: AdminSubscriptionRow) => {
+    if (!canGrantSubscription(row)) return;
+    grantSubscriptionRef.current.open({
+      workspaceId: row.workspaceId,
+      workspaceName: row.workspaceName,
+      bucket: row.bucket,
+    });
   };
 
   const rowActions = (row: AdminSubscriptionRow): ActionMenuItem[] => [
@@ -120,6 +134,22 @@ const AdminSubscriptionTable = () => {
       },
     },
     {
+      field: "grant",
+      title: "اعطای اشتراک",
+      render: ({ rowData }) =>
+        canGrantSubscription(rowData) ? (
+          <Button
+            variant="outlined"
+            size="sm"
+            onPress={() => openGrant(rowData)}
+          >
+            اعطای اشتراک
+          </Button>
+        ) : (
+          "—"
+        ),
+    },
+    {
       field: "ac",
       title: "عملیات",
       width: 100,
@@ -176,6 +206,15 @@ const AdminSubscriptionTable = () => {
         type: "custom",
         render: ({ rowData }) => (
           <div className="gap-8x flex flex-col">
+            {canGrantSubscription(rowData) && (
+              <Button
+                variant="outlined"
+                className="w-full"
+                onPress={() => openGrant(rowData)}
+              >
+                اعطای اشتراک
+              </Button>
+            )}
             {rowActions(rowData).map((action) => (
               <Button
                 key={action.id}
@@ -204,6 +243,7 @@ const AdminSubscriptionTable = () => {
         }}
       />
       <SubscriptionRenew ref={renewSubscriptionRef} />
+      <GrantSubscriptionModal ref={grantSubscriptionRef} />
     </>
   );
 };

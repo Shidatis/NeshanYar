@@ -257,6 +257,7 @@ export const SendApi = {
   adminUnblockUser: (id: string) => `/admin/users/${id}/unblock`,
   adminUserSubscriptionRenew: (id: string, workspaceId: string) =>
     `/admin/users/${id}/workspaces/${workspaceId}/grant`,
+  adminSubscriptionGrant: "/admin/subscription/grant",
   adminExportUsers: "/admin/users/export",
   //adminMedia
   addMedia: "/admin/media",
@@ -801,6 +802,10 @@ export const GetApi = {
   adminSubscriptionsFilters: {
     url: "/admin/subscription/options",
     key: ["/admin/subscription/options"],
+  },
+  adminSubscriptionWorkspaces: {
+    url: "/admin/subscription/workspaces",
+    key: ["/admin/subscription/workspaces"],
   },
   adminUserWorkspaces: {
     url: (id: string) => `/admin/users/${id}`,
