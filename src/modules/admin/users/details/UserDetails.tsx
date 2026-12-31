@@ -1,6 +1,7 @@
 "use client";
 
 import BlockUserModal from "@/modules/admin/users/actions/BlockUserModal";
+import ChangeUserRoleModal from "@/modules/admin/users/actions/ChangeUserRoleModal";
 import SubscriptionRenew from "@/modules/admin/users/actions/SubscriptionRenew";
 import AdminUserWorkspaceMenu from "@/modules/admin/users/details/AdminUserWorkspaceMenu";
 import UserAccountManagementCard from "@/modules/admin/users/details/UserAccountManagementCard";
@@ -20,12 +21,17 @@ import LoadingSpinner from "st/components/LoadingSpinner";
 import { GetApi, SendApi } from "st/constants/api";
 import { useModalRef } from "st/hooks/ModalRef";
 import { useApiMutation, useApiQuery } from "st/hooks/useApi";
+import { useUserStore } from "st/store/user";
 import { toJalali } from "st/utils/utils";
+
+const CHANGEABLE_ROLES = new Set(["user", "seller"]);
 
 const UserDetails = () => {
   const { data, isLoading } = useListContainer();
+  const currentUserId = useUserStore((state) => state.user?.id);
   const renewSubscriptionRef = useModalRef();
   const blockUserRef = useModalRef();
+  const changeRoleRef = useModalRef();
   const user = data?.data as AdminUserDetailData | undefined;
   const workspaces = useMemo(() => user?.workspaces ?? [], [user?.workspaces]);
 
@@ -59,6 +65,30 @@ const UserDetails = () => {
       ? [GetApi.adminUsers.key, GetApi.adminUserDetail.key(userId)]
       : [GetApi.adminUsers.key],
   });
+
+  const { data: filtersData } = useApiQuery<{
+    data?: { roles?: { value: string; label: string }[] };
+  }>({
+    url: GetApi.adminUsersFilters.url,
+    queryKey: GetApi.adminUsersFilters.key,
+  });
+
+  const roleOptionsFromApi = (filtersData?.data?.roles ?? []).map((item) => ({
+    id: item.value,
+    label: item.label,
+  }));
+  const roleOptions =
+    roleOptionsFromApi.length > 0
+      ? roleOptionsFromApi
+      : [
+          { id: "user", label: "کاربر" },
+          { id: "seller", label: "فروشنده" },
+        ];
+
+  const canChangeRole =
+    Boolean(userId) &&
+    userId !== currentUserId &&
+    CHANGEABLE_ROLES.has(user?.role ?? "");
 
   const { data: workspaceResponse, isLoading: isWorkspaceLoading } =
     useApiQuery<{ data?: AdminUserWorkspaceDetailData }>({
@@ -161,6 +191,9 @@ const UserDetails = () => {
             <UserAccountManagementCard
               accountStatus={accountStatus}
               hasProductAccess={workspace?.hasProductAccess}
+              role={user?.role}
+              roleOptions={roleOptions}
+              canChangeRole={canChangeRole}
               isPending={isUnblocking}
               onBlock={
                 userId
@@ -173,6 +206,15 @@ const UserDetails = () => {
                       unblockUser(undefined, SendApi.adminUnblockUser(userId))
                   : undefined
               }
+              onChangeRole={
+                userId
+                  ? () =>
+                      changeRoleRef.current.open({
+                        id: userId,
+                        role: user?.role,
+                      })
+                  : undefined
+              }
             />
           </div>
         </div>
@@ -180,6 +222,7 @@ const UserDetails = () => {
 
       <SubscriptionRenew ref={renewSubscriptionRef} />
       <BlockUserModal ref={blockUserRef} />
+      <ChangeUserRoleModal ref={changeRoleRef} />
     </>
   );
 };

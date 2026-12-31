@@ -18,6 +18,7 @@ export type AdminUserDetailData = {
   email?: string | null;
   avatarUrl?: string | null;
   accountStatus?: string | null;
+  role?: string | null;
   blockedAt?: string | null;
   createdAt?: string | null;
   workspaces?: AdminUserWorkspaceSummary[];
