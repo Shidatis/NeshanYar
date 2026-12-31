@@ -1,12 +1,23 @@
+"use client";
+
 import { IconUser, IconUserBlock } from "icons";
 import Button from "st/components/Button";
+
+type RoleOption = {
+  id: string;
+  label: string;
+};
 
 type Props = {
   accountStatus?: string | null;
   hasProductAccess?: boolean;
+  role?: string | null;
+  roleOptions: RoleOption[];
+  canChangeRole?: boolean;
   isPending?: boolean;
   onBlock?: () => void;
   onUnblock?: () => void;
+  onChangeRole?: () => void;
 };
 
 const accountStatusLabel = (status?: string | null) => {
@@ -23,11 +34,17 @@ const productAccessLabel = (hasAccess?: boolean) => {
 const UserAccountManagementCard = ({
   accountStatus,
   hasProductAccess,
+  role,
+  roleOptions,
+  canChangeRole,
   isPending,
   onBlock,
   onUnblock,
+  onChangeRole,
 }: Props) => {
   const isActive = accountStatus === "active";
+  const roleLabel =
+    roleOptions.find((option) => option.id === role)?.label || role || "—";
 
   return (
     <div className="bg-surface-default rounded-12r border-border-subtle flex h-fit flex-col border">
@@ -47,28 +64,44 @@ const UserAccountManagementCard = ({
             {productAccessLabel(hasProductAccess)}
           </span>
         </div>
-        {isActive ? (
-          <Button
-            color="error"
-            className="w-full"
-            iconLeft={<IconUserBlock />}
-            onPress={onBlock}
-            isDisabled={!onBlock}
-          >
-            مسدودسازی کاربر
-          </Button>
-        ) : (
-          <Button
-            color="success"
-            className="w-full"
-            iconLeft={<IconUser />}
-            onPress={onUnblock}
-            isPending={isPending}
-            isDisabled={!onUnblock}
-          >
-            رفع مسدودی کاربر
-          </Button>
-        )}
+        <div className="gap-8x flex items-center justify-between">
+          <span className="body-base text-font-neutral">نقش حساب</span>
+          <span className="body-base text-font-neutral">{roleLabel}</span>
+        </div>
+        <div className="gap-8x flex">
+          {canChangeRole && (
+            <Button
+              variant="outlined"
+              className="min-w-0 flex-1"
+              onPress={onChangeRole}
+              isDisabled={!onChangeRole}
+            >
+              تغییر نقش
+            </Button>
+          )}
+          {isActive ? (
+            <Button
+              color="error"
+              className="min-w-0 flex-1"
+              iconLeft={<IconUserBlock />}
+              onPress={onBlock}
+              isDisabled={!onBlock}
+            >
+              مسدودسازی کاربر
+            </Button>
+          ) : (
+            <Button
+              color="success"
+              className="min-w-0 flex-1"
+              iconLeft={<IconUser />}
+              onPress={onUnblock}
+              isPending={isPending}
+              isDisabled={!onUnblock}
+            >
+              رفع مسدودی کاربر
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

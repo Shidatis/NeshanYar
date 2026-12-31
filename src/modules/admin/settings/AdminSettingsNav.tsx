@@ -1,7 +1,11 @@
 import { cn } from "st/utils/utils";
 
 export type AdminSettingsSectionId =
-  "general" | "website" | "product" | "announcements";
+  | "general"
+  | "website"
+  | "product"
+  | "limits"
+  | "announcements";
 
 const SETTINGS_SECTIONS: {
   id: AdminSettingsSectionId;
@@ -11,6 +15,7 @@ const SETTINGS_SECTIONS: {
   { id: "general", label: "اطلاعات عمومی", isAvailable: true },
   { id: "website", label: "تنظیمات وب‌سایت", isAvailable: true },
   { id: "product", label: "تنظیمات محصول", isAvailable: true },
+  { id: "limits", label: "تنظیمات محدودیت‌ها", isAvailable: true },
   { id: "announcements", label: "اعلان‌ها و پیام‌ها", isAvailable: false },
 ];
 
