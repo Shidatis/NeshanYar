@@ -236,6 +236,7 @@ export const SendApi = {
     `/admin/proactive-support/rules/${kind}/${code}`,
 
   // admin blogs
+  adminSettings: "/admin/settings",
   adminCreateBlog: "/admin/blog/articles",
   adminEditOrDeleteBlog: (id: string) => `/admin/blog/articles/${id}`,
   adminCreateBlogCategory: "/admin/blog/categories",
@@ -255,6 +256,7 @@ export const SendApi = {
   adminCreateUser: "/admin/users",
   adminBlockUser: (id: string) => `/admin/users/${id}/block`,
   adminUnblockUser: (id: string) => `/admin/users/${id}/unblock`,
+  adminUserRole: (id: string) => `/admin/users/${id}/role`,
   adminUserSubscriptionRenew: (id: string, workspaceId: string) =>
     `/admin/users/${id}/workspaces/${workspaceId}/grant`,
   adminSubscriptionGrant: "/admin/subscription/grant",
@@ -784,6 +786,10 @@ export const GetApi = {
   adminAiDesignDetail: {
     url: (id: string) => `/admin/ai-designs/${id}`,
     key: (id: string) => ["/admin/ai-designs", id] as const,
+  },
+  adminSettings: {
+    url: "/admin/settings",
+    key: ["/admin/settings"],
   },
   /********************admin********************/
   //users

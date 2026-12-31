@@ -1,5 +1,5 @@
 {
-  "app": "tabloyar-develop",
+  "app": "crm-front",
   "port": 3000,
   "build": {
     "location": "iran"
